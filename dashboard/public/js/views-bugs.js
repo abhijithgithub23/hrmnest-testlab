@@ -1,0 +1,246 @@
+// ------------------------------------------------------------------
+// Bug Retesting: queue (next-build rule), bug details, retest with the
+// automatic Regression update, CSV import from ADO, our own findings.
+// ------------------------------------------------------------------
+const RETEST_CHOICES = [['Verified', 'Pass / Verified'], ['Reopened', 'Fail / Reopened'], ['Blocked', 'Blocked'], ['Unable to Test', 'Unable to Test']];
+
+TL.views.retest = async (root, _rest, params) => {
+  const st = { view: params.get('view') || 'pending', q: '', module: '', severity: '' };
+  const ado = await api('/api/ado/status');
+  root.innerHTML = `
+    <div class="page-head"><div><h1>Bug Retesting</h1><p>Verified bugs leave the queue in later builds, but come back automatically when they are reopened or their fix changes in ADO. Their test cases stay in every suite.</p></div>
+      <span class="spacer"></span>
+      ${can('runs.start') ? '<button class="btn btn-primary" id="runPending">▶ Run</button>' : ''}
+      ${can('bugs.import') ? '<button class="btn" id="importCsv">Import ADO CSV</button><button class="btn" id="addBug">+ Add bug</button>' : ''}</div>
+    <div class="banner ${ado.connected ? '' : 'warn'}">${ado.connected ? '🔗' : '⏸'} <div><b>Azure DevOps ${ado.connected ? 'token found' : 'not connected yet'}.</b> ${esc(ado.note)}<br><small>${esc(ado.url)}</small></div></div>
+    <div class="panel stack">
+      <div class="row"><div class="tabs" id="views">
+        ${[['pending', 'Pending retests'], ['new', 'New (never retested)'], ['verified', 'Verified'], ['all', 'All bugs'], ['findings', 'Our findings (MON / US3 / PRD)']].map(([k, l]) => `<button data-v="${k}" class="${k === st.view ? 'on' : ''}">${l}</button>`).join('')}
+      </div></div>
+      <div class="filters" id="bugFilters">
+        <input type="search" id="bQ" placeholder="Search bug ID or title…">
+        <input id="bModule" placeholder="Module / area">
+        <select id="bSev"><option value="">All severities</option>${['1 - Critical', '2 - High', '3 - Medium', '4 - Low', 'Critical', 'High', 'Medium', 'Low'].map((s) => `<option>${s}</option>`).join('')}</select>
+      </div>
+      <div id="bugList"></div>
+    </div>`;
+
+  async function load() {
+    if (st.view === 'findings') return loadFindings();
+    $('#bugFilters').classList.remove('hidden');
+    const qs = new URLSearchParams({ view: st.view, ...(st.q ? { q: st.q } : {}), ...(st.module ? { module: st.module } : {}), ...(st.severity ? { severity: st.severity } : {}) });
+    const bugs = await api('/api/bugs?' + qs);
+    $('#bugList').innerHTML = `
+      <div class="row" style="margin-bottom:8px">${bugs.length ? `<button class="btn btn-sm" id="selectAllBtn">☑ Select all ${bugs.length}</button>` : ''}</div>
+      <div class="row hidden" id="bulkBar" style="background:var(--brand-soft);border-radius:10px;padding:8px 12px;margin-bottom:8px">
+        <b id="bulkCount"></b><span class="spacer"></span>
+        ${can('runs.start') ? '<button class="btn btn-sm btn-primary" id="bulkRun">▶ Run selected</button>' : ''}
+        ${can('retest.execute') ? '<button class="btn btn-sm" id="bulkRetest">Retest selected…</button>' : ''}
+        <button class="btn btn-sm btn-ghost" id="bulkClear">Clear</button></div>
+      <div class="table-wrap"><table class="t"><thead><tr><th><input type="checkbox" id="bugAll" style="width:auto" aria-label="Select all bugs"></th><th>Bug ID</th><th>Title</th><th>Module</th><th>Severity</th><th>Priority</th><th>Assigned to</th><th>ADO state</th><th>Build</th><th>Retest</th><th>Why</th></tr></thead><tbody>
+      ${bugs.map((b) => `<tr class="clickable" data-id="${b.id}"><td><input type="checkbox" class="bugSel" value="${b.id}" style="width:auto" aria-label="Select bug ${esc(b.ado_id || b.id)}"></td><td class="cid">${esc(b.ado_id || 'L' + b.id)}</td><td class="wrap">${esc(b.title)}</td><td>${esc(b.module)}</td><td>${esc(b.severity)}</td><td>${esc(b.priority)}</td><td>${esc(b.assigned_to)}</td>
+        <td><span class="tag">${esc(b.ado_state || '—')}</span></td><td class="mono">${esc(b.fixed_in_build || b.found_in_build || '')}</td>
+        <td>${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : '—'}</td><td><small class="muted">${esc(b.queue_reason)}</small></td></tr>`).join('') || `<tr><td colspan="11" class="empty">${st.view === 'pending' ? 'Nothing waits for a retest. 🎉' : 'No bugs here yet. Import an ADO CSV or add a bug.'}</td></tr>`}
+      </tbody></table></div><small class="muted">${bugs.length} bug(s)</small>`;
+    $$('#bugList tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('input')) return; TL.openBug(tr.dataset.id, load); }));
+
+    // ---- several bugs at once ----
+    const selected = () => bugs.filter((b) => $$('.bugSel:checked').some((c) => Number(c.value) === b.id));
+    const refreshBar = () => {
+      const n = selected().length; const all = n === bugs.length && n > 0;
+      $('#bulkBar').classList.toggle('hidden', !n); $('#bulkCount').textContent = `${n} bug(s) selected`;
+      $('#bugAll').checked = all;
+      if ($('#selectAllBtn')) $('#selectAllBtn').textContent = all ? '☐ Unselect all' : `☑ Select all ${bugs.length}`;
+    };
+    $('#selectAllBtn')?.addEventListener('click', () => { const all = selected().length === bugs.length; $$('.bugSel').forEach((c) => (c.checked = !all)); refreshBar(); });
+    $$('.bugSel').forEach((c) => c.addEventListener('change', refreshBar));
+    $('#bugAll').addEventListener('change', (e) => { $$('.bugSel').forEach((c) => (c.checked = e.target.checked)); refreshBar(); });
+    $('#bulkClear').addEventListener('click', () => { $$('.bugSel').forEach((c) => (c.checked = false)); $('#bugAll').checked = false; refreshBar(); });
+    $('#bulkRun')?.addEventListener('click', async () => {
+      const chosen = selected();
+      const linked = new Set(chosen.flatMap((b) => b.cases));
+      const auto = (await automatedCases()).filter((c) => linked.has(c.id)).map((c) => c.id);
+      if (!auto.length) return toast(`None of the ${chosen.length} selected bug(s) has an automated test case yet — use "Retest selected" to record results by hand.`, true);
+      startRun({ caseIds: auto, label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}` });
+    });
+    $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load));
+  }
+
+  async function loadFindings() {
+    $('#bugFilters').classList.add('hidden');
+    const rows = await api('/api/findings');
+    $('#bugList').innerHTML = `<p class="muted" style="margin-bottom:8px">Our own defect candidates from the monitoring logs. They become ADO bugs only after your approval.</p>
+      <div class="table-wrap"><table class="t"><thead><tr><th>ID</th><th>Env</th><th>Build</th><th>Module</th><th>Title</th><th>Classification</th><th>Severity</th><th>Status</th><th>ADO / case</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td class="cid">${esc(r.finding_id)}</td><td>${esc(r.environment)}</td><td class="mono">${esc(r.build)}</td><td>${esc(r.module)}</td><td class="wrap">${esc(r.title)}</td><td>${esc(r.classification)}</td><td>${esc(r.severity)}</td><td><span class="tag">${esc(r.status)}</span></td><td><small>${esc(r.ado_ref)}</small></td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  $$('#views button').forEach((b) => b.addEventListener('click', () => { st.view = b.dataset.v; $$('#views button').forEach((x) => x.classList.toggle('on', x === b)); load(); }));
+  let t; const debounce = (fn) => { clearTimeout(t); t = setTimeout(fn, 250); };
+  $('#bQ').addEventListener('input', (e) => { st.q = e.target.value.trim(); debounce(load); });
+  $('#bModule').addEventListener('input', (e) => { st.module = e.target.value.trim(); debounce(load); });
+  $('#bSev').addEventListener('change', (e) => { st.severity = e.target.value; load(); });
+  $('#importCsv')?.addEventListener('click', () => openImportCsv(load));
+  // ▶ Run: automated cases linked to the bugs waiting for a retest
+  if ($('#runPending')) {
+    const pending = await api('/api/bugs?view=pending');
+    const linked = new Set(pending.flatMap((x) => x.cases));
+    const auto = (await automatedCases()).filter((c) => linked.has(c.id)).map((c) => c.id);
+    $('#runPending').textContent = auto.length ? `▶ Run retests on ${envName()} (${auto.length} automated)` : 'No automated retest cases yet';
+    $('#runPending').disabled = !auto.length;
+    $('#runPending').title = auto.length ? 'Runs the automated cases linked to bugs waiting for a retest' : 'Link automated test cases to pending bugs to run them here';
+    $('#runPending').addEventListener('click', () => startRun({ caseIds: auto, label: 'Bug retests' }));
+  }
+  $('#addBug')?.addEventListener('click', () => openBugForm(load));
+  await load();
+};
+
+// ---------- bug details (also used by the top-bar Bug ID quick search) ----------
+TL.openBug = async (id, onChange) => {
+  let b;
+  try { b = await api(`/api/bugs/${encodeURIComponent(id)}`); } catch (err) { return toast(`Bug ${id}: ${err.message}`, true); }
+  const f = (label, value) => `<div class="field"><span>${label}</span><span class="pre">${esc(value) || '<span class="muted">—</span>'}</span></div>`;
+  openDrawer(`
+    <div class="d-head"><div><div class="cid">Bug ${esc(b.ado_id || 'L' + b.id)}</div><h2>${esc(b.title)}</h2>
+      <div class="row" style="margin-top:6px">${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : ''}<small class="muted">${esc(b.queue_reason)}</small></div></div><span class="spacer"></span>
+      ${can('runs.start') ? '<button class="btn btn-sm hidden" id="runLinked">▶ Run</button>' : ''}
+      ${can('retest.execute') ? '<button class="btn btn-primary btn-sm" id="doRetest">Retest</button>' : ''}<button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
+    <div class="d-body">
+      <section class="stack">${f('Module', b.module)}${f('Severity', b.severity)}${f('Priority', b.priority)}${f('Assigned to', b.assigned_to)}${f('ADO state', b.ado_state)}${f('Found in build', b.found_in_build)}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced)}</section>
+      <section><h3>Description</h3><div class="pre">${esc(b.description) || '<span class="muted">—</span>'}</div></section>
+      <section><h3>Reproduction steps</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
+      <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
+        ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
+      <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r) => `
+        <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
+          <small class="muted">${esc(r.tester || '')} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
+          <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
+          ${(r.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
+          ${r.ado_update && r.ado_update !== 'none' ? `<small class="muted">ADO: ${esc(r.ado_update.replace(/^prepared: /, 'prepared comment — not sent: '))}</small>` : ''}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
+    </div>`);
+  $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
+  // ▶ Run: the automated cases linked to this bug, on the chosen environment
+  if ($('#runLinked')) {
+    const auto = (await automatedCases()).filter((c) => b.cases.includes(c.id)).map((c) => c.id);
+    if (auto.length) {
+      $('#runLinked').classList.remove('hidden'); $('#runLinked').textContent = `▶ Run ${auto.length} linked automated case(s)`;
+      $('#runLinked').addEventListener('click', () => startRun({ caseIds: auto, label: `Retest bug ${b.ado_id || b.id}` }));
+    }
+  }
+  $('#linkCase')?.addEventListener('click', () => openModal(`Link a test case to bug ${b.ado_id || b.id}`, `<label>Test Case ID<input name="case_id" required placeholder="e.g. SAN-AT-002" list="caseIds"></label><p class="muted">The case must already exist (no duplicates are created).</p>`, {
+    submitLabel: 'Link', onSubmit: async (fd) => { await api(`/api/bugs/${b.id}/cases`, { case_id: fd.get('case_id') }); toast('Linked.'); TL.openBug(b.id, onChange); } }));
+};
+
+// ---------- retest ----------
+// Verified → the bug moves to the Verified tab, and its test cases (an existing one,
+// or one created here from the bug) are added to the Regression and/or E2E suite.
+function openRetest(b, onDone) {
+  const build = currentBuild();
+  const hasCases = b.cases.length > 0;
+  openModal(`Retest bug ${b.ado_id || 'L' + b.id}`, `
+    <div class="banner"><div><b>${esc(b.title)}</b><br><small>${esc(b.module)} · ADO state ${esc(b.ado_state || '—')}</small></div></div>
+    <details><summary><b>Original description and reproduction steps</b></summary><div class="pre" style="margin-top:8px">${esc(b.description)}\n\n${esc(b.repro_steps)}</div></details>
+    <div class="field"><span>Retesting on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+    <div><div class="muted" style="font-size:13px;margin-bottom:6px">Retest result</div><div class="choice-row" id="rtChoices">
+      ${RETEST_CHOICES.map(([v, l]) => `<button type="button" class="choice ${v.split(' ')[0]}" data-r="${v}">${l}</button>`).join('')}</div></div>
+    <label>Actual result<textarea name="actual_result" required placeholder="What you observed on this build"></textarea></label>
+
+    <section class="panel stack" style="box-shadow:none;background:#fafcfb">
+      <b>Test case for this bug</b>
+      ${hasCases ? `<small class="muted">Already linked: ${b.cases.map((c) => `<span class="cid">${esc(c)}</span>`).join(', ')}</small>` : ''}
+      <label>Other existing test case IDs <small class="muted">(optional, comma-separated)</small><input name="case_ids" placeholder="e.g. SAN-AT-002"></label>
+      <label class="row" style="display:flex;gap:8px"><input type="checkbox" id="mkCase" ${hasCases ? '' : 'checked'} style="width:auto"> Create a test case from this bug</label>
+      <div id="newCaseBox" class="stack ${hasCases ? 'hidden' : ''}">
+        <label>Scenario<input name="nc_scenario" value="${esc('Bug ' + (b.ado_id || b.id) + ' does not happen again: ' + b.title)}"></label>
+        <label>Steps<textarea name="nc_steps">${esc(b.repro_steps || '')}</textarea></label>
+        <label>Expected result<textarea name="nc_expected">${esc('The problem described in bug ' + (b.ado_id || b.id) + ' no longer happens.')}</textarea></label>
+        <div class="grid-2"><label>Module<input name="nc_module" value="${esc(b.module || '')}"></label>
+          <label>Priority<select name="nc_priority">${['P0', 'P1', 'P2'].map((p) => `<option ${p === 'P1' ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
+      </div>
+      <div><span class="muted" style="font-size:13px">When <b>Verified</b>, add the test case(s) to:</span>
+        <div class="row" style="margin-top:4px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="Regression" checked style="width:auto"> Regression Suite</label>
+        <label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="E2E" style="width:auto"> E2E</label></div></div>
+    </section>
+
+    <label>Remarks<input name="remarks"></label>
+    <label>Screenshot / attachment<input type="file" id="rtFiles" multiple accept="image/*,.pdf,.txt,.log,.zip"></label>`, {
+    wide: true, submitLabel: 'Save retest',
+    onSubmit: async (f) => {
+      const result = $('#rtChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
+      const attachments = await readFiles($('#rtFiles'));
+      const newCase = $('#mkCase').checked ? { scenario: f.get('nc_scenario'), steps: f.get('nc_steps'), expected: f.get('nc_expected'), module: f.get('nc_module'), priority: f.get('nc_priority') } : null;
+      const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: f.get('case_ids').split(',').map((s) => s.trim()).filter(Boolean),
+        new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
+      $('#modal').close();
+      openModal('Retest saved', `
+        <p>${badge(result)} recorded for bug <b>${esc(b.ado_id || 'L' + b.id)}</b> on ${esc(buildLabel(build))}. ${result === 'Verified' ? 'It is now in the <b>Verified</b> tab.' : 'It stays in the retest queue.'}</p>
+        <h3>Test cases and suites</h3>${r.regression.map((o) => `<div class="row"><span class="cid">${esc(o.caseId)}</span><span>${esc(o.action)}</span></div>`).join('')}
+        <h3>Comment prepared for ADO (not sent)</h3><textarea readonly style="min-height:90px">${esc(r.adoComment)}</textarea>`, {});
+      await onDone?.();
+      return true;
+    } });
+  $$('#rtChoices .choice').forEach((x) => x.addEventListener('click', () => { $$('#rtChoices .choice').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }));
+  $('#mkCase').addEventListener('change', (e) => $('#newCaseBox').classList.toggle('hidden', !e.target.checked));
+}
+// ---------- retest several bugs at once ----------
+// One form; the same result, actual result and suites are recorded for each selected bug
+// (each still gets its own history entry). Bugs without a test case get one created from the bug.
+function openBulkRetest(bugs, onDone) {
+  const build = currentBuild();
+  openModal(`Retest ${bugs.length} bug(s)`, `
+    <div class="field"><span>Retesting on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+    <div class="table-wrap" style="max-height:170px"><table class="t"><tbody>${bugs.map((b) => `<tr><td class="cid">${esc(b.ado_id || 'L' + b.id)}</td><td>${esc(b.title)}</td><td><small class="muted">${b.cases.length ? esc(b.cases.join(', ')) : 'no test case yet'}</small></td></tr>`).join('')}</tbody></table></div>
+    <div><div class="muted" style="font-size:13px;margin-bottom:6px">Result for all selected bugs</div><div class="choice-row" id="bkChoices">
+      ${RETEST_CHOICES.map(([v, l]) => `<button type="button" class="choice ${v.split(' ')[0]}" data-r="${v}">${l}</button>`).join('')}</div></div>
+    <label>Actual result<textarea name="actual_result" required placeholder="What you observed (recorded for each bug)"></textarea></label>
+    <label class="row" style="display:flex;gap:8px"><input type="checkbox" id="bkMake" checked style="width:auto"> Create a test case from each bug that has none</label>
+    <div><span class="muted" style="font-size:13px">When <b>Verified</b>, add the test cases to:</span>
+      <div class="row" style="margin-top:4px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="Regression" checked style="width:auto"> Regression Suite</label>
+      <label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="E2E" style="width:auto"> E2E</label></div></div>
+    <label>Remarks<input name="remarks"></label>
+    <p class="muted" style="font-size:12.5px">Tip: if the bugs had different outcomes, retest them one by one instead.</p>`, {
+    wide: true, submitLabel: `Save retest for ${bugs.length} bug(s)`,
+    onSubmit: async (f) => {
+      const result = $('#bkChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
+      const lines = [];
+      for (const b of bugs) {
+        const newCase = $('#bkMake').checked && !b.cases.length
+          ? { scenario: `Bug ${b.ado_id || b.id} does not happen again: ${b.title}`, steps: '', expected: `The problem described in bug ${b.ado_id || b.id} no longer happens.`, module: b.module } : null;
+        try {
+          const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks') });
+          lines.push(`<div class="row">${badge(result)}<span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(r.regression.map((o) => `${o.caseId}: ${o.action}`).join(' · '))}</small></div>`);
+        } catch (err) {
+          lines.push(`<div class="row"><span class="status s-Fail">Not saved</span><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(err.message)}</small></div>`);
+        }
+      }
+      $('#modal').close();
+      openModal(`Retest saved for ${bugs.length} bug(s)`, `<div class="history">${lines.join('')}</div>`, {});
+      await onDone?.();
+      return true;
+    } });
+  $$('#bkChoices .choice').forEach((x) => x.addEventListener('click', () => { $$('#bkChoices .choice').forEach((y) => y.classList.remove('on')); x.classList.add('on'); }));
+}
+
+// ---------- import CSV / add bug ----------
+function openImportCsv(onDone) {
+  openModal('Import bugs from an ADO CSV export', `
+    <p>In ADO, run a Bugs query and use <b>Export to CSV</b>. Recommended columns: <span class="mono">ID, Title, State, Area Path, Severity, Priority, Assigned To, Description, Repro Steps, Found In, Integration Build, Rev, Changed Date</span>.</p>
+    <p class="muted">Re-importing updates bugs by their ID — no duplicates. A real change raises the revision, so a verified bug returns to the retest queue when its fix changes.</p>
+    <label>CSV file<input type="file" id="csvFile" accept=".csv,text/csv" required></label>`, {
+    submitLabel: 'Import', onSubmit: async () => {
+      const file = $('#csvFile').files[0]; if (!file) throw new Error('Choose a CSV file.');
+      const r = await api('/api/bugs/import-csv', { csv: await file.text() });
+      toast(`Imported: ${r.added} new, ${r.updated} updated, ${r.unchanged} unchanged.`); await onDone?.();
+    } });
+}
+
+function openBugForm(onDone) {
+  openModal('Add bug', `
+    <p class="muted">Use the ADO ID when the bug exists in ADO; leave it empty for a local bug.</p>
+    <div class="grid-2"><label>ADO ID<input name="ado_id" placeholder="e.g. 11353"></label><label>ADO state<input name="ado_state" placeholder="e.g. Resolved"></label></div>
+    <label>Title<input name="title" required></label>
+    <div class="grid-2"><label>Module / area<input name="module"></label><label>Assigned to<input name="assigned_to"></label>
+    <label>Severity<input name="severity" placeholder="e.g. 2 - High"></label><label>Priority<input name="priority" placeholder="e.g. 2"></label>
+    <label>Found in build<input name="found_in_build"></label><label>Fixed in build<input name="fixed_in_build"></label></div>
+    <label>Description<textarea name="description"></textarea></label><label>Reproduction steps<textarea name="repro_steps"></textarea></label>`, {
+    wide: true, submitLabel: 'Add bug', onSubmit: async (f) => { await api('/api/bugs', Object.fromEntries(f)); toast('Bug added.'); await onDone?.(); } });
+}

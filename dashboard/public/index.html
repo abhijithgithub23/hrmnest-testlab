@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HRMNest Test Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sign-in / first-time setup -->
+  <section id="authScreen" class="auth hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".16"/><path d="M9 21.5 13.5 17l3 3L23 12.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><div class="brand-name">HRMNest Test Lab</div><div class="brand-sub">Test management · retesting · automation</div></div>
+      </div>
+      <div id="pickTester" class="stack hidden">
+        <h1>Who is testing?</h1>
+        <p class="muted">Pick your name. What you can do here follows your role in HRMNest.</p>
+        <div id="testerList" class="stack"></div>
+        <form id="newTesterForm" class="stack" style="border-top:1px solid var(--line);padding-top:14px">
+          <b>New here?</b>
+          <label>Your name<input name="name" required minlength="2"></label>
+          <label>E-mail <small class="muted">(optional)</small><input name="email" type="email"></label>
+          <p class="form-error" id="newTesterError"></p>
+          <button class="btn btn-primary" type="submit">Start testing</button>
+        </form>
+      </div>
+      <form id="loginForm" class="stack">
+        <h1>Sign in</h1>
+        <label>Username or e-mail<input name="username" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="form-error" id="loginError"></p>
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <form id="setupForm" class="stack hidden">
+        <h1>Welcome — create the first Admin</h1>
+        <p class="muted">This is a one-time step. The Admin can then add testers and roles.</p>
+        <label>Full name<input name="name" required></label>
+        <label>E-mail<input name="email" type="email" required></label>
+        <label>Username<input name="username" required pattern="[A-Za-z0-9._-]{3,40}"></label>
+        <label>Password <small class="muted">(8+ characters, letters and numbers)</small><input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <p class="form-error" id="setupError"></p>
+        <button class="btn btn-primary" type="submit">Create Admin and sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <div id="app" class="shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/dashboard">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" opacity=".16"/><path d="M9 21.5 13.5 17l3 3L23 12.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>HRMNest Test Lab</span>
+      </a>
+      <nav id="nav"></nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div class="env-switch" id="envSwitch" role="tablist" aria-label="Environment"></div>
+        <form id="bugSearch" class="bug-search" role="search">
+          <input id="bugSearchInput" placeholder="Bug ID quick search…" aria-label="Bug ID quick search">
+        </form>
+        <div class="me">
+          <span id="meName"></span><span id="meRole" class="role-pill"></span>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+        </div>
+      </header>
+      <main id="view" class="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Shared modal and side drawer -->
+  <dialog id="modal" class="modal"><div id="modalBody"></div></dialog>
+  <aside id="drawer" class="drawer" aria-hidden="true"><div id="drawerBody"></div></aside>
+  <div id="drawerShade" class="drawer-shade"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/views-dashboard.js"></script>
+  <script src="js/views-testing.js"></script>
+  <script src="js/views-bugs.js"></script>
+  <script src="js/views-admin.js"></script>
+  <script src="js/views-reports.js"></script>
+  <script src="js/views-runs.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

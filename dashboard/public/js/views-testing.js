@@ -1,0 +1,261 @@
+// ------------------------------------------------------------------
+// Testing screens: suites (E2E / Smoke / Sanity / Regression),
+// Test Case Management, case details, execution, Build Management.
+// ------------------------------------------------------------------
+const SUITE_TEXT = {
+  E2E: 'Complete business workflows across roles and modules.',
+  Smoke: 'Critical paths that must work on every build.',
+  Sanity: 'Changes and bug fixes in this build.',
+  Regression: 'Full coverage — includes cases added automatically from bug retests.',
+};
+
+/** One table of cases with filters; used by the suite screens and Test Case Management. */
+async function caseTable(root, { suite, title, intro }) {
+  const st = { q: '', module: '', status: '', tester: '', priority: '' };
+  const users = TL.users;
+  const build = currentBuild();
+
+  root.innerHTML = `
+    <div class="page-head">
+      <div><h1>${esc(title)}</h1><p>${esc(intro)} ${build ? `Status shown for <b>${esc(buildLabel(build))}</b>.` : ''}</p></div>
+      <span class="spacer"></span>
+      ${suite && can('runs.start') ? '<button class="btn btn-primary" id="runSuite">▶ Run</button>' : ''}
+      ${can('cases.edit') ? `<button class="btn ${suite ? '' : 'btn-primary'}" id="newCase">+ New test case</button>` : ''}
+      ${suite && can('suites.manage') ? '<button class="btn" id="addToSuite">+ Add existing cases</button>' : ''}
+    </div>
+    <div class="panel" id="suiteSummary"></div>
+    <div class="panel stack">
+      <div class="filters">
+        <input type="search" id="fQ" placeholder="Search ID, scenario or feature…">
+        <select id="fModule"><option value="">All modules</option></select>
+        <select id="fStatus"><option value="">All statuses</option>${['Pass', 'Fail', 'Blocked', 'Not Run'].map((s) => `<option>${s}</option>`).join('')}</select>
+        <select id="fPriority"><option value="">All priorities</option>${['P0', 'P1', 'P2', 'P3'].map((s) => `<option>${s}</option>`).join('')}</select>
+        ${suite ? `<select id="fTester">${options(users, 'id', (u) => u.name, '', 'All testers')}</select>` : ''}
+        <span class="spacer"></span>
+        ${suite && can('suites.manage') ? '<button class="btn btn-sm" id="assignSel" disabled>Assign selected…</button>' : ''}
+      </div>
+      <div class="table-wrap"><table class="t"><thead><tr>
+        ${suite && can('suites.manage') ? '<th><input type="checkbox" id="selAll" aria-label="Select all"></th>' : ''}
+        <th>Test Case ID</th><th>Scenario</th><th>Module</th><th>Priority</th><th>Type</th>${suite ? '<th>Tester</th>' : '<th>Suites</th>'}<th>Bugs</th><th>Status</th><th></th>
+      </tr></thead><tbody id="caseRows"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
+      <small class="muted" id="caseCount"></small>
+    </div>`;
+
+  let rows = [];
+  async function load() {
+    const qs = new URLSearchParams({ ...(suite ? { suite: suite.id } : {}), ...(TL.buildId ? { build: TL.buildId } : {}) });
+    rows = await api('/api/cases?' + qs);
+    const modules = [...new Set(rows.map((r) => r.module).filter(Boolean))].sort();
+    $('#fModule').innerHTML = '<option value="">All modules</option>' + modules.map((m) => `<option ${m === st.module ? 'selected' : ''}>${esc(m)}</option>`).join('');
+    if (suite) {
+      const s = { total: rows.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0 };
+      rows.forEach((r) => { s[r.status === 'Skipped' ? 'Not Run' : r.status] = (s[r.status] || 0) + 1; });
+      $('#suiteSummary').innerHTML = `<div class="row"><h2>${esc(suite.name)} · ${rows.length} cases</h2><span class="spacer"></span><small class="muted">${build ? esc(buildLabel(build)) : 'All builds'}</small></div><div style="margin-top:10px">${stackBar(s)}</div>`;
+    } else {
+      $('#suiteSummary').innerHTML = `<div class="row"><h2>${rows.length} test cases</h2><span class="spacer"></span>${TL.suites.map((s) => `<span class="tag brand">${esc(s.name)}: ${s.cases}</span>`).join('')}</div>`;
+    }
+    draw();
+  }
+
+  function draw() {
+    const q = st.q.toLowerCase();
+    const list = rows.filter((r) => (!q || `${r.case_id} ${r.scenario} ${r.feature}`.toLowerCase().includes(q)) && (!st.module || r.module === st.module)
+      && (!st.status || r.status === st.status) && (!st.priority || r.priority === st.priority) && (!st.tester || String(r.tester || '') === String((users.find((u) => String(u.id) === st.tester) || {}).name)));
+    $('#caseRows').innerHTML = list.slice(0, 500).map((r) => `
+      <tr class="clickable" data-id="${esc(r.case_id)}">
+        ${suite && can('suites.manage') ? `<td><input type="checkbox" class="sel" value="${esc(r.case_id)}" aria-label="Select ${esc(r.case_id)}"></td>` : ''}
+        <td class="cid">${esc(r.case_id)}</td><td class="wrap">${esc(r.scenario)}</td><td>${esc(r.module)}</td><td>${esc(r.priority)}</td><td>${esc(r.test_type)}</td>
+        <td>${suite ? esc(r.tester || '—') : (r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}</td>
+        <td>${(r.bugs || '').split(', ').filter(Boolean).map((b) => `<span class="tag warn">${esc(b)}</span>`).join('')}</td>
+        <td>${badge(r.status)}</td>
+        <td>${can('executions.record') ? '<button class="btn btn-sm exec">Execute</button>' : ''}</td>
+      </tr>`).join('') || '<tr><td colspan="10" class="empty">No test cases match these filters.</td></tr>';
+    $('#caseCount').textContent = `${list.length} shown${list.length > 500 ? ' (first 500 listed — narrow the filters)' : ''}`;
+    $$('#caseRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
+      if (e.target.closest('input')) return updateAssignBtn();
+      if (e.target.closest('.exec')) return openExecute(tr.dataset.id, suite, load);
+      openCase(tr.dataset.id, load);
+    }));
+  }
+
+  function updateAssignBtn() { const b = $('#assignSel'); if (b) b.disabled = !$$('.sel:checked').length; }
+
+  $('#fQ').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
+  $('#fModule').addEventListener('change', (e) => { st.module = e.target.value; draw(); });
+  $('#fStatus').addEventListener('change', (e) => { st.status = e.target.value; draw(); });
+  $('#fPriority').addEventListener('change', (e) => { st.priority = e.target.value; draw(); });
+  $('#fTester')?.addEventListener('change', (e) => { st.tester = e.target.value; draw(); });
+  $('#selAll')?.addEventListener('change', (e) => { $$('.sel').forEach((c) => (c.checked = e.target.checked)); updateAssignBtn(); });
+  $('#newCase')?.addEventListener('click', () => openCaseForm(null, suite, load));
+  if ($('#runSuite')) {
+    const phase = suite.kind.toLowerCase();
+    const n = (await automatedCases()).filter((c) => c.phase === phase && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
+    const btn = $('#runSuite');
+    btn.textContent = n ? `▶ Run ${suite.name} on ${envName()} (${n} automated)` : `No automated ${suite.name} cases yet`;
+    btn.disabled = !n;
+    btn.title = n ? 'Starts a real run in a visible Chromium window' : 'Automate approved cases first — you can still execute cases by hand below';
+    btn.addEventListener('click', () => startRun({ phases: [phase] }));
+  }
+  $('#addToSuite')?.addEventListener('click', () => openAddToSuite(suite, load));
+  $('#assignSel')?.addEventListener('click', () => {
+    const ids = $$('.sel:checked').map((c) => c.value);
+    openModal(`Assign ${ids.length} case(s)`, `<label>Tester<select name="tester" required>${options(users, 'id', (u) => u.name, '', 'Choose…')}</select></label>`, {
+      submitLabel: 'Assign', onSubmit: async (f) => { await api(`/api/suites/${suite.id}/assign`, { tester_id: Number(f.get('tester')), case_ids: ids }); toast('Assigned.'); load(); } });
+  });
+  await load();
+}
+
+TL.views.suite = async (root, kind) => {
+  const suite = TL.suites.find((s) => s.kind === kind);
+  if (!suite) throw new Error('Unknown suite.');
+  await caseTable(root, { suite, title: `${suite.name} ${kind === 'Regression' ? 'Suite' : 'Testing'}`, intro: SUITE_TEXT[kind] || '' });
+};
+
+TL.views.cases = async (root) => {
+  await caseTable(root, { suite: null, title: 'Test Case Management', intro: 'Every test case once — the same case can belong to several suites without copies.' });
+};
+
+// ---------- case details ----------
+async function openCase(caseId, onChange) {
+  const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
+  const f = (label, value) => `<div class="field"><span>${label}</span><span class="pre">${esc(value) || '<span class="muted">—</span>'}</span></div>`;
+  openDrawer(`
+    <div class="d-head"><div><div class="cid">${esc(c.case_id)}</div><h2>${esc(c.scenario)}</h2></div><span class="spacer"></span>
+      ${can('executions.record') ? '<button class="btn btn-primary btn-sm" id="dExec">Execute</button>' : ''}
+      ${can('cases.edit') ? '<button class="btn btn-sm" id="dEdit">Edit</button>' : ''}
+      <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
+    <div class="d-body">
+      <section class="stack">${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
+      <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('') || '<p class="muted">Not in any suite.</p>'}</section>
+      <section><h3>Related bugs</h3>${c.bugs.map((b) => `<div class="row"><a href="#/retest" class="cid" data-bug="${b.id}">${esc(b.ado_id || 'L' + b.id)}</a><span>${esc(b.title)}</span><span class="tag">${esc(b.ado_state)}</span></div>`).join('') || '<p class="muted">None linked.</p>'}</section>
+      <section><h3>Execution history (${c.executions.length})</h3><div class="history">${c.executions.map((e) => `
+        <div class="h"><div class="row">${badge(e.status === 'Skipped' ? 'Not Run' : e.status)}<b>${esc(e.environment || '')} ${esc(e.build_number || '')}</b><span class="muted">${esc(e.suite || '')}</span><span class="spacer"></span><small class="muted">${fmtDate(e.created_at)}</small></div>
+          <small class="muted">${esc(e.tester_label || '')}${e.source === 'automation' ? ' · automated' : e.source === 'import' ? ' · imported history' : ''}</small>
+          ${e.actual_result ? `<div class="pre">${esc(e.actual_result)}</div>` : ''}${e.remarks ? `<small class="muted pre">${esc(e.remarks)}</small>` : ''}
+          ${(e.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
+      ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}</small>`).join('<br>')}</section>` : ''}
+    </div>`);
+  $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
+  $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
+  $$('[data-bug]').forEach((a) => a.addEventListener('click', () => setTimeout(() => TL.openBug(a.dataset.bug), 300)));
+}
+
+// ---------- create / edit a case ----------
+function openCaseForm(c, suite, onSaved) {
+  const v = (k) => esc(c?.[k] || '');
+  openModal(c ? `Edit ${c.case_id}` : 'New test case', `
+    <div class="grid-2">
+      <label>Test Case ID<input name="case_id" value="${v('case_id')}" ${c ? 'disabled' : 'required'} placeholder="e.g. SAN-LV-030"></label>
+      <label>Priority<select name="priority">${['P0', 'P1', 'P2', 'P3'].map((p) => `<option ${p === (c?.priority || 'P1') ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Module<input name="module" value="${v('module')}"></label>
+      <label>Feature<input name="feature" value="${v('feature')}"></label>
+    </div>
+    <label>Test scenario<input name="scenario" value="${v('scenario')}" required></label>
+    <label>Preconditions<textarea name="preconditions">${v('preconditions')}</textarea></label>
+    <label>Test steps<textarea name="steps" style="min-height:110px">${v('steps')}</textarea></label>
+    <label>Expected result<textarea name="expected">${v('expected')}</textarea></label>
+    <div class="grid-2"><label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
+    ${c ? '' : `<label>Suites<select name="suites" multiple size="4">${TL.suites.map((s) => `<option value="${s.id}" ${suite && s.id === suite.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`}</div>`, {
+    wide: true, submitLabel: c ? 'Save changes' : 'Create test case',
+    onSubmit: async (f) => {
+      const body = Object.fromEntries(['case_id', 'priority', 'module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'test_type'].map((k) => [k, f.get(k)]));
+      if (c) { await api(`/api/cases/${encodeURIComponent(c.case_id)}`, body, 'PUT'); toast('Saved. The previous version is kept in the edit history.'); }
+      else { body.suites = f.getAll('suites').map(Number); await api('/api/cases', body); toast(`${body.case_id.toUpperCase()} created.`); TL.suites = await api('/api/suites'); }
+      await onSaved?.();
+    } });
+}
+
+function openAddToSuite(suite, onDone) {
+  openModal(`Add existing cases to ${suite.name}`, `
+    <p class="muted">Search the case library and tick the cases to add. Cases are linked, never copied.</p>
+    <input type="search" id="addQ" placeholder="Search ID or scenario (at least 2 characters)…">
+    <div class="table-wrap" style="max-height:340px"><table class="t"><tbody id="addRows"><tr><td class="empty">Type to search.</td></tr></tbody></table></div>
+    <label>Reason<input name="reason" value="Added to ${esc(suite.name)}" required></label>`, {
+    wide: true, submitLabel: 'Add selected',
+    onSubmit: async (f) => {
+      const ids = $$('.addSel:checked').map((c) => c.value);
+      if (!ids.length) throw new Error('Tick at least one case.');
+      await api(`/api/suites/${suite.id}/cases`, { case_ids: ids, reason: f.get('reason') }); toast(`${ids.length} case(s) added.`); TL.suites = await api('/api/suites'); await onDone?.();
+    } });
+  let timer;
+  $('#addQ').addEventListener('input', (e) => {
+    clearTimeout(timer); const q = e.target.value.trim(); if (q.length < 2) return;
+    timer = setTimeout(async () => {
+      const rows = await api('/api/cases?q=' + encodeURIComponent(q));
+      $('#addRows').innerHTML = rows.slice(0, 100).map((r) => `<tr><td><input type="checkbox" class="addSel" value="${esc(r.case_id)}" ${(r.suites || '').includes(suite.name) ? 'disabled checked' : ''}></td><td class="cid">${esc(r.case_id)}</td><td>${esc(r.scenario)}</td><td>${(r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag">${esc(s)}</span>`).join('')}</td></tr>`).join('') || '<tr><td class="empty">No match.</td></tr>';
+    }, 250);
+  });
+}
+
+// ---------- execute a case (append-only result) ----------
+async function openExecute(caseId, suite, onDone) {
+  const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
+  const build = currentBuild();
+  openModal(`Execute ${c.case_id}`, `
+    <div class="banner"><div><b>${esc(c.scenario)}</b><br><small>${esc(c.module)}${c.feature ? ' · ' + esc(c.feature) : ''}</small></div></div>
+    <details open><summary><b>Steps and expected result</b></summary><div class="stack" style="margin-top:8px">
+      ${c.preconditions ? `<div class="field"><span>Preconditions</span><span class="pre">${esc(c.preconditions)}</span></div>` : ''}
+      <div class="field"><span>Steps</span><span class="pre">${esc(c.steps)}</span></div><div class="field"><span>Expected</span><span class="pre">${esc(c.expected)}</span></div></div></details>
+    <div class="grid-2">
+      <div class="field" style="grid-template-columns:1fr"><span>Environment and build</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+      <label>Suite<select name="suite_id">${options(c.suites, 'id', (s) => s.name, suite?.id, '— none —')}</select></label>
+    </div>
+    <div><div class="muted" style="font-size:13px;margin-bottom:6px">Result</div><div class="choice-row" id="statusChoices">
+      ${['Pass', 'Fail', 'Blocked', 'Not Run'].map((s) => `<button type="button" class="choice ${s.replace(' ', '')}" data-s="${s}">${s}</button>`).join('')}</div></div>
+    <label>Actual result<textarea name="actual_result" placeholder="What actually happened (required for Fail and Blocked)"></textarea></label>
+    <label>Remarks<input name="remarks"></label>
+    <label>Screenshots / attachments<input type="file" name="files" id="execFiles" multiple accept="image/*,.pdf,.txt,.log,.zip"></label>`, {
+    wide: true, submitLabel: 'Save result',
+    onSubmit: async (f) => {
+      const status = $('#statusChoices .on')?.dataset.s; if (!status) throw new Error('Choose a result.');
+      const attachments = await readFiles($('#execFiles'));
+      await api('/api/executions', { case_id: c.case_id, environment: TL.env, suite_id: Number(f.get('suite_id')) || null, status, actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
+      toast(`${c.case_id}: ${status} recorded.`); await onDone?.();
+    } });
+  $$('#statusChoices .choice').forEach((b) => b.addEventListener('click', () => { $$('#statusChoices .choice').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }));
+}
+
+// ---------- Environments & Builds ----------
+// Each environment is always tested on its latest build. Earlier builds are
+// kept only as history (for reports); nobody needs to choose them.
+TL.views.builds = async (root) => {
+  await refreshBuilds();
+  const builds = await api('/api/builds');
+  root.innerHTML = `
+    <div class="page-head"><div><h1>Environments & Builds</h1><p>Every environment is tested on its <b>current (latest) build</b>. Automated runs update it automatically when they read a new build on screen; you can also set it here.</p></div></div>
+    <div class="grid-3">${TL.envs.map((e) => `
+      <section class="panel env-card-big" style="${e.environment === 'PRODUCTION' ? 'border-color:#f3c9c4' : ''}">
+        <div class="row"><h2>${e.environment === 'PRODUCTION' ? '🔒 ' : ''}${esc(e.name)}</h2><span class="spacer"></span>${e.environment === TL.env ? '<span class="tag brand">selected</span>' : `<button class="btn btn-sm" data-use="${e.environment}">Test here</button>`}</div>
+        <div class="muted">Current build</div>
+        <div class="bn">${esc(e.build?.build_number || '—')}</div>
+        <small class="muted">${e.build ? `${e.build.source === 'detected' ? 'Detected by an automated run' : e.build.source === 'history' ? 'From the build history' : 'Set manually'} · ${fmtDate(e.build.created_at)}` : 'No build known yet'}</small>
+        ${e.build?.release_notes ? `<small class="pre">${esc(e.build.release_notes)}</small>` : ''}
+        ${can('builds.manage') ? `<button class="btn btn-sm" data-set="${e.environment}">Set new current build…</button>` : ''}
+        ${e.build ? `<button class="btn btn-sm btn-ghost" data-sum="${e.build.id}">What needs testing on this build</button>` : ''}
+      </section>`).join('')}</div>
+    <details class="panel"><summary><b>Build history</b> <small class="muted">(kept for reports — ${builds.length} builds)</small></summary>
+      <div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Environment</th><th>Build</th><th>Pass</th><th>Fail</th><th>Blocked</th><th>Retests</th><th>Source</th><th>Became current</th></tr></thead>
+      <tbody>${builds.map((b) => `<tr><td>${esc(envName(b.environment))}</td><td class="mono">${esc(b.build_number)}</td><td>${b.results.Pass || 0}</td><td>${b.results.Fail || 0}</td><td>${b.results.Blocked || 0}</td><td>${b.retests}</td><td><span class="tag">${esc(b.source)}</span></td><td><small>${fmtDate(b.created_at)}</small></td></tr>`).join('')}</tbody></table></div></details>`;
+  $$('[data-use]', root).forEach((b) => b.addEventListener('click', () => switchEnv(b.dataset.use)));
+  $$('[data-sum]', root).forEach((b) => b.addEventListener('click', () => openBuild(Number(b.dataset.sum))));
+  $$('[data-set]', root).forEach((b) => b.addEventListener('click', () => openModal(`New current build for ${envName(b.dataset.set)}`, `
+    <label>Build number<input name="build_number" required placeholder="e.g. 3.7.19 (20261128)"></label>
+    <label>Release notes<textarea name="release_notes" placeholder="Fixes, new features, known issues…"></textarea></label>
+    <p class="muted">The previous build's results stay in the history. Bugs verified earlier will not be retested again unless they change in ADO.</p>`, {
+    submitLabel: 'Set as current build', onSubmit: async (f) => {
+      await api(`/api/environments/${b.dataset.set}/build`, Object.fromEntries(f)); toast(`${envName(b.dataset.set)} is now on build ${f.get('build_number')}.`); await refreshBuilds(); route();
+    } })));
+};
+
+async function openBuild(id) {
+  const s = await api(`/api/builds/${id}/summary`);
+  openDrawer(`
+    <div class="d-head"><div><small class="muted">${esc(envName(s.build.environment))} · current build</small><h2 class="mono">${esc(s.build.build_number)}</h2></div><span class="spacer"></span><button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
+    <div class="d-body">
+      <div class="field"><span>Previous build</span><span class="mono">${esc(s.previous ? s.previous.build_number : '—')}</span></div>
+      <section><h3>Bugs needing retest (${s.retestQueue.length})</h3>${s.retestQueue.map((b) => `<div class="row"><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><span>${esc(b.title)}</span><small class="muted">${esc(b.reason)}</small></div>`).join('') || '<p class="muted">None — no needless retests.</p>'}</section>
+      <section><h3>New bugs since the previous build (${s.newBugs.length})</h3>${s.newBugs.slice(0, 30).map((b) => `<div class="row"><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><span>${esc(b.title)}</span></div>`).join('') || '<p class="muted">None.</p>'}</section>
+      <section><h3>New test cases since the previous build (${s.newCases.length})</h3>${s.newCases.slice(0, 30).map((c) => `<div class="row"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">None.</p>'}${s.newCases.length > 30 ? `<small class="muted">…and ${s.newCases.length - 30} more</small>` : ''}</section>
+      <section><h3>Regression ready to execute</h3><p>${s.regressionCases} cases. <a href="#/suite/Regression">Open the Regression Suite</a> · <a href="#/suite/Sanity">Sanity</a> · <a href="#/runs">Automation Runs</a></p></section>
+    </div>`);
+}

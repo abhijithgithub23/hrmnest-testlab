@@ -1,0 +1,176 @@
+// ------------------------------------------------------------------
+// Bugs, bug ↔ test-case links, retesting and the Retesting queue.
+// ADO live sync is not connected yet (decision pending): bugs come from a
+// CSV exported from ADO, or are entered by hand. Re-importing updates the
+// existing record by ADO ID, so duplicates cannot happen.
+// ------------------------------------------------------------------
+const { route, sendJson, HttpError } = require('../http');
+const { all, get, run, transaction, setting } = require('../db');
+const { audit } = require('../auth');
+const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified } = require('../workflow');
+const { saveAttachments, buildForResult } = require('./testing');
+
+function withStatus(bug) {
+  const d = retestDecision(bug);
+  const v = lastVerified(bug.id);
+  const l = lastRetest(bug.id);
+  return { ...bug, pending: d.pending, queue_reason: d.reason, verified_in: v?.build_number || null, last_retest: l ? `${l.result} (${l.build_number || '?'})` : null,
+    cases: all('SELECT case_id FROM bug_cases WHERE bug_id = ?', bug.id).map((c) => c.case_id) };
+}
+
+route('GET', '/api/findings', 'bugs.view', ({ res }) => {
+  sendJson(res, 200, all("SELECT * FROM findings ORDER BY found_on DESC, finding_id DESC"));
+});
+
+route('GET', '/api/ado/status', 'bugs.view', ({ res }) => {
+  sendJson(res, 200, { connected: !!process.env.ADO_PAT, url: setting('ado.url'), note: process.env.ADO_PAT ? 'Token present — live sync will be enabled after the ADO decision.' : 'Not connected: waiting for the ADO access decision. Import a CSV export from ADO instead.' });
+});
+
+route('GET', '/api/bugs', 'bugs.view', ({ res, query }) => {
+  const where = []; const args = [];
+  if (query.q) { where.push('(ado_id LIKE ? OR title LIKE ?)'); args.push(`%${query.q}%`, `%${query.q}%`); }
+  if (query.module) { where.push('module LIKE ?'); args.push(`%${query.module}%`); }
+  if (query.state) { where.push('ado_state = ?'); args.push(query.state); }
+  if (query.severity) { where.push('severity LIKE ?'); args.push(`%${query.severity}%`); }
+  if (query.since) { where.push('datetime(created_at) >= datetime(?)'); args.push(query.since); }
+  let rows = all(`SELECT * FROM bugs ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY CAST(ado_id AS INTEGER) DESC, id DESC`, ...args).map(withStatus);
+  if (query.view === 'pending') rows = rows.filter((b) => b.pending);
+  if (query.view === 'verified') rows = rows.filter((b) => b.verified_in && !b.pending);
+  if (query.view === 'new') rows = rows.filter((b) => !b.last_retest);
+  sendJson(res, 200, rows);
+});
+
+route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ? OR ado_id = ?', params.id, params.id);
+  if (!bug) throw new HttpError(404, 'Bug not found.');
+  const out = withStatus(bug);
+  out.caseDetails = all('SELECT tc.case_id, tc.scenario, tc.module FROM bug_cases bc JOIN test_cases tc ON tc.case_id = bc.case_id WHERE bc.bug_id = ?', bug.id);
+  out.retests = all(`SELECT r.*, b.build_number, u.name AS tester FROM retests r LEFT JOIN builds b ON b.id = r.build_id LEFT JOIN users u ON u.id = r.tester_id
+                     WHERE r.bug_id = ? ORDER BY r.id DESC`, bug.id);
+  for (const r of out.retests) r.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'retest' AND owner_id = ?", r.id);
+  sendJson(res, 200, out);
+});
+
+const BUG_FIELDS = ['title', 'description', 'repro_steps', 'module', 'severity', 'priority', 'assigned_to', 'ado_state', 'found_in_build', 'fixed_in_build'];
+
+/** Inserts or updates a bug by ADO id. Returns 'added' | 'updated' | 'unchanged'. */
+function upsertBug(data, source) {
+  const adoId = data.ado_id ? String(data.ado_id).trim() : null;
+  const existing = adoId ? get('SELECT * FROM bugs WHERE ado_id = ?', adoId) : null;
+  if (!existing) {
+    run(`INSERT INTO bugs (ado_id, ${BUG_FIELDS.join(', ')}, ado_rev, ado_changed_at, source, last_synced) VALUES (?, ${BUG_FIELDS.map(() => '?').join(', ')}, ?, ?, ?, datetime('now'))`,
+      adoId, ...BUG_FIELDS.map((f) => data[f] ?? ''), Number(data.ado_rev) || 1, data.ado_changed_at || null, source);
+    return 'added';
+  }
+  const changed = BUG_FIELDS.some((f) => data[f] !== undefined && String(data[f]) !== String(existing[f] ?? ''));
+  if (!changed) { run("UPDATE bugs SET last_synced = datetime('now') WHERE id = ?", existing.id); return 'unchanged'; }
+  // A real change in ADO raises the revision; the Retesting queue uses that to bring a verified bug back.
+  const newRev = Number(data.ado_rev) || (existing.ado_rev || 1) + 1;
+  run(`UPDATE bugs SET ${BUG_FIELDS.map((f) => `${f} = ?`).join(', ')}, ado_rev = ?, ado_changed_at = ?, last_synced = datetime('now') WHERE id = ?`,
+    ...BUG_FIELDS.map((f) => data[f] ?? existing[f]), newRev, data.ado_changed_at || new Date().toISOString(), existing.id);
+  return 'updated';
+}
+
+/** Parses a CSV exported from ADO (header names as ADO shows them). */
+function parseCsv(text) {
+  const rows = []; let row = []; let cell = ''; let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch; }
+    else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+const CSV_MAP = {
+  ado_id: ['id', 'work item id', 'bug id'], title: ['title'], description: ['description'], repro_steps: ['repro steps', 'steps to reproduce'],
+  module: ['area path', 'module', 'area'], severity: ['severity'], priority: ['priority'], assigned_to: ['assigned to'], ado_state: ['state', 'status'],
+  found_in_build: ['found in', 'found in build', 'build'], fixed_in_build: ['integration build', 'fixed in build', 'resolved in build'], ado_rev: ['rev', 'revision'], ado_changed_at: ['changed date'],
+};
+
+route('POST', '/api/bugs/import-csv', 'bugs.import', ({ res, body, user }) => {
+  const rows = parseCsv(String(body.csv || '').replace(/^﻿/, ''));
+  if (rows.length < 2) throw new HttpError(400, 'The CSV has no data rows.');
+  const header = rows[0].map((h) => h.trim().toLowerCase());
+  const col = Object.fromEntries(Object.entries(CSV_MAP).map(([field, names]) => [field, header.findIndex((h) => names.includes(h))]));
+  if (col.ado_id < 0 || col.title < 0) throw new HttpError(400, 'The CSV needs at least the columns "ID" and "Title".');
+  const tally = { added: 0, updated: 0, unchanged: 0 };
+  transaction(() => {
+    for (const r of rows.slice(1)) {
+      const data = Object.fromEntries(Object.entries(col).filter(([, i]) => i >= 0).map(([f, i]) => [f, (r[i] || '').trim()]));
+      if (!data.ado_id || !data.title) continue;
+      tally[upsertBug(data, 'ado')]++;
+    }
+  });
+  audit(user, 'bugs.import', 'bugs', '', tally);
+  sendJson(res, 200, tally);
+});
+
+route('POST', '/api/bugs', 'bugs.import', ({ res, body, user }) => {
+  if (!body.title?.trim()) throw new HttpError(400, 'Title is required.');
+  if (body.ado_id && get('SELECT 1 FROM bugs WHERE ado_id = ?', String(body.ado_id).trim())) throw new HttpError(409, `Bug ${body.ado_id} already exists.`);
+  upsertBug(body, body.ado_id ? 'ado' : 'manual');
+  const bug = body.ado_id ? get('SELECT id FROM bugs WHERE ado_id = ?', String(body.ado_id).trim()) : get('SELECT id FROM bugs ORDER BY id DESC LIMIT 1');
+  audit(user, 'bug.create', 'bug', bug.id, { ado_id: body.ado_id, title: body.title });
+  sendJson(res, 200, { id: bug.id });
+});
+
+route('PUT', '/api/bugs/:id', 'bugs.import', ({ res, params, body, user }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ?', params.id); if (!bug) throw new HttpError(404, 'Bug not found.');
+  const result = upsertBug({ ...bug, ...body, ado_id: bug.ado_id }, bug.source);
+  if (!bug.ado_id) run(`UPDATE bugs SET ${BUG_FIELDS.map((f) => `${f} = ?`).join(', ')} WHERE id = ?`, ...BUG_FIELDS.map((f) => body[f] ?? bug[f]), bug.id);
+  audit(user, 'bug.update', 'bug', bug.id, { result });
+  sendJson(res, 200, { ok: true });
+});
+
+route('POST', '/api/bugs/:id/cases', 'bugs.import', ({ res, params, body, user }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ?', params.id); if (!bug) throw new HttpError(404, 'Bug not found.');
+  const caseId = String(body.case_id || '').trim().toUpperCase();
+  if (!get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) throw new HttpError(404, `Test case ${caseId} does not exist. Create it first in Test Cases.`);
+  run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bug.id, caseId, user.id);
+  audit(user, 'bug.link-case', 'bug', bug.id, { case: caseId });
+  sendJson(res, 200, { ok: true });
+});
+
+// ---------- retest (append-only) + automatic Regression update ----------
+route('POST', '/api/bugs/:id/retests', 'retest.execute', ({ res, params, body, user }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ?', params.id); if (!bug) throw new HttpError(404, 'Bug not found.');
+  if (!RETEST_RESULTS.includes(body.result)) throw new HttpError(400, `Result must be one of ${RETEST_RESULTS.join(', ')}.`);
+  const build = buildForResult(body); if (!build) throw new HttpError(400, 'Choose the environment you retested on.');
+  if (!String(body.actual_result || '').trim()) throw new HttpError(400, 'Describe the actual result you observed.');
+  const caseIds = [].concat(body.case_ids || []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);
+  for (const c of caseIds) if (!get('SELECT 1 FROM test_cases WHERE case_id = ?', c)) throw new HttpError(404, `Test case ${c} does not exist.`);
+  const wantsNewCase = !!body.new_case?.scenario?.trim();
+  if (!caseIds.length && !wantsNewCase && !all('SELECT 1 FROM bug_cases WHERE bug_id = ?', bug.id).length) {
+    throw new HttpError(400, 'Link a related test case, or let Test Lab create one from this bug.');
+  }
+  // Suites to add the bug's cases to when it is VERIFIED (Regression and/or E2E)
+  const suiteKinds = [].concat(body.suites ?? ['Regression']).filter((k) => ['Regression', 'E2E'].includes(k));
+
+  let outcome = []; let retestId; let createdCase = null;
+  transaction(() => {
+    if (wantsNewCase) createdCase = createCaseFromBug(bug, body.new_case, user.id);
+    const allCases = [...new Set([...caseIds, ...(createdCase ? [createdCase] : []), ...all('SELECT case_id FROM bug_cases WHERE bug_id = ?', bug.id).map((c) => c.case_id)])];
+    retestId = run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks, ado_rev_at_retest, ado_state_at_retest)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, bug.id, allCases.join(', '), build.id, build.environment, user.id, body.result, body.actual_result, body.remarks || '', bug.ado_rev || 0, bug.ado_state || '').lastInsertRowid;
+    allCases.forEach((c) => run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bug.id, c, user.id));
+    // Verified → the bug moves to "Verified" and its cases go into the chosen suites.
+    // Other results → cases are only linked (the bug stays in the retest queue).
+    outcome = body.result === 'Verified'
+      ? addToSuites(bug, allCases, build.build_number, user.id, suiteKinds)
+      : allCases.map((c) => ({ caseId: c, action: 'linked to the bug (suites change only when Verified)' }));
+    if (createdCase) outcome.unshift({ caseId: createdCase, action: 'test case created from the bug' });
+  });
+  saveAttachments('retest', retestId, body.attachments, user.id);
+  // ADO write-back is prepared, never sent automatically (needs ado.write + an explicit click per bug; ADO not connected yet)
+  const adoComment = `Retest ${body.result} on ${build.environment} build ${build.build_number} by ${user.name}: ${body.actual_result}${body.remarks ? ' — ' + body.remarks : ''}`;
+  run("UPDATE retests SET ado_update = ? WHERE id = ?", `prepared: ${adoComment}`, retestId);
+  audit(user, 'retest.record', 'bug', bug.id, { result: body.result, build: build.build_number, regression: outcome });
+  sendJson(res, 200, { id: retestId, regression: outcome, createdCase, adoComment });
+});
+
+module.exports = { upsertBug };
