@@ -3,6 +3,7 @@
 //  - which bugs need a retest in a build (the "next-build" rule)
 //  - automatic Regression Suite update after a retest
 //  - current verification state of a bug
+//  - the test case lifecycle (Proposed → Awaiting approval → Approved → Active …)
 // ------------------------------------------------------------------
 const { all, get, run, settingList } = require('./db');
 
@@ -116,4 +117,58 @@ function latestStatus(caseId, buildId) {
   return row?.status || 'Not Run';
 }
 
-module.exports = { RETEST_RESULTS, retestDecision, updateRegressionSuite, addToSuites, createCaseFromBug, lastRetest, lastVerified, latestStatus, all };
+// ---------- test case lifecycle (moved from HRMNest Sanity) ----------
+// proposed           written, not yet checked by a reviewer
+// awaiting-approval  automated and verified by its author; waiting for a reviewer
+// approved           approved, not yet in the daily automated runs
+// active             in the automated runs (only Active cases run, unless a tester asks
+//                    for a verification run on the Runs page)
+// needs-maintenance  the app changed and the automated test must be fixed; it does not run
+// retired            the feature is gone or the case is covered elsewhere
+// Approvals: anyone may approve for now (tester's decision, 27-Nov-2026); every change is
+// kept in case_state_history with the tester's name.
+const CASE_STATES = ['proposed', 'awaiting-approval', 'approved', 'active', 'needs-maintenance', 'retired'];
+const STATE_LABELS = {
+  proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved',
+  active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired',
+};
+// The changes allowed from each state (the same as in HRMNest Sanity's tester UI)
+const STATE_TRANSITIONS = {
+  proposed: ['awaiting-approval', 'retired'],
+  'awaiting-approval': ['approved', 'active', 'proposed', 'retired'],
+  approved: ['active', 'needs-maintenance', 'retired'],
+  active: ['needs-maintenance', 'retired'],
+  'needs-maintenance': ['awaiting-approval', 'retired'],
+  retired: ['proposed'],
+};
+// These changes need a reason, so the history explains them
+const NEEDS_REASON = ['proposed', 'needs-maintenance', 'retired'];
+
+/**
+ * Changes the state of one or more cases, all or nothing.
+ * automatedIds = Set of case IDs that have an automated test (only those can become Active).
+ * Returns [{ caseId, from, to }]. Throws an Error naming the first case that cannot change.
+ */
+function changeCaseStates(caseIds, to, note, user, automatedIds) {
+  if (!CASE_STATES.includes(to)) throw new Error(`Unknown state "${to}".`);
+  const reason = String(note || '').trim();
+  if (NEEDS_REASON.includes(to) && !reason) throw new Error(`Please give a reason for "${STATE_LABELS[to]}".`);
+  const ids = [...new Set(caseIds.map((c) => String(c).trim().toUpperCase()).filter(Boolean))];
+  if (!ids.length) throw new Error('Choose at least one test case.');
+  const changes = ids.map((caseId) => {
+    const tc = get('SELECT case_id, state FROM test_cases WHERE case_id = ?', caseId);
+    if (!tc) throw new Error(`${caseId} is not in the case list.`);
+    if (!STATE_TRANSITIONS[tc.state]?.includes(to)) throw new Error(`${caseId}: ${STATE_LABELS[tc.state] || tc.state} → ${STATE_LABELS[to]} is not an allowed change.`);
+    if (to === 'active' && !automatedIds.has(caseId)) throw new Error(`${caseId} has no automated test yet, so it cannot become Active.`);
+    return { caseId, from: tc.state, to };
+  });
+  for (const c of changes) {
+    run('UPDATE test_cases SET state = ? WHERE case_id = ?', c.to, c.caseId);   // the content is unchanged, so no new version
+    run('INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, ?, ?, ?, ?, ?)',
+      c.caseId, c.from, c.to, user?.id ?? null, user?.name ?? 'system', reason);
+  }
+  return changes;
+}
+
+module.exports = { RETEST_RESULTS, retestDecision, updateRegressionSuite, addToSuites, createCaseFromBug, lastRetest, lastVerified, latestStatus, all,
+  CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates };

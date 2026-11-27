@@ -34,6 +34,16 @@ function can(permission) {
   return !!TL.me && (TL.me.permissions.includes('*') || TL.me.permissions.includes(permission));
 }
 
+/** Test case states (Approvals). Only Active cases run in automated runs. */
+const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired', 'not-in-list': 'Not in the case list' };
+
+/** A small tag for a case that is not Active (Active needs no tag in lists). */
+function stateTag(state) {
+  if (!state || state === 'active') return '';
+  const cls = state === 'awaiting-approval' ? 'warn' : state === 'approved' ? 'brand' : '';
+  return `<span class="tag ${cls}" title="Case state (see Approvals)">${esc(CASE_STATE_LABELS[state] || state)}</span>`;
+}
+
 /** Coloured status badge (Pass, Fail, Blocked, Not Run, Verified, Reopened, Unable to Test, Pending). */
 function badge(status) {
   const cls = { 'Not Run': 'NotRun', 'Unable to Test': 'Unable' }[status] || status;
@@ -113,15 +123,22 @@ function stackBar(s) {
     <div class="legend"><span>✔ ${s.Pass} pass</span><span>✖ ${s.Fail} fail</span><span>■ ${s.Blocked} blocked</span><span>○ ${s['Not Run']} not run</span></div>`;
 }
 
-/** Automated cases (from the spec files), cached. */
-async function automatedCases() {
-  if (!TL.automated) TL.automated = (await api('/api/options')).cases;
+/** Automated cases (from the spec files, with their state), cached; fresh = ask the server again. */
+async function automatedCases(fresh = false) {
+  if (!TL.automated || fresh) {
+    const options = await api('/api/options');
+    TL.automated = options.cases;
+    TL.accountRoles = options.accountRoles;     // the test accounts "Run as" can use
+    TL.writesApproved = options.writesApproved; // organisations where tests may write
+  }
   return TL.automated;
 }
 
 /**
  * Starts a real automated run on the environment chosen in the top bar.
- * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional).
+ * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional),
+ * includeUnapproved (a verification run: also cases not yet Active).
+ * The "Run as" logins chosen on the Runs page are sent along.
  * Several runs can go at once on different environments.
  */
 async function startRun(what) {

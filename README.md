@@ -8,13 +8,19 @@ Test management, bug retesting and UI automation for HRMNest, in one application
 - **Dashboard and Reports:** Excel (CSV) and PDF export.
 - **Automation Runs:** real headed Playwright runs on US13 / US3 / Production. Production is gated by a run code.
 
+HRMNest Sanity is being merged in (plan and decisions: `docs/MERGE-PLAN.md`). Added so far:
+**Approvals** (only Active cases run), test accounts for every role under **Run as**, the write
+guard and page watcher for the moved tests, and Test Lab opening only on this computer by default.
+
 ## Start
 
-```powershell
-npm run dashboard      # then open http://localhost:4600
+```bash
+npm install            # once
+npm run dashboard      # then open http://localhost:4600 (this computer only)
+npm run validate       # after every change: checks on a copy of the database
 ```
 
-The first start shows **Create the first Admin**. The Admin then adds testers (Testers & Users) and adjusts roles (Roles & Permissions).
+The first start shows **Who is testing?**: pick your name or add yourself, then add your HRMNest logins under **My HRMNest logins** and mark which test account each one plays ("Used in runs as").
 
 ## Where things are
 
@@ -23,11 +29,15 @@ The first start shows **Create the first Admin**. The Admin then adds testers (T
 | `dashboard/server.js` | Server entry. Also runs the one-time import of existing data |
 | `server/db.js` | SQLite schema (Node's built-in sqlite; data in `data/testlab.db`) |
 | `server/auth.js` | Passwords (scrypt), sessions, permissions, audit log |
-| `server/workflow.js` | **Testing rules**: retest queue (next build), automatic Regression update |
-| `server/routes/*.js` | API per area: access, testing, bugs, insights (dashboard/reports), automation |
+| `server/workflow.js` | **Testing rules**: retest queue (next build), automatic Regression update, test case lifecycle (Proposed → Active) |
+| `server/routes/*.js` | API per area: access, testing, bugs, insights (dashboard/reports), automation, approvals |
 | `server/importer.js` | One-time import: 46 Smoke + 181 Sanity + 654 master cases, run history, builds, findings (sources only read) |
 | `dashboard/public/` | The web app (sign-in, screens in `js/views-*.js`) |
 | `pages/`, `tests/`, `utils/`, `reporters/` | Playwright automation (page objects, specs, helpers, run summary) |
+| `config/accountRoles.js` | The test accounts a run can use (Admin, Employee, Reporting Manager, HR, second organisation, QA organisation) |
+| `utils/fixtures.js` | Shared setup for the tests moved from HRMNest Sanity: signed-in page per account, write guard, page watcher, cleanup |
+| `scripts/validate.js` | `npm run validate`: rule and API checks on a copy of the database |
+| `docs/` | Developer prompt, merge plan |
 | `reports/` | One folder per automated run (kept forever) |
 
 ## Rules built in
@@ -46,8 +56,12 @@ The first start shows **Create the first Admin**. The Admin then adds testers (T
 - **Permissions** are checked on the server for every API call. The page also hides what a role cannot use.
 - **ADO:** not connected yet (decision pending). Import a CSV exported from ADO in Bug Retesting. Retest comments are prepared for ADO but never sent automatically.
 
-## Automation (unchanged)
+- **Approvals:** a case moves Proposed → Awaiting approval → Approved → Active (or Needs maintenance, Retired). Only Active cases run; each change keeps who, when and why.
 
-- `npm run smoke`, `npm run smoke:login`, … still work from the command line.
-- Test logins live only in `.env`.
+## Automation
+
+- `npm run smoke`, `npm run smoke:login`, … still work from the command line (logins from `.env`).
+- Runs started in the dashboard use the logins picked under **Run as** (saved encrypted in My HRMNest logins).
+- Smoke tests pause 400 ms between steps so they can be followed; the other types run without pauses. Always in a visible window.
+- Tests that create, edit or delete records (`@writes`) run only in organisations listed in Settings → Writes approved.
 - Production needs the run code and runs only `@prod-safe` cases.

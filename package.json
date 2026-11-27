@@ -8,7 +8,9 @@
     "smoke:login": "playwright test tests/smoke/login.spec.js",
     "smoke:navigation": "playwright test tests/smoke/navigation.spec.js",
     "report": "playwright show-report",
-    "dashboard": "node dashboard/server.js"
+    "dashboard": "node dashboard/server.js",
+    "validate": "node scripts/validate.js",
+    "list": "playwright test --list"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

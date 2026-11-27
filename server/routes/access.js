@@ -144,11 +144,28 @@ route('GET', '/api/settings', 'settings.manage', ({ res }) => {
   sendJson(res, 200, Object.fromEntries(all('SELECT key, value FROM settings').map((s) => [s.key, s.value])));
 });
 
+// Values some settings must have
+const SETTING_RULES = {
+  'network.share': (v) => (['on', 'off'].includes(v) ? null : 'Network sharing must be "on" or "off".'),
+  'writes.approved': (v) => (v.split(',').map((s) => s.trim()).filter(Boolean).every((s) => /^(US13|US3)\/[\w.-]+$/i.test(s))
+    ? null : 'Writes approved: write each as ENV/organisation, e.g. "US13/firescue, US13/max". Production can never be added.'),
+};
+
 route('PUT', '/api/settings', 'settings.manage', ({ res, body, user }) => {
   const allowed = all('SELECT key FROM settings').map((s) => s.key);
-  for (const [k, v] of Object.entries(body)) if (allowed.includes(k)) run('UPDATE settings SET value = ? WHERE key = ?', String(v), k);
+  for (const [k, v] of Object.entries(body)) {
+    const problem = SETTING_RULES[k]?.(String(v).trim());
+    if (problem) throw new HttpError(400, problem);
+  }
+  for (const [k, v] of Object.entries(body)) if (allowed.includes(k)) run('UPDATE settings SET value = ? WHERE key = ?', String(v).trim(), k);
   audit(user, 'settings.update', 'settings', '', body);
   sendJson(res, 200, { ok: true });
+});
+
+/** Where Test Lab is listening right now (set by dashboard/server.js at start). */
+route('GET', '/api/server-info', 'signed-in', ({ res }) => {
+  const host = process.env.TESTLAB_BOUND_HOST || '127.0.0.1';
+  sendJson(res, 200, { host, port: Number(process.env.TESTLAB_BOUND_PORT) || null, shared: !['127.0.0.1', 'localhost', '::1'].includes(host) });
 });
 
 route('GET', '/api/audit', 'audit.view', ({ res, query }) => {

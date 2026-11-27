@@ -96,6 +96,13 @@ const REPORTS = {
       .map((e) => [e.created_at, e.case_id, e.suite || '', e.environment || '', e.build_number || '', e.tester_label || '', e.status, e.actual_result, e.source]) },
   newcases: { title: 'Test cases added (latest first)', columns: ['Test Case ID', 'Module', 'Scenario', 'Priority', 'Source', 'Created'],
     rows: () => all('SELECT * FROM test_cases ORDER BY datetime(created_at) DESC, case_id LIMIT 1000').map((t) => [t.case_id, t.module, t.scenario, t.priority, t.source, t.created_at]) },
+  approvals: { title: 'Approvals: test case state changes (latest 2000)', columns: ['When', 'Test Case ID', 'Scenario', 'From', 'To', 'By', 'Reason', 'Source'],
+    rows: () => {
+      const { STATE_LABELS } = require('../workflow');
+      const label = (s) => (s ? STATE_LABELS[s] || s : '(new)');
+      return all(`SELECT h.*, tc.scenario FROM case_state_history h LEFT JOIN test_cases tc ON tc.case_id = h.case_id ORDER BY h.id DESC LIMIT 2000`)
+        .map((h) => [h.created_at, h.case_id, h.scenario || '', label(h.from_state), label(h.to_state), h.changed_by_name, h.note, h.source]);
+    } },
 };
 
 function buildReport(kind) {

@@ -11,6 +11,7 @@ const MENU = [
     { id: 'suite/Regression', label: 'Regression Suite', icon: '↻', perm: 'cases.view' },
     { id: 'retest', label: 'Bug Retesting', icon: '🐞', perm: 'bugs.view' },
     { id: 'runs', label: 'Runs', icon: '▶', perm: 'runs.start' },
+    { id: 'approvals', label: 'Approvals', icon: '☑', perm: 'cases.view' },
   ] },
   { group: 'Reports', items: [{ id: 'reports', label: 'Reports', icon: '▤', perm: 'reports.view' }] },
   { group: 'Settings', items: [

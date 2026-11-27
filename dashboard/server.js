@@ -8,23 +8,30 @@
 //   bugs.js       bugs (CSV import now, ADO later), retesting, Regression auto-update
 //   insights.js   dashboard figures, reports, CSV / PDF export
 //   automation.js real headed Playwright runs (the original Test Lab feature)
+//   approvals.js  test case lifecycle: Proposed → Awaiting approval → Approved → Active
 // Data lives in data/testlab.db. Existing report folders are kept and read.
+//
+// Who can open it: only this computer by default. To share it on the network, set
+// Settings → "Share on the network" to on and restart (or TESTLAB_HOST=0.0.0.0 in .env).
+// Anyone who can open Test Lab can start runs with the saved HRMNest logins.
 // ------------------------------------------------------------------
 const http = require('http');
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
 
-require('../server/db');
+const { setting } = require('../server/db');
 require('../server/routes/access');
 require('../server/routes/testing');
 require('../server/routes/bugs');
 require('../server/routes/insights');
 require('../server/routes/testers');
 const automation = require('../server/routes/automation');
+require('../server/routes/approvals');
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');
 
 const PORT = Number(process.env.TESTLAB_PORT) || 4600;
+const HOST = process.env.TESTLAB_HOST || (setting('network.share') === 'on' ? '0.0.0.0' : '127.0.0.1');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 // Bring in existing data once (cases, runs, builds, findings). Sources are only read.
@@ -48,4 +55,9 @@ const server = http.createServer(async (req, res) => {
   sendFile(res, PUBLIC_DIR, file);
 });
 
-server.listen(PORT, () => console.log(`HRMNest Test Lab: http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => {
+  process.env.TESTLAB_BOUND_HOST = HOST;     // shown in Settings
+  process.env.TESTLAB_BOUND_PORT = String(PORT);
+  const where = HOST === '127.0.0.1' ? 'this computer only' : `shared on the network (${HOST})`;
+  console.log(`HRMNest Test Lab: http://localhost:${PORT}  (${where})`);
+});

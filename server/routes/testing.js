@@ -6,10 +6,10 @@ const path = require('path');
 const { route, sendJson, sendFile, HttpError } = require('../http');
 const { all, get, run, transaction } = require('../db');
 const { audit, can } = require('../auth');
-const { latestStatus } = require('../workflow');
+const { latestStatus, STATE_LABELS } = require('../workflow');
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];
-const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref'];
+const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref', 'basis', 'known_defects'];
 const ATTACH_DIR = path.resolve(__dirname, '../../data/attachments');
 
 /** Saves base64 uploads [{name, data}] and links them to an execution or retest. */
@@ -95,6 +95,9 @@ route('GET', '/api/cases/:caseId', 'cases.view', ({ res, params }) => {
                        WHERE e.case_id = ? ORDER BY e.id DESC LIMIT 200`, tc.case_id);
   for (const e of tc.executions) e.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'execution' AND owner_id = ?", e.id);
   tc.versions = all('SELECT v.changed_at, u.name AS changed_by FROM test_case_versions v LEFT JOIN users u ON u.id = v.changed_by WHERE v.case_id = ? ORDER BY v.id DESC', tc.case_id);
+  // Lifecycle: the state and every change of it (Approvals)
+  tc.stateLabel = STATE_LABELS[tc.state] || tc.state;
+  tc.stateHistory = all('SELECT from_state, to_state, changed_by_name, note, source, created_at FROM case_state_history WHERE case_id = ? ORDER BY id DESC', tc.case_id);
   sendJson(res, 200, tc);
 });
 
@@ -104,12 +107,14 @@ route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
   if (!body.scenario?.trim()) throw new HttpError(400, 'Test Scenario is required.');
   if (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) throw new HttpError(409, `${caseId} already exists — open it instead of creating a duplicate.`);
   transaction(() => {
-    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, 'manual', ?)`,
+    // A new case starts as a proposal: it is approved on the Approvals screen before it is automated
+    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, 'proposed', 'manual', ?)`,
       caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), user.id);
+    run("INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, '', 'proposed', ?, ?, 'Created in Test Lab')", caseId, user.id, user.name);
     for (const suiteId of body.suites || []) run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_by) VALUES (?, ?, ?, ?)', suiteId, caseId, 'Created in Test Lab', user.id);
   });
   audit(user, 'case.create', 'case', caseId);
-  sendJson(res, 200, { case_id: caseId });
+  sendJson(res, 200, { case_id: caseId, state: 'proposed' });
 });
 
 route('PUT', '/api/cases/:caseId', 'cases.edit', ({ res, params, body, user }) => {

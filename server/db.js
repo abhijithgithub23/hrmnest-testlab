@@ -103,13 +103,39 @@ CREATE TABLE IF NOT EXISTS hrm_accounts (
 -- ---------- settings and import bookkeeping ----------
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS imports (name TEXT PRIMARY KEY, done_at TEXT DEFAULT (datetime('now')), details TEXT);
+
+-- ---------- test case approvals (append-only) ----------
+-- Every change of a case's state (Proposed → Awaiting approval → Approved → Active …),
+-- who made it, when and why. Nothing here is ever changed or deleted.
+CREATE TABLE IF NOT EXISTS case_state_history (
+  id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,
+  changed_by INTEGER, changed_by_name TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT 'test-lab',
+  created_at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS ix_state_history_case ON case_state_history(case_id);
 `);
+
+/** Adds a column to an existing table once (never changes or drops existing data). */
+function addColumn(table, column, definition) {
+  const exists = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column);
+  if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+// Test case lifecycle and the extra facts the HRMNest Sanity catalog keeps (added 27-Nov-2026).
+// Existing cases start as 'active', so everything that ran before still runs.
+addColumn('test_cases', 'state', "TEXT NOT NULL DEFAULT 'active'");
+addColumn('test_cases', 'basis', "TEXT DEFAULT ''");                // where the expected result comes from (KB ruling, workbook…)
+addColumn('test_cases', 'known_defects', "TEXT DEFAULT ''");        // defects this case is known to hit
+addColumn('test_cases', 'automation_coverage', "TEXT DEFAULT ''");  // 'full' or 'partial'
+addColumn('test_cases', 'automation_note', "TEXT DEFAULT ''");      // what the automated test does not check
+// Which test account a saved HRMNest login plays in automated runs (config/accountRoles.js), e.g. 'manager'
+addColumn('hrm_accounts', 'test_role', "TEXT DEFAULT ''");
 
 // ---------- permissions (fixed list; roles pick from it) ----------
 const PERMISSIONS = [
   ['dashboard.view', 'See the dashboard'],
   ['cases.view', 'See test cases and suites'],
   ['cases.edit', 'Create and edit test cases'],
+  ['cases.approve', 'Approve test cases and change their state (Proposed → Active, Retired …)'],
   ['suites.manage', 'Add or remove cases in suites, assign testers'],
   ['executions.record', 'Record manual execution results'],
   ['runs.start', 'Start automated runs (US13 / US3)'],
@@ -161,6 +187,11 @@ function seed() {
   // 'off' = roles and permissions are not used for now: every tester can do everything
   // (Production still needs the run code). 'on' = permissions follow the HRMNest roles.
   setDefault.run('permissions.enabled', 'off');
+  // Organisations where tests may create, edit and delete their own "PW …" records ("ENV/organisation").
+  // From the HRMNest Sanity approvals: firescue (15-Oct-2026) and the second organisation Max (26-Oct-2026).
+  setDefault.run('writes.approved', 'US13/firescue, US13/max');
+  // 'off' = Test Lab opens only on this computer; 'on' = shared on the network (takes effect after a restart).
+  setDefault.run('network.share', 'off');
 }
 seed();
 
