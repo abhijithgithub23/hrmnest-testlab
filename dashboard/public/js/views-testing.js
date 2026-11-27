@@ -135,8 +135,8 @@ async function openCase(caseId, onChange) {
           <small class="muted">${esc(e.tester_label || '')}${e.source === 'automation' ? ' · automated' : e.source === 'import' ? ' · imported history' : ''}</small>
           ${e.actual_result ? `<div class="pre">${esc(e.actual_result)}</div>` : ''}${e.remarks ? `<small class="muted pre">${esc(e.remarks)}</small>` : ''}
           ${(e.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
-      ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}</small>`).join('<br>')}</section>` : ''}
-      ${c.stateHistory?.length ? `<section><h3>State history</h3>${c.stateHistory.map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>')}
+      ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}${v.scenario_before && v.scenario_before !== c.scenario ? ` — was: “${esc(v.scenario_before)}”` : ''}</small>`).join('<br>')}</section>` : ''}
+      ${c.stateHistory?.length ? `<section><h3>State history</h3>${c.stateHistory.map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} →<b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>')}
         <p><a href="#/approvals?state=${esc(c.state)}">Change the state on the Approvals screen</a></p></section>` : ''}
     </div>`);
   $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));

@@ -52,6 +52,8 @@ function badge(status) {
 
 function fmtDate(s) {
   if (!s) return '—';
+  // a date without a time (e.g. HRMNest Sanity's approvals, build release dates): no made-up time
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return new Date(`${s}T00:00:00`).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
   const d = new Date(String(s).includes('T') ? s : String(s).replace(' ', 'T') + 'Z');
   return isNaN(d) ? esc(s) : d.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }

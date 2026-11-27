@@ -94,7 +94,10 @@ route('GET', '/api/cases/:caseId', 'cases.view', ({ res, params }) => {
   tc.executions = all(`SELECT e.*, b.build_number, s.name AS suite FROM executions e LEFT JOIN builds b ON b.id = e.build_id LEFT JOIN suites s ON s.id = e.suite_id
                        WHERE e.case_id = ? ORDER BY e.id DESC LIMIT 200`, tc.case_id);
   for (const e of tc.executions) e.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'execution' AND owner_id = ?", e.id);
-  tc.versions = all('SELECT v.changed_at, u.name AS changed_by FROM test_case_versions v LEFT JOIN users u ON u.id = v.changed_by WHERE v.case_id = ? ORDER BY v.id DESC', tc.case_id);
+  // Edit history: who changed the case (an import has no tester) and the scenario it had before
+  tc.versions = all(`SELECT v.changed_at, CASE WHEN v.changed_by IS NULL THEN 'Import' ELSE u.name END AS changed_by,
+      json_extract(v.snapshot, '$.scenario') AS scenario_before
+    FROM test_case_versions v LEFT JOIN users u ON u.id = v.changed_by WHERE v.case_id = ? ORDER BY v.id DESC`, tc.case_id);
   // Lifecycle: the state and every change of it (Approvals)
   tc.stateLabel = STATE_LABELS[tc.state] || tc.state;
   tc.stateHistory = all('SELECT from_state, to_state, changed_by_name, note, source, created_at FROM case_state_history WHERE case_id = ? ORDER BY id DESC', tc.case_id);

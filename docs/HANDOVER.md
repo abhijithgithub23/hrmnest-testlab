@@ -18,22 +18,27 @@ what the user is waiting for.
 4. **Phase 0** done and committed (`78a610c`, Test Lab as received). **Phase 1** (foundation) done,
    **not committed**: the user was asked to review it (`git diff`) and say whether to commit.
 
-## Where things stand
+## Where things stand (updated 27-Nov-2026, second session)
 
-- Phase 1 changes: 20 modified files, 16 new ones (see `git status`). What they do: `docs/MERGE-PLAN.md`, "Phase 1".
-- Checked: `npm run validate` 19/19 (database copy); UI check of Approvals, Runs, My HRMNest logins,
-  Settings, case drawer (copy, made-up logins, no page errors); 4 of Test Lab's own Smoke tests
-  (SMK-LGN-03/04/06/07, no login needed) passed headed on US13 with the new config; a synthetic run
-  through the reporter and `storeRunResults` (several IDs per test, known defect, skip reason, leftover).
-- **Not verified:** a successful sign-in through `utils/signInProcess.js` and a full fixture-based test
-  on firescue. It needs the firescue logins, which only the user can enter (My HRMNest logins →
-  "Used in runs as"). Only an unregistered address was tried (answered "no organisation found", no password leaked).
+- **Phase 1** committed by the user as `56c8131`.
+- **The 12 differing IDs** were reviewed: Sanity keeps every ID; Test Lab's 6 different checks move to
+  new IDs (table and outcome in `docs/MERGE-PLAN.md`).
+- **Phase 2** built, not committed, and **not yet run on the real database**: `server/importSanity.js`,
+  called from `importAll`, so it runs the next time Test Lab starts. It saves
+  `data/backups/testlab-before-sanity-import-<time>.db` first. Checked: `npm run validate` 24/24 (5 new
+  import checks, on a copy); in a browser on a copy (Sanity suite, case drawers of SAN-AT-010,
+  SAN-AT-015 and SAN-AP-007, Approvals counts, E2E suite; no page errors).
+- Small UI changes with it: the case's edit history shows "Import" and the earlier scenario ("was: …");
+  a state the drawer does not know (Sanity's v1 "extended") shows by name, not as "New"; dates without
+  a time (Sanity's approvals, build release dates) show without a made-up time.
+- **Still not verified (from Phase 1):** a successful sign-in through `utils/signInProcess.js` and a full
+  fixture-based test on firescue. It needs the firescue logins, which only the user can enter
+  (My HRMNest logins → "Used in runs as").
 
 ## Waiting for the user
 
-1. **OK to commit Phase 1?** (Commit only when they say so; end the message with the attribution line.)
-2. **Review the 12 case IDs that differ** between the two apps (table in `docs/MERGE-PLAN.md`) before Phase 2.
-3. Optional fixes offered, not done without their OK: Test Lab's own login tests type passwords inside
+1. **OK to run the Phase 2 import on the real database** (by starting Test Lab) and to commit Phase 2?
+2. Optional fixes offered, not done without their OK: Test Lab's own login tests type passwords inside
    the test (they can reach failed-test traces in `reports/`); its navigation test waits for `networkidle`
    (never comes on HRMNest).
 
@@ -48,7 +53,8 @@ what the user is waiting for.
   to plain JavaScript, module by module (Smoke → Sanity → Regression → E2E), titles in Test Lab's
   convention plus `@writes` and `@needs-<account>` tags, using `utils/fixtures.js`. Run each module headed
   on firescue, report, wait for the user's OK. Sanity's helpers (`src/ui.ts`, page objects) move with the
-  first module that needs them.
+  first module that needs them. When a case's test moves, update its `automation_ref` (now "HRMNest
+  Sanity: … not yet moved to Test Lab").
 - **Phase 4:** useful tools (leftovers finder, explore, access map), docs, retire Sanity's tester UI.
 
 ## Things to know
@@ -60,7 +66,8 @@ what the user is waiting for.
   servers must be stopped afterwards (find them with `ss -ltnp`; `pkill -f <text>` can kill your own shell).
 - Test Lab's database came with Haripriya's saved logins: US13 organisation **revathy** and two US3
   organisations, not firescue. Sanity's writes are approved only on firescue and Max.
-- The KB (Nishla's Obsidian vault) and the HRMNest client source are on Windows paths in Sanity's
-  CLAUDE.md and are not reachable from this Linux machine.
+- The KB (Nishla's Obsidian vault) is on a Windows path in Sanity's CLAUDE.md and is not reachable
+  from this Linux machine. The HRMNest client source looks to be here after all: a Vite dev server
+  runs from `~/HRMNest/HRMNest-Client-V2` (seen 27-Nov-2026, not opened).
 - The original wetransfer folder and Sanity's tester UI (port 4310) were left untouched.
 - Memory from that session lives under the hrmnest-sanity project, not this one; this page replaces it.

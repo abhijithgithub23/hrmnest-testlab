@@ -11,7 +11,7 @@ reference and archive (its git history holds the earlier approvals).
 |---|---|
 | Language | Plain JavaScript, no TypeScript: Sanity's tests are converted |
 | Where | This new folder, `~/Documents/hrmnest-testlab`, with its own git; first commit = Test Lab as received |
-| Case IDs in both apps (104, of which 12 differ) | For cases Sanity automates, Sanity's version becomes current; Test Lab's text is kept in the case's edit history; the 12 that differ are listed for review (below) |
+| Case IDs in both apps (104, of which 12 differ) | For cases Sanity automates, Sanity's version becomes current; Test Lab's text is kept in the case's edit history; the 12 that differ were reviewed (below): Sanity keeps the ID, and Test Lab's 6 different checks move to new IDs |
 | Who approves cases | Anyone, for now (the permission `cases.approve` is declared for later) |
 | Run speed | Always headed; pauses (400 ms) only on Smoke; Sanity, Regression and E2E without pauses |
 | Network | Test Lab opens only on this computer by default; Settings → "Share on the network" (after a restart) |
@@ -23,8 +23,8 @@ reference and archive (its git history holds the earlier approvals).
 | Phase | What | Status |
 |---|---|---|
 | 0. Set up | New folder, own git, baseline commit, starts on Linux | Done (commit 78a610c) |
-| 1. Foundation | See below | Done, waiting for review |
-| 2. Catalog import | One-time import of Sanity's 429 cases (states, approvals history, last results) | To do |
+| 1. Foundation | See below | Done (commit 56c8131, 27-Nov-2026) |
+| 2. Catalog import | One-time import of Sanity's 429 cases (states, approvals history, last results) | Built and checked on a copy; not yet run on the real database (waiting for the tester's OK) |
 | 3. Tests, module by module | Smoke → Sanity → Regression → E2E, converted to JavaScript, run headed on firescue, report, OK | To do |
 | 4. Wrap-up | Useful tools (leftovers finder, explore, access map), docs, retire Sanity's tester UI | To do |
 
@@ -56,27 +56,60 @@ reference and archive (its git history holds the earlier approvals).
   `other` (no pauses); the Production filter (`@prod-safe` only) is kept in both.
 - **Validation:** `npm run validate` (19 checks, on a database copy, never touches HRMNest).
 
-### Phase 2: the cases whose IDs exist in both apps but differ (to review)
+### Phase 2: the cases whose IDs exist in both apps but differ (reviewed 27-Nov-2026)
 
-| ID | Test Lab | HRMNest Sanity |
-|---|---|---|
-| SAN-AP-006 | Create a policy on a free branch and complete the wizard | Create a policy effective from tomorrow; it becomes active … |
-| SAN-AP-007 | Half% greater than Full%; >100; negative; decimal | Invalid thresholds are not saved |
-| SAN-AT-010 | Sort and pagination | Date filter, pagination and page size return each record … |
-| SAN-AT-011 | Upload Attendance UI and template | Uploaded attendance appears on Attendance Status and … |
-| SAN-ATS-007 | Add applicant with resume | Add applicant from a résumé |
-| SAN-DASH-008 | Unapproved Leaves count matches Leave Unapproved filter | Unapproved Leaves widget counts all Unapproved records |
-| SAN-LV-016 | Unapproved review offers four actions | Admin views all Unapproved records |
-| SAN-NTF-003 | Leave apply/approve creates a notification | Leave and Work From Home notifications reach every Admin … |
-| SAN-RP-003 | Create a custom role | Custom role without 'View All Employees' limits the user … |
-| SAN-RP-005 | Tags page loads | Tags page opens; required fields; valid tag saves |
-| SAN-WH-003 | End earlier than Start | Working hours with End not later than Start are not saved |
-| SAN-WK-005 | Policy assignable to employee | Assigned weekend policy prevents an Unapproved record … |
+All 104 shared IDs came into Test Lab from "Basic Sanity v2026-11-02"; none of the 12 below had
+results, edits, bugs or assignments in Test Lab. **Decision (tester, 27-Nov-2026):** HRMNest Sanity
+keeps every ID. Where the wording differs but the check is the same, Sanity's version simply becomes
+current. Where Test Lab's case is a different check, it keeps its text and moves to the next number
+neither app uses, so both checks stay current.
+
+| ID | Test Lab | HRMNest Sanity | Outcome |
+|---|---|---|---|
+| SAN-AP-006 | Create a policy on a free branch and complete the wizard | Create a policy effective from tomorrow; it becomes active … | Same check: Sanity's version |
+| SAN-AP-007 | Half% greater than Full%; >100; negative; decimal | Invalid thresholds are not saved | Same check: Sanity's version |
+| SAN-AT-010 | Sort and pagination | Date filter, pagination and page size return each record … | Test Lab's moves to **SAN-AT-015** |
+| SAN-AT-011 | Upload Attendance UI and template | Uploaded attendance appears on Attendance Status and … | Test Lab's moves to **SAN-AT-016** |
+| SAN-ATS-007 | Add applicant with resume | Add applicant from a résumé | Same check: Sanity's version |
+| SAN-DASH-008 | Unapproved Leaves count matches Leave Unapproved filter | Unapproved Leaves widget counts all Unapproved records | Same check: Sanity's version |
+| SAN-LV-016 | Unapproved review offers four actions | Admin views all Unapproved records | Test Lab's moves to **SAN-LV-033** |
+| SAN-NTF-003 | Leave apply/approve creates a notification | Leave and Work From Home notifications reach every Admin … | Test Lab's moves to **SAN-NTF-004** |
+| SAN-RP-003 | Create a custom role | Custom role without 'View All Employees' limits the user … | Test Lab's moves to **SAN-RP-007** |
+| SAN-RP-005 | Tags page loads | Tags page opens; required fields; valid tag saves | Same check: Sanity's version |
+| SAN-WH-003 | End earlier than Start | Working hours with End not later than Start are not saved | Same check: Sanity's version |
+| SAN-WK-005 | Policy assignable to employee | Assigned weekend policy prevents an Unapproved record … | Test Lab's moves to **SAN-WK-012** |
+
+The 9 shared IDs that Sanity has not automated (Approved there, not Active) also take Sanity's
+version: its approval belongs to its wording. Five of them are in the table; the other four are the
+same check in fuller words (SAN-AT-013, SAN-AUTH-008, SAN-EMP-014, SAN-RPT-004).
+
+### Phase 2: what the import does (`server/importSanity.js`)
+
+Runs once when Test Lab starts (recorded in `imports` as `hrmnest-sanity-catalog`) and first saves a
+copy of the database in `data/backups/`. It only reads `~/Documents/hrmnest-sanity` (`SANITY_DIR`),
+using Sanity's own YAML reader, so Test Lab needs no new package.
+
+- **Cases:** 325 added, 104 replaced (Test Lab's version saved in the edit history, shown in the
+  case as "was: …"), 6 moved (above). Fields: title → scenario; "Environment: …" and test data in the
+  preconditions; basis + assumption + source → "Expected result from"; known defects; Sanity's spec
+  and tag → Automation ("not yet moved to Test Lab", updated in Phase 3); coverage; automation note
+  and "Blocked: …". Sanity's one-line description (a restatement of the title) and `oracle` (the same
+  as basis) are not carried over; they stay in Sanity's catalog.
+- **Suites:** smoke → Smoke, basic → Sanity, regression → Regression, e2e → E2E, suite → Smoke.
+- **States:** Sanity's state (Active 278, Approved 131, Retired 20) with its approvals as the state
+  history (857 changes, by date and name; Sanity's old test numbers 1.4 … are found through
+  `legacyId`). Two general entries ("Initial catalog", "Workbook sync 2026-10-20") name no cases and
+  are not applied. Each case gets one "HRMNest Sanity import" row saying what happened.
+- **Last results:** 402 results (one per Sanity test and case) as executions on US13, on the builds
+  Test Lab already had (3.7.9, 3.7.10, 3.7.11, 3.7.18); no build is added, the current build stays.
+  Known defects are stored as Test Lab's run summary does: Fail + "Known defect: …".
+- **Checked:** `npm run validate` (5 checks on a copy) and in a browser on a copy.
 
 ## Known gaps and notes
 
-- The KB (Nishla's Obsidian vault) and the HRMNest client source are on Windows paths in
-  Sanity's CLAUDE.md; they are not reachable from this Linux machine yet.
+- The KB (Nishla's Obsidian vault) is on a Windows path in Sanity's CLAUDE.md and is not
+  reachable from this Linux machine yet. The HRMNest client source looks to be here
+  (`~/HRMNest/HRMNest-Client-V2`, where a Vite dev server runs; not opened yet).
 - Test Lab's own login tests type passwords inside the test, so a failed test's trace (in
   `reports/…/artifacts`) can contain it. The moved tests sign in outside the test instead.
   Fixing Test Lab's own tests needs the tester's OK.

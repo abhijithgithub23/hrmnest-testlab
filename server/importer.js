@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { all, get, run, transaction } = require('./db');
+const { importSanityCatalog } = require('./importSanity');
 
 const VAULT = 'C:\\Users\\Haripriya\\Desktop\\Obsidian';
 const SOURCES = {
@@ -136,6 +137,8 @@ function importFindings() {
 /** Runs every import that has not run yet, then stores any run folders not yet stored. */
 function importAll({ automated, storeRunResults, listReports }) {
   const result = { smoke: importSmoke(automated), sanity: importSanity(), master: importMaster(), builds: importBuildHistory(), findings: importFindings(), runs: 0 };
+  // HRMNest Sanity's catalog (server/importSanity.js), after the Basic Sanity cases it partly replaces
+  result.hrmnestSanity = importSanityCatalog();
   for (const r of listReports()) if (r.summary) result.runs += storeRunResults(r.id, null);
   return result;
 }
