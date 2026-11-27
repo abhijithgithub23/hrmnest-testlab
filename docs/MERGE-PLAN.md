@@ -24,8 +24,8 @@ reference and archive (its git history holds the earlier approvals).
 |---|---|---|
 | 0. Set up | New folder, own git, baseline commit, starts on Linux | Done (commit 78a610c) |
 | 1. Foundation | See below | Done (commit 56c8131, 27-Nov-2026) |
-| 2. Catalog import | One-time import of Sanity's 429 cases (states, approvals history, last results) | Built and checked on a copy; not yet run on the real database (waiting for the tester's OK) |
-| 3. Tests, module by module | Smoke → Sanity → Regression → E2E, converted to JavaScript, run headed on firescue, report, OK | To do |
+| 2. Catalog import | One-time import of Sanity's 429 cases (states, approvals history, last results) | **Undone (27-Nov-2026).** The tester does not want HRMNest Sanity's test cases in Test Lab: only the cases that came with Test Lab (wetransfer) stay. The import had run once on the real database; it was reversed and its code removed (see "Phase 2 undone" below) |
+| 3. Tests, module by module | Smoke → Sanity → Regression → E2E, converted to JavaScript, run headed on firescue, report, OK | On hold: it would bring Sanity's cases back; waiting for the tester's decision |
 | 4. Wrap-up | Useful tools (leftovers finder, explore, access map), docs, retire Sanity's tester UI | To do |
 
 ### Phase 1: what is in place
@@ -55,6 +55,25 @@ reference and archive (its git history holds the earlier approvals).
 - **Config:** `baseURL` is the app address (`…/app/`); two parts per run: `smoke` (pauses) and
   `other` (no pauses); the Production filter (`@prod-safe` only) is kept in both.
 - **Validation:** `npm run validate` (19 checks, on a database copy, never touches HRMNest).
+
+### Phase 2 undone (27-Nov-2026)
+
+Decision (tester, 27-Nov-2026): HRMNest Sanity's test cases are not wanted in Test Lab, in any suite.
+Only the cases that came with Test Lab (the wetransfer, 881 cases) stay.
+
+- The import had run once on the real database when Test Lab started (17:39). Nothing else had changed
+  the database since, so the six tables it changed (`test_cases`, `test_case_versions`, `suite_cases`,
+  `executions`, `imports`, `case_state_history`) were restored from the backup it made first
+  (`data/backups/testlab-before-sanity-import-20261127120909.db`). The database with the import is kept as
+  `data/backups/testlab-with-sanity-import-20261127123902.db`.
+- Result: 881 cases (Smoke 46, Sanity 181, Regression 654, E2E 0), identical to the wetransfer original in
+  cases, wording and suites, with its 348 results. The 104 shared IDs have Test Lab's wording again; the 6
+  "moved" IDs (SAN-AT-015 …) are gone and their checks are back under their own IDs.
+- `server/importSanity.js` and its call in `importAll` are removed, so it cannot run again;
+  `npm run validate` checks that no Sanity catalog cases, results or state history are in the database.
+- Kept from Phase 2: the small UI changes (edit history "was: …", unknown states by name, dates without a time).
+
+The rest of this section describes the import as it was built (commit f08dedb), for the record.
 
 ### Phase 2: the cases whose IDs exist in both apps but differ (reviewed 27-Nov-2026)
 

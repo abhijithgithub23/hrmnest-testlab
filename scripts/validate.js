@@ -11,9 +11,8 @@
 //    writes approval.
 // 2. API checks against the copy: environments, automated cases, approvals
 //    (allowed and refused changes, history, report), settings rules, runs that are
-//    refused before anything starts, and that Test Lab only listens on this computer.
-// 3. The HRMNest Sanity import on the same copy: every case, the moved checks, the edit
-//    history, the last results, and that a second run adds nothing.
+//    refused before anything starts, that no HRMNest Sanity catalog cases are in the
+//    database, and that Test Lab only listens on this computer.
 // ------------------------------------------------------------------
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -111,10 +110,6 @@ async function apiChecks() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'testlab-validate-'));
   for (const suffix of ['', '-wal', '-shm']) if (fs.existsSync(REAL_DB + suffix)) fs.copyFileSync(REAL_DB + suffix, path.join(dir, 'testlab.db' + suffix));
   const port = await freePort();
-  // The current US13 build on the copy before the server starts (the HRMNest Sanity import must not change it)
-  const { DatabaseSync } = require('node:sqlite');
-  const currentUs13 = (file) => { const d = new DatabaseSync(file, { readOnly: true }); try { return d.prepare("SELECT build_number FROM builds WHERE environment = 'US13' ORDER BY datetime(created_at) DESC, id DESC LIMIT 1").get()?.build_number; } finally { d.close(); } };
-  const us13Before = currentUs13(path.join(dir, 'testlab.db'));
   // TESTLAB_HOST is set empty on purpose: the default (this computer only) must hold
   const server = spawn(process.execPath, [path.join(ROOT, 'dashboard', 'server.js')], {
     cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '' }, stdio: ['ignore', 'pipe', 'pipe'],
@@ -203,7 +198,19 @@ async function apiChecks() {
       assert.equal((await call('POST', '/api/run', { env: 'us13', caseIds: [caseId] })).status, 400);
       assert.deepEqual((await call('GET', '/api/runs')).body, []);
     });
-    await sanityImportChecks(call, path.join(dir, 'testlab.db'), us13Before, currentUs13);
+    // Decision (tester, 27-Nov-2026): HRMNest Sanity's test cases are not wanted in Test Lab;
+    // the Phase 2 catalog import was removed and undone on the real database.
+    await check('no HRMNest Sanity catalog cases, results or state history', () => {
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      const count = (sql) => copy.prepare(sql).get().n;
+      try {
+        assert.equal(count("SELECT COUNT(*) AS n FROM imports WHERE name = 'hrmnest-sanity-catalog'"), 0, 'import recorded');
+        assert.equal(count("SELECT COUNT(*) AS n FROM test_cases WHERE source LIKE 'HRMNest Sanity catalog%' OR source LIKE '%until the HRMNest Sanity import%'"), 0, 'Sanity cases');
+        assert.equal(count("SELECT COUNT(*) AS n FROM executions WHERE run_id LIKE 'sanity:%'"), 0, 'Sanity results');
+        assert.equal(count("SELECT COUNT(*) AS n FROM case_state_history WHERE source = 'hrmnest-sanity'"), 0, 'Sanity state history');
+      } finally { copy.close(); }
+    });
     await check('Test Lab listens on this computer only (by default)', async () => {
       const info = await call('GET', '/api/server-info');
       assert.equal(info.body.host, '127.0.0.1'); assert.equal(info.body.shared, false);
@@ -218,65 +225,6 @@ async function apiChecks() {
     await new Promise((r) => server.once('close', r));
     fs.rmSync(dir, { recursive: true, force: true });
     if (failures.length) console.log('\nServer output:\n' + serverLog.split('\n').slice(-15).join('\n'));
-  }
-}
-
-// ---------- 3. the HRMNest Sanity import (Phase 2), on the same copy ----------
-// The server ran the import when it started (server/importSanity.js). These checks read
-// the copy and the Sanity catalog; they are skipped when HRMNest Sanity is not on this computer.
-async function sanityImportChecks(call, dbFile, us13Before, currentUs13) {
-  const sanityDir = process.env.SANITY_DIR || path.join(os.homedir(), 'Documents', 'hrmnest-sanity');
-  const catalogFile = path.join(sanityDir, 'catalog', 'sanity-catalog.yaml');
-  let yaml = null;
-  try { yaml = require(path.join(sanityDir, 'node_modules', 'js-yaml')); } catch { /* not here */ }
-  if (!fs.existsSync(catalogFile) || !yaml) { console.log('  – HRMNest Sanity import: skipped (HRMNest Sanity is not on this computer)'); return; }
-  const tests = yaml.load(fs.readFileSync(catalogFile, 'utf8')).tests;
-  const { MOVED } = require('../server/importSanity');
-  const { DatabaseSync } = require('node:sqlite');
-  const copy = new DatabaseSync(dbFile, { readOnly: true });
-  const one = (sql, ...p) => copy.prepare(sql).get(...p);
-  const SUITE = { smoke: 'Smoke', basic: 'Sanity', regression: 'Regression', e2e: 'E2E', suite: 'Smoke' };
-  try {
-    await check('HRMNest Sanity import: done once, with a backup first; running it again adds nothing', () => {
-      const row = one("SELECT details FROM imports WHERE name = 'hrmnest-sanity-catalog'");
-      assert.ok(row, 'the import is not recorded');
-      assert.match(JSON.parse(row.details).backup, /^testlab-before-sanity-import-\d+\.db$/);
-      const again = require('node:child_process').spawnSync(process.execPath, ['-e', 'console.log(JSON.stringify(require("./server/importSanity").importSanityCatalog()))'],
-        { cwd: ROOT, env: { ...process.env, TESTLAB_DB: dbFile }, encoding: 'utf8' });
-      assert.equal(again.stdout.trim(), '0', again.stderr);
-    });
-    await check('HRMNest Sanity import: every catalog case is here once, with its title, state and suite', () => {
-      for (const t of tests) {
-        const c = one('SELECT scenario, state FROM test_cases WHERE case_id = ?', t.id);
-        assert.ok(c, `${t.id} missing`);
-        assert.equal(c.scenario, t.title, t.id); assert.equal(c.state, t.status, t.id);
-        assert.ok(one('SELECT 1 FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? AND s.kind = ?', t.id, SUITE[t.tier]), `${t.id} not in ${SUITE[t.tier]}`);
-        assert.ok(one("SELECT 1 FROM case_state_history WHERE case_id = ? AND changed_by_name = 'HRMNest Sanity import'", t.id), `${t.id} has no import row in its history`);
-      }
-    });
-    await check('HRMNest Sanity import: a shared ID shows Test Lab\'s earlier text in its edit history', async () => {
-      const c = (await call('GET', '/api/cases/SAN-AP-007')).body;
-      const imported = c.versions.find((v) => v.changed_by === 'Import');
-      assert.ok(imported, 'no edit by the import');
-      assert.equal(imported.scenario_before, 'Half% greater than Full%; >100; negative; decimal');
-    });
-    await check('HRMNest Sanity import: the six moved checks keep Test Lab\'s text under their new ID', () => {
-      for (const [oldId, newId] of Object.entries(MOVED)) {
-        const moved = one('SELECT scenario, source FROM test_cases WHERE case_id = ?', newId);
-        assert.ok(moved, `${newId} missing`);
-        assert.match(moved.source, new RegExp(`was ${oldId}`));
-        const before = one("SELECT json_extract(snapshot, '$.scenario') AS s FROM test_case_versions WHERE case_id = ? ORDER BY id LIMIT 1", oldId);
-        assert.equal(moved.scenario, before?.s, `${newId} does not hold Test Lab's ${oldId}`);
-        assert.ok(one("SELECT 1 FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? AND s.kind = 'Sanity'", newId), `${newId} not in Sanity`);
-      }
-    });
-    await check('HRMNest Sanity import: last results kept as history; the current US13 build is unchanged', () => {
-      assert.ok(one("SELECT COUNT(*) AS n FROM executions WHERE run_id LIKE 'sanity:%' AND source = 'import'").n > 0, 'no results imported');
-      assert.equal(one("SELECT COUNT(*) AS n FROM executions WHERE run_id LIKE 'sanity:%' AND build_id IS NULL").n, 0, 'results without a build');
-      assert.equal(currentUs13(dbFile), us13Before);
-    });
-  } finally {
-    copy.close();
   }
 }
 

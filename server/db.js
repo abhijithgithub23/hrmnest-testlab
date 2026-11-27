@@ -10,8 +10,7 @@ const { DatabaseSync } = require('node:sqlite');
 const DATA_DIR = path.resolve(__dirname, '../data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 // TESTLAB_DB lets a validation run use a separate copy; normal use = data/testlab.db
-const DB_FILE = process.env.TESTLAB_DB || path.join(DATA_DIR, 'testlab.db');
-const db = new DatabaseSync(DB_FILE);
+const db = new DatabaseSync(process.env.TESTLAB_DB || path.join(DATA_DIR, 'testlab.db'));
 db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
 
 db.exec(`
@@ -207,4 +206,4 @@ function transaction(fn) {
 function setting(key) { return get('SELECT value FROM settings WHERE key = ?', key)?.value ?? ''; }
 function settingList(key) { return setting(key).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean); }
 
-module.exports = { db, DB_FILE, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT };
+module.exports = { db, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT };

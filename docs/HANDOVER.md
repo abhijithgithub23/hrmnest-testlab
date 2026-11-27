@@ -23,11 +23,10 @@ what the user is waiting for.
 - **Phase 1** committed by the user as `56c8131`.
 - **The 12 differing IDs** were reviewed: Sanity keeps every ID; Test Lab's 6 different checks move to
   new IDs (table and outcome in `docs/MERGE-PLAN.md`).
-- **Phase 2** built, not committed, and **not yet run on the real database**: `server/importSanity.js`,
-  called from `importAll`, so it runs the next time Test Lab starts. It saves
-  `data/backups/testlab-before-sanity-import-<time>.db` first. Checked: `npm run validate` 24/24 (5 new
-  import checks, on a copy); in a browser on a copy (Sanity suite, case drawers of SAN-AT-010,
-  SAN-AT-015 and SAN-AP-007, Approvals counts, E2E suite; no page errors).
+- **Phase 2 undone (27-Nov-2026, third session).** The user does not want HRMNest Sanity's test cases
+  in Test Lab, in any suite: only the 881 cases that came with Test Lab stay. The import (commit f08dedb)
+  had run once on the real database; it was reversed from its own backup and `server/importSanity.js`
+  removed. Details in `docs/MERGE-PLAN.md` ("Phase 2 undone"). `npm run validate` 20/20.
 - Small UI changes with it: the case's edit history shows "Import" and the earlier scenario ("was: …");
   a state the drawer does not know (Sanity's v1 "extended") shows by name, not as "New"; dates without
   a time (Sanity's approvals, build release dates) show without a made-up time.
@@ -37,19 +36,15 @@ what the user is waiting for.
 
 ## Waiting for the user
 
-1. **OK to run the Phase 2 import on the real database** (by starting Test Lab) and to commit Phase 2?
+1. **Phase 3 is on hold:** converting Sanity's tests would bring its cases back. What, if anything, of
+   HRMNest Sanity should still come into Test Lab is the user's decision.
 2. Optional fixes offered, not done without their OK: Test Lab's own login tests type passwords inside
    the test (they can reach failed-test traces in `reports/`); its navigation test waits for `networkidle`
    (never comes on HRMNest).
 
 ## Next phases
 
-- **Phase 2:** one-time import of Sanity's catalog (`~/Documents/hrmnest-sanity/catalog/sanity-catalog.yaml`,
-  429 cases, `status:` field = lifecycle state, 43 `approvals:` entries, last results in
-  `catalog-state.json`) through `server/importer.js`, recorded in the `imports` table. Tier → suite:
-  smoke → Smoke, basic → Sanity, regression → Regression, e2e → E2E, suite (SUITE-*) → Smoke.
-  Test on a database copy first.
-- **Phase 3:** convert Sanity's tests (`src/`, `tests/` in the Sanity repo, ~10k lines of TypeScript)
+- **Phase 3 (on hold, see above):** convert Sanity's tests (`src/`, `tests/` in the Sanity repo, ~10k lines of TypeScript)
   to plain JavaScript, module by module (Smoke → Sanity → Regression → E2E), titles in Test Lab's
   convention plus `@writes` and `@needs-<account>` tags, using `utils/fixtures.js`. Run each module headed
   on firescue, report, wait for the user's OK. Sanity's helpers (`src/ui.ts`, page objects) move with the
