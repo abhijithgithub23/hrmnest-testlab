@@ -41,6 +41,13 @@ what the user is waiting for.
 2. Optional fixes offered, not done without their OK: Test Lab's own login tests type passwords inside
    the test (they can reach failed-test traces in `reports/`); its navigation test waits for `networkidle`
    (never comes on HRMNest).
+3. Decisions from the manual gap analysis (`docs/reference-manual-gap-analysis.md`, section 8), none
+   acted on:
+   - Write guard: add the ATS shortlist and approve calls to `DENIED`; block the GETs that write
+     (`configs/generate|verify/mails`, the Auto Allocate preview `GET /v4/auto_allocation`); add Rotation
+     Generate.
+   - HRMNest Sanity's "permanent paused" PW Sanity Job: the server sets it back to Active within minutes,
+     because its closing date is ahead.
 
 ## Next phases
 
@@ -62,7 +69,12 @@ what the user is waiting for.
 - Test Lab's database came with Haripriya's saved logins: US13 organisation **revathy** and two US3
   organisations, not firescue. Sanity's writes are approved only on firescue and Max.
 - The KB (Nishla's Obsidian vault) is on a Windows path in Sanity's CLAUDE.md and is not reachable
-  from this Linux machine. The HRMNest client source looks to be here after all: a Vite dev server
-  runs from `~/HRMNest/HRMNest-Client-V2` (seen 27-Nov-2026, not opened).
+  from this Linux machine.
 - The original wetransfer folder and Sanity's tester UI (port 4310) were left untouched.
+- **HRMNest Reference Manual** (a tester's PDF, client confidential, `~/Downloads/HRMNest_Complete_Application_Reference_Manual.pdf`):
+  a gap analysis against the code is in `docs/reference-manual-gap-analysis.md` (27-Nov-2026). The manual
+  describes US3 3.10.4, while Test Lab runs on US13 3.7.18. Do not take expected results from it; its
+  summary says why.
+- The HRMNest source is at `~/HRMNest/HRMNest-Client-V2` and `~/HRMNest/hrmnest`. US13's client is branch
+  `origin/QA`, US3's is `origin/QA-TEMP`. Read them only; never read the server's `config/`.
 - Memory from that session lives under the hrmnest-sanity project, not this one; this page replaces it.
