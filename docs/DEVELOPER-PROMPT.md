@@ -26,13 +26,18 @@ You are extending **HRMNest Test Lab**, a QA application built **by a tester, fo
   - **Runs page:** testing types → modules → test cases (tick boxes, Select all) → Run as → ▶ Run.
 - **Several runs at once:** one per environment. A second run on the same server is refused.
 - **Bug retest flow:**
-  1. Bugs come from an ADO CSV import or are added by hand. Re-import updates by ID, so there are no duplicates.
+  1. Bugs come from Failed cases ("Create bug"), are added by hand, or come from an ADO CSV import. Re-import updates by ID, so there are no duplicates.
   2. The **retest queue** shows only bugs that need a retest.
   3. A retest is recorded as **Verified / Reopened / Blocked / Unable to Test**.
   4. **Verified** → the bug moves to the **Verified** tab, a test case is created from the bug if it has none (`BUG-<ADO id>`), and that case is added to **Regression and/or E2E** (tester's choice), with the reason.
   5. **Next build:** verified bugs do not come back unless ADO shows a change or reopen, or a later retest fails. Their cases stay in the suites.
   6. Several bugs can be selected and **run or retested together**.
-- **ADO:** live sync is **not connected yet**. Retest comments are *prepared*, never sent automatically. Writing to ADO must always need an explicit, per-bug confirmation.
+- **ADO (decided 30-Nov-2026, built in stages):**
+  - Every tester connects **their own** ADO in *My ADO connection*: a Personal Access Token (Work Items: Read & write), checked once, stored encrypted, never shown again, plus the area path for their bugs. Nothing is hard-coded or shared.
+  - **Stage 1 (built):** the tester pushes one bug, the selected bugs or all at once, after **one confirmation that lists them**. Each becomes an ADO Bug in state **Ready To Work**, tag **test-lab**, assigned to nobody, with steps, expected / actual result and the proof attached. Bugs already in ADO or already verified are not pushed. Never twice, even when ADO's answer is lost.
+  - **Stage 2 (next):** sync from ADO, only bugs tagged `test-lab` that **this tester pushed**.
+  - **Stage 3:** retest Verified → ADO **UAT**, and the bug stays in the Verified tab whatever ADO does later; it comes back to retest only when ADO puts it back to **Ready To Work**. Retest Reopened → ADO back to Ready To Work with comment and proof; Blocked / Unable to Test → comment only.
+  - Writing to ADO is always a tester's click. Checks use the fake ADO (`scripts/fake-ado.js`), never the real one.
 - **Reports:** by build, module, suite, tester, bugs, regression, history and new cases, with export to Excel (CSV) and PDF.
 
 ## 3. Rules that must never be broken
@@ -78,6 +83,7 @@ You are extending **HRMNest Test Lab**, a QA application built **by a tester, fo
 | Server entry / one-time import | `dashboard/server.js`, `server/importer.js` |
 | Database schema, settings | `server/db.js` |
 | Access, testers, encryption, HRMNest login check | `server/auth.js`, `server/routes/testers.js`, `server/secrets.js`, `server/hrmCheck.js` |
+| ADO: each tester's connection, pushing bugs, the fake ADO for checks | `server/ado.js`, `server/adoPush.js`, `server/routes/ado.js`, `scripts/fake-ado.js` |
 | Testing rules (retest queue, suites from bugs) | `server/workflow.js` |
 | API per area | `server/routes/{access,testing,bugs,insights,automation,testers}.js` |
 | Web app (one file per screen group) | `dashboard/public/js/views-*.js`, shared helpers in `core.js`, menu and start-up in `main.js` |

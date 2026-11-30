@@ -118,7 +118,7 @@ const PERMISSIONS = [
   ['bugs.view', 'See bugs and retest history'],
   ['bugs.import', 'Import / sync bugs (CSV or ADO)'],
   ['retest.execute', 'Record bug retest results'],
-  ['ado.write', 'Send retest comments / states to ADO'],
+  ['ado.write', 'Push bugs to ADO and send retest results there'],
   ['builds.manage', 'Add and edit builds'],
   ['users.manage', 'Add, edit, activate and deactivate users'],
   ['roles.manage', 'Create roles and change permissions'],

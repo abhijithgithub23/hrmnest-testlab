@@ -11,8 +11,9 @@ TL.views.retest = async (root, _rest, params) => {
     <div class="page-head"><div><h1>Bug Retesting</h1><p>Verified bugs leave the queue in later builds, but come back automatically when they are reopened or their fix changes in ADO. Their test cases stay in every suite.</p></div>
       <span class="spacer"></span>
       ${can('runs.start') ? '<button class="btn btn-primary" id="runPending">▶ Run</button>' : ''}
+      ${can('ado.write') ? '<button class="btn" id="pushAll" title="Push every bug that is not in ADO yet (you see the list first)">⬆ Push all to ADO</button>' : ''}
       ${can('bugs.import') ? '<button class="btn" id="importCsv">Import ADO CSV</button><button class="btn" id="addBug">+ Add bug</button>' : ''}</div>
-    <div class="banner ${ado.connected ? '' : 'warn'}">${ado.connected ? '🔗' : '⏸'} <div><b>Azure DevOps ${ado.connected ? 'token found' : 'not connected yet'}.</b> ${esc(ado.note)}<br><small>${esc(ado.url)}</small></div></div>
+    ${adoBanner(ado)}
     <div class="panel stack">
       <div class="row"><div class="tabs" id="views">
         ${[['pending', 'Pending retests'], ['new', 'New (never retested)'], ['verified', 'Verified'], ['all', 'All bugs'], ['findings', 'Our findings (MON / US3 / PRD)']].map(([k, l]) => `<button data-v="${k}" class="${k === st.view ? 'on' : ''}">${l}</button>`).join('')}
@@ -36,10 +37,11 @@ TL.views.retest = async (root, _rest, params) => {
         <b id="bulkCount"></b><span class="spacer"></span>
         ${can('runs.start') ? '<button class="btn btn-sm btn-primary" id="bulkRun">▶ Run selected</button>' : ''}
         ${can('retest.execute') ? '<button class="btn btn-sm" id="bulkRetest">Retest selected…</button>' : ''}
+        ${can('ado.write') ? '<button class="btn btn-sm" id="bulkPush">⬆ Push selected to ADO</button>' : ''}
         <button class="btn btn-sm btn-ghost" id="bulkClear">Clear</button></div>
       <div class="table-wrap"><table class="t"><thead><tr><th><input type="checkbox" id="bugAll" style="width:auto" aria-label="Select all bugs"></th><th>Bug ID</th><th>Title</th><th>Module</th><th>Severity</th><th>Priority</th><th>Assigned to</th><th>ADO state</th><th>Build</th><th>Retest</th><th>Why</th></tr></thead><tbody>
       ${bugs.map((b) => `<tr class="clickable" data-id="${b.id}"><td><input type="checkbox" class="bugSel" value="${b.id}" style="width:auto" aria-label="Select bug ${esc(b.ado_id || b.id)}"></td><td class="cid">${esc(b.ado_id || 'L' + b.id)}</td><td class="wrap">${b.source === 'auto' ? `<span class="status s-Fail" title="Created automatically from a failed test case">Auto</span> ` : ''}${esc(b.title)}${b.source === 'auto' ? `<br><small class="muted">${esc(b.origin_case_id || '')} · failed ${b.occurrences || 1}× · last ${esc((b.last_failed_env || '').toUpperCase())} ${esc(b.last_failed_build || '')}${b.failure_type ? ' · ' + esc(b.failure_type) : ''}</small>` : ''}</td><td>${esc(b.module)}</td><td>${esc(b.severity)}</td><td>${esc(b.priority)}</td><td>${esc(b.assigned_to)}</td>
-        <td><span class="tag">${esc(b.ado_state || '—')}</span></td><td class="mono">${esc(b.fixed_in_build || b.found_in_build || '')}</td>
+        <td>${b.ado_id ? `<span class="tag">${esc(b.ado_state || '—')}</span>` : '<small class="muted">Not in ADO</small>'}</td><td class="mono">${esc(b.fixed_in_build || b.found_in_build || '')}</td>
         <td>${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : '—'}</td><td><small class="muted">${esc(b.queue_reason)}</small></td></tr>`).join('') || `<tr><td colspan="11" class="empty">${st.view === 'pending' ? 'Nothing waits for a retest. 🎉' : 'No bugs here yet. Import an ADO CSV or add a bug.'}</td></tr>`}
       </tbody></table></div><small class="muted">${bugs.length} bug(s)</small>`;
     $$('#bugList tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('input')) return; TL.openBug(tr.dataset.id, load); }));
@@ -64,6 +66,7 @@ TL.views.retest = async (root, _rest, params) => {
       startRun({ caseIds: auto, label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}` });
     });
     $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load));
+    $('#bulkPush')?.addEventListener('click', () => openPushToAdo({ ids: selected().map((b) => b.id) }, load));
   }
 
   async function loadFindings() {
@@ -91,8 +94,61 @@ TL.views.retest = async (root, _rest, params) => {
     $('#runPending').addEventListener('click', () => startRun({ caseIds: auto, label: 'Bug retests' }));
   }
   $('#addBug')?.addEventListener('click', () => openBugForm(load));
+  $('#pushAll')?.addEventListener('click', () => openPushToAdo({ all: true }, load));
   await load();
 };
+
+/** The ADO line on Bug Retesting: is MY ADO connected, and where do my bugs go? */
+function adoBanner(ado) {
+  if (ado.connected) {
+    return `<div class="banner">🔗 <div><b>ADO: connected as ${esc(ado.name || 'you')}.</b> ${ado.areaPath ? `Your new bugs go to <b>${esc(ado.areaPath)}</b>` : '<b>Choose the area path</b> for your bugs before you push'}
+      (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). <a href="#/ado">My ADO connection</a></div></div>`;
+  }
+  return `<div class="banner warn">⏸ <div><b>ADO: ${ado.refused ? 'your token was refused' : 'not connected'}.</b> ${ado.refused ? `${esc(ado.message)} ` : ''}Connect your own ADO in
+    <a href="#/ado">My ADO connection</a> to push bugs (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). Importing an ADO CSV still works.</div></div>`;
+}
+
+// ---------- push bugs to ADO ----------
+// Tester's decisions, 30-Nov-2026: one bug, the selected bugs, or all at once — after one
+// confirmation that lists them. Bugs already in ADO or already verified are not pushed.
+async function openPushToAdo(choice, onDone) {
+  const status = await api('/api/ado/status');
+  if (!status.connected || !status.areaPath) {
+    const what = !status.connected ? (status.refused ? 'ADO refused your token. Connect again' : 'Connect your own ADO first') : 'Choose the area path for your bugs first';
+    return openModal('Push to ADO', `<div class="banner warn">⏸ <div>${what} in <a href="#/ado" onclick="document.getElementById('modal').close()">My ADO connection</a>.</div></div>`, {});
+  }
+  const plan = await api('/api/ado/push', { ...choice, dryRun: true });
+  const rows = (list, why) => list.map((b) => `<tr><td class="cid">${esc(b.label)}</td><td class="wrap">${esc(b.title)}</td>${why ? `<td><small class="muted">${esc(b.why)}</small></td>` : ''}</tr>`).join('');
+  const submitLabel = `Push ${plan.push.length} bug(s) to ADO`;
+  openModal(plan.push.length ? submitLabel : 'Nothing to push', `
+    ${plan.push.length ? `<p>Each bug is created in ADO as <b>${esc(status.pushedState)}</b> with the tag <b>${esc(status.tag)}</b>, in <b>${esc(status.areaPath)}</b>, assigned to nobody, under your ADO name${status.name ? ` (${esc(status.name)})` : ''}.
+      Steps, expected and actual result go with it, and its screenshots and recordings are attached.</p>
+      <div class="table-wrap" style="max-height:260px"><table class="t"><tbody>${rows(plan.push)}</tbody></table></div>`
+    : `<p class="muted">${plan.skip.length ? 'None of these bugs needs pushing.' : 'Every bug is in ADO already.'}</p>`}
+    ${plan.skip.length ? `<details ${plan.push.length ? '' : 'open'}><summary class="muted">Not pushed (${plan.skip.length})</summary>
+      <div class="table-wrap" style="max-height:200px"><table class="t"><tbody>${rows(plan.skip, true)}</tbody></table></div></details>` : ''}`, {
+    wide: true, submitLabel,
+    onSubmit: plan.push.length ? async () => {
+      $('#modalSubmit').textContent = 'Pushing… (screenshots and recordings take a moment)';
+      let r;
+      try { r = await api('/api/ado/push', { ids: plan.push.map((b) => b.id) }); } catch (err) { $('#modalSubmit').textContent = submitLabel; throw err; }
+      $('#modal').close();
+      showPushResults(r.results);
+      await onDone?.();
+      return true;
+    } : undefined });
+}
+
+/** One line per bug: the ADO bug it became, or why it was not pushed. */
+function showPushResults(results) {
+  const tried = results.filter((r) => !r.skipped);
+  openModal(`Pushed ${tried.filter((r) => r.ok).length} of ${tried.length} bug(s) to ADO`, `<div class="history">${results.map((r) => `
+    <div class="h"><div class="row">${r.ok ? '<span class="status s-Pass">In ADO</span>' : r.skipped ? '<span class="status s-NotRun">Not pushed</span>' : '<span class="status s-Fail">Failed</span>'}
+      <span class="cid">${esc(r.label)}</span>${r.ok ? `→ <a href="${esc(r.url)}" target="_blank" rel="noopener">ADO #${esc(r.adoId)} ↗</a><span class="tag">${esc(r.state)}</span>` : ''}</div>
+      <div><small>${esc(r.title)}</small></div>
+      ${r.error ? `<div><small style="color:var(--fail)">${esc(r.error)}</small></div>` : ''}${r.why ? `<div><small class="muted">${esc(r.why)}</small></div>` : ''}
+      ${(r.notes || []).map((n) => `<div><small class="muted">• ${esc(n)}</small></div>`).join('')}</div>`).join('')}</div>`, {});
+}
 
 // ---------- bug details (also used by the top-bar Bug ID quick search) ----------
 TL.openBug = async (id, onChange) => {
@@ -103,9 +159,12 @@ TL.openBug = async (id, onChange) => {
     <div class="d-head"><div><div class="cid">Bug ${esc(b.ado_id || 'L' + b.id)}</div><h2>${esc(b.title)}</h2>
       <div class="row" style="margin-top:6px">${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : ''}<small class="muted">${esc(b.queue_reason)}</small></div></div><span class="spacer"></span>
       ${can('runs.start') ? '<button class="btn btn-sm hidden" id="runLinked">▶ Run</button>' : ''}
+      ${can('ado.write') && !b.ado_id && !String(b.last_retest || '').startsWith('Verified') ? '<button class="btn btn-sm" id="pushOne">⬆ Push to ADO</button>' : ''}
       ${can('retest.execute') ? '<button class="btn btn-primary btn-sm" id="doRetest">Retest</button>' : ''}<button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
-      <section class="stack">${f('Module', b.module)}${f('Severity', b.severity)}${f('Priority', b.priority)}${f('Assigned to', b.assigned_to)}${f('ADO state', b.ado_state)}${f('Found in build', b.found_in_build)}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced)}</section>
+      <section class="stack">${f('Module', b.module)}${f('Severity', b.severity)}${f('Priority', b.priority)}${f('Assigned to', b.assigned_to)}
+        ${b.ado_url ? `<div class="field"><span>In ADO</span><span><a href="${esc(b.ado_url)}" target="_blank" rel="noopener">#${esc(b.ado_id)} ↗</a> · <span class="tag">${esc(b.ado_state || '—')}</span>${b.ado_pushed_at ? ` <small class="muted">pushed ${fmtDate(b.ado_pushed_at)}</small>` : ''}</span></div>`
+    : b.ado_id ? f('ADO state', b.ado_state) : f('In ADO', 'Not yet')}${f('Found in build', b.found_in_build)}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced)}</section>
       <section><h3>Description</h3><div class="pre">${esc(b.description) || '<span class="muted">—</span>'}</div></section>
       <section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
       ${b.expected_result || b.actual_result ? `<section><h3>Expected result</h3><div class="pre">${esc(b.expected_result) || '<span class="muted">—</span>'}</div></section>
@@ -122,6 +181,7 @@ TL.openBug = async (id, onChange) => {
           ${r.ado_update && r.ado_update !== 'none' ? `<small class="muted">ADO: ${esc(r.ado_update.replace(/^prepared: /, 'prepared comment — not sent: '))}</small>` : ''}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
     </div>`);
   $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
+  $('#pushOne')?.addEventListener('click', () => openPushToAdo({ ids: [b.id] }, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
   // ▶ Run: the automated cases linked to this bug, on the chosen environment
   if ($('#runLinked')) {
     const auto = (await automatedCases()).filter((c) => b.cases.includes(c.id)).map((c) => c.id);

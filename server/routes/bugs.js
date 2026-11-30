@@ -1,11 +1,11 @@
 // ------------------------------------------------------------------
 // Bugs, bug ↔ test-case links, retesting and the Retesting queue.
-// ADO live sync is not connected yet (decision pending): bugs come from a
-// CSV exported from ADO, or are entered by hand. Re-importing updates the
-// existing record by ADO ID, so duplicates cannot happen.
+// Bugs come from Failed cases, are entered by hand, or come from a CSV exported
+// from ADO. Re-importing updates the existing record by ADO ID, so duplicates
+// cannot happen. Pushing bugs to ADO: server/routes/ado.js.
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
-const { all, get, run, transaction, setting } = require('../db');
+const { all, get, run, transaction } = require('../db');
 const { audit } = require('../auth');
 const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified, findSimilarCases, regressionForBug } = require('../workflow');
 const { saveAttachments, buildForResult } = require('./testing');
@@ -21,10 +21,6 @@ function withStatus(bug) {
 
 route('GET', '/api/findings', 'bugs.view', ({ res }) => {
   sendJson(res, 200, all("SELECT * FROM findings ORDER BY found_on DESC, finding_id DESC"));
-});
-
-route('GET', '/api/ado/status', 'bugs.view', ({ res }) => {
-  sendJson(res, 200, { connected: !!process.env.ADO_PAT, url: setting('ado.url'), note: process.env.ADO_PAT ? 'Token present — live sync will be enabled after the ADO decision.' : 'Not connected: waiting for the ADO access decision. Import a CSV export from ADO instead.' });
 });
 
 route('GET', '/api/bugs', 'bugs.view', ({ res, query }) => {

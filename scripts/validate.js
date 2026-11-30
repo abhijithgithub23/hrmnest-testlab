@@ -5,7 +5,9 @@
 // Safe by design:
 //  - it works on a COPY of the database in a temporary folder and on its own port,
 //    so the real data/testlab.db is never touched (checked at the end);
-//  - it never starts a run against HRMNest and never signs in to HRMNest.
+//  - it never starts a run against HRMNest and never signs in to HRMNest;
+//  - it never talks to the real ADO: the ADO checks use a fake ADO on this computer
+//    (scripts/fake-ado.js) with a made-up token.
 //
 // API checks against the copy: environments, automated cases, approvals (allowed and
 // refused changes, history, report), settings rules, runs that are refused before
@@ -23,6 +25,7 @@ const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
+const { startFakeAdo } = require('./fake-ado');
 
 const ROOT = path.resolve(__dirname, '..');
 const REAL_DB = path.join(ROOT, 'data', 'testlab.db');
@@ -273,6 +276,148 @@ async function apiChecks() {
         assert.equal(count("SELECT COUNT(*) AS n FROM case_state_history WHERE source = 'hrmnest-sanity'"), 0, 'Sanity state history');
       } finally { copy.close(); }
     });
+    // ---------- Azure DevOps: against a FAKE ADO on this computer (scripts/fake-ado.js), never the real one ----------
+    const fakeAdo = await startFakeAdo();
+    const TOKEN = fakeAdo.token;
+    const bugByTitle = async (title) => (await call('GET', `/api/bugs?view=all&q=${encodeURIComponent(title)}`)).body.find((b) => b.title === title);
+    const copyDb = (sql, ...args) => {
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try { return copy.prepare(sql).get(...args); } finally { copy.close(); }
+    };
+    try {
+      await check('ADO: a guest cannot connect; a non-https address and a wrong token are refused; nothing is saved', async () => {
+        const me = tester; tester = '';
+        const guest = await call('POST', '/api/ado/connection', { projectUrl: fakeAdo.projectUrl, token: TOKEN });
+        tester = me;
+        assert.equal(guest.status, 403);
+        const plain = await call('POST', '/api/ado/connection', { projectUrl: 'http://ado.example.com/Netstratum/HRMNest%20Project', token: TOKEN });
+        assert.equal(plain.status, 400); assert.match(plain.body.error, /https/);
+        const wrong = await call('POST', '/api/ado/connection', { projectUrl: fakeAdo.projectUrl, token: 'not-the-token' });
+        assert.equal(wrong.status, 400, 'a refused token must not answer 401 (the page would sign out)'); assert.match(wrong.body.error, /refused the token/);
+        assert.equal((await call('GET', '/api/ado/status')).body.connected, false);
+        assert.equal(copyDb('SELECT COUNT(*) n FROM ado_connections').n, 0);
+      });
+      await check('ADO: connecting checks the token once (API version, who I am, Bug states, area paths); the token never comes back', async () => {
+        const r = await call('POST', '/api/ado/connection', { projectUrl: `${fakeAdo.projectUrl}/_workitems/recentlyupdated/`, token: TOKEN });
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        assert.equal(r.body.connection.name, 'Validation Tester');
+        assert.equal(r.body.connection.apiVersion, '7.0', 'did not step down from 7.1 to what the server speaks');
+        assert.equal(r.body.connection.projectUrl, fakeAdo.projectUrl);
+        assert.deepEqual(r.body.connection.warnings, [], 'Ready To Work and UAT exist in the fake ADO');
+        assert.ok(r.body.areas.includes('HRMNest Project\\QA\\Test Lab'), JSON.stringify(r.body.areas));
+        const status = (await call('GET', '/api/ado/status')).body;
+        assert.equal(status.connected, true); assert.equal(status.areaPath, ''); assert.equal(status.pushedState, 'Ready To Work'); assert.equal(status.tag, 'test-lab');
+        const seen = [r.body, (await call('GET', '/api/ado/connection')).body, status, (await call('GET', '/api/audit?limit=50')).body, (await call('GET', '/api/settings')).body];
+        for (const body of seen) assert.ok(!JSON.stringify(body).includes(TOKEN), 'the token came back from the server');
+      });
+      await check('ADO: the token is stored encrypted', () => {
+        assert.equal(copyDb("SELECT COUNT(*) n FROM ado_connections WHERE token_enc LIKE 'v1:%'").n, 1);
+        assert.equal(copyDb('SELECT COUNT(*) n FROM ado_connections WHERE instr(token_enc, ?) > 0', TOKEN).n, 0, 'the token is readable in the database');
+      });
+      await check('ADO: pushing needs an area path; an area ADO does not have is refused', async () => {
+        const bug = await bugByTitle(manualBug.title);
+        const r = await call('POST', '/api/ado/push', { ids: [bug.id] });
+        assert.equal(r.status, 400); assert.match(r.body.error, /area path/);
+        assert.equal((await call('PUT', '/api/ado/connection/area', { areaPath: 'HRMNest Project\\Nowhere' })).status, 400);
+        const ok = await call('PUT', '/api/ado/connection/area', { areaPath: 'HRMNest Project\\QA\\Test Lab' });
+        assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        assert.equal(fakeAdo.state.items.size, 0, 'something was created in ADO');
+      });
+      await check('ADO: the push list skips bugs already in ADO and bugs already verified', async () => {
+        assert.equal((await call('POST', '/api/bugs/import-csv', { csv: 'ID,Title,State\n990001,Validation CSV bug,Active' })).status, 200);
+        const linked = await bugByTitle('Validation: linked bug');
+        const v = await call('POST', `/api/bugs/${linked.id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed', attachments: [PNG('fixed.png')] });
+        assert.equal(v.status, 200, JSON.stringify(v.body));
+        const csv = await bugByTitle('Validation CSV bug');
+        const plan = (await call('POST', '/api/ado/push', { all: true, dryRun: true })).body;
+        assert.ok(plan.push.some((b) => b.title === manualBug.title), 'a bug not yet in ADO is missing from "Push all"');
+        assert.ok(!plan.push.some((b) => [linked.id, csv.id].includes(b.id)), 'a verified or ADO bug would be pushed');
+        assert.match(plan.skip.find((b) => b.id === linked.id)?.why || '', /verified/);
+        const chosen = (await call('POST', '/api/ado/push', { ids: [csv.id, linked.id], dryRun: true })).body;
+        assert.deepEqual(chosen.push, []);
+        assert.match(chosen.skip.find((b) => b.id === csv.id).why, /already in ADO as #990001/);
+        assert.equal(fakeAdo.state.items.size, 0, 'a dry run created something in ADO');
+      });
+      let pushedId = 0;
+      await check('ADO: Push creates the ADO bug: Ready To Work, tag test-lab, chosen area, nobody assigned, steps / expected / actual, proof attached', async () => {
+        const bug = await bugByTitle(manualBug.title);
+        const r = await call('POST', '/api/ado/push', { ids: [bug.id] });
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        const line = r.body.results[0];
+        assert.equal(line.ok, true, JSON.stringify(line));
+        const item = fakeAdo.state.items.get(Number(line.adoId));
+        assert.ok(item, 'not in ADO');
+        const f = item.fields;
+        assert.equal(f['System.State'], 'Ready To Work'); assert.equal(f['System.Tags'], 'test-lab');
+        assert.equal(f['System.AreaPath'], 'HRMNest Project\\QA\\Test Lab'); assert.equal(f['System.AssignedTo'], undefined, 'assigned to someone');
+        assert.equal(f['System.Title'], manualBug.title);
+        assert.equal(f['Microsoft.VSTS.Common.Priority'], 2); assert.equal(f['Microsoft.VSTS.Common.Severity'], '2 - High');
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /1\. Open Leave<br>2\. Look at the balance/);
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Expected result<\/b><\/div><div>Balance 4/);
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Actual result<\/b><\/div><div>Balance 5/);
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Test Lab ref: TL-[0-9a-f]+-L\d+/);
+        assert.match(f['Microsoft.VSTS.Build.FoundIn'], /^US13 \S+/);
+        assert.equal(item.relations.filter((x) => x.rel === 'AttachedFile').length, 1, 'the proof is not attached');
+        const saved = (await call('GET', `/api/bugs/${bug.id}`)).body;
+        assert.equal(saved.ado_id, line.adoId); assert.equal(saved.ado_state, 'Ready To Work');
+        assert.match(saved.ado_url, /_workitems\/edit\/\d+$/); assert.equal(saved.ado_pushed_by, tester);
+        assert.equal(saved.pending, true, 'a pushed bug must stay in the retest queue');
+        pushedId = bug.id;
+      });
+      await check('ADO: a bug is never pushed twice', async () => {
+        const before = fakeAdo.state.items.size;
+        const r = await call('POST', '/api/ado/push', { ids: [pushedId] });
+        assert.equal(r.body.results[0].skipped, true); assert.equal(fakeAdo.state.items.size, before);
+      });
+      await check('ADO: when a new bug may only start in its first state, Test Lab creates it, then moves it to Ready To Work', async () => {
+        const bug = (await call('GET', '/api/bugs?view=all')).body.find((b) => b.origin_case_id === caseId);
+        fakeAdo.state.firstStateOnly = true;
+        const line = (await call('POST', '/api/ado/push', { ids: [bug.id] })).body.results[0];
+        fakeAdo.state.firstStateOnly = false;
+        assert.equal(line.ok, true, JSON.stringify(line)); assert.equal(line.state, 'Ready To Work');
+        const item = fakeAdo.state.items.get(Number(line.adoId));
+        assert.equal(item.fields['System.State'], 'Ready To Work'); assert.equal(item.rev, 2);
+        assert.equal((await call('GET', `/api/bugs/${bug.id}`)).body.ado_rev, 2);
+        assert.doesNotMatch(item.fields['Microsoft.VSTS.TCM.ReproSteps'], /not sent to ado/i, 'Test Lab\'s own note went to ADO');
+      });
+      await check('ADO: when ADO\'s answer is lost, the next push links the bug it created instead of creating a second one', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: lost answer', attachments: [PNG('lost.png')] });
+        const before = fakeAdo.state.items.size;
+        fakeAdo.state.loseNextCreateAnswer = true;
+        const first = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(first.ok, false); assert.match(first.error, /Could not reach ADO/);
+        assert.equal(fakeAdo.state.items.size, before + 1);
+        const second = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(second.ok, true, JSON.stringify(second)); assert.match(second.notes.join(' '), /already created/);
+        assert.equal(fakeAdo.state.items.size, before + 1, 'pushed twice');
+      });
+      await check('ADO: a proof file ADO refuses is noted, and the bug is still pushed', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: big recording', attachments: [PNG('big.png')] });
+        fakeAdo.state.maxAttachmentBytes = 10;
+        const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        fakeAdo.state.maxAttachmentBytes = Infinity;
+        assert.equal(line.ok, true, JSON.stringify(line)); assert.match(line.notes.join(' '), /not accepted by ADO/);
+        assert.match(fakeAdo.state.items.get(Number(line.adoId)).fields['Microsoft.VSTS.TCM.ReproSteps'], /not accepted by ADO/);
+      });
+      await check('ADO: Push all sends every bug not yet in ADO, except verified ones', async () => {
+        for (const n of [1, 2]) assert.equal((await call('POST', '/api/bugs', { ...manualBug, title: `Validation: push all ${n}`, attachments: [PNG(`all${n}.png`)] })).status, 200);
+        const plan = (await call('POST', '/api/ado/push', { all: true, dryRun: true })).body;
+        assert.ok(plan.push.length >= 2, JSON.stringify(plan));
+        const r = await call('POST', '/api/ado/push', { ids: plan.push.map((b) => b.id) });
+        assert.ok(r.body.results.every((x) => x.ok), JSON.stringify(r.body.results.filter((x) => !x.ok)));
+        assert.deepEqual((await call('POST', '/api/ado/push', { all: true, dryRun: true })).body.push, []);
+        assert.equal((await call('POST', '/api/ado/push', { ids: [] })).status, 400, 'a push without a confirmed list');
+      });
+      await check('ADO: Disconnect removes the token; pushing then asks to connect', async () => {
+        assert.equal((await call('DELETE', '/api/ado/connection')).status, 200);
+        assert.equal((await call('GET', '/api/ado/status')).body.connected, false);
+        assert.equal(copyDb('SELECT COUNT(*) n FROM ado_connections').n, 0);
+        const r = await call('POST', '/api/ado/push', { ids: [pushedId] });
+        assert.equal(r.status, 400); assert.match(r.body.error, /Connect your ADO/);
+      });
+    } finally { await fakeAdo.close(); }
+
     await check('Test Lab listens on this computer only (by default)', async () => {
       const info = await call('GET', '/api/server-info');
       assert.equal(info.body.host, '127.0.0.1'); assert.equal(info.body.shared, false);

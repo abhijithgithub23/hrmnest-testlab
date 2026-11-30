@@ -121,11 +121,79 @@ TL.views.logins = async (root) => {
   }));
 };
 
+// ---------- My ADO connection (each tester's own; tester's decisions, 30-Nov-2026) ----------
+// A Personal Access Token, checked once with ADO, stored encrypted, never shown again.
+// The tester also chooses the area path their new bugs go to.
+TL.views.ado = async (root) => {
+  const d = await api('/api/ado/connection');
+  const c = d.connection;
+  root.innerHTML = `
+    <div class="page-head"><div><h1>My ADO connection</h1><p>Connect your own Azure DevOps account once. Test Lab then pushes your bugs to ADO under your name: state <b>${esc(d.pushedState)}</b>, tag <b>${esc(d.tag)}</b>, not assigned to anyone.</p></div></div>
+    <div class="grid-2">
+      ${c ? `<section class="panel stack">
+        <h2>${c.status === 'ok' ? '🔗 Connected' : '⚠ ADO refused your token'}</h2>
+        ${c.status !== 'ok' ? `<div class="banner warn">${esc(c.message)} Paste a new token to connect again.</div>` : ''}
+        <div class="field"><span>ADO user</span><b>${esc(c.name || '—')}</b></div>
+        <div class="field"><span>Project</span><a href="${esc(c.projectUrl)}" target="_blank" rel="noopener">${esc(c.project)} ↗</a></div>
+        <div class="field"><span>Last checked</span><span>${fmtDate(c.checkedAt)}</span></div>
+        <label>Area path for your new bugs<select id="adoArea"><option value="">Loading the area paths from ADO…</option></select></label>
+        <small class="muted" id="areaNote">${c.areaPath ? '' : 'Choose where your bugs go in ADO before you push any.'}</small>
+        ${c.warnings.map((w) => `<div class="banner warn">⚠ ${esc(w)}</div>`).join('')}
+        <div class="row"><button class="btn btn-primary" id="saveArea">Save area path</button><span class="spacer"></span>
+          <button class="btn" id="recheck">Check again</button><button class="btn btn-ghost" id="disconnect">Disconnect</button></div>
+      </section>` : ''}
+      <form class="panel stack" id="adoForm">
+        <h2>${c ? 'Use a new token' : 'Connect'}</h2>
+        <label>ADO project address<input name="projectUrl" required value="${esc(c?.projectUrl || d.defaultUrl)}"></label>
+        <label>Personal access token<input name="token" type="password" required autocomplete="off"></label>
+        <details><summary class="muted">How do I create a token?</summary><ol class="muted" style="font-size:13px;margin:6px 0 0 18px">
+          <li>Open <a href="${esc(c?.projectUrl || d.defaultUrl)}" target="_blank" rel="noopener">ADO</a> and click your profile picture or the user-settings icon at the top right.</li>
+          <li>Choose <b>Personal access tokens</b> (on some versions under <b>Security</b>), then <b>+ New Token</b>.</li>
+          <li>Name it <b>Test Lab</b> and pick an expiry date. Under <b>Scopes</b> choose <b>Custom defined</b> → <b>Work Items: Read &amp; write</b>, nothing else.</li>
+          <li>Create it, copy the token and paste it here. ADO shows it only once.</li></ol></details>
+        <p class="muted" style="font-size:12.5px">The token is checked once with ADO, stored encrypted on this computer and never shown again. Every tester connects their own.</p>
+        <p class="form-error" id="adoErr"></p>
+        <button class="btn btn-primary" id="adoBtn">Check and save</button>
+      </form>
+    </div>`;
+
+  // area paths, read live from ADO
+  if (c) {
+    const sel = $('#adoArea');
+    api('/api/ado/areas').then((r) => {
+      sel.innerHTML = `<option value="">— choose —</option>${r.areas.map((a) => `<option ${a === c.areaPath ? 'selected' : ''}>${esc(a)}</option>`).join('')}`;
+    }).catch((err) => {
+      sel.innerHTML = c.areaPath ? `<option selected>${esc(c.areaPath)}</option>` : '<option value="">—</option>';
+      $('#areaNote').textContent = `Could not load the area paths from ADO: ${err.message}`;
+    });
+    $('#saveArea').addEventListener('click', async () => {
+      if (!sel.value) return toast('Choose an area path.', true);
+      try { await api('/api/ado/connection/area', { areaPath: sel.value }, 'PUT'); toast(`Your new bugs go to ${sel.value}.`); route(); } catch (err) { toast(err.message, true); }
+    });
+    $('#recheck').addEventListener('click', async (e) => {
+      e.target.disabled = true; e.target.textContent = 'Checking with ADO…';
+      try { await api('/api/ado/connection', { projectUrl: c.projectUrl }); toast('ADO accepted your token.'); } catch (err) { toast(err.message, true); }
+      route();
+    });
+    $('#disconnect').addEventListener('click', () => openModal('Disconnect ADO?', '<p>Your token is removed from Test Lab. Bugs you already pushed stay linked to ADO.</p>', {
+      submitLabel: 'Disconnect', danger: true, onSubmit: async () => { await api('/api/ado/connection', undefined, 'DELETE'); toast('ADO disconnected.'); route(); } }));
+  }
+  $('#adoForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('#adoErr').textContent = '';
+    const btn = $('#adoBtn'); btn.disabled = true; btn.textContent = 'Checking with ADO…';
+    try {
+      const r = await api('/api/ado/connection', Object.fromEntries(new FormData(e.target)));
+      toast(`Connected as ${r.connection.name || 'you'}. Now choose the area path for your bugs.`); route();
+    } catch (err) { $('#adoErr').textContent = err.message; }
+    finally { btn.disabled = false; btn.textContent = 'Check and save'; }
+  });
+};
+
 TL.views.settings = async (root) => {
   const settings = can('settings.manage') ? await api('/api/settings') : null;
   const audit = can('audit.view') ? await api('/api/audit?limit=300') : [];
   const server = await api('/api/server-info').catch(() => null);
-  const labels = { 'ado.url': 'ADO project URL', 'ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
+  const labels = { 'ado.url': 'ADO project address (filled in when a tester connects)', 'ado.state.pushed': 'ADO state of a bug pushed from Test Lab', 'ado.state.verified': 'ADO state when a retest passes (Verified)','ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
   const showUsers = can('users.manage') && (TL.me.mode !== 'open' || TL.me.isAdmin);
   root.innerHTML = `
     <div class="page-head"><div><h1>Settings & Audit</h1><p>Testers and their privileges, ADO mapping used by the retest queue, and the history of important changes.</p></div></div>
@@ -136,7 +204,7 @@ TL.views.settings = async (root) => {
         <small class="muted">${server ? `Now: ${server.shared ? `<b>shared on the network</b> (${esc(server.host)})` : '<b>this computer only</b>'}. ` : ''}A change takes effect when Test Lab is restarted. When shared, anyone who can open Test Lab can start runs with the saved HRMNest logins.</small></label>
       <div class="row"><span class="spacer"></span><button class="btn btn-primary">Save</button></div></form>` : ''}
     ${settings ? `<form class="panel stack" id="settingsForm"><h2>Azure DevOps mapping</h2>
-      <div class="banner warn">⏸ ADO access is pending your decision. These values are used now for CSV imports and later for the live sync. Separate several states with commas.</div>
+      <div class="banner">🔗 <div>Every tester connects their own ADO in <a href="#/ado">My ADO connection</a>. These values decide how bugs are pushed to ADO and read back. Separate several states with commas.</div></div>
       ${Object.entries(labels).map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(settings[k] || '')}"></label>`).join('')}
       <div class="row"><span class="spacer"></span><button class="btn btn-primary">Save settings</button></div></form>` : ''}
     ${can('audit.view') ? `<div class="panel"><div class="panel-head"><h2>Audit history</h2><small class="muted">latest ${audit.length}</small></div>

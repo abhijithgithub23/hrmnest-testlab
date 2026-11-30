@@ -64,6 +64,33 @@ into this folder; **the updated version wins every conflict.**
   Failed cases, Help: no page errors). Backup of the real database before the restart:
   `data/backups/testlab-before-merge-updated-20261130124720.db`.
 
+## ADO integration (30-Nov-2026)
+
+The user's decisions (word for word in `docs/DEVELOPER-PROMPT.md`, section 2, "ADO"):
+- every tester connects **their own** ADO from the dashboard (token + area path); nothing shared or hard-coded;
+- a pushed bug starts in **Ready To Work**, tag **test-lab**, no assignee; push one, selected or all;
+- only `test-lab` bugs sync, and each tester syncs **only the bugs they pushed**;
+- retest Verified → ADO **UAT**; the bug stays in Verified until ADO puts it back to **Ready To Work**;
+  Reopened → ADO Ready To Work with comment and proof; Blocked / Unable to Test → comment only.
+
+ADO is a self-hosted Azure DevOps Server (`https://ado.debugtrail.com/Netstratum/HRMNest%20Project`).
+It can be reached from this computer (curl and Node) and accepts Basic sign-in, so a Personal Access
+Token works: a request without credentials gets a 401 offering Bearer, Basic and NTLM.
+
+- **Stage 1 (connect + push): built** on branch `ado-sync-stage1` (worktree `.worktrees/ado-stage1`,
+  kept apart because another session was committing to `main`). Files: `server/ado.js`,
+  `server/adoPush.js`, `server/routes/ado.js`, `scripts/fake-ado.js`, screens in `views-admin.js`
+  (My ADO connection) and `views-bugs.js`. `npm run validate` 47/47 (12 ADO checks on the fake ADO);
+  browser check on a database copy against the fake ADO.
+- **Not verified against the real ADO** (needs the user's own token, entered by them in the dashboard):
+  the API version it speaks, whether a new bug may start directly in Ready To Work (Test Lab falls back to
+  "create, then move"), the area path list, attachment size limits, and that UAT exists as a state.
+  Plan: the user connects, pushes one bug titled "Test Lab connection check – please ignore" to the area
+  they choose, checks it in ADO, and closes it there themselves (Test Lab never deletes in ADO).
+- **Stage 2 (sync from ADO)** and **stage 3 (retest → UAT / Ready To Work, the Verified-tab rule)**: not started.
+  Stage 3 must record Test Lab's own ADO revisions, or the retest queue (`retestDecision` in
+  `server/workflow.js`) puts verified bugs back after Test Lab's own update.
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

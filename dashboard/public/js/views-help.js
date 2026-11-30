@@ -14,6 +14,7 @@ const HELP = [
       <li><b>Run tests</b> in <a href="#/runs">Runs</a>, or record results by hand in the suites (Smoke, Sanity, Regression, E2E).</li>
       <li><b>Look at failures</b> in <a href="#/failures">Failed cases</a> and decide: create a bug, try to reproduce, or dismiss.</li>
       <li><b>Retest fixed bugs</b> in <a href="#/retest">Bug Retesting</a>.</li>
+      <li><b>Connect your ADO</b> in <a href="#/ado">My ADO connection</a> to push your bugs to Azure DevOps.</li>
     </ol>
     <p class="muted">Production is protected: only read-only cases run there, and every run needs the run code.</p>` },
 
@@ -95,7 +96,16 @@ const HELP = [
       <li>Open a bug → <b>Retest</b> → choose <b>Verified / Reopened / Blocked / Unable to Test</b>. When Verified you choose the suites (Regression, E2E) for its test case; if the bug has no test case, one can be created from it.</li>
       <li>Tick several bugs → <b>▶ Run selected</b> (runs their automated cases) or <b>Retest selected</b>.</li>
       <li>Verified bugs come back to Pending by themselves if ADO reopens them or their fix changes.</li>
-      <li>Nothing is written to ADO from Test Lab without the tester's yes.</li>
+      <li><b>⬆ Push to ADO</b> (in a bug), <b>⬆ Push selected to ADO</b> (tick bugs) or <b>⬆ Push all to ADO</b> sends bugs to ADO with your own connection (<a href="#/ado">My ADO connection</a>). You see the list first; nothing goes to ADO without your click. Each bug starts in ADO as <b>Ready To Work</b> with the tag <b>test-lab</b>, assigned to nobody, with its steps, expected and actual result and its screenshots / recordings. Bugs already in ADO or already verified are not pushed.</li>
+      <li>The <b>ADO state</b> column says <b>Not in ADO</b> for bugs you have not pushed yet.</li>
+    </ul>` },
+
+  { id: 'ado', screen: 'ado', title: 'My ADO connection', body: `
+    <ul>
+      <li>Connect <b>your own</b> Azure DevOps account once: paste the project address and a <b>Personal access token</b>. Test Lab checks it once with ADO, stores it encrypted on this computer and never shows it again.</li>
+      <li>Create the token in ADO: your profile picture or user-settings icon (top right) → <b>Personal access tokens</b> → <b>+ New Token</b> → Scopes <b>Custom defined</b> → <b>Work Items: Read &amp; write</b>. ADO shows it only once.</li>
+      <li>Choose the <b>area path</b> your new bugs go to, then push bugs from <a href="#/retest">Bug Retesting</a>. They are created under your ADO name.</li>
+      <li>When the token expires or is revoked, Test Lab says so: create a new one and connect again. <b>Disconnect</b> removes the token from Test Lab; bugs you pushed stay linked.</li>
     </ul>` },
 
   { id: 'reports', screen: 'reports', title: 'Reports', body: `
@@ -204,6 +214,7 @@ const TOUR = [
   { nav: 'failures', title: 'Failed cases', text: 'Every failure comes here first. You decide: Create bug, Try to reproduce, or Dismiss. Nothing becomes a bug without you.' },
   { nav: 'retest', title: 'Bug Retesting', text: 'Retest fixed bugs on the current build: Verified, Reopened, Blocked or Unable to Test.' },
   { nav: 'logins', title: 'My HRMNest logins', text: 'Add your HRMNest username and password for each server — runs use your own logins.' },
+  { nav: 'ado', title: 'My ADO connection', text: 'Connect your own Azure DevOps account with a token, choose the area path, then push your bugs to ADO from Bug Retesting.' },
   { el: '#helpBtn', title: 'Help is always here', text: 'Press ? Help on any screen for help about that screen.' },
 ];
 

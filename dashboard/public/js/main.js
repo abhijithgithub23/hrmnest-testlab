@@ -18,6 +18,7 @@ const MENU = [
   { group: 'Help', items: [{ id: 'help', label: 'Help', icon: '?', perm: 'dashboard.view' }] },
   { group: 'Settings', items: [
     { id: 'logins', label: 'My HRMNest logins', icon: '🔐', perm: 'open' },
+    { id: 'ado', label: 'My ADO connection', icon: '🔗', perm: 'open' },       // each tester's own Azure DevOps token
     { id: 'users', label: 'Testers & Users', icon: '👥', perm: 'users.manage', loginModeOnly: true },
     { id: 'roles', label: 'Roles & Permissions', icon: '🔑', perm: 'roles.manage', hideWhenPermissionsOff: true },
     { id: 'settings', label: 'Settings & Audit', icon: '⚙', perm: 'settings.manage', alt: 'audit.view' },

@@ -5,7 +5,8 @@
 // Areas (each in its own file under server/routes):
 //   access.js     sign-in, first Admin, users, roles & permissions, settings, audit
 //   testing.js    test cases, suites, assignments, builds, manual execution
-//   bugs.js       bugs (CSV import now, ADO later), retesting, Regression auto-update
+//   bugs.js       bugs (CSV import, + Add bug), retesting, Regression auto-update
+//   ado.js        each tester's own ADO connection, pushing bugs to ADO
 //   insights.js   dashboard figures, reports, CSV / PDF export
 //   automation.js real headed Playwright runs (the original Test Lab feature)
 // Data lives in data/testlab.db. Existing report folders are kept and read.
@@ -25,6 +26,7 @@ require('../server/routes/bugs');
 require('../server/routes/insights');
 require('../server/routes/testers');
 require('../server/routes/failures');
+require('../server/routes/ado');         // each tester's own ADO connection; pushing bugs to ADO
 const automation = require('../server/routes/automation');
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');

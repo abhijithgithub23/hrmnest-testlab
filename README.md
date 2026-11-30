@@ -54,7 +54,7 @@ The first start shows **Who is testing?**: pick your name or add yourself, then 
   - It returns when ADO shows a change (new revision or reopened state) or a later retest fails.
   - Its cases stay in every suite.
 - **Permissions** are checked on the server for every API call. The page also hides what a role cannot use.
-- **ADO:** not connected yet (decision pending). Import a CSV exported from ADO in Bug Retesting. Retest comments are prepared for ADO but never sent automatically.
+- **ADO:** every tester connects their own Azure DevOps in **My ADO connection** (a Personal Access Token with Work Items: Read & write, stored encrypted, and the area path for their bugs). In Bug Retesting, **⬆ Push to ADO** (one bug), **⬆ Push selected to ADO** or **⬆ Push all to ADO** creates the bugs in ADO as *Ready To Work* with the tag `test-lab`, assigned to nobody, with their proof attached, after one confirmation. Sync back from ADO and sending retest results (Verified → UAT) come in the next stages. Importing a CSV exported from ADO still works.
 
 - **Approvals:** a case moves Proposed → Awaiting approval → Approved → Active (or Needs maintenance, Retired). Only Active cases run; each change keeps who, when and why.
 

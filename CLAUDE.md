@@ -18,6 +18,11 @@ Read first, in this order:
    user pastes a password in chat. Runs pass logins to Playwright as environment variables
    (`US13_ADMIN_USER` …, see `config/accountRoles.js`); the moved tests sign in through
    `utils/signInProcess.js`, outside the test, so a password never reaches a trace or report.
+   **ADO tokens follow the same rule** (30-Nov-2026): every tester connects their own Azure DevOps
+   in the dashboard (My ADO connection, a Personal Access Token encrypted with `data/secret.key`).
+   Claude never reads, prints or types a real token and never reads the `token_enc` column of
+   `ado_connections`. Checks use only the fake ADO (`scripts/fake-ado.js`) and its made-up token;
+   pushing to the real ADO is done by the tester, from the dashboard.
 2. **Validate on a copy, never on the real data:** `npm run validate` (database copy, own port,
    never signs in to HRMNest or starts a run), plus a UI check in a real browser on a copy
    (`TESTLAB_DB`, `TESTLAB_PORT`). Never use `data/testlab.db` for tests.
