@@ -1,12 +1,29 @@
+# Packages (npm install brings them back)
 node_modules/
+
+# Logins and secrets: never in git
 .env
+.env.*
+!.env.example
 .auth/
+*.key
+*.pem
+
+# Test Lab database, backups and secret key
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Run output (screenshots, traces and videos can contain logins)
 test-results/
 playwright-report/
 blob-report/
 reports/
 
-data/
-
+# Caches, logs and system files
 .cache/
-
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
