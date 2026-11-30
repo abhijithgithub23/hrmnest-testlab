@@ -54,9 +54,68 @@ function currentBuild() { return TL.envs.find((e) => e.environment === TL.env)?.
 function envName(key = TL.env) { return key === 'PRODUCTION' ? 'Production' : key; }
 
 function toast(message, isError = false) {
+  const box = $('#toasts');
   const el = document.createElement('div');
   el.className = `toast ${isError ? 'err' : ''}`; el.textContent = message;
-  $('#toasts').append(el); setTimeout(() => el.remove(), isError ? 6000 : 3500);
+  box.append(el); raiseToasts();
+  setTimeout(() => { el.remove(); if (!box.children.length) try { box.hidePopover(); } catch { /* already hidden */ } }, isError ? 6000 : 3500);
+}
+/** An open modal <dialog> sits in the browser's top layer, above every z-index. The messages are a
+ *  popover in that same layer; showing it again puts it last, i.e. above the dialog that opened since. */
+function raiseToasts() {
+  const box = $('#toasts');
+  if (!box.children.length || typeof box.showPopover !== 'function') return;
+  try { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); } catch { /* older browser: falls back to z-index */ }
+}
+
+// ---------- confirmation (instead of the browser's confirm() / prompt()) ----------
+/**
+ * Asks the tester to confirm. Resolves true on the confirm button, false on Cancel or Escape.
+ * message is plain text (escaped); use html for formatted text built with esc().
+ */
+function askConfirm({ title = 'Are you sure?', message = '', html = '', confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false } = {}) {
+  return confirmDialog({ title, message, html, confirmLabel, cancelLabel, danger });
+}
+/** Asks for a line of text. Resolves the text ('' when left empty and not required), or null on Cancel or Escape. */
+function askText({ title, message = '', label = '', placeholder = '', value = '', required = false, confirmLabel = 'OK', cancelLabel = 'Cancel', danger = false } = {}) {
+  return confirmDialog({ title, message, confirmLabel, cancelLabel, danger, input: { label, placeholder, value, required } });
+}
+let finishConfirm = null;   // answers the question that is open, if any
+function confirmDialog({ title, message, html, confirmLabel, cancelLabel, danger, input }) {
+  const box = $('#confirmBox');
+  finishConfirm?.(false);   // a second question replaces the first, which counts as cancelled
+  $('#confirmBody').innerHTML = `
+    <form id="confirmForm">
+      <div class="m-head"><h2 id="confirmTitle">${esc(title)}</h2></div>
+      <div class="m-body">
+        ${message ? `<p class="confirm-msg">${esc(message)}</p>` : ''}${html || ''}
+        ${input ? `<label>${esc(input.label)}${input.required ? '' : ' <small class="muted">(optional)</small>'}
+          <textarea name="answer" rows="3" placeholder="${esc(input.placeholder)}" ${input.required ? 'required' : ''}>${esc(input.value)}</textarea></label>` : ''}
+      </div>
+      <div class="m-foot"><button type="button" class="btn btn-ghost" id="confirmCancel">${esc(cancelLabel)}</button>
+        <button type="submit" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="confirmOk" value="ok">${esc(confirmLabel)}</button></div>
+    </form>`;
+  return new Promise((resolve) => {
+    const form = $('#confirmForm');
+    const finish = (ok) => {
+      if (finishConfirm !== finish) return;   // already answered
+      finishConfirm = null;
+      const answer = input ? (ok ? form.answer.value.trim() : null) : ok;
+      if (box.open) box.close();
+      resolve(answer);
+    };
+    finishConfirm = finish;
+    form.onsubmit = (e) => { e.preventDefault(); finish(true); };   // runs only after a required box is filled
+    $('#confirmCancel').onclick = () => finish(false);
+    box.oncancel = (e) => { e.preventDefault(); finish(false); };   // Escape
+    // Escape answers the question only: it must not also close the side drawer behind it
+    box.onkeydown = (e) => { if (e.key === 'Escape') e.stopPropagation(); };
+    // Enter in the text box confirms; Shift+Enter makes a new line
+    form.answer?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    if (!box.open) box.showModal();
+    raiseToasts();
+    (input ? form.answer : $('#confirmOk')).focus();
+  });
 }
 
 // ---------- modal (forms) ----------
@@ -81,6 +140,7 @@ function openModal(title, bodyHtml, { submitLabel = 'Save', onSubmit, wide = fal
     finally { btn.disabled = false; }
   };
   modal.showModal();
+  raiseToasts();
   return modal;
 }
 

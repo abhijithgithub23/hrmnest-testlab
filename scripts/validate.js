@@ -837,6 +837,13 @@ async function ruleChecks() {
   const listedIn = (id) => all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ?', id).map((r) => r.kind);
   const state = (id) => get('SELECT state FROM test_cases WHERE case_id = ?', id)?.state;
   try {
+    await check('the dashboard never uses the browser\'s own confirm / alert / prompt boxes (askConfirm / askText instead)', () => {
+      const pub = path.join(ROOT, 'dashboard', 'public');
+      const files = ['index.html', ...fs.readdirSync(path.join(pub, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`)];
+      const found = files.flatMap((f) => fs.readFileSync(path.join(pub, f), 'utf8').split('\n')
+        .map((line, i) => (/(^|[^\w.$])(window\.)?(confirm|alert|prompt)\s*\(/.test(line.replace(/\/\/.*$/, '')) ? `${f}:${i + 1}: ${line.trim()}` : null)).filter(Boolean));
+      assert.deepEqual(found, [], `native dialog(s) found:\n${found.join('\n')}`);
+    });
     await check('an automated test that existed on 30-Nov starts Active; a NEW one starts Awaiting approval', () => {
       registerAutomatedCases([fake(baselineId), fake('E2E-VAL-901')]);
       assert.equal(state(baselineId), 'active');
