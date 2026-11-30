@@ -2,15 +2,19 @@
 // Administration: testers & users, roles & permissions, settings & audit.
 // (The server checks every permission again — the page only hides buttons.)
 // ------------------------------------------------------------------
-TL.views.users = async (root) => {
+/** Testers & Users. embedded = shown as a section of Settings & Audit (not a page of its own). */
+TL.views.users = async (root, { embedded = false } = {}) => {
   const [users, { roles }] = await Promise.all([api('/api/users'), api('/api/roles')]);
   const report = await api('/api/report/tester').catch(() => null);
   const progress = new Map((report?.rows || []).map((r) => [r[0], r]));
   root.innerHTML = `
-    <div class="page-head"><div><h1>Testers & Users</h1><p>Every tester has their own login. Passwords are stored only as secure hashes.</p></div><span class="spacer"></span>
+    ${embedded
+    ? `<div class="panel"><div class="panel-head"><div><h2>Testers & Users</h2><small class="muted">Tick <b>Test Lab Admin</b> in a tester's Edit form to share your run privileges (speed, windows, browsers).</small></div><span class="spacer"></span>
+      <button class="btn btn-primary btn-sm" id="newUser">+ Add user</button></div>`
+    : `<div class="page-head"><div><h1>Testers & Users</h1><p>Every tester has their own login. Passwords are stored only as secure hashes.</p></div><span class="spacer"></span>
       <button class="btn btn-primary" id="newUser">+ Add user</button></div>
-    <div class="panel"><div class="table-wrap"><table class="t"><thead><tr><th>Name</th><th>Username</th><th>E-mail</th><th>Role</th><th>Status</th><th>Assigned</th><th>Executions</th><th>Retests</th><th>Last sign-in</th><th></th></tr></thead><tbody>
-      ${users.map((u) => { const p = progress.get(u.name) || []; return `<tr><td><b>${esc(u.name)}</b></td><td class="mono">${esc(u.username)}</td><td>${esc(u.email)}</td><td><span class="tag brand">${esc(u.role)}</span></td>
+    <div class="panel">`}<div class="table-wrap"><table class="t"><thead><tr><th>Name</th><th>Username</th><th>E-mail</th><th>Role</th><th>Status</th><th>Assigned</th><th>Executions</th><th>Retests</th><th>Last sign-in</th><th></th></tr></thead><tbody>
+      ${users.map((u) => { const p = progress.get(u.name) || []; return `<tr><td><b>${esc(u.name)}</b></td><td class="mono">${esc(u.username)}</td><td>${esc(u.email)}</td><td><span class="tag brand">${esc(u.role)}</span>${u.testlab_admin ? '<span class="tag warn" title="Can choose run speed, visible windows and parallel browsers">Test Lab Admin</span>' : ''}</td>
         <td>${u.status === 'active' ? badge('Pass').replace('Pass', 'Active') : badge('Not Run').replace('Not Run', 'Inactive')}</td><td>${p[2] ?? 0}</td><td>${p[3] ?? 0}</td><td>${p[7] ?? 0}</td><td><small>${fmtDate(u.last_login)}</small></td>
         <td><button class="btn btn-sm edit" data-id="${u.id}">Edit</button></td></tr>`; }).join('')}
     </tbody></table></div></div>`;
@@ -21,12 +25,18 @@ TL.views.users = async (root) => {
     <label>Role<select name="role_id">${options(roles, 'id', (r) => r.name, u?.role_id || roles.find((r) => r.name === 'Employee')?.id)}</select></label>
     <label>${u ? 'New password (leave empty to keep)' : 'Password'}<input type="password" name="password" autocomplete="new-password" ${u ? '' : 'required'} minlength="8"></label>
     ${u ? `<label>Status<select name="status"><option value="active" ${u.status === 'active' ? 'selected' : ''}>Active</option><option value="inactive" ${u.status !== 'active' ? 'selected' : ''}>Inactive (cannot sign in)</option></select></label>` : ''}</div>
+    <label class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px;${TL.me.isAdmin ? 'cursor:pointer' : 'opacity:.6'}" title="${TL.me.isAdmin ? '' : 'Only a Test Lab Admin can change this'}">
+      <input type="checkbox" name="testlab_admin" style="width:auto" ${u?.testlab_admin ? 'checked' : ''} ${TL.me.isAdmin ? '' : 'disabled'}>
+      <span><b>Test Lab Admin</b> <small class="muted">— can choose Show browser windows, Speed and Browsers at the same time on the Runs page</small></span></label>
     <p class="muted">Password: 8+ characters with letters and numbers. Share it with the tester privately; they can change it after signing in.</p>`, {
     submitLabel: u ? 'Save' : 'Add user', onSubmit: async (f) => {
       const body = { name: f.get('name'), email: f.get('email'), role_id: Number(f.get('role_id')) };
       if (f.get('password')) body.password = f.get('password');
+      if (TL.me.isAdmin) body.testlab_admin = f.get('testlab_admin') === 'on';   // only an Admin sends it (the server checks again)
       if (u) { body.status = f.get('status'); await api(`/api/users/${u.id}`, body, 'PUT'); } else { body.username = f.get('username'); await api('/api/users', body); }
-      toast('Saved.'); TL.users = (await api('/api/users')).filter((x) => x.status === 'active'); route();
+      toast('Saved.'); TL.users = (await api('/api/users')).filter((x) => x.status === 'active');
+      if (u?.id === TL.me.id) await refreshMe();   // my own Test Lab Admin may have changed
+      route();
     } });
   $('#newUser').addEventListener('click', () => form(null));
   $$('.edit', root).forEach((b) => b.addEventListener('click', () => form(users.find((u) => String(u.id) === b.dataset.id))));
@@ -115,8 +125,10 @@ TL.views.settings = async (root) => {
   const settings = can('settings.manage') ? await api('/api/settings') : null;
   const audit = can('audit.view') ? await api('/api/audit?limit=300') : [];
   const labels = { 'ado.url': 'ADO project URL', 'ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
+  const showUsers = can('users.manage') && (TL.me.mode !== 'open' || TL.me.isAdmin);
   root.innerHTML = `
-    <div class="page-head"><div><h1>Settings & Audit</h1><p>ADO mapping used by the retest queue, and the history of important changes.</p></div></div>
+    <div class="page-head"><div><h1>Settings & Audit</h1><p>Testers and their privileges, ADO mapping used by the retest queue, and the history of important changes.</p></div></div>
+    ${showUsers ? '<div id="settingsUsers"></div>' : ''}
     ${settings ? `<form class="panel stack" id="settingsForm"><h2>Azure DevOps mapping</h2>
       <div class="banner warn">⏸ ADO access is pending your decision. These values are used now for CSV imports and later for the live sync. Separate several states with commas.</div>
       ${Object.entries(labels).map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(settings[k] || '')}"></label>`).join('')}
@@ -125,5 +137,6 @@ TL.views.settings = async (root) => {
       <div class="table-wrap"><table class="t"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Details</th></tr></thead><tbody>
       ${audit.map((a) => `<tr><td><small>${fmtDate(a.at)}</small></td><td>${esc(a.user_name)}</td><td class="mono">${esc(a.action)}</td><td>${esc(a.object_type)} ${esc(a.object_id)}</td><td class="wrap"><small class="mono">${esc((a.details || '').slice(0, 220))}</small></td></tr>`).join('')}
       </tbody></table></div></div>` : ''}`;
+  if (showUsers) await TL.views.users($('#settingsUsers'), { embedded: true });
   $('#settingsForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/settings', Object.fromEntries(new FormData(e.target)), 'PUT'); toast('Settings saved.'); } catch (err) { toast(err.message, true); } });
 };

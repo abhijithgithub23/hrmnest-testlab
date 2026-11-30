@@ -1,0 +1,137 @@
+// ------------------------------------------------------------------
+// SMOKE — Leave Management (approved 27-Nov-2026, Smoke_Test_Cases_v0.1.md §4)
+// Employee = the "Employee" login of the run (US13: Neeraja ann), Admin = the "Admin" login.
+// The leave request created by LV-01 is left Pending (nothing is cancelled or deleted).
+// Never on Production.
+// ------------------------------------------------------------------
+const { test, expect } = require('../../utils/fixtures');   // includes the app-file cache
+const { LoginPage } = require('../../pages/LoginPage');
+const { DashboardPage } = require('../../pages/DashboardPage');
+const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
+const { accounts, hasAccount } = require('../../config/environments');
+const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
+const { expected, actual, failureType } = require('../../utils/testCase');
+
+const LEAVE_TYPE = 'Casual Leave';
+
+async function signIn(page, who) {
+  const login = new LoginPage(page);
+  await login.open();
+  await login.login(accounts[who].username, accounts[who].password);
+  await new DashboardPage(page).waitUntilLoaded();
+}
+
+test.describe('Smoke › Leave', () => {
+  test.describe.configure({ mode: 'serial' });   // LV-02, 03, 05 use the request from LV-01
+  let target = null;          // the leave date used by this run
+  let employeeName = '';
+
+  test.beforeAll(() => { test.skip(!hasAccount('EMPLOYEE'), 'Test-data issue: no Employee login for this server.'); });
+
+  test('SMK-LV-01 Employee applies for a one-day leave @smoke @leave', async ({ page }) => {
+    expected('Success toast containing "Leave submitted"; Number of Leaves = 1.');
+    await signIn(page, 'employee');
+    employeeName = (await page.locator('p.font-semibold, p.text-sm').first().innerText().catch(() => '')).trim();
+
+    // Choose a working day at least 7 days ahead that has no leave yet (so reruns never clash)
+    const status = new LeaveStatusPage(page);
+    await status.open();
+    const existing = (await status.listedStartDates()).join(' ');
+    target = addDays(new Date(), 7);
+    while (!isWeekday(target) || existing.includes(listFormat(target))) target = addDays(target, 1);
+
+    const apply = new ApplyLeavePage(page);
+    await apply.open();
+    await apply.chooseType(LEAVE_TYPE);                 // Step 2
+    await apply.chooseDates(target);                    // Step 3 (Full Day is the default)
+    await expect(apply.numberOfLeaves).toHaveValue(/^1(\.0)?$/);
+    await apply.reason.fill('QA Auto smoke');           // Step 4
+    await apply.submit();                               // Step 5
+
+    const ok = page.getByText(/Leave submitted/i).first();
+    await expect(ok).toBeVisible({ timeout: 20_000 });
+    actual(`"${(await ok.innerText()).trim()}" for ${LEAVE_TYPE} on ${listFormat(target)}; Number of Leaves 1.`);
+    test.info().annotations.push({ type: 'Created data', description: `Leave request ${LEAVE_TYPE} ${listFormat(target)} (Pending) for ${employeeName}` });
+  });
+
+  test('SMK-LV-02 The request appears in the employee\'s Leave Status @smoke @leave', async ({ page }) => {
+    test.skip(!target, 'Needs the request from SMK-LV-01.');
+    expected('Row with the employee, Casual Leave, 1 day, the target date as start and end, status Pending.');
+    await signIn(page, 'employee');
+    const status = new LeaveStatusPage(page);
+    await status.open();
+    const row = status.row(listFormat(target), LEAVE_TYPE);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText('Pending');
+    actual(`Row: ${(await row.innerText()).replace(/\s+/g, ' ')}`);
+  });
+
+  test('SMK-LV-03 The Admin sees the request @smoke @leave', async ({ page }) => {
+    test.skip(!target, 'Needs the request from SMK-LV-01.');
+    expected('Admin View (pre-filtered to Pending) shows the employee\'s row with the dates, Casual Leave, 1, Pending.');
+    await signIn(page, 'admin');
+    const status = new LeaveStatusPage(page);
+    await status.open();
+    await status.switchToAdmin.click();
+    await page.waitForTimeout(2000);
+    if (employeeName) { await status.search.fill(employeeName); await status.search.press('Enter'); await page.waitForTimeout(2000); }
+    const row = status.row(listFormat(target), LEAVE_TYPE);
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await expect(row).toContainText('Pending');
+    actual(`Admin View row: ${(await row.innerText()).replace(/\s+/g, ' ')}`);
+  });
+
+  test('SMK-LV-05 A second leave on the same date is refused @smoke @leave @negative', async ({ page }) => {
+    test.skip(!target, 'Needs the request from SMK-LV-01.');
+    expected('"Error — Leave already applied on the date"; no second request.');
+    await signIn(page, 'employee');
+    const apply = new ApplyLeavePage(page);
+    await apply.open();
+    await apply.chooseType(LEAVE_TYPE);
+    await apply.chooseDates(target);
+    await apply.submit();
+    const err = page.getByText(/already applied/i).first();
+    await expect(err).toBeVisible({ timeout: 20_000 });
+    actual(`Refused: "${(await err.innerText()).trim()}".`);
+  });
+});
+
+test.describe('Smoke › Leave › Validation', () => {
+  test.beforeAll(() => { test.skip(!hasAccount('EMPLOYEE'), 'Test-data issue: no Employee login for this server.'); });
+
+  test('SMK-LV-04 Submit with required fields empty is blocked @smoke @leave @negative', async ({ page }) => {
+    expected('Leave Type, Start Date and End Date are marked; no message text; nothing submitted.');
+    await signIn(page, 'employee');
+    const apply = new ApplyLeavePage(page);
+    await apply.open();
+    await apply.submit();
+    await page.waitForTimeout(2000);
+    await expect(page.getByText(/Leave submitted/i)).toHaveCount(0);
+    await expect(page).toHaveURL(/applyleave/);
+    const red = await page.locator('button, input, textarea').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
+    actual(`Nothing submitted; ${red} field(s) marked red; message: "${await apply.toastText() || 'none'}".`);
+    expect(red, 'required fields marked').toBeGreaterThan(0);
+  });
+
+  test('SMK-LV-06 Leave starting on a holiday or weekend is refused @smoke @leave @negative', async ({ page }) => {
+    expected('"Cannot apply leave on holidays"; not submitted.');
+    await signIn(page, 'employee');
+    let sunday = addDays(new Date(), 7);
+    while (sunday.getDay() !== 0) sunday = addDays(sunday, 1);
+    const apply = new ApplyLeavePage(page);
+    await apply.open();
+    await apply.chooseType(LEAVE_TYPE);
+    await apply.chooseDates(sunday);
+    await apply.submit();
+    await page.waitForTimeout(3000);
+    const msg = await apply.toastText();
+    const submitted = await page.getByText(/Leave submitted/i).count();
+    actual(`Sunday ${listFormat(sunday)}: message "${msg || 'none'}"; submitted: ${submitted ? 'YES' : 'no'}.`);
+    if (submitted) {
+      failureType('Application defect (to confirm)', `a leave on Sunday ${listFormat(sunday)} was accepted — check the employee's weekend policy (Variable roster employees may not have Sunday as weekend)`);
+      test.info().annotations.push({ type: 'Created data', description: `Leave request ${LEAVE_TYPE} ${listFormat(sunday)} (accepted)` });
+    }
+    expect(submitted, 'weekend leave must not be submitted').toBe(0);
+    expect(msg).toMatch(/holiday|weekend/i);
+  });
+});

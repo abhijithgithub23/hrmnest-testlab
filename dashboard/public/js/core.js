@@ -114,6 +114,9 @@ function stackBar(s) {
 }
 
 /** Automated cases (from the spec files), cached. */
+/** Test case lifecycle states (Approvals) as people read them. */
+const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired' };
+
 async function automatedCases() {
   if (!TL.automated) TL.automated = (await api('/api/options')).cases;
   return TL.automated;
@@ -124,11 +127,37 @@ async function automatedCases() {
  * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional).
  * Several runs can go at once on different environments.
  */
+/** Speed and parallel browsers chosen on the Runs page — only a Test Lab Admin has them; Production is always watch · 1. */
+function runSpeed() {
+  if (!TL.me?.isAdmin || TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'] };
+  let s = {}; try { s = JSON.parse(localStorage.getItem(`tl.runSpeed.${TL.me.id}`) || '{}'); } catch { /* storage blocked */ }
+  const browsers = (Array.isArray(s.browsers) ? s.browsers : []).filter((b) => ['chromium', 'chrome', 'edge', 'firefox'].includes(b));
+  return { speed: ['watch', 'fast', 'background'].includes(s.speed) ? s.speed : 'watch', workers: Math.min(6, Math.max(1, Number(s.workers) || 1)),
+    browsers: browsers.length ? browsers : ['chromium'] };
+}
+
+/** Estimated seconds with this speed and number of browsers.
+ *  Parallel-safe cases share the browsers; one-at-a-time cases run on one browser beside them. */
+function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'] }) {
+  const factor = speed === 'watch' ? 1 : 0.8;          // no 0.4 s pause between actions
+  const sum = (l) => l.reduce((a, c) => a + (estimates[c.id] || 0), 0) * factor;
+  let one;                                               // time for ONE browser type
+  if (workers <= 1) one = sum(list);
+  else {
+    const solo = sum(list.filter((c) => c.oneAtATime));
+    const shared = sum(list.filter((c) => !c.oneAtATime));
+    one = workers === 2 ? Math.max(solo, shared)         // one browser each group, side by side
+      : Math.max(solo, shared / (workers - 1));          // one browser for the solo group, the rest share
+  }
+  return one * Math.max(1, browsers.length);             // browser types run one after another
+}
+
 async function startRun(what) {
   const go = async (runCode) => {
     const runAs = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // saved "Run as" choice
-    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...what, ...runAs, runCode });
-    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`);
+    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...what, ...runAs, ...runSpeed(), runCode });
+    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`
+      + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();
   };
   if (TL.env !== 'PRODUCTION') return go().catch((e) => toast(e.message, true));

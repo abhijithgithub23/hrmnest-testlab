@@ -1,4 +1,4 @@
-/* HRMNest Test Lab — calm, professional, easy to read (keeps the original Test Lab colours) */
+﻿/* HRMNest Test Lab — calm, professional, easy to read (keeps the original Test Lab colours) */
 :root {
   --bg: #f4f6f5; --panel: #ffffff; --ink: #17211f; --ink-2: #4b5a56; --ink-3: #7b8a86; --line: #e3e8e6;
   --brand: #0f6e5e; --brand-2: #138a75; --brand-soft: #e4f3ef; --brand-dark: #0b4f44;
@@ -191,3 +191,30 @@ table.t td.wrap { max-width: 420px; }
   .view { padding: 14px; }
   .field { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* small rounded label (dashboard "Time by module" totals) */
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #eef4f2; color: #1f3b36; font-size: 12.5px; white-space: nowrap; }
+
+/* menu counter (Failed cases waiting for a decision) */
+.count-badge { margin-left: auto; min-width: 20px; padding: 1px 7px; border-radius: 999px; background: #c0392b; color: #fff; font-size: 11.5px; font-weight: 700; text-align: center; }
+
+/* ---------- Help ---------- */
+.help-grid { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+.help-toc { display: flex; flex-direction: column; gap: 2px; padding: 8px; position: sticky; top: 8px; }
+.help-toc a { padding: 7px 10px; border-radius: 8px; color: inherit; text-decoration: none; font-size: 14px; }
+.help-toc a:hover { background: #f1f5f4; }
+.help-toc a.active { background: #e3efec; font-weight: 600; }
+.help-text { line-height: 1.6; }
+.help-text ul, .help-text ol { padding-left: 20px; margin: 6px 0; }
+.help-text li { margin: 4px 0; }
+.help-text dt { font-weight: 600; margin-top: 8px; }
+.help-text dd { margin: 2px 0 0 0; color: #475551; }
+@media (max-width: 760px) { .help-grid { grid-template-columns: 1fr; } .help-toc { position: static; } }
+
+/* ---------- first-time tour ---------- */
+.tour-shade { position: fixed; inset: 0; background: rgba(15, 30, 27, .35); z-index: 90; }
+.tour-card { position: fixed; z-index: 92; width: 340px; max-width: calc(100vw - 32px); background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+.tour-focus { position: relative; z-index: 91 !important; outline: 3px solid #f0b429; outline-offset: 2px; border-radius: 8px; background-color: rgba(240, 180, 41, .28) !important; }
+
+
+#helpBtn { white-space: nowrap; }

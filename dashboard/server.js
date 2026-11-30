@@ -20,7 +20,9 @@ require('../server/routes/testing');
 require('../server/routes/bugs');
 require('../server/routes/insights');
 require('../server/routes/testers');
+require('../server/routes/failures');
 const automation = require('../server/routes/automation');
+require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');
 

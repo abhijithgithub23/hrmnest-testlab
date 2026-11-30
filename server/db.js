@@ -110,6 +110,7 @@ const PERMISSIONS = [
   ['dashboard.view', 'See the dashboard'],
   ['cases.view', 'See test cases and suites'],
   ['cases.edit', 'Create and edit test cases'],
+  ['cases.approve', 'Approve test cases and change their state (Proposed → Active, Retired …)'],
   ['suites.manage', 'Add or remove cases in suites, assign testers'],
   ['executions.record', 'Record manual execution results'],
   ['runs.start', 'Start automated runs (US13 / US3)'],
@@ -142,7 +143,7 @@ function seed() {
     if (!db.prepare('SELECT COUNT(*) AS n FROM role_permissions WHERE role_id = ?').get(role.id).n) perms.forEach((p) => add.run(role.id, p));
   };
   seedPerms('Employee', EMPLOYEE_DEFAULT);
-  seedPerms('HR', [...EMPLOYEE_DEFAULT, 'cases.edit', 'suites.manage', 'bugs.import', 'builds.manage', 'users.manage', 'reports.export', 'audit.view']);
+  seedPerms('HR', [...EMPLOYEE_DEFAULT, 'cases.edit', 'cases.approve', 'suites.manage', 'bugs.import', 'builds.manage', 'users.manage', 'reports.export', 'audit.view']);
   const addSuite = db.prepare('INSERT OR IGNORE INTO suites (name, kind, description) VALUES (?, ?, ?)');
   addSuite.run('E2E', 'E2E', 'Complete business workflows across roles and modules');
   addSuite.run('Smoke', 'Smoke', 'Critical paths that must work on every build');
@@ -175,4 +176,26 @@ function transaction(fn) {
 function setting(key) { return get('SELECT value FROM settings WHERE key = ?', key)?.value ?? ''; }
 function settingList(key) { return setting(key).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean); }
 
-module.exports = { db, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT };
+// ---------- Test Lab Admin (tester's rule, 29-Nov-2026) ----------
+// Only Test Lab Admins may choose the run speed and run several browsers at once.
+try { db.exec('ALTER TABLE users ADD COLUMN testlab_admin INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
+// The first tester becomes Admin when nobody is Admin yet
+if (!get('SELECT 1 FROM users WHERE testlab_admin = 1')) {
+  const first = get("SELECT id FROM users WHERE status = 'active' ORDER BY id LIMIT 1");
+  if (first) run('UPDATE users SET testlab_admin = 1 WHERE id = ?', first.id);
+}
+// ---------- Approvals: test case lifecycle (brought back from the earlier Test Lab, 30-Nov-2026) ----------
+// Proposed → Awaiting approval → Approved → Active, plus Needs maintenance and Retired.
+// Existing cases start as 'active', so everything that ran before still runs.
+try { db.exec("ALTER TABLE test_cases ADD COLUMN state TEXT NOT NULL DEFAULT 'active'"); } catch { /* already there */ }
+// Every change of a case's state, who made it, when and why. Append-only: nothing here is ever changed or deleted.
+db.exec(`CREATE TABLE IF NOT EXISTS case_state_history (
+  id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,
+  changed_by INTEGER, changed_by_name TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT 'test-lab',
+  created_at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS ix_state_history_case ON case_state_history(case_id);`);
+
+/** True when this Test Lab user is a Test Lab Admin. */
+function isTestLabAdmin(userId) { return !!(userId && get('SELECT testlab_admin FROM users WHERE id = ?', userId)?.testlab_admin); }
+
+module.exports = { db, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT, isTestLabAdmin };

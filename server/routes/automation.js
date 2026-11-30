@@ -8,8 +8,12 @@ const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { route, sendJson, sendFile, HttpError } = require('../http');
-const { get, run } = require('../db');
+const { all, get, run, isTestLabAdmin } = require('../db');
+const { STATE_LABELS } = require('../workflow');
 const { can, audit } = require('../auth');
+const { registerAutomatedCases, recordFailure, recordReproduce } = require('../autobug');
+const { moduleName } = require('../modules');
+const { runsOneAtATime } = require('../../config/parallel');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TESTS_DIR = path.join(ROOT, 'tests');
@@ -26,15 +30,18 @@ function listSpecFiles(dir) {
 function readAutomatedCases() {
   const cases = [];
   for (const file of listSpecFiles(TESTS_DIR)) {
-    const regex = /test\(\s*'([^']+)'/g; let m;
+    // Titles may contain an escaped apostrophe (e.g. 'Today\'s Attendance'), so allow \' inside the quotes
+    const regex = /test\(\s*'((?:[^'\\]|\\.)+)'/g; let m;
     const text = fs.readFileSync(file, 'utf8');
     while ((m = regex.exec(text))) {
-      const title = m[1]; const id = (title.match(/^(SMK|SAN|REG|E2E)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
+      const title = m[1].replace(/\\'/g, "'"); const id = (title.match(/^(SMK|SAN|REG|E2E)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
       const tags = (title.match(/@[\w-]+/g) || []).map((t) => t.slice(1));
+      const module = tags.find((t) => !PHASES.some((p) => p.key === t) && !['negative', 'prod-safe', 'once-per-build'].includes(t)) || 'other';
       cases.push({ id, name: title.replace(id, '').replace(/@[\w-]+/g, '').trim(), tags,
         phase: PHASES.find((p) => tags.includes(p.key))?.key || 'smoke',
-        module: tags.find((t) => !PHASES.some((p) => p.key === t) && !['negative', 'prod-safe', 'once-per-build'].includes(t)) || 'other',
-        prodSafe: tags.includes('prod-safe'), file: path.relative(ROOT, file).replace(/\\/g, '/') });
+        module, moduleName: moduleName(module),             // moduleName = as HRMNest shows it (server/modules.js)
+        prodSafe: tags.includes('prod-safe'), file: path.relative(ROOT, file).replace(/\\/g, '/'),
+        oneAtATime: runsOneAtATime(path.relative(ROOT, file)) });   // must not run beside other browsers
     }
   }
   return cases;
@@ -50,7 +57,7 @@ function listReports() {
 }
 
 /** Stores one finished run (summary.json) as executions + build. Safe to repeat: (run_id, case) is unique. */
-function storeRunResults(runId, startedBy) {
+function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
   const f = path.join(REPORTS_DIR, runId, 'summary.json');
   if (!fs.existsSync(f)) return 0;
   let s; try { s = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return 0; }
@@ -59,10 +66,19 @@ function storeRunResults(runId, startedBy) {
   if (s.build && s.build !== 'not read') {
     run("INSERT OR IGNORE INTO builds (environment, build_number, source, release_notes) VALUES (?, ?, 'detected', 'Detected by an automated run')", env, s.build);
     buildId = get('SELECT id FROM builds WHERE environment = ? AND build_number = ?', env, s.build).id;
+  } else {
+    // The run could not read the build (e.g. Sign Up pages have no build number):
+    // its results belong to the environment's current build at the time of the run.
+    const when = (s.started || new Date().toISOString()).replace('T', ' ').slice(0, 19);
+    buildId = get(`SELECT id FROM builds WHERE environment = ? AND datetime(created_at) <= datetime(?) ORDER BY datetime(created_at) DESC, id DESC LIMIT 1`, env, when)?.id
+      || get('SELECT id FROM builds WHERE environment = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT 1', env)?.id || null;
   }
   // Each case's result is filed under its own suite (a run may mix Smoke, Sanity, Regression, E2E)
-  const phaseOf = new Map(readAutomatedCases().map((c) => [c.id, PHASES.find((p) => p.key === c.phase)?.name]));
+  const automated = readAutomatedCases();
+  registerAutomatedCases(automated);                 // new spec cases become Test Lab cases (no duplicates)
+  const phaseOf = new Map(automated.map((c) => [c.id, PHASES.find((p) => p.key === c.phase)?.name]));
   let stored = 0;
+  const bugs = [];
   for (const t of s.tests || []) {
     if (!t.id || !get('SELECT 1 FROM test_cases WHERE case_id = ?', t.id)) continue;
     const suite = get('SELECT id FROM suites WHERE kind = ?', phaseOf.get(t.id) || String(s.phase || 'Smoke').split(' + ')[0]);
@@ -71,6 +87,18 @@ function storeRunResults(runId, startedBy) {
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'automation', ?)`, t.id, suite?.id || null, buildId, env, `Automation${startedBy ? ' (started by ' + startedBy + ')' : ''}`, status,
       t.actual || '', t.failureType || (t.status === 'Skipped' ? 'Skipped by the test' : ''), t.durationSec, runId, (s.finished || s.started || new Date().toISOString()).replace('T', ' ').slice(0, 19));
     stored += info.changes;
+    if (!info.changes) continue;                       // this result was stored before
+    // A "Try to reproduce" rerun: record whether the failure came back (no new review line)
+    if (recordReproduce(runId, t.id, status)) continue;
+    // Failed → the tester is informed first (Failed cases list); a bug is created only on their choice
+    if (autoBugs && status === 'Fail') {
+      const r = recordFailure({ caseId: t.id, environment: env, build: s.build, buildId, actual: t.actual, expected: t.expected,
+        failureType: t.failureType, runId, source: 'automation' });
+      bugs.push({ caseId: t.id, ...r });
+    }
+  }
+  if (bugs.length) {
+    try { fs.writeFileSync(path.join(REPORTS_DIR, runId, 'failures.json'), JSON.stringify(bugs, null, 2)); } catch { /* report folder may be read-only */ }
   }
   return stored;
 }
@@ -84,8 +112,19 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   const lastBuild = {};
   for (const r of listReports()) { const e = r.summary?.environment?.toLowerCase(); if (e && !lastBuild[e] && r.summary.build && r.summary.build !== 'not read') lastBuild[e] = { build: r.summary.build, when: r.summary.finished }; }
   const environments = ENVIRONMENTS.map((e) => ({ ...e, lastBuild: lastBuild[e.key] || null, ready: true }));
-  sendJson(res, 200, { environments, phases: PHASES, cases: readAutomatedCases() });
+  const cases = readAutomatedCases();
+  registerAutomatedCases(cases);                     // keeps Test Lab's case list and suites in step with the spec files
+  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(cases) });
 });
+
+// ---------- Approvals: only Active cases run (unless a verification run is asked for) ----------
+/** Every case ID that has an automated test. */
+function automatedIdSet() { return new Set(readAutomatedCases().map((c) => c.id)); }
+/** Automated cases with their lifecycle state from the case list (a case not listed yet counts as Active). */
+function withStates(cases) {
+  const states = new Map(all('SELECT case_id, state FROM test_cases').map((r) => [r.case_id, r.state]));
+  return cases.map((c) => { const state = states.get(c.id) || 'active'; return { ...c, state, stateLabel: STATE_LABELS[state] || state }; });
+}
 
 /**
  * The tester's saved HRMNest logins for one environment.
@@ -105,12 +144,37 @@ function testerLoginsFor(user, envKey, choice = {}) {
   if (choice.employeeAccountId && !pick(choice.employeeAccountId)) throw new HttpError(400, 'The chosen Employee login is not one of your saved logins for this server — pick again in Runs.');
   const admin = pick(choice.adminAccountId) || accs.find(isAdmin);
   const employee = pick(choice.employeeAccountId) || accs.find((a) => !isAdmin(a));
-  if (admin) { out[`${prefix}_ADMIN_USER`] = admin.username; out[`${prefix}_ADMIN_PASSWORD`] = decrypt(admin.password_enc); }
-  if (employee) { out[`${prefix}_EMPLOYEE_USER`] = employee.username; out[`${prefix}_EMPLOYEE_PASSWORD`] = decrypt(employee.password_enc); }
+  // Login 1 = the "Run as" choice; logins 2…6 = the tester's other saved logins of that role.
+  // With several browsers each browser borrows its own (HRMNest allows one login in one browser at a time).
+  const put = (role, list) => list.slice(0, 6).forEach((a, i) => {
+    const key = i === 0 ? `${prefix}_${role}_` : `${prefix}_${role}_${i + 1}_`;
+    out[key + 'USER'] = a.username; out[key + 'PASSWORD'] = decrypt(a.password_enc);
+  });
+  // only logins of the SAME organisation as the chosen one (tests build on each other's data)
+  const sameOrg = (a, b) => (a.tenant || '') === (b.tenant || '');
+  if (admin) put('ADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
+  if (employee) put('EMPLOYEE', [employee, ...accs.filter((a) => !isAdmin(a) && a.id !== employee.id && sameOrg(a, employee))]);
   return out;
 }
 
+/** Saved Admin logins in the same organisation as the "Run as" Admin = the most browsers usable at once. */
+function adminLoginCount(user, envKey, adminAccountId) {
+  if (!user.id) return 0;
+  const { all: dbAll } = require('../db');
+  const prefix = envKey === 'production' ? 'PRODUCTION' : envKey.toUpperCase();
+  const admins = dbAll("SELECT id, hrm_role, tenant FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = 'ok'", user.id, prefix)
+    .filter((a) => /\b(Admin|Owner)\b/.test(a.hrm_role));
+  const chosen = admins.find((a) => a.id === Number(adminAccountId)) || admins[0];
+  return chosen ? admins.filter((a) => (a.tenant || '') === (chosen.tenant || '')).length : 0;
+}
+
 route('POST', '/api/run', 'runs.start', ({ res, body, user }) => {
+  const r = startRun(user, body);
+  sendJson(res, 200, r);
+});
+
+/** Starts a real headed Playwright run (also used by "Try to reproduce"). Returns { runId, cases, label }. */
+function startRun(user, body) {
   const environment = ENVIRONMENTS.find((e) => e.key === body.env); if (!environment) throw new HttpError(400, 'Choose an environment.');
   const busy = activeOn(body.env);
   if (busy) throw new HttpError(409, `A run is already going on ${environment.name} (${busy.label}). Wait for it, or start this one on another server.`);
@@ -123,24 +187,55 @@ route('POST', '/api/run', 'runs.start', ({ res, body, user }) => {
   }
   // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs
   const phases = [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
-  let selected = readAutomatedCases();
+  let selected = withStates(readAutomatedCases());
   if (phases.length) selected = selected.filter((c) => phases.includes(c.phase));
   else if (!body.caseIds?.length) throw new HttpError(400, 'Choose at least one testing type.');
   if (body.modules?.length) selected = selected.filter((c) => body.modules.includes(c.module));
   if (body.caseIds?.length) selected = selected.filter((c) => body.caseIds.includes(c.id));
   if (environment.needsConfirmation) selected = selected.filter((c) => c.prodSafe);
   if (!selected.length) throw new HttpError(400, 'No automated test cases match this selection yet.');
+  // Approvals: only Active cases run; a verification run (ticked on the Runs page) also takes cases not yet approved
+  const runnable = selected.filter((c) => (body.includeUnapproved ? c.state !== 'retired' : c.state === 'active'));
+  if (!runnable.length) {
+    throw new HttpError(400, `None of these cases is Active yet (${[...new Set(selected.map((c) => c.stateLabel))].join(', ')}). Approve them on the Approvals screen, or tick "Include cases not yet approved" on the Runs page for a verification run.`);
+  }
+  selected = runnable;
 
   const usedPhases = [...new Set(selected.map((c) => c.phase))];
   const label = body.label || usedPhases.map((p) => PHASES.find((x) => x.key === p).name).join(' + ');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const runId = `${body.env}_${usedPhases.join('+')}_${stamp}`;
+  const browserTag = [].concat(body.browsers || [])[0];
+  const runId = `${body.env}_${usedPhases.join('+')}_${stamp}${browserTag && browserTag !== 'chromium' && !environment.needsConfirmation ? '_' + browserTag : ''}`;
+  // Speed and parallel browsers: only a Test Lab Admin may change them (tester's rule, 29-Nov-2026)
+  // Production always runs on ONE visible browser at watch speed (the tester is present and follows it)
+  const speed = environment.needsConfirmation ? 'watch' : (['watch', 'fast', 'background'].includes(body.speed) ? body.speed : 'watch');
+  let workers = environment.needsConfirmation ? 1 : Math.min(6, Math.max(1, Number(body.workers) || 1));
+  if ((speed !== 'watch' || workers > 1) && !isTestLabAdmin(user.id)) {
+    throw new HttpError(403, 'Only a Test Lab Admin can change the run speed or use more than one browser.');
+  }
+  // HRMNest allows one login in one browser at a time → one saved Admin login per browser
+  // (a Run button on another page may carry a browser count from another server: use as many as there are logins)
+  const workersAsked = workers;
+  workers = Math.max(1, Math.min(workers, adminLoginCount(user, body.env, body.adminAccountId)));
+  // Browser types: run one after another (never side by side — they would use the same logins and data).
+  // Production: Chromium only.
+  const browsers = environment.needsConfirmation ? ['chromium']
+    : [...new Set([].concat(body.browsers || []).filter((b) => BROWSER_NAMES[b]))];
+  if (!browsers.length) browsers.push('chromium');
+  if ((browsers.length > 1 || browsers[0] !== 'chromium') && !isTestLabAdmin(user.id)) throw new HttpError(403, 'Only a Test Lab Admin can choose the browser type.');
+  const missing = browsers.filter((b) => !browserInstalled(b));
+  if (missing.length) throw new HttpError(400, `${missing.map((b) => BROWSER_NAMES[b]).join(', ')} is not installed on the Test Lab computer.`);
+  const [browser, ...nextBrowsers] = browsers;
+  const baseLabel = body._baseLabel || label;
+  const runLabel = browsers.length > 1 || body._baseLabel || browser !== 'chromium' ? `${baseLabel} · ${BROWSER_NAMES[browser]}` : baseLabel;
   const freshEnv = fs.existsSync(path.join(ROOT, '.env')) ? require('dotenv').parse(fs.readFileSync(path.join(ROOT, '.env'))) : {};
-  const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: label, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
-    RUN_DIR: `reports/${runId}`, CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0' };
+  const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
+    RUN_DIR: `reports/${runId}`, CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
+    RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
-  const run = { runId, env: body.env, envName: environment.name, label, runDir: `reports/${runId}`, status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name };
+  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: `reports/${runId}`, status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
+    browser, nextBrowsers };
   runs.set(runId, run);
   const addLog = (chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);
@@ -148,9 +243,35 @@ route('POST', '/api/run', 'runs.start', ({ res, body, user }) => {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : 'finished with failures';
     run.finished = new Date().toISOString();
     run.stored = storeRunResults(runId, user.name);
+    // next browser type (not after Stop)
+    if (run.status !== 'stopped' && nextBrowsers.length) {
+      try { run.nextRunId = startRun(user, { ...body, browsers: nextBrowsers, _baseLabel: baseLabel }).runId; }
+      catch (e) { run.log.push(`Could not start ${BROWSER_NAMES[nextBrowsers[0]]}: ${e.message}`); }
+    }
   });
-  audit(user, 'run.start', 'run', runId, { env: body.env, label, cases: selected.length, logins: Object.keys(testerLogins).filter((k) => k.endsWith('_USER')).map((k) => k.replace('_USER', '')).join(', ') || '.env' });
-  sendJson(res, 200, { runId, cases: run.selected, label });
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, logins: Object.keys(testerLogins).filter((k) => k.endsWith('_USER')).map((k) => k.replace('_USER', '')).join(', ') || '.env' });   // names only, never passwords
+  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers };
+}
+
+// ---------- browser types ----------
+const BROWSER_NAMES = { chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };
+/** Is this browser type available on the Test Lab computer? */
+function browserInstalled(b) {
+  const pf = process.env.ProgramFiles || 'C:\\Program Files'; const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'; const local = process.env.LOCALAPPDATA || '';
+  if (b === 'chromium') return true;
+  if (b === 'chrome') return [pf, pf86, local].some((d) => d && fs.existsSync(path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')));
+  if (b === 'edge') return [pf86, pf].some((d) => fs.existsSync(path.join(d, 'Microsoft', 'Edge', 'Application', 'msedge.exe')));
+  if (b === 'firefox') {
+    const dir = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(local, 'ms-playwright');
+    // Firefox also needs Microsoft's Visual C++ Redistributable (msvcp140_1.dll) on Windows
+    const vcRuntime = process.platform !== 'win32' || fs.existsSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'msvcp140_1.dll'));
+    try { return vcRuntime && fs.readdirSync(dir).some((n) => /^firefox-\d+$/.test(n)); } catch { return false; }
+  }
+  return false;
+}
+
+route('GET', '/api/browsers', 'signed-in', ({ res }) => {
+  sendJson(res, 200, Object.entries(BROWSER_NAMES).map(([key, name]) => ({ key, name, installed: browserInstalled(key) })));
 });
 
 route('POST', '/api/stop', 'runs.start', ({ res, body, user }) => {
@@ -191,4 +312,4 @@ route('GET', '/api/reports', 'signed-in', ({ res }) => sendJson(res, 200, listRe
 // report files (HTML report, screenshots, summary) — signed-in users only
 route('GET', '/reports/.+', 'signed-in', ({ res, url }) => sendFile(res, REPORTS_DIR, decodeURIComponent(url.pathname.slice('/reports/'.length))));
 
-module.exports = { readAutomatedCases, listReports, storeRunResults };
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates };

@@ -11,6 +11,7 @@ const path = require('path');
 
 function guessFailureType(errorText) {
   const e = (errorText || '').toLowerCase();
+  if (/getbyplaceholder\('username'\)[\s\S]*timeout|page\.goto: timeout/.test(e)) return 'Environment issue (to confirm): the HRMNest page did not load in time';
   if (/net::|econn|timed out waiting for .*navigation|50[0-9] |gateway|err_/.test(e)) return 'Environment issue (to confirm)';
   if (/missing .* in \.env|test data|no such employee/.test(e)) return 'Test-data issue (to confirm)';
   if (/locator|waiting for get|strict mode violation|resolved to \d+ elements/.test(e)) return 'Automation script failure (to confirm)';

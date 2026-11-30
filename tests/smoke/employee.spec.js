@@ -1,19 +1,19 @@
-// ------------------------------------------------------------------
+﻿// ------------------------------------------------------------------
 // SMOKE — Employee Management (approved 27-Nov-2026, Smoke_Test_Cases_v0.1.md §3)
 // Runs as the Admin of our own QA organisation (QA Auto Org), whose masters are:
 //   Job Type "QA Full Time" (Remote ON) · Branch "QA Branch Kochi"
 //   Designation "QA Engineer" · Department "QA Department"
-// EMP-01 creates employee E1 with a fresh temp-mail inbox; EMP-03 saves E1's
-// login from the welcome mail for the later modules. Never on Production.
+// EMP-01 creates employee E1 with a fresh temp-mail inbox; EMP-03 checks that the
+// welcome mail arrives (list only — never opened). Never on Production.
 // ------------------------------------------------------------------
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../../utils/fixtures');   // includes the app-file cache
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { accounts, envKey } = require('../../config/environments');
-const { createInbox, readWelcomeCredentials } = require('../../utils/tempMail');
-const { saveEmployeeAccount } = require('../../utils/testAccounts');
+const { createInbox } = require('../../utils/tempMail');
+const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, failureType } = require('../../utils/testCase');
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
@@ -48,6 +48,7 @@ async function fillValidEmployee(form, { lastName, email }) {
 
 // ---------------- positive flow: one employee, three checks ----------------
 test.describe('Smoke › Employee', () => {
+  test.slow();   // US13 is slow today: sign-in + long form + save
   test.describe.configure({ mode: 'serial' }); // EMP-02 and EMP-03 need the employee from EMP-01
 
   let e1 = null;      // { name, email, employeeId }
@@ -70,11 +71,29 @@ test.describe('Smoke › Employee', () => {
     await form.open();
     // Steps 2–3: fill the Basic tab
     const employeeId = await fillValidEmployee(form, { lastName, email: inbox.address });
-    // Step 4: Add
-    await form.save();
-
-    await expect(page.getByText(/Employee Added Successfully/i).first()).toBeVisible({ timeout: 30_000 });
-    await expect(page).toHaveURL(/activeemployee/);
+    // Step 4: Add — record the server's answer and any message, so a refusal is visible in the report.
+    // temp-mail.org recycles addresses; when HRMNest says the e-mail exists, take a new address and save again (max 3).
+    let res; let reason = ''; let toasts = '';
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const mark = await startToastLog(page);
+      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /employee_profile/.test(r.url()), { timeout: 180_000 }).catch(() => null);
+      await form.save();
+      res = await saved;
+      reason = '';
+      if (res && res.status() >= 400) { try { const b = await res.json(); reason = String(b.reason || b.message || JSON.stringify(b)).slice(0, 200); } catch { reason = ''; } }
+      toasts = (await toastsSince(page, mark, 15_000)).join(' / ');
+      if (!(res && res.status() === 400 && /already exists/i.test(reason)) || attempt === 3) break;
+      test.info().annotations.push({ type: 'Note', description: `Attempt ${attempt}: the temp-mail address was already used in HRMNest — retried with a new address.` });
+      await form.workEmail.fill(await inbox.renew());
+    }
+    if (res && res.status() >= 400) {
+      actual(`Not saved: server ${res.status()} "${reason}"; message on screen "${toasts || 'none'}"`);
+      failureType(/limit|plan|subscription|already exists/i.test(reason + toasts) ? 'Test-data issue' : 'Application defect (to confirm)', `save refused: ${reason || toasts}`);
+    }
+    // US13 can take a minute or more to answer the save
+    await expect(page.getByText(/Employee Added Successfully/i).first().or(page.locator('.rnc__notification-item').filter({ hasText: /Employee Added/i }).first()))
+      .toBeVisible({ timeout: 120_000 });
+    await expect(page).toHaveURL(/activeemployee/, { timeout: 60_000 });
     e1 = { name: `QA ${lastName}`, email: inbox.address, employeeId };
     actual(`Employee "${e1.name}" added with ID ${employeeId}; returned to the Active list.`);
     test.info().annotations.push({ type: 'Created data', description: `Employee ${e1.name} (${employeeId}), temp-mail inbox` });
@@ -123,17 +142,12 @@ test.describe('Smoke › Employee', () => {
   test('SMK-EMP-03 The new employee receives the welcome mail @smoke @employee', async () => {
     test.skip(!e1, 'Needs the employee from SMK-EMP-01.');
     test.setTimeout(4 * 60_000);
-    expected('Welcome mail arrives with a username and password; they are saved locally without being shown.');
+    expected('The welcome mail arrives in the employee\'s inbox. (Opening it is blocked for automated browsers by temp-mail.org and must not be bypassed, so the password is pasted by the tester when an E1 login is needed.)');
 
-    const mail = await inbox.waitForMail(/Welcome to HRMNest/i);
-    if (!mail) failureType('Environment issue', 'no welcome mail within 3 minutes');
+    const mail = await inbox.waitForArrival(/Welcome|HRMNest|account|password/i);
+    if (!mail) failureType('Environment issue', 'no welcome mail in the inbox list within 3 minutes');
     expect(mail, 'welcome mail received').toBeTruthy();
-    const { username, password } = readWelcomeCredentials(mail.text);
-    expect(username, 'username in mail').toBeTruthy();
-    expect(password, 'password in mail').toBeTruthy();
-
-    saveEmployeeAccount(envKey, { name: e1.name, employeeId: e1.employeeId, username, password, organisation: 'qaautobbchafdjab' });
-    actual(`Mail "${mail.subject}" from ${mail.from}; username = work e-mail: ${username === e1.email ? 'yes' : 'no'}; login saved locally (password not shown).`);
+    actual(`Mail arrived in ${e1.email}: subject "${mail.subject}"${mail.from ? ` from ${mail.from}` : ''} (not opened).`);
   });
 
 });
@@ -175,3 +189,4 @@ test.describe('Smoke › Employee › Validation', () => {
     if (!messageCount) test.info().annotations.push({ type: 'Observation', description: 'No "Invalid email format" text; only a red mark on Work Email (differs from manual C03)' });
   });
 });
+

@@ -38,9 +38,13 @@ if (current.isProduction && !current.baseUrl) {
   throw new Error('Production URL is not set (PROD_BASE_URL in .env).');
 }
 
-/** Reads a value from .env, e.g. account('ADMIN', 'USER') → US13_ADMIN_USER */
+/** Reads a value from .env, e.g. account('ADMIN', 'USER') → US13_ADMIN_USER.
+ *  With several browsers, each browser borrows its own login of the role (US13_ADMIN_2_USER …) — utils/loginPool.js. */
 function account(role, field) {
-  const key = `${envKey.toUpperCase()}_${role}_${field}`;
+  const { loginIndex } = require('../utils/loginPool');
+  const prefix = envKey.toUpperCase();
+  const i = loginIndex(prefix, role);
+  const key = i === 0 ? `${prefix}_${role}_${field}` : `${prefix}_${role}_${i + 1}_${field}`;
   const value = process.env[key];
   if (!value) throw new Error(`Missing ${key} in .env`);
   return value;
@@ -52,10 +56,17 @@ function hasAccount(role) {
   return !!(process.env[prefix + 'USER'] && process.env[prefix + 'PASSWORD']);
 }
 
+/** Non-secret facts about the Employee login (name, branch, designation, department), from .env
+ *  e.g. US13_EMPLOYEE_NAME. Empty string when not set. */
+function employeeFact(field) {
+  return process.env[`${envKey.toUpperCase()}_EMPLOYEE_${field}`] || '';
+}
+
 module.exports = {
   envKey,
   env: current,
   hasAccount,
+  employeeFact,
   accounts: {
     admin: { get username() { return account('ADMIN', 'USER'); }, get password() { return account('ADMIN', 'PASSWORD'); } },
     employee: { get username() { return account('EMPLOYEE', 'USER'); }, get password() { return account('EMPLOYEE', 'PASSWORD'); } },

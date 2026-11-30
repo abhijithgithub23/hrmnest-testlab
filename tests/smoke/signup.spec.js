@@ -6,7 +6,7 @@
 // SIGNUP_PASSWORD). The negative cases (03–06) never create anything.
 // Never run on Production.
 // ------------------------------------------------------------------
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../../utils/fixtures');   // includes the app-file cache
 const { SignUpPage } = require('../../pages/SignUpPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { expected, actual, failureType } = require('../../utils/testCase');

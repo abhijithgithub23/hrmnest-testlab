@@ -2,7 +2,7 @@
 // SMOKE — Login (approved 27-Nov-2026, Smoke_Test_Cases_v0.1.md §2)
 // Each test follows the manual test case steps in the same order.
 // ------------------------------------------------------------------
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../../utils/fixtures');   // includes the app-file cache
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');

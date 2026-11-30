@@ -27,6 +27,88 @@ function currentBuilds() {
   return all(`SELECT * FROM builds b WHERE id = (SELECT id FROM builds b2 WHERE b2.environment = b.environment ORDER BY datetime(b2.created_at) DESC, b2.id DESC LIMIT 1) ORDER BY environment`);
 }
 
+/**
+ * Time taken per module on a build: for each test case its LATEST automated result with a duration,
+ * grouped by module and testing type. Manual results have no duration and are not counted.
+ * Returns rows sorted by total time: { module, total, cases, avg, phases: {Smoke:{sec,cases}…}, slowest:{id,sec}, lastRun }.
+ */
+function moduleTimes(build) {
+  if (!build) return [];
+  const { readAutomatedCases } = require('./automation');
+  const info = new Map(readAutomatedCases().map((c) => [c.id, c]));
+  const PH = { smoke: 'Smoke', sanity: 'Sanity', regression: 'Regression', e2e: 'E2E' };
+  const label = (m) => require('../modules').moduleName(m);          // real HRMNest module names
+  // Latest RUN of each case (by when it ran, not by when it was stored), one row per case
+  const rows = all(`SELECT e.case_id, e.duration_sec, e.created_at, t.module FROM executions e JOIN test_cases t ON t.case_id = e.case_id
+                    WHERE e.build_id = ? AND e.duration_sec IS NOT NULL
+                      AND e.id = (SELECT x.id FROM executions x WHERE x.case_id = e.case_id AND x.build_id = e.build_id AND x.duration_sec IS NOT NULL
+                                  ORDER BY datetime(x.created_at) DESC, x.id DESC LIMIT 1)`, build.id);
+  const by = new Map();
+  for (const r of rows) {
+    const c = info.get(r.case_id);
+    const module = label(c?.module || r.module);
+    const phase = PH[c?.phase] || (r.case_id.startsWith('SMK') ? 'Smoke' : r.case_id.startsWith('SAN') ? 'Sanity' : 'Regression');
+    const m = by.get(module) || { module, total: 0, cases: 0, phases: {}, slowest: null, lastRun: '' };
+    m.total += r.duration_sec; m.cases++;
+    m.phases[phase] = m.phases[phase] || { sec: 0, cases: 0 };
+    m.phases[phase].sec += r.duration_sec; m.phases[phase].cases++;
+    if (!m.slowest || r.duration_sec > m.slowest.sec) m.slowest = { id: r.case_id, sec: r.duration_sec };
+    if (r.created_at > m.lastRun) m.lastRun = r.created_at;
+    by.set(module, m);
+  }
+  return [...by.values()].map((m) => ({ ...m, total: Math.round(m.total), avg: Math.round((m.total / m.cases) * 10) / 10 })).sort((a, b) => b.total - a.total);
+}
+
+/**
+ * Estimated duration (seconds) of every automated case:
+ *   measured before  → the median of its past automated durations (any build, any server)
+ *   never run        → the average of measured cases in the same module, else of the same testing type, else 60 s
+ * Returns Map(caseId → { sec, measured: true|false }).
+ * Note: cases behind a yes / skipped for test data finish in seconds when skipped; the estimate is for a real run.
+ */
+function caseEstimates() {
+  const { readAutomatedCases } = require('./automation');
+  const cases = readAutomatedCases();
+  const hist = new Map();
+  for (const r of all("SELECT case_id, duration_sec FROM executions WHERE source = 'automation' AND duration_sec > 0")) {
+    if (!hist.has(r.case_id)) hist.set(r.case_id, []);
+    hist.get(r.case_id).push(r.duration_sec);
+  }
+  const median = (a) => { const s = [...a].sort((x, y) => x - y); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const known = new Map(cases.filter((c) => hist.has(c.id)).map((c) => [c.id, median(hist.get(c.id))]));
+  const avgOf = (filter) => { const v = cases.filter((c) => known.has(c.id) && filter(c)).map((c) => known.get(c.id)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const out = new Map();
+  for (const c of cases) {
+    if (known.has(c.id)) { out.set(c.id, { sec: known.get(c.id), measured: true }); continue; }
+    const est = avgOf((x) => x.module === c.module) ?? avgOf((x) => x.phase === c.phase) ?? avgOf(() => true) ?? 60;
+    out.set(c.id, { sec: est, measured: false });
+  }
+  return { cases, est: out };
+}
+
+/** Estimated full-run time per module and testing type, for the dashboard. */
+function moduleEstimates() {
+  const { cases, est } = caseEstimates();
+  const PH = { smoke: 'Smoke', sanity: 'Sanity', regression: 'Regression', e2e: 'E2E' };
+  const label = (m) => require('../modules').moduleName(m);          // real HRMNest module names
+  const by = new Map();
+  for (const c of cases) {
+    const module = label(c.module); const phase = PH[c.phase] || 'Smoke'; const e = est.get(c.id);
+    const m = by.get(module) || { module, sec: 0, cases: 0, measured: 0, phases: {} };
+    m.sec += e.sec; m.cases++; if (e.measured) m.measured++;
+    m.phases[phase] = m.phases[phase] || { sec: 0, cases: 0 };
+    m.phases[phase].sec += e.sec; m.phases[phase].cases++;
+    by.set(module, m);
+  }
+  return [...by.values()].map((m) => ({ ...m, sec: Math.round(m.sec) }));
+}
+
+// Per-case estimates for the Runs page ("▶ Run 12 (≈ 9m)")
+route('GET', '/api/estimates', 'dashboard.view', ({ res }) => {
+  const { est } = caseEstimates();
+  sendJson(res, 200, Object.fromEntries([...est].map(([id, e]) => [id, Math.round(e.sec)])));
+});
+
 route('GET', '/api/dashboard', 'dashboard.view', ({ res, query }) => {
   const builds = currentBuilds();
   // The chosen environment's current (latest) build
@@ -53,7 +135,7 @@ route('GET', '/api/dashboard', 'dashboard.view', ({ res, query }) => {
     FROM users u WHERE u.status = 'active' ORDER BY executed DESC, u.name`);
   const activity = all(`SELECT at, user_name, action, object_type, object_id FROM audit_log WHERE action NOT IN ('login') ORDER BY id DESC LIMIT 12`);
   sendJson(res, 200, {
-    build, currentBuilds: builds, suites, totalCases,
+    build, currentBuilds: builds, suites, totalCases, moduleTimes: moduleTimes(build), moduleEstimates: moduleEstimates(),
     totals, pendingRetests: bugs.filter((b) => b.d.pending).length, verifiedBugs, totalBugs: bugs.length,
     regression: { cases: regression?.stats.total || 0, executedThisBuild: regressionExecuted, coveragePct: totalCases ? Math.round(((regression?.stats.total || 0) / totalCases) * 100) : 0 },
     testers, activity,
@@ -96,6 +178,13 @@ const REPORTS = {
       .map((e) => [e.created_at, e.case_id, e.suite || '', e.environment || '', e.build_number || '', e.tester_label || '', e.status, e.actual_result, e.source]) },
   newcases: { title: 'Test cases added (latest first)', columns: ['Test Case ID', 'Module', 'Scenario', 'Priority', 'Source', 'Created'],
     rows: () => all('SELECT * FROM test_cases ORDER BY datetime(created_at) DESC, case_id LIMIT 1000').map((t) => [t.case_id, t.module, t.scenario, t.priority, t.source, t.created_at]) },
+  approvals: { title: 'Approvals: test case state changes (latest 2000)', columns: ['When', 'Test Case ID', 'Scenario', 'From', 'To', 'By', 'Reason', 'Source'],
+    rows: () => {
+      const { STATE_LABELS } = require('../workflow');
+      const label = (s) => (s ? STATE_LABELS[s] || s : '(new)');
+      return all(`SELECT h.*, tc.scenario FROM case_state_history h LEFT JOIN test_cases tc ON tc.case_id = h.case_id ORDER BY h.id DESC LIMIT 2000`)
+        .map((h) => [h.created_at, h.case_id, h.scenario || '', label(h.from_state), label(h.to_state), h.changed_by_name, h.note, h.source]);
+    } },
 };
 
 function buildReport(kind) {

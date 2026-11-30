@@ -1,4 +1,4 @@
-// ------------------------------------------------------------------
+﻿// ------------------------------------------------------------------
 // Runs — a simple screen:
 //   1. Start: tick E2E / Smoke / Sanity / Regression → ▶ Run on the server
 //      chosen in the top bar (US13 / US3 / Production).
@@ -12,36 +12,58 @@ let runsTimer = null;
 TL.views.runs = async (root) => {
   clearInterval(runsTimer);
   const cases = await automatedCases();
-  const count = (p) => cases.filter((c) => c.phase === p && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
+  const estimates = await api('/api/estimates').catch(() => ({}));       // seconds per case (median of past runs, or module average)
+  const estOf = (list) => list.reduce((a, c) => a + (estimates[c.id] || 0), 0);
+  // Module names exactly as HRMNest shows them (the server sends moduleName with each case)
+  const NAMES = Object.fromEntries(cases.map((c) => [c.module, c.moduleName || c.module]));
+  const nameOf = (m) => NAMES[m] || m;
   const chosen = new Set(JSON.parse(localStorage.getItem('tl.runTypes') || '["smoke"]'));
-  const allowed = cases.filter((c) => TL.env !== 'PRODUCTION' || c.prodSafe);
-  const sel = { modules: new Set(), unticked: new Set(), q: '' };   // what is chosen below the types
+  const sel = { modules: new Set(), unticked: new Set(), q: '', verify: false };   // what is chosen below the types
+  // Approvals: only Active cases run; a verification run (tick below) also takes cases not yet approved (never Retired)
+  const allowedHere = (c) => TL.env !== 'PRODUCTION' || c.prodSafe;
+  const inScope = (c) => allowedHere(c) && (sel.verify ? c.state !== 'retired' : c.state === 'active');
+  const notYetActive = cases.filter((c) => allowedHere(c) && c.state !== 'active' && c.state !== 'retired').length;
+  const count = (p) => cases.filter((c) => c.phase === p && inScope(c)).length;
+  const allowedNow = () => cases.filter(inScope);
 
   root.innerHTML = `
     <div class="page-head"><div><h1>Runs</h1><p>Pick the server in the top bar, then choose testing types, modules and test cases, and press Run. You can start another run on a different server while one is going.</p></div></div>
     <section class="panel stack">
       <div class="row"><h2>Start a run on ${TL.env === 'PRODUCTION' ? '🔒 ' : ''}${esc(envName())}</h2><span class="muted">· build ${esc(currentBuild()?.build_number || 'detected during the run')}</span></div>
-      <div><h3>1 · Testing types</h3><div class="row" id="types">${RUN_TYPES.map(([k, l]) => `<label class="choice ${chosen.has(k) && count(k) ? 'on Pass' : ''}" style="${count(k) ? '' : 'opacity:.45;cursor:not-allowed'}">
-          <input type="checkbox" value="${k}" ${chosen.has(k) && count(k) ? 'checked' : ''} ${count(k) ? '' : 'disabled'} style="width:auto;margin-right:6px">${l} <small class="muted">${count(k)}</small></label>`).join('')}</div></div>
+      <div><div class="row"><h3 style="margin:0">1 · Testing types</h3><span class="spacer"></span>
+          ${notYetActive ? `<label class="row" style="display:flex;gap:6px" title="Also runs cases that are not Active yet (Approvals), to check them before approval. Their results are recorded like any other."><input type="checkbox" id="verify" style="width:auto"> Include ${notYetActive} case(s) not yet approved <small class="muted">(verification run)</small></label>` : ''}</div>
+        <div class="row" id="types" style="margin-top:8px">${RUN_TYPES.map(([k, l]) => `<label class="choice ${chosen.has(k) && count(k) ? 'on Pass' : ''}" style="${count(k) ? '' : 'opacity:.45;cursor:not-allowed'}">
+          <input type="checkbox" value="${k}" ${chosen.has(k) && count(k) ? 'checked' : ''} ${count(k) ? '' : 'disabled'} style="width:auto;margin-right:6px">${l} <small class="muted" data-count="${k}">${count(k)}</small></label>`).join('')}</div></div>
       <div><h3>2 · Modules</h3><div class="row" id="modChips"></div></div>
       <div><div class="row"><h3 style="margin:0">3 · Test cases</h3><span class="spacer"></span><input type="search" id="caseQ" placeholder="Search ID or name…" style="width:220px;padding:6px 10px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" id="allCases" style="width:auto"> Select all</label></div>
         <div class="table-wrap" style="max-height:330px;margin-top:8px"><table class="t"><tbody id="caseRows"></tbody></table></div></div>
       <div class="grid-2" id="runAs"></div>
+      ${TL.me.isAdmin && TL.env !== 'PRODUCTION' ? `<div class="row" id="spTypes" title="Test Lab Admin only"><b>Browser type</b> <small class="muted">· Admin · several run one after another</small></div>
+      <div class="row" title="Test Lab Admin only">
+        <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spVisible" role="switch" style="width:auto">
+          <b>Show browser windows</b> <small class="muted" id="spVisibleNote"></small></label></div>
+      <div class="grid-2" id="runSpeed" title="Test Lab Admin only">
+        <label>Speed <small class="muted">· Admin</small><select id="spSpeed">
+          <option value="watch">Watch — short pause between steps</option>
+          <option value="fast">Fast — no pauses</option></select></label>
+        <label>Browsers at the same time <small class="muted">· Admin</small><select id="spWorkers">
+          ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — one at a time' : ''}</option>`).join('')}</select></label>
+      </div>` : ''}
       <div class="row"><button class="btn btn-primary" id="runGo" style="min-width:220px">▶ Run</button><small class="muted" id="runHint"></small></div>
     </section>
     <section class="panel"><h2 style="margin-bottom:10px">Running now and recent</h2><div id="runCards" class="history"><p class="muted">Nothing started yet in this session.</p></div></section>
     <details class="panel"><summary><b>Earlier runs</b></summary><div id="runHistory" class="history" style="margin-top:10px;max-height:360px;overflow:auto"></div></details>`;
 
   const picked = () => $$('#types input:checked').map((i) => i.value);
-  const ofTypes = () => allowed.filter((c) => picked().includes(c.phase));
+  const ofTypes = () => allowedNow().filter((c) => picked().includes(c.phase));
   const visible = () => ofTypes().filter((c) => sel.modules.has(c.module) && (!sel.q || `${c.id} ${c.name}`.toLowerCase().includes(sel.q)));
   const chosenCases = () => visible().filter((c) => !sel.unticked.has(c.id));
   const typeName = (p) => RUN_TYPES.find((x) => x[0] === p)?.[1] || p;
 
   const drawModules = () => {
-    const mods = [...new Set(ofTypes().map((c) => c.module))].sort();
+    const mods = [...new Set(ofTypes().map((c) => c.module))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
     if (!mods.some((m) => sel.modules.has(m))) mods.forEach((m) => sel.modules.add(m));   // default: all modules
-    $('#modChips').innerHTML = mods.map((m) => `<button type="button" class="btn btn-sm ${sel.modules.has(m) ? 'btn-primary' : ''}" data-m="${esc(m)}">${esc(m.charAt(0).toUpperCase() + m.slice(1))} · ${ofTypes().filter((c) => c.module === m).length}</button>`).join('')
+    $('#modChips').innerHTML = mods.map((m) => `<button type="button" class="btn btn-sm ${sel.modules.has(m) ? 'btn-primary' : ''}" data-m="${esc(m)}" title="Estimated time for all its cases">${esc(nameOf(m))} · ${ofTypes().filter((c) => c.module === m).length} <small style="opacity:.75">≈ ${fmtDur(estOf(ofTypes().filter((c) => c.module === m)))}</small></button>`).join('')
       || '<span class="muted">Tick a testing type with automated cases.</span>';
     $$('#modChips button').forEach((b) => b.addEventListener('click', () => { const m = b.dataset.m; sel.modules.has(m) ? sel.modules.delete(m) : sel.modules.add(m); drawModules(); drawCases(); }));
   };
@@ -49,7 +71,7 @@ TL.views.runs = async (root) => {
   const drawCases = () => {
     const list = visible();
     $('#caseRows').innerHTML = list.map((c) => `<tr><td style="width:28px"><input type="checkbox" data-id="${c.id}" ${sel.unticked.has(c.id) ? '' : 'checked'} style="width:auto"></td>
-        <td class="cid">${c.id}</td><td>${esc(c.name)}</td><td><span class="tag">${esc(typeName(c.phase))}</span><span class="tag">${esc(c.module)}</span>${c.tags.includes('negative') ? '<span class="tag warn">Negative</span>' : ''}</td></tr>`).join('')
+        <td class="cid">${c.id}</td><td>${esc(c.name)}</td><td><span class="tag">${esc(typeName(c.phase))}</span><span class="tag">${esc(nameOf(c.module))}</span>${c.tags.includes('negative') ? '<span class="tag warn">Negative</span>' : ''}${c.state && c.state !== 'active' ? `<span class="tag warn" title="Not Active yet — runs only in a verification run">${esc(c.stateLabel || c.state)}</span>` : ''}</td></tr>`).join('')
       || '<tr><td class="empty">No cases for this choice.</td></tr>';
     $$('#caseRows input').forEach((b) => b.addEventListener('change', () => { b.checked ? sel.unticked.delete(b.dataset.id) : sel.unticked.add(b.dataset.id); updateHint(); }));
     $('#allCases').checked = list.length > 0 && list.every((c) => !sel.unticked.has(c.id));
@@ -59,19 +81,67 @@ TL.views.runs = async (root) => {
   const updateHint = () => {
     const n = chosenCases().length;
     $('#runGo').disabled = !n;
-    $('#runGo').textContent = n ? `▶ Run ${n} case(s)` : '▶ Run';
-    const mods = [...new Set(chosenCases().map((c) => c.module))];
-    $('#runHint').textContent = n ? `${picked().map(typeName).join(' + ')} · ${mods.join(', ')} · a Chromium window will open` : 'Tick at least one testing type, module and case';
+    const sp = runSpeed();
+    const est = speedEstimate(chosenCases(), estimates, sp);
+    $('#runGo').textContent = n ? `▶ Run ${n} case(s) · ≈ ${fmtDur(est)}` : '▶ Run';
+    const mods = [...new Set(chosenCases().map((c) => nameOf(c.module)))];
+    const solo = chosenCases().filter((c) => c.oneAtATime).length;
+    const NAMES_B = { chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };
+    const kinds = sp.browsers.map((b) => NAMES_B[b] || b);
+    const how = (sp.speed === 'background' ? 'runs in the background (no window)'
+      : `${sp.workers > 1 ? `${sp.workers} ${kinds[0]} windows will open` : `a ${kinds[0]} window will open`}${sp.speed === 'fast' ? ' · fast' : ''}`)
+      + (kinds.length > 1 ? ` · in ${kinds.join(', then ')} (one after another)` : '');
+    $('#runHint').textContent = n ? `${picked().map(typeName).join(' + ')} · ${mods.join(', ')} · estimated ≈ ${fmtDur(est)} (cases waiting for a yes or test data skip in seconds)`
+      + `${sp.workers > 1 && solo ? ` · ${solo} case(s) that would clash run one at a time` : ''} · ${how}` : 'Tick at least one testing type, module and case';
     localStorage.setItem('tl.runTypes', JSON.stringify(picked()));
   };
 
+  if ($('#runSpeed')) {   // Admin: speed + browsers, remembered per Admin
+    // "Show browser windows" off = background (no window; pauses make no sense then, so Speed is greyed out)
+    const cur = runSpeed();
+    $('#spVisible').checked = cur.speed !== 'background';
+    $('#spSpeed').value = cur.speed === 'background' ? 'fast' : cur.speed;
+    $('#spWorkers').value = String(cur.workers);
+    const syncVisible = () => {
+      const on = $('#spVisible').checked;
+      $('#spSpeed').disabled = !on;
+      $('#spVisibleNote').textContent = on ? '— you can watch the tests' : '— runs in the background, no window (fastest)';
+    };
+    const save = () => {
+      syncVisible();
+      const speed = $('#spVisible').checked ? $('#spSpeed').value : 'background';
+      let browsers = $$('#spTypes input:checked').map((i) => i.value);
+      if (!browsers.length) { browsers = ['chromium']; const c = $('#spTypes input[value="chromium"]'); if (c) c.checked = true; }   // at least one
+      try { localStorage.setItem(`tl.runSpeed.${TL.me.id}`, JSON.stringify({ speed, workers: Number($('#spWorkers').value), browsers })); } catch { /* storage blocked */ }
+      updateHint();
+    };
+    // Browser type tick boxes (Chromium / Chrome / Edge / Firefox); one not installed is shown greyed out
+    const types = await api('/api/browsers').catch(() => [{ key: 'chromium', name: 'Chromium', installed: true }]);
+    $('#spTypes').insertAdjacentHTML('beforeend', types.map((b) => `<label class="choice ${b.installed && cur.browsers.includes(b.key) ? 'on Pass' : ''}" style="${b.installed ? '' : 'opacity:.45;cursor:not-allowed'}" title="${b.installed ? (b.key === 'chromium' ? 'Playwright’s own Chromium (default)' : `The ${b.name} installed on this computer`) : `${b.name} is not installed for testing yet`}">
+      <input type="checkbox" value="${b.key}" style="width:auto;margin-right:6px" ${b.installed && cur.browsers.includes(b.key) ? 'checked' : ''} ${b.installed ? '' : 'disabled'}>${esc(b.name)}${b.installed ? '' : ' <small class="muted">not installed</small>'}</label>`).join(''));
+    $$('#spTypes input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); save(); }));
+    if (cur.browsers.some((b) => !types.find((t) => t.key === b)?.installed)) save();   // drop a remembered type that is no longer installed
+    syncVisible();
+    $('#spVisible').addEventListener('change', save); $('#spSpeed').addEventListener('change', save); $('#spWorkers').addEventListener('change', save);
+  }
+  // Verification run (Approvals): also offer cases not yet Active — update the type counts and redraw
+  $('#verify')?.addEventListener('change', (e) => {
+    sel.verify = e.target.checked;
+    $$('#types input').forEach((i) => {
+      const n = count(i.value); const label = i.closest('.choice');
+      label.querySelector('[data-count]').textContent = n;
+      i.disabled = !n; label.style.cssText = n ? '' : 'opacity:.45;cursor:not-allowed';
+      if (!n && i.checked) { i.checked = false; label.classList.remove('on', 'Pass'); }
+    });
+    sel.modules.clear(); drawModules(); drawCases();
+  });
   $$('#types input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); sel.modules.clear(); drawModules(); drawCases(); }));
   $('#caseQ').addEventListener('input', (e) => { sel.q = e.target.value.trim().toLowerCase(); drawCases(); });
   $('#allCases').addEventListener('change', (e) => { visible().forEach((c) => (e.target.checked ? sel.unticked.delete(c.id) : sel.unticked.add(c.id))); drawCases(); });
   $('#runGo').addEventListener('click', () => {
     const ids = chosenCases().map((c) => c.id);
-    const mods = [...new Set(chosenCases().map((c) => c.module))];
-    startRun({ caseIds: ids, label: `${picked().map(typeName).join(' + ')} · ${mods.length > 2 ? mods.length + ' modules' : mods.join(', ')}` });
+    const mods = [...new Set(chosenCases().map((c) => nameOf(c.module)))];
+    startRun({ caseIds: ids, includeUnapproved: sel.verify, label: `${picked().map(typeName).join(' + ')} · ${mods.length > 2 ? mods.length + ' modules' : mods.join(', ')}${sel.verify ? ' (verification)' : ''}` });
   });
   drawModules(); drawCases();
   // "Run as": pick from your saved HRMNest logins for this server (remembered for every Run button)
@@ -87,6 +157,23 @@ TL.views.runs = async (root) => {
   const remember = () => localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined }));
   $('#asAdmin')?.addEventListener('change', remember); $('#asEmployee')?.addEventListener('change', remember);
   if (mine.length) remember();
+
+  // HRMNest allows one login in one browser at a time → at most one browser per saved Admin login on this server
+  // Only Admin logins of the SAME organisation as the "Run as" Admin count (tests build on each other's data)
+  if ($('#spWorkers')) {
+    $('#spWorkers').closest('label').insertAdjacentHTML('beforeend', '<small class="muted" id="spWorkersNote"></small>');
+    const capBrowsers = () => {
+      const chosen = mine.find((a) => String(a.id) === String($('#asAdmin')?.value)) || mine.find(isAdmin);
+      const org = chosen?.tenant || '';
+      const sameOrg = mine.filter((a) => isAdmin(a) && (a.tenant || '') === org).length;
+      const admins = Math.max(1, sameOrg);
+      $$('#spWorkers option').forEach((o) => { o.disabled = Number(o.value) > admins; });
+      if (Number($('#spWorkers').value) > admins) { $('#spWorkers').value = String(admins); $('#spWorkers').dispatchEvent(new Event('change')); }
+      $('#spWorkersNote').innerHTML = `One HRMNest login per browser, all in the same organisation: <b>${sameOrg}</b> Admin login(s) saved in organisation <b>${esc(org || '—')}</b>, so up to <b>${admins}</b>. <a href="#/logins">Add logins</a>`;
+    };
+    capBrowsers();
+    $('#asAdmin')?.addEventListener('change', capBrowsers);
+  }
 
   const drawCards = async () => {
     if (!$('#runCards')) return clearInterval(runsTimer);   // left the screen
@@ -117,3 +204,4 @@ TL.views.runs = async (root) => {
     ${s ? `<span class="tag ${s.totals.failed ? 'warn' : 'brand'}">${s.totals.passed}✓ ${s.totals.failed}✕ ${s.totals.skipped}–</span>` : ''}</div>
     <small class="muted">${s ? fmtDate(s.started) : esc(r.id)} ${r.hasHtml ? `· <a href="/reports/${r.id}/html/index.html" target="_blank">report</a>` : ''}</small></div>`; }).join('') || '<p class="muted">No runs yet.</p>';
 };
+
