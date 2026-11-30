@@ -52,7 +52,7 @@ route('POST', '/api/testers/:id/accounts', 'signed-in', async ({ res, params, bo
   }
   const result = await checkHrmLogin(env, username, password);
   audit(user, 'hrm-account.check', 'user', testerId, { environment: env, username, ok: result.ok, role: result.role, message: result.message });
-  if (!result.ok) throw new HttpError(400, result.message + ' Nothing was saved.');
+  if (!result.ok) throw new HttpError(400, /Nothing was saved\.$/.test(result.message) ? result.message : `${result.message} Nothing was saved.`);
   // Make every HRMNest role of this organisation known in Test Lab (new ones start with Employee permissions)
   const { ensureRole } = require('../auth');
   for (const name of [...(result.allRoles || []), ...(result.roles || [])]) ensureRole(name);

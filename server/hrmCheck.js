@@ -27,7 +27,12 @@ async function checkHrmLogin(environment, username, password) {
         else if (/\/v4\/tenant\/[^/]+\/roles(\?|$)/.test(u)) roleList = (await r.json()).data || roleList;
       } catch { /* not JSON */ }
     });
-    await page.goto(base + '/app/', { waitUntil: 'domcontentloaded', timeout: 45_000 });
+    // HRMNest's first page load can take minutes on a slow day (its main script is ~10 MB): wait as long as
+    // the tests do (pages/LoginPage.js, 150 s). The tester's report (30-Nov-2026): the check gave up after
+    // 30 s ("locator.fill: Timeout"). When the form never comes, nothing was typed: no sign-in was tried.
+    const loadFailed = (why) => ({ ok: false, message: `HRMNest's login page did not load (${why}) — the server is slow or down. No sign-in was tried, so nothing can lock; try again later. Nothing was saved.` });
+    try { await page.goto(base + '/app/', { waitUntil: 'domcontentloaded', timeout: 150_000 }); } catch { return loadFailed('no answer in 2.5 minutes'); }
+    try { await page.getByPlaceholder('Username').waitFor({ state: 'visible', timeout: 150_000 }); } catch { return loadFailed('the login form did not appear in 2.5 minutes'); }
     await page.getByPlaceholder('Username').fill(username);
     await page.getByPlaceholder('Password').fill(password);
     await page.getByRole('button', { name: 'Login' }).click();

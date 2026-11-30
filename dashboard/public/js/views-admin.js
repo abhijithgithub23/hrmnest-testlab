@@ -110,7 +110,7 @@ TL.views.logins = async (root) => {
   envSel.addEventListener('change', showCode); showCode();
   $('#addLogin').addEventListener('submit', async (e) => {
     e.preventDefault(); $('#loginErr').textContent = '';
-    const btn = $('#addBtn'); btn.disabled = true; btn.textContent = 'Checking with HRMNest… (about 20 seconds)';
+    const btn = $('#addBtn'); btn.disabled = true; btn.textContent = 'Checking with HRMNest… (20 s, up to 3 min when HRMNest is slow)';
     try {
       const r = await api(`/api/testers/${TL.me.id}/accounts`, Object.fromEntries(new FormData(e.target)));
       toast(r.message); await refreshMe(); route();
