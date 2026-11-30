@@ -245,12 +245,27 @@ route('POST', '/api/run', 'runs.start', ({ res, body, user }) => {
   sendJson(res, 200, r);
 });
 
+// ---------- .env as it is NOW (tester's report, 30-Nov-2026: "it still uses the old data") ----------
+// Each run reads .env again, so a changed value counts at once. A line DELETED from .env must stop counting
+// too: before, its old value stayed in Test Lab's memory (process.env) until Test Lab restarted, and runs
+// kept using it (e.g. SIGNUP_USER after the tester removed it). Only key names are tracked here.
+const ENV_PATH = () => process.env.TESTLAB_ENV_FILE || path.join(ROOT, '.env');
+const envFileKeys = new Set();          // every key that came from .env during this Test Lab's life
+function freshDotEnv() {
+  let vars = {};
+  try { vars = require('dotenv').parse(fs.readFileSync(ENV_PATH())); } catch { /* no .env */ }
+  for (const k of envFileKeys) if (!(k in vars)) delete process.env[k];      // deleted from .env → gone
+  for (const [k, v] of Object.entries(vars)) { envFileKeys.add(k); process.env[k] = v; }
+  return vars;
+}
+freshDotEnv();                           // remember what .env held when Test Lab started
+
 /** Starts a real headed Playwright run (also used by "Try to reproduce"). Returns { runId, cases, label }. */
 function startRun(user, body) {
   const environment = ENVIRONMENTS.find((e) => e.key === body.env); if (!environment) throw new HttpError(400, 'Choose an environment.');
   const busy = activeOn(body.env);
   if (busy) throw new HttpError(409, `A run is already going on ${environment.name} (${busy.label}). Wait for it, or start this one on another server.`);
-  require('dotenv').config({ path: path.join(ROOT, '.env'), override: true, quiet: true });
+  freshDotEnv();
   const testerLogins = testerLoginsFor(user, body.env, { adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId });
   if (environment.needsConfirmation) {
     if (!can(user, 'runs.production')) throw new HttpError(403, 'You do not have permission to run on Production.');
@@ -300,7 +315,7 @@ function startRun(user, body) {
   const [browser, ...nextBrowsers] = browsers;
   const baseLabel = body._baseLabel || label;
   const runLabel = browsers.length > 1 || body._baseLabel || browser !== 'chromium' ? `${baseLabel} · ${BROWSER_NAMES[browser]}` : baseLabel;
-  const freshEnv = fs.existsSync(path.join(ROOT, '.env')) ? require('dotenv').parse(fs.readFileSync(path.join(ROOT, '.env'))) : {};
+  const freshEnv = freshDotEnv();
   const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
     RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
@@ -424,4 +439,4 @@ function startOutsideRunImport() {
 /** Runs still going (a code-change restart waits for them: dashboard/server.js). */
 function runningRuns() { return [...runs.values()].filter((r) => r.status === 'running'); }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet };
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv };

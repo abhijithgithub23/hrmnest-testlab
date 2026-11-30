@@ -944,6 +944,23 @@ async function ruleChecks() {
       assert.equal(hits[0]?.case_id, 'SIM-VAL-3', JSON.stringify(hits));
       assert.ok(hits.every((h) => h.score >= 0 && h.score <= 100), 'score outside 0–100 %');
     });
+    await check('.env as it is now: a changed line counts at once and a deleted line stops counting, without a restart (made-up .env)', () => {
+      const envFile = path.join(dir, 'made-up.env');
+      const before = process.env.TESTLAB_ENV_FILE;
+      fs.writeFileSync(envFile, 'VAL_KEEP=one\nVAL_REMOVE_ME=two\n');
+      process.env.TESTLAB_ENV_FILE = envFile;
+      try {
+        const { freshDotEnv } = require('../server/routes/automation');
+        freshDotEnv();
+        assert.deepEqual([process.env.VAL_KEEP, process.env.VAL_REMOVE_ME], ['one', 'two']);
+        fs.writeFileSync(envFile, 'VAL_KEEP=changed\n');
+        freshDotEnv();
+        assert.deepEqual([process.env.VAL_KEEP, process.env.VAL_REMOVE_ME], ['changed', undefined]);
+      } finally {
+        if (before === undefined) delete process.env.TESTLAB_ENV_FILE; else process.env.TESTLAB_ENV_FILE = before;
+        delete process.env.VAL_KEEP;
+      }
+    });
     await check('step runner language: every step form is understood; test data placeholders and dates', () => {
       const { readiness, fillPlaceholders, dateValue } = require('../utils/caseSteps');
       const all = readiness({ expected: 'x', steps: ['Sign in as Admin', 'Open /app/leave/leavestatus', 'Open Leave → Apply Leave', 'Click the "Submit" button', 'Click "Casual Leave"',
