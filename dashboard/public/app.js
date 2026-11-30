@@ -262,6 +262,6 @@ $('caseSearch').addEventListener('input', (e) => { state.search = e.target.value
     const s = await api('/api/status');
     if (s.status === 'running') { state.run = { total: s.selected.length, order: s.selected, status: 'running' }; state.polling = setInterval(poll, 1200); }
   } catch {
-    $('connection').textContent = 'Backend not running — npm run dashboard'; $('connection').classList.add('bad');
+    $('connection').textContent = 'Backend not running — npm run dev'; $('connection').classList.add('bad');
   }
 })();

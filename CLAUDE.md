@@ -115,7 +115,7 @@ with the module that first needs them, in Phase 3.)
 ## Commands
 
 ```bash
-npm run dashboard    # Test Lab at http://localhost:4600 (this computer only, unless shared in Settings);
+npm run dev          # Test Lab at http://localhost:4600 (this computer only, unless shared in Settings);
                      # restarts by itself on code changes, never during a run (scripts/dashboard-watch.js)
 npm run validate     # checks on a database copy; run after every change
 npm run list         # the automated tests Playwright sees

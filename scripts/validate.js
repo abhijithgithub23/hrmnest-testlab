@@ -697,7 +697,7 @@ async function apiChecks() {
         assert.equal(reached, false, `reachable on ${address}`);
       }
     });
-    await check('code changed (npm run dashboard watcher): with no run going, Test Lab stops cleanly so it can start again', async () => {
+    await check('code changed (npm run dev watcher): with no run going, Test Lab stops cleanly so it can start again', async () => {
       const port2 = await freePort();
       const second = spawn(process.execPath, [path.join(ROOT, 'dashboard', 'server.js')], {
         cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port2), TESTLAB_HOST: '', TESTLAB_REPORTS_DIR: reportsDir },

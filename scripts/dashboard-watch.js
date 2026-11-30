@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------
-// npm run dashboard: starts Test Lab and starts it again by itself when its code changes
+// npm run dev: starts Test Lab and starts it again by itself when its code changes
 // (tester's request, 30-Nov-2026: no more stopping and starting Test Lab by hand after every change).
 //   Watched:     server/, config/, dashboard/server.js, package.json, and new commits / pulls (.git/logs/HEAD).
 //   Not watched: dashboard/public (pages are read from disk on every request: refresh the browser),

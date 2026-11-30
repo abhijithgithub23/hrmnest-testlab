@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // HRMNest Test Lab — server
-// Start:  npm run dashboard   →  open http://localhost:4600
+// Start:  npm run dev   →  open http://localhost:4600
 //         (it restarts by itself when the code changes: scripts/dashboard-watch.js)
 //
 // Areas (each in its own file under server/routes):
@@ -71,7 +71,7 @@ server.listen(PORT, HOST, () => {
   console.log(`ADO sync: ${every ? `every ${every >= 60 ? `${every / 60} min` : `${every} s`}` : 'off (database copy, or Settings → 0 minutes)'}`);
 });
 
-// Started by npm run dashboard (scripts/dashboard-watch.js): the code changed, so restart, but never
+// Started by npm run dev (scripts/dashboard-watch.js): the code changed, so restart, but never
 // in the middle of a run. Runs in progress finish first (looked at every 5 s), then Test Lab stops
 // and the watcher starts it again with the new code.
 let restartAsked = false;
