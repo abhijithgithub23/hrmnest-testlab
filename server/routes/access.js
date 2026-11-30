@@ -179,6 +179,9 @@ route('PUT', '/api/settings', 'settings.manage', ({ res, body, user }) => {
 });
 
 /** Where Test Lab is listening right now (set by dashboard/server.js at start). */
+/** Test Lab's own build (side panel) and whether newer code was committed since it started (server/buildInfo.js). */
+route('GET', '/api/build-info', 'signed-in', ({ res }) => sendJson(res, 200, require('../buildInfo').buildInfo()));
+
 route('GET', '/api/server-info', 'signed-in', ({ res }) => {
   const host = process.env.TESTLAB_BOUND_HOST || '127.0.0.1';
   sendJson(res, 200, { host, port: Number(process.env.TESTLAB_BOUND_PORT) || null, shared: !['127.0.0.1', 'localhost', '::1'].includes(host) });

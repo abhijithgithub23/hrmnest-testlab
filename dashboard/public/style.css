@@ -37,7 +37,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #bfe3d9; border-c
 
 /* ---------- shell ---------- */
 .shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100%; }
-.sidebar { background: #0d3b33; color: #d6ebe5; padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar { background: #0d3b33; color: #d6ebe5; padding: 16px 12px; position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
+/* Test Lab's own build, at the bottom of the side panel */
+.build-info { margin-top: auto; padding: 14px 10px 4px; border-top: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #86b3a7; line-height: 1.5; }
+.build-info b { color: #d6ebe5; font-weight: 600; }
+.build-info .restart { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f6c453; color: #3b2a00; font-weight: 600; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; padding: 4px 8px 16px; }
 .brand .logo { color: #7fe0c4; width: 30px; height: 30px; }
 nav .group { margin-top: 14px; }
