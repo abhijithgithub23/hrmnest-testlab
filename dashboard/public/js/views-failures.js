@@ -1,0 +1,99 @@
+// ------------------------------------------------------------------
+// Failed cases — every failure is shown to the tester first. Nothing becomes a bug
+// until the tester chooses:
+//   🐞 Create bug        → bug in Bug Retesting + case in the Regression suite (no duplicates)
+//   ↻ Try to reproduce   → reruns the case on the same server; "reproduced" / "not reproduced" comes back here
+//   ✕ Dismiss            → not a product bug (e.g. server down), with an optional note
+// ------------------------------------------------------------------
+TL.views.failures = async (root, _rest, params) => {
+  const view = params.get('view') || 'open';
+  const rows = await api(`/api/failures?status=${view === 'open' ? 'open' : 'all'}`);
+  const list = view === 'open' ? rows : rows.filter((r) => !['new', 'reproducing'].includes(r.status));
+  const tabs = [['open', 'Waiting for you'], ['decided', 'Decided']];
+  const state = (r) => r.status === 'reproducing' ? '<span class="status s-Blocked">Reproducing…</span>'
+    : r.status === 'bug' ? `<span class="status s-Fail">Bug L${r.bug_id}</span>`
+    : r.status === 'dismissed' ? `<span class="status s-NotRun" title="${esc(r.decision_note || '')}">Dismissed</span>`
+    : r.repro_result ? `<span class="status ${r.repro_result === 'reproduced' ? 's-Fail' : 's-Pass'}">${esc(r.repro_result)}</span>` : '<span class="status s-Fail">Failed</span>';
+
+  root.innerHTML = `
+    <div class="page-head"><div><h1>Failed cases</h1>
+      <p>Every failed test case comes here first. Nothing becomes a bug until you choose: <b>Create bug</b> (bug in Bug Retesting + case in Regression, no duplicates),
+      <b>Try to reproduce</b> (reruns the case on the same server) or <b>Dismiss</b> (not a product bug).</p></div></div>
+    <div class="row" style="margin-bottom:10px">${tabs.map(([k, l]) => `<a class="btn btn-sm ${view === k ? 'btn-primary' : ''}" href="#/failures?view=${k}">${l}${k === 'open' ? ` · ${rows.length && view === 'open' ? rows.length : ''}` : ''}</a>`).join('')}</div>
+    ${view === 'open' ? `<div class="row" id="failBar" style="margin-bottom:8px">
+      <label class="row" style="display:flex;gap:6px"><input type="checkbox" id="failAll" style="width:auto"> Select all</label><span class="spacer"></span>
+      <span class="muted" id="failCount">0 selected</span>
+      <button class="btn btn-sm btn-primary" data-act="bug" disabled>🐞 Create bug</button>
+      <button class="btn btn-sm" data-act="reproduce" disabled>↻ Try to reproduce</button>
+      <button class="btn btn-sm" data-act="dismiss" disabled>✕ Dismiss</button></div>` : ''}
+    <div class="panel" style="padding:0"><div class="table-wrap"><table class="t">
+      <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
+      <tbody>${list.map((r) => `<tr>
+        ${view === 'open' ? `<td><input type="checkbox" class="failSel" value="${r.id}" style="width:auto" ${r.status === 'reproducing' ? 'disabled' : ''}></td>` : ''}
+        <td class="cid">${esc(r.case_id)}</td>
+        <td class="wrap">${esc(r.scenario || '')}<br><small class="muted">${esc(r.module || '')}${r.source === 'manual' ? ' · manual' : ''}</small></td>
+        <td><b>${esc(String(r.environment || '').toUpperCase())}</b><br><small class="mono">${esc(r.build || '')}</small></td>
+        <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small></td>
+        <td><small>${esc(r.failure_type || '')}</small></td>
+        <td>${r.occurrences}×<br><small class="muted">${esc(fmtDate(r.last_seen_at))}</small></td>
+        <td>${state(r)}</td>
+        ${view === 'open' ? `<td style="white-space:nowrap">${r.status === 'reproducing' ? '<small class="muted">rerun going</small>' : `
+          <button class="btn btn-sm btn-primary" data-one="bug" data-id="${r.id}" title="Create the bug in Bug Retesting">🐞</button>
+          <button class="btn btn-sm" data-one="reproduce" data-id="${r.id}" title="Rerun this case on ${esc(String(r.environment).toUpperCase())}">↻</button>
+          <button class="btn btn-sm" data-one="dismiss" data-id="${r.id}" title="Not a product bug">✕</button>`}</td>`
+          : `<td><small>${esc(r.decided_by || '')}<br>${esc(fmtDate(r.decided_at))}${r.decision_note ? `<br><i>${esc(r.decision_note)}</i>` : ''}</small></td>`}
+      </tr>`).join('') || `<tr><td colspan="9" class="empty">${view === 'open' ? 'No failed cases waiting for you. 🎉' : 'Nothing decided yet.'}</td></tr>`}</tbody>
+    </table></div></div>`;
+
+  const selected = () => $$('.failSel:checked').map((b) => Number(b.value));
+  const refreshBar = () => {
+    const n = selected().length;
+    if ($('#failCount')) $('#failCount').textContent = `${n} selected`;
+    $$('#failBar button').forEach((b) => (b.disabled = !n));
+  };
+  $$('.failSel').forEach((b) => b.addEventListener('change', refreshBar));
+  $('#failAll')?.addEventListener('change', (e) => { $$('.failSel:not(:disabled)').forEach((b) => (b.checked = e.target.checked)); refreshBar(); });
+
+  async function decide(ids, action) {
+    let note = '';
+    if (action === 'dismiss') { note = prompt('Why is it not a product bug? (optional — e.g. "server was down")', '') ?? null; if (note === null) return; }
+    if (action === 'bug' && !confirm(`Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'} in Bug Retesting? The case(s) will also be added to the Regression suite (no duplicates).`)) return;
+    if (action === 'reproduce' && !confirm(`Rerun ${ids.length} failed case(s) now? A Chromium window opens on the same server.`)) return;
+    try {
+      const body = { ids, action, note };
+      if (action === 'reproduce') Object.assign(body, JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
+      const { results } = await api('/api/failures/decide', body);
+      const by = (a) => results.filter((r) => r.action === a).length;
+      const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.`
+        : action === 'reproduce' ? `${by('reproducing')} case(s) rerunning${by('manual') ? `; ${by('manual')} not automated — retest by hand` : ''}${by('error') ? `; ${by('error')} could not start: ${results.find((r) => r.action === 'error').why}` : ''}. The result appears here when the run finishes.`
+        : `${results.length} dismissed.`;
+      toast(msg, by('error') > 0);
+      await refreshFailureBadge();
+      await TL.views.failures(root, _rest, params);
+    } catch (err) { toast(err.message, true); }
+  }
+  $$('#failBar button').forEach((b) => b.addEventListener('click', () => decide(selected(), b.dataset.act)));
+  $$('[data-one]').forEach((b) => b.addEventListener('click', () => decide([Number(b.dataset.id)], b.dataset.one)));
+
+  // While a reproduce rerun is going, refresh by itself
+  if (list.some((r) => r.status === 'reproducing')) setTimeout(() => { if (location.hash.startsWith('#/failures')) TL.views.failures(root, _rest, params); }, 15000);
+};
+
+/** Menu counter + a message when new failures arrive (checked every 20 s). */
+let lastFailureCount = null;
+async function refreshFailureBadge() {
+  try {
+    const { open } = await api('/api/failures/count');
+    const link = document.querySelector('#nav a[href="#/failures"]');
+    if (link) {
+      let badge = link.querySelector('.count-badge');
+      if (!badge) { badge = document.createElement('span'); badge.className = 'count-badge'; link.appendChild(badge); }
+      badge.textContent = open || ''; badge.style.display = open ? '' : 'none';
+    }
+    if (lastFailureCount !== null && open > lastFailureCount) {
+      toast(`⚠ ${open - lastFailureCount} new failed test case(s) — open "Failed cases" to create a bug, reproduce or dismiss.`, true);
+    }
+    lastFailureCount = open;
+  } catch { /* not signed in yet */ }
+}
+setInterval(refreshFailureBadge, 20000);

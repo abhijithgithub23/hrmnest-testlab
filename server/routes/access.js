@@ -6,7 +6,20 @@ const { all, get, run, PERMISSIONS } = require('../db');
 const { hashPassword, checkPassword, passwordProblem, createSession, endSession, audit, can } = require('../auth');
 
 const cookieFor = (token, expires) => `tl_session=${token}; HttpOnly; SameSite=Strict; Path=/; Expires=${new Date(expires).toUTCString()}`;
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, username: u.username, role: u.role, role_id: u.role_id, status: u.status, last_login: u.last_login, created_at: u.created_at });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, username: u.username, role: u.role, role_id: u.role_id, status: u.status, last_login: u.last_login, created_at: u.created_at, testlab_admin: !!u.testlab_admin });
+
+// Test Lab Admin (run speed, visible windows, parallel browsers): only a Test Lab Admin may give or take it,
+// and at least one active Test Lab Admin must always remain.
+function checkTestLabAdminChange(user, target, wantAdmin, wantStatus) {
+  const { isTestLabAdmin } = require('../db');
+  const changing = wantAdmin !== undefined && !!wantAdmin !== !!target?.testlab_admin;
+  if (changing && !isTestLabAdmin(user.id)) throw new HttpError(403, 'Only a Test Lab Admin can give or remove Test Lab Admin.');
+  const losesIt = target?.testlab_admin && target.status === 'active' && ((changing && !wantAdmin) || wantStatus !== 'active');
+  if (losesIt && !get("SELECT COUNT(*) AS n FROM users WHERE testlab_admin = 1 AND status = 'active' AND id <> ?", target.id).n) {
+    throw new HttpError(400, 'At least one active Test Lab Admin must remain.');
+  }
+  return changing;
+}
 
 function validateUserFields({ name, email, username }) {
   if (!name?.trim()) throw new HttpError(400, 'Name is required.');
@@ -47,8 +60,9 @@ route('POST', '/api/logout', 'signed-in', ({ req, res }) => {
 });
 
 route('GET', '/api/me', 'signed-in', ({ res, user }) => {
-  const { setting } = require('../db');
+  const { setting, isTestLabAdmin } = require('../db');
   sendJson(res, 200, { id: user.id, name: user.name, email: user.email, role: user.role, hrmRole: user.hrmRole ?? null, environment: user.environment ?? null, permissionsOff: !!user.permissionsOff,
+    isAdmin: isTestLabAdmin(user.id),                   // Test Lab Admin: run speed + parallel browsers
     mode: setting('access.mode') === 'login' ? 'login' : 'open', permissions: user.permissions });
 });
 
@@ -73,9 +87,10 @@ route('POST', '/api/users', 'users.manage', ({ res, body, user }) => {
   const problem = passwordProblem(body.password); if (problem) throw new HttpError(400, problem);
   if (!get('SELECT id FROM roles WHERE id = ?', body.role_id)) throw new HttpError(400, 'Choose a role.');
   if (get('SELECT id FROM users WHERE email = ? OR username = ?', body.email, body.username)) throw new HttpError(409, 'A user with this e-mail or username already exists.');
-  const info = run('INSERT INTO users (name, email, username, password_hash, role_id) VALUES (?, ?, ?, ?, ?)',
-    body.name.trim(), body.email.trim(), body.username.trim(), hashPassword(body.password), body.role_id);
-  audit(user, 'user.create', 'user', info.lastInsertRowid, { name: body.name, email: body.email, role_id: body.role_id });
+  const makeAdmin = checkTestLabAdminChange(user, { testlab_admin: 0 }, body.testlab_admin, 'active');
+  const info = run('INSERT INTO users (name, email, username, password_hash, role_id, testlab_admin) VALUES (?, ?, ?, ?, ?, ?)',
+    body.name.trim(), body.email.trim(), body.username.trim(), hashPassword(body.password), body.role_id, makeAdmin ? 1 : 0);
+  audit(user, 'user.create', 'user', info.lastInsertRowid, { name: body.name, email: body.email, role_id: body.role_id, testlabAdmin: makeAdmin });
   sendJson(res, 200, { id: info.lastInsertRowid });
 });
 
@@ -91,13 +106,15 @@ route('PUT', '/api/users/:id', 'users.manage', ({ res, params, body, user }) => 
     const otherAdmins = get("SELECT COUNT(*) AS n FROM users WHERE role_id = ? AND status = 'active' AND id <> ?", adminRole, before.id).n;
     if (!otherAdmins) throw new HttpError(400, 'At least one active Admin must remain.');
   }
-  run('UPDATE users SET name = ?, email = ?, role_id = ?, status = ? WHERE id = ?', body.name ?? before.name, body.email ?? before.email, roleId, status, before.id);
+  const tlChange = checkTestLabAdminChange(user, before, body.testlab_admin, status);
+  const tlAdmin = tlChange ? (body.testlab_admin ? 1 : 0) : before.testlab_admin;
+  run('UPDATE users SET name = ?, email = ?, role_id = ?, status = ?, testlab_admin = ? WHERE id = ?', body.name ?? before.name, body.email ?? before.email, roleId, status, tlAdmin, before.id);
   if (body.password) {
     const problem = passwordProblem(body.password); if (problem) throw new HttpError(400, problem);
     run('UPDATE users SET password_hash = ? WHERE id = ?', hashPassword(body.password), before.id);
   }
   if (status !== 'active') run('DELETE FROM sessions WHERE user_id = ?', before.id);
-  audit(user, 'user.update', 'user', before.id, { before: publicUser(before), after: { name: body.name, email: body.email, role_id: roleId, status, passwordReset: !!body.password } });
+  audit(user, 'user.update', 'user', before.id, { before: publicUser(before), after: { name: body.name, email: body.email, role_id: roleId, status, testlabAdmin: !!tlAdmin, passwordReset: !!body.password } });
   sendJson(res, 200, { ok: true });
 });
 
@@ -147,8 +164,6 @@ route('GET', '/api/settings', 'settings.manage', ({ res }) => {
 // Values some settings must have
 const SETTING_RULES = {
   'network.share': (v) => (['on', 'off'].includes(v) ? null : 'Network sharing must be "on" or "off".'),
-  'writes.approved': (v) => (v.split(',').map((s) => s.trim()).filter(Boolean).every((s) => /^(US13|US3)\/[\w.-]+$/i.test(s))
-    ? null : 'Writes approved: write each as ENV/organisation, e.g. "US13/firescue, US13/max". Production can never be added.'),
 };
 
 route('PUT', '/api/settings', 'settings.manage', ({ res, body, user }) => {

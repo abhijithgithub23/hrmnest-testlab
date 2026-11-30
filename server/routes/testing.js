@@ -9,7 +9,7 @@ const { audit, can } = require('../auth');
 const { latestStatus, STATE_LABELS } = require('../workflow');
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];
-const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref', 'basis', 'known_defects'];
+const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref'];
 const ATTACH_DIR = path.resolve(__dirname, '../../data/attachments');
 
 /** Saves base64 uploads [{name, data}] and links them to an execution or retest. */
@@ -94,11 +94,8 @@ route('GET', '/api/cases/:caseId', 'cases.view', ({ res, params }) => {
   tc.executions = all(`SELECT e.*, b.build_number, s.name AS suite FROM executions e LEFT JOIN builds b ON b.id = e.build_id LEFT JOIN suites s ON s.id = e.suite_id
                        WHERE e.case_id = ? ORDER BY e.id DESC LIMIT 200`, tc.case_id);
   for (const e of tc.executions) e.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'execution' AND owner_id = ?", e.id);
-  // Edit history: who changed the case (an import has no tester) and the scenario it had before
-  tc.versions = all(`SELECT v.changed_at, CASE WHEN v.changed_by IS NULL THEN 'Import' ELSE u.name END AS changed_by,
-      json_extract(v.snapshot, '$.scenario') AS scenario_before
-    FROM test_case_versions v LEFT JOIN users u ON u.id = v.changed_by WHERE v.case_id = ? ORDER BY v.id DESC`, tc.case_id);
-  // Lifecycle: the state and every change of it (Approvals)
+  tc.versions = all('SELECT v.changed_at, u.name AS changed_by FROM test_case_versions v LEFT JOIN users u ON u.id = v.changed_by WHERE v.case_id = ? ORDER BY v.id DESC', tc.case_id);
+  // Approvals: the case's lifecycle state and its history (newest first)
   tc.stateLabel = STATE_LABELS[tc.state] || tc.state;
   tc.stateHistory = all('SELECT from_state, to_state, changed_by_name, note, source, created_at FROM case_state_history WHERE case_id = ? ORDER BY id DESC', tc.case_id);
   sendJson(res, 200, tc);
@@ -110,14 +107,14 @@ route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
   if (!body.scenario?.trim()) throw new HttpError(400, 'Test Scenario is required.');
   if (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) throw new HttpError(409, `${caseId} already exists — open it instead of creating a duplicate.`);
   transaction(() => {
-    // A new case starts as a proposal: it is approved on the Approvals screen before it is automated
+    // Approvals: a case written in Test Lab starts as Proposed (it runs only once Active)
     run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, 'proposed', 'manual', ?)`,
       caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), user.id);
-    run("INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, '', 'proposed', ?, ?, 'Created in Test Lab')", caseId, user.id, user.name);
+    run("INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, '', 'proposed', ?, ?, 'Created in Test Lab')", caseId, user.id ?? null, user.name);
     for (const suiteId of body.suites || []) run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_by) VALUES (?, ?, ?, ?)', suiteId, caseId, 'Created in Test Lab', user.id);
   });
   audit(user, 'case.create', 'case', caseId);
-  sendJson(res, 200, { case_id: caseId, state: 'proposed' });
+  sendJson(res, 200, { case_id: caseId });
 });
 
 route('PUT', '/api/cases/:caseId', 'cases.edit', ({ res, params, body, user }) => {
@@ -211,7 +208,14 @@ route('POST', '/api/executions', 'executions.record', ({ res, body, user }) => {
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual')`, body.case_id, body.suite_id || null, build.id, build.environment, user.id, user.name, body.status, body.actual_result || '', body.remarks || '');
   saveAttachments('execution', info.lastInsertRowid, body.attachments, user.id);
   audit(user, 'execution.record', 'case', body.case_id, { status: body.status, build: build.build_number });
-  sendJson(res, 200, { id: info.lastInsertRowid });
+  // Failed → the tester decides first (Failed cases list): Create bug / Try to reproduce / Dismiss (tester's rule, 29-Nov)
+  let review = null;
+  if (body.status === 'Fail') {
+    const { recordFailure } = require('../autobug');
+    review = recordFailure({ caseId: body.case_id, environment: build.environment, build: build.build_number, buildId: build.id,
+      actual: body.actual_result, failureType: body.failure_type || 'Application defect', source: 'manual' });
+  }
+  sendJson(res, 200, { id: info.lastInsertRowid, review });
 });
 
 route('GET', '/api/attachments/:id', 'signed-in', ({ res, params, user }) => {

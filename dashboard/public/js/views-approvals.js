@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------
-// Approvals — the life of a test case (moved from HRMNest Sanity):
+// Approvals — the life of a test case (brought back from the earlier Test Lab, 30-Nov-2026):
 //   Proposed → Awaiting approval → Approved → Active
 //   (and Needs maintenance, Retired)
 // Only Active cases run in automated runs. Pick a state, tick cases and
@@ -24,7 +24,7 @@ function stateActionLabel(from, to) {
 }
 
 TL.views.approvals = async (root, _rest, params) => {
-  const st = { state: params.get('state') || 'awaiting-approval', q: '', module: '' };
+  const st = { state: STATE_ORDER.includes(params.get('state')) ? params.get('state') : 'awaiting-approval', q: '', module: '' };
   let data = null;
 
   root.innerHTML = `
@@ -66,11 +66,13 @@ TL.views.approvals = async (root, _rest, params) => {
         <td><input type="checkbox" class="apSel" value="${esc(r.case_id)}" data-auto="${r.automated ? 1 : 0}" aria-label="Select ${esc(r.case_id)}"></td>
         <td class="cid">${esc(r.case_id)}</td><td class="wrap">${esc(r.scenario)}</td><td>${esc(r.module)}</td>
         <td>${(r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}</td>
-        <td>${r.automated ? '✓ yes' : '<span class="muted">no</span>'}${r.automation_coverage === 'partial' ? ' <small class="muted">(partly)</small>' : ''}</td>
+        <td>${r.automated ? '✓ yes' : '<span class="muted">no</span>'}</td>
         <td>${badge(r.status === 'Skipped' ? 'Not Run' : r.status)}</td>
         <td><small class="muted">${r.last_change_at ? `${esc(r.last_change_by)} · ${fmtDate(r.last_change_at)}` : '—'}</small></td>
       </tr>`).join('') || `<tr><td colspan="8" class="empty">No ${esc(data.labels[st.state].toLowerCase())} cases${st.q || st.module ? ' match these filters' : ''}.</td></tr>`;
-    $('#apCount').textContent = `${rows.length} case(s)${rows.length > 500 ? ' — the first 500 are listed, narrow the filters' : ''}`;
+    // the server sends at most 2000 rows: without filters, the true total is the state's count
+    const total = st.q || st.module ? rows.length : Math.max(rows.length, data.counts[st.state] || 0);
+    $('#apCount').textContent = `${total} case(s)${total > 500 ? ' — the first 500 are listed, narrow the filters' : ''}`;
     $('#apAll').checked = false;
     $$('#apRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
       if (e.target.closest('input')) return drawActions();

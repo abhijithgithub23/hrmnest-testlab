@@ -7,12 +7,14 @@
 //    so the real data/testlab.db is never touched (checked at the end);
 //  - it never starts a run against HRMNest and never signs in to HRMNest.
 //
-// 1. Small checks of the rules: case IDs in titles, the write guard, account tags,
-//    writes approval.
-// 2. API checks against the copy: environments, automated cases, approvals
-//    (allowed and refused changes, history, report), settings rules, runs that are
-//    refused before anything starts, that no HRMNest Sanity catalog cases are in the
-//    database, and that Test Lab only listens on this computer.
+// API checks against the copy: environments, automated cases, approvals (allowed and
+// refused changes, history, report), settings rules, runs that are refused before
+// anything starts, that no HRMNest Sanity catalog cases are in the database, and that
+// Test Lab only listens on this computer.
+//
+// Since the merge of the updated Test Lab (30-Nov-2026) the Phase 1 helpers for
+// HRMNest Sanity's tests (utils/writeGuard.js, config/accountRoles.js, utils/caseIds.js …)
+// are no longer used by the app, so they are not checked here.
 // ------------------------------------------------------------------
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -41,66 +43,7 @@ async function check(name, fn) {
 
 const fingerprint = (file) => (fs.existsSync(file) ? crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') : 'missing');
 
-// ---------- 1. the rules ----------
-async function ruleChecks() {
-  console.log('Rules');
-  const { isCaseId, caseIdsInTitle, nameWithoutIds, suiteForId } = require('../utils/caseIds');
-  await check('case IDs: every known shape is accepted, words are not', () => {
-    for (const id of ['SMK-LGN-01', 'SMK-01', 'SAN-LV-002', 'SAN-US3-LP-01', 'REG-US3-ENT-02', 'E2E-01-04', 'SUITE-SWEEP', 'BUG-10528', 'TC-CHK-001']) assert.ok(isCaseId(id), id);
-    for (const word of ['Designation:', 'SMK', 'smk-01', 'SAN-', '@sanity']) assert.ok(!isCaseId(word), word);
-  });
-  await check('case IDs: a test that checks two cases gives both IDs and a clean name', () => {
-    const title = 'SAN-MST-005 E2E-01-04 Designation: add, find, edit, delete @sanity @organization';
-    assert.deepEqual(caseIdsInTitle(title), ['SAN-MST-005', 'E2E-01-04']);
-    assert.equal(nameWithoutIds(title), 'Designation: add, find, edit, delete');
-    assert.deepEqual(caseIdsInTitle('Smoke › Login works'), []);
-    assert.equal(suiteForId('E2E-01-04'), 'E2E');
-    assert.equal(suiteForId('SUITE-SWEEP'), 'Smoke');
-  });
-
-  const { blockReason } = require('../utils/writeGuard');
-  await check('write guard: read-only blocks writes but lets reads and read-only POSTs through', () => {
-    assert.equal(blockReason('read-only', 'GET', '/v4/organization/x/designation'), undefined);
-    assert.equal(blockReason('read-only', 'POST', '/v4/organization/x/designation'), 'read-only mode');
-    assert.equal(blockReason('read-only', 'POST', '/v4/organization/x/filter/employee'), undefined);
-    assert.equal(blockReason('read-only', 'POST', '/realms/hrm/protocol/openid-connect/token'), undefined);
-  });
-  await check('write guard: safe-writes allows own records, never the denied actions', () => {
-    assert.equal(blockReason('safe-writes', 'POST', '/v4/organization/x/designation'), undefined);
-    assert.match(blockReason('safe-writes', 'POST', '/v4/configs'), /Time Machine/);
-    assert.match(blockReason('safe-writes', 'POST', '/v4/attendance'), /check-in/);
-    assert.match(blockReason('safe-writes', 'POST', '/v4/tenant/x/employee_profile'), /licence/);
-    assert.match(blockReason('safe-writes', 'DELETE', '/v4/tenant/x/roles/1'), /Role/);
-    assert.equal(blockReason('safe-writes', 'POST', '/v4/configs', ['timeMachine']), undefined);   // only when a spec lifts it
-  });
-
-  const { roleFromNeedsTag, ACCOUNT_ROLES } = require('../config/accountRoles');
-  await check('accounts: "needs-…" tags name the right test account', () => {
-    assert.equal(roleFromNeedsTag('needs-manager'), 'manager');
-    assert.equal(roleFromNeedsTag('@needs-org2-admin'), 'org2Admin');
-    assert.equal(roleFromNeedsTag('needs-org2-employee2'), 'org2Employee2');
-    assert.equal(roleFromNeedsTag('needs-qa-admin'), 'qaAdmin');
-    assert.equal(roleFromNeedsTag('needs-nobody'), null);
-    assert.equal(roleFromNeedsTag('leave'), null);
-    assert.equal(new Set(ACCOUNT_ROLES.map((r) => r.env)).size, ACCOUNT_ROLES.length);
-  });
-
-  await check('writes approval: only listed organisations, never another one', () => {
-    const saved = process.env.WRITES_APPROVED;
-    process.env.WRITES_APPROVED = 'US13/firescue, US13/max';
-    const { writesApprovedFor } = require('../config/environments');
-    try {
-      assert.equal(writesApprovedFor('firescue'), true);
-      assert.equal(writesApprovedFor('FireScue'), true);
-      assert.equal(writesApprovedFor('revathy'), false);
-      assert.equal(writesApprovedFor(''), false);
-    } finally {
-      process.env.WRITES_APPROVED = saved ?? '';
-    }
-  });
-}
-
-// ---------- 2. the API, on a copy ----------
+// ---------- the API, on a copy ----------
 function freePort() {
   return new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
 }
@@ -137,13 +80,12 @@ async function apiChecks() {
       assert.equal(r.status, 200);
       assert.deepEqual(r.body.map((e) => e.environment), ['US13', 'US3', 'PRODUCTION']);
     });
-    await check('automated cases come with IDs, state and the test accounts', async () => {
+    await check('automated cases come with an ID and a state', async () => {
       const r = await call('GET', '/api/options');
       assert.equal(r.status, 200);
       assert.ok(r.body.cases.length >= 21, `only ${r.body.cases.length} automated cases`);
-      for (const c of r.body.cases) { assert.ok(Array.isArray(c.ids) && c.ids.length, c.id); assert.ok(c.state, `${c.id} has no state`); }
+      for (const c of r.body.cases) { assert.ok(c.id, 'a case without an ID'); assert.ok(c.state, `${c.id} has no state`); }
       assert.equal(r.body.cases.find((c) => c.id === 'SMK-LGN-01')?.state, 'active', 'Test Lab\'s own SMK-LGN-01 must stay Active');
-      assert.equal(r.body.accountRoles.length, 8);
     });
 
     const caseId = `SAN-VAL-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
@@ -189,8 +131,7 @@ async function apiChecks() {
     });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
-      assert.equal((await call('PUT', '/api/settings', { 'writes.approved': 'Production/acme' })).status, 400);
-      assert.equal((await call('PUT', '/api/settings', { 'writes.approved': 'US13/firescue, US13/max' })).status, 200);
+      assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);
     });
     await check('runs that must not start are refused before anything starts', async () => {
       assert.equal((await call('POST', '/api/run', { env: 'nowhere' })).status, 400);
@@ -230,7 +171,6 @@ async function apiChecks() {
 
 (async () => {
   const before = fingerprint(REAL_DB);
-  await ruleChecks();
   await apiChecks();
   await check('the real database was not touched', () => assert.equal(fingerprint(REAL_DB), before));
   console.log(`\n${passed} passed, ${failures.length} failed`);

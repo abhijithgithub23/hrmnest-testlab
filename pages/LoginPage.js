@@ -24,7 +24,7 @@ class LoginPage {
    */
   async open() {
     await this.page.goto('/app/', { waitUntil: 'domcontentloaded' });
-    await expect(this.usernameInput).toBeVisible();
+    await expect(this.usernameInput).toBeVisible({ timeout: 150_000 });   // slow first load on some days
   }
 
   /**

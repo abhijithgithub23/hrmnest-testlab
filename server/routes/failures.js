@@ -1,0 +1,74 @@
+// ------------------------------------------------------------------
+// Failed cases — the tester is told about every failure first and decides:
+//   Create bug        → bug in Bug Retesting + case in Regression (no duplicates)
+//   Try to reproduce  → reruns that one case on the same server; the result comes back here
+//   Dismiss           → not a product bug (e.g. server down), with an optional note
+// Tester's rule, 29-Nov-2026: "inform the tester first; after permission create bug or try to reproduce".
+// ------------------------------------------------------------------
+const { route, sendJson, HttpError } = require('../http');
+const { all, get, run } = require('../db');
+const { audit } = require('../auth');
+const { decideBug, decideDismiss } = require('../autobug');
+
+/** One review line with its test case name. */
+function withCase(r) {
+  const tc = get('SELECT scenario, module, priority FROM test_cases WHERE case_id = ?', r.case_id) || {};
+  return { ...r, scenario: tc.scenario || '', module: tc.module || '', priority: tc.priority || '' };
+}
+
+// Open = waiting for the tester (new, or a reproduce still running)
+route('GET', '/api/failures', 'bugs.view', ({ res, query }) => {
+  const status = query.status || 'open';
+  const where = status === 'open' ? "status IN ('new', 'reproducing')" : status === 'all' ? '1 = 1' : 'status = ?';
+  const args = ['open', 'all'].includes(status) ? [] : [status];
+  sendJson(res, 200, all(`SELECT * FROM failure_reviews WHERE ${where} ORDER BY datetime(last_seen_at) DESC, id DESC LIMIT 500`, ...args).map(withCase));
+});
+
+route('GET', '/api/failures/count', 'signed-in', ({ res }) => {
+  sendJson(res, 200, { open: get("SELECT COUNT(*) n FROM failure_reviews WHERE status IN ('new', 'reproducing')").n });
+});
+
+/** One action on one or more failures: { ids: [...], action: 'bug' | 'reproduce' | 'dismiss', note } */
+route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
+  const ids = [].concat(body.ids || []).map(Number).filter(Boolean);
+  if (!ids.length) throw new HttpError(400, 'Choose at least one failed case.');
+  const rows = ids.map((id) => get('SELECT * FROM failure_reviews WHERE id = ?', id)).filter(Boolean);
+  const results = [];
+
+  if (body.action === 'bug') {
+    for (const r of rows) {
+      const out = decideBug(r.id, user);
+      results.push({ id: r.id, caseId: r.case_id, ...out });
+      if (out.bugId) audit(user, `bug.from-failure.${out.action}`, 'bug', out.bugId, { case: r.case_id, regression: out.regression });
+    }
+  } else if (body.action === 'dismiss') {
+    for (const r of rows) { decideDismiss(r.id, user, body.note); results.push({ id: r.id, caseId: r.case_id, action: 'dismissed' }); }
+    audit(user, 'failure.dismiss', 'failure', ids.join(','), { note: body.note || '' });
+  } else if (body.action === 'reproduce') {
+    // One rerun per server, with every chosen case of that server
+    const { startRun, readAutomatedCases } = require('./automation');
+    const automated = new Set(readAutomatedCases().map((c) => c.id));
+    const byEnv = new Map();
+    for (const r of rows) { const e = String(r.environment || '').toLowerCase(); if (!byEnv.has(e)) byEnv.set(e, []); byEnv.get(e).push(r); }
+    for (const [env, list] of byEnv) {
+      const manual = list.filter((r) => !automated.has(r.case_id));   // no automated test → the tester retests by hand
+      for (const r of manual) results.push({ id: r.id, caseId: r.case_id, action: 'manual', why: 'not automated — retest it by hand and record the result' });
+      const auto = list.filter((r) => !manual.includes(r));
+      if (!auto.length) continue;
+      try {
+        // includeUnapproved: a failure may come from a verification run of a case not yet Active (Approvals)
+        const started = startRun(user, { env, caseIds: auto.map((r) => r.case_id), label: `Reproduce ${auto.length} failed case(s)`, includeUnapproved: true, adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId, runCode: body.runCode });
+        for (const r of auto) {
+          run("UPDATE failure_reviews SET status = 'reproducing', repro_run_id = ?, repro_result = '' WHERE id = ?", started.runId, r.id);
+          results.push({ id: r.id, caseId: r.case_id, action: 'reproducing', runId: started.runId });
+        }
+      } catch (err) {
+        for (const r of auto) results.push({ id: r.id, caseId: r.case_id, action: 'error', why: err.message });
+      }
+    }
+  } else throw new HttpError(400, 'Action must be bug, reproduce or dismiss.');
+
+  sendJson(res, 200, { results });
+});
+
+module.exports = {};

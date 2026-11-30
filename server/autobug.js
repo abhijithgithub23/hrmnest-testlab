@@ -1,0 +1,187 @@
+// ------------------------------------------------------------------
+// UPDATED 29-Nov (later): failures are NOT turned into bugs automatically any more.
+// They go to the "Failed cases" review list; the tester chooses Create bug / Try to
+// reproduce / Dismiss. bugFromFailure() below is what "Create bug" runs.
+//
+// Failed test case → bug in Bug Retesting + case in the Regression suite.
+// Tester's rule (29-Nov-2026): "failed testcases directly go to bug creation …
+// related testcases automatically in the regression suite, no duplication".
+//
+// For every FAILED result (automated run or manual execution):
+//   1. the case exists in test_cases (automated cases are registered from the spec files)
+//   2. one bug per case, never two:
+//        • an OPEN bug already linked to the case  → updated (failure count, last failure)
+//        • a bug that was VERIFIED                 → reopened (retest "Reopened", back in Bug Retesting)
+//        • no bug yet                              → a new local bug (source 'auto', no ADO id)
+//   3. the case is linked to the bug and added to the Regression suite if it is not there
+//
+// Failures whose type is in the setting autobug.skipTypes (default: Environment issue,
+// Test-data issue, Automation script failure) do NOT create bugs — one server outage
+// would otherwise create hundreds of false bugs. Change it in Settings.
+// Nothing here writes to ADO (ADO writes always need the tester's yes per bug).
+// ------------------------------------------------------------------
+const { all, get, run, setting, settingList } = require('./db');
+const { lastRetest, lastVerified } = require('./workflow');
+
+// ---- one-time additions (safe to repeat) ----
+for (const sql of [
+  'ALTER TABLE bugs ADD COLUMN origin_case_id TEXT',
+  'ALTER TABLE bugs ADD COLUMN occurrences INTEGER DEFAULT 1',
+  'ALTER TABLE bugs ADD COLUMN last_failed_at TEXT',
+  'ALTER TABLE bugs ADD COLUMN last_failed_env TEXT',
+  'ALTER TABLE bugs ADD COLUMN last_failed_build TEXT',
+  'ALTER TABLE bugs ADD COLUMN failure_type TEXT',
+]) { try { run(sql); } catch { /* column already there */ } }
+run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.enabled', 'on')");
+run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.skipTypes', 'Environment issue, Test-data issue, Automation script failure')");
+
+// ---- tester's rule (29-Nov, later the same day): "when test cases fail, inform the tester first;
+//      create the bug or try to reproduce only after permission". Failures therefore go to a
+//      review list; bugFromFailure() runs only when the tester chooses "Create bug". ----
+run(`CREATE TABLE IF NOT EXISTS failure_reviews (
+  id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, environment TEXT, build TEXT, build_id INTEGER,
+  run_id TEXT, source TEXT, actual TEXT, expected TEXT, failure_type TEXT, occurrences INTEGER DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'new',            -- new | reproducing | bug | dismissed
+  repro_run_id TEXT, repro_result TEXT,          -- 'reproduced' | 'not reproduced' | ''
+  bug_id INTEGER, decided_by TEXT, decided_at TEXT, decision_note TEXT,
+  created_at TEXT DEFAULT (datetime('now')), last_seen_at TEXT DEFAULT (datetime('now')))`);
+
+const OPEN = "('new', 'reproducing')";
+
+/**
+ * Records a failed result for the tester's decision. One OPEN entry per case and server:
+ * a repeat failure updates it (count, latest actual result) instead of adding a second line.
+ */
+function recordFailure(f) {
+  const env = String(f.environment || '').toLowerCase();
+  const open = get(`SELECT * FROM failure_reviews WHERE case_id = ? AND lower(environment) = ? AND status IN ${OPEN} ORDER BY id DESC LIMIT 1`, f.caseId, env);
+  if (open) {
+    run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = ?, failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
+      String(f.actual || '').slice(0, 2000), f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
+    return { reviewId: open.id, action: 'updated' };
+  }
+  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
+  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '');
+  return { reviewId: info.lastInsertRowid, action: 'new' };
+}
+
+/** A reproduce run finished: store whether the failure came back. Returns true when the result belonged to a reproduce. */
+function recordReproduce(runId, caseId, status) {
+  const r = get("SELECT * FROM failure_reviews WHERE repro_run_id = ? AND case_id = ? AND status = 'reproducing'", runId, caseId);
+  if (!r) return false;
+  const result = status === 'Fail' ? 'reproduced' : status === 'Pass' ? 'not reproduced' : `not finished (${status})`;
+  run("UPDATE failure_reviews SET status = 'new', repro_result = ? WHERE id = ?", result, r.id);
+  return true;
+}
+
+/** Tester chose "Create bug" for a review entry. */
+function decideBug(reviewId, user) {
+  const r = get('SELECT * FROM failure_reviews WHERE id = ?', reviewId);
+  if (!r) return { error: 'Not found.' };
+  if (r.status === 'bug') return { action: 'already', bugId: r.bug_id };
+  const out = bugFromFailure({ caseId: r.case_id, environment: r.environment, build: r.build, buildId: r.build_id, actual: r.actual,
+    expected: r.expected, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
+  if (out.bugId) run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
+  return out;
+}
+
+/** Tester chose "Dismiss" (not a product bug). */
+function decideDismiss(reviewId, user, note) {
+  run("UPDATE failure_reviews SET status = 'dismissed', decided_by = ?, decided_at = datetime('now'), decision_note = ? WHERE id = ?", user.name, String(note || '').slice(0, 300), reviewId);
+}
+
+const PHASE_SUITE = { smoke: 'Smoke', sanity: 'Sanity', regression: 'Regression', e2e: 'E2E' };
+const SEVERITY = { P0: 'High', P1: 'Medium', P2: 'Low' };
+
+/** Adds automated cases (from the spec files) that are missing in test_cases, and puts each in its phase suite. */
+function registerAutomatedCases(cases) {
+  let added = 0;
+  for (const c of cases) {
+    const name = c.moduleName || c.module;            // the module name as HRMNest shows it
+    if (!get('SELECT 1 FROM test_cases WHERE case_id = ?', c.id)) {
+      run(`INSERT INTO test_cases (case_id, module, scenario, priority, test_type, automation_ref, source)
+           VALUES (?, ?, ?, 'P1', ?, ?, 'automation')`, c.id, name, c.name, c.tags.includes('negative') ? 'Negative' : 'Positive', c.file);
+      added++;
+    } else {
+      // keep every automated case under the real HRMNest module name (also older imported cases)
+      run('UPDATE test_cases SET module = ? WHERE case_id = ? AND module IS NOT ?', name, c.id, name);
+    }
+    const suite = get('SELECT id FROM suites WHERE kind = ? ORDER BY id LIMIT 1', PHASE_SUITE[c.phase] || 'Smoke');
+    if (suite) run("INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added) VALUES (?, ?, 'Automated case')", suite.id, c.id);
+  }
+  return added;
+}
+
+/** Should this failure create / update a bug? */
+function eligible(failureType) {
+  if (setting('autobug.enabled').toLowerCase() === 'off') return { ok: false, why: 'automatic bugs are switched off in Settings' };
+  const type = String(failureType || '').toLowerCase();
+  const skip = settingList('autobug.skipTypes').find((s) => s && type.startsWith(s));
+  return skip ? { ok: false, why: `failure type "${failureType}" is not a product bug (setting autobug.skipTypes)` } : { ok: true };
+}
+
+/** The bug already tracking this case: open first, then one that was verified (to reopen). */
+function existingBugFor(caseId) {
+  const bugs = all(`SELECT b.* FROM bugs b JOIN bug_cases bc ON bc.bug_id = b.id WHERE bc.case_id = ?
+                    ORDER BY (b.origin_case_id = ?) DESC, b.id DESC`, caseId, caseId);
+  const isVerified = (b) => { const v = lastVerified(b.id); const l = lastRetest(b.id); return !!v && (!l || l.result === 'Verified'); };
+  return bugs.find((b) => !isVerified(b)) ? { bug: bugs.find((b) => !isVerified(b)), state: 'open' }
+    : bugs[0] ? { bug: bugs[0], state: 'verified' } : null;
+}
+
+/**
+ * Handles one failed result. f = { caseId, environment, build, buildId, actual, expected, failureType, runId, source, userId, userName }
+ * Returns { action: 'created' | 'updated' | 'reopened' | 'skipped', bugId?, regression: 'added' | 'already there', why? }
+ */
+function bugFromFailure(f) {
+  // f.force = the tester chose "Create bug" (their decision overrides the skip list)
+  const e = f.force ? { ok: true } : eligible(f.failureType);
+  if (!e.ok) return { action: 'skipped', why: e.why };
+  const tc = get('SELECT * FROM test_cases WHERE case_id = ?', f.caseId);
+  if (!tc) return { action: 'skipped', why: `case ${f.caseId} is not in Test Lab` };
+  const when = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const where = `${String(f.environment || '').toUpperCase()} ${f.build || ''}`.trim();
+  const found = existingBugFor(f.caseId);
+  let bugId; let action;
+
+  if (found && found.state === 'open') {
+    bugId = found.bug.id; action = 'updated';
+    run(`UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ?
+         WHERE id = ?`, when, f.environment || '', f.build || '', f.failureType || '', bugId);
+  } else if (found && found.state === 'verified') {
+    bugId = found.bug.id; action = 'reopened';
+    run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks)
+         VALUES (?, ?, ?, ?, ?, 'Reopened', ?, ?)`, bugId, f.caseId, f.buildId || null, f.environment || '', f.userId || null,
+    String(f.actual || '').slice(0, 2000), `Failed again in ${f.source === 'manual' ? 'a manual execution' : `automated run ${f.runId || ''}`} on ${where} — reopened automatically.`);
+    run('UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ? WHERE id = ?',
+      when, f.environment || '', f.build || '', f.failureType || '', bugId);
+  } else {
+    action = 'created';
+    const title = `[Auto] ${f.caseId} failed — ${tc.scenario}`.slice(0, 250);
+    const description = [
+      `Test case ${f.caseId} failed on ${where} (${f.source === 'manual' ? `manual execution by ${f.userName || 'a tester'}` : `automated run ${f.runId || ''}`}).`,
+      `Expected: ${f.expected || tc.expected || '(see the test case)'}`,
+      `Actual: ${f.actual || '(not recorded)'}`,
+      f.failureType ? `Failure type: ${f.failureType}` : '',
+      'Created automatically by Test Lab. Not sent to ADO — raise it there only with the tester\'s yes.',
+    ].filter(Boolean).join('\n');
+    const info = run(`INSERT INTO bugs (title, description, repro_steps, module, severity, priority, found_in_build, source, origin_case_id, occurrences, last_failed_at, last_failed_env, last_failed_build, failure_type)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, 'auto', ?, 1, ?, ?, ?, ?)`,
+    title, description, tc.steps || `Run test case ${f.caseId}.`, tc.module || '', SEVERITY[tc.priority] || 'Medium', tc.priority || 'P1',
+    f.build || '', f.caseId, when, f.environment || '', f.build || '', f.failureType || '');
+    bugId = info.lastInsertRowid;
+  }
+
+  run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bugId, f.caseId, f.userId || null);
+  const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");
+  let regressionState = 'already there';
+  if (regression && !get('SELECT 1 FROM suite_cases WHERE suite_id = ? AND case_id = ?', regression.id, f.caseId)) {
+    run('INSERT INTO suite_cases (suite_id, case_id, reason_added, added_from_bug_id, added_by) VALUES (?, ?, ?, ?, ?)',
+      regression.id, f.caseId, `Failed on ${where}; bug L${bugId} created automatically`, bugId, f.userId || null);
+    regressionState = 'added';
+  }
+  return { action, bugId, regression: regressionState };
+}
+
+module.exports = { registerAutomatedCases, bugFromFailure, eligible, recordFailure, recordReproduce, decideBug, decideDismiss };

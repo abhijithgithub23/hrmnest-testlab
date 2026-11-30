@@ -1,10 +1,10 @@
 // ------------------------------------------------------------------
-// Approvals: the lifecycle of test cases (moved from HRMNest Sanity).
+// Approvals: the lifecycle of test cases (brought back from the earlier Test Lab, 30-Nov-2026).
 //   Proposed → Awaiting approval → Approved → Active, plus Needs maintenance and Retired.
 // Only Active cases run in automated runs. Every change is kept, with who made
 // it and why, in case_state_history (append-only). The rules are in server/workflow.js.
-// Anyone may approve for now (tester's decision, 27-Nov-2026); the permission
-// 'cases.approve' is already declared for when permissions are switched on.
+// Anyone may approve for now; the permission 'cases.approve' is declared for when
+// permissions are switched on.
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
 const { all, get, transaction } = require('../db');
@@ -19,7 +19,7 @@ route('GET', '/api/approvals', 'cases.view', ({ res, query }) => {
   if (query.module) { where.push('tc.module = ?'); args.push(query.module); }
   if (query.q) { where.push('(tc.case_id LIKE ? OR tc.scenario LIKE ?)'); args.push(`%${query.q}%`, `%${query.q}%`); }
   const automated = automatedIdSet();
-  const rows = all(`SELECT tc.case_id, tc.scenario, tc.module, tc.priority, tc.state, tc.basis, tc.automation_coverage,
+  const rows = all(`SELECT tc.case_id, tc.scenario, tc.module, tc.priority, tc.state,
       (SELECT GROUP_CONCAT(s.name, ', ') FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = tc.case_id) AS suites,
       (SELECT h.changed_by_name FROM case_state_history h WHERE h.case_id = tc.case_id ORDER BY h.id DESC LIMIT 1) AS last_change_by,
       (SELECT h.created_at FROM case_state_history h WHERE h.case_id = tc.case_id ORDER BY h.id DESC LIMIT 1) AS last_change_at

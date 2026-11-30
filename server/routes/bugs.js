@@ -33,7 +33,7 @@ route('GET', '/api/bugs', 'bugs.view', ({ res, query }) => {
   if (query.state) { where.push('ado_state = ?'); args.push(query.state); }
   if (query.severity) { where.push('severity LIKE ?'); args.push(`%${query.severity}%`); }
   if (query.since) { where.push('datetime(created_at) >= datetime(?)'); args.push(query.since); }
-  let rows = all(`SELECT * FROM bugs ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY CAST(ado_id AS INTEGER) DESC, id DESC`, ...args).map(withStatus);
+  let rows = all(`SELECT * FROM bugs ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY (source = 'auto') DESC, CAST(ado_id AS INTEGER) DESC, id DESC`, ...args).map(withStatus);
   if (query.view === 'pending') rows = rows.filter((b) => b.pending);
   if (query.view === 'verified') rows = rows.filter((b) => b.verified_in && !b.pending);
   if (query.view === 'new') rows = rows.filter((b) => !b.last_retest);

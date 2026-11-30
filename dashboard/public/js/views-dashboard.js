@@ -32,6 +32,8 @@ TL.views.dashboard = async (root) => {
         </a>`).join('')}
     </div>
 
+    ${moduleTimesPanel(d)}
+
     <div class="grid-3">
       <section class="panel">
         <div class="panel-head"><h2>Environments</h2><span class="spacer"></span><a href="#/builds" class="btn btn-sm">Manage</a></div>
@@ -51,6 +53,54 @@ TL.views.dashboard = async (root) => {
       </section>
     </div>`;
 };
+
+/** 3725 → "1h 02m", 245 → "4m 05s", 38 → "38s" */
+function fmtDur(sec) {
+  sec = Math.round(sec || 0);
+  const h = Math.floor(sec / 3600); const m = Math.floor((sec % 3600) / 60); const s = sec % 60;
+  return h ? `${h}h ${String(m).padStart(2, '0')}m` : m ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+}
+
+/**
+ * "Time by module" — per module: ESTIMATED time for a full run of all its automated cases (per testing type),
+ * and the time MEASURED on this build (latest automated result of each case).
+ */
+function moduleTimesPanel(d) {
+  const measured = new Map((d.moduleTimes || []).map((r) => [r.module, r]));
+  const est = d.moduleEstimates || [];
+  const names = [...new Set([...est.map((e) => e.module), ...measured.keys()])];
+  const rows = names.map((n) => ({ module: n, est: est.find((e) => e.module === n) || { sec: 0, cases: 0, measured: 0, phases: {} }, got: measured.get(n) }))
+    .sort((a, b) => b.est.sec - a.est.sec);
+  if (!rows.length) return `<section class="panel"><div class="panel-head"><h2>Time by module</h2></div><p class="muted">No automated test cases yet.</p></section>`;
+  const phases = ['Smoke', 'Sanity', 'Regression', 'E2E'].filter((p) => est.some((e) => e.phases[p]));
+  const estTotal = rows.reduce((a, r) => a + r.est.sec, 0);
+  const gotTotal = rows.reduce((a, r) => a + (r.got?.total || 0), 0);
+  const phaseTotal = (p) => est.reduce((a, e) => a + (e.phases[p]?.sec || 0), 0);
+  const max = Math.max(1, ...rows.map((r) => r.est.sec));
+  const estCell = (p) => (p ? `≈ ${fmtDur(p.sec)} <small class="muted">(${p.cases})</small>` : '<span class="muted">—</span>');
+  return `
+    <section class="panel">
+      <div class="panel-head"><h2>Time by module</h2>
+        <small class="muted">estimated full run · measured on ${d.build ? `build ${esc(d.build.build_number)}` : 'this build'}</small><span class="spacer"></span>
+        <span class="pill" title="All automated cases, one after another">Estimated full run <b>≈ ${fmtDur(estTotal)}</b></span>
+        <span class="pill" title="Latest automated result of each case on this build">Measured <b>${fmtDur(gotTotal)}</b></span></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${phases.map((p) => `<span class="pill">${p} <b>≈ ${fmtDur(phaseTotal(p))}</b></span>`).join('')}</div>
+      <div class="table-wrap"><table class="t">
+        <thead><tr><th>Module</th>${phases.map((p) => `<th>${p} (est.)</th>`).join('')}<th>Estimated total</th><th>Measured (this build)</th><th>Avg / case</th><th>Slowest case</th><th>Last run</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr>
+          <td><b>${esc(r.module)}</b><div class="meter" style="margin-top:4px;height:6px" title="${Math.round((r.est.sec / estTotal) * 100)}% of the estimated full run"><div style="width:${Math.round((r.est.sec / max) * 100)}%"></div></div></td>
+          ${phases.map((p) => `<td>${estCell(r.est.phases[p])}</td>`).join('')}
+          <td><b>≈ ${fmtDur(r.est.sec)}</b><br><small class="muted">${r.est.cases} cases · ${r.est.measured} timed before</small></td>
+          <td>${r.got ? `<b>${fmtDur(r.got.total)}</b><br><small class="muted">${r.got.cases} of ${r.est.cases} cases run</small>` : '<span class="muted">not run yet</span>'}</td>
+          <td>${r.got ? fmtDur(r.got.avg) : '<span class="muted">—</span>'}</td>
+          <td>${r.got?.slowest ? `<span class="cid">${esc(r.got.slowest.id)}</span> <small class="muted">${fmtDur(r.got.slowest.sec)}</small>` : '<span class="muted">—</span>'}</td>
+          <td><small class="muted">${r.got ? esc(fmtDate(r.got.lastRun)) : '—'}</small></td></tr>`).join('')}</tbody>
+      </table></div>
+      <p class="muted" style="margin:8px 0 0"><small><b>Estimated</b> = for each case, its usual (median) time from past automated runs; a case never run takes the average of its module (or its testing type).
+        Cases behind a yes or waiting for test data finish in seconds when skipped, and midnight / Time Machine cases can take up to an hour each when they really run.
+        <b>Measured</b> = latest automated result of each case on this build (manual results have no duration).</small></p>
+    </section>`;
+}
 
 function describeAction(a) {
   const map = { 'execution.record': `recorded a result for ${a.object_id}`, 'retest.record': `retested bug #${a.object_id}`, 'case.create': `created ${a.object_id}`, 'case.update': `edited ${a.object_id}`,

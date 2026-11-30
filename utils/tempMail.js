@@ -10,7 +10,7 @@
  * { address, waitForMail(subjectPattern), dispose() }
  * @param {import('@playwright/test').BrowserContext} context
  */
-async function createInbox(context) {
+async function createInbox(context, options = {}) {
   const tab = await context.newPage();
   await tab.goto('https://temp-mail.org/en/', { waitUntil: 'domcontentloaded' });
 
@@ -22,6 +22,18 @@ async function createInbox(context) {
     address = (await mailBox.inputValue().catch(() => '')) || '';
   }
   if (!/@/.test(address)) throw new Error('temp-mail.org did not give an address (page blocked or slow)');
+
+  // temp-mail.org can hand back the same address as an earlier run (already used for an employee),
+  // so ask for a brand-new one: "Delete" drops the current address and issues another.
+  if (options.fresh !== false) {
+    const old = address;
+    await tab.getByText('Delete', { exact: true }).first().click().catch(() => {});
+    for (let i = 0; i < 30 && (address === old || !/@/.test(address)); i++) {
+      await tab.waitForTimeout(1000);
+      address = (await mailBox.inputValue().catch(() => '')) || '';
+    }
+    if (address === old || !/@/.test(address)) throw new Error('temp-mail.org did not give a new address after Delete');
+  }
 
   /**
    * Waits until a mail whose subject matches appears in the inbox list.
@@ -80,7 +92,21 @@ async function createInbox(context) {
     return null;
   }
 
-  return { address, waitForArrival, waitForMail, dispose: () => tab.close().catch(() => {}) };
+  /** Drops the current address and returns a new one (used when HRMNest says the e-mail already exists). */
+  async function renew() {
+    const old = address;
+    await tab.getByText('Delete', { exact: true }).first().click().catch(() => {});
+    for (let i = 0; i < 30 && (address === old || !/@/.test(address)); i++) {
+      await tab.waitForTimeout(1000);
+      address = (await mailBox.inputValue().catch(() => '')) || '';
+    }
+    if (address === old || !/@/.test(address)) throw new Error('temp-mail.org did not give a new address');
+    inbox.address = address;
+    return address;
+  }
+
+  const inbox = { address, renew, waitForArrival, waitForMail, dispose: () => tab.close().catch(() => {}) };
+  return inbox;
 }
 
 /** Reads "Username : …" and "Password : …" from the HRMNest welcome mail. */

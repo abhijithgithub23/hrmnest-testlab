@@ -3,7 +3,7 @@
 // Visits every sidebar page and checks: heading shown, no error page,
 // no failed (4xx/5xx) server call. Read-only.
 // ------------------------------------------------------------------
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('../../utils/fixtures');   // includes the app-file cache
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');

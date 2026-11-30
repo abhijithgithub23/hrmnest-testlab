@@ -89,7 +89,7 @@ async function caseTable(root, { suite, title, intro }) {
   $('#newCase')?.addEventListener('click', () => openCaseForm(null, suite, load));
   if ($('#runSuite')) {
     const phase = suite.kind.toLowerCase();
-    // Only Active cases run (Approvals); cases awaiting approval run only from the Runs page, as a verification run
+    // Only Active cases run (Approvals); cases not yet approved run only from the Runs page, as a verification run
     const n = (await automatedCases()).filter((c) => c.phase === phase && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
     const btn = $('#runSuite');
     btn.textContent = n ? `▶ Run ${suite.name} on ${envName()} (${n} automated)` : `No automated ${suite.name} cases yet`;
@@ -126,8 +126,7 @@ async function openCase(caseId, onChange) {
       ${can('cases.edit') ? '<button class="btn btn-sm" id="dEdit">Edit</button>' : ''}
       <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
-      <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}
-        ${c.basis ? f('Expected result from', c.basis) : ''}${c.known_defects ? f('Known defects', c.known_defects) : ''}${f('Automation', c.automation_ref)}${c.automation_note ? f('Automation note', c.automation_note) : ''}${f('Source', c.source)}</section>
+      <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
       <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('') || '<p class="muted">Not in any suite.</p>'}</section>
       <section><h3>Related bugs</h3>${c.bugs.map((b) => `<div class="row"><a href="#/retest" class="cid" data-bug="${b.id}">${esc(b.ado_id || 'L' + b.id)}</a><span>${esc(b.title)}</span><span class="tag">${esc(b.ado_state)}</span></div>`).join('') || '<p class="muted">None linked.</p>'}</section>
       <section><h3>Execution history (${c.executions.length})</h3><div class="history">${c.executions.map((e) => `
@@ -135,9 +134,9 @@ async function openCase(caseId, onChange) {
           <small class="muted">${esc(e.tester_label || '')}${e.source === 'automation' ? ' · automated' : e.source === 'import' ? ' · imported history' : ''}</small>
           ${e.actual_result ? `<div class="pre">${esc(e.actual_result)}</div>` : ''}${e.remarks ? `<small class="muted pre">${esc(e.remarks)}</small>` : ''}
           ${(e.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
-      ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}${v.scenario_before && v.scenario_before !== c.scenario ? ` — was: “${esc(v.scenario_before)}”` : ''}</small>`).join('<br>')}</section>` : ''}
-      ${c.stateHistory?.length ? `<section><h3>State history</h3>${c.stateHistory.map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} →<b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>')}
-        <p><a href="#/approvals?state=${esc(c.state)}">Change the state on the Approvals screen</a></p></section>` : ''}
+      ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}</small>`).join('<br>')}</section>` : ''}
+      <section><h3>State history</h3>${(c.stateHistory || []).map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>') || '<p class="muted">No state changes yet.</p>'}
+        <p><a href="#/approvals?state=${esc(c.state || 'active')}">Change the state on the Approvals screen</a></p></section>
     </div>`);
   $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
   $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
@@ -213,8 +212,11 @@ async function openExecute(caseId, suite, onDone) {
     onSubmit: async (f) => {
       const status = $('#statusChoices .on')?.dataset.s; if (!status) throw new Error('Choose a result.');
       const attachments = await readFiles($('#execFiles'));
-      await api('/api/executions', { case_id: c.case_id, environment: TL.env, suite_id: Number(f.get('suite_id')) || null, status, actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
-      toast(`${c.case_id}: ${status} recorded.`); await onDone?.();
+      const saved = await api('/api/executions', { case_id: c.case_id, environment: TL.env, suite_id: Number(f.get('suite_id')) || null, status, actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
+      // A Fail goes to "Failed cases" first: the tester decides there (Create bug / Try to reproduce / Dismiss)
+      const failNote = saved?.review ? ` It is in Failed cases — choose Create bug, Try to reproduce or Dismiss there.` : '';
+      toast(`${c.case_id}: ${status} recorded.${failNote}`); await onDone?.();
+      if (saved?.review) refreshFailureBadge();
     } });
   $$('#statusChoices .choice').forEach((b) => b.addEventListener('click', () => { $$('#statusChoices .choice').forEach((x) => x.classList.remove('on')); b.classList.add('on'); }));
 }

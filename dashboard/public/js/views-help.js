@@ -1,0 +1,227 @@
+// ------------------------------------------------------------------
+// Help — one place for all help text:
+//   • Help page (#/help) with search
+//   • "? Help" in the top bar → help for the screen you are on (drawer)
+//   • a short first-time tour for each tester
+// Keep the text short and in the words testers see on screen.
+// ------------------------------------------------------------------
+const HELP = [
+  { id: 'start', screen: null, title: 'Getting started', body: `
+    <ol>
+      <li><b>Pick your name</b> on the start screen (or add yourself).</li>
+      <li><b>Add your HRMNest logins</b> in <a href="#/logins">My HRMNest logins</a> — one per server (US13, US3, Production). Test Lab signs in once to check them and reads your HRMNest role. Passwords are stored encrypted.</li>
+      <li><b>Choose the server</b> in the top bar: <b>US13</b>, <b>US3</b> or <b>Production</b>. Everything you see and run is for that server's <b>current build</b> (shown under its name).</li>
+      <li><b>Run tests</b> in <a href="#/runs">Runs</a>, or record results by hand in the suites (Smoke, Sanity, Regression, E2E).</li>
+      <li><b>Look at failures</b> in <a href="#/failures">Failed cases</a> and decide: create a bug, try to reproduce, or dismiss.</li>
+      <li><b>Retest fixed bugs</b> in <a href="#/retest">Bug Retesting</a>.</li>
+    </ol>
+    <p class="muted">Production is protected: only read-only cases run there, and every run needs the run code.</p>` },
+
+  { id: 'dashboard', screen: 'dashboard', title: 'Dashboard', body: `
+    <p>A summary of the server chosen in the top bar, on its current build.</p>
+    <ul>
+      <li><b>Top boxes</b> — total test cases, and the latest result of each case on this build (Passed, Failed, Blocked, Not run). A case in two suites is counted once.</li>
+      <li><b>Pending retests / Verified bugs</b> — from Bug Retesting. Click to open.</li>
+      <li><b>Suite cards</b> — pass rate per suite on this build.</li>
+      <li><b>Time by module</b> — for each HRMNest module: the <b>estimated</b> time of a full run (per Smoke / Sanity / Regression) and the time <b>measured</b> on this build, with the slowest case. See <a href="#/help?topic=estimates">How estimates work</a>.</li>
+      <li><b>Tester progress</b> and <b>Recent activity</b> — who did what.</li>
+    </ul>` },
+
+  { id: 'approvals', screen: 'approvals', title: 'Approvals — the life of a test case', body: `
+    <p>Every test case has a state. <b>Only Active cases run in automated runs.</b></p>
+    <ol>
+      <li><b>Proposed</b> — written, not yet checked. New cases created in Test Lab start here.</li>
+      <li><b>Awaiting approval</b> — automated and checked by its author; waiting for a reviewer.</li>
+      <li><b>Approved</b> — approved, not yet in the automated runs.</li>
+      <li><b>Active</b> — in the automated runs. All cases that existed before Approvals came back start as Active.</li>
+      <li><b>Needs maintenance</b> — HRMNest changed and the automated test must be fixed; it does not run until it is sent for approval again.</li>
+      <li><b>Retired</b> — no longer used (feature gone, or covered by another case).</li>
+    </ol>
+    <ul>
+      <li>Pick a state, tick cases, then press the change you want (for example <b>Approve and make Active</b>). Changes are all-or-nothing: if one ticked case cannot change, none do.</li>
+      <li>Only cases with an automated test can become <b>Active</b>.</li>
+      <li><b>Back to proposed</b>, <b>Flag for maintenance</b> and <b>Retire</b> need a reason. Every change keeps your name, the time and the reason — see <b>State history</b> in the case's details, or the <b>Approvals</b> report.</li>
+      <li>To try cases that are not Active yet, tick <b>Include … not yet approved</b> on the Runs page (a verification run).</li>
+    </ul>` },
+  { id: 'runs', screen: 'runs', title: 'Runs — running automated tests', body: `
+    <ol>
+      <li><b>1 · Testing types</b> — tick Smoke, Sanity, Regression and/or E2E (several at once is fine).</li>
+      <li><b>2 · Modules</b> — click a module to include / leave it out. Each chip shows its number of cases and the estimated time.</li>
+      <li><b>3 · Test cases</b> — untick single cases, search by ID or name, or <b>Select all</b>.</li>
+      <li><b>Run as</b> — pick which of your saved HRMNest logins to use (Admin and Employee).</li>
+      <li><b>Browser type</b> (Test Lab Admins only) — tick <b>Chromium</b> (Playwright’s own, default), <b>Chrome</b> or <b>Edge</b> (the ones installed on the Test Lab computer) and/or <b>Firefox</b>. With several ticked, the same cases run in each browser <b>one after another</b> (never side by side — they would use the same logins and data), each as its own run labelled with the browser, so the time multiplies. A browser that is not installed is greyed out. Production always runs in Chromium.</li>
+      <li><b>Show browser windows</b>, <b>Speed</b> and <b>Browsers at the same time</b> (Test Lab Admins only) — switch <b>Show browser windows</b> off to run in the background with no window (fastest, good for long runs). With windows shown, <b>Watch</b> pauses briefly between steps (default) and <b>Fast</b> doesn't. Browsers: 1–6, but HRMNest allows <b>one login in one browser at a time</b>, so each browser needs its own Admin login: you can pick as many browsers as you have saved Admin logins <b>in the same organisation</b> as your Run-as Admin (add them in My HRMNest logins). Each browser borrows a free login for a test and hands it back after; a role with only one login (e.g. the QA Auto Admin) is used by one browser at a time — the others wait their turn. Cases that would clash (same employee checking in or applying leave, branch clock moves, organisation settings, sign-in/out, long flows) always run one at a time on one browser; the rest share the others. Production is always Watch · 1 browser.</li>
+      <li>Press <b>▶ Run</b>. The button shows how many cases and the estimated time (it changes with speed and browsers). A <b>visible Chromium window</b> opens on the Test Lab computer so you can watch.</li>
+    </ol>
+    <ul>
+      <li>Tests sign in once per role and reuse that session for later tests, instead of signing in every time.</li>
+      <li>One run per server at a time; you can run US13 and US3 at the same time.</li>
+      <li><b>Running now</b> shows progress; <b>Earlier runs</b> has every finished run with its full report (screenshots on failure).</li>
+      <li>When a run finishes, its failures appear in <a href="#/failures">Failed cases</a> — no bug is created until you decide.</li>
+      <li>Some cases <b>skip</b> on purpose — see <a href="#/help?topic=skips">Why did a case skip?</a></li>
+    </ul>` },
+
+  { id: 'suites', screen: 'suite', title: 'Suites — Smoke, Sanity, Regression, E2E', body: `
+    <ul>
+      <li>Each suite lists its test cases with module, priority and the latest result on this build. Filter by module or search.</li>
+      <li><b>▶ Run</b> on automated cases starts them in <a href="#/runs">Runs</a>.</li>
+      <li><b>Record a result by hand</b>: open a case → choose <b>Pass / Fail / Blocked / Not Run</b>. For Fail or Blocked, write the actual result (screenshots can be attached).</li>
+      <li>A manual <b>Fail</b> goes to <a href="#/failures">Failed cases</a> first, like an automated one.</li>
+      <li>The <b>Regression Suite</b> also grows by itself: cases are added when you create a bug from a failure, or when a retested bug is Verified (never duplicated).</li>
+    </ul>` },
+
+  { id: 'failures', screen: 'failures', title: 'Failed cases — you decide', body: `
+    <p>Every failed test case (automated or manual) comes here first. <b>Nothing becomes a bug until you choose.</b> The red number in the menu shows how many are waiting.</p>
+    <ul>
+      <li><b>🐞 Create bug</b> — the bug goes to Bug Retesting and the case to the Regression suite. If the case already has an open bug, that bug is used; a Verified bug is reopened. No duplicates.</li>
+      <li><b>↻ Try to reproduce</b> — reruns that case on the same server with your saved logins. When it finishes the line shows <b>reproduced</b> or <b>not reproduced</b>, and you decide again. Cases with no automated test must be retested by hand.</li>
+      <li><b>✕ Dismiss</b> — not a product bug (for example "server was down"). Your note is kept under <b>Decided</b>.</li>
+    </ul>
+    <p>If a case fails again before you decide, its line is updated ("2×") — it is never listed twice. Tick several lines (or <b>Select all</b>) to decide for all of them at once.</p>
+    <p>Look at the <b>Failure type</b> before deciding — see <a href="#/help?topic=failtypes">What the failure types mean</a>.</p>` },
+
+  { id: 'retest', screen: 'retest', title: 'Bug Retesting', body: `
+    <ul>
+      <li><b>Pending</b> — bugs waiting for a retest on this build (new fixes, reopened bugs, bugs not retested yet). <b>Verified</b> — bugs that passed their retest.</li>
+      <li>Bugs marked <b>Auto</b> were created from Failed cases (IDs like <span class="cid">L12</span>); others come from ADO (CSV import) or were added by hand.</li>
+      <li>Open a bug → <b>Retest</b> → choose <b>Verified / Reopened / Blocked / Unable to Test</b>. When Verified you choose the suites (Regression, E2E) for its test case; if the bug has no test case, one can be created from it.</li>
+      <li>Tick several bugs → <b>▶ Run selected</b> (runs their automated cases) or <b>Retest selected</b>.</li>
+      <li>Verified bugs come back to Pending by themselves if ADO reopens them or their fix changes.</li>
+      <li>Nothing is written to ADO from Test Lab without the tester's yes.</li>
+    </ul>` },
+
+  { id: 'reports', screen: 'reports', title: 'Reports', body: `
+    <p>Reports by <b>build</b>, <b>module</b>, <b>suite</b>, <b>tester</b>, <b>bugs</b>, <b>Regression growth</b>, <b>result history</b> and <b>new test cases</b> — always from real recorded results. Export a report as <b>CSV</b> or <b>PDF</b>.</p>` },
+
+  { id: 'logins', screen: 'logins', title: 'My HRMNest logins', body: `
+    <ul>
+      <li>Add your HRMNest username and password for each server. Test Lab signs in <b>once</b> to check them and reads your HRMNest role (Admin, Owner, HR, Employee).</li>
+      <li>Passwords are stored encrypted on the Test Lab computer and are never shown again.</li>
+      <li>Runs use <b>your</b> logins (choose them in <b>Run as</b> on the Runs page).</li>
+      <li>Production logins need the Production run code.</li>
+    </ul>` },
+
+  { id: 'builds', screen: 'builds', title: 'Environments & builds', body: `
+    <p>Each server always works on its <b>latest build</b>. A new build is detected by the first automated run on it, or set by hand. On a new build, run <b>Smoke</b> first, then Sanity, then Regression.</p>` },
+
+  { id: 'settings', screen: 'settings', title: 'Settings & Audit', body: `
+    <p>ADO mapping (which ADO states mean "ready for retest", "verified", "reopened") and the audit log of who did what.</p>` },
+
+  { id: 'yes', screen: null, title: 'What "needs your yes" means', body: `
+    <p>Some cases change more than one QA record, so they <b>only run with the tester's yes for that run</b>. Without the yes they skip with the reason "Runs only with the tester's yes…". Groups:</p>
+    <ul>
+      <li>creating new accounts or employees (welcome e-mails), terminating an employee;</li>
+      <li>organisation-wide settings (always put back), attendance policies;</li>
+      <li>moving a QA branch's time zone (midnight cases), Time Machine travel (US3, all organisations);</li>
+      <li>Auto Allocate (rosters all staff), file downloads, security probes.</li>
+    </ul>
+    <p>A yes is given for <b>one run only</b> and never carries over. Today it is given to the person who maintains the automation, who sets it for that run.</p>` },
+
+  { id: 'skips', screen: null, title: 'Why did a case skip?', body: `
+    <ul>
+      <li><b>Runs only with the tester's yes</b> — see <a href="#/help?topic=yes">What "needs your yes" means</a>.</li>
+      <li><b>Test data: …</b> — a login or QA record the case needs is missing (the message says which).</li>
+      <li><b>US3 only</b> — the feature is built on US3 only (e.g. the Advanced Leave Builder, Time Machine).</li>
+      <li><b>Manual</b> — cannot be automated (e.g. needs a tablet with the Attendance App).</li>
+      <li><b>Run when …</b> — the case needs a certain weekday, month end or time of day (midnight cases); the message says when.</li>
+      <li>On <b>Production</b> only read-only cases run.</li>
+    </ul>` },
+
+  { id: 'failtypes', screen: null, title: 'What the failure types mean', body: `
+    <ul>
+      <li><b>Application defect (to confirm)</b> — HRMNest did not do what the test case expects. Re-check, then usually <b>Create bug</b>.</li>
+      <li><b>Known defect</b> — a bug we already know is still there.</li>
+      <li><b>Environment issue</b> — the server was slow, down (502 / 504) or the network dropped. Usually <b>Dismiss</b> or <b>Try to reproduce</b> later.</li>
+      <li><b>Test-data issue</b> — a login or record was missing or already used. Fix the data, then reproduce.</li>
+      <li><b>Automation script failure</b> — the test itself could not find something on the page (often after a screen change). Tell the automation owner; not an HRMNest bug.</li>
+    </ul>` },
+
+  { id: 'estimates', screen: null, title: 'How estimates work', body: `
+    <ul>
+      <li>A case that has run before is estimated with its usual (median) time.</li>
+      <li>A case that never ran takes the average of its module (or its testing type).</li>
+      <li>Cases that skip (waiting for a yes or test data) finish in seconds, so real runs are often shorter; midnight and Time Machine cases can take up to an hour each.</li>
+      <li><b>Measured</b> = the latest automated result of each case on the current build. Manual results have no duration.</li>
+    </ul>` },
+
+  { id: 'glossary', screen: null, title: 'Words used in Test Lab', body: `
+    <dl>
+      <dt>Smoke</dt><dd>Quick check that the build works at all (≈ 40 min).</dd>
+      <dt>Sanity</dt><dd>The main features of every module work as expected.</dd>
+      <dt>Regression</dt><dd>Deeper checks and re-checks of earlier bugs, so nothing that worked breaks again.</dd>
+      <dt>E2E</dt><dd>Whole business flows across modules.</dd>
+      <dt>Current build</dt><dd>The latest build of a server; results are always shown for it.</dd>
+      <dt>Retest</dt><dd>Checking a fixed bug again on a new build.</dd>
+      <dt>QA data</dt><dd>Test records whose names start with "QA" — the only data the tests create or change.</dd>
+    </dl>` },
+];
+
+const helpFor = (screen) => HELP.find((h) => h.screen === screen) || HELP[0];
+
+/** The full Help page with search; ?topic=<id> opens one topic. */
+TL.views.help = async (root, _rest, params) => {
+  const topic = params.get('topic');
+  root.innerHTML = `
+    <div class="page-head"><div><h1>Help</h1><p>How to use HRMNest Test Lab. Press <b>? Help</b> in the top bar on any screen for help about that screen.</p></div>
+      <span class="spacer"></span><button class="btn" id="tourAgain">▶ Show the tour again</button></div>
+    <input type="search" id="helpQ" placeholder="Search help… (e.g. reproduce, yes, skip, estimate)" style="max-width:420px;margin-bottom:12px">
+    <div class="help-grid">
+      <nav class="panel help-toc">${HELP.map((h) => `<a href="#/help?topic=${h.id}" class="${(topic || 'start') === h.id ? 'active' : ''}">${esc(h.title)}</a>`).join('')}</nav>
+      <div id="helpBody" class="stack"></div>
+    </div>`;
+  const draw = (q) => {
+    const list = q ? HELP.filter((h) => `${h.title} ${h.body}`.replace(/<[^>]+>/g, ' ').toLowerCase().includes(q)) : [HELP.find((h) => h.id === (topic || 'start')) || HELP[0]];
+    $('#helpBody').innerHTML = list.map((h) => `<section class="panel help-text"><h2>${esc(h.title)}</h2>${h.body}</section>`).join('') || '<p class="muted">Nothing found. Try another word.</p>';
+  };
+  draw('');
+  $('#helpQ').addEventListener('input', (e) => draw(e.target.value.trim().toLowerCase()));
+  $('#tourAgain').addEventListener('click', () => startTour(true));
+};
+
+/** "? Help" in the top bar: help for the current screen in the side drawer. */
+function openScreenHelp() {
+  const screen = (location.hash.slice(2) || 'dashboard').split('?')[0].split('/')[0];
+  const h = helpFor(screen === 'cases' ? 'suite' : screen);
+  openDrawer(`<div class="d-head"><div><div class="cid">Help</div><h2>${esc(h.title)}</h2></div><span class="spacer"></span><button class="btn btn-sm" onclick="closeDrawer()">Close</button></div>
+    <div class="help-text">${h.body}</div>
+    <p style="margin-top:16px"><a class="btn btn-sm" href="#/help" onclick="closeDrawer()">All help topics →</a></p>`);
+}
+
+// ---------------- first-time tour (once per tester; "Show the tour again" on the Help page) ----------------
+const TOUR = [
+  { nav: null, title: 'Welcome to HRMNest Test Lab', text: 'A 1-minute tour of the main screens. You can open it again any time from Help.' },
+  { el: '#envSwitch', title: 'Choose the server', text: 'US13, US3 or Production. Everything you see and run is for that server\'s current build.' },
+  { nav: 'approvals', title: 'Approvals', text: 'The life of each test case: Proposed → Awaiting approval → Approved → Active. Only Active cases run automatically.' },
+  { nav: 'runs', title: 'Runs', text: 'Pick testing types, modules and cases, then ▶ Run. A visible Chromium window opens; the button shows the estimated time.' },
+  { nav: 'failures', title: 'Failed cases', text: 'Every failure comes here first. You decide: Create bug, Try to reproduce, or Dismiss. Nothing becomes a bug without you.' },
+  { nav: 'retest', title: 'Bug Retesting', text: 'Retest fixed bugs on the current build: Verified, Reopened, Blocked or Unable to Test.' },
+  { nav: 'logins', title: 'My HRMNest logins', text: 'Add your HRMNest username and password for each server — runs use your own logins.' },
+  { el: '#helpBtn', title: 'Help is always here', text: 'Press ? Help on any screen for help about that screen.' },
+];
+
+function startTour(force = false) {
+  const key = `tl.tourDone.${TL.me?.id || 'anon'}`;
+  try { if (!force && localStorage.getItem(key)) return; } catch { /* storage blocked: show it */ }
+  let i = 0;
+  const shade = document.createElement('div'); shade.className = 'tour-shade';
+  const card = document.createElement('div'); card.className = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite');
+  document.body.append(shade, card);
+  const clear = () => $$('.tour-focus').forEach((e) => e.classList.remove('tour-focus'));
+  const end = () => { clear(); shade.remove(); card.remove(); try { localStorage.setItem(key, '1'); } catch { /* ignore */ } };
+  const show = () => {
+    clear();
+    const s = TOUR[i];
+    const target = s.nav ? document.querySelector(`#nav a[href="#/${s.nav}"]`) : s.el ? document.querySelector(s.el) : null;
+    if (target) { target.classList.add('tour-focus'); target.scrollIntoView({ block: 'nearest' }); }
+    const r = target?.getBoundingClientRect();
+    card.style.top = r ? `${Math.min(window.innerHeight - 220, Math.max(16, r.bottom + 10))}px` : '30%';
+    card.style.left = r ? `${Math.min(window.innerWidth - 360, Math.max(16, r.left))}px` : 'calc(50% - 170px)';
+    card.innerHTML = `<small class="muted">${i + 1} of ${TOUR.length}</small><h3 style="margin:4px 0 6px">${esc(s.title)}</h3><p style="margin:0 0 12px">${esc(s.text)}</p>
+      <div class="row"><button class="btn btn-sm btn-ghost" data-t="skip">Skip tour</button><span class="spacer"></span>
+      ${i ? '<button class="btn btn-sm" data-t="back">Back</button>' : ''}<button class="btn btn-sm btn-primary" data-t="next">${i === TOUR.length - 1 ? 'Done' : 'Next'}</button></div>`;
+    card.querySelector('[data-t="skip"]').onclick = end;
+    card.querySelector('[data-t="next"]').onclick = () => { if (i === TOUR.length - 1) end(); else { i++; show(); } };
+    const back = card.querySelector('[data-t="back"]'); if (back) back.onclick = () => { i--; show(); };
+  };
+  show();
+}

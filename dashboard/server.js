@@ -8,7 +8,6 @@
 //   bugs.js       bugs (CSV import now, ADO later), retesting, Regression auto-update
 //   insights.js   dashboard figures, reports, CSV / PDF export
 //   automation.js real headed Playwright runs (the original Test Lab feature)
-//   approvals.js  test case lifecycle: Proposed → Awaiting approval → Approved → Active
 // Data lives in data/testlab.db. Existing report folders are kept and read.
 //
 // Who can open it: only this computer by default. To share it on the network, set
@@ -25,8 +24,9 @@ require('../server/routes/testing');
 require('../server/routes/bugs');
 require('../server/routes/insights');
 require('../server/routes/testers');
+require('../server/routes/failures');
 const automation = require('../server/routes/automation');
-require('../server/routes/approvals');
+require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');
 

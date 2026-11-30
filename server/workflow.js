@@ -3,7 +3,7 @@
 //  - which bugs need a retest in a build (the "next-build" rule)
 //  - automatic Regression Suite update after a retest
 //  - current verification state of a bug
-//  - the test case lifecycle (Proposed → Awaiting approval → Approved → Active …)
+//  - the test case lifecycle (Proposed → Awaiting approval → Approved → Active …) — Approvals
 // ------------------------------------------------------------------
 const { all, get, run, settingList } = require('./db');
 
@@ -117,22 +117,21 @@ function latestStatus(caseId, buildId) {
   return row?.status || 'Not Run';
 }
 
-// ---------- test case lifecycle (moved from HRMNest Sanity) ----------
+// ---------- test case lifecycle (Approvals, brought back 30-Nov-2026) ----------
 // proposed           written, not yet checked by a reviewer
 // awaiting-approval  automated and verified by its author; waiting for a reviewer
-// approved           approved, not yet in the daily automated runs
+// approved           approved, not yet in the automated runs
 // active             in the automated runs (only Active cases run, unless a tester asks
 //                    for a verification run on the Runs page)
 // needs-maintenance  the app changed and the automated test must be fixed; it does not run
 // retired            the feature is gone or the case is covered elsewhere
-// Approvals: anyone may approve for now (tester's decision, 27-Nov-2026); every change is
-// kept in case_state_history with the tester's name.
+// Anyone may approve for now; every change is kept in case_state_history with the tester's name.
 const CASE_STATES = ['proposed', 'awaiting-approval', 'approved', 'active', 'needs-maintenance', 'retired'];
 const STATE_LABELS = {
   proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved',
   active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired',
 };
-// The changes allowed from each state (the same as in HRMNest Sanity's tester UI)
+// The changes allowed from each state
 const STATE_TRANSITIONS = {
   proposed: ['awaiting-approval', 'retired'],
   'awaiting-approval': ['approved', 'active', 'proposed', 'retired'],
@@ -145,7 +144,7 @@ const STATE_TRANSITIONS = {
 const NEEDS_REASON = ['proposed', 'needs-maintenance', 'retired'];
 
 /**
- * Changes the state of one or more cases, all or nothing.
+ * Changes the state of one or more cases, all or nothing (call inside a transaction).
  * automatedIds = Set of case IDs that have an automated test (only those can become Active).
  * Returns [{ caseId, from, to }]. Throws an Error naming the first case that cannot change.
  */

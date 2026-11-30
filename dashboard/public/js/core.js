@@ -34,16 +34,6 @@ function can(permission) {
   return !!TL.me && (TL.me.permissions.includes('*') || TL.me.permissions.includes(permission));
 }
 
-/** Test case states (Approvals). Only Active cases run in automated runs. */
-const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired', 'not-in-list': 'Not in the case list' };
-
-/** A small tag for a case that is not Active (Active needs no tag in lists). */
-function stateTag(state) {
-  if (!state || state === 'active') return '';
-  const cls = state === 'awaiting-approval' ? 'warn' : state === 'approved' ? 'brand' : '';
-  return `<span class="tag ${cls}" title="Case state (see Approvals)">${esc(CASE_STATE_LABELS[state] || state)}</span>`;
-}
-
 /** Coloured status badge (Pass, Fail, Blocked, Not Run, Verified, Reopened, Unable to Test, Pending). */
 function badge(status) {
   const cls = { 'Not Run': 'NotRun', 'Unable to Test': 'Unable' }[status] || status;
@@ -52,7 +42,7 @@ function badge(status) {
 
 function fmtDate(s) {
   if (!s) return '—';
-  // a date without a time (e.g. HRMNest Sanity's approvals, build release dates): no made-up time
+  // a date without a time (e.g. build release dates): no made-up time
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(s))) return new Date(`${s}T00:00:00`).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' });
   const d = new Date(String(s).includes('T') ? s : String(s).replace(' ', 'T') + 'Z');
   return isNaN(d) ? esc(s) : d.toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -125,29 +115,58 @@ function stackBar(s) {
     <div class="legend"><span>✔ ${s.Pass} pass</span><span>✖ ${s.Fail} fail</span><span>■ ${s.Blocked} blocked</span><span>○ ${s['Not Run']} not run</span></div>`;
 }
 
-/** Automated cases (from the spec files, with their state), cached; fresh = ask the server again. */
-async function automatedCases(fresh = false) {
-  if (!TL.automated || fresh) {
-    const options = await api('/api/options');
-    TL.automated = options.cases;
-    TL.accountRoles = options.accountRoles;     // the test accounts "Run as" can use
-    TL.writesApproved = options.writesApproved; // organisations where tests may write
-  }
+/** Automated cases (from the spec files), cached. */
+/** Test case lifecycle states (Approvals) as people read them. */
+const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired' };
+
+/** A small tag for a case that is not Active (Active needs no tag in lists). */
+function stateTag(state) {
+  if (!state || state === 'active') return '';
+  const cls = state === 'awaiting-approval' ? 'warn' : state === 'approved' ? 'brand' : '';
+  return `<span class="tag ${cls}" title="Case state (see Approvals)">${esc(CASE_STATE_LABELS[state] || state)}</span>`;
+}
+
+async function automatedCases() {
+  if (!TL.automated) TL.automated = (await api('/api/options')).cases;
   return TL.automated;
 }
 
 /**
  * Starts a real automated run on the environment chosen in the top bar.
- * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional),
- * includeUnapproved (a verification run: also cases not yet Active).
- * The "Run as" logins chosen on the Runs page are sent along.
+ * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional).
  * Several runs can go at once on different environments.
  */
+/** Speed and parallel browsers chosen on the Runs page — only a Test Lab Admin has them; Production is always watch · 1. */
+function runSpeed() {
+  if (!TL.me?.isAdmin || TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'] };
+  let s = {}; try { s = JSON.parse(localStorage.getItem(`tl.runSpeed.${TL.me.id}`) || '{}'); } catch { /* storage blocked */ }
+  const browsers = (Array.isArray(s.browsers) ? s.browsers : []).filter((b) => ['chromium', 'chrome', 'edge', 'firefox'].includes(b));
+  return { speed: ['watch', 'fast', 'background'].includes(s.speed) ? s.speed : 'watch', workers: Math.min(6, Math.max(1, Number(s.workers) || 1)),
+    browsers: browsers.length ? browsers : ['chromium'] };
+}
+
+/** Estimated seconds with this speed and number of browsers.
+ *  Parallel-safe cases share the browsers; one-at-a-time cases run on one browser beside them. */
+function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'] }) {
+  const factor = speed === 'watch' ? 1 : 0.8;          // no 0.4 s pause between actions
+  const sum = (l) => l.reduce((a, c) => a + (estimates[c.id] || 0), 0) * factor;
+  let one;                                               // time for ONE browser type
+  if (workers <= 1) one = sum(list);
+  else {
+    const solo = sum(list.filter((c) => c.oneAtATime));
+    const shared = sum(list.filter((c) => !c.oneAtATime));
+    one = workers === 2 ? Math.max(solo, shared)         // one browser each group, side by side
+      : Math.max(solo, shared / (workers - 1));          // one browser for the solo group, the rest share
+  }
+  return one * Math.max(1, browsers.length);             // browser types run one after another
+}
+
 async function startRun(what) {
   const go = async (runCode) => {
     const runAs = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // saved "Run as" choice
-    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...what, ...runAs, runCode });
-    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`);
+    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...what, ...runAs, ...runSpeed(), runCode });
+    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`
+      + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();
   };
   if (TL.env !== 'PRODUCTION') return go().catch((e) => toast(e.message, true));

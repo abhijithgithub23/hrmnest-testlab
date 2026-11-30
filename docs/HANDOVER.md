@@ -34,7 +34,42 @@ what the user is waiting for.
   fixture-based test on firescue. It needs the firescue logins, which only the user can enter
   (My HRMNest logins → "Used in runs as").
 
+## Merge of the updated Test Lab (30-Nov-2026)
+
+The user's request: bring the updated Test Lab (`~/Downloads/hrmnest-testlab-updated/HRMNest`, no git)
+into this folder; **the updated version wins every conflict.**
+
+- How: branch `testlab-updated-2026-11-30` = the updated folder on top of "Test Lab as received"
+  (`f1be31b`), runtime files left out (`.env`, `data/`, `node_modules/`, `reports/`, `test-results/`,
+  `.cache/`). Merged into `main` with "updated wins" (`git merge -X theirs`), left uncommitted for review.
+- What came in: 155 new files (about 150 specs in `tests/e2e`, `tests/regression`, `tests/sanity`,
+  `tests/smoke`; page objects; `utils/` helpers incl. `timeTravel`, `loginPool`, `sanity`, `datePicker`;
+  Failed cases, Help and Approvals screens; `server/autobug.js`, `server/modules.js`, `config/parallel.js`),
+  and the updated version of every file both sides had changed. Playwright lists 1,853 tests in 134 files.
+- The updated version already carries the Approvals of Phase 1 ("brought back from the earlier Test Lab").
+  It has its own run design (Run as Admin / Employee, speed, several browsers, a login pool). Where Phase 1
+  had changed the same files, the updated file was taken whole: a line-by-line mix did not run (a label
+  declared twice in `core.js`, two `projects` in `playwright.config.js` that dropped the Production
+  `@prod-safe` filter).
+- Kept from this folder on top: Test Lab opens on this computer only unless Settings → "Who can open Test
+  Lab" is on (or `TESTLAB_HOST`); dates without a time show without a made-up time; the case-state tag in
+  case lists; `CLAUDE.md`, `docs/`, `scripts/validate.js` (adapted: 14 checks, all pass).
+- **No longer wired in (files kept, unused):** the write guard (`utils/writeGuard.js`), sign-in outside the
+  test (`utils/signInProcess.js`, `utils/accountSessions.js`), Run as for every account role
+  (`config/accountRoles.js`, "Used in runs as"), "Writes approved", known defects in the run summary
+  (`utils/knownIssues.js`), `utils/fixtures.js` of Phase 1 (replaced by the updated one), `utils/caseIds.js`,
+  `utils/pageWatch.js`, `utils/testData.js`, `utils/app.js`. The database columns they added stay.
+- Checked: `node --check` on every file, every relative `require` resolves, `npm run validate` 14/14,
+  `playwright test --list`, and a browser check on a database copy (Runs, Approvals, Settings, E2E suite,
+  Failed cases, Help: no page errors). Backup of the real database before the restart:
+  `data/backups/testlab-before-merge-updated-20261130124720.db`.
+
 ## Waiting for the user
+
+0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one
+   still has the old code). `CLAUDE.md` rules 1 and 3 describe the write guard, "Writes approved" and
+   sign-in outside the test, which the merged app no longer uses, and the updated tests drive Time Machine
+   (after a "yes" prompt), which rule 3 blocks: the rules need the user's decision.
 
 1. **Phase 3 is on hold:** converting Sanity's tests would bring its cases back. What, if anything, of
    HRMNest Sanity should still come into Test Lab is the user's decision.

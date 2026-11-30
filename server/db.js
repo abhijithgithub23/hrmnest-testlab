@@ -103,32 +103,7 @@ CREATE TABLE IF NOT EXISTS hrm_accounts (
 -- ---------- settings and import bookkeeping ----------
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS imports (name TEXT PRIMARY KEY, done_at TEXT DEFAULT (datetime('now')), details TEXT);
-
--- ---------- test case approvals (append-only) ----------
--- Every change of a case's state (Proposed → Awaiting approval → Approved → Active …),
--- who made it, when and why. Nothing here is ever changed or deleted.
-CREATE TABLE IF NOT EXISTS case_state_history (
-  id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,
-  changed_by INTEGER, changed_by_name TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT 'test-lab',
-  created_at TEXT DEFAULT (datetime('now')));
-CREATE INDEX IF NOT EXISTS ix_state_history_case ON case_state_history(case_id);
 `);
-
-/** Adds a column to an existing table once (never changes or drops existing data). */
-function addColumn(table, column, definition) {
-  const exists = db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column);
-  if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
-}
-
-// Test case lifecycle and the extra facts the HRMNest Sanity catalog keeps (added 27-Nov-2026).
-// Existing cases start as 'active', so everything that ran before still runs.
-addColumn('test_cases', 'state', "TEXT NOT NULL DEFAULT 'active'");
-addColumn('test_cases', 'basis', "TEXT DEFAULT ''");                // where the expected result comes from (KB ruling, workbook…)
-addColumn('test_cases', 'known_defects', "TEXT DEFAULT ''");        // defects this case is known to hit
-addColumn('test_cases', 'automation_coverage', "TEXT DEFAULT ''");  // 'full' or 'partial'
-addColumn('test_cases', 'automation_note', "TEXT DEFAULT ''");      // what the automated test does not check
-// Which test account a saved HRMNest login plays in automated runs (config/accountRoles.js), e.g. 'manager'
-addColumn('hrm_accounts', 'test_role', "TEXT DEFAULT ''");
 
 // ---------- permissions (fixed list; roles pick from it) ----------
 const PERMISSIONS = [
@@ -168,7 +143,7 @@ function seed() {
     if (!db.prepare('SELECT COUNT(*) AS n FROM role_permissions WHERE role_id = ?').get(role.id).n) perms.forEach((p) => add.run(role.id, p));
   };
   seedPerms('Employee', EMPLOYEE_DEFAULT);
-  seedPerms('HR', [...EMPLOYEE_DEFAULT, 'cases.edit', 'suites.manage', 'bugs.import', 'builds.manage', 'users.manage', 'reports.export', 'audit.view']);
+  seedPerms('HR', [...EMPLOYEE_DEFAULT, 'cases.edit', 'cases.approve', 'suites.manage', 'bugs.import', 'builds.manage', 'users.manage', 'reports.export', 'audit.view']);
   const addSuite = db.prepare('INSERT OR IGNORE INTO suites (name, kind, description) VALUES (?, ?, ?)');
   addSuite.run('E2E', 'E2E', 'Complete business workflows across roles and modules');
   addSuite.run('Smoke', 'Smoke', 'Critical paths that must work on every build');
@@ -187,9 +162,6 @@ function seed() {
   // 'off' = roles and permissions are not used for now: every tester can do everything
   // (Production still needs the run code). 'on' = permissions follow the HRMNest roles.
   setDefault.run('permissions.enabled', 'off');
-  // Organisations where tests may create, edit and delete their own "PW …" records ("ENV/organisation").
-  // From the HRMNest Sanity approvals: firescue (15-Oct-2026) and the second organisation Max (26-Oct-2026).
-  setDefault.run('writes.approved', 'US13/firescue, US13/max');
   // 'off' = Test Lab opens only on this computer; 'on' = shared on the network (takes effect after a restart).
   setDefault.run('network.share', 'off');
 }
@@ -206,4 +178,26 @@ function transaction(fn) {
 function setting(key) { return get('SELECT value FROM settings WHERE key = ?', key)?.value ?? ''; }
 function settingList(key) { return setting(key).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean); }
 
-module.exports = { db, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT };
+// ---------- Test Lab Admin (tester's rule, 29-Nov-2026) ----------
+// Only Test Lab Admins may choose the run speed and run several browsers at once.
+try { db.exec('ALTER TABLE users ADD COLUMN testlab_admin INTEGER NOT NULL DEFAULT 0'); } catch { /* already there */ }
+// The first tester becomes Admin when nobody is Admin yet
+if (!get('SELECT 1 FROM users WHERE testlab_admin = 1')) {
+  const first = get("SELECT id FROM users WHERE status = 'active' ORDER BY id LIMIT 1");
+  if (first) run('UPDATE users SET testlab_admin = 1 WHERE id = ?', first.id);
+}
+// ---------- Approvals: test case lifecycle (brought back from the earlier Test Lab, 30-Nov-2026) ----------
+// Proposed → Awaiting approval → Approved → Active, plus Needs maintenance and Retired.
+// Existing cases start as 'active', so everything that ran before still runs.
+try { db.exec("ALTER TABLE test_cases ADD COLUMN state TEXT NOT NULL DEFAULT 'active'"); } catch { /* already there */ }
+// Every change of a case's state, who made it, when and why. Append-only: nothing here is ever changed or deleted.
+db.exec(`CREATE TABLE IF NOT EXISTS case_state_history (
+  id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,
+  changed_by INTEGER, changed_by_name TEXT DEFAULT '', note TEXT DEFAULT '', source TEXT DEFAULT 'test-lab',
+  created_at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS ix_state_history_case ON case_state_history(case_id);`);
+
+/** True when this Test Lab user is a Test Lab Admin. */
+function isTestLabAdmin(userId) { return !!(userId && get('SELECT testlab_admin FROM users WHERE id = ?', userId)?.testlab_admin); }
+
+module.exports = { db, all, get, run, transaction, setting, settingList, PERMISSIONS, EMPLOYEE_DEFAULT, isTestLabAdmin };

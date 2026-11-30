@@ -9,11 +9,13 @@ const MENU = [
     { id: 'suite/Smoke', label: 'Smoke Testing', icon: '◎', perm: 'cases.view' },
     { id: 'suite/Sanity', label: 'Sanity Testing', icon: '✓', perm: 'cases.view' },
     { id: 'suite/Regression', label: 'Regression Suite', icon: '↻', perm: 'cases.view' },
+    { id: 'approvals', label: 'Approvals', icon: '☑', perm: 'cases.view' },   // test case lifecycle: only Active cases run
+    { id: 'failures', label: 'Failed cases', icon: '⚠', perm: 'bugs.view' },
     { id: 'retest', label: 'Bug Retesting', icon: '🐞', perm: 'bugs.view' },
     { id: 'runs', label: 'Runs', icon: '▶', perm: 'runs.start' },
-    { id: 'approvals', label: 'Approvals', icon: '☑', perm: 'cases.view' },
   ] },
   { group: 'Reports', items: [{ id: 'reports', label: 'Reports', icon: '▤', perm: 'reports.view' }] },
+  { group: 'Help', items: [{ id: 'help', label: 'Help', icon: '?', perm: 'dashboard.view' }] },
   { group: 'Settings', items: [
     { id: 'logins', label: 'My HRMNest logins', icon: '🔐', perm: 'open' },
     { id: 'users', label: 'Testers & Users', icon: '👥', perm: 'users.manage', loginModeOnly: true },
@@ -41,7 +43,7 @@ async function showTesterPicker() {
 function renderNav() {
   const active = (location.hash.slice(2) || 'dashboard').split('?')[0];
   $('#nav').innerHTML = MENU.map((g) => {
-    const items = g.items.filter((i) => (i.perm === 'open' ? TL.me.mode === 'open' && TL.me.id : can(i.perm) || (i.alt && can(i.alt))) && !(i.loginModeOnly && TL.me.mode === 'open') && !(i.hideWhenPermissionsOff && TL.me.permissionsOff));
+    const items = g.items.filter((i) => (i.perm === 'open' ? TL.me.mode === 'open' && TL.me.id : can(i.perm) || (i.alt && can(i.alt))) && !(i.loginModeOnly && TL.me.mode === 'open') &&   /* open mode: Testers & Users is a section of Settings & Audit */ !(i.hideWhenPermissionsOff && TL.me.permissionsOff));
     if (!items.length) return '';
     return `<div class="group"><div class="group-title">${g.group}</div>${items.map((i) => `<a href="#/${i.id}" class="${active === i.id ? 'active' : ''}"><span aria-hidden="true">${i.icon}</span>${i.label}</a>`).join('')}</div>`;
   }).join('');
@@ -54,6 +56,7 @@ async function route() {
   $('#sidebar').classList.remove('open');
   closeDrawer();
   const view = TL.views[name] || TL.views.dashboard;
+  refreshFailureBadge();                                   // menu counter of failed cases waiting for a decision
   $('#view').innerHTML = '<p class="muted">Loading…</p>';
   try { await view($('#view'), rest.join('/'), new URLSearchParams(location.hash.split('?')[1] || '')); }
   catch (err) { $('#view').innerHTML = `<div class="banner warn">⚠ ${esc(err.message)}</div>`; }
@@ -68,12 +71,14 @@ async function startApp() {
   TL.suites = suites; TL.users = users.filter((u) => !u.status || u.status === 'active');
   await refreshBuilds();
   route();
+  setTimeout(() => startTour(), 800);                     // first visit of this tester only
 }
 
 // ---------- events ----------
 window.addEventListener('hashchange', route);
 $('#menuBtn').addEventListener('click', () => $('#sidebar').classList.toggle('open'));
 $('#drawerShade').addEventListener('click', closeDrawer);
+$('#helpBtn').addEventListener('click', openScreenHelp);   // help for the screen you are on
 $('#logoutBtn').addEventListener('click', async () => {
   if (TL.me?.mode === 'open') { localStorage.removeItem('tl.tester'); TL.me = null; location.hash = ''; return showTesterPicker(); }
   await api('/api/logout', {}); TL.me = null; location.hash = ''; showAuth(false);

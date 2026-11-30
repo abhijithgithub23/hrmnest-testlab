@@ -64,6 +64,26 @@ class AddEmployeePage {
     await this.page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }).first().click();
   }
 
+  /** Opens a drop-down and picks its first real option (skips "Add New"). Returns the option text. */
+  async chooseFirst(label) {
+    await this.page.keyboard.press('Escape');
+    await (await this.dropdown(label)).scrollIntoViewIfNeeded();
+    await (await this.dropdown(label)).click();
+    const item = this.page.locator('[cmdk-item]').filter({ hasNotText: /Add New/i }).first();
+    const text = (await item.innerText()).trim();
+    await item.click();
+    return text;
+  }
+
+  /** All option texts of a drop-down (the list is closed again afterwards). */
+  async options(label) {
+    await this.page.keyboard.press('Escape');
+    await (await this.dropdown(label)).click();
+    const texts = (await this.page.locator('[cmdk-item]').allInnerTexts()).map((t) => t.trim());
+    await this.page.keyboard.press('Escape');
+    return texts;
+  }
+
   /**
    * Picks a date in the calendar under the label, like a person would:
    * open the calendar, press "next month" monthsAhead times, click the day.
