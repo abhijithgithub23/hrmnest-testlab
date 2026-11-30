@@ -864,7 +864,9 @@ async function ruleChecks() {
     await check('the dashboard never uses the browser\'s own confirm / alert / prompt boxes (askConfirm / askText instead)', () => {
       const pub = path.join(ROOT, 'dashboard', 'public');
       const files = ['index.html', ...fs.readdirSync(path.join(pub, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`)];
-      const found = files.flatMap((f) => fs.readFileSync(path.join(pub, f), 'utf8').split('\n')
+      // split on \r?\n: on Windows git checks the files out with CRLF, and a "\r" left on a line stops the
+      // comment strip below (// … $) from removing the comment (30-Nov-2026: core.js's comment was flagged)
+      const found = files.flatMap((f) => fs.readFileSync(path.join(pub, f), 'utf8').split(/\r?\n/)
         .map((line, i) => (/(^|[^\w.$])(window\.)?(confirm|alert|prompt)\s*\(/.test(line.replace(/\/\/.*$/, '')) ? `${f}:${i + 1}: ${line.trim()}` : null)).filter(Boolean));
       assert.deepEqual(found, [], `native dialog(s) found:\n${found.join('\n')}`);
     });
