@@ -95,7 +95,8 @@ function decideBug(reviewId, user) {
   if (!evidence.length) return { action: 'needs-evidence', why: `${r.case_id} has no screenshot or recording yet — add one with 📎 first.` };
   let steps = [];
   try { steps = r.steps ? JSON.parse(r.steps) : []; } catch { /* older entry without steps */ }
-  const out = bugFromFailure({ caseId: r.case_id, environment: r.environment, build: r.build, buildId: r.build_id, actual: r.actual,
+  // the review line stores the server in lower case; bugs and retests show it as US13 / US3 / PRODUCTION
+  const out = bugFromFailure({ caseId: r.case_id, environment: String(r.environment || '').toUpperCase(), build: r.build, buildId: r.build_id, actual: r.actual,
     expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
   if (out.bugId) {
     run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
