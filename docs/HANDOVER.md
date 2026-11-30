@@ -98,9 +98,19 @@ Token works: a request without credentials gets a 401 offering Bearer, Basic and
   break it): `retestDecision` in `server/workflow.js` keeps a pushed, verified bug in Verified until
   `ado_state_history` shows ADO put it back to Ready To Work after the verification. `npm run validate`
   56/56; browser check on a copy against the fake ADO (Sync now, sync on opening, Verified tab, not followed).
-- **Stage 3 (retest → UAT / Ready To Work, comments): not started.** Test Lab's own writes must use the
-  revision check (`test /rev`) and record their state change in `ado_state_history` (source 'test-lab'),
-  and update `bugs.ado_rev`, so the sync does not see them as someone else's change.
+- Stage 2 was committed and merged into `main` (`512c10c`).
+- **Stage 3 (retest results to ADO): built** on branch `ado-sync-stage3` (same worktree). `server/adoRetest.js`,
+  called by "Save retest" (`POST /api/bugs/:id/retests`, now async) for bugs pushed from Test Lab only:
+  Verified → `ado.state.verified` (UAT), Reopened → `ado.state.pushed` (Ready To Work), Blocked / Unable to
+  Test → comment only; System.History comment + the retest's proof as attachments; `test /rev` so it never
+  overwrites a change made in ADO meanwhile (then it re-reads the bug with `refreshBug` in `adoSync.js` and
+  the retest shows "not sent" with the new ADO state). Outcome in `retests.ado_update` ("sent: …" /
+  "not sent: …"); "Send to ADO" (`POST /api/bugs/:id/retests/:retestId/ado`, latest retest only) retries.
+  An ADO rule refusing the state change → the comment and proof still go, with a note. CSV bugs keep
+  "prepared: …" and are never written to. `npm run validate` 63/63; browser check on a copy against the fake ADO.
+- **Still not verified against the real ADO** (stages 1–3): needs the user's token, entered by them.
+  In particular: the HTTP status ADO Server returns when the revision check fails (Test Lab accepts 409/412
+  and the TF26071 / TF401289 messages), and whether moving to UAT needs extra fields in the HRMNest process.
 
 ## Waiting for the user
 

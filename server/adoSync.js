@@ -17,7 +17,7 @@ const { ADO_TAG, AdoError, adoRequest, connectionRow, typeInfo, clientFor, markR
 // ---- one-time additions (safe to repeat) ----
 run(`CREATE TABLE IF NOT EXISTS ado_state_history (     -- append-only: every ADO state Test Lab saw for a bug it pushed
   id INTEGER PRIMARY KEY, bug_id INTEGER NOT NULL, ado_id TEXT, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,
-  ado_rev INTEGER, changed_by TEXT DEFAULT '', changed_at TEXT, source TEXT DEFAULT 'sync',   -- push | sync
+  ado_rev INTEGER, changed_by TEXT DEFAULT '', changed_at TEXT, source TEXT DEFAULT 'sync',   -- push | sync | test-lab (a retest)
   seen_at TEXT DEFAULT (datetime('now')))`);
 run('CREATE INDEX IF NOT EXISTS ix_ado_state_history_bug ON ado_state_history(bug_id)');
 for (const sql of [
@@ -121,6 +121,17 @@ async function doSync(userId, ids) {
   return out;
 }
 
+/**
+ * Reads one bug again from ADO with the given connection, whoever pushed it (stage 3: a retest
+ * found that ADO changed the bug since the last sync). Returns { state, by } or null when it is gone.
+ */
+async function refreshBug(conn, info, bug) {
+  const r = await adoRequest(conn, 'GET', '/_apis/wit/workitems', { query: { ids: String(bug.ado_id), fields: syncFields(info).join(','), errorPolicy: 'Omit' } });
+  const item = (r?.value || []).find(Boolean) || null;
+  applyItem(get('SELECT * FROM bugs WHERE id = ?', bug.id), item, { checked: 1, updated: 0, changed: [], notes: [] });
+  return item ? { state: item.fields?.['System.State'] || '', by: identityName(item.fields?.['System.ChangedBy']) } : null;
+}
+
 // One sync per tester at a time: a "Sync now" during the automatic sync waits for it, then runs.
 const queue = new Map();
 function syncUser(userId, { ids = null } = {}) {
@@ -156,4 +167,4 @@ function startAutoSync() {
   return syncIntervalSeconds();
 }
 
-module.exports = { syncUser, recordAdoState, startAutoSync, syncIntervalSeconds, identityName };
+module.exports = { syncUser, refreshBug, recordAdoState, startAutoSync, syncIntervalSeconds, identityName };

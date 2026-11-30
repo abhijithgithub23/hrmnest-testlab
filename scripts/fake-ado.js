@@ -32,7 +32,8 @@ const FIELDS = [
 const allAreaPaths = (node = AREAS, prefix = '') => { const p = prefix ? `${prefix}\\${node.name}` : node.name; return [p, ...(node.children || []).flatMap((c) => allAreaPaths(c, p))]; };
 
 function startFakeAdo({ port = 0, token = 'fake-ado-token-for-validation', userName = 'Validation Tester' } = {}) {
-  const state = { items: new Map(), attachments: new Map(), nextId: 5001, requests: [], firstStateOnly: false, loseNextCreateAnswer: false, maxAttachmentBytes: Infinity };
+  // refuseStates: states a change may not move a bug to (like an ADO rule that needs a field Test Lab does not fill)
+  const state = { items: new Map(), attachments: new Map(), nextId: 5001, requests: [], firstStateOnly: false, loseNextCreateAnswer: false, maxAttachmentBytes: Infinity, refuseStates: new Set() };
   /** A developer changes a bug in ADO (as on the ADO web page): new revision, changed by them. */
   state.devChange = (id, fields, by = 'Dev One') => {
     const item = state.items.get(Number(id));
@@ -109,9 +110,16 @@ function startFakeAdo({ port = 0, token = 'fake-ado-token-for-validation', userN
       if (req.method === 'PATCH' && one) {
         const item = state.items.get(Number(one[1])); if (!item) return refuse(404, `TF401232: Work item ${one[1]} does not exist.`);
         const copy = JSON.parse(JSON.stringify(item));
-        const problem = applyOps(copy, JSON.parse(raw.toString('utf8') || '[]'));
+        const ops = JSON.parse(raw.toString('utf8') || '[]');
+        const problem = applyOps(copy, ops);
         if (problem) return refuse(412, problem);
-        if (!STATES.includes(copy.fields['System.State'])) return refuse(400, 'TF401320: Rule Error for field State.', { customProperties: { FieldReferenceName: 'System.State' } });
+        const newState = copy.fields['System.State'];
+        if (!STATES.includes(newState) || (newState !== item.fields['System.State'] && state.refuseStates.has(newState))) {
+          return refuse(400, 'TF401320: Rule Error for field State. Error code: Required, InvalidListValue.', { customProperties: { FieldReferenceName: 'System.State' } });
+        }
+        // a comment (System.History) belongs to this revision only; keep every one, like the bug's Discussion in ADO
+        const comment = ops.find((o) => o.path === '/fields/System.History');
+        if (comment) copy.comments = [...(item.comments || []), comment.value];
         copy.rev = item.rev + 1; copy.fields['System.ChangedDate'] = new Date().toISOString();
         state.items.set(item.id, copy);
         return send(200, itemOut(copy));

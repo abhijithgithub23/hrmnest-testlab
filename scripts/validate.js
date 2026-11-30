@@ -510,6 +510,96 @@ async function apiChecks() {
         const after = await bugById(csv.id);
         assert.equal(after.pending, true); assert.match(after.queue_reason, /Changed in ADO after verification/);
       });
+      // ---------- stage 3: retest results to ADO (pushed bugs only) ----------
+      const retest = (bugId, result, extra = {}) => call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: `validation: ${result}`, ...extra });
+      const comments = (adoId) => fakeAdo.state.items.get(Number(adoId)).comments || [];
+      await check('ADO retest: Pass / Verified moves the ADO bug to UAT with the comment and the proof; the sync does not take it for someone else\'s change', async () => {
+        const bug = await bugById(firstId);
+        const filesBefore = fakeAdo.state.items.get(Number(bug.ado_id)).relations.length;
+        const r = await retest(firstId, 'Verified', { remarks: 'checked twice', attachments: [PNG('fixed-proof.png')] });
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        assert.equal(r.body.ado.sent, true, JSON.stringify(r.body.ado)); assert.equal(r.body.ado.state, 'UAT');
+        const item = fakeAdo.state.items.get(Number(bug.ado_id));
+        assert.equal(item.fields['System.State'], 'UAT');
+        const said = comments(bug.ado_id).at(-1) || '';
+        assert.match(said, /Retest Verified/); assert.match(said, /checked twice/); assert.match(said, /fixed-proof\.png/);
+        assert.equal(item.relations.length, filesBefore + 1, 'the proof is not attached in ADO');
+        const saved = await bugById(firstId);
+        assert.equal(saved.ado_state, 'UAT'); assert.equal(saved.ado_rev, item.rev);
+        assert.equal(saved.adoHistory.filter((h) => h.to_state === 'UAT').length, 1);
+        assert.match(saved.retests[0].ado_update, /^sent: ADO #\d+ moved to UAT/);
+        assert.ok((await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === firstId), 'not in the Verified tab');
+        assert.equal((await call('POST', '/api/ado/sync', { ids: [firstId] })).body.updated, 0, 'the sync took Test Lab\'s own change for someone else\'s');
+      });
+      let olderRetestId = 0;
+      await check('ADO retest: Fail / Reopened moves it back to Ready To Work with comment and proof; Blocked and Unable to Test add only a comment', async () => {
+        const bug = await bugByTitle('Validation: big recording');
+        fakeAdo.state.devChange(bug.ado_id, { 'System.State': 'Resolved' });
+        await call('POST', '/api/ado/sync', { ids: [bug.id] });
+        const r = await retest(bug.id, 'Reopened', { attachments: [PNG('still-broken.png')] });
+        assert.equal(r.body.ado.sent, true, JSON.stringify(r.body.ado)); assert.equal(r.body.ado.state, 'Ready To Work');
+        assert.equal(fakeAdo.state.items.get(Number(bug.ado_id)).fields['System.State'], 'Ready To Work');
+        assert.match(comments(bug.ado_id).at(-1), /Retest Reopened/);
+        olderRetestId = r.body.id;
+        for (const result of ['Blocked', 'Unable to Test']) {
+          const c = comments(bug.ado_id).length;
+          const x = await retest(bug.id, result);
+          assert.equal(x.body.ado.sent, true, JSON.stringify(x.body.ado)); assert.match(x.body.ado.message, /stays Ready To Work/);
+          assert.equal(fakeAdo.state.items.get(Number(bug.ado_id)).fields['System.State'], 'Ready To Work', `${result} changed the ADO state`);
+          assert.equal(comments(bug.ado_id).length, c + 1); assert.match(comments(bug.ado_id).at(-1), new RegExp(`Retest ${result}`));
+        }
+      });
+      await check('ADO retest: when ADO changed the bug after Test Lab last read it, nothing is overwritten; the retest is kept and "Send to ADO" sends it', async () => {
+        // the colleague's bug: its own tester disconnected, so no automatic sync reads it in between
+        const bug = await bugByTitle('Validation: colleague bug');
+        fakeAdo.state.devChange(bug.ado_id, { 'System.State': 'Closed' }, 'Lead One');
+        const r = await retest(bug.id, 'Verified', { attachments: [PNG('colleague-fixed.png')] });
+        assert.equal(r.status, 200, 'the retest itself must be saved');
+        assert.equal(r.body.ado.sent, false); assert.match(r.body.ado.message, /changed in ADO after Test Lab last read it/); assert.match(r.body.ado.message, /"Closed".*Lead One/);
+        assert.equal(fakeAdo.state.items.get(Number(bug.ado_id)).fields['System.State'], 'Closed', 'ADO was overwritten');
+        assert.equal(comments(bug.ado_id).length, 0, 'a comment went to ADO');
+        assert.equal((await bugById(bug.id)).ado_state, 'Closed', 'Test Lab does not show the new ADO state');
+        const again = await call('POST', `/api/bugs/${bug.id}/retests/${r.body.id}/ado`, {});
+        assert.equal(again.status, 200, JSON.stringify(again.body)); assert.equal(again.body.sent, true, JSON.stringify(again.body));
+        assert.equal(fakeAdo.state.items.get(Number(bug.ado_id)).fields['System.State'], 'UAT');
+        assert.match((await bugById(bug.id)).retests[0].ado_update, /^sent:/);
+        assert.equal((await call('POST', `/api/bugs/${bug.id}/retests/${r.body.id}/ado`, {})).status, 400, 'sent twice');
+      });
+      await check('ADO retest: only a bug\'s latest retest can be sent again (an older result never overwrites a newer one)', async () => {
+        const bug = await bugByTitle('Validation: big recording');
+        const r = await call('POST', `/api/bugs/${bug.id}/retests/${olderRetestId}/ado`, {});
+        assert.equal(r.status, 400); assert.match(r.body.error, /latest retest/);
+      });
+      await check('ADO retest: when ADO\'s rules refuse the state change, the comment and proof still go and the tester is told', async () => {
+        const bug = (await call('GET', '/api/bugs?view=all')).body.find((b) => b.origin_case_id === caseId);
+        fakeAdo.state.refuseStates.add('UAT');
+        try {
+          const r = await retest(bug.id, 'Verified', { attachments: [PNG('rule.png')] });
+          assert.equal(r.body.ado.sent, true, JSON.stringify(r.body.ado)); assert.equal(r.body.ado.state, 'Ready To Work');
+          assert.match(r.body.ado.notes.join(' '), /did not allow moving it to "UAT"/);
+          assert.match(comments(bug.ado_id).at(-1), /Retest Verified/);
+        } finally { fakeAdo.state.refuseStates.delete('UAT'); }
+      });
+      await check('ADO retest: a bug that was not pushed from Test Lab (ADO CSV) is never written to ADO', async () => {
+        const csv = await bugByTitle('Validation CSV bug');
+        const r = await retest(csv.id, 'Blocked');
+        assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.ado, null);
+        assert.match((await bugById(csv.id)).retests[0].ado_update, /^prepared:/);
+        assert.ok(!fakeAdo.state.requests.some((q) => q.method === 'PATCH' && q.path.endsWith('/990001')), 'Test Lab wrote to a CSV bug');
+      });
+      await check('ADO retest: not connected, or the bug no longer followed: the retest is saved, ADO is not changed, and the tester is told why', async () => {
+        const gone = await bugByTitle('Validation: push all 2');            // deleted in ADO earlier
+        const g = await retest(gone.id, 'Blocked');
+        assert.equal(g.body.ado.sent, false); assert.match(g.body.ado.message, /no longer follows/);
+        const bug = await bugByTitle('Validation: push all 1');
+        assert.equal((await call('DELETE', '/api/ado/connection')).status, 200);
+        const r = await retest(bug.id, 'Blocked');
+        assert.equal(r.status, 200); assert.equal(r.body.ado.sent, false); assert.match(r.body.ado.message, /Connect your ADO/);
+        assert.equal((await call('POST', '/api/ado/connection', { projectUrl: fakeAdo.projectUrl, token: TOKEN })).status, 200);
+        const c = comments(bug.ado_id).length;
+        const again = await call('POST', `/api/bugs/${bug.id}/retests/${r.body.id}/ado`, {});
+        assert.equal(again.body.sent, true, JSON.stringify(again.body)); assert.equal(comments(bug.ado_id).length, c + 1);
+      });
       await check('settings: the ADO sync interval must be 0–1440 minutes', async () => {
         assert.equal((await call('PUT', '/api/settings', { 'ado.sync.minutes': 'often' })).status, 400);
         assert.equal((await call('PUT', '/api/settings', { 'ado.sync.minutes': '5' })).status, 200);

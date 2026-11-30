@@ -65,7 +65,7 @@ TL.views.retest = async (root, _rest, params) => {
       if (!auto.length) return toast(`None of the ${chosen.length} selected bug(s) has an automated test case yet — use "Retest selected" to record results by hand.`, true);
       startRun({ caseIds: auto, label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}` });
     });
-    $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load));
+    $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load, ado));
     $('#bulkPush')?.addEventListener('click', () => openPushToAdo({ ids: selected().map((b) => b.id) }, load));
   }
 
@@ -188,16 +188,26 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
       ${b.source === 'auto' || (b.evidence || []).length ? `<section><h3>Evidence (${(b.evidence || []).length})</h3>${evidenceHtml(b.evidence) || '<p class="evidence-missing">No screenshot or recording saved with this bug.</p>'}</section>` : ''}
       <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
         ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
-      <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r) => `
+      <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r, i) => `
         <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
           <small class="muted">${esc(r.tester || '')} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
           <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
           ${evidenceHtml(r.attachments)}
           ${(r.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
-          ${r.ado_update && r.ado_update !== 'none' ? `<small class="muted">ADO: ${esc(r.ado_update.replace(/^prepared: /, 'prepared comment — not sent: '))}</small>` : ''}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
+          ${retestAdoLine(r, i === 0)}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
     </div>`);
   $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
   $('#pushOne')?.addEventListener('click', () => openPushToAdo({ ids: [b.id] }, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
+  // "Send to ADO": the latest retest could not be sent (not connected, ADO unreachable, or ADO changed the bug meanwhile)
+  $$('#drawer [data-send-ado]').forEach((btn) => btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await api(`/api/bugs/${b.id}/retests/${btn.dataset.sendAdo}/ado`, {});
+      toast(r.sent ? r.message : `ADO not updated: ${r.message}`, !r.sent);
+    } catch (err) { toast(err.message, true); }
+    await onChange?.();
+    TL.openBug(b.id, onChange, { synced: true });
+  }));
   // One of MY pushed bugs: read it from ADO now; when ADO changed it, show the new state (once)
   if (!synced && b.ado_id && b.ado_pushed_by && b.ado_pushed_by === TL.me.id && can('bugs.import')) {
     api('/api/ado/sync', { ids: [b.id] }).then(async (r) => {
@@ -218,14 +228,35 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
     submitLabel: 'Link', onSubmit: async (fd) => { await api(`/api/bugs/${b.id}/cases`, { case_id: fd.get('case_id') }); toast('Linked.'); TL.openBug(b.id, onChange); } }));
 };
 
+/** What happened in ADO with one retest (pushed bugs: sent / not sent; other bugs: comment prepared only). */
+function retestAdoLine(r, isLatest) {
+  const u = String(r.ado_update || '');
+  if (u.startsWith('sent: ')) return `<small style="color:var(--pass)">🔗 ADO: ${esc(u.slice(6))}</small>`;
+  if (u.startsWith('not sent: ')) {
+    return `<small style="color:var(--fail)">⚠ ADO not updated: ${esc(u.slice(10))}</small>${isLatest && can('ado.write') ? ` <button class="btn btn-sm" data-send-ado="${r.id}">🔗 Send to ADO</button>` : ''}`;
+  }
+  if (u.startsWith('prepared: ')) return `<small class="muted">ADO: prepared comment — not sent: ${esc(u.slice(10))}</small>`;
+  return '';
+}
+
+/** The ADO outcome of a saved retest, for the "Retest saved" window. */
+function retestAdoResult(ado) {
+  if (ado.sent) return `<div class="banner">🔗 <div><b>ADO updated.</b> ${esc(ado.message)}${ado.notes.length ? `<br><small>${esc(ado.notes.join(' '))}</small>` : ''}</div></div>`;
+  return `<div class="banner warn">⚠ <div><b>ADO not updated.</b> ${esc(ado.message)}<br><small>The retest is saved in Test Lab. Press "Send to ADO" in the bug's retest history when you are ready.</small></div></div>`;
+}
+
 // ---------- retest ----------
 // Verified → the bug moves to the Verified tab, and its test cases (an existing one,
 // or one created here from the bug) are added to the Regression and/or E2E suite.
+// A bug pushed from Test Lab: the result also goes to ADO (Verified → UAT, Reopened → Ready To Work,
+// others → comment), with the comment and the proof (server/adoRetest.js).
 function openRetest(b, onDone) {
   const build = currentBuild();
   const hasCases = b.cases.length > 0;
   openModal(`Retest bug ${b.ado_id || 'L' + b.id}`, `
     <div class="banner"><div><b>${esc(b.title)}</b><br><small>${esc(b.module)} · ADO state ${esc(b.ado_state || '—')}</small></div></div>
+    ${b.adoTargets ? `<div class="banner">🔗 <div><b>ADO #${esc(b.ado_id)}</b> is now <b>${esc(b.ado_state || '—')}</b>. When you save, your result goes to ADO with your actual result and proof:
+      <b>Pass / Verified</b> → ${esc(b.adoTargets.Verified)}, <b>Fail / Reopened</b> → ${esc(b.adoTargets.Reopened)}, <b>Blocked</b> or <b>Unable to Test</b> → comment only.</div></div>` : ''}
     <details><summary><b>Original description and reproduction steps</b></summary><div class="pre" style="margin-top:8px">${esc(b.description)}\n\n${esc(b.repro_steps)}${b.expected_result ? `\n\nExpected result:\n${esc(b.expected_result)}` : ''}${b.actual_result ? `\n\nActual result:\n${esc(b.actual_result)}` : ''}</div></details>
     <div class="field"><span>Retesting on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
     <div><div class="muted" style="font-size:13px;margin-bottom:6px">Retest result</div><div class="choice-row" id="rtChoices">
@@ -264,7 +295,7 @@ function openRetest(b, onDone) {
       openModal('Retest saved', `
         <p>${badge(result)} recorded for bug <b>${esc(b.ado_id || 'L' + b.id)}</b> on ${esc(buildLabel(build))}. ${result === 'Verified' ? 'It is now in the <b>Verified</b> tab.' : 'It stays in the retest queue.'}</p>
         <h3>Test cases and suites</h3>${r.regression.map((o) => `<div class="row"><span class="cid">${esc(o.caseId)}</span><span>${esc(o.action)}</span></div>`).join('')}
-        <h3>Comment prepared for ADO (not sent)</h3><textarea readonly style="min-height:90px">${esc(r.adoComment)}</textarea>`, {});
+        ${r.ado ? retestAdoResult(r.ado) : `<h3>Comment prepared for ADO (not sent)</h3><textarea readonly style="min-height:90px">${esc(r.adoComment)}</textarea>`}`, {});
       await onDone?.();
       return true;
     } });
@@ -274,10 +305,13 @@ function openRetest(b, onDone) {
 // ---------- retest several bugs at once ----------
 // One form; the same result, actual result and suites are recorded for each selected bug
 // (each still gets its own history entry). Bugs without a test case get one created from the bug.
-function openBulkRetest(bugs, onDone) {
+function openBulkRetest(bugs, onDone, ado = {}) {
   const build = currentBuild();
+  const inAdo = bugs.filter((b) => b.ado_id && b.ado_pushed_by).length;
   openModal(`Retest ${bugs.length} bug(s)`, `
     <div class="field"><span>Retesting on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+    ${inAdo ? `<div class="banner">🔗 <div>${inAdo} of these bugs were pushed to ADO: your result goes there too, with your actual result and proof —
+      <b>Pass / Verified</b> → ${esc(ado.verifiedState || 'UAT')}, <b>Fail / Reopened</b> → ${esc(ado.pushedState || 'Ready To Work')}, other results → comment only.</div></div>` : ''}
     <div class="table-wrap" style="max-height:170px"><table class="t"><tbody>${bugs.map((b) => `<tr><td class="cid">${esc(b.ado_id || 'L' + b.id)}</td><td>${esc(b.title)}</td><td><small class="muted">${b.cases.length ? esc(b.cases.join(', ')) : 'no test case yet'}</small></td></tr>`).join('')}</tbody></table></div>
     <div><div class="muted" style="font-size:13px;margin-bottom:6px">Result for all selected bugs</div><div class="choice-row" id="bkChoices">
       ${RETEST_CHOICES.map(([v, l]) => `<button type="button" class="choice ${v.split(' ')[0]}" data-r="${v}">${l}</button>`).join('')}</div></div>
@@ -301,7 +335,8 @@ function openBulkRetest(bugs, onDone) {
           ? { scenario: `Bug ${b.ado_id || b.id} does not happen again: ${b.title}`, steps: '', expected: `The problem described in bug ${b.ado_id || b.id} no longer happens.`, module: b.module } : null;
         try {
           const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
-          lines.push(`<div class="row">${badge(result)}<span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(r.regression.map((o) => `${o.caseId}: ${o.action}`).join(' · '))}</small></div>`);
+          lines.push(`<div class="row">${badge(result)}<span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(r.regression.map((o) => `${o.caseId}: ${o.action}`).join(' · '))}</small></div>
+            ${r.ado ? `<div><small style="color:var(--${r.ado.sent ? 'pass' : 'fail'})">${r.ado.sent ? '🔗 ADO' : '⚠ ADO not updated'}: ${esc(r.ado.message)}</small></div>` : ''}`);
         } catch (err) {
           lines.push(`<div class="row"><span class="status s-Fail">Not saved</span><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(err.message)}</small></div>`);
         }

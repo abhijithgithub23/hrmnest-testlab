@@ -3,14 +3,17 @@
 // The token is accepted once, checked with ADO, stored encrypted and never sent back
 // (server/ado.js). Pushing is always the tester's click on one bug, the selected bugs
 // or "Push all", after one confirmation (server/adoPush.js). Sync only reads ADO, for the
-// bugs the tester pushed (server/adoSync.js).
+// bugs the tester pushed (server/adoSync.js). A retest goes to ADO with "Save retest"
+// (server/routes/bugs.js); "Send to ADO" here retries one that could not be sent.
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
-const { setting } = require('../db');
+const { get, setting } = require('../db');
 const { audit } = require('../auth');
 const ado = require('../ado');
 const { planPush, pushBugs } = require('../adoPush');
 const { syncUser, syncIntervalSeconds } = require('../adoSync');
+const { sendRetestToAdo, isPushed } = require('../adoRetest');
+const { lastRetest } = require('../workflow');
 
 /** Runs an ADO step; ADO's problems come back as a plain 400 with the message (never a 401: that would sign the page out). */
 async function adoStep(fn) {
@@ -30,7 +33,7 @@ route('GET', '/api/ado/status', 'bugs.view', ({ res, user }) => {
   const c = ado.publicConnection(ado.connectionRow(user?.id));
   const row = ado.connectionRow(user?.id);
   sendJson(res, 200, { connected: !!c && c.status === 'ok', refused: c?.status === 'refused', name: c?.name || '', areaPath: c?.areaPath || '',
-    projectUrl: c?.projectUrl || setting('ado.url'), message: c?.message || '', pushedState: setting('ado.state.pushed'), tag: ado.ADO_TAG,
+    projectUrl: c?.projectUrl || setting('ado.url'), message: c?.message || '', pushedState: setting('ado.state.pushed'), verifiedState: setting('ado.state.verified'), tag: ado.ADO_TAG,
     lastSyncAt: row?.last_sync_at || null, lastSyncMessage: row?.last_sync_message || '', syncEverySeconds: syncIntervalSeconds() });
 });
 
@@ -83,6 +86,23 @@ route('DELETE', '/api/ado/connection', 'signed-in', ({ res, user }) => {
   ado.disconnect(user.id);
   audit(user, 'ado.disconnect', 'user', user.id);
   sendJson(res, 200, { ok: true });
+});
+
+/**
+ * "Send to ADO" on a retest that could not be sent (not connected, ADO unreachable, or ADO changed the
+ * bug meanwhile). Only the bug's LATEST retest: an older result must never overwrite a newer one in ADO.
+ */
+route('POST', '/api/bugs/:id/retests/:retestId/ado', 'ado.write', async ({ res, params, user }) => {
+  testerOnly(user);
+  const bug = get('SELECT * FROM bugs WHERE id = ?', params.id);
+  if (!bug) throw new HttpError(404, 'Bug not found.');
+  if (!isPushed(bug)) throw new HttpError(400, 'Only bugs pushed from Test Lab send their retests to ADO.');
+  const latest = lastRetest(bug.id);
+  if (!latest || latest.id !== Number(params.retestId)) throw new HttpError(400, 'Only the latest retest of a bug can be sent to ADO.');
+  if (String(latest.ado_update || '').startsWith('sent:')) throw new HttpError(400, 'This retest is already in ADO.');
+  const out = await sendRetestToAdo(user, bug.id, latest.id);
+  audit(user, out.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: latest.result, state: out.state || '', message: out.message, resend: true });
+  sendJson(res, 200, out);
 });
 
 /**

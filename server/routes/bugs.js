@@ -2,14 +2,16 @@
 // Bugs, bug ↔ test-case links, retesting and the Retesting queue.
 // Bugs come from Failed cases, are entered by hand, or come from a CSV exported
 // from ADO. Re-importing updates the existing record by ADO ID, so duplicates
-// cannot happen. Pushing bugs to ADO: server/routes/ado.js.
+// cannot happen. Pushing bugs to ADO: server/routes/ado.js. A retest of a bug pushed
+// from Test Lab also updates the ADO bug (server/adoRetest.js).
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
 const { all, get, run, transaction } = require('../db');
-const { audit } = require('../auth');
+const { audit, can } = require('../auth');
 const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified, findSimilarCases, regressionForBug } = require('../workflow');
 const { saveAttachments, buildForResult } = require('./testing');
 const { isEvidenceName, evidenceOf } = require('../evidence');
+const { sendRetestToAdo, isPushed, targetFor } = require('../adoRetest');
 
 function withStatus(bug) {
   const d = retestDecision(bug);
@@ -49,6 +51,8 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   out.evidence = evidenceOf('bug', bug.id);
   // every ADO state Test Lab saw for a bug it pushed (server/adoSync.js), newest first
   try { out.adoHistory = all('SELECT from_state, to_state, changed_by, changed_at, source, seen_at FROM ado_state_history WHERE bug_id = ? ORDER BY id DESC', bug.id); } catch { out.adoHistory = []; }
+  // what a retest does in ADO (pushed bugs only): Verified → UAT, Reopened → Ready To Work, others → comment
+  out.adoTargets = isPushed(bug) ? { Verified: targetFor('Verified'), Reopened: targetFor('Reopened') } : null;
   sendJson(res, 200, out);
 });
 
@@ -179,7 +183,7 @@ route('POST', '/api/bugs/:id/cases', 'bugs.import', ({ res, params, body, user }
 });
 
 // ---------- retest (append-only) + automatic Regression update ----------
-route('POST', '/api/bugs/:id/retests', 'retest.execute', ({ res, params, body, user }) => {
+route('POST', '/api/bugs/:id/retests', 'retest.execute', async ({ res, params, body, user }) => {
   const bug = get('SELECT * FROM bugs WHERE id = ?', params.id); if (!bug) throw new HttpError(404, 'Bug not found.');
   if (!RETEST_RESULTS.includes(body.result)) throw new HttpError(400, `Result must be one of ${RETEST_RESULTS.join(', ')}.`);
   const build = buildForResult(body); if (!build) throw new HttpError(400, 'Choose the environment you retested on.');
@@ -212,11 +216,18 @@ route('POST', '/api/bugs/:id/retests', 'retest.execute', ({ res, params, body, u
     if (createdCase) outcome.unshift({ caseId: createdCase, action: 'test case created from the bug' });
   });
   saveAttachments('retest', retestId, body.attachments, user.id);
-  // ADO write-back is prepared, never sent automatically (needs ado.write + an explicit click per bug; ADO not connected yet)
   const adoComment = `Retest ${body.result} on ${build.environment} build ${build.build_number} by ${user.name}: ${body.actual_result}${body.remarks ? ' — ' + body.remarks : ''}`;
-  run("UPDATE retests SET ado_update = ? WHERE id = ?", `prepared: ${adoComment}`, retestId);
   audit(user, 'retest.record', 'bug', bug.id, { result: body.result, build: build.build_number, regression: outcome });
-  sendJson(res, 200, { id: retestId, regression: outcome, createdCase, adoComment });
+  // A bug pushed from Test Lab: the retest goes to ADO now, with the tester's own connection (server/adoRetest.js).
+  // Any other bug (e.g. from an ADO CSV): the comment is only prepared, never sent.
+  let ado = null;
+  if (isPushed(bug) && can(user, 'ado.write')) {
+    ado = await sendRetestToAdo(user, bug.id, retestId);
+    audit(user, ado.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: body.result, state: ado.state || '', message: ado.message });
+  } else {
+    run("UPDATE retests SET ado_update = ? WHERE id = ?", isPushed(bug) ? 'not sent: you may not send retest results to ADO (permission ado.write).' : `prepared: ${adoComment}`, retestId);
+  }
+  sendJson(res, 200, { id: retestId, regression: outcome, createdCase, adoComment, ado });
 });
 
 module.exports = { upsertBug };
