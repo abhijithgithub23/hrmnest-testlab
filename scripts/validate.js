@@ -270,6 +270,20 @@ async function apiChecks() {
       const report = await call('GET', '/api/report/approvals');
       assert.ok(report.body.rows.some((r) => r[1] === caseId));
     });
+    await check('known test accounts: usernames only (a password is refused), listed until saved, kept next to the copy database', async () => {
+      const realKnown = path.join(ROOT, 'data', 'known-accounts.json');
+      const realBefore = fs.existsSync(realKnown) ? fs.readFileSync(realKnown, 'utf8') : null;
+      const withSecret = await call('POST', '/api/known-accounts', { environment: 'US13', username: 'val.known@example.test', password: 'x' });
+      assert.equal(withSecret.status, 400); assert.match(withSecret.body.error, /never a password/);
+      assert.equal((await call('POST', '/api/known-accounts', { environment: 'US3', username: 'val.known@example.test', name: 'Validation' })).status, 200);
+      const listed = (await call('GET', '/api/known-accounts')).body.accounts.find((a) => a.username === 'val.known@example.test');
+      assert.deepEqual([listed?.environment, listed?.name], ['US3', 'Validation']);
+      assert.ok(!/pass/i.test(JSON.stringify(listed)));
+      assert.ok(fs.existsSync(path.join(dir, 'known-accounts.json')), 'the list is not next to the copy database');
+      assert.equal((await call('DELETE', '/api/known-accounts?environment=US3&username=val.known%40example.test')).status, 200);
+      assert.ok(!(await call('GET', '/api/known-accounts')).body.accounts.some((a) => a.username === 'val.known@example.test'));
+      assert.equal(fs.existsSync(realKnown) ? fs.readFileSync(realKnown, 'utf8') : null, realBefore, 'the real known-accounts list changed');
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);

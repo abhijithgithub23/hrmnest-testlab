@@ -99,6 +99,7 @@ TL.views.logins = async (root) => {
             <small class="muted">Checked ${fmtDate(a.checked_at)}</small></div>`).join('') : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
       </section>
     </div>
+    <section class="panel stack" id="knownBox"></section>
     <details class="panel"><summary><b>All testers</b> <small class="muted">(${testers.length})</small></summary>
       <div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Tester</th><th>Server</th><th>HRMNest username</th><th>HRMNest roles</th></tr></thead><tbody>
       ${testers.flatMap((t) => (t.accounts.length ? t.accounts : [{ environment: '—', username: '—', hrm_role: '' }]).map((a) => `<tr><td>${esc(t.name)}</td><td>${esc(a.environment === '—' ? '—' : envName(a.environment))}</td><td class="mono">${esc(a.username)}</td><td>${esc(a.hrm_role || '—')}</td></tr>`)).join('')}
@@ -119,6 +120,44 @@ TL.views.logins = async (root) => {
   $$('[data-del]', root).forEach((b) => b.addEventListener('click', async () => {
     await api(`/api/testers/${TL.me.id}/accounts/${b.dataset.del}`, undefined, 'DELETE'); toast('Login removed.'); await refreshMe(); route();
   }));
+
+  // ---- known test accounts not saved yet: "Add" fills in the server and username, the tester types only the password ----
+  const drawKnown = async () => {
+    const k = await api('/api/known-accounts').catch(() => ({ accounts: [] }));
+    const byEnv = ['US13', 'US3', 'PRODUCTION'].map((e) => [e, k.accounts.filter((a) => a.environment === e)]);
+    $('#knownBox').innerHTML = `
+      <h2>Known test accounts you have not saved yet <small class="muted">(${k.accounts.length})</small></h2>
+      <p class="muted" style="margin:0">Usernames only — press <b>Add</b>, then type the password above. Test Lab signs in once to check each login; logins in the <b>same organisation</b> work together in a run.</p>
+      ${byEnv.map(([e, list]) => `<div><h3 style="margin:8px 0 4px">${esc(envName(e))} <small class="muted">· ${list.length}</small></h3>
+        ${list.length ? `<div class="table-wrap"><table class="t"><tbody>${list.map((a) => `<tr>
+          <td>${esc(a.name || '—')}</td><td class="mono">${esc(a.username)}</td><td><small class="muted">${esc([a.organisation && `organisation ${a.organisation}`, a.note].filter(Boolean).join(' · '))}</small></td>
+          <td style="white-space:nowrap;text-align:right"><button type="button" class="btn btn-sm btn-primary" data-pick="${esc(e)}|${esc(a.username)}">Add</button>
+            ${/^saved by /.test(a.note) ? '' : `<button type="button" class="btn btn-sm btn-ghost" title="Remove from the known list" data-forget="${esc(e)}|${esc(a.username)}">✕</button>`}</td></tr>`).join('')}</tbody></table></div>`
+        : `<p class="muted" style="margin:0">${e === 'PRODUCTION' ? 'None — only your own Production login, saved with the Production run code.' : 'All saved.'}</p>`}</div>`).join('')}
+      <details><summary class="muted">+ Add a username to this list</summary>
+        <form class="row" id="knownForm" style="margin-top:8px;flex-wrap:wrap">
+          <select name="environment">${['US13', 'US3', 'PRODUCTION'].map((e) => `<option value="${e}">${envName(e)}</option>`).join('')}</select>
+          <input name="username" placeholder="HRMNest username (e-mail)" required style="flex:1;min-width:220px">
+          <input name="name" placeholder="Name (optional)" style="width:160px">
+          <button class="btn btn-sm">Add to list</button></form>
+        <small class="muted">Usernames only — never a password. The list stays on this computer (not in git).</small></details>`;
+    $$('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      const [env, username] = b.dataset.pick.split('|');
+      const form = $('#addLogin'); form.elements.environment.value = env; showCode();
+      form.elements.username.value = username; form.elements.password.value = '';
+      form.scrollIntoView({ block: 'center' }); form.elements.password.focus();
+      toast(`${username} on ${envName(env)} — type its password, then Check and save.`);
+    }));
+    $$('[data-forget]').forEach((b) => b.addEventListener('click', async () => {
+      const [environment, username] = b.dataset.forget.split('|');
+      await api(`/api/known-accounts?${new URLSearchParams({ environment, username })}`, undefined, 'DELETE'); toast('Removed from the known list.'); drawKnown();
+    }));
+    $('#knownForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try { await api('/api/known-accounts', Object.fromEntries(new FormData(e.target))); toast('Added to the known list.'); drawKnown(); } catch (err) { toast(err.message, true); }
+    });
+  };
+  drawKnown();
 };
 
 // ---------- My ADO connection (each tester's own; tester's decisions, 30-Nov-2026) ----------
