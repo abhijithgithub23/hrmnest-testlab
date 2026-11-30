@@ -187,7 +187,12 @@ table.t td.wrap { max-width: 420px; }
 .perm-list { display: grid; gap: 6px; }
 .perm-list label { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .perm-list input { width: auto; }
-.toasts { position: fixed; right: 18px; bottom: 18px; display: grid; gap: 8px; z-index: 50; }
+.confirm-box { width: min(460px, 94vw); }
+.confirm-box .m-head h2 { font-size: 17px; }
+.confirm-box .confirm-msg { margin: 0; line-height: 1.5; }
+/* the messages are a popover (top layer, above an open modal); undo the browser's popover box styles */
+.toasts { position: fixed; inset: auto 18px 18px auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; display: grid; gap: 8px; z-index: 10000; }
+.toasts[popover]:not(:popover-open) { display: none; }
 .toast { background: #12302a; color: #e6f5f0; padding: 10px 14px; border-radius: 11px; box-shadow: 0 10px 30px rgba(0,0,0,.2); max-width: 380px; }
 .toast.err { background: #5b1a14; }
 

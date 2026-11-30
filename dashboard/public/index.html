@@ -76,9 +76,12 @@
 
   <!-- Shared modal and side drawer -->
   <dialog id="modal" class="modal"><div id="modalBody"></div></dialog>
+  <!-- Confirmations (askConfirm / askText): their own dialog, so they can open on top of a form modal -->
+  <dialog id="confirmBox" class="modal confirm-box" aria-labelledby="confirmTitle"><div id="confirmBody"></div></dialog>
   <aside id="drawer" class="drawer" aria-hidden="true"><div id="drawerBody"></div></aside>
   <div id="drawerShade" class="drawer-shade"></div>
-  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <!-- popover: shown in the browser's top layer, so messages stay above an open modal and its blurred backdrop -->
+  <div id="toasts" class="toasts" popover="manual" aria-live="polite"></div>
 
   <script src="js/core.js"></script>
   <script src="js/views-dashboard.js"></script>

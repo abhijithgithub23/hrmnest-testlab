@@ -72,9 +72,16 @@ TL.views.failures = async (root, _rest, params) => {
 
   async function decide(ids, action) {
     let note = '';
-    if (action === 'dismiss') { note = prompt('Why is it not a product bug? (optional — e.g. "server was down")', '') ?? null; if (note === null) return; }
-    if (action === 'bug' && !confirm(`Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'} in Bug Retesting? The case(s) will also be added to the Regression suite (no duplicates).`)) return;
-    if (action === 'reproduce' && !confirm(`Rerun ${ids.length} failed case(s) now? A Chromium window opens on the same server.`)) return;
+    if (action === 'dismiss') {
+      note = await askText({ title: `Dismiss ${ids.length === 1 ? 'this failure' : ids.length + ' failures'}`, label: 'Why is it not a product bug?',
+        placeholder: 'e.g. server was down', confirmLabel: 'Dismiss' });
+      if (note === null) return;
+    }
+    if (action === 'bug' && !await askConfirm({ title: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'}`,
+      message: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'} in Bug Retesting? The case(s) will also be added to the Regression suite (no duplicates).`,
+      confirmLabel: ids.length === 1 ? 'Create bug' : 'Create bugs' })) return;
+    if (action === 'reproduce' && !await askConfirm({ title: 'Rerun failed cases',
+      message: `Rerun ${ids.length} failed case(s) now? A Chromium window opens on the same server.`, confirmLabel: 'Rerun now' })) return;
     try {
       const body = { ids, action, note };
       if (action === 'reproduce') Object.assign(body, JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
