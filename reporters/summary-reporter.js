@@ -133,6 +133,7 @@ class SummaryReporter {
     const error = maskEmails(SECRET_VALUES.reduce((t, s) => t.split(s).join('•••'),
       result.errors.map((e) => (e.message || '').replace(/\u001b\[[0-9;]*m/g, '')).join('\n'))).slice(0, 1500);
     const shot = (result.attachments || []).find((a) => a.name === 'screenshot' && a.path);
+    const video = (result.attachments || []).find((a) => a.name === 'video' && a.path);   // recording of the failing test
     const status = result.status === 'passed' ? 'Passed' : result.status === 'skipped' ? 'Skipped' : 'Failed';
     const failed = status === 'Failed' ? failureDetails(result, error) : null;
     this.rows.push({
@@ -147,6 +148,7 @@ class SummaryReporter {
       durationSec: Math.round(result.duration / 100) / 10,
       // stored relative to the run folder, e.g. "artifacts/<test>/test-failed-1.png"
       screenshot: shot ? path.relative(path.resolve(process.env.RUN_DIR || '.'), shot.path).replace(/\\/g, '/') : '',
+      video: video && status === 'Failed' ? path.relative(path.resolve(process.env.RUN_DIR || '.'), video.path).replace(/\\/g, '/') : '',
       error,
       failureType: status === 'Failed' ? (note('Failure type') || guessFailureType(error)) : '',
     });

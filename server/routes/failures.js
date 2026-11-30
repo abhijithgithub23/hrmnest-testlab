@@ -9,12 +9,25 @@ const { route, sendJson, HttpError } = require('../http');
 const { all, get, run } = require('../db');
 const { audit } = require('../auth');
 const { decideBug, decideDismiss } = require('../autobug');
+const { evidenceOf, ensureFailureEvidence, isEvidenceName } = require('../evidence');
+const { saveAttachments } = require('./testing');
 
-/** One review line with its test case name. */
+/** One review line with its test case name and its evidence (screenshot / recording). */
 function withCase(r) {
   const tc = get('SELECT scenario, module, priority FROM test_cases WHERE case_id = ?', r.case_id) || {};
-  return { ...r, scenario: tc.scenario || '', module: tc.module || '', priority: tc.priority || '' };
+  if (['new', 'reproducing'].includes(r.status)) ensureFailureEvidence(r);   // older failures: fetch it from the run folder once
+  return { ...r, scenario: tc.scenario || '', module: tc.module || '', priority: tc.priority || '', evidence: evidenceOf('failure', r.id) };
 }
+
+/** Adds a screenshot or recording to a failure (required before "Create bug" when the run kept none). */
+route('POST', '/api/failures/:id/evidence', 'bugs.view', ({ res, params, body, user }) => {
+  const r = get('SELECT * FROM failure_reviews WHERE id = ?', params.id); if (!r) throw new HttpError(404, 'Failed case not found.');
+  const files = [].concat(body.attachments || []).filter((f) => isEvidenceName(f.name));
+  if (!files.length) throw new HttpError(400, 'Attach a screenshot or a screen recording (PNG, JPG, GIF, WEBP, WEBM or MP4).');
+  const ids = saveAttachments('failure', r.id, files, user.id);
+  audit(user, 'failure.evidence', 'failure', r.id, { files: files.map((f) => f.name) });
+  sendJson(res, 200, { added: ids.length, evidence: evidenceOf('failure', r.id) });
+});
 
 // Open = waiting for the tester (new, or a reproduce still running)
 route('GET', '/api/failures', 'bugs.view', ({ res, query }) => {

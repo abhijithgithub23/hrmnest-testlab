@@ -22,6 +22,7 @@
 // ------------------------------------------------------------------
 const { all, get, run, setting, settingList } = require('./db');
 const { lastRetest, lastVerified, NEW_CASE_STATE, isBaselineCase, recordNewCase, changeCaseStates } = require('./workflow');
+const { evidenceOf, ensureFailureEvidence, linkAttachments } = require('./evidence');
 
 // ---- one-time additions (safe to repeat) ----
 for (const sql of [
@@ -88,11 +89,18 @@ function decideBug(reviewId, user) {
   const r = get('SELECT * FROM failure_reviews WHERE id = ?', reviewId);
   if (!r) return { error: 'Not found.' };
   if (r.status === 'bug') return { action: 'already', bugId: r.bug_id };
+  // Evidence is mandatory (tester's rule, 30-Nov-2026): no bug without a screenshot or recording of the failure
+  ensureFailureEvidence(r);
+  const evidence = evidenceOf('failure', r.id);
+  if (!evidence.length) return { action: 'needs-evidence', why: `${r.case_id} has no screenshot or recording yet — add one with 📎 first.` };
   let steps = [];
   try { steps = r.steps ? JSON.parse(r.steps) : []; } catch { /* older entry without steps */ }
   const out = bugFromFailure({ caseId: r.case_id, environment: r.environment, build: r.build, buildId: r.build_id, actual: r.actual,
     expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
-  if (out.bugId) run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
+  if (out.bugId) {
+    run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
+    out.evidence = linkAttachments(evidence.map((a) => a.id), 'bug', out.bugId);   // saved with the bug report
+  }
   return out;
 }
 

@@ -27,13 +27,16 @@ TL.views.failures = async (root, _rest, params) => {
       <button class="btn btn-sm" data-act="reproduce" disabled>↻ Try to reproduce</button>
       <button class="btn btn-sm" data-act="dismiss" disabled>✕ Dismiss</button></div>` : ''}
     <div class="panel" style="padding:0"><div class="table-wrap"><table class="t">
-      <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
+      <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Evidence</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
       <tbody>${list.map((r) => `<tr>
         ${view === 'open' ? `<td><input type="checkbox" class="failSel" value="${r.id}" style="width:auto" ${r.status === 'reproducing' ? 'disabled' : ''}></td>` : ''}
         <td class="cid">${esc(r.case_id)}</td>
         <td class="wrap">${esc(r.scenario || '')}<br><small class="muted">${esc(r.module || '')}${r.source === 'manual' ? ' · manual' : ''}</small></td>
         <td><b>${esc(String(r.environment || '').toUpperCase())}</b><br><small class="mono">${esc(r.build || '')}</small></td>
         <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small></td>
+        <td style="white-space:nowrap">${(r.evidence || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank" title="${esc(a.original_name)}">${a.kind === 'video' ? '🎥' : '📷'}</a>`).join(' ')
+          || '<span class="evidence-missing" title="A screenshot or recording is required before Create bug">No proof</span>'}
+          ${view === 'open' ? `<button class="btn btn-sm btn-ghost" data-proof="${r.id}" title="Add a screenshot or screen recording">📎</button>` : ''}</td>
         <td><small>${esc(r.failure_type || '')}</small></td>
         <td>${r.occurrences}×<br><small class="muted">${esc(fmtDate(r.last_seen_at))}</small></td>
         <td>${state(r)}</td>
@@ -42,8 +45,21 @@ TL.views.failures = async (root, _rest, params) => {
           <button class="btn btn-sm" data-one="reproduce" data-id="${r.id}" title="Rerun this case on ${esc(String(r.environment).toUpperCase())}">↻</button>
           <button class="btn btn-sm" data-one="dismiss" data-id="${r.id}" title="Not a product bug">✕</button>`}</td>`
           : `<td><small>${esc(r.decided_by || '')}<br>${esc(fmtDate(r.decided_at))}${r.decision_note ? `<br><i>${esc(r.decision_note)}</i>` : ''}</small></td>`}
-      </tr>`).join('') || `<tr><td colspan="9" class="empty">${view === 'open' ? 'No failed cases waiting for you. 🎉' : 'Nothing decided yet.'}</td></tr>`}</tbody>
-    </table></div></div>`;
+      </tr>`).join('') || `<tr><td colspan="10" class="empty">${view === 'open' ? 'No failed cases waiting for you. 🎉' : 'Nothing decided yet.'}</td></tr>`}</tbody>
+    </table></div></div>
+    <input type="file" id="proofFile" multiple accept="${EVIDENCE_ACCEPT}" class="hidden">`;
+
+  // 📎 Add a screenshot / recording to a failure (mandatory before Create bug)
+  let proofFor = null;
+  $$('[data-proof]').forEach((b) => b.addEventListener('click', () => { proofFor = Number(b.dataset.proof); $('#proofFile').value = ''; $('#proofFile').click(); }));
+  $('#proofFile').addEventListener('change', async () => {
+    try {
+      requireEvidence($('#proofFile'), 'of the failure');
+      const r = await api(`/api/failures/${proofFor}/evidence`, { attachments: await readFiles($('#proofFile')) });
+      toast(`${r.added} file(s) saved as evidence.`);
+      await TL.views.failures(root, _rest, params);
+    } catch (err) { toast(err.message, true); }
+  });
 
   const selected = () => $$('.failSel:checked').map((b) => Number(b.value));
   const refreshBar = () => {
@@ -64,10 +80,10 @@ TL.views.failures = async (root, _rest, params) => {
       if (action === 'reproduce') Object.assign(body, JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
       const { results } = await api('/api/failures/decide', body);
       const by = (a) => results.filter((r) => r.action === a).length;
-      const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.`
+      const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.${by('needs-evidence') ? ` ${by('needs-evidence')} not created: no screenshot or recording yet — add one with 📎 (${results.filter((r) => r.action === 'needs-evidence').map((r) => r.caseId).join(', ')}).` : ''}`
         : action === 'reproduce' ? `${by('reproducing')} case(s) rerunning${by('manual') ? `; ${by('manual')} not automated — retest by hand` : ''}${by('error') ? `; ${by('error')} could not start: ${results.find((r) => r.action === 'error').why}` : ''}. The result appears here when the run finishes.`
         : `${results.length} dismissed.`;
-      toast(msg, by('error') > 0);
+      toast(msg, by('error') > 0 || by('needs-evidence') > 0);
       await refreshFailureBadge();
       await TL.views.failures(root, _rest, params);
     } catch (err) { toast(err.message, true); }

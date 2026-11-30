@@ -26,10 +26,11 @@ function sendJson(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
-function readBody(req, limitBytes = 15 * 1024 * 1024) {
+// 80 MB: screen recordings are evidence for failures (sent as base64, about 1/3 larger than the files)
+function readBody(req, limitBytes = 80 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > limitBytes) { reject(new HttpError(413, 'Upload too large (max 15 MB).')); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > limitBytes) { reject(new HttpError(413, 'Upload too large (max 80 MB in total).')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { const text = Buffer.concat(chunks).toString('utf8'); resolve(text ? JSON.parse(text) : {}); } catch { reject(new HttpError(400, 'Invalid JSON.')); } });
   });
 }

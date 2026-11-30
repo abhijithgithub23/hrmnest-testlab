@@ -10,7 +10,8 @@ const { STATE_LABELS, NEW_CASE_STATE, recordNewCase } = require('../workflow');
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];
 const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref'];
-const ATTACH_DIR = path.resolve(__dirname, '../../data/attachments');
+// next to the database (data/attachments for the real one; a demo / validation copy keeps its own)
+const { ATTACH_DIR, isEvidenceName, linkAttachments } = require('../evidence');
 
 /** Saves base64 uploads [{name, data}] and links them to an execution or retest. */
 function saveAttachments(ownerType, ownerId, files, userId) {
@@ -211,9 +212,13 @@ route('POST', '/api/executions', 'executions.record', ({ res, body, user }) => {
   const build = buildForResult(body);
   if (!build) throw new HttpError(400, 'Choose the environment you tested.');
   if (['Fail', 'Blocked'].includes(body.status) && !String(body.actual_result || '').trim()) throw new HttpError(400, 'Describe the actual result for Fail or Blocked.');
+  // Evidence is mandatory for a failure (tester's rule, 30-Nov-2026)
+  if (body.status === 'Fail' && !(body.attachments || []).some((f) => isEvidenceName(f.name))) {
+    throw new HttpError(400, 'Attach a screenshot or a screen recording of the failure (PNG, JPG, GIF, WEBP, WEBM or MP4) — it is required for Fail.');
+  }
   const info = run(`INSERT INTO executions (case_id, suite_id, build_id, environment, tester_id, tester_label, status, actual_result, remarks, source)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual')`, body.case_id, body.suite_id || null, build.id, build.environment, user.id, user.name, body.status, body.actual_result || '', body.remarks || '');
-  saveAttachments('execution', info.lastInsertRowid, body.attachments, user.id);
+  const attachmentIds = saveAttachments('execution', info.lastInsertRowid, body.attachments, user.id);
   audit(user, 'execution.record', 'case', body.case_id, { status: body.status, build: build.build_number });
   // Failed → the tester decides first (Failed cases list): Create bug / Try to reproduce / Dismiss (tester's rule, 29-Nov)
   let review = null;
@@ -221,13 +226,14 @@ route('POST', '/api/executions', 'executions.record', ({ res, body, user }) => {
     const { recordFailure } = require('../autobug');
     review = recordFailure({ caseId: body.case_id, environment: build.environment, build: build.build_number, buildId: build.id,
       actual: body.actual_result, failureType: body.failure_type || 'Application defect', source: 'manual' });
+    linkAttachments(attachmentIds, 'failure', review.reviewId);   // the evidence travels with the failure to the bug
   }
   sendJson(res, 200, { id: info.lastInsertRowid, review });
 });
 
 route('GET', '/api/attachments/:id', 'signed-in', ({ res, params, user }) => {
   const a = get('SELECT * FROM attachments WHERE id = ?', params.id); if (!a) throw new HttpError(404, 'Not found.');
-  if (!can(user, a.owner_type === 'retest' ? 'bugs.view' : 'cases.view')) throw new HttpError(403, 'Not permitted.');
+  if (!can(user, ['retest', 'failure', 'bug'].includes(a.owner_type) ? 'bugs.view' : 'cases.view')) throw new HttpError(403, 'Not permitted.');
   sendFile(res, ATTACH_DIR, a.file_path, { 'Content-Disposition': `inline; filename="${String(a.original_name).replace(/"/g, '')}"` });
 });
 

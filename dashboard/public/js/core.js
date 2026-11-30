@@ -96,9 +96,25 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawe
 /** Reads chosen files as [{name, data(base64)}] for screenshots / attachments. */
 function readFiles(input) {
   return Promise.all([...(input?.files || [])].slice(0, 5).map((f) => new Promise((resolve, reject) => {
-    if (f.size > 8 * 1024 * 1024) return reject(new Error(`${f.name} is larger than 8 MB.`));
+    if (f.size > 50 * 1024 * 1024) return reject(new Error(`${f.name} is larger than 50 MB.`));
     const r = new FileReader(); r.onload = () => resolve({ name: f.name, data: r.result }); r.onerror = reject; r.readAsDataURL(f);
   })));
+}
+
+// ---------- evidence: screenshots and screen recordings (mandatory for failures, 30-Nov-2026) ----------
+const EVIDENCE_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,video/webm,video/mp4,.png,.jpg,.jpeg,.gif,.webp,.webm,.mp4';
+const isEvidenceFile = (name) => /\.(png|jpe?g|gif|webp|webm|mp4)$/i.test(String(name || ''));
+/** Throws when none of the chosen files is a screenshot or recording. */
+function requireEvidence(input, what) {
+  if (![...(input?.files || [])].some((f) => isEvidenceFile(f.name))) throw new Error(`Attach a screenshot or a screen recording as proof ${what} (PNG, JPG, GIF, WEBP, WEBM or MP4).`);
+}
+/** Screenshots shown as pictures, recordings as playable videos; click a picture to open it full size. */
+function evidenceHtml(list) {
+  const items = (list || []).filter((a) => isEvidenceFile(a.original_name));
+  if (!items.length) return '';
+  return `<div class="evidence">${items.map((a) => (/\.(webm|mp4)$/i.test(a.original_name)
+    ? `<figure><video src="/api/attachments/${a.id}" controls preload="metadata"></video><figcaption>🎥 ${esc(a.original_name)}</figcaption></figure>`
+    : `<figure><a href="/api/attachments/${a.id}" target="_blank" title="Open full size"><img src="/api/attachments/${a.id}" alt="Screenshot ${esc(a.original_name)}" loading="lazy"></a><figcaption>📷 ${esc(a.original_name)}</figcaption></figure>`)).join('')}</div>`;
 }
 
 /** Options for a <select> from rows. */

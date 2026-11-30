@@ -9,6 +9,7 @@ const { all, get, run, transaction, setting } = require('../db');
 const { audit } = require('../auth');
 const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified } = require('../workflow');
 const { saveAttachments, buildForResult } = require('./testing');
+const { isEvidenceName, evidenceOf } = require('../evidence');
 
 function withStatus(bug) {
   const d = retestDecision(bug);
@@ -48,6 +49,8 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   out.retests = all(`SELECT r.*, b.build_number, u.name AS tester FROM retests r LEFT JOIN builds b ON b.id = r.build_id LEFT JOIN users u ON u.id = r.tester_id
                      WHERE r.bug_id = ? ORDER BY r.id DESC`, bug.id);
   for (const r of out.retests) r.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'retest' AND owner_id = ?", r.id);
+  // proof of the failure (screenshot / recording), linked when the bug was created from Failed cases
+  out.evidence = evidenceOf('bug', bug.id);
   sendJson(res, 200, out);
 });
 
@@ -143,6 +146,10 @@ route('POST', '/api/bugs/:id/retests', 'retest.execute', ({ res, params, body, u
   if (!RETEST_RESULTS.includes(body.result)) throw new HttpError(400, `Result must be one of ${RETEST_RESULTS.join(', ')}.`);
   const build = buildForResult(body); if (!build) throw new HttpError(400, 'Choose the environment you retested on.');
   if (!String(body.actual_result || '').trim()) throw new HttpError(400, 'Describe the actual result you observed.');
+  // Proof is mandatory when the retest decides the bug: Verified (it is fixed) or Reopened (it persists) — tester's rule, 30-Nov-2026
+  if (['Verified', 'Reopened'].includes(body.result) && !(body.attachments || []).some((f) => isEvidenceName(f.name))) {
+    throw new HttpError(400, `Attach a screenshot or a screen recording as proof for "${body.result}" (PNG, JPG, GIF, WEBP, WEBM or MP4).`);
+  }
   const caseIds = [].concat(body.case_ids || []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);
   for (const c of caseIds) if (!get('SELECT 1 FROM test_cases WHERE case_id = ?', c)) throw new HttpError(404, `Test case ${c} does not exist.`);
   const wantsNewCase = !!body.new_case?.scenario?.trim();

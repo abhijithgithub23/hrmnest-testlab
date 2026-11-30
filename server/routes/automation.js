@@ -12,6 +12,7 @@ const { all, get, run, isTestLabAdmin } = require('../db');
 const { STATE_LABELS } = require('../workflow');
 const { can, audit } = require('../auth');
 const { registerAutomatedCases, recordFailure, recordReproduce } = require('../autobug');
+const { saveRunEvidence } = require('../evidence');
 const { moduleName } = require('../modules');
 const { runsOneAtATime } = require('../../config/parallel');
 
@@ -89,11 +90,17 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
     stored += info.changes;
     if (!info.changes) continue;                       // this result was stored before
     // A "Try to reproduce" rerun: record whether the failure came back (no new review line)
-    if (recordReproduce(runId, t.id, status)) continue;
+    const reproReview = get("SELECT id FROM failure_reviews WHERE repro_run_id = ? AND case_id = ? AND status = 'reproducing'", runId, t.id);
+    if (recordReproduce(runId, t.id, status)) {
+      if (status === 'Fail' && reproReview) saveRunEvidence(runId, t.id, info.lastInsertRowid, reproReview.id);   // proof that it came back
+      continue;
+    }
     // Failed → the tester is informed first (Failed cases list); a bug is created only on their choice
     if (autoBugs && status === 'Fail') {
       const r = recordFailure({ caseId: t.id, environment: env, build: s.build, buildId, actual: t.actual, expected: t.expected,
         steps: t.steps, failureType: t.failureType, runId, source: 'automation' });
+      // the screenshot and video Playwright took of the failure: kept with the result and the failure (→ the bug)
+      saveRunEvidence(runId, t.id, info.lastInsertRowid, r.reviewId);
       bugs.push({ caseId: t.id, ...r });
     }
   }

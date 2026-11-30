@@ -110,13 +110,15 @@ TL.openBug = async (id, onChange) => {
       <section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
       ${b.expected_result || b.actual_result ? `<section><h3>Expected result</h3><div class="pre">${esc(b.expected_result) || '<span class="muted">—</span>'}</div></section>
       <section><h3>Actual result</h3><div class="pre" style="color:var(--fail)">${esc(b.actual_result) || '<span class="muted">—</span>'}</div></section>` : ''}
+      ${b.source === 'auto' || (b.evidence || []).length ? `<section><h3>Evidence (${(b.evidence || []).length})</h3>${evidenceHtml(b.evidence) || '<p class="evidence-missing">No screenshot or recording saved with this bug.</p>'}</section>` : ''}
       <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
         ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
       <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r) => `
         <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
           <small class="muted">${esc(r.tester || '')} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
           <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
-          ${(r.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
+          ${evidenceHtml(r.attachments)}
+          ${(r.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
           ${r.ado_update && r.ado_update !== 'none' ? `<small class="muted">ADO: ${esc(r.ado_update.replace(/^prepared: /, 'prepared comment — not sent: '))}</small>` : ''}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
     </div>`);
   $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
@@ -164,10 +166,12 @@ function openRetest(b, onDone) {
     </section>
 
     <label>Remarks<input name="remarks"></label>
-    <label>Screenshot / attachment<input type="file" id="rtFiles" multiple accept="image/*,.pdf,.txt,.log,.zip"></label>`, {
+    <label>Proof: screenshot or screen recording <small class="muted">(required for Pass / Verified and Fail / Reopened)</small>
+      <input type="file" id="rtFiles" multiple accept="${EVIDENCE_ACCEPT},.pdf,.txt,.log,.zip"></label>`, {
     wide: true, submitLabel: 'Save retest',
     onSubmit: async (f) => {
       const result = $('#rtChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
+      if (['Verified', 'Reopened'].includes(result)) requireEvidence($('#rtFiles'), `for "${result}"`);
       const attachments = await readFiles($('#rtFiles'));
       const newCase = $('#mkCase').checked ? { scenario: f.get('nc_scenario'), steps: f.get('nc_steps'), expected: f.get('nc_expected'), module: f.get('nc_module'), priority: f.get('nc_priority') } : null;
       const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: f.get('case_ids').split(',').map((s) => s.trim()).filter(Boolean),
@@ -199,16 +203,20 @@ function openBulkRetest(bugs, onDone) {
       <div class="row" style="margin-top:4px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="Regression" checked style="width:auto"> Regression Suite</label>
       <label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="E2E" style="width:auto"> E2E</label></div></div>
     <label>Remarks<input name="remarks"></label>
-    <p class="muted" style="font-size:12.5px">Tip: if the bugs had different outcomes, retest them one by one instead.</p>`, {
+    <label>Proof: screenshot or screen recording <small class="muted">(required for Pass / Verified and Fail / Reopened; saved with each bug)</small>
+      <input type="file" id="bkFiles" multiple accept="${EVIDENCE_ACCEPT}"></label>
+    <p class="muted" style="font-size:12.5px">Tip: if the bugs had different outcomes, retest them one by one instead — each with its own proof.</p>`, {
     wide: true, submitLabel: `Save retest for ${bugs.length} bug(s)`,
     onSubmit: async (f) => {
       const result = $('#bkChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
+      if (['Verified', 'Reopened'].includes(result)) requireEvidence($('#bkFiles'), `for "${result}"`);
+      const attachments = await readFiles($('#bkFiles'));
       const lines = [];
       for (const b of bugs) {
         const newCase = $('#bkMake').checked && !b.cases.length
           ? { scenario: `Bug ${b.ado_id || b.id} does not happen again: ${b.title}`, steps: '', expected: `The problem described in bug ${b.ado_id || b.id} no longer happens.`, module: b.module } : null;
         try {
-          const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks') });
+          const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
           lines.push(`<div class="row">${badge(result)}<span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(r.regression.map((o) => `${o.caseId}: ${o.action}`).join(' · '))}</small></div>`);
         } catch (err) {
           lines.push(`<div class="row"><span class="status s-Fail">Not saved</span><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(err.message)}</small></div>`);

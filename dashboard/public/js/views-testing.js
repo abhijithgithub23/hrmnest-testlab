@@ -145,7 +145,8 @@ async function openCase(caseId, onChange) {
         <div class="h"><div class="row">${badge(e.status === 'Skipped' ? 'Not Run' : e.status)}<b>${esc(e.environment || '')} ${esc(e.build_number || '')}</b><span class="muted">${esc(e.suite || '')}</span><span class="spacer"></span><small class="muted">${fmtDate(e.created_at)}</small></div>
           <small class="muted">${esc(e.tester_label || '')}${e.source === 'automation' ? ' · automated' : e.source === 'import' ? ' · imported history' : ''}</small>
           ${e.actual_result ? `<div class="pre">${esc(e.actual_result)}</div>` : ''}${e.remarks ? `<small class="muted pre">${esc(e.remarks)}</small>` : ''}
-          ${(e.attachments || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
+          ${evidenceHtml(e.attachments)}
+          ${(e.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
       ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}</small>`).join('<br>')}</section>` : ''}
       <section><h3>State history</h3>${(c.stateHistory || []).map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>') || '<p class="muted">No state changes yet.</p>'}
         <p><a href="#/approvals?state=${esc(c.state || 'active')}">Change the state on the Approvals screen</a></p></section>
@@ -227,10 +228,12 @@ async function openExecute(caseId, suite, onDone) {
       ${['Pass', 'Fail', 'Blocked', 'Not Run'].map((s) => `<button type="button" class="choice ${s.replace(' ', '')}" data-s="${s}">${s}</button>`).join('')}</div></div>
     <label>Actual result<textarea name="actual_result" placeholder="What actually happened (required for Fail and Blocked)"></textarea></label>
     <label>Remarks<input name="remarks"></label>
-    <label>Screenshots / attachments<input type="file" name="files" id="execFiles" multiple accept="image/*,.pdf,.txt,.log,.zip"></label>`, {
+    <label>Proof: screenshot or screen recording <small class="muted">(required for Fail — it is saved with the bug)</small>
+      <input type="file" name="files" id="execFiles" multiple accept="${EVIDENCE_ACCEPT},.pdf,.txt,.log,.zip"></label>`, {
     wide: true, submitLabel: 'Save result',
     onSubmit: async (f) => {
       const status = $('#statusChoices .on')?.dataset.s; if (!status) throw new Error('Choose a result.');
+      if (status === 'Fail') requireEvidence($('#execFiles'), 'of the failure');
       const attachments = await readFiles($('#execFiles'));
       const saved = await api('/api/executions', { case_id: c.case_id, environment: TL.env, suite_id: Number(f.get('suite_id')) || null, status, actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
       // A Fail goes to "Failed cases" first: the tester decides there (Create bug / Try to reproduce / Dismiss)

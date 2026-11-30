@@ -26,6 +26,10 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const REAL_DB = path.join(ROOT, 'data', 'testlab.db');
+const REAL_ATTACH = path.join(ROOT, 'data', 'attachments');
+// a 1×1 PNG, used as the screenshot evidence in the checks
+const PNG = (name) => ({ name, data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' });
+const fileCount = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir).length : 0);
 let passed = 0;
 const failures = [];
 
@@ -145,8 +149,14 @@ async function apiChecks() {
       assert.deepEqual(r.body.byState, { active: 1 });
       assert.equal((await call('GET', '/api/cases/SMK-LGN-02')).body.state, 'active');
     });
+    await check('a manual Fail without a screenshot or recording is refused (evidence is mandatory)', async () => {
+      const r = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'x' });
+      assert.equal(r.status, 400); assert.match(r.body.error, /screenshot or a screen recording/);
+      const txt = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'x', attachments: [{ name: 'notes.txt', data: 'data:text/plain;base64,eA==' }] });
+      assert.equal(txt.status, 400, 'a text file was accepted as evidence');
+    });
     await check('the case list has the expected result and the actual result of the latest execution', async () => {
-      const exec = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'An error toast appeared: "Something went wrong".' });
+      const exec = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'An error toast appeared: "Something went wrong".', attachments: [PNG('failure.png')] });
       assert.equal(exec.status, 200, JSON.stringify(exec.body));
       const row = (await call('GET', `/api/cases?q=${caseId}`)).body.find((r) => r.case_id === caseId);
       assert.equal(row.expected, 'The leave is applied.');
@@ -163,6 +173,21 @@ async function apiChecks() {
       assert.equal(bug.expected_result, 'The leave is applied.');
       assert.equal(bug.actual_result, 'An error toast appeared: "Something went wrong".');
       assert.match(bug.repro_steps, /Steps to reproduce/); assert.match(bug.repro_steps, /1\. Open Leave/); assert.match(bug.repro_steps, /Server: US13/);
+      assert.equal(bug.evidence.length, 1, 'the screenshot is not saved with the bug');
+      assert.equal(bug.evidence[0].kind, 'image');
+      const file = await fetch(`${base}/api/attachments/${bug.evidence[0].id}`, { headers: { 'X-Tester': String(tester) } });
+      assert.equal(file.status, 200); assert.equal(file.headers.get('content-type'), 'image/png');
+    });
+    await check('a retest needs proof for Verified and for Reopened; Blocked does not', async () => {
+      const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.case_id === caseId).bug_id;
+      for (const result of ['Verified', 'Reopened']) {
+        const r = await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: 'validation' });
+        assert.equal(r.status, 400, `${result} without proof was saved`); assert.match(r.body.error, /proof/);
+      }
+      assert.equal((await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Reopened', actual_result: 'still there', attachments: [PNG('retest.png')] })).status, 200);
+      assert.equal((await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Blocked', actual_result: 'server down' })).status, 200);
+      const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
+      assert.equal(bug.retests.find((x) => x.result === 'Reopened').attachments.length, 1);
     });
     await check('existing test cases are still Active (only the validation cases changed)', async () => {
       const r = await call('GET', '/api/approvals?state=active');
@@ -239,6 +264,7 @@ async function ruleChecks() {
   const { get, all, db } = require('../server/db');
   const { registerAutomatedCases, recordFailure, decideBug } = require('../server/autobug');
   const { changeCaseStates, approveCases } = require('../server/workflow');
+  const { storeFile, evidenceOf } = require('../server/evidence');
   const baselineId = require('../config/approval-baseline.json').caseIds[0];
   const fake = (id, tags = []) => ({ id, name: `Validation ${id}`, tags, file: 'validation.spec.js', phase: 'smoke', module: 'Validation' });
   const suiteOf = (kind) => get('SELECT id FROM suites WHERE kind = ?', kind).id;
@@ -278,11 +304,22 @@ async function ruleChecks() {
       approveCases(['E2E-VAL-904'], '', { name: 'validation' }, new Set(['E2E-VAL-904']), [suiteOf('E2E')]);
       assert.deepEqual(listedIn('E2E-VAL-904'), ['E2E']);
     });
-    await check('Create bug on an automated failure uses the recorded steps, expected and actual result', () => {
+    await check('Create bug is refused while the failure has no screenshot or recording', () => {
       changeCaseStates(['E2E-VAL-901'], 'active', '', { name: 'validation' }, new Set(['E2E-VAL-901']));
       const { reviewId } = recordFailure({ caseId: 'E2E-VAL-901', environment: 'US13', build: '3.7.18', actual: '"Leave applied" was not found on the page',
         expected: '"Leave applied" is visible', steps: ['Open /app/leave', 'Click the "Apply" button', 'Check that "Leave applied" is visible   ← failed here'], source: 'automation', runId: 'validation' });
       const out = decideBug(reviewId, { id: null, name: 'validation' });
+      assert.equal(out.action, 'needs-evidence'); assert.equal(out.bugId, undefined);
+      assert.equal(get('SELECT COUNT(*) n FROM bugs').n, 0, 'a bug was created without evidence');
+    });
+    await check('Create bug on an automated failure uses the recorded steps, expected and actual result, and keeps the evidence', () => {
+      const reviewId = get("SELECT id FROM failure_reviews WHERE case_id = 'E2E-VAL-901'").id;
+      const shot = path.join(dir, 'shot.png'); fs.writeFileSync(shot, Buffer.from(PNG('x').data.split(',')[1], 'base64'));
+      const video = path.join(dir, 'video.webm'); fs.writeFileSync(video, 'not a real video');
+      storeFile('failure', reviewId, shot, 'E2E-VAL-901-test-failed-1.png'); storeFile('failure', reviewId, video, 'E2E-VAL-901-video.webm');
+      const out = decideBug(reviewId, { id: null, name: 'validation' });
+      assert.deepEqual(evidenceOf('bug', out.bugId).map((a) => a.kind).sort(), ['image', 'video']);
+      assert.ok(fs.existsSync(path.join(dir, 'attachments')), 'evidence not stored next to the copy database');
       const bug = get('SELECT * FROM bugs WHERE id = ?', out.bugId);
       assert.equal(bug.expected_result, '"Leave applied" is visible');
       assert.equal(bug.actual_result, '"Leave applied" was not found on the page');
@@ -298,9 +335,11 @@ async function ruleChecks() {
 
 (async () => {
   const before = fingerprint(REAL_DB);
+  const attachBefore = fileCount(REAL_ATTACH);
   await ruleChecks();
   await apiChecks();
   await check('the real database was not touched', () => assert.equal(fingerprint(REAL_DB), before));
+  await check('no evidence file was written into the real data/attachments folder', () => assert.equal(fileCount(REAL_ATTACH), attachBefore));
   console.log(`\n${passed} passed, ${failures.length} failed`);
   process.exit(failures.length ? 1 : 0);
 })();
