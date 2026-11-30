@@ -662,6 +662,57 @@ async function apiChecks() {
         const after = await bugById(csv.id);
         assert.equal(after.pending, true); assert.match(after.queue_reason, /Changed in ADO after verification/);
       });
+      // ---------- verified in ADO (tester's rule, 30-Nov-2026): ADO is the source of truth ----------
+      await check('Verified in ADO: a pushed bug a tester moves to UAT in ADO itself goes to the Verified tab, once, without writing to ADO; Ready To Work brings it back', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: verified in ADO', attachments: [PNG('in-ado.png')] });
+        assert.equal(added.status, 200, JSON.stringify(added.body));
+        const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(line.ok, true, JSON.stringify(line));
+        const inVerified = async () => (await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === added.body.id);
+        const inPending = async () => (await call('GET', '/api/bugs?view=pending')).body.some((x) => x.id === added.body.id);
+        assert.equal(await inPending(), true); assert.equal(await inVerified(), false);
+        await wait(1100);
+        fakeAdo.state.devChange(line.adoId, { 'System.State': 'UAT' }, 'Lead One');
+        const item = fakeAdo.state.items.get(Number(line.adoId));
+        const revInAdo = item.rev; const commentsInAdo = (item.comments || []).length;
+        await call('POST', '/api/ado/sync', { ids: [added.body.id] });   // the automatic sync may have done it already
+        const saved = await bugById(added.body.id);
+        assert.equal(saved.ado_state, 'UAT');
+        assert.equal(saved.pending, false, saved.queue_reason); assert.match(saved.queue_reason, /Verified in ADO \("UAT"\)/);
+        assert.equal(await inVerified(), true, 'not in the Verified tab'); assert.equal(await inPending(), false, 'still in Pending retests');
+        assert.equal(saved.retests.length, 1); assert.equal(saved.retests[0].result, 'Verified');
+        assert.match(saved.retests[0].actual_result, /Verified in ADO: moved to "UAT" by Lead One/); assert.match(saved.retests[0].ado_update, /verified in ADO/);
+        assert.ok(copyDb("SELECT COUNT(*) n FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE s.kind = 'Regression' AND sc.added_from_bug_id = ?", added.body.id).n >= 1, 'its case did not join Regression');
+        await wait(2500);   // the automatic sync runs again: nothing more is recorded, nothing is written to ADO
+        assert.equal((await bugById(added.body.id)).retests.length, 1, 'recorded twice');
+        assert.equal(item.rev, revInAdo, 'Test Lab changed the bug in ADO'); assert.equal((item.comments || []).length, commentsInAdo, 'Test Lab commented in ADO');
+        fakeAdo.state.devChange(line.adoId, { 'System.State': 'Ready To Work' }, 'Lead One');
+        await call('POST', '/api/ado/sync', { ids: [added.body.id] });
+        const back = await bugById(added.body.id);
+        assert.equal(back.pending, true); assert.match(back.queue_reason, /Back in "Ready To Work" in ADO/);
+        assert.equal(await inVerified(), false);
+      });
+      await check('pushed bugs follow ADO: New, Active, Ready To Work, QA → Pending retests; UAT, Ready To Resolve, Closed, Verified → Verified; other states leave it', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: every ADO state', attachments: [PNG('states.png')] });
+        const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(line.ok, true, JSON.stringify(line));
+        const tabOf = async () => {
+          await call('POST', '/api/ado/sync', { ids: [added.body.id] });
+          const b = await bugById(added.body.id);
+          const v = (await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === b.id);
+          const p = (await call('GET', '/api/bugs?view=pending')).body.some((x) => x.id === b.id);
+          assert.notEqual(v, p, `${b.ado_state}: in both tabs or in neither`);
+          return v ? 'Verified' : 'Pending';
+        };
+        for (const [s, tab] of [['Active', 'Pending'], ['UAT', 'Verified'], ['QA', 'Pending'], ['Ready To Resolve', 'Verified'], ['New', 'Pending'],
+          ['Closed', 'Verified'], ['Resolved', 'Verified'], ['Ready To Work', 'Pending'], ['Verified', 'Verified'], ['Active', 'Pending']]) {
+          await wait(1100);   // times are kept to the second: each change comes after the last record
+          fakeAdo.state.devChange(line.adoId, { 'System.State': s }, 'Lead One');
+          assert.equal(await tabOf(), tab, `ADO state "${s}"`);
+        }
+        // each time ADO verified it (UAT, Ready To Resolve, Closed after QA/New, Verified): one record, never one for a state it stayed verified in
+        assert.equal((await bugById(added.body.id)).retests.filter((r) => /Verified in ADO/.test(r.actual_result)).length, 4);
+      });
       // ---------- stage 3: retest results to ADO (pushed bugs only) ----------
       const retest = (bugId, result, extra = {}) => call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: `validation: ${result}`, ...extra });
       const comments = (adoId) => fakeAdo.state.items.get(Number(adoId)).comments || [];

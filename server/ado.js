@@ -34,6 +34,10 @@ run(`CREATE TABLE IF NOT EXISTS ado_connections (
   created_at TEXT DEFAULT (datetime('now')))`);
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('ado.state.pushed', 'Ready To Work')");
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('ado.state.verified', 'UAT')");
+// Bugs raised in Test Lab and pushed to ADO (tester's rule, 30-Nov-2026): ADO is the source of truth, so the
+// bug's ADO state decides its tab, whoever changed it (Test Lab or someone in ADO). server/workflow.js, retestDecision.
+run("INSERT OR IGNORE INTO settings (key, value) VALUES ('ado.states.pushedPending', 'New, Active, Ready To Work, QA')");          // → Pending retests
+run("INSERT OR IGNORE INTO settings (key, value) VALUES ('ado.states.pushedVerified', 'UAT, Ready To Resolve, Closed, Verified')");  // → Verified
 
 /** A problem talking to ADO. definite = ADO answered (so we know whether something was saved there). */
 class AdoError extends Error {

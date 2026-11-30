@@ -17,7 +17,7 @@ function withStatus(bug) {
   const d = retestDecision(bug);
   const v = lastVerified(bug.id);
   const l = lastRetest(bug.id);
-  return { ...bug, pending: d.pending, queue_reason: d.reason, verified_in: v?.build_number || null, last_retest: l ? `${l.result} (${l.build_number || '?'})` : null,
+  return { ...bug, pending: d.pending, queue_reason: d.reason, verified_in: v ? (v.build_number || 'ADO') : null, last_retest: l ? `${l.result} (${l.build_number || '?'})` : null,
     cases: all('SELECT case_id FROM bug_cases WHERE bug_id = ?', bug.id).map((c) => c.case_id) };
 }
 

@@ -8,7 +8,7 @@ TL.views.retest = async (root, _rest, params) => {
   const st = { view: params.get('view') || 'pending', q: '', module: '', severity: '' };
   const ado = await api('/api/ado/status');
   root.innerHTML = `
-    <div class="page-head"><div><h1>Bug Retesting</h1><p>Verified bugs leave the queue in later builds. A bug you pushed to ADO comes back only when ADO puts it back to Ready To Work; other bugs come back when they are reopened or their fix changes in ADO. Their test cases stay in every suite.</p></div>
+    <div class="page-head"><div><h1>Bug Retesting</h1><p>Verified bugs leave the queue in later builds. A bug pushed to ADO follows its ADO state, whoever changes it: New, Active, Ready To Work or QA → Pending retests; UAT, Ready To Resolve, Closed or Verified → Verified. Other bugs come back when they are reopened or their fix changes in ADO. Their test cases stay in every suite.</p></div>
       <span class="spacer"></span>
       ${can('runs.start') ? '<button class="btn btn-primary" id="runPending">▶ Run</button>' : ''}
       ${can('ado.write') ? '<button class="btn" id="pushAll" title="Push every bug that is not in ADO yet (you see the list first)">⬆ Push all to ADO</button>' : ''}
@@ -190,7 +190,7 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
         ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
       <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r, i) => `
         <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
-          <small class="muted">${esc(r.tester || '')} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
+          <small class="muted">${esc(r.tester || (r.result === 'Verified' && String(r.ado_update || '').includes('verified in ADO') ? 'Verified in ADO' : ''))} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
           <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
           ${evidenceHtml(r.attachments)}
           ${(r.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}

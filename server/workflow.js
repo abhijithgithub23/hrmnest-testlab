@@ -28,8 +28,7 @@ function lastVerified(bugId) {
  *  - the latest retest was not Verified (Reopened, Blocked, Unable to Test).
  * Verified bugs therefore leave the queue in the next build, but come back
  * automatically when the bug is reopened or its fix changes.
- * Bugs pushed from Test Lab follow the tester's own rule instead: verified stays verified
- * until ADO puts the bug back to "Ready To Work" (see below).
+ * Bugs raised in Test Lab and pushed to ADO follow the tester's own rule instead (pushedBugDecision).
  */
 function retestDecision(bug) {
   const state = (bug.ado_state || '').toLowerCase();
@@ -39,6 +38,7 @@ function retestDecision(bug) {
   const verified = lastVerified(bug.id);
   const latest = lastRetest(bug.id);
 
+  if (bug.ado_pushed_by) return pushedBugDecision(bug, verified, latest);
   if (!verified) {
     if (latest) return { pending: true, reason: `Last retest: ${latest.result} (build ${latest.build_number || '?'})` };
     if (ready) return { pending: true, reason: 'New fix ready for retest' };
@@ -46,20 +46,36 @@ function retestDecision(bug) {
     return { pending: false, reason: `State "${bug.ado_state || 'unknown'}" is not ready for retest` };
   }
   if (latest && latest.result !== 'Verified') return { pending: true, reason: `Last retest ${latest.result} after an earlier verification` };
-  if (bug.ado_pushed_by) {
-    // A bug pushed from Test Lab (tester's rule, 30-Nov-2026): once verified it stays in Verified whatever
-    // ADO does later (UAT, Closed …). It comes back only when ADO puts it back to "Ready To Work" after
-    // the verification, as seen by the sync (ado_state_history, server/adoSync.js).
-    const back = get(`SELECT to_state FROM ado_state_history WHERE bug_id = ? AND lower(to_state) = lower(?) AND datetime(seen_at) > datetime(?)
-                      ORDER BY id DESC LIMIT 1`, bug.id, setting('ado.state.pushed'), verified.created_at);
-    if (back) return { pending: true, reason: `Back in "${back.to_state}" in ADO after it was verified` };
-    return { pending: false, reason: `Verified in build ${verified.build_number || '?'} on ${verified.created_at.slice(0, 10)}${bug.ado_state ? ` · ADO: ${bug.ado_state}` : ''}` };
-  }
   if ((bug.ado_rev || 0) > (verified.ado_rev_at_retest || 0)) return { pending: true, reason: `Changed in ADO after verification (rev ${verified.ado_rev_at_retest} → ${bug.ado_rev})` };
   if (reopenedState && verified.ado_state_at_retest && verified.ado_state_at_retest.toLowerCase() !== state) {
     return { pending: true, reason: `Reopened in ADO (state "${bug.ado_state}") after verification` };
   }
   return { pending: false, reason: `Verified in build ${verified.build_number || '?'} on ${verified.created_at.slice(0, 10)}` };
+}
+
+/** True when this retest is Test Lab's record of a verification done in ADO itself (server/adoSync.js, verifyFromAdo). */
+const isAdoVerification = (r) => !!r && r.result === 'Verified' && !r.tester_id && String(r.ado_update || '').includes('verified in ADO');
+
+/**
+ * A bug raised in Test Lab and pushed to ADO (tester's rule, 30-Nov-2026). ADO is the source of truth:
+ *  - ADO states in "ado.states.pushedVerified" (UAT, Ready To Resolve, Closed, Verified) → Verified tab.
+ *    A bug that reaches one of them in ADO without a retest here gets a "Verified in ADO" record
+ *    (server/adoSync.js, verifyFromAdo), so the tab, the history and the Regression suite follow;
+ *  - ADO states in "ado.states.pushedPending" (New, Active, Ready To Work, QA) → Pending retests: a verified
+ *    bug comes back as soon as ADO moves it to one of them after the verification (ado_state_history);
+ *  - any other ADO state leaves the bug where it is;
+ *  - a retest in Test Lab still counts as usual (Reopened, Blocked, Unable to Test → pending).
+ */
+function pushedBugDecision(bug, verified, latest) {
+  const adoNote = bug.ado_state ? ` · ADO: ${bug.ado_state}` : '';
+  if (latest && latest.result !== 'Verified') return { pending: true, reason: `Last retest: ${latest.result} (build ${latest.build_number || '?'})${adoNote}` };
+  if (!verified) return { pending: true, reason: `Not retested yet${adoNote}` };
+  const pendingStates = settingList('ado.states.pushedPending');
+  const back = all(`SELECT to_state FROM ado_state_history WHERE bug_id = ? AND datetime(seen_at) > datetime(?) ORDER BY id DESC`, bug.id, verified.created_at)
+    .find((h) => pendingStates.includes(String(h.to_state).toLowerCase()));
+  if (back) return { pending: true, reason: `Back in "${back.to_state}" in ADO after it was verified` };
+  if (isAdoVerification(verified)) return { pending: false, reason: `Verified in ADO ("${verified.ado_state_at_retest}") on ${verified.created_at.slice(0, 10)}${adoNote}` };
+  return { pending: false, reason: `Verified in build ${verified.build_number || '?'} on ${verified.created_at.slice(0, 10)}${adoNote}` };
 }
 
 /**
