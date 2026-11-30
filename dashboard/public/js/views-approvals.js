@@ -35,7 +35,9 @@ TL.views.approvals = async (root, _rest, params) => {
   let data = null;
 
   root.innerHTML = `
-    <div class="page-head"><div><h1>Approvals</h1><p>Only <b>Active</b> cases run in automated runs. Tick cases and choose what happens to them: your name, the time and the reason are kept in each case's history.</p></div></div>
+    <div class="page-head"><div><h1>Approvals</h1><p>Only <b>Active</b> cases run in automated runs. Tick cases and choose what happens to them: your name, the time and the reason are kept in each case's history.</p></div>
+      <span class="spacer"></span>
+      ${can('cases.edit') ? '<button class="btn btn-primary" id="apNewCase" title="Add a case of any testing type — you choose the type">+ New test case</button>' : ''}</div>
     <div class="panel stack" aria-label="How a new test case is approved">
       <h2 style="margin:0">How a new test case is approved</h2>
       <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
@@ -155,6 +157,8 @@ TL.views.approvals = async (root, _rest, params) => {
   $('#apQ').addEventListener('input', (e) => { clearTimeout(timer); timer = setTimeout(() => { st.q = e.target.value.trim(); load(); }, 250); });
   $('#apModule').addEventListener('change', (e) => { st.module = e.target.value; load(); });
   $('#apAll').addEventListener('change', (e) => { $$('.apSel').forEach((c) => (c.checked = e.target.checked)); drawActions(); });
+  // common "+ New test case": no section, so the author chooses the testing type (required)
+  $('#apNewCase')?.addEventListener('click', () => openCaseForm(null, null, async () => { st.state = 'awaiting-approval'; await load(); }));
   await load();
 };
 

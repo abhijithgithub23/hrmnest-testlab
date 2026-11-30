@@ -171,8 +171,12 @@ function openCaseForm(c, suite, onSaved) {
     <label>Test steps<textarea name="steps" style="min-height:110px">${v('steps')}</textarea></label>
     <label>Expected result<textarea name="expected">${v('expected')}</textarea></label>
     <label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
-    ${c ? '' : `<fieldset class="type-pick"><legend>Testing type <small class="muted">(choose at least one; the case is listed there)</small></legend>
-      ${TL.suites.map((s) => `<label class="type-chip"><input type="checkbox" name="suites" value="${s.id}" ${suite && s.id === suite.id ? 'checked' : ''}> ${esc(s.kind || s.name)}</label>`).join('')}</fieldset>`}`, {
+    ${c ? '' : suite
+    // created from a section (Smoke, Sanity …): it belongs to that section — no question asked
+    ? `<input type="hidden" name="suites" value="${suite.id}"><p class="muted" style="margin:0">Testing type: <b>${esc(suite.kind || suite.name)}</b> — after approval the case appears in ${esc(suite.name)}.</p>`
+    // created from Approvals / Test Case Management: the author must choose (nothing pre-ticked)
+    : `<fieldset class="type-pick"><legend>Testing type <small class="muted">(required — the case appears there after approval)</small></legend>
+      ${TL.suites.map((s) => `<label class="type-chip"><input type="checkbox" name="suites" value="${s.id}"> ${esc(s.kind || s.name)}</label>`).join('')}</fieldset>`}`, {
     wide: true, submitLabel: c ? 'Save changes' : 'Create test case',
     onSubmit: async (f) => {
       // the author chooses the testing type (Smoke / Sanity / Regression / E2E) — Test Lab never guesses it
