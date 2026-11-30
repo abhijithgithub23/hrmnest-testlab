@@ -50,9 +50,25 @@ route('POST', '/api/testers/:id/accounts', 'signed-in', async ({ res, params, bo
     require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env'), override: true, quiet: true });
     if (!process.env.PROD_RUN_CODE || body.runCode !== process.env.PROD_RUN_CODE) throw new HttpError(403, 'Production logins can only be checked with the Production run code.');
   }
-  const result = await checkHrmLogin(env, username, password);
+  const result = await hrmCheck(env, username, password);
   audit(user, 'hrm-account.check', 'user', testerId, { environment: env, username, ok: result.ok, role: result.role, message: result.message });
   if (!result.ok) throw new HttpError(400, /Nothing was saved\.$/.test(result.message) ? result.message : `${result.message} Nothing was saved.`);
+  saveAccount(testerId, env, username, password, result);
+  sendJson(res, 200, { ok: true, role: result.role, tenant: result.tenant, message: result.message });
+});
+
+/** The sign-in check (npm run validate replaces it with a made-up one: it never signs in to HRMNest). */
+function hrmCheck(env, username, password) {
+  if (process.env.TESTLAB_FAKE_HRM_CHECK && process.env.TESTLAB_DB) {
+    return Promise.resolve(/refused/.test(username) ? { ok: false, message: 'HRMNest refused the username or password.' }
+      : /down/.test(username) ? { ok: false, message: "HRMNest's login page did not load (validation) — the server is slow or down. No sign-in was tried, so nothing can lock; try again later. Nothing was saved." }
+        : { ok: true, role: 'Owner, Admin', roles: ['Owner', 'Admin'], allRoles: [], tenant: 'validation', name: 'Validation', message: 'Signed in (validation check).' });
+  }
+  return checkHrmLogin(env, username, password);
+}
+
+/** Saves a checked login, encrypted (the password is never shown or sent back). */
+function saveAccount(testerId, env, username, password, result) {
   // Make every HRMNest role of this organisation known in Test Lab (new ones start with Employee permissions)
   const { ensureRole } = require('../auth');
   for (const name of [...(result.allRoles || []), ...(result.roles || [])]) ensureRole(name);
@@ -61,7 +77,76 @@ route('POST', '/api/testers/:id/accounts', 'signed-in', async ({ res, params, bo
        ON CONFLICT(user_id, environment, username) DO UPDATE SET password_enc = excluded.password_enc, hrm_role = excluded.hrm_role,
          tenant = excluded.tenant, display_name = excluded.display_name, check_status = 'ok', check_message = excluded.check_message, checked_at = excluded.checked_at`,
     testerId, env, username, encrypt(password), result.role, result.tenant || '', result.name || '', result.message);
-  sendJson(res, 200, { ok: true, role: result.role, tenant: result.tenant, message: result.message });
+}
+
+// ---------- import the tester's logins from .env (tester's request, 30-Nov-2026) ----------
+// The tester presses "Import my logins from .env". Test Lab (never Claude) reads the local .env, takes the
+// login pairs runs already use — <SERVER>_<ROLE>[_2…_6]_USER with its _PASSWORD, for US13 and US3 only
+// (Production stays manual, with the run code) — checks each once with HRMNest and saves it encrypted.
+// One sign-in per login, never retried. When a server's login page does not load, its other logins are
+// skipped (no point waiting minutes for each). Passwords never leave the server: the page sees usernames.
+const { ACCOUNT_ROLES } = require('../../config/accountRoles');
+const ENV_FILE = () => process.env.TESTLAB_ENV_FILE || path.resolve(__dirname, '../../.env');
+const imports = new Map();       // testerId → the latest import job { status, items: [...] }
+
+/** Login pairs in .env, by server and role (no values leave this function except to the check and the save). */
+function envLoginPairs() {
+  let vars = {};
+  try { vars = require('dotenv').parse(fs.readFileSync(ENV_FILE())); } catch { return null; }
+  const pairs = [];
+  for (const env of ['US13', 'US3']) {
+    for (const role of ACCOUNT_ROLES) {
+      for (let i = 1; i <= 6; i++) {
+        const key = i === 1 ? `${env}_${role.env}` : `${env}_${role.env}_${i}`;
+        const username = String(vars[`${key}_USER`] || '').trim();
+        const password = String(vars[`${key}_PASSWORD`] || '');
+        if (username && password) pairs.push({ environment: env, from: key, role: role.label, username, password });
+      }
+    }
+  }
+  return pairs;
+}
+
+route('POST', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user }) => {
+  const testerId = Number(params.id);
+  if (user.id !== testerId) throw new HttpError(403, 'You can only import your own logins.');
+  if (imports.get(testerId)?.status === 'running') throw new HttpError(409, 'An import is already going — wait for it to finish.');
+  const pairs = envLoginPairs();
+  if (pairs === null) throw new HttpError(400, 'No .env file was found in the Test Lab folder.');
+  // the same username twice (e.g. US3_ADMIN and US3_QAADMIN) is checked once
+  const unique = pairs.filter((p, i) => pairs.findIndex((q) => q.environment === p.environment && q.username.toLowerCase() === p.username.toLowerCase()) === i);
+  const saved = all('SELECT environment, username FROM hrm_accounts WHERE user_id = ?', testerId);
+  const job = { status: 'running', started: new Date().toISOString(),
+    items: unique.map((p) => ({ environment: p.environment, from: p.from, role: p.role, username: p.username,
+      status: saved.some((s) => s.environment === p.environment && s.username.toLowerCase() === p.username.toLowerCase()) ? 'already saved' : 'waiting', message: '' })) };
+  imports.set(testerId, job);
+  audit(user, 'hrm-account.import-env', 'user', testerId, { found: unique.length, toCheck: job.items.filter((x) => x.status === 'waiting').length });
+  (async () => {
+    const down = new Set();
+    for (const [i, item] of job.items.entries()) {
+      if (item.status !== 'waiting') continue;
+      if (down.has(item.environment)) { item.status = 'skipped'; item.message = `${item.environment} did not load for an earlier login — try again later.`; continue; }
+      item.status = 'checking';
+      const pair = unique[i];
+      let result;
+      try { result = await hrmCheck(pair.environment, pair.username, pair.password); } catch (err) { result = { ok: false, message: `Check failed: ${err.message.split('\n')[0]}` }; }
+      audit(user, 'hrm-account.check', 'user', testerId, { environment: pair.environment, username: pair.username, ok: result.ok, role: result.role, message: result.message, from: '.env' });
+      if (result.ok) { saveAccount(testerId, pair.environment, pair.username, pair.password, result); item.status = 'saved'; item.message = result.message; }
+      else {
+        item.status = /did not load|slow or down/.test(result.message) ? 'server down' : 'not saved';
+        item.message = result.message;
+        if (item.status === 'server down') down.add(item.environment);
+      }
+    }
+    job.status = 'done'; job.finished = new Date().toISOString();
+  })();
+  sendJson(res, 200, { items: job.items, status: job.status });
+});
+
+/** Progress of the tester's latest import (usernames and results only — never a password). */
+route('GET', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user }) => {
+  if (user.id !== Number(params.id)) throw new HttpError(403, 'Only your own import.');
+  sendJson(res, 200, imports.get(user.id) || { status: 'none', items: [] });
 });
 
 // ---------- known test accounts (tester's request, 30-Nov-2026) ----------

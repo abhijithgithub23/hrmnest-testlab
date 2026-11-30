@@ -79,8 +79,9 @@ async function apiChecks() {
     // TESTLAB_ADO_SYNC_SECONDS: the automatic ADO sync runs every 2 s here (only the fake ADO is connected)
     // TESTLAB_REPORTS_DIR: an empty reports folder of its own (checks never write into reports/); runs started
     // outside Test Lab are picked up every second (TESTLAB_IMPORT_SECONDS)
+    // TESTLAB_ENV_FILE + TESTLAB_FAKE_HRM_CHECK: "Import from .env" reads a made-up .env and never signs in to HRMNest
     cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2',
-      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
+      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1', TESTLAB_ENV_FILE: path.join(dir, 'fake.env'), TESTLAB_FAKE_HRM_CHECK: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
   server.stdout.on('data', (d) => (serverLog += d)); server.stderr.on('data', (d) => (serverLog += d));
@@ -283,6 +284,32 @@ async function apiChecks() {
       assert.equal((await call('DELETE', '/api/known-accounts?environment=US3&username=val.known%40example.test')).status, 200);
       assert.ok(!(await call('GET', '/api/known-accounts')).body.accounts.some((a) => a.username === 'val.known@example.test'));
       assert.equal(fs.existsSync(realKnown) ? fs.readFileSync(realKnown, 'utf8') : null, realBefore, 'the real known-accounts list changed');
+    });
+    await check('Import my logins from .env: US13/US3 login pairs only, one check each, a server that does not load skips its others, passwords never sent to the page', async () => {
+      const fakePasswords = ['val-pass-admin-1', 'val-pass-refused-2', 'val-pass-down-3', 'val-pass-later-4', 'val-pass-prod-5', 'val-pass-e2e-6'];
+      fs.writeFileSync(path.join(dir, 'fake.env'), [
+        'US3_ADMIN_USER=val.admin@example.test', `US3_ADMIN_PASSWORD=${fakePasswords[0]}`,
+        'US3_EMPLOYEE_USER=val.refused@example.test', `US3_EMPLOYEE_PASSWORD=${fakePasswords[1]}`,
+        'US3_QAADMIN_USER=val.admin@example.test', `US3_QAADMIN_PASSWORD=${fakePasswords[0]}`,      // the same login twice: checked once
+        'US13_ADMIN_USER=val.down@example.test', `US13_ADMIN_PASSWORD=${fakePasswords[2]}`,
+        'US13_EMPLOYEE_USER=val.later@example.test', `US13_EMPLOYEE_PASSWORD=${fakePasswords[3]}`,
+        'US13_MANAGER_USER=val.nopassword@example.test',                                            // no password: not a pair
+        'PRODUCTION_ADMIN_USER=val.prod@example.test', `PRODUCTION_ADMIN_PASSWORD=${fakePasswords[4]}`,
+        'E2E_HR_USER=val.e2e@example.test', `E2E_HR_PASSWORD=${fakePasswords[5]}`].join('\n'));
+      const started = await call('POST', `/api/testers/${tester}/import-env`, {});
+      assert.equal(started.status, 200, JSON.stringify(started.body));
+      let job = started.body;
+      for (let i = 0; i < 40 && job.status !== 'done'; i++) { await new Promise((r) => setTimeout(r, 250)); job = (await call('GET', `/api/testers/${tester}/import-env`)).body; }
+      const st = Object.fromEntries(job.items.map((x) => [`${x.environment} ${x.username}`, x.status]));
+      assert.deepEqual(st, { 'US13 val.down@example.test': 'server down', 'US13 val.later@example.test': 'skipped',
+        'US3 val.admin@example.test': 'saved', 'US3 val.refused@example.test': 'not saved' });
+      const seen = JSON.stringify(started.body) + JSON.stringify(job);
+      assert.ok(!fakePasswords.some((p) => seen.includes(p)) && !/"password"\s*:/i.test(seen), 'a password reached the page');
+      const mine = (await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts;
+      assert.deepEqual(mine.map((a) => `${a.environment} ${a.username} ${a.check_status}`), ['US3 val.admin@example.test ok']);
+      const again = await call('POST', `/api/testers/${tester}/import-env`, {});
+      assert.equal(again.body.items.find((x) => x.username === 'val.admin@example.test').status, 'already saved');
+      for (let i = 0; i < 40 && (await call('GET', `/api/testers/${tester}/import-env`)).body.status !== 'done'; i++) await new Promise((r) => setTimeout(r, 250));
     });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);

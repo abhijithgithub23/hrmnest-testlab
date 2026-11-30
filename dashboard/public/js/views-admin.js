@@ -99,6 +99,10 @@ TL.views.logins = async (root) => {
             <small class="muted">Checked ${fmtDate(a.checked_at)}</small></div>`).join('') : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
       </section>
     </div>
+    <section class="panel stack">
+      <div class="row"><h2 style="margin:0">Import my logins from .env</h2><span class="spacer"></span><button type="button" class="btn btn-primary" id="importEnv">⬇ Import from .env</button></div>
+      <p class="muted" style="margin:0">Takes the US13 and US3 logins in this computer's <span class="mono">.env</span> (e.g. <span class="mono">US3_ADMIN_USER</span> + <span class="mono">US3_ADMIN_PASSWORD</span>, <span class="mono">US3_EMPLOYEE_…</span>), checks each <b>once</b> with HRMNest and saves it encrypted — the same as adding it by hand. Passwords stay on this computer; this page only sees usernames. Production stays manual (run code).</p>
+      <div id="importBox"></div></section>
     <section class="panel stack" id="knownBox"></section>
     <details class="panel"><summary><b>All testers</b> <small class="muted">(${testers.length})</small></summary>
       <div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Tester</th><th>Server</th><th>HRMNest username</th><th>HRMNest roles</th></tr></thead><tbody>
@@ -158,6 +162,30 @@ TL.views.logins = async (root) => {
     });
   };
   drawKnown();
+
+  // ---- import from .env: Test Lab reads it on this click, checks each login once; progress by username ----
+  const ICON = { waiting: '⏳', checking: '🔄', saved: '✅', 'already saved': '✔', 'not saved': '❌', 'server down': '⚠', skipped: '⏭' };
+  let polling = null;
+  const drawImport = (job) => {
+    if (!job || job.status === 'none') { $('#importBox').innerHTML = ''; return; }
+    const n = (s) => job.items.filter((x) => x.status === s).length;
+    $('#importBox').innerHTML = job.items.length ? `<div class="table-wrap"><table class="t"><tbody>${job.items.map((x) => `<tr>
+        <td>${ICON[x.status] || ''} <b>${esc(x.status)}</b></td><td>${esc(envName(x.environment))}</td><td class="mono">${esc(x.username)}</td>
+        <td><small class="muted">${esc(x.from)} · ${esc(x.role)}</small></td><td><small>${esc(x.message)}</small></td></tr>`).join('')}</tbody></table></div>
+      <p class="muted" style="margin:6px 0 0">${job.status === 'running' ? 'Checking one login at a time (20 s each, longer when HRMNest is slow)…' : `Done: ${n('saved')} saved, ${n('already saved')} already saved, ${n('not saved') + n('server down') + n('skipped')} not saved.`}</p>`
+      : '<p class="muted">No US13 or US3 login pairs were found in .env.</p>';
+  };
+  const poll = async () => {
+    const job = await api(`/api/testers/${TL.me.id}/import-env`).catch(() => null);
+    if (!$('#importBox')) { clearInterval(polling); return; }      // the tester left the page
+    drawImport(job);
+    if (job?.status !== 'running') { clearInterval(polling); polling = null; if (job?.items?.some((x) => x.status === 'saved')) { await refreshMe(); route(); } }
+  };
+  $('#importEnv').addEventListener('click', async () => {
+    try { drawImport(await api(`/api/testers/${TL.me.id}/import-env`, {})); clearInterval(polling); polling = setInterval(poll, 3000); }
+    catch (err) { toast(err.message, true); }
+  });
+  poll();
 };
 
 // ---------- My ADO connection (each tester's own; tester's decisions, 30-Nov-2026) ----------
