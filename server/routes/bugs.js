@@ -188,8 +188,9 @@ route('POST', '/api/bugs/:id/retests', 'retest.execute', async ({ res, params, b
   if (!RETEST_RESULTS.includes(body.result)) throw new HttpError(400, `Result must be one of ${RETEST_RESULTS.join(', ')}.`);
   const build = buildForResult(body); if (!build) throw new HttpError(400, 'Choose the environment you retested on.');
   if (!String(body.actual_result || '').trim()) throw new HttpError(400, 'Describe the actual result you observed.');
-  // Proof is mandatory when the retest decides the bug: Verified (it is fixed) or Reopened (it persists) — tester's rule, 30-Nov-2026
-  if (['Verified', 'Reopened'].includes(body.result) && !(body.attachments || []).some((f) => isEvidenceName(f.name))) {
+  // Proof is mandatory when a bug is created or persists (Reopened); for Verified it is optional (tester's rule, 30-Nov-2026:
+  // "proof is optional to verify a test case or bug, but for creating a bug it is mandatory")
+  if (body.result === 'Reopened' && !(body.attachments || []).some((f) => isEvidenceName(f.name))) {
     throw new HttpError(400, `Attach a screenshot or a screen recording as proof for "${body.result}" (PNG, JPG, GIF, WEBP, WEBM or MP4).`);
   }
   const caseIds = [].concat(body.case_ids || []).map((c) => String(c).trim().toUpperCase()).filter(Boolean);

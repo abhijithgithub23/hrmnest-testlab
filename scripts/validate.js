@@ -199,14 +199,13 @@ async function apiChecks() {
       const file = await fetch(`${base}/api/attachments/${bug.evidence[0].id}`, { headers: { 'X-Tester': String(tester) } });
       assert.equal(file.status, 200); assert.equal(file.headers.get('content-type'), 'image/png');
     });
-    await check('a retest needs proof for Verified and for Reopened; Blocked does not', async () => {
+    await check('a retest needs proof for Reopened (the bug persists); Verified and Blocked do not', async () => {
       const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.case_id === caseId).bug_id;
-      for (const result of ['Verified', 'Reopened']) {
-        const r = await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: 'validation' });
-        assert.equal(r.status, 400, `${result} without proof was saved`); assert.match(r.body.error, /proof/);
-      }
+      const r = await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Reopened', actual_result: 'validation' });
+      assert.equal(r.status, 400, 'Reopened without proof was saved'); assert.match(r.body.error, /proof/);
       assert.equal((await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Reopened', actual_result: 'still there', attachments: [PNG('retest.png')] })).status, 200);
       assert.equal((await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Blocked', actual_result: 'server down' })).status, 200);
+      // (Verified without proof is checked at the end: verifying this bug here would change the ADO checks that use it)
       const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
       assert.equal(bug.retests.find((x) => x.result === 'Reopened').attachments.length, 1);
     });
@@ -672,6 +671,14 @@ async function apiChecks() {
         assert.equal(r.status, 400); assert.match(r.body.error, /Connect your ADO/);
       });
     } finally { await fakeAdo.close(); }
+
+    await check('a retest Verified without proof is saved (proof is optional to verify; tester\'s rule, 30-Nov-2026)', async () => {
+      const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.case_id === caseId).bug_id;
+      const r = await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed, no proof attached' });
+      assert.equal(r.status, 200, `Verified without proof was refused: ${JSON.stringify(r.body)}`);
+      const saved = (await call('GET', `/api/bugs/${bugId}`)).body.retests.find((x) => x.actual_result === 'fixed, no proof attached');
+      assert.equal(saved?.result, 'Verified'); assert.equal(saved.attachments.length, 0);
+    });
 
     await check('the side panel shows Test Lab\'s own build: number = commits, the commit, the start time, no restart needed', async () => {
       const { execFileSync } = require('node:child_process');

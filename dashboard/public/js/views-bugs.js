@@ -286,12 +286,13 @@ function openRetest(b, onDone) {
     </section>
 
     <label>Remarks<input name="remarks"></label>
-    <label>Proof: screenshot or screen recording <small class="muted">(required for Pass / Verified and Fail / Reopened)</small>
+    <label>Proof: screenshot or screen recording <small class="muted">(required for Fail / Reopened; optional for Pass / Verified)</small>
       <input type="file" id="rtFiles" multiple accept="${EVIDENCE_ACCEPT},.pdf,.txt,.log,.zip"></label>`, {
     wide: true, submitLabel: 'Save retest',
     onSubmit: async (f) => {
       const result = $('#rtChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
-      if (['Verified', 'Reopened'].includes(result)) requireEvidence($('#rtFiles'), `for "${result}"`);
+      // proof is required when the bug persists; optional when it is verified (tester's rule, 30-Nov-2026)
+      if (result === 'Reopened') requireEvidence($('#rtFiles'), `for "${result}"`);
       const attachments = await readFiles($('#rtFiles'));
       const newCase = $('#mkCase').checked ? { scenario: f.get('nc_scenario'), steps: f.get('nc_steps'), expected: f.get('nc_expected'), module: f.get('nc_module'), priority: f.get('nc_priority') } : null;
       const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: f.get('case_ids').split(',').map((s) => s.trim()).filter(Boolean),
@@ -326,13 +327,13 @@ function openBulkRetest(bugs, onDone, ado = {}) {
       <div class="row" style="margin-top:4px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="Regression" checked style="width:auto"> Regression Suite</label>
       <label class="row" style="display:flex;gap:6px"><input type="checkbox" name="suite" value="E2E" style="width:auto"> E2E</label></div></div>
     <label>Remarks<input name="remarks"></label>
-    <label>Proof: screenshot or screen recording <small class="muted">(required for Pass / Verified and Fail / Reopened; saved with each bug)</small>
+    <label>Proof: screenshot or screen recording <small class="muted">(required for Fail / Reopened; optional for Pass / Verified; saved with each bug)</small>
       <input type="file" id="bkFiles" multiple accept="${EVIDENCE_ACCEPT}"></label>
     <p class="muted" style="font-size:12.5px">Tip: if the bugs had different outcomes, retest them one by one instead — each with its own proof.</p>`, {
     wide: true, submitLabel: `Save retest for ${bugs.length} bug(s)`,
     onSubmit: async (f) => {
       const result = $('#bkChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
-      if (['Verified', 'Reopened'].includes(result)) requireEvidence($('#bkFiles'), `for "${result}"`);
+      if (result === 'Reopened') requireEvidence($('#bkFiles'), `for "${result}"`);
       const attachments = await readFiles($('#bkFiles'));
       const lines = [];
       for (const b of bugs) {
