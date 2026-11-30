@@ -74,6 +74,25 @@ TL.views.roles = async (root) => {
 };
 
 // ---------- My HRMNest logins (open access) ----------
+/** Saved logins grouped by server, then organisation (tester, 30-Nov-2026: "see whether the users are from the same tenant"). */
+function savedByOrg(accounts) {
+  const groups = new Map();
+  for (const a of accounts) {
+    const key = `${a.environment}|${a.tenant || ''}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(a);
+  }
+  return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, list]) => {
+    const [env, org] = key.split('|');
+    const admins = list.filter((a) => /\b(Owner|Admin)\b/.test(a.hrm_role || '')).length;
+    return `<div class="org-group"><div class="row"><b>${esc(envName(env))}</b><span class="tag brand">organisation ${esc(org || 'not read')}</span>
+        <small class="muted">${list.length} login(s) · ${admins} Admin/Owner · ${list.length - admins} other</small></div>
+      ${list.map((a) => `<div class="row org-login"><span class="mono">${esc(a.username)}</span>${a.display_name ? `<small class="muted">${esc(a.display_name)}</small>` : ''}
+        ${String(a.hrm_role || '').split(',').filter(Boolean).map((r) => `<span class="tag">${esc(r.trim())}</span>`).join('')}
+        <span class="spacer"></span><small class="muted">checked ${fmtDate(a.checked_at)}</small><button class="btn btn-sm btn-ghost" data-del="${a.id}">Remove</button></div>`).join('')}</div>`;
+  }).join('');
+}
+
 TL.views.logins = async (root) => {
   const testers = await api('/api/testers');
   const me = testers.find((t) => t.id === TL.me.id) || { accounts: [] };
@@ -91,22 +110,28 @@ TL.views.logins = async (root) => {
         <button class="btn btn-primary" id="addBtn">Check and save</button>
       </form>
       <section class="panel stack">
-        <h2>Saved logins</h2>
-        ${me.accounts.length ? me.accounts.map((a) => `
-          <div class="h" style="border:1px solid var(--line);border-radius:11px;padding:10px 12px">
-            <div class="row"><b>${esc(envName(a.environment))}</b><span class="mono">${esc(a.username)}</span><span class="spacer"></span><button class="btn btn-sm btn-ghost" data-del="${a.id}">Remove</button></div>
-            <div class="row" style="margin-top:4px">${String(a.hrm_role || '').split(',').filter(Boolean).map((r) => `<span class="tag brand">${esc(r.trim())}</span>`).join('')}${a.tenant ? `<small class="muted">organisation ${esc(a.tenant)}</small>` : ''}</div>
-            <small class="muted">Checked ${fmtDate(a.checked_at)}</small></div>`).join('') : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
+        <h2>Saved logins <small class="muted">by server and organisation</small></h2>
+        <p class="muted" style="margin:0;font-size:12.5px">Logins of the <b>same organisation</b> work together in a run (Admin + Employee, several browsers).</p>
+        ${me.accounts.length ? savedByOrg(me.accounts) : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
       </section>
     </div>
     <section class="panel stack">
-      <div class="row"><h2 style="margin:0">Import my logins from .env</h2><span class="spacer"></span><button type="button" class="btn btn-primary" id="importEnv">⬇ Import from .env</button></div>
-      <p class="muted" style="margin:0">Takes the US13 and US3 logins in this computer's <span class="mono">.env</span> (e.g. <span class="mono">US3_ADMIN_USER</span> + <span class="mono">US3_ADMIN_PASSWORD</span>, <span class="mono">US3_EMPLOYEE_…</span>), checks each <b>once</b> with HRMNest and saves it encrypted — the same as adding it by hand. Passwords stay on this computer; this page only sees usernames. Production stays manual (run code).</p>
+      <h2 style="margin:0">Import several logins at once</h2>
+      <p class="muted" style="margin:0">Each login is checked <b>once</b> with HRMNest and saved encrypted — the same as adding it by hand. Passwords stay on this computer; this page shows usernames, results and the <b>organisation</b> each login belongs to. US13 and US3 only (Production by hand, with the run code).</p>
+      <div class="grid-2">
+        <div class="stack"><b>Paste HRMNest welcome e-mails</b>
+          <textarea id="mailText" style="min-height:130px" placeholder="Dear …,&#10;URL : https://us3-test.hrmnest.com/app&#10;Username : …&#10;Password : …&#10;&#10;(paste as many e-mails as you like)" autocomplete="off" spellcheck="false"></textarea>
+          <small class="muted">The server comes from each e-mail's URL. The pasted text is not stored; the box is cleared when you press Save all.</small>
+          <div><button type="button" class="btn btn-primary" id="importMails">⬇ Save all</button></div></div>
+        <div class="stack"><b>…or take them from .env</b>
+          <small class="muted">The logins runs already use: <span class="mono">US3_ADMIN_USER</span> + <span class="mono">US3_ADMIN_PASSWORD</span>, <span class="mono">US3_EMPLOYEE_…</span>, <span class="mono">US13_…</span>, extra ones <span class="mono">_2_</span>…<span class="mono">_6_</span>.</small>
+          <div><button type="button" class="btn" id="importEnv">⬇ Import from .env</button></div></div>
+      </div>
       <div id="importBox"></div></section>
     <section class="panel stack" id="knownBox"></section>
     <details class="panel"><summary><b>All testers</b> <small class="muted">(${testers.length})</small></summary>
-      <div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Tester</th><th>Server</th><th>HRMNest username</th><th>HRMNest roles</th></tr></thead><tbody>
-      ${testers.flatMap((t) => (t.accounts.length ? t.accounts : [{ environment: '—', username: '—', hrm_role: '' }]).map((a) => `<tr><td>${esc(t.name)}</td><td>${esc(a.environment === '—' ? '—' : envName(a.environment))}</td><td class="mono">${esc(a.username)}</td><td>${esc(a.hrm_role || '—')}</td></tr>`)).join('')}
+      <div class="table-wrap" style="margin-top:10px"><table class="t"><thead><tr><th>Tester</th><th>Server</th><th>Organisation</th><th>HRMNest username</th><th>HRMNest roles</th></tr></thead><tbody>
+      ${testers.flatMap((t) => (t.accounts.length ? t.accounts : [{ environment: '—', username: '—', hrm_role: '' }]).map((a) => `<tr><td>${esc(t.name)}</td><td>${esc(a.environment === '—' ? '—' : envName(a.environment))}</td><td>${esc(a.tenant || '—')}</td><td class="mono">${esc(a.username)}</td><td>${esc(a.hrm_role || '—')}</td></tr>`)).join('')}
       </tbody></table></div></details>`;
 
   const envSel = $('[name=environment]', root);
@@ -169,9 +194,10 @@ TL.views.logins = async (root) => {
   const drawImport = (job) => {
     if (!job || job.status === 'none') { $('#importBox').innerHTML = ''; return; }
     const n = (s) => job.items.filter((x) => x.status === s).length;
-    $('#importBox').innerHTML = job.items.length ? `<div class="table-wrap"><table class="t"><tbody>${job.items.map((x) => `<tr>
-        <td>${ICON[x.status] || ''} <b>${esc(x.status)}</b></td><td>${esc(envName(x.environment))}</td><td class="mono">${esc(x.username)}</td>
-        <td><small class="muted">${esc(x.from)} · ${esc(x.role)}</small></td><td><small>${esc(x.message)}</small></td></tr>`).join('')}</tbody></table></div>
+    $('#importBox').innerHTML = job.items.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Result</th><th>Server</th><th>Username</th><th>Organisation</th><th>From</th><th>Details</th></tr></thead><tbody>${job.items.map((x) => `<tr>
+        <td>${ICON[x.status] || ''} <b>${esc(x.status)}</b></td><td>${esc(x.environment === '—' ? '—' : envName(x.environment))}</td><td class="mono">${esc(x.username)}</td>
+        <td>${x.organisation ? `<span class="tag brand">${esc(x.organisation)}</span>` : '<span class="muted">—</span>'}</td>
+        <td><small class="muted">${esc([x.from, x.role].filter(Boolean).join(' · '))}</small></td><td><small>${esc(x.message)}</small></td></tr>`).join('')}</tbody></table></div>
       <p class="muted" style="margin:6px 0 0">${job.status === 'running' ? 'Checking one login at a time (20 s each, longer when HRMNest is slow)…' : `Done: ${n('saved')} saved, ${n('already saved')} already saved, ${n('not saved') + n('server down') + n('skipped')} not saved.`}</p>`
       : '<p class="muted">No US13 or US3 login pairs were found in .env.</p>';
   };
@@ -179,11 +205,25 @@ TL.views.logins = async (root) => {
     const job = await api(`/api/testers/${TL.me.id}/import-env`).catch(() => null);
     if (!$('#importBox')) { clearInterval(polling); return; }      // the tester left the page
     drawImport(job);
-    if (job?.status !== 'running') { clearInterval(polling); polling = null; if (job?.items?.some((x) => x.status === 'saved')) { await refreshMe(); route(); } }
+    // when an import THIS page was following finishes with new logins, show them (once: the reloaded page only shows the result)
+    if (job?.status !== 'running') {
+      const wasFollowing = polling !== null;
+      clearInterval(polling); polling = null;
+      if (wasFollowing && job?.items?.some((x) => x.status === 'saved')) { await refreshMe(); route(); }
+    }
   };
   $('#importEnv').addEventListener('click', async () => {
     try { drawImport(await api(`/api/testers/${TL.me.id}/import-env`, {})); clearInterval(polling); polling = setInterval(poll, 3000); }
     catch (err) { toast(err.message, true); }
+  });
+  $('#importMails').addEventListener('click', async () => {
+    const text = $('#mailText').value;
+    if (!text.trim()) { toast('Paste the welcome e-mails first.', true); return; }
+    try {
+      const job = await api(`/api/testers/${TL.me.id}/import-mails`, { text });
+      $('#mailText').value = '';                                    // the pasted passwords do not stay on the page
+      drawImport(job); clearInterval(polling); polling = setInterval(poll, 3000);
+    } catch (err) { toast(err.message, true); }
   });
   poll();
 };

@@ -17,7 +17,7 @@ const ENVS = ['US13', 'US3', 'PRODUCTION'];
 route('GET', '/api/testers', null, ({ res }) => {
   const testers = all("SELECT id, name, email FROM users WHERE status = 'active' ORDER BY name");
   for (const t of testers) {
-    t.accounts = all(`SELECT id, environment, username, hrm_role, tenant, check_status, check_message, checked_at
+    t.accounts = all(`SELECT id, environment, username, hrm_role, tenant, display_name, check_status, check_message, checked_at
                       FROM hrm_accounts WHERE user_id = ? ORDER BY environment, username`, t.id);
   }
   sendJson(res, 200, testers);
@@ -107,32 +107,37 @@ function envLoginPairs() {
   return pairs;
 }
 
-route('POST', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user }) => {
-  const testerId = Number(params.id);
-  if (user.id !== testerId) throw new HttpError(403, 'You can only import your own logins.');
+/**
+ * Checks and saves a list of logins one by one, in the background; the page follows the job by polling.
+ * pairs = [{ environment, username, password, from, role }]; notes = lines that are listed but never checked
+ * (e.g. a Staafin or Production address in pasted e-mails). The job keeps usernames and results only.
+ */
+function startImport(user, testerId, pairs, source, notes = []) {
   if (imports.get(testerId)?.status === 'running') throw new HttpError(409, 'An import is already going — wait for it to finish.');
-  const pairs = envLoginPairs();
-  if (pairs === null) throw new HttpError(400, 'No .env file was found in the Test Lab folder.');
-  // the same username twice (e.g. US3_ADMIN and US3_QAADMIN) is checked once
+  // the same login twice (e.g. US3_ADMIN and US3_QAADMIN, or one e-mail pasted twice) is checked once
   const unique = pairs.filter((p, i) => pairs.findIndex((q) => q.environment === p.environment && q.username.toLowerCase() === p.username.toLowerCase()) === i);
-  const saved = all('SELECT environment, username FROM hrm_accounts WHERE user_id = ?', testerId);
-  const job = { status: 'running', started: new Date().toISOString(),
-    items: unique.map((p) => ({ environment: p.environment, from: p.from, role: p.role, username: p.username,
-      status: saved.some((s) => s.environment === p.environment && s.username.toLowerCase() === p.username.toLowerCase()) ? 'already saved' : 'waiting', message: '' })) };
+  const saved = all('SELECT environment, username, tenant FROM hrm_accounts WHERE user_id = ?', testerId);
+  const savedAs = (p) => saved.find((s) => s.environment === p.environment && s.username.toLowerCase() === p.username.toLowerCase());
+  const job = { status: 'running', source, started: new Date().toISOString(),
+    items: [...unique.map((p) => ({ environment: p.environment, from: p.from, role: p.role, username: p.username, organisation: savedAs(p)?.tenant || '',
+      status: savedAs(p) ? 'already saved' : 'waiting', message: '' })),
+    ...notes.map((n) => ({ environment: n.environment || '—', from: n.from || '', role: '', username: n.username, organisation: '', status: 'skipped', message: n.message }))] };
   imports.set(testerId, job);
-  audit(user, 'hrm-account.import-env', 'user', testerId, { found: unique.length, toCheck: job.items.filter((x) => x.status === 'waiting').length });
+  audit(user, `hrm-account.import-${source}`, 'user', testerId, { found: unique.length, toCheck: job.items.filter((x) => x.status === 'waiting').length, notChecked: notes.length });
   (async () => {
     const down = new Set();
-    for (const [i, item] of job.items.entries()) {
+    for (const [i, pair] of unique.entries()) {
+      const item = job.items[i];
       if (item.status !== 'waiting') continue;
       if (down.has(item.environment)) { item.status = 'skipped'; item.message = `${item.environment} did not load for an earlier login — try again later.`; continue; }
       item.status = 'checking';
-      const pair = unique[i];
       let result;
       try { result = await hrmCheck(pair.environment, pair.username, pair.password); } catch (err) { result = { ok: false, message: `Check failed: ${err.message.split('\n')[0]}` }; }
-      audit(user, 'hrm-account.check', 'user', testerId, { environment: pair.environment, username: pair.username, ok: result.ok, role: result.role, message: result.message, from: '.env' });
-      if (result.ok) { saveAccount(testerId, pair.environment, pair.username, pair.password, result); item.status = 'saved'; item.message = result.message; }
-      else {
+      audit(user, 'hrm-account.check', 'user', testerId, { environment: pair.environment, username: pair.username, ok: result.ok, role: result.role, message: result.message, from: source });
+      if (result.ok) {
+        saveAccount(testerId, pair.environment, pair.username, pair.password, result);
+        item.status = 'saved'; item.message = result.message; item.organisation = result.tenant || ''; item.role = result.role || item.role;
+      } else {
         item.status = /did not load|slow or down/.test(result.message) ? 'server down' : 'not saved';
         item.message = result.message;
         if (item.status === 'server down') down.add(item.environment);
@@ -140,6 +145,61 @@ route('POST', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user }
     }
     job.status = 'done'; job.finished = new Date().toISOString();
   })();
+  return job;
+}
+
+route('POST', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user }) => {
+  const testerId = Number(params.id);
+  if (user.id !== testerId) throw new HttpError(403, 'You can only import your own logins.');
+  const pairs = envLoginPairs();
+  if (pairs === null) throw new HttpError(400, 'No .env file was found in the Test Lab folder.');
+  const job = startImport(user, testerId, pairs, 'env');
+  sendJson(res, 200, { items: job.items, status: job.status });
+});
+
+// ---------- import from pasted HRMNest welcome e-mails (tester's request, 30-Nov-2026) ----------
+// The tester pastes the welcome e-mails ("Dear <name>, … URL : …/app  Username : …  Password : …").
+// Test Lab reads each one: the server from the URL (US13 / US3; Staafin and Production are listed, never
+// checked), the username and the password, then checks and saves them like "Import from .env". The pasted
+// text is only read here: it is never stored, logged or sent back (the page sees usernames and results).
+const MAIL_HOSTS = [
+  [/^(www\.)?us13\.hrmnest\.com$/i, 'US13'],
+  [/^(www\.)?us3-test\.hrmnest\.com$/i, 'US3'],
+];
+function parseWelcomeMails(text) {
+  const pairs = []; const notes = [];
+  // one block per "URL :" line; the name is the nearest "Dear …," above it
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map((l) => l.trim());
+  let name = '';
+  for (let i = 0; i < lines.length; i++) {
+    const dear = lines[i].match(/^Dear\s+(.+?),?\s*$/i);
+    if (dear) { name = dear[1]; continue; }
+    const url = lines[i].match(/^URL\s*:\s*(\S+)/i);
+    if (!url) continue;
+    let username = ''; let password = '';
+    for (let j = i + 1; j < Math.min(lines.length, i + 8) && !(username && password); j++) {
+      if (/^URL\s*:/i.test(lines[j]) || /^Dear\s/i.test(lines[j])) break;
+      const u = lines[j].match(/^User\s*name\s*:\s*(\S+)/i); if (u) username = u[1];
+      const p = lines[j].match(/^Password\s*:\s*(\S+)/i); if (p) password = p[1];
+    }
+    let host = ''; try { host = new URL(/^https?:/i.test(url[1]) ? url[1] : `https://${url[1]}`).hostname; } catch { /* not a URL */ }
+    const env = (MAIL_HOSTS.find(([re]) => re.test(host)) || [])[1];
+    const from = name ? `e-mail to ${name}` : 'e-mail';
+    if (!username) { notes.push({ environment: env, username: '(no username found)', from, message: `An e-mail for ${host || 'an unknown address'} without a "Username :" line.` }); }
+    else if (!env) notes.push({ environment: '—', username, from, message: /staafin/i.test(host) ? 'Staafin address — not a Test Lab server, not checked.' : /^(www\.)?hrmnest\.com$/i.test(host) ? 'Production — add it by hand, with the run code. Not checked.' : `${host || 'Unknown address'} is not US13 or US3 — not checked.` });
+    else if (!password) notes.push({ environment: env, username, from, message: 'No "Password :" line found — not checked.' });
+    else pairs.push({ environment: env, username, password, from, role: '' });
+    name = '';
+  }
+  return { pairs, notes };
+}
+
+route('POST', '/api/testers/:id/import-mails', 'signed-in', ({ res, params, body, user }) => {
+  const testerId = Number(params.id);
+  if (user.id !== testerId) throw new HttpError(403, 'You can only import your own logins.');
+  const { pairs, notes } = parseWelcomeMails(body.text);
+  if (!pairs.length && !notes.length) throw new HttpError(400, 'No welcome e-mail found — paste the e-mails with their "URL :", "Username :" and "Password :" lines.');
+  const job = startImport(user, testerId, pairs, 'mails', notes);
   sendJson(res, 200, { items: job.items, status: job.status });
 });
 

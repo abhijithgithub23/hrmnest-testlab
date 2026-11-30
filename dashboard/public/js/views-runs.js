@@ -157,12 +157,27 @@ TL.views.runs = async (root) => {
   const mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === TL.env && a.check_status === 'ok');
   const saved = JSON.parse(localStorage.getItem(key) || '{}');
   const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role);
-  const opt = (list, sel) => list.map((a) => `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.username)} — ${esc(a.hrm_role)}</option>`).join('');
+  // grouped by organisation, so the tester sees which Admin and Employee belong together (30-Nov-2026)
+  const opt = (list, sel) => {
+    const orgs = [...new Set(list.map((a) => a.tenant || ''))].sort();
+    return orgs.map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
+      `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} — ${esc(a.hrm_role)}</option>`).join('')}</optgroup>`).join('');
+  };
   $('#runAs').innerHTML = mine.length ? `
       <label>Run as — Admin cases<select id="asAdmin">${opt(mine.filter(isAdmin), saved.adminAccountId) || '<option value="">no Admin login saved</option>'}</select></label>
-      <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}</select></label>`
+      <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}</select></label>
+      <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>`
     : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`;
-  const remember = () => localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined }));
+  // Admin and Employee cases build on each other's data: say so when the two logins are in different organisations
+  const orgOf = (id) => mine.find((a) => String(a.id) === String(id))?.tenant || '';
+  const showOrgs = () => {
+    if (!$('#orgNote')) return;
+    const a = $('#asAdmin')?.value; const e = $('#asEmployee')?.value;
+    $('#orgNote').innerHTML = !a || !e ? '' : orgOf(a) === orgOf(e)
+      ? `✓ Both logins are in organisation <b>${esc(orgOf(a) || 'not read')}</b>.`
+      : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin acts on the Employee's data (approvals, leave balance) will not see each other. Pick two logins of the same organisation.</span>`;
+  };
+  const remember = () => { localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined })); showOrgs(); };
   $('#asAdmin')?.addEventListener('change', remember); $('#asEmployee')?.addEventListener('change', remember);
   if (mine.length) remember();
 
