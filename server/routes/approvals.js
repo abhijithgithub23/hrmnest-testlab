@@ -10,7 +10,8 @@ const { route, sendJson, HttpError } = require('../http');
 const { all, get, transaction } = require('../db');
 const { audit } = require('../auth');
 const { CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates, latestStatus, NEW_CASE_STATE, approveCases } = require('../workflow');
-const { automatedIdSet } = require('./automation');
+// "automated" = can run automatically: a spec of its own, or steps the step runner can follow (30-Nov-2026)
+const { runnableIdSet: automatedIdSet, stepCases } = require('./automation');
 
 /** The cases in one state (with search and module filters), and how many cases each state has. */
 route('GET', '/api/approvals', 'cases.view', ({ res, query }) => {
@@ -19,6 +20,8 @@ route('GET', '/api/approvals', 'cases.view', ({ res, query }) => {
   if (query.module) { where.push('tc.module = ?'); args.push(query.module); }
   if (query.q) { where.push('(tc.case_id LIKE ? OR tc.scenario LIKE ?)'); args.push(`%${query.q}%`, `%${query.q}%`); }
   const automated = automatedIdSet();
+  // written cases: how many details the step runner still needs (shown in the Automated column)
+  const stepInfo = new Map(stepCases().map((c) => [c.id, c]));
   const suiteName = new Map(all('SELECT id, name FROM suites').map((s) => [s.id, s.name]));
   const rows = all(`SELECT tc.case_id, tc.scenario, tc.module, tc.priority, tc.state, tc.requested_suites,
       (SELECT GROUP_CONCAT(s.name, ', ') FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = tc.case_id) AS suites,
@@ -26,6 +29,7 @@ route('GET', '/api/approvals', 'cases.view', ({ res, query }) => {
       (SELECT h.created_at FROM case_state_history h WHERE h.case_id = tc.case_id ORDER BY h.id DESC LIMIT 1) AS last_change_at
     FROM test_cases tc WHERE ${where.join(' AND ')} ORDER BY tc.case_id LIMIT 2000`, ...args)
     .map((r) => ({ ...r, automated: automated.has(r.case_id), status: latestStatus(r.case_id),
+      steps: stepInfo.has(r.case_id) ? { ready: stepInfo.get(r.case_id).ready, problems: stepInfo.get(r.case_id).problems.length } : null,
       // the testing type chosen for a new case: it is listed there once approved
       requested: String(r.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => suiteName.get(id)).filter(Boolean).join(', ') }));
   const counts = Object.fromEntries(CASE_STATES.map((s) => [s, 0]));

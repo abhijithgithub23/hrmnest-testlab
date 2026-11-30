@@ -143,8 +143,10 @@ function stateTag(state) {
   return `<span class="tag ${cls}" title="Case state (see Approvals)">${esc(CASE_STATE_LABELS[state] || state)}</span>`;
 }
 
+// cases that can run automatically: their own spec, or (written in Test Lab) steps the step runner can follow.
+// TL.needsDetails = written cases whose steps still need fixing (pointed out on the Runs page).
 async function automatedCases() {
-  if (!TL.automated) TL.automated = (await api('/api/options')).cases;
+  if (!TL.automated) { const o = await api('/api/options'); TL.automated = o.cases; TL.needsDetails = o.needsDetails || []; }
   return TL.automated;
 }
 

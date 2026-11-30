@@ -86,14 +86,20 @@ function stepText(s) {
   return `${s.title.replace(/"[^"]*"/g, '').trim()} ${target}`.trim();
 }
 /** The test's own actions and checks, in order; login fixtures are skipped. Marks the step that failed. */
-function reproSteps(result) {
+function reproSteps(result, { stepRunner = false } = {}) {
   const out = [];
+  // a case run by the step runner: its steps are the tester's own lines (one test.step each), nothing inside them
+  if (stepRunner) {
+    for (const s of result.steps || []) if (s.category === 'test.step') out.push(s.title + (s.error ? '   ← failed here' : ''));
+    return out;
+  }
   const walk = (steps, inFixture) => {
     for (const s of steps || []) {
       const fixture = inFixture || s.category === 'fixture';
       if (!fixture && (s.category === 'expect' || s.category === 'test.step' || (s.category === 'pw:api' && ACTIONS.test(s.title)))) {
         out.push(stepText(s) + (s.error ? '   ← failed here' : ''));
-        if (s.category === 'test.step') walk(s.steps, fixture);
+        // a step-runner "Sign in as …" step stays one line (its typing of the login is not a reproduction step)
+        if (s.category === 'test.step' && !/^sign in as /i.test(s.title)) walk(s.steps, fixture);
         continue;
       }
       if (s.category === 'hook' || s.category === 'test.step') walk(s.steps, fixture);
@@ -143,7 +149,8 @@ class SummaryReporter {
     const note = (type) => [...new Set(test.annotations.concat(result.annotations || [])
       .filter((a) => a.type === type).map((a) => a.description))].join(' | ');
     const title = test.title;
-    const id = (title.match(/SMK-[A-Z]+-\d+|SAN-[A-Z]+-\d+|REG-[A-Z]+-\d+|E2E-[A-Z]+-\d+/) || [''])[0];
+    // a case run by the step runner (tests/manual/step-cases.spec.js) names its ID in a "Case ID" note
+    const id = note('Case ID') || (title.match(/SMK-[A-Z]+-\d+|SAN-[A-Z]+-\d+|REG-[A-Z]+-\d+|E2E-[A-Z]+-\d+/) || [''])[0];
     // secrets from .env and e-mail addresses are masked in the stored error too
     const error = maskEmails(SECRET_VALUES.reduce((t, s) => t.split(s).join('•••'),
       result.errors.map((e) => (e.message || '').replace(/\u001b\[[0-9;]*m/g, '')).join('\n'))).slice(0, 1500);
@@ -158,7 +165,7 @@ class SummaryReporter {
       status,
       expected: note('Expected') || failed?.expected || '',
       actual: note('Actual') || failed?.actual || (status === 'Failed' ? (error.split('\n')[0] || '') : ''),
-      steps: failed ? reproSteps(result) : [],          // reproduction steps (failed tests only)
+      steps: failed ? reproSteps(result, { stepRunner: !!note('Case ID') }) : [],          // reproduction steps (failed tests only)
       build: note('Build'),
       durationSec: Math.round(result.duration / 100) / 10,
       // stored relative to the run folder, e.g. "artifacts/<test>/test-failed-1.png"

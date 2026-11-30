@@ -6,7 +6,16 @@ const path = require('path');
 const { route, sendJson, sendFile, HttpError } = require('../http');
 const { all, get, run, transaction } = require('../db');
 const { audit, can } = require('../auth');
-const { STATE_LABELS, NEW_CASE_STATE, recordNewCase } = require('../workflow');
+const { STATE_LABELS, NEW_CASE_STATE, recordNewCase, changeCaseStates } = require('../workflow');
+const { readiness } = require('../../utils/caseSteps');
+
+/** Can this case run automatically? (its own spec, or steps the step runner can follow — utils/caseSteps.js) */
+function autoRunOf(tc) {
+  const { automatedIdSet } = require('./automation');
+  if (automatedIdSet().has(tc.case_id)) return { hasSpec: true, ready: true, problems: [], warnings: [], steps: [] };
+  const r = readiness(tc);
+  return { hasSpec: false, ready: r.ready, problems: r.problems, warnings: r.warnings, steps: r.steps.map((s) => ({ line: s.line, ok: s.ok })) };
+}
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];
 const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref'];
@@ -103,7 +112,14 @@ route('GET', '/api/cases/:caseId', 'cases.view', ({ res, params }) => {
   // Approvals: the case's lifecycle state and its history (newest first)
   tc.stateLabel = STATE_LABELS[tc.state] || tc.state;
   tc.stateHistory = all('SELECT from_state, to_state, changed_by_name, note, source, created_at FROM case_state_history WHERE case_id = ? ORDER BY id DESC', tc.case_id);
+  tc.autoRun = autoRunOf(tc);
   sendJson(res, 200, tc);
+});
+
+/** Live check while the tester writes a case: can its steps run automatically, and what is missing? */
+route('POST', '/api/step-check', 'cases.view', ({ res, body }) => {
+  const r = readiness({ steps: body.steps, expected: body.expected });
+  sendJson(res, 200, { ready: r.ready, problems: r.problems, warnings: r.warnings, steps: r.steps.map((s) => ({ line: s.line, ok: s.ok })) });
 });
 
 route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
@@ -128,13 +144,25 @@ route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
 route('PUT', '/api/cases/:caseId', 'cases.edit', ({ res, params, body, user }) => {
   const before = get('SELECT * FROM test_cases WHERE case_id = ?', params.caseId);
   if (!before) throw new HttpError(404, 'Test case not found.');
+  const wasReady = autoRunOf(before);
+  let stateChange = null;
   transaction(() => {
     run('INSERT INTO test_case_versions (case_id, snapshot, changed_by) VALUES (?, ?, ?)', before.case_id, JSON.stringify(before), user.id);
     run(`UPDATE test_cases SET ${CASE_FIELDS.map((f) => `${f} = ?`).join(', ')}, updated_at = datetime('now') WHERE case_id = ?`,
       ...CASE_FIELDS.map((f) => body[f] ?? before[f]), before.case_id);
+    // a written case (step runner): its steps decide whether it can run automatically
+    const now = autoRunOf(get('SELECT * FROM test_cases WHERE case_id = ?', before.case_id));
+    if (!now.hasSpec && before.state === 'approved' && now.ready) {
+      changeCaseStates([before.case_id], 'active', 'Its steps can now run automatically (step runner)', user, new Set([before.case_id]));
+      stateChange = 'active';
+    } else if (!now.hasSpec && before.state === 'active' && wasReady.ready && !now.ready) {
+      // the edit broke steps that used to run: it leaves the runs until fixed and approved again
+      changeCaseStates([before.case_id], 'needs-maintenance', `Its steps can no longer run automatically: ${now.problems.map((p) => (p.step ? `step ${p.step}: ` : '') + p.message).join(' ')}`.slice(0, 500), user, new Set());
+      stateChange = 'needs-maintenance';
+    }
   });
-  audit(user, 'case.update', 'case', before.case_id);
-  sendJson(res, 200, { ok: true });
+  audit(user, 'case.update', 'case', before.case_id, stateChange ? { state: stateChange } : undefined);
+  sendJson(res, 200, { ok: true, stateChange });
 });
 
 // add / remove a case in a suite (the case itself is never copied or deleted)

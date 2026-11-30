@@ -59,6 +59,7 @@ async function route() {
   const view = TL.views[name] || TL.views.dashboard;
   refreshFailureBadge();                                   // menu counter of failed cases waiting for a decision
   refreshApprovalBadge();                                  // menu counter of new test cases waiting for approval
+  TL.automated = null;                                     // which cases run automatically changes with approvals and edited steps
   $('#view').innerHTML = '<p class="muted">Loading…</p>';
   try { await view($('#view'), rest.join('/'), new URLSearchParams(location.hash.split('?')[1] || '')); }
   catch (err) { $('#view').innerHTML = `<div class="banner warn">⚠ ${esc(err.message)}</div>`; }

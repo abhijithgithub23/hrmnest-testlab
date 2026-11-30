@@ -90,7 +90,10 @@ TL.views.approvals = async (root, _rest, params) => {
         <td>${(r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}
           ${(r.requested || '').split(', ').filter(Boolean).map((s) => `<span class="tag" title="Chosen by the author: the case is added here when it is approved">${esc(s)} · after approval</span>`).join('')}
           ${!r.suites && !r.requested ? '<span class="tag warn" title="Choose it when you approve">not chosen</span>' : ''}</td>
-        <td>${r.automated ? '✓ yes' : '<span class="muted">no</span>'}</td>
+        <td>${r.steps // a case written in Test Lab: the step runner runs it, or says what is missing
+    ? (r.steps.ready ? '<span title="Its steps run automatically (step runner)">✓ from its steps</span>'
+      : `<span class="tag warn" title="Open the case to see what to fix in its steps">needs ${r.steps.problems} fix(es)</span>`)
+    : r.automated ? '✓ yes' : '<span class="muted">no</span>'}</td>
         <td>${badge(r.status === 'Skipped' ? 'Not Run' : r.status)}</td>
         <td><small class="muted">${r.last_change_at ? `${esc(r.last_change_by)} · ${fmtDate(r.last_change_at)}` : '—'}</small></td>
       </tr>`).join('') || `<tr><td colspan="8" class="empty">No ${esc(data.labels[st.state].toLowerCase())} cases${st.q || st.module ? ' match these filters' : ''}.</td></tr>`;

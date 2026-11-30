@@ -13,8 +13,9 @@ const { STATE_LABELS } = require('../workflow');
 const { can, audit } = require('../auth');
 const { registerAutomatedCases, recordFailure, recordReproduce } = require('../autobug');
 const { saveRunEvidence } = require('../evidence');
-const { moduleName } = require('../modules');
+const { moduleName, MODULE_NAMES } = require('../modules');
 const { runsOneAtATime } = require('../../config/parallel');
+const { readiness } = require('../../utils/caseSteps');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TESTS_DIR = path.join(ROOT, 'tests');
@@ -102,7 +103,10 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
   const bugs = [];
   for (const t of s.tests || []) {
     if (!t.id || !get('SELECT 1 FROM test_cases WHERE case_id = ?', t.id)) continue;
-    const suite = get('SELECT id FROM suites WHERE kind = ?', phaseOf.get(t.id) || String(s.phase || 'Smoke').split(' + ')[0]);
+    // a case written in Test Lab (step runner): the run's testing type it belongs to, else its first suite
+    const inSuites = phaseOf.has(t.id) ? [] : all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? ORDER BY s.id', t.id).map((x) => x.kind);
+    const kind = phaseOf.get(t.id) || inSuites.find((k) => String(s.phase || '').includes(k)) || inSuites[0] || String(s.phase || 'Smoke').split(' + ')[0];
+    const suite = get('SELECT id FROM suites WHERE kind = ?', kind);
     const status = t.status === 'Passed' ? 'Pass' : t.status === 'Failed' ? 'Fail' : 'Not Run';
     const info = run(`INSERT OR IGNORE INTO executions (case_id, suite_id, build_id, environment, tester_label, status, actual_result, remarks, duration_sec, run_id, source, created_at)
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'automation', ?)`, t.id, suite?.id || null, buildId, env, `Automation${startedBy ? ' (started by ' + startedBy + ')' : ''}`, status,
@@ -139,13 +143,55 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   const lastBuild = {};
   for (const r of listReports()) { const e = r.summary?.environment?.toLowerCase(); if (e && !lastBuild[e] && r.summary.build && r.summary.build !== 'not read') lastBuild[e] = { build: r.summary.build, when: r.summary.finished }; }
   const environments = ENVIRONMENTS.map((e) => ({ ...e, lastBuild: lastBuild[e.key] || null, ready: true }));
-  const cases = syncAutomatedCases();                // keeps Test Lab's case list and suites in step with the spec files
-  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(cases) });
+  syncAutomatedCases();                              // keeps Test Lab's case list and suites in step with the spec files
+  // written cases join the run list once their steps can run; the others are pointed out (Runs page)
+  const written = stepCases();
+  const needsDetails = written.filter((c) => !c.ready && c.state !== 'retired').map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
+  sendJson(res, 200, { environments, phases: PHASES, cases: withStates([...readAutomatedCases(), ...written.filter((c) => c.ready)]), needsDetails });
 });
 
 // ---------- Approvals: only Active cases run (unless a verification run is asked for) ----------
-/** Every case ID that has an automated test. */
+/** Every case ID that has an automated test of its own (a spec file). */
 function automatedIdSet() { return new Set(readAutomatedCases().map((c) => c.id)); }
+
+// ---------- cases written in Test Lab, run by the step runner (tester's decision, 30-Nov-2026) ----------
+// A case without a spec of its own runs automatically from its steps (tests/manual/step-cases.spec.js)
+// when the steps are written in the step runner's form (utils/caseSteps.js). Whatever is missing is
+// pointed out to the tester (case form, case details, Approvals, Runs). Never on Production: the steps
+// may change data, and only read-only @prod-safe cases run there.
+const STEP_SPEC = 'tests/manual/step-cases.spec.js';
+const PHASE_OF_KIND = { Smoke: 'smoke', Sanity: 'sanity', Regression: 'regression', E2E: 'e2e' };
+/** The module key the Runs page groups by ("Leave" → "leave"), so written and spec cases share a chip. */
+function moduleKey(name) {
+  const n = String(name || '').trim().toLowerCase();
+  return Object.keys(MODULE_NAMES).find((k) => k === n || MODULE_NAMES[k].toLowerCase() === n) || n || 'other';
+}
+/** Every case written in Test Lab (no spec of its own, not retired), with what the step runner says about it. */
+function stepCases() {
+  const automated = automatedIdSet();
+  const kindOf = new Map(all('SELECT id, kind FROM suites').map((s) => [s.id, s.kind]));
+  const listed = new Map();
+  for (const r of all('SELECT case_id, suite_id FROM suite_cases')) {
+    if (!listed.has(r.case_id)) listed.set(r.case_id, []);
+    listed.get(r.case_id).push(kindOf.get(r.suite_id));
+  }
+  return all("SELECT case_id, scenario, module, steps, expected, state, requested_suites FROM test_cases WHERE state <> 'retired' ORDER BY case_id")
+    .filter((r) => !automated.has(r.case_id))
+    .map((r) => {
+      // its testing types: the suites it is in, or (waiting for approval) the ones its author chose
+      const kinds = listed.get(r.case_id) || String(r.requested_suites || '').split(',').map((id) => kindOf.get(Number(id))).filter(Boolean);
+      const phases = Object.keys(PHASE_OF_KIND).filter((k) => kinds.includes(k)).map((k) => PHASE_OF_KIND[k]);
+      const rd = readiness(r);
+      return { id: r.case_id, name: r.scenario, scenario: r.scenario, steps: r.steps, expected: r.expected, state: r.state, phases, phase: phases[0] || 'smoke',
+        tags: [...phases, 'steps'], module: moduleKey(r.module), moduleName: moduleName(r.module || 'Other'), prodSafe: false, file: STEP_SPEC,
+        oneAtATime: true, stepRunner: true, ready: rd.ready, problems: rd.problems, warnings: rd.warnings };
+    })
+    .filter((c) => c.phases.length);
+}
+/** What can run automatically: cases with a spec, and written cases whose steps the step runner can follow. */
+function runnableCases() { return [...readAutomatedCases(), ...stepCases().filter((c) => c.ready)]; }
+/** IDs that can become Active on approval (an automated test, or steps that run automatically). */
+function runnableIdSet() { return new Set(runnableCases().map((c) => c.id)); }
 /** Automated cases with their lifecycle state from the case list (a case not listed yet counts as Active). */
 function withStates(cases) {
   const states = new Map(all('SELECT case_id, state FROM test_cases').map((r) => [r.case_id, r.state]));
@@ -213,8 +259,8 @@ function startRun(user, body) {
   }
   // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs
   const phases = [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
-  let selected = withStates(readAutomatedCases());
-  if (phases.length) selected = selected.filter((c) => phases.includes(c.phase));
+  let selected = withStates(runnableCases());
+  if (phases.length) selected = selected.filter((c) => (c.phases || [c.phase]).some((p) => phases.includes(p)));
   else if (!body.caseIds?.length) throw new HttpError(400, 'Choose at least one testing type.');
   if (body.modules?.length) selected = selected.filter((c) => body.modules.includes(c.module));
   if (body.caseIds?.length) selected = selected.filter((c) => body.caseIds.includes(c.id));
@@ -258,6 +304,15 @@ function startRun(user, body) {
   const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
     RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
+  // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
+  const written = selected.filter((c) => c.stepRunner);
+  if (written.length) {
+    const file = path.join(REPORTS_DIR, runId, 'step-cases.json');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const runPhase = (c) => (c.phases || [c.phase]).find((p) => !phases.length || phases.includes(p)) || c.phase;
+    fs.writeFileSync(file, JSON.stringify(written.map((c) => ({ id: c.id, scenario: c.scenario, steps: c.steps, expected: c.expected, phase: runPhase(c) })), null, 2));
+    childEnv.STEP_CASES_FILE = file;
+  }
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
@@ -366,4 +421,4 @@ function startOutsideRunImport() {
   return every;
 }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport };
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, stepCases, runnableCases, runnableIdSet };

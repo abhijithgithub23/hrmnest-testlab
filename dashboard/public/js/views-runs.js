@@ -23,7 +23,9 @@ TL.views.runs = async (root) => {
   const allowedHere = (c) => TL.env !== 'PRODUCTION' || c.prodSafe;
   const inScope = (c) => allowedHere(c) && (sel.verify ? c.state !== 'retired' : c.state === 'active');
   const notYetActive = cases.filter((c) => allowedHere(c) && c.state !== 'active' && c.state !== 'retired').length;
-  const count = (p) => cases.filter((c) => c.phase === p && inScope(c)).length;
+  // a case written in Test Lab can be in several testing types (c.phases); a spec case has one (c.phase)
+  const isType = (c, p) => (c.phases || [c.phase]).includes(p);
+  const count = (p) => cases.filter((c) => isType(c, p) && inScope(c)).length;
   const allowedNow = () => cases.filter(inScope);
 
   root.innerHTML = `
@@ -33,7 +35,8 @@ TL.views.runs = async (root) => {
       <div><div class="row"><h3 style="margin:0">1 · Testing types</h3><span class="spacer"></span>
           ${notYetActive ? `<label class="row" style="display:flex;gap:6px" title="Also runs cases that are not Active yet (Approvals), to check them before approval. Their results are recorded like any other."><input type="checkbox" id="verify" style="width:auto"> Include ${notYetActive} case(s) not yet approved <small class="muted">(verification run)</small></label>` : ''}</div>
         <div class="row" id="types" style="margin-top:8px">${RUN_TYPES.map(([k, l]) => `<label class="choice ${chosen.has(k) && count(k) ? 'on Pass' : ''}" style="${count(k) ? '' : 'opacity:.45;cursor:not-allowed'}">
-          <input type="checkbox" value="${k}" ${chosen.has(k) && count(k) ? 'checked' : ''} ${count(k) ? '' : 'disabled'} style="width:auto;margin-right:6px">${l} <small class="muted" data-count="${k}">${count(k)}</small></label>`).join('')}</div></div>
+          <input type="checkbox" value="${k}" ${chosen.has(k) && count(k) ? 'checked' : ''} ${count(k) ? '' : 'disabled'} style="width:auto;margin-right:6px">${l} <small class="muted" data-count="${k}">${count(k)}</small></label>`).join('')}</div>
+        <div id="needsDetails"></div></div>
       <div><h3>2 · Modules</h3><div class="row" id="modChips"></div></div>
       <div><div class="row"><h3 style="margin:0">3 · Test cases</h3><span class="spacer"></span><input type="search" id="caseQ" placeholder="Search ID or name…" style="width:220px;padding:6px 10px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" id="allCases" style="width:auto"> Select all</label></div>
         <div class="table-wrap" style="max-height:330px;margin-top:8px"><table class="t"><tbody id="caseRows"></tbody></table></div></div>
@@ -55,7 +58,7 @@ TL.views.runs = async (root) => {
     <details class="panel"><summary><b>Earlier runs</b></summary><div id="runHistory" class="history" style="margin-top:10px;max-height:360px;overflow:auto"></div></details>`;
 
   const picked = () => $$('#types input:checked').map((i) => i.value);
-  const ofTypes = () => allowedNow().filter((c) => picked().includes(c.phase));
+  const ofTypes = () => allowedNow().filter((c) => picked().some((p) => isType(c, p)));
   const visible = () => ofTypes().filter((c) => sel.modules.has(c.module) && (!sel.q || `${c.id} ${c.name}`.toLowerCase().includes(sel.q)));
   const chosenCases = () => visible().filter((c) => !sel.unticked.has(c.id));
   const typeName = (p) => RUN_TYPES.find((x) => x[0] === p)?.[1] || p;
@@ -71,10 +74,15 @@ TL.views.runs = async (root) => {
   const drawCases = () => {
     const list = visible();
     $('#caseRows').innerHTML = list.map((c) => `<tr><td style="width:28px"><input type="checkbox" data-id="${c.id}" ${sel.unticked.has(c.id) ? '' : 'checked'} style="width:auto"></td>
-        <td class="cid">${c.id}</td><td>${esc(c.name)}</td><td><span class="tag">${esc(typeName(c.phase))}</span><span class="tag">${esc(nameOf(c.module))}</span>${c.tags.includes('negative') ? '<span class="tag warn">Negative</span>' : ''}${c.state && c.state !== 'active' ? `<span class="tag warn" title="Not Active yet — runs only in a verification run">${esc(c.stateLabel || c.state)}</span>` : ''}</td></tr>`).join('')
+        <td class="cid">${c.id}</td><td>${esc(c.name)}</td><td><span class="tag">${esc(typeName(c.phase))}</span><span class="tag">${esc(nameOf(c.module))}</span>${c.stepRunner ? '<span class="tag" title="Written in Test Lab; runs from its own steps (step runner)">from its steps</span>' : ''}${c.tags.includes('negative') ? '<span class="tag warn">Negative</span>' : ''}${c.state && c.state !== 'active' ? `<span class="tag warn" title="Not Active yet — runs only in a verification run">${esc(c.stateLabel || c.state)}</span>` : ''}</td></tr>`).join('')
       || '<tr><td class="empty">No cases for this choice.</td></tr>';
     $$('#caseRows input').forEach((b) => b.addEventListener('change', () => { b.checked ? sel.unticked.delete(b.dataset.id) : sel.unticked.add(b.dataset.id); updateHint(); }));
     $('#allCases').checked = list.length > 0 && list.every((c) => !sel.unticked.has(c.id));
+    // written cases of these types whose steps cannot run yet: pointed out, so the tester can fix them (never on Production)
+    const waiting = TL.env === 'PRODUCTION' ? [] : (TL.needsDetails || []).filter((c) => c.phases.some((p) => picked().includes(p)));
+    $('#needsDetails').innerHTML = waiting.length ? `<details class="banner warn" style="margin-top:10px"><summary>✋ <b>${waiting.length} written test case(s)</b> in these testing types cannot run automatically yet — their steps need details. They are not in this run; open one to see what to fix.</summary>
+      <div style="max-height:180px;overflow:auto;margin-top:6px">${waiting.slice(0, 200).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${c.problems} fix(es)</small></div>`).join('')}</div></details>` : '';
+    $$('#needsDetails [data-open]').forEach((a) => a.addEventListener('click', () => openCase(a.dataset.open, () => {})));
     updateHint();
   };
 

@@ -100,7 +100,7 @@ async function caseTable(root, { suite, title, intro }) {
   if ($('#runSuite')) {
     const phase = suite.kind.toLowerCase();
     // Only Active cases run (Approvals); cases not yet approved run only from the Runs page, as a verification run
-    const n = (await automatedCases()).filter((c) => c.phase === phase && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
+    const n = (await automatedCases()).filter((c) => (c.phases || [c.phase]).includes(phase) && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
     const btn = $('#runSuite');
     btn.textContent = n ? `▶ Run ${suite.name} on ${envName()} (${n} automated)` : `No automated ${suite.name} cases yet`;
     btn.disabled = !n;
@@ -138,6 +138,7 @@ async function openCase(caseId, onChange, suite = null) {
       <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
       <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
+      <section><h3>Automatic run</h3>${stepCheckHtml(c.autoRun)}${c.autoRun && !c.autoRun.hasSpec && !c.autoRun.ready && can('cases.edit') ? '<p><button class="btn btn-sm" id="dFixSteps">Fix the steps</button></p>' : ''}</section>
       <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('')}
         ${String(c.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => TL.suites.find((s) => s.id === id)).filter(Boolean).map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag">${esc(s.name)}</span><small class="muted">Testing type chosen by the author — added here when the case is approved</small></div>`).join('')}
         ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any suite.</p>' : ''}</section>
@@ -154,7 +155,35 @@ async function openCase(caseId, onChange, suite = null) {
     </div>`);
   $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, suite, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
+  $('#dFixSteps')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $$('[data-bug]').forEach((a) => a.addEventListener('click', () => setTimeout(() => TL.openBug(a.dataset.bug), 300)));
+}
+
+// ---------- automatic run of a written case (step runner, 30-Nov-2026) ----------
+// What the step runner says about a case's steps: ready, or exactly what the tester must fix.
+const STEP_FORMS = [
+  'Sign in as Admin   ·   Sign in as Employee',
+  'Open /app/leave/applyleave   ·   Open Leave → Apply Leave',
+  'Click the "Submit" button   (button, link, tab, option, checkbox — or just Click "Casual Leave")',
+  'Enter "QA demo" in the "Reason" field',
+  'Choose "Casual Leave" in the "Leave Type" field',
+  'Pick the date "{workday+7}" in the "Start Date" field',
+  'Check that "Leave submitted" is visible   ·   Check that "Delete" is not visible',
+  'Check that the "Number of Leaves" field shows "1"   ·   Check that the page address contains "/leave"',
+  'Wait 3 seconds   ·   Press Enter',
+];
+function stepFormsHelp() {
+  return `<details class="step-help"><summary class="muted">How to write steps that run automatically</summary>
+    <p class="muted" style="margin:6px 0">One step per line, the on-screen text in double quotes. Test data: {today}, {today+7}, {workday+7}, {random}.</p>
+    <pre>${STEP_FORMS.map(esc).join('\n')}</pre></details>`;
+}
+function stepCheckHtml(r) {
+  if (!r) return '';
+  if (r.hasSpec) return '<div class="step-check ok">🤖 Runs automatically — it has its own automated test.</div>';
+  const warn = (r.warnings || []).map((w) => `<li class="muted">⚠ ${esc(w)}</li>`).join('');
+  if (r.ready) return `<div class="step-check ok">🤖 <b>Runs automatically</b> — the step runner can follow every step${(r.steps || []).length ? ` (${r.steps.length})` : ''}.${warn ? `<ul>${warn}</ul>` : ''}</div>`;
+  return `<div class="step-check todo">✋ <b>Cannot run automatically yet</b> — ${r.problems.length} thing(s) to fix; until then it is tested by hand:
+    <ul>${r.problems.map((p) => `<li>${p.step ? `<b>Step ${p.step}</b> <span class="mono">${esc(p.line || '')}</span> — ` : ''}${esc(p.message)}${p.hint ? `<br><small>Write it like: <span class="mono">${esc(p.hint)}</span></small>` : ''}</li>`).join('')}${warn}</ul></div>`;
 }
 
 // ---------- create / edit a case ----------
@@ -171,6 +200,7 @@ function openCaseForm(c, suite, onSaved) {
     <label>Preconditions<textarea name="preconditions">${v('preconditions')}</textarea></label>
     <label>Test steps<textarea name="steps" style="min-height:110px">${v('steps')}</textarea></label>
     <label>Expected result<textarea name="expected">${v('expected')}</textarea></label>
+    <div id="stepCheck"></div>${stepFormsHelp()}
     <label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
     ${c ? '' : suite
     // created from a section (Smoke, Sanity …): it belongs to that section — no question asked
@@ -183,7 +213,12 @@ function openCaseForm(c, suite, onSaved) {
       // the author chooses the testing type (Smoke / Sanity / Regression / E2E) — Test Lab never guesses it
       if (!c && !f.getAll('suites').length) throw new Error('Choose the testing type: Smoke, Sanity, Regression or E2E.');
       const body = Object.fromEntries(['case_id', 'priority', 'module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'test_type'].map((k) => [k, f.get(k)]));
-      if (c) { await api(`/api/cases/${encodeURIComponent(c.case_id)}`, body, 'PUT'); toast('Saved. The previous version is kept in the edit history.'); }
+      if (c) {
+        const r = await api(`/api/cases/${encodeURIComponent(c.case_id)}`, body, 'PUT');
+        toast(r.stateChange === 'active' ? 'Saved. Its steps can now run automatically, so the case is Active and joins the automated runs.'
+          : r.stateChange === 'needs-maintenance' ? 'Saved — but its steps can no longer run automatically, so it is now Needs maintenance. Fix the steps and send it for approval again.'
+            : 'Saved. The previous version is kept in the edit history.', r.stateChange === 'needs-maintenance');
+      }
       else {
         body.suites = f.getAll('suites').map(Number); await api('/api/cases', body);
         const types = body.suites.map((id) => TL.suites.find((s) => s.id === id)?.name).filter(Boolean).join(' and ');
@@ -192,6 +227,16 @@ function openCaseForm(c, suite, onSaved) {
       }
       await onSaved?.();
     } });
+  // live: can these steps run automatically? (a case with its own automated test always can)
+  const form = $('#stepCheck').closest('form');
+  let timer;
+  const check = async () => {
+    if (c?.autoRun?.hasSpec) { $('#stepCheck').innerHTML = stepCheckHtml(c.autoRun); return; }
+    const r = await api('/api/step-check', { steps: form.elements.steps.value, expected: form.elements.expected.value }).catch(() => null);
+    if (r && $('#stepCheck')) $('#stepCheck').innerHTML = stepCheckHtml(r);
+  };
+  ['steps', 'expected'].forEach((n) => form.elements[n].addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 400); }));
+  check();
 }
 
 function openAddToSuite(suite, onDone) {

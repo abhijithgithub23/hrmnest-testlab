@@ -79,6 +79,25 @@ const HELP = [
       <li>The <b>Regression Suite</b> also grows by itself: cases are added when you create a bug from a failure, or when a retested bug is Verified (never duplicated).</li>
     </ul>` },
 
+  { id: 'steprunner', screen: 'suite', title: 'Cases written in Test Lab run automatically too', body: `
+    <p>A test case you write in Test Lab follows the <b>same flow</b> as one with its own automated test: once approved it is <b>Active</b>, it runs in Smoke / Sanity / Regression / E2E runs, and a failure comes to <a href="#/failures">Failed cases</a> with its screenshot, recording and the step that failed. The <b>step runner</b> does this by following the case's own steps — so they must be written in a fixed form, one per line, with the on-screen text in double quotes:</p>
+    <pre class="mono" style="white-space:pre-wrap">Sign in as Employee
+Open Leave → Apply Leave
+Choose "Casual Leave" in the "Leave Type" field
+Pick the date "{workday+7}" in the "Start Date" field
+Pick the date "{workday+7}" in the "End Date" field
+Enter "QA demo {random}" in the "Reason" field
+Click the "Submit" button
+Check that "Leave submitted" is visible</pre>
+    <ul>
+      <li>Other forms: <span class="mono">Open /app/leave/leavestatus</span> · <span class="mono">Click "Casual Leave"</span> · <span class="mono">Check that "Delete" is not visible</span> · <span class="mono">Check that the "Number of Leaves" field shows "1"</span> · <span class="mono">Check that the page address contains "/leave"</span> · <span class="mono">Wait 3 seconds</span> · <span class="mono">Press Enter</span>.</li>
+      <li>Test data: <span class="mono">{today}</span>, <span class="mono">{today+7}</span>, <span class="mono">{workday+7}</span> (first Monday–Friday at least 7 days ahead), <span class="mono">{random}</span> (4 digits, for unique names).</li>
+      <li>At least one <b>Check that …</b> step is needed — that is how the run tells a pass from a fail.</li>
+      <li><b>What is missing is pointed out to you</b>: while you write the case (live), in the case details (<b>Automatic run</b>), in Approvals (<b>needs N fix(es)</b>) and on the Runs page. Until it is fixed the case is tested by hand (Execute), like before.</li>
+      <li>An Approved case becomes Active by itself when its steps are fixed. An Active case whose edited steps can no longer run becomes <b>Needs maintenance</b> until it is fixed and approved again.</li>
+      <li>Written cases never run on Production (their steps may change data).</li>
+    </ul>` },
+
   { id: 'failures', screen: 'failures', title: 'Failed cases — you decide', body: `
     <p>Every failed test case (automated or manual) comes here first. <b>Nothing becomes a bug until you choose.</b> The red number in the menu shows how many are waiting.</p>
     <p>Runs started from VS Code or a terminal (<span class="mono">npm run smoke</span>) count too: their results and failures come in by themselves a few seconds after the run ends.</p>

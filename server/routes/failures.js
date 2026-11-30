@@ -59,8 +59,8 @@ route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
     audit(user, 'failure.dismiss', 'failure', ids.join(','), { note: body.note || '' });
   } else if (body.action === 'reproduce') {
     // One rerun per server, with every chosen case of that server
-    const { startRun, readAutomatedCases } = require('./automation');
-    const automated = new Set(readAutomatedCases().map((c) => c.id));
+    const { startRun, runnableIdSet } = require('./automation');
+    const automated = runnableIdSet();     // a spec of its own, or steps the step runner can follow
     const byEnv = new Map();
     for (const r of rows) { const e = String(r.environment || '').toLowerCase(); if (!byEnv.has(e)) byEnv.set(e, []); byEnv.get(e).push(r); }
     for (const [env, list] of byEnv) {

@@ -280,6 +280,39 @@ async function apiChecks() {
       assert.equal((await call('POST', '/api/run', { env: 'us13', caseIds: [caseId] })).status, 400);
       assert.deepEqual((await call('GET', '/api/runs')).body, []);
     });
+    // Step runner (tester's decision, 30-Nov-2026): a case written in Test Lab runs from its own steps;
+    // whatever the run cannot follow is pointed out to the tester
+    const stepId = `SAN-VAL-S${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const goodSteps = '1. Sign in as Employee\n2. Open Leave → Apply Leave\n3. Choose "Casual Leave" in the "Leave Type" field\n4. Click the "Submit" button\n5. Check that "Leave submitted" is visible';
+    await check('step runner: what a written case\'s steps miss is pointed out (live while writing, and on the case)', async () => {
+      const bad = await call('POST', '/api/step-check', { steps: '1. Sign in as Employee\n2. Click Submit', expected: 'Toast "Leave submitted"' });
+      assert.equal(bad.body.ready, false);
+      assert.equal(bad.body.problems[0].step, 2); assert.match(bad.body.problems[0].message, /double quotes/);
+      assert.ok(bad.body.problems.some((p) => /No check step/.test(p.message) && /Leave submitted/.test(p.hint)), JSON.stringify(bad.body.problems));
+      assert.equal((await call('POST', '/api/step-check', { steps: goodSteps, expected: 'Leave submitted' })).body.ready, true);
+      assert.equal((await call('GET', `/api/cases/${caseId}`)).body.autoRun.ready, false);
+      assert.equal((await call('GET', '/api/cases/SMK-LGN-01')).body.autoRun.hasSpec, true);
+    });
+    await check('step runner: a written case with runnable steps becomes Active on approval and joins the runs (never Production)', async () => {
+      assert.equal((await call('POST', '/api/cases', { case_id: stepId, scenario: 'Validation: written case run by its steps', module: 'Leave', steps: goodSteps, expected: '"Leave submitted" is shown', suites: [sanityId] })).status, 200);
+      const ap = (await call('GET', `/api/approvals?state=awaiting-approval&q=${stepId}`)).body.rows.find((r) => r.case_id === stepId);
+      assert.deepEqual(ap.steps, { ready: true, problems: 0 }); assert.equal(ap.automated, true);
+      assert.equal((await call('POST', '/api/approvals', { caseIds: [stepId], to: 'approve' })).status, 200);
+      assert.equal((await call('GET', `/api/cases/${stepId}`)).body.state, 'active');
+      const opt = (await call('GET', '/api/options')).body;
+      const c = opt.cases.find((x) => x.id === stepId);
+      assert.ok(c?.stepRunner, 'not in the run list'); assert.deepEqual(c.phases, ['sanity']); assert.equal(c.module, 'leave'); assert.equal(c.prodSafe, false);
+      assert.ok(opt.needsDetails.some((x) => x.id === caseId), 'the written case whose steps cannot run is not pointed out');
+    });
+    await check('step runner: edited steps that no longer run → Needs maintenance; an Approved case whose steps are fixed → Active', async () => {
+      const broke = await call('PUT', `/api/cases/${stepId}`, { steps: '1. Sign in as Employee\n2. Click Submit' });
+      assert.equal(broke.body.stateChange, 'needs-maintenance');
+      const tc = (await call('GET', `/api/cases/${stepId}`)).body;
+      assert.equal(tc.state, 'needs-maintenance'); assert.match(tc.stateHistory[0].note, /step 2/);
+      const fixed = await call('PUT', `/api/cases/${caseId}`, { steps: goodSteps, expected: '"Leave submitted" is shown' });
+      assert.equal(fixed.body.stateChange, 'active');
+      assert.equal((await call('GET', `/api/cases/${caseId}`)).body.state, 'active');
+    });
     // Tester's report, 30-Nov-2026: runs started in VS Code never reached Failed cases
     await check('a run started outside Test Lab (VS Code, terminal) is picked up by itself: results stored, failures in Failed cases with their screenshot', async () => {
       const folder = 'us13_2026-11-30T09-00-00';
@@ -302,6 +335,27 @@ async function apiChecks() {
       const { DatabaseSync } = require('node:sqlite');
       const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
       try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(folder).n, 2, 'both results stored'); } finally { copy.close(); }
+    });
+    await check('step runner: a written case\'s result is filed under its own suite; its failure reaches Failed cases with the tester\'s steps', async () => {
+      const folder = 'us13_2026-11-30T10-00-00';
+      fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke + Sanity', started: '2026-11-30T10:00:00.000Z',
+        finished: '2026-11-30T10:00:30.000Z', overall: 'failed', tests: [
+          { id: caseId, name: 'written case', status: 'Failed', expected: '"Leave submitted" is shown', actual: '"Leave submitted" was not found on the page',
+            steps: ['Sign in as Employee', 'Click the "Submit" button', 'Check that "Leave submitted" is visible   ← failed here'],
+            failureType: 'Application defect (to confirm): the check did not pass', durationSec: 9, screenshot: '', video: '' }] }));
+      let review;
+      for (let i = 0; i < 40 && !review; i++) {
+        await new Promise((r) => setTimeout(r, 250));
+        review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === caseId && f.run_id === folder);
+      }
+      assert.ok(review, 'the failure did not reach Failed cases');
+      assert.deepEqual(JSON.parse(review.steps), ['Sign in as Employee', 'Click the "Submit" button', 'Check that "Leave submitted" is visible   ← failed here']);
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try {
+        assert.equal(copy.prepare('SELECT s.kind FROM executions e JOIN suites s ON s.id = e.suite_id WHERE e.run_id = ? AND e.case_id = ?').get(folder, caseId)?.kind, 'Sanity');
+      } finally { copy.close(); }
     });
     // Decision (tester, 27-Nov-2026): HRMNest Sanity's test cases are not wanted in Test Lab;
     // the Phase 2 catalog import was removed and undone on the real database.
@@ -673,7 +727,7 @@ async function apiChecks() {
     } finally { await fakeAdo.close(); }
 
     await check('a retest Verified without proof is saved (proof is optional to verify; tester\'s rule, 30-Nov-2026)', async () => {
-      const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.case_id === caseId).bug_id;
+      const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.case_id === caseId && f.bug_id).bug_id;
       const r = await call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed, no proof attached' });
       assert.equal(r.status, 200, `Verified without proof was refused: ${JSON.stringify(r.body)}`);
       const saved = (await call('GET', `/api/bugs/${bugId}`)).body.retests.find((x) => x.actual_result === 'fixed, no proof attached');
@@ -794,6 +848,19 @@ async function ruleChecks() {
       const hits = findSimilarCases('Leave balance not reduced after Admin approves Casual Leave', 'Leave');
       assert.equal(hits[0]?.case_id, 'SIM-VAL-3', JSON.stringify(hits));
       assert.ok(hits.every((h) => h.score >= 0 && h.score <= 100), 'score outside 0–100 %');
+    });
+    await check('step runner language: every step form is understood; test data placeholders and dates', () => {
+      const { readiness, fillPlaceholders, dateValue } = require('../utils/caseSteps');
+      const all = readiness({ expected: 'x', steps: ['Sign in as Admin', 'Open /app/leave/leavestatus', 'Open Leave → Apply Leave', 'Click the "Submit" button', 'Click "Casual Leave"',
+        'Enter "QA {random}" in the "Reason" field', 'Choose "Casual Leave" in the "Leave Type" field', 'Pick the date "{workday+7}" in the "Start Date" field',
+        'Check that "Leave submitted" is visible', 'Check that "Delete" is not visible', 'Check that the "Number of Leaves" field shows "1"',
+        'Check that the page address contains "/leave"', 'Wait 3 seconds', 'Press Enter'].map((s, i) => `${i + 1}. ${s}`).join('\n') });
+      assert.equal(all.ready, true, JSON.stringify(all.problems));
+      const now = new Date(2026, 10, 27);   // Friday 27-Nov-2026
+      assert.equal(fillPlaceholders('{today+3}', now), '30/11/2026');
+      assert.equal(dateValue('{workday+1}', now).getDate(), 30, 'Saturday must move to Monday');
+      assert.equal(fillPlaceholders('QA-{random}', now, '1234'), 'QA-1234');
+      assert.equal(readiness({ steps: '1. Enter "{tomorrow}" in the "Date" field\n2. Check that "x" is visible', expected: 'x' }).problems[0].step, 1);
     });
     await check('VS Code runs: a second run in the same VS Code process gets its own report folder; a Test Lab run keeps the folder Test Lab named', () => {
       const Reporter = require('../reporters/summary-reporter');
