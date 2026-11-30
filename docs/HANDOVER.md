@@ -108,7 +108,16 @@ Token works: a request without credentials gets a 401 offering Bearer, Basic and
   "not sent: …"); "Send to ADO" (`POST /api/bugs/:id/retests/:retestId/ado`, latest retest only) retries.
   An ADO rule refusing the state change → the comment and proof still go, with a note. CSV bugs keep
   "prepared: …" and are never written to. `npm run validate` 63/63; browser check on a copy against the fake ADO.
-- **Still not verified against the real ADO** (stages 1–3): needs the user's token, entered by them.
+- Stage 3 was committed and merged into `main` (`458da15`).
+- **Real ADO, 30-Nov-2026 (user):** connect and push worked (bug #11712 in ADO). Its Verified retest did not
+  reach ADO because the user's Test Lab had been started at 15:49, with stage 1 code only, which keeps
+  retests as "prepared". Fix (branch `ado-fix-send-prepared`): the latest retest of a pushed bug that is
+  still "prepared" and was recorded after the push shows **Send to ADO**; one recorded before the push is
+  refused. After a restart the user presses Send to ADO on #11712. `npm run validate` 64/64.
+- After this fix was merged, the worktree `.worktrees/ado-stage1` and the branches `ado-sync-stage1/2/3`
+  and `ado-fix-send-prepared` were removed. **The user's instruction (30-Nov-2026): make changes directly
+  in `main` from now on** (no worktrees or side branches).
+- **Still not verified against the real ADO**: sync, and retests to ADO (stages 2–3); needs the user's token, entered by them.
   In particular: the HTTP status ADO Server returns when the revision check fails (Test Lab accepts 409/412
   and the TF26071 / TF401289 messages), and whether moving to UAT needs extra fields in the HRMNest process.
 

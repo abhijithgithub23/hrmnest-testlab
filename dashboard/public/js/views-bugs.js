@@ -194,7 +194,7 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
           <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
           ${evidenceHtml(r.attachments)}
           ${(r.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
-          ${retestAdoLine(r, i === 0)}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
+          ${retestAdoLine(r, i === 0, b)}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
     </div>`);
   $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
   $('#pushOne')?.addEventListener('click', () => openPushToAdo({ ids: [b.id] }, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
@@ -229,8 +229,13 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
 };
 
 /** What happened in ADO with one retest (pushed bugs: sent / not sent; other bugs: comment prepared only). */
-function retestAdoLine(r, isLatest) {
+function retestAdoLine(r, isLatest, bug) {
   const u = String(r.ado_update || '');
+  // A pushed bug whose latest retest was saved by an older Test Lab (before retests went to ADO): it can still be sent.
+  // A retest recorded before the bug was pushed is not sent (it belongs to the time before ADO knew the bug).
+  if (u.startsWith('prepared: ') && bug?.ado_pushed_by && isLatest && can('ado.write') && String(r.created_at) >= String(bug.ado_pushed_at || '')) {
+    return `<small style="color:var(--fail)">⚠ Not sent to ADO yet (saved before Test Lab sent retests to ADO).</small> <button class="btn btn-sm" data-send-ado="${r.id}">🔗 Send to ADO</button>`;
+  }
   if (u.startsWith('sent: ')) return `<small style="color:var(--pass)">🔗 ADO: ${esc(u.slice(6))}</small>`;
   if (u.startsWith('not sent: ')) {
     return `<small style="color:var(--fail)">⚠ ADO not updated: ${esc(u.slice(10))}</small>${isLatest && can('ado.write') ? ` <button class="btn btn-sm" data-send-ado="${r.id}">🔗 Send to ADO</button>` : ''}`;

@@ -100,6 +100,10 @@ route('POST', '/api/bugs/:id/retests/:retestId/ado', 'ado.write', async ({ res, 
   const latest = lastRetest(bug.id);
   if (!latest || latest.id !== Number(params.retestId)) throw new HttpError(400, 'Only the latest retest of a bug can be sent to ADO.');
   if (String(latest.ado_update || '').startsWith('sent:')) throw new HttpError(400, 'This retest is already in ADO.');
+  // "prepared" = saved without sending (an older Test Lab, or before the push). Before the push: never sent.
+  if (String(latest.ado_update || '').startsWith('prepared:') && bug.ado_pushed_at && String(latest.created_at) < String(bug.ado_pushed_at)) {
+    throw new HttpError(400, 'This retest was recorded before the bug was pushed to ADO, so it is not sent. Record a new retest to update ADO.');
+  }
   const out = await sendRetestToAdo(user, bug.id, latest.id);
   audit(user, out.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: latest.result, state: out.state || '', message: out.message, resend: true });
   sendJson(res, 200, out);

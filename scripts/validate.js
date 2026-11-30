@@ -587,6 +587,31 @@ async function apiChecks() {
         assert.match((await bugById(csv.id)).retests[0].ado_update, /^prepared:/);
         assert.ok(!fakeAdo.state.requests.some((q) => q.method === 'PATCH' && q.path.endsWith('/990001')), 'Test Lab wrote to a CSV bug');
       });
+      await check('ADO retest: a retest an older Test Lab saved as "prepared" after the push can still be sent; one recorded before the push cannot', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retested before push', attachments: [PNG('early.png')] });
+        const early = await retest(added.body.id, 'Blocked');                 // not in ADO yet: only prepared
+        assert.match((await bugById(added.body.id)).retests[0].ado_update, /^prepared:/);
+        await wait(1100);                                                      // times are kept to the second
+        assert.equal((await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0].ok, true);
+        const refused = await call('POST', `/api/bugs/${added.body.id}/retests/${early.body.id}/ado`, {});
+        assert.equal(refused.status, 400); assert.match(refused.body.error, /before the bug was pushed/);
+        // what the stage 1 Test Lab did after a push: the retest was kept as "prepared", nothing sent
+        await wait(1100);
+        assert.equal((await call('DELETE', '/api/ado/connection')).status, 200);
+        const later = await retest(added.body.id, 'Verified', { attachments: [PNG('old-lab.png')] });
+        assert.equal(later.body.ado.sent, false);
+        {
+          const { DatabaseSync } = require('node:sqlite');
+          const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
+          try { copy.exec('PRAGMA busy_timeout = 5000'); copy.prepare("UPDATE retests SET ado_update = 'prepared: Retest Verified (saved by an older Test Lab)' WHERE id = ?").run(later.body.id); } finally { copy.close(); }
+        }
+        assert.equal((await call('POST', '/api/ado/connection', { projectUrl: fakeAdo.projectUrl, token: TOKEN })).status, 200);
+        const bug = await bugById(added.body.id);
+        const sent = await call('POST', `/api/bugs/${added.body.id}/retests/${later.body.id}/ado`, {});
+        assert.equal(sent.status, 200, JSON.stringify(sent.body)); assert.equal(sent.body.sent, true, JSON.stringify(sent.body));
+        assert.equal(fakeAdo.state.items.get(Number(bug.ado_id)).fields['System.State'], 'UAT');
+        assert.match(comments(bug.ado_id).at(-1), /Retest Verified/);
+      });
       await check('ADO retest: not connected, or the bug no longer followed: the retest is saved, ADO is not changed, and the tester is told why', async () => {
         const gone = await bugByTitle('Validation: push all 2');            // deleted in ADO earlier
         const g = await retest(gone.id, 'Blocked');
