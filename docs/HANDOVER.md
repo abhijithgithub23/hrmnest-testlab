@@ -121,6 +121,20 @@ Token works: a request without credentials gets a 401 offering Bearer, Basic and
   In particular: the HTTP status ADO Server returns when the revision check fails (Test Lab accepts 409/412
   and the TF26071 / TF401289 messages), and whether moving to UAT needs extra fields in the HRMNest process.
 
+## Runs started outside Test Lab (30-Nov-2026)
+
+The user's report: 7 smoke login cases failed on purpose in a run from **VS Code**, and none reached Failed
+cases. Cause: Test Lab stored only the runs it started itself (and every report folder once, at start-up),
+and VS Code keeps one Playwright process, so the `RUN_DIR` the config set on its first run was reused: every
+VS Code run wrote into the same folder (`reports/us13_2026-11-30T07-13-55`). Not caused by the ADO work.
+- `server/routes/automation.js` `startOutsideRunImport()`: every 10 s, a new or changed `summary.json` in
+  `reports/` (not one of Test Lab's own runs) is stored like a Test Lab run: results, Failed cases, evidence.
+- `playwright.config.js` no longer reuses a `RUN_DIR` it set itself (`TESTLAB_OWN_RUN_DIR`); the summary
+  reporter starts a new folder in `onBegin` if this run's folder already holds an earlier run's summary.
+- `npm run validate` uses its own reports folder (`TESTLAB_REPORTS_DIR`) and compares the approval queue with
+  what the real data holds at the start (the user's bug created `BUG-L1`, waiting for approval). 66/66.
+- Checked on a database copy against the real `reports/`: after a restart the 7 failures appear, with evidence.
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

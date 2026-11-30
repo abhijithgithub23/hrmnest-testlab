@@ -60,16 +60,27 @@ async function apiChecks() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'testlab-validate-'));
   for (const suffix of ['', '-wal', '-shm']) if (fs.existsSync(REAL_DB + suffix)) fs.copyFileSync(REAL_DB + suffix, path.join(dir, 'testlab.db' + suffix));
   // The copy must never hold a real tester's ADO token: the automatic ADO sync would use it.
+  // Also note how many cases already wait for approval in the real data (e.g. a case created from a tester's bug),
+  // so the approval checks compare with that instead of assuming an empty queue.
+  const stateAtStart = {};
   if (fs.existsSync(path.join(dir, 'testlab.db'))) {
     const { DatabaseSync } = require('node:sqlite');
     const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
-    try { copy.exec('DELETE FROM ado_connections'); } catch { /* no ADO table yet */ } finally { copy.close(); }
+    try { copy.exec('DELETE FROM ado_connections'); } catch { /* no ADO table yet */ }
+    try { for (const r of copy.prepare('SELECT state, COUNT(*) n FROM test_cases GROUP BY state').all()) stateAtStart[r.state] = r.n; } catch { /* new database */ }
+    copy.close();
   }
+  const waitingAtStart = stateAtStart['awaiting-approval'] || 0;
   const port = await freePort();
+  const reportsDir = path.join(dir, 'reports');
+  fs.mkdirSync(reportsDir, { recursive: true });
   // TESTLAB_HOST is set empty on purpose: the default (this computer only) must hold
   const server = spawn(process.execPath, [path.join(ROOT, 'dashboard', 'server.js')], {
     // TESTLAB_ADO_SYNC_SECONDS: the automatic ADO sync runs every 2 s here (only the fake ADO is connected)
-    cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2' }, stdio: ['ignore', 'pipe', 'pipe'],
+    // TESTLAB_REPORTS_DIR: an empty reports folder of its own (checks never write into reports/); runs started
+    // outside Test Lab are picked up every second (TESTLAB_IMPORT_SECONDS)
+    cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2',
+      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
   server.stdout.on('data', (d) => (serverLog += d)); server.stderr.on('data', (d) => (serverLog += d));
@@ -107,8 +118,8 @@ async function apiChecks() {
     await check('existing test cases are not touched: no case changed state at start', async () => {
       const r = await call('GET', '/api/approvals?state=active');
       activeBefore = r.body.counts.active;
-      assert.equal(r.body.counts['awaiting-approval'], 0, 'cases waiting for approval right after start');
-      assert.equal(r.body.counts.proposed, 0);
+      assert.equal(r.body.counts['awaiting-approval'] || 0, waitingAtStart, 'a case started waiting for approval when Test Lab started');
+      assert.equal(r.body.counts.proposed || 0, stateAtStart.proposed || 0, 'a case became Proposed when Test Lab started');
     });
     let sanityId = 0;
     const inSanity = async () => (await call('GET', `/api/cases?suite=${sanityId}&q=${caseId}`)).body.some((r) => r.case_id === caseId);
@@ -125,7 +136,7 @@ async function apiChecks() {
       assert.equal(c.body.stateHistory.length, 1);
       assert.equal(c.body.requested_suites, String(sanityId));
       assert.equal(await inSanity(), false, 'listed in Sanity before approval');
-      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 1);
+      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, waitingAtStart + 1);
       const row = (await call('GET', '/api/approvals?state=awaiting-approval')).body.rows.find((x) => x.case_id === caseId);
       assert.equal(row.requested, 'Sanity');
     });
@@ -148,7 +159,7 @@ async function apiChecks() {
       const c = await call('GET', `/api/cases/${caseId}`);
       assert.equal(c.body.state, 'approved');
       assert.deepEqual(c.body.stateHistory.map((h) => h.to_state), ['approved', 'awaiting-approval', 'proposed', 'awaiting-approval']);
-      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 0);
+      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, waitingAtStart);
       assert.equal(await inSanity(), true, 'not listed in Sanity after approval');
       assert.equal((await call('GET', `/api/cases/${caseId}`)).body.requested_suites, '');
     });
@@ -269,6 +280,29 @@ async function apiChecks() {
       assert.equal((await call('POST', '/api/run', { env: 'production', phases: ['smoke'] })).status, 403);
       assert.equal((await call('POST', '/api/run', { env: 'us13', caseIds: [caseId] })).status, 400);
       assert.deepEqual((await call('GET', '/api/runs')).body, []);
+    });
+    // Tester's report, 30-Nov-2026: runs started in VS Code never reached Failed cases
+    await check('a run started outside Test Lab (VS Code, terminal) is picked up by itself: results stored, failures in Failed cases with their screenshot', async () => {
+      const folder = 'us13_2026-11-30T09-00-00';
+      const runPath = path.join(reportsDir, folder);
+      fs.mkdirSync(path.join(runPath, 'artifacts', 'login-01'), { recursive: true });
+      fs.writeFileSync(path.join(runPath, 'artifacts', 'login-01', 'test-failed-1.png'), Buffer.from(PNG('x').data.split(',')[1], 'base64'));
+      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T09:00:00.000Z',
+        finished: '2026-11-30T09:00:30.000Z', overall: 'failed', tests: [
+          { id: 'SMK-LGN-01', name: 'Admin signs in', status: 'Failed', expected: 'The dashboard is shown', actual: 'page.goto: Target page, context or browser has been closed',
+            steps: ['Open /app/'], failureType: 'Needs review', durationSec: 6, screenshot: 'artifacts/login-01/test-failed-1.png', video: '' },
+          { id: 'SMK-LGN-02', name: 'Employee signs in', status: 'Passed', durationSec: 4 },
+        ] }));
+      let review;
+      for (let i = 0; i < 40 && !review; i++) {
+        await new Promise((r) => setTimeout(r, 250));
+        review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === 'SMK-LGN-01' && f.run_id === folder);
+      }
+      assert.ok(review, 'the failure did not reach Failed cases');
+      assert.equal(review.evidence.length, 1, 'the screenshot is not kept with the failure');
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(folder).n, 2, 'both results stored'); } finally { copy.close(); }
     });
     // Decision (tester, 27-Nov-2026): HRMNest Sanity's test cases are not wanted in Test Lab;
     // the Phase 2 catalog import was removed and undone on the real database.
@@ -727,6 +761,28 @@ async function ruleChecks() {
       assert.match(bug.repro_steps, /1\. Open \/app\/leave\n2\. Click the "Apply" button\n3\. Check that "Leave applied" is visible {3}← failed here/);
       assert.match(bug.repro_steps, /Server: US13 3\.7\.18/);
       assert.equal(all('SELECT * FROM bug_cases WHERE bug_id = ?', out.bugId).length, 1);
+    });
+    await check('VS Code runs: a second run in the same VS Code process gets its own report folder; a Test Lab run keeps the folder Test Lab named', () => {
+      const Reporter = require('../reporters/summary-reporter');
+      const before = { RUN_DIR: process.env.RUN_DIR, TESTLAB_OWN_RUN_DIR: process.env.TESTLAB_OWN_RUN_DIR };
+      const first = path.join(dir, 'reports', 'us13_2026-11-30T07-13-55');
+      fs.mkdirSync(first, { recursive: true });
+      fs.writeFileSync(path.join(first, 'summary.json'), '{"tests":[]}');      // the earlier VS Code run's summary
+      const test = { title: 'SMK-LGN-01 Admin signs in @smoke', annotations: [], location: { file: 'login.spec.js' } };
+      const result = { status: 'failed', errors: [{ message: 'page.goto: Target page, context or browser has been closed' }], attachments: [], annotations: [], duration: 1200, steps: [] };
+      try {
+        process.env.RUN_DIR = first; process.env.TESTLAB_OWN_RUN_DIR = first;   // the folder the config named in VS Code
+        const vsCode = new Reporter(); vsCode.onBegin(); vsCode.onTestEnd(test, result); vsCode.onEnd({ status: 'failed' });
+        assert.notEqual(path.resolve(vsCode.runDir), path.resolve(first), 'the second run wrote into the first run\'s folder');
+        assert.equal(JSON.parse(fs.readFileSync(path.join(first, 'summary.json'), 'utf8')).tests.length, 0, 'the first run\'s summary was overwritten');
+        const second = JSON.parse(fs.readFileSync(path.join(vsCode.runDir, 'summary.json'), 'utf8'));
+        assert.equal(second.tests[0].id, 'SMK-LGN-01'); assert.equal(second.tests[0].status, 'Failed');
+        process.env.TESTLAB_OWN_RUN_DIR = '';                                       // a folder Test Lab named
+        const testLab = new Reporter(); testLab.onBegin();
+        assert.equal(path.resolve(testLab.runDir), path.resolve(first), 'a Test Lab run was moved to another folder');
+      } finally {
+        for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+      }
     });
     await check('ADO sync never runs by itself on a database copy, unless a check asks for it', () => {
       const { syncIntervalSeconds } = require('../server/adoSync');

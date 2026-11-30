@@ -18,7 +18,8 @@ const { runsOneAtATime } = require('../../config/parallel');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TESTS_DIR = path.join(ROOT, 'tests');
-const REPORTS_DIR = path.join(ROOT, 'reports');
+// TESTLAB_REPORTS_DIR: only for npm run validate (its own empty folder, so checks never write into reports/)
+const REPORTS_DIR = process.env.TESTLAB_REPORTS_DIR || path.join(ROOT, 'reports');
 const ENVIRONMENTS = [{ key: 'us13', name: 'US13' }, { key: 'us3', name: 'US3' }, { key: 'production', name: 'Production', needsConfirmation: true }];
 const PHASES = [{ key: 'smoke', name: 'Smoke' }, { key: 'sanity', name: 'Sanity' }, { key: 'regression', name: 'Regression' }, { key: 'e2e', name: 'E2E' }];
 
@@ -255,11 +256,11 @@ function startRun(user, body) {
   const runLabel = browsers.length > 1 || body._baseLabel || browser !== 'chromium' ? `${baseLabel} · ${BROWSER_NAMES[browser]}` : baseLabel;
   const freshEnv = fs.existsSync(path.join(ROOT, '.env')) ? require('dotenv').parse(fs.readFileSync(path.join(ROOT, '.env'))) : {};
   const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
-    RUN_DIR: `reports/${runId}`, CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
+    RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
-  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: `reports/${runId}`, status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
+  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
     browser, nextBrowsers };
   runs.set(runId, run);
   const addLog = (chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
@@ -337,4 +338,32 @@ route('GET', '/api/reports', 'signed-in', ({ res }) => sendJson(res, 200, listRe
 // report files (HTML report, screenshots, summary) — signed-in users only
 route('GET', '/reports/.+', 'signed-in', ({ res, url }) => sendFile(res, REPORTS_DIR, decodeURIComponent(url.pathname.slice('/reports/'.length))));
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates };
+// ---------- runs started outside Test Lab: VS Code, a terminal (tester's report, 30-Nov-2026) ----------
+// Test Lab stores its own runs when they finish (above). A run started in VS Code or with "npm run smoke" only
+// writes its report folder, so its failures never reached Failed cases. Test Lab now looks every few seconds for
+// a new or changed summary.json and stores it the same way: the results, the failures in Failed cases, and their
+// screenshot / recording. Safe to repeat: a result is stored once per run and case.
+const seenSummaries = new Map();   // report folder → time its summary.json was last written
+function importOutsideRuns({ remember = false } = {}) {
+  if (!fs.existsSync(REPORTS_DIR)) return 0;
+  let stored = 0;
+  for (const d of fs.readdirSync(REPORTS_DIR, { withFileTypes: true })) {
+    if (!d.isDirectory() || runs.has(d.name)) continue;            // Test Lab's own runs are stored when they finish
+    let written;
+    try { written = fs.statSync(path.join(REPORTS_DIR, d.name, 'summary.json')).mtimeMs; } catch { continue; }
+    if (seenSummaries.get(d.name) === written) continue;
+    seenSummaries.set(d.name, written);
+    if (remember) continue;                                           // at start-up: already imported by importAll
+    try { stored += storeRunResults(d.name, 'VS Code or a terminal'); } catch (err) { console.error(`Could not store run ${d.name}:`, err.message); }
+  }
+  return stored;
+}
+/** Starts looking for runs started outside Test Lab (dashboard/server.js). Every 10 s; TESTLAB_IMPORT_SECONDS for checks. */
+function startOutsideRunImport() {
+  importOutsideRuns({ remember: true });
+  const every = Math.max(1, Number(process.env.TESTLAB_IMPORT_SECONDS) || 10);
+  setInterval(() => importOutsideRuns(), every * 1000).unref();
+  return every;
+}
+
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport };

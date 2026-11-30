@@ -19,7 +19,7 @@ const { all, get, run } = require('./db');
 const ROOT = path.resolve(__dirname, '..');
 const ATTACH_DIR = process.env.TESTLAB_ATTACH_DIR
   || path.join(path.dirname(process.env.TESTLAB_DB || path.join(ROOT, 'data', 'testlab.db')), 'attachments');
-const REPORTS_DIR = path.join(ROOT, 'reports');
+const REPORTS_DIR = process.env.TESTLAB_REPORTS_DIR || path.join(ROOT, 'reports');   // the same folder as server/routes/automation.js
 const EVIDENCE = /\.(png|jpe?g|gif|webp|webm|mp4)$/i;
 
 const isEvidenceName = (name) => EVIDENCE.test(String(name || ''));

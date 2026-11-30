@@ -81,6 +81,7 @@ const HELP = [
 
   { id: 'failures', screen: 'failures', title: 'Failed cases — you decide', body: `
     <p>Every failed test case (automated or manual) comes here first. <b>Nothing becomes a bug until you choose.</b> The red number in the menu shows how many are waiting.</p>
+    <p>Runs started from VS Code or a terminal (<span class="mono">npm run smoke</span>) count too: their results and failures come in by themselves a few seconds after the run ends.</p>
     <ul>
       <li><b>🐞 Create bug</b> — the bug goes to Bug Retesting and the case to the Regression suite. If the case already has an open bug, that bug is used; a Verified bug is reopened. No duplicates.</li>
       <li><b>↻ Try to reproduce</b> — reruns that case on the same server with your saved logins. When it finishes the line shows <b>reproduced</b> or <b>not reproduced</b>, and you decide again. Cases with no automated test must be retested by hand.</li>

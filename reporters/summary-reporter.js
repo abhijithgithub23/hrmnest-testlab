@@ -121,7 +121,22 @@ function failureDetails(result, error) {
 }
 
 class SummaryReporter {
-  constructor() { this.rows = []; this.started = new Date(); }
+  constructor() { this.rows = []; this.started = new Date(); this.runDir = process.env.RUN_DIR || 'reports/latest'; }
+
+  /**
+   * The folder this run's summary goes to. Test Lab's runs: the folder Test Lab named. A run started in VS Code:
+   * VS Code keeps one Playwright process for many runs, so when its folder already holds an earlier run's
+   * summary, this run gets a new folder of its own (Test Lab then picks up both runs, see server/routes/automation.js).
+   */
+  onBegin() {
+    this.rows = []; this.started = new Date();
+    this.runDir = process.env.RUN_DIR || 'reports/latest';
+    const namedHere = !!process.env.RUN_DIR && process.env.RUN_DIR === process.env.TESTLAB_OWN_RUN_DIR;
+    if (namedHere && fs.existsSync(path.join(this.runDir, 'summary.json'))) {
+      const envPart = path.basename(this.runDir).split('_')[0] || 'run';
+      this.runDir = path.join(path.dirname(this.runDir), `${envPart}_${this.started.toISOString().replace(/[:.]/g, '-').slice(0, 19)}`);
+    }
+  }
 
   onTestEnd(test, result) {
     // Annotations can appear on both the test and the result: keep each text once
@@ -147,15 +162,16 @@ class SummaryReporter {
       build: note('Build'),
       durationSec: Math.round(result.duration / 100) / 10,
       // stored relative to the run folder, e.g. "artifacts/<test>/test-failed-1.png"
-      screenshot: shot ? path.relative(path.resolve(process.env.RUN_DIR || '.'), shot.path).replace(/\\/g, '/') : '',
-      video: video && status === 'Failed' ? path.relative(path.resolve(process.env.RUN_DIR || '.'), video.path).replace(/\\/g, '/') : '',
+      // relative to this run's summary folder (it can differ from the artifacts folder for a VS Code run)
+      screenshot: shot ? path.relative(path.resolve(this.runDir), shot.path).replace(/\\/g, '/') : '',
+      video: video && status === 'Failed' ? path.relative(path.resolve(this.runDir), video.path).replace(/\\/g, '/') : '',
       error,
       failureType: status === 'Failed' ? (note('Failure type') || guessFailureType(error)) : '',
     });
   }
 
   onEnd(result) {
-    const runDir = process.env.RUN_DIR || 'reports/latest';
+    const runDir = this.runDir;
     fs.mkdirSync(runDir, { recursive: true });
     const build = this.rows.map((r) => r.build).find(Boolean) || 'not read';
     const count = (s) => this.rows.filter((r) => r.status === s).length;

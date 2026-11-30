@@ -6,9 +6,14 @@ const { defineConfig } = require('@playwright/test');
 const { env, envKey } = require('./config/environments');
 
 // Every run gets its own report folder: reports/<env>_<date-time>/
+// Test Lab names the folder of the runs it starts (RUN_DIR). A run started in VS Code or a terminal gets a
+// new folder each time: VS Code keeps one Playwright process for many runs, and the RUN_DIR an earlier run
+// set here must not be reused (30-Nov-2026: every VS Code run wrote into the same folder).
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-const runDir = process.env.RUN_DIR || `reports/${envKey}_${stamp}`;
+const givenRunDir = process.env.RUN_DIR && process.env.RUN_DIR !== process.env.TESTLAB_OWN_RUN_DIR ? process.env.RUN_DIR : '';
+const runDir = givenRunDir || `reports/${envKey}_${stamp}`;
 process.env.RUN_DIR = runDir; // shared with the summary reporter
+process.env.TESTLAB_OWN_RUN_DIR = givenRunDir ? '' : runDir;   // "this folder was named here, not by Test Lab"
 
 // ---------- Speed and parallel browsers (chosen by a Test Lab Admin on the Runs page) ----------
 //   RUN_SPEED   watch      = visible, 0.4 s pause between actions (default — the tester can follow)
