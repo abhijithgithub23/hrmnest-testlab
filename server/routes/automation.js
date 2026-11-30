@@ -421,4 +421,7 @@ function startOutsideRunImport() {
   return every;
 }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, stepCases, runnableCases, runnableIdSet };
+/** Runs still going (a code-change restart waits for them: dashboard/server.js). */
+function runningRuns() { return [...runs.values()].filter((r) => r.status === 'running'); }
+
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet };

@@ -16,9 +16,14 @@ guard and page watcher for the moved tests, and Test Lab opening only on this co
 
 ```bash
 npm install            # once
-npm run dashboard      # then open http://localhost:4600 (this computer only)
+npm run dev            # then open http://localhost:4600 (this computer only)
 npm run validate       # after every change: checks on a copy of the database
 ```
+
+`npm run dev` restarts Test Lab by itself when its code changes (`server/`, `config/`,
+`dashboard/server.js`, `package.json`, a new commit or pull). A run in progress is never cut short:
+the restart waits for it, and the side panel says so. Page changes (`dashboard/public`) need only a
+browser refresh. `npm run dashboard:once` starts Test Lab without watching.
 
 The first start shows **Who is testing?**: pick your name or add yourself, then add your HRMNest logins under **My HRMNest logins** and mark which test account each one plays ("Used in runs as").
 

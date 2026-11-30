@@ -1,6 +1,7 @@
 // ------------------------------------------------------------------
 // HRMNest Test Lab — server
-// Start:  npm run dashboard   →  open http://localhost:4600
+// Start:  npm run dev   →  open http://localhost:4600
+//         (it restarts by itself when the code changes: scripts/dashboard-watch.js)
 //
 // Areas (each in its own file under server/routes):
 //   access.js     sign-in, first Admin, users, roles & permissions, settings, audit
@@ -31,6 +32,7 @@ const automation = require('../server/routes/automation');
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');
+const { markRestartPending } = require('../server/buildInfo');
 
 const PORT = Number(process.env.TESTLAB_PORT) || 4600;
 const HOST = process.env.TESTLAB_HOST || (setting('network.share') === 'on' ? '0.0.0.0' : '127.0.0.1');
@@ -68,3 +70,27 @@ server.listen(PORT, HOST, () => {
   const every = require('../server/adoSync').startAutoSync();
   console.log(`ADO sync: ${every ? `every ${every >= 60 ? `${every / 60} min` : `${every} s`}` : 'off (database copy, or Settings → 0 minutes)'}`);
 });
+
+// Started by npm run dev (scripts/dashboard-watch.js): the code changed, so restart, but never
+// in the middle of a run. Runs in progress finish first (looked at every 5 s), then Test Lab stops
+// and the watcher starts it again with the new code.
+let restartAsked = false;
+function restartWhenIdle() {
+  if (restartAsked) return;
+  restartAsked = true;
+  let told = false;
+  const tryNow = () => {
+    const busy = automation.runningRuns();
+    if (busy.length) {
+      const where = [...new Set(busy.map((r) => r.envName || r.env))].join(', ');
+      if (!told) console.log(`Code changed: Test Lab restarts when the run on ${where} finishes.`);
+      told = true;
+      markRestartPending(where);
+      return setTimeout(tryNow, 5000);
+    }
+    server.close(() => process.exit(0));      // lets requests in progress finish
+    setTimeout(() => process.exit(0), 10_000).unref();
+  };
+  tryNow();
+}
+if (process.send) process.on('message', (msg) => { if (msg?.type === 'restart') restartWhenIdle(); });
