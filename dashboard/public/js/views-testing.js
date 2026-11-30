@@ -84,7 +84,7 @@ async function caseTable(root, { suite, title, intro }) {
     $$('#caseRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
       if (e.target.closest('input')) return updateAssignBtn();
       if (e.target.closest('.exec')) return openExecute(tr.dataset.id, suite, load);
-      openCase(tr.dataset.id, load);
+      openCase(tr.dataset.id, load, suite);
     }));
   }
 
@@ -127,7 +127,8 @@ TL.views.cases = async (root) => {
 };
 
 // ---------- case details ----------
-async function openCase(caseId, onChange) {
+// suite = the suite page the case was opened from (Execute then records the result in that suite)
+async function openCase(caseId, onChange, suite = null) {
   const c = await api(`/api/cases/${encodeURIComponent(caseId)}`);
   const f = (label, value) => `<div class="field"><span>${label}</span><span class="pre">${esc(value) || '<span class="muted">—</span>'}</span></div>`;
   openDrawer(`
@@ -151,8 +152,8 @@ async function openCase(caseId, onChange) {
       <section><h3>State history</h3>${(c.stateHistory || []).map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>') || '<p class="muted">No state changes yet.</p>'}
         <p><a href="#/approvals?state=${esc(c.state || 'active')}">Change the state on the Approvals screen</a></p></section>
     </div>`);
-  $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
-  $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange); }));
+  $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, suite, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
+  $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $$('[data-bug]').forEach((a) => a.addEventListener('click', () => setTimeout(() => TL.openBug(a.dataset.bug), 300)));
 }
 
@@ -226,7 +227,7 @@ async function openExecute(caseId, suite, onDone) {
       <div class="field"><span>Steps</span><span class="pre">${esc(c.steps)}</span></div><div class="field"><span>Expected</span><span class="pre">${esc(c.expected)}</span></div></div></details>
     <div class="grid-2">
       <div class="field" style="grid-template-columns:1fr"><span>Environment and build</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
-      <label>Suite<select name="suite_id">${options(c.suites, 'id', (s) => s.name, suite?.id, '— none —')}</select></label>
+      <label>Suite<select name="suite_id">${options(c.suites, 'id', (s) => s.name, (c.suites.some((s) => s.id === suite?.id) ? suite.id : null) ?? (c.suites.length === 1 ? c.suites[0].id : ''), '— none —')}</select></label>
     </div>
     <div><div class="muted" style="font-size:13px;margin-bottom:6px">Result</div><div class="choice-row" id="statusChoices">
       ${['Pass', 'Fail', 'Blocked', 'Not Run'].map((s) => `<button type="button" class="choice ${s.replace(' ', '')}" data-s="${s}">${s}</button>`).join('')}</div></div>

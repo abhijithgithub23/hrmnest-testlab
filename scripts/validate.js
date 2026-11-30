@@ -698,7 +698,7 @@ async function ruleChecks() {
   process.env.TESTLAB_DB = path.join(dir, 'rules.db');
   const { get, all, db } = require('../server/db');
   const { registerAutomatedCases, recordFailure, decideBug } = require('../server/autobug');
-  const { changeCaseStates, approveCases } = require('../server/workflow');
+  const { changeCaseStates, approveCases, findSimilarCases } = require('../server/workflow');
   const { storeFile, evidenceOf } = require('../server/evidence');
   const baselineId = require('../config/approval-baseline.json').caseIds[0];
   const fake = (id, tags = []) => ({ id, name: `Validation ${id}`, tags, file: 'validation.spec.js', phase: 'smoke', module: 'Validation' });
@@ -761,6 +761,24 @@ async function ruleChecks() {
       assert.match(bug.repro_steps, /1\. Open \/app\/leave\n2\. Click the "Apply" button\n3\. Check that "Leave applied" is visible {3}← failed here/);
       assert.match(bug.repro_steps, /Server: US13 3\.7\.18/);
       assert.equal(all('SELECT * FROM bug_cases WHERE bug_id = ?', out.bugId).length, 1);
+      assert.match(bug.title, /^\[Auto\] E2E-VAL-901 failed/);
+    });
+    await check('Create bug on a MANUAL failure is titled [Manual], not [Auto]', () => {
+      const { reviewId } = recordFailure({ caseId: 'E2E-VAL-902', environment: 'US13', build: '3.7.18', actual: 'A second request was created',
+        expected: 'An error is shown', source: 'manual', userName: 'validation' });
+      const shot = path.join(dir, 'manual.png'); fs.writeFileSync(shot, Buffer.from(PNG('x').data.split(',')[1], 'base64'));
+      storeFile('failure', reviewId, shot, 'E2E-VAL-902-manual.png');
+      const out = decideBug(reviewId, { id: null, name: 'validation' });
+      assert.match(get('SELECT title FROM bugs WHERE id = ?', out.bugId).title, /^\[Manual\] E2E-VAL-902 failed/);
+    });
+    await check('similar test cases: the case about the same thing ranks above longer cases that only share some words', () => {
+      const add = db.prepare("INSERT INTO test_cases (case_id, module, scenario, state) VALUES (?, 'Leave', ?, 'active')");
+      add.run('SIM-VAL-1', 'Cancelling an approved full-day leave: balance returns, roster not restored');
+      add.run('SIM-VAL-2', 'Cancelling an approved leave restores the balance');
+      add.run('SIM-VAL-3', 'Leave balance goes down after the Admin approves the leave');
+      const hits = findSimilarCases('Leave balance not reduced after Admin approves Casual Leave', 'Leave');
+      assert.equal(hits[0]?.case_id, 'SIM-VAL-3', JSON.stringify(hits));
+      assert.ok(hits.every((h) => h.score >= 0 && h.score <= 100), 'score outside 0–100 %');
     });
     await check('VS Code runs: a second run in the same VS Code process gets its own report folder; a Test Lab run keeps the folder Test Lab named', () => {
       const Reporter = require('../reporters/summary-reporter');

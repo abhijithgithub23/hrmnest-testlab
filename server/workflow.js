@@ -274,8 +274,12 @@ function findSimilarCases(title, module, limit = 5) {
     const have = new Set(words(r.scenario));
     const shared = want.filter((w) => have.has(w)).length;
     const sameModule = mod && String(r.module || '').toLowerCase().includes(mod) ? 1 : 0;
-    return { ...r, score: shared / want.length + sameModule * 0.25, shared };
-  }).filter((r) => r.shared >= Math.min(2, want.length)).sort((a, b) => b.score - a.score).slice(0, limit)
+    // Dice overlap: words the two have in common, against the words of BOTH. A long scenario that only shares
+    // some words (e.g. "cancelling an approved leave restores the balance") ranks below one about the same thing
+    // (tester's demo, 30-Nov-2026). Same module adds a little; the score stays 0–100 %.
+    const dice = (2 * shared) / (want.length + have.size || 1);
+    return { ...r, score: dice * 0.85 + sameModule * 0.15, shared };
+  }).filter((r) => r.shared >= Math.min(2, want.length)).sort((a, b) => b.score - a.score || b.shared - a.shared).slice(0, limit)
     .map(({ shared, ...r }) => ({ ...r, score: Math.round(r.score * 100) }));
 }
 

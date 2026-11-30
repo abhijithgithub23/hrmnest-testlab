@@ -225,7 +225,8 @@ function bugFromFailure(f) {
       when, f.environment || '', f.build || '', f.failureType || '', actual, bugId);
   } else {
     action = 'created';
-    const title = `[Auto] ${f.caseId} failed — ${tc.scenario}`.slice(0, 250);
+    // the prefix says how the case failed: [Manual] for a tester's execution, [Auto] for an automated run (tester, 30-Nov-2026)
+    const title = `${f.source === 'manual' ? '[Manual]' : '[Auto]'} ${f.caseId} failed — ${tc.scenario}`.slice(0, 250);
     const description = [
       `Test case ${f.caseId} failed on ${where} (${f.source === 'manual' ? `manual execution by ${f.userName || 'a tester'}` : `automated run ${f.runId || ''}`}).`,
       f.failureType ? `Failure type: ${f.failureType}` : '',
