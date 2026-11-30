@@ -110,12 +110,15 @@ route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
   if (!/^[A-Z0-9][A-Z0-9_.-]{2,40}$/.test(caseId)) throw new HttpError(400, 'Test Case ID: 3–40 letters, numbers, dot, dash or underscore (e.g. SAN-LV-030).');
   if (!body.scenario?.trim()) throw new HttpError(400, 'Test Scenario is required.');
   if (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) throw new HttpError(409, `${caseId} already exists — open it instead of creating a duplicate.`);
+  // the author chooses the testing type (tester, 30-Nov-2026): at least one existing suite
+  const suiteIds = [].concat(body.suites || []).map(Number).filter((id) => get('SELECT 1 FROM suites WHERE id = ?', id));
+  if (!suiteIds.length) throw new HttpError(400, 'Choose the testing type: Smoke, Sanity, Regression or E2E.');
   transaction(() => {
-    // Approval flow (30-Nov-2026): a new case waits for approval; it runs only once Active
-    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, ?, 'manual', ?)`,
-      caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), NEW_CASE_STATE, user.id);
+    // Approval flow (30-Nov-2026): a new case waits for approval; it runs only once Active.
+    // The chosen testing type is kept as requested_suites: the case joins those suites when approved.
+    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, requested_suites, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, ?, ?, 'manual', ?)`,
+      caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), NEW_CASE_STATE, suiteIds.join(','), user.id);
     recordNewCase(caseId, NEW_CASE_STATE, 'Created in Test Lab', user);
-    for (const suiteId of body.suites || []) run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_by) VALUES (?, ?, ?, ?)', suiteId, caseId, 'Created in Test Lab', user.id);
   });
   audit(user, 'case.create', 'case', caseId);
   sendJson(res, 200, { case_id: caseId });

@@ -39,12 +39,13 @@ TL.views.approvals = async (root, _rest, params) => {
     <div class="panel stack" aria-label="How a new test case is approved">
       <h2 style="margin:0">How a new test case is approved</h2>
       <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
-        <span class="tag">① New test case</span><span aria-hidden="true">→</span>
+        <span class="tag">① New test case + its testing type</span><span aria-hidden="true">→</span>
         <span class="tag warn">② Awaiting approval</span><span aria-hidden="true">→</span>
         <span class="tag brand">③ ✓ Approve</span><span aria-hidden="true">→</span>
-        <span class="tag ok">④ Active: runs in automated runs</span>
+        <span class="tag ok">④ Listed under Smoke / Sanity / Regression / E2E, and Active</span>
       </div>
-      <small class="muted">Not right yet? <b>↩ Send back</b> with a reason: the author fixes it and presses <b>Send for approval</b> again.
+      <small class="muted">The author chooses the testing type when creating the case; the case appears in that section only after it is approved.
+        Not right yet? <b>↩ Send back</b> with a reason: the author fixes it and presses <b>Send for approval</b> again.
         A case approved before its automated test exists waits as <b>Approved</b> and becomes Active by itself when the test is added.
         Existing test cases are not affected: they stay Active.</small>
     </div>
@@ -61,7 +62,7 @@ TL.views.approvals = async (root, _rest, params) => {
       </div>
       <div class="table-wrap"><table class="t"><thead><tr>
         <th><input type="checkbox" id="apAll" aria-label="Select all shown"></th>
-        <th>Test Case ID</th><th>Scenario</th><th>Module</th><th>Suites</th><th>Automated</th><th>Last result</th><th>Last change</th>
+        <th>Test Case ID</th><th>Scenario</th><th>Module</th><th>Testing type</th><th>Automated</th><th>Last result</th><th>Last change</th>
       </tr></thead><tbody id="apRows"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
       <small class="muted" id="apCount"></small>
     </div>`;
@@ -82,9 +83,11 @@ TL.views.approvals = async (root, _rest, params) => {
     const rows = data.rows;
     $('#apRows').innerHTML = rows.slice(0, 500).map((r) => `
       <tr class="clickable" data-id="${esc(r.case_id)}">
-        <td><input type="checkbox" class="apSel" value="${esc(r.case_id)}" data-auto="${r.automated ? 1 : 0}" aria-label="Select ${esc(r.case_id)}"></td>
+        <td><input type="checkbox" class="apSel" value="${esc(r.case_id)}" data-auto="${r.automated ? 1 : 0}" data-typed="${r.suites || r.requested ? 1 : 0}" aria-label="Select ${esc(r.case_id)}"></td>
         <td class="cid">${esc(r.case_id)}</td><td class="wrap">${esc(r.scenario)}</td><td>${esc(r.module)}</td>
-        <td>${(r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}</td>
+        <td>${(r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}
+          ${(r.requested || '').split(', ').filter(Boolean).map((s) => `<span class="tag" title="Chosen by the author: the case is added here when it is approved">${esc(s)} · after approval</span>`).join('')}
+          ${!r.suites && !r.requested ? '<span class="tag warn" title="Choose it when you approve">not chosen</span>' : ''}</td>
         <td>${r.automated ? '✓ yes' : '<span class="muted">no</span>'}</td>
         <td>${badge(r.status === 'Skipped' ? 'Not Run' : r.status)}</td>
         <td><small class="muted">${r.last_change_at ? `${esc(r.last_change_by)} · ${fmtDate(r.last_change_at)}` : '—'}</small></td>
@@ -125,15 +128,23 @@ TL.views.approvals = async (root, _rest, params) => {
       ? [withTest ? `<b>Active</b> (${withTest} with an automated test: they now run)` : '',
         ids.length - withTest ? `<b>Approved</b> (${ids.length - withTest} without an automated test yet: Active once it is added)` : ''].filter(Boolean).join(' and ')
       : `<b>${esc(data.labels[to])}</b>`;
+    // Approve adds each case under its testing type; a case without one needs the reviewer's choice
+    const untyped = to === 'approve' ? $$('.apSel:checked').filter((c) => c.dataset.typed !== '1').map((c) => c.value) : [];
     openModal(`${stateActionLabel(st.state, to)}: ${ids.length} case(s)`, `
       <p>${ids.slice(0, 12).map((id) => `<span class="cid">${esc(id)}</span>`).join(' ')}${ids.length > 12 ? ` …and ${ids.length - 12} more` : ''}</p>
       <p class="muted">${esc(data.labels[st.state])} → ${target}. Recorded as <b>${esc(TL.me.name)}</b>, now.</p>
+      ${to === 'approve' ? `<p class="muted">Each case is added under its testing type (Smoke, Sanity, Regression or E2E) when you approve.</p>` : ''}
+      ${untyped.length ? `<fieldset class="type-pick"><legend>Testing type for ${untyped.map(esc).join(', ')} <small class="muted">(not chosen yet — required)</small></legend>
+        ${TL.suites.map((s) => `<label class="type-chip"><input type="checkbox" name="suiteIds" value="${s.id}"> ${esc(s.kind || s.name)}</label>`).join('')}</fieldset>` : ''}
       <label>Reason${needsReason ? '' : ' <small class="muted">(optional)</small>'}<textarea name="note" ${needsReason ? 'required' : ''} placeholder="${needsReason ? 'Why? (kept in the history and shown to the author)' : 'e.g. verified on build 3.7.18'}"></textarea></label>`, {
       submitLabel: stateActionLabel(st.state, to), danger: to === 'retired',
       onSubmit: async (f) => {
-        const r = await api('/api/approvals', { caseIds: ids, to, note: f.get('note') });
-        toast(`${r.changed} case(s) are now ${r.label}.`);
+        const suiteIds = f.getAll('suiteIds').map(Number);
+        if (untyped.length && !suiteIds.length) throw new Error('Choose the testing type: Smoke, Sanity, Regression or E2E.');
+        const r = await api('/api/approvals', { caseIds: ids, to, note: f.get('note'), suiteIds });
+        toast(`${r.changed} case(s) are now ${r.label}${to === 'approve' ? ' and listed under their testing type' : ''}.`);
         TL.automated = null;   // the Runs page and the suite Run buttons read the new states
+        if (to === 'approve') TL.suites = await api('/api/suites');   // suite counts in the menu pages
         refreshApprovalBadge();
         await load();
       },

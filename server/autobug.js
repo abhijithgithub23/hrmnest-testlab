@@ -115,11 +115,16 @@ function registerAutomatedCases(cases) {
   const automatedIds = new Set(cases.map((c) => c.id));
   for (const c of cases) {
     const name = c.moduleName || c.module;            // the module name as HRMNest shows it
+    // the testing type comes only from the test's own tag (@smoke, @sanity, @regression, @e2e) — never guessed
+    const typeTag = c.tags.find((t) => PHASE_SUITE[t]);
+    const suite = typeTag ? get('SELECT id FROM suites WHERE kind = ? ORDER BY id LIMIT 1', PHASE_SUITE[typeTag]) : null;
     const existing = get('SELECT state FROM test_cases WHERE case_id = ?', c.id);
     if (!existing) {
       const state = isBaselineCase(c.id) ? 'active' : NEW_CASE_STATE;
-      run(`INSERT INTO test_cases (case_id, module, scenario, priority, test_type, automation_ref, state, source)
-           VALUES (?, ?, ?, 'P1', ?, ?, ?, 'automation')`, c.id, name, c.name, c.tags.includes('negative') ? 'Negative' : 'Positive', c.file, state);
+      // a NEW test joins its suite only when approved (requested_suites); without a tag the reviewer chooses the type
+      run(`INSERT INTO test_cases (case_id, module, scenario, priority, test_type, automation_ref, state, requested_suites, source)
+           VALUES (?, ?, ?, 'P1', ?, ?, ?, ?, 'automation')`, c.id, name, c.name, c.tags.includes('negative') ? 'Negative' : 'Positive', c.file, state,
+      state === NEW_CASE_STATE && suite ? String(suite.id) : '');
       if (state === NEW_CASE_STATE) recordNewCase(c.id, state, `New automated test found in ${c.file}`, null);
       added++;
     } else {
@@ -129,8 +134,14 @@ function registerAutomatedCases(cases) {
         changeCaseStates([c.id], 'active', `Its automated test was added (${c.file}); it was approved earlier`, { id: null, name: 'Test Lab' }, automatedIds);
       }
     }
-    const suite = get('SELECT id FROM suites WHERE kind = ? ORDER BY id LIMIT 1', PHASE_SUITE[c.phase] || 'Smoke');
-    if (suite) run("INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added) VALUES (?, ?, 'Automated case')", suite.id, c.id);
+    if (!suite) continue;
+    const now = get('SELECT state FROM test_cases WHERE case_id = ?', c.id).state;
+    if (now === NEW_CASE_STATE || now === 'proposed') {
+      // not approved yet: remember the type, the case joins the suite on approval
+      run("UPDATE test_cases SET requested_suites = ? WHERE case_id = ? AND COALESCE(requested_suites, '') = ''", String(suite.id), c.id);
+    } else {
+      run("INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added) VALUES (?, ?, 'Automated case')", suite.id, c.id);
+    }
   }
   return added;
 }

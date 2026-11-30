@@ -96,13 +96,24 @@ async function apiChecks() {
       assert.equal(r.body.counts['awaiting-approval'], 0, 'cases waiting for approval right after start');
       assert.equal(r.body.counts.proposed, 0);
     });
-    await check('a new test case starts as Awaiting approval, with its history and the menu counter', async () => {
-      const r = await call('POST', '/api/cases', { case_id: caseId, scenario: 'Validation case (temporary database copy)', steps: '1. Open Leave\n2. Apply', expected: 'The leave is applied.' });
+    let sanityId = 0;
+    const inSanity = async () => (await call('GET', `/api/cases?suite=${sanityId}&q=${caseId}`)).body.some((r) => r.case_id === caseId);
+    await check('a new test case needs its testing type (Smoke / Sanity / Regression / E2E)', async () => {
+      sanityId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Sanity').id;
+      const r = await call('POST', '/api/cases', { case_id: caseId, scenario: 'Validation case (temporary database copy)' });
+      assert.equal(r.status, 400); assert.match(r.body.error, /testing type/);
+    });
+    await check('a new test case starts as Awaiting approval and is NOT yet listed under its testing type', async () => {
+      const r = await call('POST', '/api/cases', { case_id: caseId, scenario: 'Validation case (temporary database copy)', steps: '1. Open Leave\n2. Apply', expected: 'The leave is applied.', suites: [sanityId] });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       const c = await call('GET', `/api/cases/${caseId}`);
       assert.equal(c.body.state, 'awaiting-approval');
       assert.equal(c.body.stateHistory.length, 1);
+      assert.equal(c.body.requested_suites, String(sanityId));
+      assert.equal(await inSanity(), false, 'listed in Sanity before approval');
       assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 1);
+      const row = (await call('GET', '/api/approvals?state=awaiting-approval')).body.rows.find((x) => x.case_id === caseId);
+      assert.equal(row.requested, 'Sanity');
     });
     await check('approvals: Send back needs a reason; with one the case goes to Proposed', async () => {
       const no = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'proposed' });
@@ -124,6 +135,8 @@ async function apiChecks() {
       assert.equal(c.body.state, 'approved');
       assert.deepEqual(c.body.stateHistory.map((h) => h.to_state), ['approved', 'awaiting-approval', 'proposed', 'awaiting-approval']);
       assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 0);
+      assert.equal(await inSanity(), true, 'not listed in Sanity after approval');
+      assert.equal((await call('GET', `/api/cases/${caseId}`)).body.requested_suites, '');
     });
     await check('approvals: ✓ Approve makes a case with an automated test Active (it runs again)', async () => {
       assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'needs-maintenance', note: 'validation' })).status, 200);
@@ -225,9 +238,11 @@ async function ruleChecks() {
   process.env.TESTLAB_DB = path.join(dir, 'rules.db');
   const { get, all, db } = require('../server/db');
   const { registerAutomatedCases, recordFailure, decideBug } = require('../server/autobug');
-  const { changeCaseStates } = require('../server/workflow');
+  const { changeCaseStates, approveCases } = require('../server/workflow');
   const baselineId = require('../config/approval-baseline.json').caseIds[0];
-  const fake = (id) => ({ id, name: `Validation ${id}`, tags: [], file: 'validation.spec.js', phase: 'smoke', module: 'Validation' });
+  const fake = (id, tags = []) => ({ id, name: `Validation ${id}`, tags, file: 'validation.spec.js', phase: 'smoke', module: 'Validation' });
+  const suiteOf = (kind) => get('SELECT id FROM suites WHERE kind = ?', kind).id;
+  const listedIn = (id) => all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ?', id).map((r) => r.kind);
   const state = (id) => get('SELECT state FROM test_cases WHERE case_id = ?', id)?.state;
   try {
     await check('an automated test that existed on 30-Nov starts Active; a NEW one starts Awaiting approval', () => {
@@ -246,6 +261,22 @@ async function ruleChecks() {
       registerAutomatedCases([fake('E2E-VAL-902')]);
       assert.equal(state('E2E-VAL-902'), 'active');
       assert.match(get("SELECT note FROM case_state_history WHERE case_id = 'E2E-VAL-902' ORDER BY id DESC").note, /automated test was added/);
+    });
+    await check('a NEW automated test tagged @regression joins Regression only when approved', () => {
+      registerAutomatedCases([fake('REG-VAL-903', ['regression', 'leave'])]);
+      assert.equal(state('REG-VAL-903'), 'awaiting-approval');
+      assert.deepEqual(listedIn('REG-VAL-903'), [], 'listed before approval');
+      approveCases(['REG-VAL-903'], '', { name: 'validation' }, new Set(['REG-VAL-903']));
+      assert.equal(state('REG-VAL-903'), 'active');
+      assert.deepEqual(listedIn('REG-VAL-903'), ['Regression']);
+    });
+    await check('a NEW automated test without a type tag is in no suite; Approve needs the reviewer to choose one', () => {
+      registerAutomatedCases([fake('E2E-VAL-904')]);
+      assert.deepEqual(listedIn('E2E-VAL-904'), [], 'Test Lab guessed a suite');
+      assert.throws(() => approveCases(['E2E-VAL-904'], '', { name: 'validation' }, new Set(['E2E-VAL-904'])), /no testing type/);
+      assert.equal(state('E2E-VAL-904'), 'awaiting-approval', 'state changed although Approve was refused');
+      approveCases(['E2E-VAL-904'], '', { name: 'validation' }, new Set(['E2E-VAL-904']), [suiteOf('E2E')]);
+      assert.deepEqual(listedIn('E2E-VAL-904'), ['E2E']);
     });
     await check('Create bug on an automated failure uses the recorded steps, expected and actual result', () => {
       changeCaseStates(['E2E-VAL-901'], 'active', '', { name: 'validation' }, new Set(['E2E-VAL-901']));

@@ -195,24 +195,47 @@ function recordNewCase(caseId, state, note, user) {
     caseId, '', state, user?.id ?? null, user?.name ?? 'Test Lab', note);
 }
 
+/** Suite ids of a case: where it is listed now, and the testing type chosen for it (joins on approval). */
+function caseSuites(caseId) {
+  const listed = all('SELECT suite_id FROM suite_cases WHERE case_id = ?', caseId).map((r) => r.suite_id);
+  const requested = String(get('SELECT requested_suites FROM test_cases WHERE case_id = ?', caseId)?.requested_suites || '')
+    .split(',').map(Number).filter(Boolean);
+  return { listed, requested };
+}
+
 /**
  * "Approve" on the Approvals screen: every chosen case must be Awaiting approval.
  * Cases with an automated test become Active, the others Approved. All or nothing (call inside a transaction).
+ * The case is then added under its testing type (Smoke / Sanity / Regression / E2E): the type chosen when it
+ * was created, or — for a case without one — the type the reviewer picks now (suiteIds).
  */
-function approveCases(caseIds, note, user, automatedIds) {
+function approveCases(caseIds, note, user, automatedIds, suiteIds = []) {
   const ids = [...new Set(caseIds.map((c) => String(c).trim().toUpperCase()).filter(Boolean))];
   if (!ids.length) throw new Error('Choose at least one test case.');
-  for (const caseId of ids) {
+  const chosen = [].concat(suiteIds || []).map(Number).filter((id) => get('SELECT 1 FROM suites WHERE id = ?', id));
+  const plan = ids.map((caseId) => {
     const tc = get('SELECT state FROM test_cases WHERE case_id = ?', caseId);
     if (!tc) throw new Error(`${caseId} is not in the case list.`);
     if (tc.state !== NEW_CASE_STATE) throw new Error(`${caseId} is ${STATE_LABELS[tc.state] || tc.state}, not waiting for approval.`);
-  }
+    const { listed, requested } = caseSuites(caseId);
+    const add = requested.length ? requested : listed.length ? [] : chosen;
+    if (!add.length && !listed.length) throw new Error(`${caseId} has no testing type yet: choose Smoke, Sanity, Regression or E2E.`);
+    return { caseId, add };
+  });
   const withTest = ids.filter((id) => automatedIds.has(id));
   const withoutTest = ids.filter((id) => !automatedIds.has(id));
-  return [
+  const changes = [
     ...(withTest.length ? changeCaseStates(withTest, 'active', note, user, automatedIds) : []),
     ...(withoutTest.length ? changeCaseStates(withoutTest, 'approved', note, user, automatedIds) : []),
   ];
+  for (const p of plan) {
+    for (const suiteId of p.add) {
+      run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_by) VALUES (?, ?, ?, ?)',
+        suiteId, p.caseId, `Approved by ${user?.name || 'a reviewer'}`, user?.id ?? null);
+    }
+    run("UPDATE test_cases SET requested_suites = '' WHERE case_id = ?", p.caseId);
+  }
+  return changes;
 }
 
 module.exports = { RETEST_RESULTS, retestDecision, updateRegressionSuite, addToSuites, createCaseFromBug, lastRetest, lastVerified, latestStatus, all,

@@ -190,6 +190,9 @@ if (!get('SELECT 1 FROM users WHERE testlab_admin = 1')) {
 // Proposed → Awaiting approval → Approved → Active, plus Needs maintenance and Retired.
 // Existing cases start as 'active', so everything that ran before still runs.
 try { db.exec("ALTER TABLE test_cases ADD COLUMN state TEXT NOT NULL DEFAULT 'active'"); } catch { /* already there */ }
+// The testing type chosen for a NEW case (suite ids, comma-separated). The case joins those
+// suites only when it is approved (tester, 30-Nov-2026); until then it is only on Approvals.
+try { db.exec("ALTER TABLE test_cases ADD COLUMN requested_suites TEXT DEFAULT ''"); } catch { /* already there */ }
 // Every change of a case's state, who made it, when and why. Append-only: nothing here is ever changed or deleted.
 db.exec(`CREATE TABLE IF NOT EXISTS case_state_history (
   id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,

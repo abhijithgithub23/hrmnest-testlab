@@ -137,7 +137,9 @@ async function openCase(caseId, onChange) {
       <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
       <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
-      <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('') || '<p class="muted">Not in any suite.</p>'}</section>
+      <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('')}
+        ${String(c.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => TL.suites.find((s) => s.id === id)).filter(Boolean).map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag">${esc(s.name)}</span><small class="muted">Testing type chosen by the author — added here when the case is approved</small></div>`).join('')}
+        ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any suite.</p>' : ''}</section>
       <section><h3>Related bugs</h3>${c.bugs.map((b) => `<div class="row"><a href="#/retest" class="cid" data-bug="${b.id}">${esc(b.ado_id || 'L' + b.id)}</a><span>${esc(b.title)}</span><span class="tag">${esc(b.ado_state)}</span></div>`).join('') || '<p class="muted">None linked.</p>'}</section>
       <section><h3>Execution history (${c.executions.length})</h3><div class="history">${c.executions.map((e) => `
         <div class="h"><div class="row">${badge(e.status === 'Skipped' ? 'Not Run' : e.status)}<b>${esc(e.environment || '')} ${esc(e.build_number || '')}</b><span class="muted">${esc(e.suite || '')}</span><span class="spacer"></span><small class="muted">${fmtDate(e.created_at)}</small></div>
@@ -167,13 +169,21 @@ function openCaseForm(c, suite, onSaved) {
     <label>Preconditions<textarea name="preconditions">${v('preconditions')}</textarea></label>
     <label>Test steps<textarea name="steps" style="min-height:110px">${v('steps')}</textarea></label>
     <label>Expected result<textarea name="expected">${v('expected')}</textarea></label>
-    <div class="grid-2"><label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
-    ${c ? '' : `<label>Suites<select name="suites" multiple size="4">${TL.suites.map((s) => `<option value="${s.id}" ${suite && s.id === suite.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`}</div>`, {
+    <label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
+    ${c ? '' : `<fieldset class="type-pick"><legend>Testing type <small class="muted">(choose at least one; the case is listed there)</small></legend>
+      ${TL.suites.map((s) => `<label class="type-chip"><input type="checkbox" name="suites" value="${s.id}" ${suite && s.id === suite.id ? 'checked' : ''}> ${esc(s.kind || s.name)}</label>`).join('')}</fieldset>`}`, {
     wide: true, submitLabel: c ? 'Save changes' : 'Create test case',
     onSubmit: async (f) => {
+      // the author chooses the testing type (Smoke / Sanity / Regression / E2E) — Test Lab never guesses it
+      if (!c && !f.getAll('suites').length) throw new Error('Choose the testing type: Smoke, Sanity, Regression or E2E.');
       const body = Object.fromEntries(['case_id', 'priority', 'module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'test_type'].map((k) => [k, f.get(k)]));
       if (c) { await api(`/api/cases/${encodeURIComponent(c.case_id)}`, body, 'PUT'); toast('Saved. The previous version is kept in the edit history.'); }
-      else { body.suites = f.getAll('suites').map(Number); await api('/api/cases', body); toast(`${body.case_id.toUpperCase()} created.`); TL.suites = await api('/api/suites'); }
+      else {
+        body.suites = f.getAll('suites').map(Number); await api('/api/cases', body);
+        const types = body.suites.map((id) => TL.suites.find((s) => s.id === id)?.name).filter(Boolean).join(' and ');
+        toast(`${body.case_id.toUpperCase()} created and sent for approval. It appears in ${types} once it is approved.`);
+        refreshApprovalBadge();
+      }
       await onSaved?.();
     } });
 }

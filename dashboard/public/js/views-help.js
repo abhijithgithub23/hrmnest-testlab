@@ -31,7 +31,8 @@ const HELP = [
     <p>Every test case has a state. <b>Only Active cases run in automated runs.</b></p>
     <p><b>Simple flow for a new test case</b> (existing cases are not affected: they stay Active):</p>
     <ol>
-      <li>A new case (written in Test Lab, created from a bug, or a new automated test in the spec files) starts as <b>Awaiting approval</b>. The menu shows how many are waiting.</li>
+      <li>A new case (written in Test Lab, created from a bug, or a new automated test in the spec files) starts as <b>Awaiting approval</b>. The menu shows how many are waiting.
+        The author chooses its <b>testing type</b> (Smoke, Sanity, Regression or E2E) — for an automated test, its tag (@smoke …). The case appears in that section <b>only after it is approved</b>; if it has no type yet, the reviewer chooses one when approving.</li>
       <li>A reviewer opens <b>Approvals</b>, clicks the case to read it, ticks it and presses <b>✓ Approve</b>: it becomes <b>Active</b> and runs. A case without an automated test yet becomes <b>Approved</b> and turns Active by itself when its test is added.</li>
       <li>Not right yet? <b>↩ Send back</b> with a reason: the case goes to <b>Proposed</b>, the author fixes it and presses <b>Send for approval</b>.</li>
     </ol>
