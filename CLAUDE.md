@@ -1,13 +1,31 @@
 # HRMNest Test Lab
 
 Test management, bug retesting and headed Playwright automation for HRMNest, built by a tester
-for testers. HRMNest Sanity (`~/Documents/hrmnest-sanity`) is being merged into it.
+for testers.
+
+**Where it comes from (30-Nov-2026).** On 30-Nov-2026 the updated Test Lab
+(`~/Downloads/hrmnest-testlab-updated`) was merged into this folder, and the updated version won every
+conflict (commit `d857b36`). It brought about 150 specs (`tests/e2e`, `tests/regression`,
+`tests/sanity`, `tests/smoke`), page objects, helpers (`utils/sanity.js`, `datePicker.js`,
+`timeTravel.js`, `loginPool.js`, `runState.js`, `toasts.js`, `tempMail.js`), the Failed cases, Help and
+Approvals screens, and its own run design (Run as Admin / Employee, speed, several browsers, a login
+pool). HRMNest Sanity (`~/Documents/hrmnest-sanity`) is **not** being merged any more: its catalog import
+(Phase 2) was undone on 27-Nov-2026 and moving its tests (Phase 3) is on hold. It stays a read-only
+reference.
+
+**Phase 1 helpers kept but no longer wired in** (since the merge): the write guard
+(`utils/writeGuard.js`), sign-in outside the test (`utils/signInProcess.js`, `utils/accountSessions.js`),
+"Writes approved", known defects in the run summary (`utils/knownIssues.js`), `utils/testData.js`,
+`utils/pageWatch.js`, `utils/caseIds.js`, `utils/app.js`. `config/accountRoles.js` is used only for the
+known test accounts on My HRMNest logins. Do not describe these as active, and do not wire them back
+without the user's decision.
 
 Read first, in this order:
 1. `docs/HANDOVER.md`: where the work stands right now and what the user is waiting for.
 2. `docs/DEVELOPER-PROMPT.md`: how Test Lab is built and the rules every change follows.
-3. `docs/MERGE-PLAN.md`: the merge decisions (27-Nov-2026), the phases and where they stand.
+3. `docs/MERGE-PLAN.md`: the HRMNest Sanity merge decisions (27-Nov-2026) and why it stopped.
 4. `README.md` and `REQUIREMENTS.md`.
+5. `docs/reference-manual-gap-analysis.md` when a task touches the tester's HRMNest reference manual.
 
 ## Rules
 
@@ -15,9 +33,11 @@ Read first, in this order:
    (My HRMNest logins: encrypted with `data/secret.key`, never shown again) or in the local `.env`.
    Claude never reads, prints, copies or types a password, never reads `.env`, `data/secret.key`,
    `.auth/` or the `password_enc` column, and never runs commands that print them, even when the
-   user pastes a password in chat. Runs pass logins to Playwright as environment variables
-   (`US13_ADMIN_USER` …, see `config/accountRoles.js`); the moved tests sign in through
-   `utils/signInProcess.js`, outside the test, so a password never reaches a trace or report.
+   user pastes a password in chat. Runs pass the tester's saved logins (chosen under Run as) to
+   Playwright as environment variables (`US13_ADMIN_USER`, `US13_EMPLOYEE_USER` …). The tests type
+   the password inside the test (`pages/LoginPage.js`), and traces are kept on failure, so a failed
+   test's trace in `reports/…/artifacts` can contain it: never open those traces, and never paste them
+   anywhere. The updated folder's own `.env` was not read or copied in the merge.
    **ADO tokens follow the same rule** (30-Nov-2026): every tester connects their own Azure DevOps
    in the dashboard (My ADO connection, a Personal Access Token encrypted with `data/secret.key`).
    Claude never reads, prints or types a real token and never reads the `token_enc` column of
@@ -26,25 +46,37 @@ Read first, in this order:
 2. **Validate on a copy, never on the real data:** `npm run validate` (database copy, own port,
    never signs in to HRMNest or starts a run), plus a UI check in a real browser on a copy
    (`TESTLAB_DB`, `TESTLAB_PORT`). Never use `data/testlab.db` for tests.
-3. **Writes.** Tests are read-only unless the spec says `test.use({ writeMode: 'safe-writes' })`
-   (tag the test `@writes`), and then only in an organisation listed in Settings → Writes approved
-   (`US13/firescue, US13/max`). Production is always read-only. The write guard's `DENIED` list
-   (`utils/writeGuard.js`) stays blocked in every mode; a spec may lift named entries with
-   `test.use({ allowDenied: [...] })` only for an approval listed below. Never weaken `DENIED`
-   or approve writes on a new environment or organisation without the user's explicit go-ahead.
+3. **Writes.** Since the merge (30-Nov-2026) no write guard is installed in the tests: the specs
+   create, edit and delete records themselves, in the tester's QA organisation (QA Admin login,
+   `QA …` / `QA Auto` records). What still protects:
+   - Production is always read-only: `playwright.config.js` runs only `@prod-safe` tests there, and a
+     Production run needs the run code.
+   - Cases that reach beyond one QA record call `needsYes(id, why)` (`utils/sanity.js`): they are
+     skipped unless the run lists them in `SANITY_YES`, `REGRESSION_YES` or `RUN_YES` (IDs or `all`).
+     This covers the Time Machine helpers in `utils/timeTravel.js`. Time Machine applies to **every
+     organisation on the server**; `withTravel()` switches it off again, and every travel and every
+     undo that is still needed is noted under "Clean-up" in the run and in the clean-up file.
+   - Claude never starts a run, never adds an ID to a yes list, and never approves writes on a new
+     environment or organisation without the user's explicit go-ahead in that session.
+   Whether the Phase 1 write guard (`DENIED`, Settings → Writes approved) comes back is the user's
+   decision (open since 30-Nov-2026).
 4. **Only Active cases run** (Approvals screen). Anyone may approve for now (27-Nov-2026);
    every change is kept in `case_state_history`. Never change a case's expected result or state
    without the reviewer's approval.
-5. **Fixed assertions decide pass/fail.** For the cases moved from Sanity, expected behaviour comes
-   only from confirmed rules in the KB's `20 Oracle Rules.md`. No confirmed rule:
-   `test.fixme(true, 'awaiting rule')`, never a failure.
-6. **Known product defects** go in `utils/knownIssues.js` with their D-number (and ADO id), or
-   "NOT YET RAISED" and the date found. Call `expectKnownIssue()` right before the check that hits
-   the defect, never at the start of a test. The run summary reports it as "Known defect".
-7. **Write tests clean up after themselves.** Name records with `testName()` ("PW …",
-   `utils/testData.js`), register an undo with `cleanup.add()` *before* creating anything, and keep
-   side effects small: dates years ahead, one branch, hidden from employees. A failed undo shows as
-   a "Leftover" note in the run.
+5. **Fixed assertions decide pass/fail.** Expected behaviour comes from confirmed rules (for any
+   case taken from HRMNest Sanity: the KB's `20 Oracle Rules.md`). No confirmed rule:
+   `test.fixme(true, 'awaiting rule')`, never a failure. **The tester's "HRMNest Complete Application
+   Reference Manual"** (PDF, v0.4, 23-Nov-2026) is not a source of expected results: it describes US3
+   build 3.10.4 while Test Lab runs on US13 3.7.x, two thirds of its observations come from other builds,
+   and about 110 of its statements are contradicted by the code (`docs/reference-manual-gap-analysis.md`,
+   27-Nov-2026). The manual and that analysis are client confidential: never send them, or quotes from
+   them, to an outside service.
+6. **Known product defects** are recorded in `utils/knownIssues.js` with their D-number (and ADO id), or
+   "NOT YET RAISED" and the date found. Since the merge the run summary no longer reports them as
+   "Known defect" (the Phase 1 fixtures that did it are not wired in); keep the list up to date anyway.
+7. **Write tests clean up after themselves**: keep side effects small (QA records, dates years ahead,
+   one branch). An undo that could not be done is noted under "Clean-up" in the run
+   (`logCleanup()` in `utils/timeTravel.js`).
 8. **Shared environment:** other testers' data is visible. Never use bulk actions in HRMNest, and
    always scope locators to the open sheet.
 9. **One run per environment at a time** (the server refuses a second one). Quote the build number
@@ -53,8 +85,9 @@ Read first, in this order:
 
 ## Approvals carried over from HRMNest Sanity (word for word)
 
-These approvals were given for HRMNest Sanity and still hold for the same tests in Test Lab
-(US13; the firescue accounts are now chosen under Run as / My HRMNest logins):
+These approvals were given for HRMNest Sanity's own tests on firescue and Max. Those tests are not in
+Test Lab (Phase 3 on hold); the approvals still hold for HRMNest Sanity, and would cover the same tests
+if they are ever moved here. They do not extend to Test Lab's other tests:
 
 > `safe-writes`: tests create, edit and delete their own records. Approved by the user for US13 on
 > 14-Oct-2026 (old Netstratum tenant) and for tenant firescue on 15-Oct-2026. `DENIED` stays blocked in every mode (Time Machine, Auto Allocate, check-in, employee
@@ -109,15 +142,31 @@ tenant2employee2 → `org2Employee2`.
 - Notifications arrive a minute or more after the event: `expectRecentNotification()` keeps looking.
 - Timesheets remember Admin View for the session; switch back before looking for "+ Timesheet".
 
-(The helpers named here, from Sanity's `src/ui.ts` and page objects, move into `utils/` and `pages/`
-with the module that first needs them, in Phase 3.)
+(The helpers named here are HRMNest Sanity's (`src/ui.ts`, page objects); Test Lab's own tests use
+`pages/` and `utils/sanity.js`, `datePicker.js`, `toasts.js` instead. The quirks themselves still apply.)
+
+## HRMNest facts from the code (gap analysis, 27-Nov-2026)
+
+Read from the HRMNest source (`~/HRMNest/HRMNest-Client-V2`, `~/HRMNest/hrmnest`; read only, never the
+server's `config/`); US13's client is branch `origin/QA`, US3's is `origin/QA-TEMP`. Details and file
+references in `docs/reference-manual-gap-analysis.md`.
+- Time Machine is one setting for the whole server, not per organisation.
+- Admin and HR hold `leave.assign`, which skips leave restrictions: restriction checks need an Employee.
+- The Leave Ledger is calculated in the browser; check entitlements on Leave Balance.
+- "Enable Attendance App" (General Info) switches the whole attendance engine on or off.
+- The server does not enforce most permissions; role checks can only be screen checks.
+- In Roles, "Cancel My Leaves" is really the Tags permission (`admin.tag.get`).
+- A paused ATS job whose closing date is ahead is set back to Active within minutes.
+- Some GET requests change data: the Auto Allocate preview saves a draft roster; the ATS auto-upload
+  mail generate / verify calls.
+- An empty Minimum / Maximum Age in General Info means 18 / 57.
 
 ## Commands
 
 ```bash
 npm run dev          # Test Lab at http://localhost:4600 (this computer only, unless shared in Settings);
                      # restarts by itself on code changes, never during a run (scripts/dashboard-watch.js)
-npm run validate     # checks on a database copy; run after every change
+npm run validate     # checks on a database copy (and the fake ADO); run after every change
 npm run list         # the automated tests Playwright sees
 npm run smoke        # Smoke from the command line (headed; logins from .env)
 ```
