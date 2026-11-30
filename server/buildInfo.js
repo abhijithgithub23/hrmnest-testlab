@@ -31,13 +31,21 @@ function readBuild() {
 
 const running = { ...readBuild(), startedAt: new Date().toISOString() };
 let latest = { checkedAt: 0, build: running };
+// Started by npm run dashboard, Test Lab restarts by itself when its code changes; during a run that
+// restart waits, and the side panel says so (environment names of the runs it waits for).
+const autoRestart = !!process.send;
+let restartPending = null;
 
 /** The build this Test Lab runs, and whether newer code has been committed since it started. */
 function buildInfo() {
   if (running.commit && Date.now() - latest.checkedAt > 60_000) latest = { checkedAt: Date.now(), build: readBuild() };
   const now = latest.build;
   const newer = !!running.commit && !!now.commit && now.commit !== running.commit;
-  return { ...running, restartNeeded: newer, newerBuild: newer ? { number: now.number, commit: now.commit, date: now.date, subject: now.subject } : null };
+  return { ...running, autoRestart, restartPending,
+    restartNeeded: newer && !restartPending, newerBuild: newer ? { number: now.number, commit: now.commit, date: now.date, subject: now.subject } : null };
 }
 
-module.exports = { buildInfo };
+/** The code changed while a run is going: Test Lab restarts by itself after the run on `where`. */
+function markRestartPending(where) { restartPending = where; }
+
+module.exports = { buildInfo, markRestartPending };

@@ -690,6 +690,27 @@ async function apiChecks() {
         assert.equal(reached, false, `reachable on ${address}`);
       }
     });
+    await check('code changed (npm run dashboard watcher): with no run going, Test Lab stops cleanly so it can start again', async () => {
+      const port2 = await freePort();
+      const second = spawn(process.execPath, [path.join(ROOT, 'dashboard', 'server.js')], {
+        cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port2), TESTLAB_HOST: '', TESTLAB_REPORTS_DIR: reportsDir },
+        stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
+      });
+      const exited = new Promise((r) => second.once('exit', (code) => r(code)));
+      try {
+        let up = false;
+        for (let i = 0; i < 60 && !up; i++) {
+          up = await fetch(`http://127.0.0.1:${port2}/api/environments`).then(() => true, () => false);
+          if (!up) await new Promise((r) => setTimeout(r, 500));
+        }
+        assert.ok(up, 'the second Test Lab did not start');
+        const info = await fetch(`http://127.0.0.1:${port2}/api/build-info`, { headers: { 'X-Tester': String(tester) } }).then((r) => r.json());
+        assert.equal(info.autoRestart, true); assert.equal(info.restartPending, null);
+        second.send({ type: 'restart' });
+        const code = await Promise.race([exited, new Promise((r) => setTimeout(() => r('still running'), 15_000))]);
+        assert.equal(code, 0, `Test Lab did not stop for the restart (${code})`);
+      } finally { if (second.exitCode === null) second.kill(); }
+    });
   } finally {
     server.kill();
     await new Promise((r) => server.once('close', r));

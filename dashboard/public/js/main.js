@@ -83,7 +83,8 @@ async function refreshBuildInfo() {
   try { b = await api('/api/build-info'); } catch { return; }
   // the build number only (tester's choice); the note appears only when newer code waits for a restart
   $('#buildInfo').innerHTML = `<div><b>Build ${esc(b.number ?? b.version)}</b></div>
-    ${b.restartNeeded ? `<div class="restart">⟳ Build ${esc(b.newerBuild.number ?? '?')} is ready. Restart Test Lab to use it.</div>` : ''}`;
+    ${b.restartPending ? `<div class="restart">⟳ New code is ready. Test Lab restarts by itself when the run on ${esc(b.restartPending)} finishes.</div>`
+      : b.restartNeeded ? `<div class="restart">⟳ Build ${esc(b.newerBuild.number ?? '?')} is ready. Restart Test Lab to use it.</div>` : ''}`;
 }
 
 // ---------- events ----------
