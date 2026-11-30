@@ -119,6 +119,7 @@ nav a.active .count { background: #fff; }
 .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; }
 /* My HRMNest logins: saved logins grouped by server and organisation */
 .org-group { border: 1px solid var(--line, #dfe5e3); border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.org-group.org-current { border-color: var(--pass); box-shadow: 0 0 0 1px var(--pass-soft); }
 .org-login { padding-left: 10px; border-left: 3px solid var(--brand-soft); flex-wrap: wrap; }
 /* Step runner: can a written case run automatically? (case form, case details) */
 .step-check { border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }

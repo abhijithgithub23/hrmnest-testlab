@@ -154,7 +154,10 @@ TL.views.runs = async (root) => {
   drawModules(); drawCases();
   // "Run as": pick from your saved HRMNest logins for this server (remembered for every Run button)
   const key = `tl.runAs.${TL.me.id}.${TL.env}`;
-  const mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === TL.env && a.check_status === 'ok');
+  // the organisation every run on this server uses (My HRMNest logins → "Use for all runs"); only its logins are offered
+  const orgInfo = (await api('/api/current-org').catch(() => ({})))[TL.env] || { tenant: '', options: [] };
+  const allMine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === TL.env && a.check_status === 'ok');
+  const mine = orgInfo.tenant || orgInfo.options.length <= 1 ? allMine.filter((a) => !orgInfo.tenant || (a.tenant || '') === orgInfo.tenant) : allMine;
   const saved = JSON.parse(localStorage.getItem(key) || '{}');
   const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role);
   // grouped by organisation, so the tester sees which Admin and Employee belong together (30-Nov-2026)
@@ -163,11 +166,20 @@ TL.views.runs = async (root) => {
     return orgs.map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
       `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} — ${esc(a.hrm_role)}</option>`).join('')}</optgroup>`).join('');
   };
-  $('#runAs').innerHTML = mine.length ? `
+  const orgLine = orgInfo.options.length ? `<div class="row" style="grid-column:1/-1;margin:0">
+      ${orgInfo.tenant ? `<span>Every ${esc(envName())} run and retest uses organisation</span> <span class="tag ok">★ ${esc(orgInfo.tenant)}</span>`
+    : `<span class="banner warn" style="margin:0">⚠ Your ${esc(envName())} logins are in ${orgInfo.options.length} organisations — choose the one to test in:</span>`}
+      ${orgInfo.options.length > 1 ? `<select id="orgPick" style="width:auto">${orgInfo.tenant ? '' : '<option value="">choose…</option>'}${orgInfo.options.map((o) => `<option ${o === orgInfo.tenant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ''}</div>` : '';
+  $('#runAs').innerHTML = orgLine + (mine.length ? `
       <label>Run as — Admin cases<select id="asAdmin">${opt(mine.filter(isAdmin), saved.adminAccountId) || '<option value="">no Admin login saved</option>'}</select></label>
       <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}</select></label>
       <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>`
-    : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`;
+    : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`);
+  $('#orgPick')?.addEventListener('change', async (e) => {
+    if (!e.target.value) return;
+    try { await api('/api/current-org', { environment: TL.env, tenant: e.target.value }, 'PUT'); toast(`Every ${envName()} run and retest now uses organisation ${e.target.value}.`); route(); }
+    catch (err) { toast(err.message, true); }
+  });
   // Admin and Employee cases build on each other's data: say so when the two logins are in different organisations
   const orgOf = (id) => mine.find((a) => String(a.id) === String(id))?.tenant || '';
   const showOrgs = () => {
@@ -208,6 +220,7 @@ TL.views.runs = async (root) => {
       const t = r.summary?.totals;
       return `<div class="h">
         <div class="row"><b>${r.env === 'production' ? '🔒 ' : ''}${esc(r.envName)}</b><span class="tag brand">${esc(r.label)}</span>
+          <span class="tag" title="The organisation this run signed in to">organisation ${esc(r.org || '.env logins')}</span>
           ${running ? '<span class="tag"><span class="pulse"></span>running</span>' : `<span class="tag ${r.status === 'passed' ? 'brand' : 'warn'}">${esc(r.status)}</span>`}
           <span class="spacer"></span><small class="muted">${esc(r.startedBy || '')} · ${fmtDate(r.started)}</small>
           ${running ? `<button class="btn btn-sm" data-stop="${esc(r.runId)}">Stop</button>` : ''}</div>

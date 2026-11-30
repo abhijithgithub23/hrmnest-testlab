@@ -16,6 +16,7 @@ const { saveRunEvidence } = require('../evidence');
 const { moduleName, MODULE_NAMES } = require('../modules');
 const { runsOneAtATime } = require('../../config/parallel');
 const { readiness } = require('../../utils/caseSteps');
+const { currentOrg } = require('../currentOrg');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TESTS_DIR = path.join(ROOT, 'tests');
@@ -204,16 +205,29 @@ function withStates(cases) {
  * the first Admin/Owner login → Admin cases, the first other login → Employee cases.
  * Only the tester's OWN saved logins can be used.
  */
+/** The organisation every run of this tester on this server uses ('' = none saved yet; throws when they must pick). */
+function runOrgFor(user, envKey) {
+  if (!user.id) return '';
+  const prefix = envKey === 'production' ? 'PRODUCTION' : envKey.toUpperCase();
+  const org = currentOrg(user.id, prefix);
+  if (!org.tenant && org.options.length > 1) {
+    throw new HttpError(400, `Your saved ${prefix === 'PRODUCTION' ? 'Production' : prefix} logins are in ${org.options.length} organisations (${org.options.join(', ')}). Choose the one to test in — My HRMNest logins → "Use for all runs" — so every run and retest uses the same organisation.`);
+  }
+  return org.tenant;
+}
+
 function testerLoginsFor(user, envKey, choice = {}) {
   const out = {};
   if (!user.id) return out;
   const { all: dbAll } = require('../db'); const { decrypt } = require('../secrets');
   const prefix = envKey === 'production' ? 'PRODUCTION' : envKey.toUpperCase();
-  const accs = dbAll("SELECT * FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = 'ok'", user.id, prefix);
+  // only logins of the tester's CURRENT organisation on this server (tester, 30-Nov-2026: "use that tenant everywhere")
+  const org = runOrgFor(user, envKey);
+  const accs = dbAll("SELECT * FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = 'ok'", user.id, prefix)
+    .filter((a) => (a.tenant || '') === org);
   const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role);
+  // a "Run as" choice from another organisation (remembered in the browser) is ignored, not an error
   const pick = (id) => (id ? accs.find((a) => a.id === Number(id)) : null);
-  if (choice.adminAccountId && !pick(choice.adminAccountId)) throw new HttpError(400, 'The chosen Admin login is not one of your saved logins for this server — pick again in Runs.');
-  if (choice.employeeAccountId && !pick(choice.employeeAccountId)) throw new HttpError(400, 'The chosen Employee login is not one of your saved logins for this server — pick again in Runs.');
   const admin = pick(choice.adminAccountId) || accs.find(isAdmin);
   const employee = pick(choice.employeeAccountId) || accs.find((a) => !isAdmin(a));
   // Login 1 = the "Run as" choice; logins 2…6 = the tester's other saved logins of that role.
@@ -226,16 +240,28 @@ function testerLoginsFor(user, envKey, choice = {}) {
   const sameOrg = (a, b) => (a.tenant || '') === (b.tenant || '');
   if (admin) put('ADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
   if (employee) put('EMPLOYEE', [employee, ...accs.filter((a) => !isAdmin(a) && a.id !== employee.id && sameOrg(a, employee))]);
+  if (org) {
+    // the QA Admin (tests that create data) and HR come from the same organisation too, never from an old .env line
+    if (admin) put('QAADMIN', [admin]);
+    const hr = accs.find((a) => /\bHR\b/.test(a.hrm_role));
+    if (hr) put('HR', [hr]);
+    // facts about the Employee login: its name from HRMNest (the rest belonged to the .env Employee)
+    if (employee?.display_name) out[`${prefix}_EMPLOYEE_NAME`] = employee.display_name;
+  }
   return out;
 }
+
+/** The .env login and Employee-fact names a run in the current organisation must NOT take from .env (another organisation's). */
+const SAME_ORG_ENV_KEY = (prefix) => new RegExp(`^${prefix}_(ADMIN|EMPLOYEE|QAADMIN|MANAGER|HR)(_\\d)?_(USER|PASSWORD)$|^${prefix}_EMPLOYEE_(NAME|BRANCH|DESIGNATION|DEPARTMENT)$|^${prefix}_OTHER_BRANCH_EMPLOYEE$`);
 
 /** Saved Admin logins in the same organisation as the "Run as" Admin = the most browsers usable at once. */
 function adminLoginCount(user, envKey, adminAccountId) {
   if (!user.id) return 0;
   const { all: dbAll } = require('../db');
   const prefix = envKey === 'production' ? 'PRODUCTION' : envKey.toUpperCase();
+  let org = ''; try { org = runOrgFor(user, envKey); } catch { /* reported by startRun */ }
   const admins = dbAll("SELECT id, hrm_role, tenant FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = 'ok'", user.id, prefix)
-    .filter((a) => /\b(Admin|Owner)\b/.test(a.hrm_role));
+    .filter((a) => /\b(Admin|Owner)\b/.test(a.hrm_role) && (!org || (a.tenant || '') === org));
   const chosen = admins.find((a) => a.id === Number(adminAccountId)) || admins[0];
   return chosen ? admins.filter((a) => (a.tenant || '') === (chosen.tenant || '')).length : 0;
 }
@@ -267,6 +293,7 @@ function startRun(user, body) {
   if (busy) throw new HttpError(409, `A run is already going on ${environment.name} (${busy.label}). Wait for it, or start this one on another server.`);
   freshDotEnv();
   const testerLogins = testerLoginsFor(user, body.env, { adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId });
+  const runOrg = runOrgFor(user, body.env);            // the organisation this run signs in to (shown on the run)
   if (environment.needsConfirmation) {
     if (!can(user, 'runs.production')) throw new HttpError(403, 'You do not have permission to run on Production.');
     if (!process.env.PROD_RUN_CODE || body.runCode !== process.env.PROD_RUN_CODE) throw new HttpError(403, 'Production needs the correct run code.');
@@ -319,6 +346,16 @@ function startRun(user, body) {
   const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
     RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
+  // The current organisation only: same-organisation logins and Employee facts that came from .env (perhaps
+  // another, older organisation) are blanked unless they come from the tester's saved logins of this
+  // organisation. Blank, not deleted: Playwright loads .env again itself, and dotenv never overwrites a value
+  // that is already set (even an empty one). Tests that need a missing login skip with "Test-data issue".
+  if (runOrg) {
+    const prefix = body.env === 'production' ? 'PRODUCTION' : body.env.toUpperCase();
+    const sameOrgKey = SAME_ORG_ENV_KEY(prefix);
+    for (const k of new Set([...Object.keys(childEnv), ...Object.keys(freshEnv)])) if (sameOrgKey.test(k) && !(k in testerLogins)) childEnv[k] = '';
+    childEnv.TESTLAB_ORG = runOrg;
+  }
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
   const written = selected.filter((c) => c.stepRunner);
   if (written.length) {
@@ -331,7 +368,7 @@ function startRun(user, body) {
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
-    browser, nextBrowsers };
+    browser, nextBrowsers, org: runOrg };
   runs.set(runId, run);
   const addLog = (chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);
@@ -345,7 +382,7 @@ function startRun(user, body) {
       catch (e) { run.log.push(`Could not start ${BROWSER_NAMES[nextBrowsers[0]]}: ${e.message}`); }
     }
   });
-  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, logins: Object.keys(testerLogins).filter((k) => k.endsWith('_USER')).map((k) => k.replace('_USER', '')).join(', ') || '.env' });   // names only, never passwords
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, organisation: runOrg || '(no saved login: .env)', logins: Object.keys(testerLogins).filter((k) => k.endsWith('_USER')).map((k) => k.replace('_USER', '')).join(', ') || '.env' });   // names only, never passwords
   return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers };
 }
 

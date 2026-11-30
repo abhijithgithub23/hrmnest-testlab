@@ -335,6 +335,27 @@ async function apiChecks() {
       const mine = (await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts;
       assert.ok(mine.some((a) => a.username === 'val.mail2@example.test' && a.environment === 'US13' && a.tenant === 'validation' && a.display_name === 'Validation'));
     });
+    await check('current organisation (per tester): one organisation is current by itself; with two, runs wait until the tester picks one; a pick must be one of theirs; another tester is not affected', async () => {
+      const one = (await call('GET', '/api/current-org')).body.US3;
+      assert.deepEqual([one.tenant, one.chosen, one.options], ['validation', false, ['validation']]);
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
+      try {
+        copy.prepare("INSERT INTO hrm_accounts (user_id, environment, username, password_enc, hrm_role, tenant, display_name, check_status, check_message, checked_at) VALUES (?, 'US3', 'val.other.org@example.test', 'not-a-real-secret', 'Owner, Admin', 'otherorg', 'Other', 'ok', 'validation row', datetime('now'))").run(tester);
+      } finally { copy.close(); }
+      const two = (await call('GET', '/api/current-org')).body.US3;
+      assert.deepEqual([two.tenant, two.options], ['', ['otherorg', 'validation']]);
+      const refused = await call('POST', '/api/run', { env: 'us3', phases: ['smoke'] });
+      assert.equal(refused.status, 400); assert.match(refused.body.error, /2 organisations .*Use for all runs/);
+      assert.equal((await call('PUT', '/api/current-org', { environment: 'US3', tenant: 'nowhere' })).status, 400);
+      const picked = await call('PUT', '/api/current-org', { environment: 'US3', tenant: 'validation' });
+      assert.deepEqual([picked.body.tenant, picked.body.chosen], ['validation', true]);
+      // another tester's choice is their own
+      const otherTester = (await call('POST', '/api/testers', { name: `Validation other ${Date.now()}` })).body.id;
+      const theirs = await fetch(`${base}/api/current-org`, { headers: { 'X-Tester': String(otherTester) } }).then((r) => r.json());
+      assert.deepEqual([theirs.US3.tenant, theirs.US3.options], ['', []]);
+      assert.deepEqual((await call('GET', '/api/runs')).body, [], 'a run started');
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);
