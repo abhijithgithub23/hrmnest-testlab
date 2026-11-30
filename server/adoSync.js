@@ -89,6 +89,75 @@ function applyItem(bug, item, out) {
   return 'changed';
 }
 
+// ---- verified in ADO (tester's rule, 30-Nov-2026): ADO is the source of truth ----
+// For a bug raised in Test Lab and pushed to ADO, someone may move it in ADO itself to UAT, Ready To
+// Resolve, Closed or Verified (Settings: ado.states.pushedVerified) instead of retesting it here. Test Lab
+// then records that verification as a retest of its own ("Verified in ADO", no tester, nothing sent back
+// to ADO), so the bug moves to the Verified tab and its cases join Regression, exactly as after a Verified
+// retest here. It returns to Pending retests when ADO moves it to New, Active, Ready To Work or QA
+// (ado.states.pushedPending; server/workflow.js, pushedBugDecision). Bugs from an ADO CSV keep their rule.
+
+/** When the bug last entered `state` in ADO, as Test Lab saw it: { at, by, source } or null. */
+function enteredStateAt(bug, state) {
+  const h = get(`SELECT changed_by, changed_at, seen_at, source FROM ado_state_history WHERE bug_id = ? AND lower(to_state) = lower(?)
+                 ORDER BY id DESC LIMIT 1`, bug.id, state);
+  if (h) return { at: h.changed_at || h.seen_at, by: h.changed_by || '', source: h.source };
+  // a bug from an ADO CSV (no state history): the time of its last change in ADO
+  return bug.ado_changed_at ? { at: bug.ado_changed_at, by: '', source: 'import' } : null;
+}
+
+/** "2026-11-30T10:15:00Z" / "2026-11-30 10:15:00" → milliseconds (Test Lab's own times are UTC). */
+function toMs(s) {
+  if (!s) return NaN;
+  return Date.parse(String(s).includes('T') ? s : `${String(s).replace(' ', 'T')}Z`);
+}
+
+/** The ADO states that mean "verified" for a pushed bug (lower case). */
+function verifiedStates() {
+  return setting('ado.states.pushedVerified').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
+/**
+ * Records "Verified in ADO" for one pushed bug when it is due: its ADO state is one of the verified states,
+ * Test Lab did not put it there (a Verified retest here sends UAT itself), the bug is not already verified
+ * here (or ADO sent it back to a pending state since), and no retest was recorded here after it entered
+ * that state (a later Test Lab result, e.g. Reopened, stands until ADO changes again).
+ * Returns the new retest id, or null when nothing was due.
+ */
+function verifyFromAdo(bugId) {
+  const { lastRetest, addToSuites, retestDecision } = require('./workflow');
+  const bug = get('SELECT * FROM bugs WHERE id = ?', bugId);
+  if (!bug || !bug.ado_id || !bug.ado_pushed_by || !verifiedStates().includes(String(bug.ado_state || '').toLowerCase())) return null;
+  const entered = enteredStateAt(bug, bug.ado_state);
+  if (entered?.source === 'test-lab') return null;
+  if (!retestDecision(bug).pending) return null;   // already verified, and ADO has not sent it back since
+  const latest = lastRetest(bug.id);
+  if (latest && !(toMs(entered?.at) > toMs(latest.created_at))) return null;
+
+  // the build: the current build of the server the bug was found on (US13 when not known)
+  const env = String(bug.last_failed_env || 'US13').toUpperCase();
+  const build = get('SELECT * FROM builds WHERE environment = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT 1', env)
+    || get('SELECT * FROM builds ORDER BY datetime(created_at) DESC, id DESC LIMIT 1');
+  const cases = all('SELECT case_id FROM bug_cases WHERE bug_id = ?', bug.id).map((c) => c.case_id);
+  const when = entered?.at ? String(entered.at).slice(0, 10) : '';
+  const note = `Verified in ADO: moved to "${bug.ado_state}"${entered?.by ? ` by ${entered.by}` : ''}${when ? ` on ${when}` : ''}. Not retested in Test Lab.`;
+  const id = run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks, ado_rev_at_retest, ado_state_at_retest, ado_update)
+                  VALUES (?, ?, ?, ?, NULL, 'Verified', ?, '', ?, ?, ?)`,
+  bug.id, cases.join(', '), build?.id ?? null, build?.environment ?? env, note, bug.ado_rev || 0, bug.ado_state,
+  'none: the bug was verified in ADO itself').lastInsertRowid;
+  // as after a Verified retest in Test Lab: the bug's cases join the Regression suite
+  const regression = cases.length ? addToSuites(bug, cases, build?.build_number || 'ADO', null, ['Regression']) : [];
+  require('./auth').audit({ id: null, name: 'ADO sync' }, 'retest.verified-in-ado', 'bug', bug.id, { ado_id: bug.ado_id, state: bug.ado_state, by: entered?.by || '', regression });
+  return id;
+}
+
+/** Every pushed bug due for "Verified in ADO" (at start-up). Returns how many were recorded. */
+function verifyAllFromAdo() {
+  let n = 0;
+  for (const b of all("SELECT id FROM bugs WHERE ado_pushed_by IS NOT NULL AND COALESCE(ado_id, '') <> ''")) if (verifyFromAdo(b.id)) n++;
+  return n;
+}
+
 /**
  * Reads the tester's pushed bugs back from ADO (all of them, or only `ids`).
  * Returns { checked, updated, changed: [{ id, label, from, to, by }], notes: [{ id, label, note }] }.
@@ -111,12 +180,15 @@ async function doSync(userId, ids) {
       // read the row again: a push or another sync may have changed it while ADO was answering
       for (const b of batch) { out.checked++; applyItem(get('SELECT * FROM bugs WHERE id = ?', b.id), byId.get(String(b.ado_id)), out); }
     }
+    // bugs a tester moved to UAT in ADO itself: verified here too (ADO is the source of truth)
+    out.verifiedInAdo = [];
+    for (const b of bugs) if (verifyFromAdo(b.id)) out.verifiedInAdo.push({ id: b.id, label: b.ado_id });
   } catch (err) {
     if (err.adoStatus === 401) markRefused(userId, err.message);
     run('UPDATE ado_connections SET last_sync_message = ? WHERE user_id = ?', `Sync failed: ${err.message}`, userId);
     throw err;
   }
-  const message = `${out.checked} checked, ${out.updated} updated${out.notes.length ? `, ${out.notes.length} no longer followed` : ''}`;
+  const message = `${out.checked} checked, ${out.updated} updated${out.verifiedInAdo.length ? `, ${out.verifiedInAdo.length} verified in ADO` : ''}${out.notes.length ? `, ${out.notes.length} no longer followed` : ''}`;
   run("UPDATE ado_connections SET last_sync_at = datetime('now'), last_sync_message = ? WHERE user_id = ?", message, userId);
   return out;
 }
@@ -151,6 +223,8 @@ function syncIntervalSeconds() {
 
 /** Starts the automatic sync (dashboard/server.js). The interval is read again each time, so a change in Settings needs no restart. */
 function startAutoSync() {
+  // bugs already in UAT in ADO that Test Lab still shows as pending (e.g. synced before this rule existed)
+  try { const n = verifyAllFromAdo(); if (n) console.log(`ADO: ${n} bug(s) verified in ADO recorded as verified.`); } catch (err) { console.error('Verified-in-ADO check failed:', err.message); }
   let lastRun = 0; let running = false;
   const tick = async () => {
     const every = syncIntervalSeconds();
@@ -167,4 +241,4 @@ function startAutoSync() {
   return syncIntervalSeconds();
 }
 
-module.exports = { syncUser, refreshBug, recordAdoState, startAutoSync, syncIntervalSeconds, identityName };
+module.exports = { syncUser, refreshBug, recordAdoState, startAutoSync, syncIntervalSeconds, identityName, verifyFromAdo, verifyAllFromAdo };
