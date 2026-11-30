@@ -59,10 +59,17 @@ async function apiChecks() {
   console.log('API (on a copy of the database)');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'testlab-validate-'));
   for (const suffix of ['', '-wal', '-shm']) if (fs.existsSync(REAL_DB + suffix)) fs.copyFileSync(REAL_DB + suffix, path.join(dir, 'testlab.db' + suffix));
+  // The copy must never hold a real tester's ADO token: the automatic ADO sync would use it.
+  if (fs.existsSync(path.join(dir, 'testlab.db'))) {
+    const { DatabaseSync } = require('node:sqlite');
+    const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
+    try { copy.exec('DELETE FROM ado_connections'); } catch { /* no ADO table yet */ } finally { copy.close(); }
+  }
   const port = await freePort();
   // TESTLAB_HOST is set empty on purpose: the default (this computer only) must hold
   const server = spawn(process.execPath, [path.join(ROOT, 'dashboard', 'server.js')], {
-    cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '' }, stdio: ['ignore', 'pipe', 'pipe'],
+    // TESTLAB_ADO_SYNC_SECONDS: the automatic ADO sync runs every 2 s here (only the fake ADO is connected)
+    cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
   server.stdout.on('data', (d) => (serverLog += d)); server.stderr.on('data', (d) => (serverLog += d));
@@ -409,6 +416,105 @@ async function apiChecks() {
         assert.deepEqual((await call('POST', '/api/ado/push', { all: true, dryRun: true })).body.push, []);
         assert.equal((await call('POST', '/api/ado/push', { ids: [] })).status, 400, 'a push without a confirmed list');
       });
+      // ---------- stage 2: sync from ADO (only MY pushed bugs, only while tagged test-lab) ----------
+      const bugById = async (id) => (await call('GET', `/api/bugs/${id}`)).body;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const firstId = (await bugByTitle(manualBug.title))?.id;
+      await check('ADO sync: Sync now brings in the developer\'s changes (state, assignee, fixed-in build) and keeps the state change in the bug\'s ADO history', async () => {
+        const bug = await bugById(firstId);
+        fakeAdo.state.devChange(bug.ado_id, { 'System.State': 'Active', 'System.AssignedTo': { displayName: 'Dev One', uniqueName: 'dev.one@example.test' }, 'Microsoft.VSTS.Build.IntegrationBuild': '3.7.19' });
+        const r = await call('POST', '/api/ado/sync', {});
+        assert.equal(r.status, 200, JSON.stringify(r.body)); assert.ok(r.body.checked >= 1);
+        const saved = await bugById(firstId);
+        assert.equal(saved.ado_state, 'Active'); assert.equal(saved.assigned_to, 'Dev One'); assert.equal(saved.fixed_in_build, '3.7.19');
+        assert.ok(saved.ado_rev > bug.ado_rev, 'the revision did not move');
+        assert.equal(saved.adoHistory[0].from_state, 'Ready To Work'); assert.equal(saved.adoHistory[0].to_state, 'Active'); assert.equal(saved.adoHistory[0].changed_by, 'Dev One');
+        assert.equal(saved.adoHistory.filter((h) => h.to_state === 'Active').length, 1, 'the same change was recorded twice');
+        assert.equal(saved.adoHistory[saved.adoHistory.length - 1].source, 'push');
+        assert.equal(saved.pending, true, 'a pushed bug that was never retested must stay in the retest queue');
+        const status = (await call('GET', '/api/ado/status')).body;
+        assert.ok(status.lastSyncAt, 'last sync time not shown'); assert.equal(status.syncEverySeconds, 2);
+      });
+      await check('ADO sync: an unchanged bug is left alone (no new revision, no history line)', async () => {
+        const before = await bugById(firstId);
+        const r = await call('POST', '/api/ado/sync', { ids: [firstId] });
+        assert.equal(r.body.checked, 1); assert.equal(r.body.updated, 0);
+        const after = await bugById(firstId);
+        assert.equal(after.ado_rev, before.ado_rev); assert.equal(after.adoHistory.length, before.adoHistory.length);
+      });
+      await check('ADO sync runs by itself (every 2 s in this check, every 5 min by default) and takes the title from ADO', async () => {
+        const bug = await bugById(firstId);
+        fakeAdo.state.devChange(bug.ado_id, { 'System.Title': 'Validation: leave balance wrong (renamed in ADO)' });
+        let saved = bug;
+        for (let i = 0; i < 30 && !/renamed in ADO/.test(saved.title); i++) { await wait(500); saved = await bugById(firstId); }
+        assert.match(saved.title, /renamed in ADO/, 'the automatic sync did not pick up the change');
+      });
+      await check('ADO sync: each tester syncs only the bugs they pushed', async () => {
+        const me = tester;
+        try {
+          tester = (await call('POST', '/api/testers', { name: `Validation colleague ${Date.now()}` })).body.id;
+          assert.equal((await call('POST', '/api/ado/connection', { projectUrl: fakeAdo.projectUrl, token: TOKEN })).status, 200);
+          assert.equal((await call('PUT', '/api/ado/connection/area', { areaPath: 'HRMNest Project\\Mobile' })).status, 200);
+          const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: colleague bug', attachments: [PNG('colleague.png')] });
+          const pushed = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+          assert.equal(pushed.ok, true, JSON.stringify(pushed));
+          const colleague = tester;
+          tester = me;
+          assert.equal((await call('POST', '/api/ado/sync', { ids: [added.body.id] })).body.checked, 0, 'my sync read a colleague\'s bug');
+          tester = colleague;
+          fakeAdo.state.devChange(pushed.adoId, { 'System.State': 'Resolved' });
+          assert.equal((await call('POST', '/api/ado/sync', { ids: [added.body.id] })).body.checked, 1);
+          assert.equal((await bugById(added.body.id)).ado_state, 'Resolved');
+          assert.equal((await call('DELETE', '/api/ado/connection')).status, 200);
+        } finally { tester = me; }
+      });
+      await check('ADO sync: a bug whose test-lab tag was removed is no longer followed; a deleted one is noted; nothing is deleted in Test Lab', async () => {
+        const a = await bugByTitle('Validation: push all 1'); const b = await bugByTitle('Validation: push all 2');
+        fakeAdo.state.devChange(a.ado_id, { 'System.Tags': 'other-tag', 'System.State': 'Closed' });
+        fakeAdo.state.items.delete(Number(b.ado_id));
+        const r = await call('POST', '/api/ado/sync', { ids: [a.id, b.id] });
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+        const sa = await bugById(a.id); const sb = await bugById(b.id);
+        assert.match(sa.ado_sync_note, /tag was removed/); assert.equal(sa.ado_state, 'Ready To Work', 'a bug without the test-lab tag was still synced');
+        assert.match(sb.ado_sync_note, /Not found in ADO/); assert.equal(sb.id, b.id, 'the bug is gone from Test Lab');
+        fakeAdo.state.devChange(a.ado_id, { 'System.Tags': 'test-lab; other-tag' });
+        await call('POST', '/api/ado/sync', { ids: [a.id] });
+        const again = await bugById(a.id);
+        assert.equal(again.ado_sync_note, ''); assert.equal(again.ado_state, 'Closed', 'not followed again after the tag came back');
+      });
+      await check('Verified tab: a pushed bug verified in Test Lab stays Verified whatever ADO does, until ADO puts it back to Ready To Work', async () => {
+        const bug = await bugByTitle('Validation: lost answer');
+        const v = await call('POST', `/api/bugs/${bug.id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed now', attachments: [PNG('verified.png')] });
+        assert.equal(v.status, 200, JSON.stringify(v.body));
+        const inVerified = async () => (await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === bug.id);
+        assert.equal(await inVerified(), true);
+        await wait(1100);   // times are kept to the second: ADO's changes must come after the verification
+        for (const s of ['UAT', 'Closed']) {
+          fakeAdo.state.devChange(bug.ado_id, { 'System.State': s });
+          await call('POST', '/api/ado/sync', { ids: [bug.id] });
+          assert.equal(await inVerified(), true, `back in the retest queue after ADO moved it to ${s}`);
+        }
+        fakeAdo.state.devChange(bug.ado_id, { 'System.State': 'Ready To Work' }, 'Lead One');
+        await call('POST', '/api/ado/sync', { ids: [bug.id] });
+        const now = await bugById(bug.id);
+        assert.equal(now.pending, true); assert.match(now.queue_reason, /Back in "Ready To Work" in ADO/);
+        assert.equal(await inVerified(), false);
+      });
+      await check('bugs imported from an ADO CSV keep the earlier rule: a change in ADO brings a verified bug back', async () => {
+        const csv = await bugByTitle('Validation CSV bug');
+        const v = await call('POST', `/api/bugs/${csv.id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed',
+          new_case: { scenario: 'Validation CSV bug does not happen again', steps: '1. Open Leave', expected: 'No error', module: 'Leave' }, attachments: [PNG('csv.png')] });
+        assert.equal(v.status, 200, JSON.stringify(v.body));
+        assert.equal((await bugById(csv.id)).pending, false);
+        await call('POST', '/api/bugs/import-csv', { csv: 'ID,Title,State,Rev\n990001,Validation CSV bug,Resolved,7' });
+        const after = await bugById(csv.id);
+        assert.equal(after.pending, true); assert.match(after.queue_reason, /Changed in ADO after verification/);
+      });
+      await check('settings: the ADO sync interval must be 0–1440 minutes', async () => {
+        assert.equal((await call('PUT', '/api/settings', { 'ado.sync.minutes': 'often' })).status, 400);
+        assert.equal((await call('PUT', '/api/settings', { 'ado.sync.minutes': '5' })).status, 200);
+      });
+
       await check('ADO: Disconnect removes the token; pushing then asks to connect', async () => {
         assert.equal((await call('DELETE', '/api/ado/connection')).status, 200);
         assert.equal((await call('GET', '/api/ado/status')).body.connected, false);
@@ -506,6 +612,15 @@ async function ruleChecks() {
       assert.match(bug.repro_steps, /1\. Open \/app\/leave\n2\. Click the "Apply" button\n3\. Check that "Leave applied" is visible {3}← failed here/);
       assert.match(bug.repro_steps, /Server: US13 3\.7\.18/);
       assert.equal(all('SELECT * FROM bug_cases WHERE bug_id = ?', out.bugId).length, 1);
+    });
+    await check('ADO sync never runs by itself on a database copy, unless a check asks for it', () => {
+      const { syncIntervalSeconds } = require('../server/adoSync');
+      const asked = process.env.TESTLAB_ADO_SYNC_SECONDS; delete process.env.TESTLAB_ADO_SYNC_SECONDS;
+      try {
+        assert.equal(syncIntervalSeconds(), 0, 'a copy (TESTLAB_DB) would sync by itself');
+        process.env.TESTLAB_ADO_SYNC_SECONDS = '7';
+        assert.equal(syncIntervalSeconds(), 7);
+      } finally { if (asked === undefined) delete process.env.TESTLAB_ADO_SYNC_SECONDS; else process.env.TESTLAB_ADO_SYNC_SECONDS = asked; }
     });
   } finally {
     try { db.close(); } catch { /* already closed */ }

@@ -87,9 +87,20 @@ Token works: a request without credentials gets a 401 offering Bearer, Basic and
   "create, then move"), the area path list, attachment size limits, and that UAT exists as a state.
   Plan: the user connects, pushes one bug titled "Test Lab connection check – please ignore" to the area
   they choose, checks it in ADO, and closes it there themselves (Test Lab never deletes in ADO).
-- **Stage 2 (sync from ADO)** and **stage 3 (retest → UAT / Ready To Work, the Verified-tab rule)**: not started.
-  Stage 3 must record Test Lab's own ADO revisions, or the retest queue (`retestDecision` in
-  `server/workflow.js`) puts verified bugs back after Test Lab's own update.
+- Stage 1 was committed and merged into `main` (`1633932`).
+- **Stage 2 (sync from ADO): built** on branch `ado-sync-stage2` (same worktree). `server/adoSync.js`:
+  reads back only the bugs the tester pushed (`bugs.ado_pushed_by`), only while tagged `test-lab`
+  (otherwise `bugs.ado_sync_note` says why); state, assigned to, title, fixed-in build; every state change
+  in `ado_state_history`; every 5 min (Settings `ado.sync.minutes`), Sync now, and on opening a bug.
+  A database copy never syncs by itself (`TESTLAB_DB` set) unless `TESTLAB_ADO_SYNC_SECONDS` is set;
+  `npm run validate` sets it to 2 s and first removes every `ado_connections` row from its copy, so a
+  real token can never be in a check. **The Verified-tab rule moved into stage 2** (sync is what would
+  break it): `retestDecision` in `server/workflow.js` keeps a pushed, verified bug in Verified until
+  `ado_state_history` shows ADO put it back to Ready To Work after the verification. `npm run validate`
+  56/56; browser check on a copy against the fake ADO (Sync now, sync on opening, Verified tab, not followed).
+- **Stage 3 (retest → UAT / Ready To Work, comments): not started.** Test Lab's own writes must use the
+  revision check (`test /rev`) and record their state change in `ado_state_history` (source 'test-lab'),
+  and update `bugs.ado_rev`, so the sync does not see them as someone else's change.
 
 ## Waiting for the user
 

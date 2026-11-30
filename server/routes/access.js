@@ -164,6 +164,7 @@ route('GET', '/api/settings', 'settings.manage', ({ res }) => {
 // Values some settings must have
 const SETTING_RULES = {
   'network.share': (v) => (['on', 'off'].includes(v) ? null : 'Network sharing must be "on" or "off".'),
+  'ado.sync.minutes': (v) => (/^\d{1,4}$/.test(v) && Number(v) <= 1440 ? null : 'Sync with ADO: a whole number of minutes from 0 (off) to 1440.'),
 };
 
 route('PUT', '/api/settings', 'settings.manage', ({ res, body, user }) => {

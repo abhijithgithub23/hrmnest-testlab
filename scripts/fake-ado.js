@@ -27,11 +27,19 @@ const FIELDS = [
   { referenceName: 'Microsoft.VSTS.Common.Priority', name: 'Priority', allowedValues: [1, 2, 3, 4] },
   { referenceName: 'Microsoft.VSTS.Common.Severity', name: 'Severity', allowedValues: ['1 - Critical', '2 - High', '3 - Medium', '4 - Low'] },
   { referenceName: 'Microsoft.VSTS.Build.FoundIn', name: 'Found In' },
+  { referenceName: 'Microsoft.VSTS.Build.IntegrationBuild', name: 'Integration Build' },
 ];
 const allAreaPaths = (node = AREAS, prefix = '') => { const p = prefix ? `${prefix}\\${node.name}` : node.name; return [p, ...(node.children || []).flatMap((c) => allAreaPaths(c, p))]; };
 
 function startFakeAdo({ port = 0, token = 'fake-ado-token-for-validation', userName = 'Validation Tester' } = {}) {
   const state = { items: new Map(), attachments: new Map(), nextId: 5001, requests: [], firstStateOnly: false, loseNextCreateAnswer: false, maxAttachmentBytes: Infinity };
+  /** A developer changes a bug in ADO (as on the ADO web page): new revision, changed by them. */
+  state.devChange = (id, fields, by = 'Dev One') => {
+    const item = state.items.get(Number(id));
+    Object.assign(item.fields, fields, { 'System.ChangedBy': { displayName: by, uniqueName: `${by.toLowerCase().replace(/\s+/g, '.')}@example.test` }, 'System.ChangedDate': new Date().toISOString() });
+    item.rev++;
+    return item;
+  };
   let base = '';
 
   const server = http.createServer((req, res) => {
@@ -84,7 +92,7 @@ function startFakeAdo({ port = 0, token = 'fake-ado-token-for-validation', userN
       };
       if (req.method === 'POST' && pathName === `${proj}/_apis/wit/workitems/$Bug`) {
         if (!String(req.headers['content-type'] || '').startsWith('application/json-patch+json')) return refuse(415, 'Use application/json-patch+json.');
-        const item = { id: state.nextId, rev: 1, fields: { 'System.WorkItemType': 'Bug', 'System.State': 'New', 'System.CreatedBy': userName, 'System.TeamProject': PROJECT }, relations: [] };
+        const item = { id: state.nextId, rev: 1, fields: { 'System.WorkItemType': 'Bug', 'System.State': 'New', 'System.CreatedBy': userName, 'System.ChangedBy': { displayName: userName }, 'System.TeamProject': PROJECT }, relations: [] };
         applyOps(item, JSON.parse(raw.toString('utf8') || '[]'));
         const wanted = item.fields['System.State'];
         if (!item.fields['System.Title']) return refuse(400, 'TF401320: Rule Error for field Title. Error code: Required.', { customProperties: { FieldReferenceName: 'System.Title' } });
@@ -119,8 +127,14 @@ function startFakeAdo({ port = 0, token = 'fake-ado-token-for-validation', userN
       if (req.method === 'GET' && (pathName === `${proj}/_apis/wit/workitems` || pathName === '/Netstratum/_apis/wit/workitems')) {
         const ids = String(url.searchParams.get('ids') || '').split(',').map(Number).filter(Boolean);
         const wanted = url.searchParams.get('fields') ? url.searchParams.get('fields').split(',') : null;
-        return send(200, { count: ids.length, value: ids.map((id) => state.items.get(id)).filter(Boolean).map((i) => ({ id: i.id, rev: i.rev,
-          fields: wanted ? Object.fromEntries(wanted.filter((f) => f in i.fields).map((f) => [f, i.fields[f]])) : i.fields })) });
+        const unknown = (wanted || []).find((f) => !FIELDS.some((x) => x.referenceName === f) && !['System.Id', 'System.Rev', 'System.ChangedDate', 'System.ChangedBy', 'System.CreatedBy'].includes(f));
+        if (unknown) return refuse(400, `TF51535: Cannot find field ${unknown}.`);
+        // like ADO: a missing (deleted) item fails the call, unless errorPolicy=Omit asks for an empty entry instead
+        const omit = /^omit$/i.test(url.searchParams.get('errorPolicy') || '');
+        const missing = ids.find((id) => !state.items.has(id));
+        if (missing && !omit) return refuse(404, `TF401232: Work item ${missing} does not exist, or you do not have permissions to read it.`);
+        return send(200, { count: ids.length, value: ids.map((id) => state.items.get(id) || null).map((i) => (i ? { id: i.id, rev: i.rev,
+          fields: wanted ? Object.fromEntries(wanted.filter((f) => f in i.fields).map((f) => [f, i.fields[f]])) : i.fields } : null)) });
       }
       return refuse(404, `The fake ADO does not know ${req.method} ${pathName}.`);
     });

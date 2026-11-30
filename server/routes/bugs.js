@@ -47,6 +47,8 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   for (const r of out.retests) r.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'retest' AND owner_id = ?", r.id);
   // proof of the failure (screenshot / recording), linked when the bug was created from Failed cases
   out.evidence = evidenceOf('bug', bug.id);
+  // every ADO state Test Lab saw for a bug it pushed (server/adoSync.js), newest first
+  try { out.adoHistory = all('SELECT from_state, to_state, changed_by, changed_at, source, seen_at FROM ado_state_history WHERE bug_id = ? ORDER BY id DESC', bug.id); } catch { out.adoHistory = []; }
   sendJson(res, 200, out);
 });
 

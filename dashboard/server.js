@@ -62,4 +62,7 @@ server.listen(PORT, HOST, () => {
   process.env.TESTLAB_BOUND_PORT = String(PORT);
   const where = HOST === '127.0.0.1' ? 'this computer only' : `shared on the network (${HOST})`;
   console.log(`HRMNest Test Lab: http://localhost:${PORT}  (${where})`);
+  // read testers' pushed bugs back from ADO every few minutes (off on a database copy)
+  const every = require('../server/adoSync').startAutoSync();
+  console.log(`ADO sync: ${every ? `every ${every >= 60 ? `${every / 60} min` : `${every} s`}` : 'off (database copy, or Settings → 0 minutes)'}`);
 });

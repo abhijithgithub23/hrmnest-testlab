@@ -1,14 +1,16 @@
 // ------------------------------------------------------------------
-// Azure DevOps: each tester's own connection (My ADO connection) and pushing bugs.
+// Azure DevOps: each tester's own connection (My ADO connection), pushing bugs, and sync.
 // The token is accepted once, checked with ADO, stored encrypted and never sent back
 // (server/ado.js). Pushing is always the tester's click on one bug, the selected bugs
-// or "Push all", after one confirmation (server/adoPush.js).
+// or "Push all", after one confirmation (server/adoPush.js). Sync only reads ADO, for the
+// bugs the tester pushed (server/adoSync.js).
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
 const { setting } = require('../db');
 const { audit } = require('../auth');
 const ado = require('../ado');
 const { planPush, pushBugs } = require('../adoPush');
+const { syncUser, syncIntervalSeconds } = require('../adoSync');
 
 /** Runs an ADO step; ADO's problems come back as a plain 400 with the message (never a 401: that would sign the page out). */
 async function adoStep(fn) {
@@ -26,8 +28,22 @@ function testerOnly(user) {
 // The banner on Bug Retesting: is MY ADO connected, and where do my bugs go?
 route('GET', '/api/ado/status', 'bugs.view', ({ res, user }) => {
   const c = ado.publicConnection(ado.connectionRow(user?.id));
+  const row = ado.connectionRow(user?.id);
   sendJson(res, 200, { connected: !!c && c.status === 'ok', refused: c?.status === 'refused', name: c?.name || '', areaPath: c?.areaPath || '',
-    projectUrl: c?.projectUrl || setting('ado.url'), message: c?.message || '', pushedState: setting('ado.state.pushed'), tag: ado.ADO_TAG });
+    projectUrl: c?.projectUrl || setting('ado.url'), message: c?.message || '', pushedState: setting('ado.state.pushed'), tag: ado.ADO_TAG,
+    lastSyncAt: row?.last_sync_at || null, lastSyncMessage: row?.last_sync_message || '', syncEverySeconds: syncIntervalSeconds() });
+});
+
+/**
+ * Sync from ADO now: { ids: [...] } for some bugs (e.g. the bug just opened), or nothing for all of MY pushed bugs.
+ * Reads ADO only; nothing is written there.
+ */
+route('POST', '/api/ado/sync', 'bugs.import', async ({ res, body, user }) => {
+  testerOnly(user);
+  const ids = [].concat(body.ids || []).map(Number).filter(Boolean);
+  const out = await adoStep(() => syncUser(user.id, { ids: ids.length ? ids : null }));
+  if (out.updated || out.notes.length) audit(user, 'ado.sync', 'user', user.id, { checked: out.checked, updated: out.updated, changed: out.changed.map((c) => `${c.label}: ${c.from} → ${c.to}`), notes: out.notes.map((n) => `${n.label}: ${n.note}`) });
+  sendJson(res, 200, out);
 });
 
 route('GET', '/api/ado/connection', 'signed-in', ({ res, user }) => {

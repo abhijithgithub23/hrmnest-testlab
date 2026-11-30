@@ -5,7 +5,7 @@
 //  - current verification state of a bug
 //  - the test case lifecycle (Proposed → Awaiting approval → Approved → Active …) — Approvals
 // ------------------------------------------------------------------
-const { all, get, run, settingList } = require('./db');
+const { all, get, run, setting, settingList } = require('./db');
 
 const RETEST_RESULTS = ['Verified', 'Reopened', 'Blocked', 'Unable to Test'];
 
@@ -28,6 +28,8 @@ function lastVerified(bugId) {
  *  - the latest retest was not Verified (Reopened, Blocked, Unable to Test).
  * Verified bugs therefore leave the queue in the next build, but come back
  * automatically when the bug is reopened or its fix changes.
+ * Bugs pushed from Test Lab follow the tester's own rule instead: verified stays verified
+ * until ADO puts the bug back to "Ready To Work" (see below).
  */
 function retestDecision(bug) {
   const state = (bug.ado_state || '').toLowerCase();
@@ -44,6 +46,15 @@ function retestDecision(bug) {
     return { pending: false, reason: `State "${bug.ado_state || 'unknown'}" is not ready for retest` };
   }
   if (latest && latest.result !== 'Verified') return { pending: true, reason: `Last retest ${latest.result} after an earlier verification` };
+  if (bug.ado_pushed_by) {
+    // A bug pushed from Test Lab (tester's rule, 30-Nov-2026): once verified it stays in Verified whatever
+    // ADO does later (UAT, Closed …). It comes back only when ADO puts it back to "Ready To Work" after
+    // the verification, as seen by the sync (ado_state_history, server/adoSync.js).
+    const back = get(`SELECT to_state FROM ado_state_history WHERE bug_id = ? AND lower(to_state) = lower(?) AND datetime(seen_at) > datetime(?)
+                      ORDER BY id DESC LIMIT 1`, bug.id, setting('ado.state.pushed'), verified.created_at);
+    if (back) return { pending: true, reason: `Back in "${back.to_state}" in ADO after it was verified` };
+    return { pending: false, reason: `Verified in build ${verified.build_number || '?'} on ${verified.created_at.slice(0, 10)}${bug.ado_state ? ` · ADO: ${bug.ado_state}` : ''}` };
+  }
   if ((bug.ado_rev || 0) > (verified.ado_rev_at_retest || 0)) return { pending: true, reason: `Changed in ADO after verification (rev ${verified.ado_rev_at_retest} → ${bug.ado_rev})` };
   if (reopenedState && verified.ado_state_at_retest && verified.ado_state_at_retest.toLowerCase() !== state) {
     return { pending: true, reason: `Reopened in ADO (state "${bug.ado_state}") after verification` };

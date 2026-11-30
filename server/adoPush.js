@@ -19,6 +19,7 @@ const { all, get, run, setting } = require('./db');
 const { ADO_TAG, AdoError, adoRequest, connectionRow, typeInfo, clientFor, markRefused, findState } = require('./ado');
 const { lastRetest } = require('./workflow');
 const { ATTACH_DIR, evidenceOf } = require('./evidence');
+const { recordAdoState } = require('./adoSync');
 
 // ---- one-time additions (safe to repeat) ----
 for (const sql of [
@@ -146,13 +147,15 @@ async function findEarlierPush(conn, title, ref, textField) {
 }
 
 /** Saves the link Test Lab bug → ADO bug. */
-function saveLink(conn, bug, item, userId) {
+function saveLink(conn, bug, item, userId, byName = '') {
   const other = get('SELECT id FROM bugs WHERE ado_id = ? AND id <> ?', String(item.id), bug.id);
   if (other) throw new AdoError(`Created in ADO as #${item.id}, but Test Lab already has another bug with that ADO ID (L${other.id}). Remove the duplicate in Test Lab, then push again.`);
   const url = item._links?.html?.href || `${conn.projectUrl}/_workitems/edit/${item.id}`;
   run(`UPDATE bugs SET ado_id = ?, ado_rev = ?, ado_state = ?, ado_url = ?, ado_changed_at = ?, ado_pushed_by = ?, ado_pushed_at = datetime('now'),
          ado_push_started_at = NULL, last_synced = datetime('now') WHERE id = ?`,
   String(item.id), Number(item.rev) || 1, item.fields?.['System.State'] || '', url, item.fields?.['System.ChangedDate'] || null, userId, bug.id);
+  // the first line of the bug's ADO history (stage 2 adds every change the sync sees)
+  recordAdoState(bug.id, item.id, '', item.fields?.['System.State'] || '', { rev: Number(item.rev) || 1, by: byName, at: item.fields?.['System.ChangedDate'] || null, source: 'push' });
   return { adoId: String(item.id), url, state: item.fields?.['System.State'] || '' };
 }
 
@@ -165,7 +168,7 @@ async function pushOne(conn, info, row, user, bugId) {
   // 1. an earlier push of this bug did not finish: it may already be in ADO
   if (bug.ado_push_started_at) {
     const earlier = await findEarlierPush(conn, titleFor(bug), ref, textField);
-    if (earlier) return { ...saveLink(conn, bug, earlier, user.id), notes: ['an earlier push had already created it in ADO: linked, not created again'] };
+    if (earlier) return { ...saveLink(conn, bug, earlier, user.id, row.ado_user_name), notes: ['an earlier push had already created it in ADO: linked, not created again'] };
   }
   run("UPDATE bugs SET ado_push_started_at = datetime('now') WHERE id = ?", bug.id);
   const nothingCreated = () => run('UPDATE bugs SET ado_push_started_at = NULL WHERE id = ?', bug.id);
@@ -195,7 +198,7 @@ async function pushOne(conn, info, row, user, bugId) {
     if (err.definite) nothingCreated();     // ADO answered "no": nothing was created
     throw err;                              // no answer: keep the mark, the next push looks in ADO first
   }
-  const result = saveLink(conn, bug, created.item, user.id);
+  const result = saveLink(conn, bug, created.item, user.id, row.ado_user_name);
   const out = { ...result, notes: [...notes] };
   for (const [ref2, value] of created.dropped) if (ref2 !== 'System.State') out.notes.push(`ADO did not accept ${OPTIONAL[ref2]} "${value}", so it was left empty.`);
 
@@ -203,8 +206,12 @@ async function pushOne(conn, info, row, user, bugId) {
   if (wantedState && created.dropped.some(([ref2]) => ref2 === 'System.State')) {
     try {
       const moved = await adoRequest(conn, 'PATCH', `/_apis/wit/workitems/${created.item.id}`, { body: patchOps({ 'System.State': wantedState }), contentType: 'application/json-patch+json' });
-      run("UPDATE bugs SET ado_rev = ?, ado_state = ?, ado_changed_at = ?, last_synced = datetime('now') WHERE id = ?", Number(moved.rev) || 0, moved.fields?.['System.State'] || wantedState, moved.fields?.['System.ChangedDate'] || null, bug.id);
-      out.state = moved.fields?.['System.State'] || wantedState;
+      const movedState = moved.fields?.['System.State'] || wantedState;
+      // "AND ado_rev < ?": the automatic sync may already have read this revision
+      const saved = run("UPDATE bugs SET ado_rev = ?, ado_state = ?, ado_changed_at = ?, last_synced = datetime('now') WHERE id = ? AND COALESCE(ado_rev, 0) < ?",
+        Number(moved.rev) || 0, movedState, moved.fields?.['System.ChangedDate'] || null, bug.id, Number(moved.rev) || 0);
+      if (saved.changes) recordAdoState(bug.id, created.item.id, result.state, movedState, { rev: Number(moved.rev) || 0, by: row.ado_user_name, at: moved.fields?.['System.ChangedDate'] || null, source: 'push' });
+      out.state = movedState;
     } catch (err) {
       out.notes.push(`Created in state "${result.state}", but ADO did not allow moving it to "${wantedState}": ${err.message}`);
     }

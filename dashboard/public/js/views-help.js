@@ -95,7 +95,8 @@ const HELP = [
       <li>Bugs marked <b>Auto</b> were created from Failed cases (IDs like <span class="cid">L12</span>); others come from ADO (CSV import) or were added by hand.</li>
       <li>Open a bug → <b>Retest</b> → choose <b>Verified / Reopened / Blocked / Unable to Test</b>. When Verified you choose the suites (Regression, E2E) for its test case; if the bug has no test case, one can be created from it.</li>
       <li>Tick several bugs → <b>▶ Run selected</b> (runs their automated cases) or <b>Retest selected</b>.</li>
-      <li>Verified bugs come back to Pending by themselves if ADO reopens them or their fix changes.</li>
+      <li>A bug <b>you pushed to ADO</b> stays in <b>Verified</b> after its retest passes, whatever ADO does with it later. It comes back to Pending only when ADO puts it back to <b>Ready To Work</b>. Other bugs (from the ADO CSV) come back when ADO reopens them or their fix changes.</li>
+      <li><b>Sync from ADO:</b> your pushed bugs are read back from ADO every few minutes, when you press <b>↻ Sync now</b>, and when you open one of them: state, assigned to, title and fixed-in build come from ADO. Each state change is kept under <b>ADO history</b> in the bug. Only bugs with the tag <b>test-lab</b> that <b>you</b> pushed are synced; a colleague's bugs are synced by their own Test Lab. If someone removes the tag or deletes the bug in ADO, the bug shows <b>⚠ not followed</b> and why.</li>
       <li><b>⬆ Push to ADO</b> (in a bug), <b>⬆ Push selected to ADO</b> (tick bugs) or <b>⬆ Push all to ADO</b> sends bugs to ADO with your own connection (<a href="#/ado">My ADO connection</a>). You see the list first; nothing goes to ADO without your click. Each bug starts in ADO as <b>Ready To Work</b> with the tag <b>test-lab</b>, assigned to nobody, with its steps, expected and actual result and its screenshots / recordings. Bugs already in ADO or already verified are not pushed.</li>
       <li>The <b>ADO state</b> column says <b>Not in ADO</b> for bugs you have not pushed yet.</li>
     </ul>` },
@@ -105,6 +106,7 @@ const HELP = [
       <li>Connect <b>your own</b> Azure DevOps account once: paste the project address and a <b>Personal access token</b>. Test Lab checks it once with ADO, stores it encrypted on this computer and never shows it again.</li>
       <li>Create the token in ADO: your profile picture or user-settings icon (top right) → <b>Personal access tokens</b> → <b>+ New Token</b> → Scopes <b>Custom defined</b> → <b>Work Items: Read &amp; write</b>. ADO shows it only once.</li>
       <li>Choose the <b>area path</b> your new bugs go to, then push bugs from <a href="#/retest">Bug Retesting</a>. They are created under your ADO name.</li>
+      <li>Test Lab then reads your pushed bugs back from ADO every few minutes (an admin can change how often in Settings), or when you press <b>↻ Sync now</b> on Bug Retesting. Sync only reads ADO; it never changes anything there.</li>
       <li>When the token expires or is revoked, Test Lab says so: create a new one and connect again. <b>Disconnect</b> removes the token from Test Lab; bugs you pushed stay linked.</li>
     </ul>` },
 

@@ -193,7 +193,7 @@ TL.views.settings = async (root) => {
   const settings = can('settings.manage') ? await api('/api/settings') : null;
   const audit = can('audit.view') ? await api('/api/audit?limit=300') : [];
   const server = await api('/api/server-info').catch(() => null);
-  const labels = { 'ado.url': 'ADO project address (filled in when a tester connects)', 'ado.state.pushed': 'ADO state of a bug pushed from Test Lab', 'ado.state.verified': 'ADO state when a retest passes (Verified)','ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
+  const labels = { 'ado.url': 'ADO project address (filled in when a tester connects)', 'ado.state.pushed': 'ADO state of a bug pushed from Test Lab', 'ado.state.verified': 'ADO state when a retest passes (Verified)', 'ado.sync.minutes': 'Sync testers\' pushed bugs from ADO every … minutes (0 = only with "Sync now")', 'ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
   const showUsers = can('users.manage') && (TL.me.mode !== 'open' || TL.me.isAdmin);
   root.innerHTML = `
     <div class="page-head"><div><h1>Settings & Audit</h1><p>Testers and their privileges, ADO mapping used by the retest queue, and the history of important changes.</p></div></div>
