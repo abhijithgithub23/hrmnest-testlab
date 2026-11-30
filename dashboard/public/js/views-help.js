@@ -29,10 +29,17 @@ const HELP = [
 
   { id: 'approvals', screen: 'approvals', title: 'Approvals — the life of a test case', body: `
     <p>Every test case has a state. <b>Only Active cases run in automated runs.</b></p>
+    <p><b>Simple flow for a new test case</b> (existing cases are not affected: they stay Active):</p>
     <ol>
-      <li><b>Proposed</b> — written, not yet checked. New cases created in Test Lab start here.</li>
-      <li><b>Awaiting approval</b> — automated and checked by its author; waiting for a reviewer.</li>
-      <li><b>Approved</b> — approved, not yet in the automated runs.</li>
+      <li>A new case (written in Test Lab, created from a bug, or a new automated test in the spec files) starts as <b>Awaiting approval</b>. The menu shows how many are waiting.</li>
+      <li>A reviewer opens <b>Approvals</b>, clicks the case to read it, ticks it and presses <b>✓ Approve</b>: it becomes <b>Active</b> and runs. A case without an automated test yet becomes <b>Approved</b> and turns Active by itself when its test is added.</li>
+      <li>Not right yet? <b>↩ Send back</b> with a reason: the case goes to <b>Proposed</b>, the author fixes it and presses <b>Send for approval</b>.</li>
+    </ol>
+    <p>All states:</p>
+    <ol>
+      <li><b>Proposed</b> — sent back to its author, or not yet sent for approval.</li>
+      <li><b>Awaiting approval</b> — new, waiting for a reviewer.</li>
+      <li><b>Approved</b> — approved, waiting for its automated test.</li>
       <li><b>Active</b> — in the automated runs. All cases that existed before Approvals came back start as Active.</li>
       <li><b>Needs maintenance</b> — HRMNest changed and the automated test must be fixed; it does not run until it is sent for approval again.</li>
       <li><b>Retired</b> — no longer used (feature gone, or covered by another case).</li>

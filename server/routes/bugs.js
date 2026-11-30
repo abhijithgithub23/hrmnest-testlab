@@ -51,7 +51,8 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   sendJson(res, 200, out);
 });
 
-const BUG_FIELDS = ['title', 'description', 'repro_steps', 'module', 'severity', 'priority', 'assigned_to', 'ado_state', 'found_in_build', 'fixed_in_build'];
+// expected_result / actual_result: own fields since 30-Nov-2026 (columns added in server/autobug.js); an ADO import without them keeps what is there
+const BUG_FIELDS = ['title', 'description', 'repro_steps', 'expected_result', 'actual_result', 'module', 'severity', 'priority', 'assigned_to', 'ado_state', 'found_in_build', 'fixed_in_build'];
 
 /** Inserts or updates a bug by ADO id. Returns 'added' | 'updated' | 'unchanged'. */
 function upsertBug(data, source) {

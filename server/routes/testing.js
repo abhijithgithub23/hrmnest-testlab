@@ -6,7 +6,7 @@ const path = require('path');
 const { route, sendJson, sendFile, HttpError } = require('../http');
 const { all, get, run, transaction } = require('../db');
 const { audit, can } = require('../auth');
-const { latestStatus, STATE_LABELS } = require('../workflow');
+const { STATE_LABELS, NEW_CASE_STATE, recordNewCase } = require('../workflow');
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];
 const CASE_FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref'];
@@ -82,7 +82,11 @@ route('GET', '/api/cases', 'cases.view', ({ res, query }) => {
       (SELECT u.name FROM assignments a JOIN users u ON u.id = a.tester_id WHERE a.case_id = tc.case_id ${query.suite ? 'AND a.suite_id = ' + Number(query.suite) : ''} LIMIT 1) AS tester
     FROM test_cases tc ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY tc.case_id LIMIT 2000`, ...args);
   const buildId = query.build ? Number(query.build) : null;
-  for (const r of rows) r.status = latestStatus(r.case_id, buildId);
+  // status and actual result of the latest execution (in the chosen build, when one is given)
+  const latest = buildId
+    ? (id) => get('SELECT status, actual_result FROM executions WHERE case_id = ? AND build_id = ? ORDER BY id DESC LIMIT 1', id, buildId)
+    : (id) => get('SELECT status, actual_result FROM executions WHERE case_id = ? ORDER BY id DESC LIMIT 1', id);
+  for (const r of rows) { const e = latest(r.case_id); r.status = e?.status || 'Not Run'; r.actual = e?.actual_result || ''; }
   sendJson(res, 200, query.status ? rows.filter((r) => r.status === query.status) : rows);
 });
 
@@ -107,10 +111,10 @@ route('POST', '/api/cases', 'cases.edit', ({ res, body, user }) => {
   if (!body.scenario?.trim()) throw new HttpError(400, 'Test Scenario is required.');
   if (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) throw new HttpError(409, `${caseId} already exists — open it instead of creating a duplicate.`);
   transaction(() => {
-    // Approvals: a case written in Test Lab starts as Proposed (it runs only once Active)
-    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, 'proposed', 'manual', ?)`,
-      caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), user.id);
-    run("INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, '', 'proposed', ?, ?, 'Created in Test Lab')", caseId, user.id ?? null, user.name);
+    // Approval flow (30-Nov-2026): a new case waits for approval; it runs only once Active
+    run(`INSERT INTO test_cases (case_id, ${CASE_FIELDS.join(', ')}, state, source, created_by) VALUES (?, ${CASE_FIELDS.map(() => '?').join(', ')}, ?, 'manual', ?)`,
+      caseId, ...CASE_FIELDS.map((f) => body[f] ?? ''), NEW_CASE_STATE, user.id);
+    recordNewCase(caseId, NEW_CASE_STATE, 'Created in Test Lab', user);
     for (const suiteId of body.suites || []) run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_by) VALUES (?, ?, ?, ?)', suiteId, caseId, 'Created in Test Lab', user.id);
   });
   audit(user, 'case.create', 'case', caseId);

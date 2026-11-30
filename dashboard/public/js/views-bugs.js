@@ -107,7 +107,9 @@ TL.openBug = async (id, onChange) => {
     <div class="d-body">
       <section class="stack">${f('Module', b.module)}${f('Severity', b.severity)}${f('Priority', b.priority)}${f('Assigned to', b.assigned_to)}${f('ADO state', b.ado_state)}${f('Found in build', b.found_in_build)}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced)}</section>
       <section><h3>Description</h3><div class="pre">${esc(b.description) || '<span class="muted">—</span>'}</div></section>
-      <section><h3>Reproduction steps</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
+      <section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
+      ${b.expected_result || b.actual_result ? `<section><h3>Expected result</h3><div class="pre">${esc(b.expected_result) || '<span class="muted">—</span>'}</div></section>
+      <section><h3>Actual result</h3><div class="pre" style="color:var(--fail)">${esc(b.actual_result) || '<span class="muted">—</span>'}</div></section>` : ''}
       <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
         ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
       <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r) => `
@@ -138,7 +140,7 @@ function openRetest(b, onDone) {
   const hasCases = b.cases.length > 0;
   openModal(`Retest bug ${b.ado_id || 'L' + b.id}`, `
     <div class="banner"><div><b>${esc(b.title)}</b><br><small>${esc(b.module)} · ADO state ${esc(b.ado_state || '—')}</small></div></div>
-    <details><summary><b>Original description and reproduction steps</b></summary><div class="pre" style="margin-top:8px">${esc(b.description)}\n\n${esc(b.repro_steps)}</div></details>
+    <details><summary><b>Original description and reproduction steps</b></summary><div class="pre" style="margin-top:8px">${esc(b.description)}\n\n${esc(b.repro_steps)}${b.expected_result ? `\n\nExpected result:\n${esc(b.expected_result)}` : ''}${b.actual_result ? `\n\nActual result:\n${esc(b.actual_result)}` : ''}</div></details>
     <div class="field"><span>Retesting on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
     <div><div class="muted" style="font-size:13px;margin-bottom:6px">Retest result</div><div class="choice-row" id="rtChoices">
       ${RETEST_CHOICES.map(([v, l]) => `<button type="button" class="choice ${v.split(' ')[0]}" data-r="${v}">${l}</button>`).join('')}</div></div>
@@ -241,6 +243,7 @@ function openBugForm(onDone) {
     <div class="grid-2"><label>Module / area<input name="module"></label><label>Assigned to<input name="assigned_to"></label>
     <label>Severity<input name="severity" placeholder="e.g. 2 - High"></label><label>Priority<input name="priority" placeholder="e.g. 2"></label>
     <label>Found in build<input name="found_in_build"></label><label>Fixed in build<input name="fixed_in_build"></label></div>
-    <label>Description<textarea name="description"></textarea></label><label>Reproduction steps<textarea name="repro_steps"></textarea></label>`, {
+    <label>Description<textarea name="description"></textarea></label><label>Steps to reproduce<textarea name="repro_steps"></textarea></label>
+    <div class="grid-2"><label>Expected result<textarea name="expected_result"></textarea></label><label>Actual result<textarea name="actual_result"></textarea></label></div>`, {
     wide: true, submitLabel: 'Add bug', onSubmit: async (f) => { await api('/api/bugs', Object.fromEntries(f)); toast('Bug added.'); await onDone?.(); } });
 }

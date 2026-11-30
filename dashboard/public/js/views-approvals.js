@@ -4,19 +4,26 @@
 //   (and Needs maintenance, Retired)
 // Only Active cases run in automated runs. Pick a state, tick cases and
 // choose what happens to them. Your name, the time and the reason are kept.
+//
+// Approval flow for NEW test cases (30-Nov-2026). Existing cases stay Active and are not touched.
+//   New case (written here, from a bug, or a new automated test) → Awaiting approval
+//   → ✓ Approve → Active (runs) — or Approved when it has no automated test yet (Active once the test is added)
+//   → ↩ Send back (reason) → Proposed → the author fixes it → Send for approval again
 // ------------------------------------------------------------------
 const STATE_ORDER = ['awaiting-approval', 'proposed', 'approved', 'active', 'needs-maintenance', 'retired'];
 const STATE_HELP = {
-  'awaiting-approval': 'Ready for a reviewer: read the case and its last result, then approve it.',
-  proposed: 'Written, not yet checked. Send it for approval when it is ready.',
-  approved: 'Approved, but not yet in the automated runs. Make it Active to add it.',
+  'awaiting-approval': 'New test cases waiting for a reviewer. Click a case to read it, then tick it and press ✓ Approve, or ↩ Send back with a reason.',
+  proposed: 'Sent back to its author (or not yet sent). Fix the case, then tick it and press Send for approval.',
+  approved: 'Approved, but it has no automated test yet. It becomes Active by itself as soon as its automated test is added.',
   active: 'In the automated runs. Flag it for maintenance when it fails because the app changed (not because of a bug).',
   'needs-maintenance': 'Does not run until its automated test is fixed and sent for approval again.',
   retired: 'No longer used: the feature is gone or another case covers it.',
 };
 
-/** The button text for a change, e.g. Awaiting approval → Active = "Approve and make Active". */
+/** The button text for a change, e.g. Awaiting approval → Proposed = "↩ Send back". */
 function stateActionLabel(from, to) {
+  if (to === 'approve') return '✓ Approve';
+  if (from === 'awaiting-approval' && to === 'proposed') return '↩ Send back';
   if (from === 'awaiting-approval' && to === 'active') return 'Approve and make Active';
   if (from === 'needs-maintenance' && to === 'awaiting-approval') return 'Send for approval again';
   if (from === 'retired' && to === 'proposed') return 'Bring back as proposed';
@@ -29,6 +36,18 @@ TL.views.approvals = async (root, _rest, params) => {
 
   root.innerHTML = `
     <div class="page-head"><div><h1>Approvals</h1><p>Only <b>Active</b> cases run in automated runs. Tick cases and choose what happens to them: your name, the time and the reason are kept in each case's history.</p></div></div>
+    <div class="panel stack" aria-label="How a new test case is approved">
+      <h2 style="margin:0">How a new test case is approved</h2>
+      <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
+        <span class="tag">① New test case</span><span aria-hidden="true">→</span>
+        <span class="tag warn">② Awaiting approval</span><span aria-hidden="true">→</span>
+        <span class="tag brand">③ ✓ Approve</span><span aria-hidden="true">→</span>
+        <span class="tag ok">④ Active: runs in automated runs</span>
+      </div>
+      <small class="muted">Not right yet? <b>↩ Send back</b> with a reason: the author fixes it and presses <b>Send for approval</b> again.
+        A case approved before its automated test exists waits as <b>Approved</b> and becomes Active by itself when the test is added.
+        Existing test cases are not affected: they stay Active.</small>
+    </div>
     <div class="panel stack">
       <div class="row" id="stateChips"></div>
       <small class="muted" id="stateHelp"></small>
@@ -81,13 +100,18 @@ TL.views.approvals = async (root, _rest, params) => {
     drawActions();
   }
 
-  // The changes allowed from this state, as buttons; they act on the ticked cases
+  // The changes allowed from this state, as buttons; they act on the ticked cases.
+  // Awaiting approval keeps it simple: ✓ Approve or ↩ Send back (Retire stays available).
+  function actionsFor(state) {
+    if (state === 'awaiting-approval') return ['approve', 'proposed', 'retired'];
+    return data.transitions[state] || [];
+  }
   function drawActions() {
     const ids = selected();
     const allAutomated = $$('.apSel:checked').every((c) => c.dataset.auto === '1');
-    $('#apActions').innerHTML = (data.transitions[st.state] || []).map((to) => {
+    $('#apActions').innerHTML = actionsFor(st.state).map((to) => {
       const blocked = to === 'active' && ids.length && !allAutomated;
-      return `<button type="button" class="btn btn-sm ${to === 'approved' || to === 'active' ? 'btn-primary' : ''}" data-to="${to}" ${!ids.length || blocked ? 'disabled' : ''}
+      return `<button type="button" class="btn btn-sm ${to === 'approve' || to === 'approved' || to === 'active' ? 'btn-primary' : ''}" data-to="${to}" ${!ids.length || blocked ? 'disabled' : ''}
         title="${blocked ? 'Only cases with an automated test can become Active' : ''}">${esc(stateActionLabel(st.state, to))}${ids.length ? ` (${ids.length})` : ''}</button>`;
     }).join('');
     $$('#apActions button').forEach((b) => b.addEventListener('click', () => confirmChange(b.dataset.to, selected())));
@@ -95,15 +119,22 @@ TL.views.approvals = async (root, _rest, params) => {
 
   function confirmChange(to, ids) {
     const needsReason = data.needsReason.includes(to);
+    const auto = new Set($$('.apSel:checked').filter((c) => c.dataset.auto === '1').map((c) => c.value));
+    const withTest = ids.filter((id) => auto.has(id)).length;
+    const target = to === 'approve'
+      ? [withTest ? `<b>Active</b> (${withTest} with an automated test: they now run)` : '',
+        ids.length - withTest ? `<b>Approved</b> (${ids.length - withTest} without an automated test yet: Active once it is added)` : ''].filter(Boolean).join(' and ')
+      : `<b>${esc(data.labels[to])}</b>`;
     openModal(`${stateActionLabel(st.state, to)}: ${ids.length} case(s)`, `
       <p>${ids.slice(0, 12).map((id) => `<span class="cid">${esc(id)}</span>`).join(' ')}${ids.length > 12 ? ` …and ${ids.length - 12} more` : ''}</p>
-      <p class="muted">${esc(data.labels[st.state])} → <b>${esc(data.labels[to])}</b>. Recorded as <b>${esc(TL.me.name)}</b>, now.</p>
-      <label>Reason${needsReason ? '' : ' <small class="muted">(optional)</small>'}<textarea name="note" ${needsReason ? 'required' : ''} placeholder="${needsReason ? 'Why? (kept in the history)' : 'e.g. verified on build 3.7.18'}"></textarea></label>`, {
+      <p class="muted">${esc(data.labels[st.state])} → ${target}. Recorded as <b>${esc(TL.me.name)}</b>, now.</p>
+      <label>Reason${needsReason ? '' : ' <small class="muted">(optional)</small>'}<textarea name="note" ${needsReason ? 'required' : ''} placeholder="${needsReason ? 'Why? (kept in the history and shown to the author)' : 'e.g. verified on build 3.7.18'}"></textarea></label>`, {
       submitLabel: stateActionLabel(st.state, to), danger: to === 'retired',
       onSubmit: async (f) => {
         const r = await api('/api/approvals', { caseIds: ids, to, note: f.get('note') });
         toast(`${r.changed} case(s) are now ${r.label}.`);
         TL.automated = null;   // the Runs page and the suite Run buttons read the new states
+        refreshApprovalBadge();
         await load();
       },
     });
@@ -115,3 +146,17 @@ TL.views.approvals = async (root, _rest, params) => {
   $('#apAll').addEventListener('change', (e) => { $$('.apSel').forEach((c) => (c.checked = e.target.checked)); drawActions(); });
   await load();
 };
+
+/** Menu counter: new test cases waiting for approval. */
+async function refreshApprovalBadge() {
+  try {
+    const { waiting } = await api('/api/approvals/count');
+    const link = document.querySelector('#nav a[href="#/approvals"]');
+    if (link) {
+      let badge = link.querySelector('.count-badge');
+      if (!badge) { badge = document.createElement('span'); badge.className = 'count-badge'; badge.title = 'New test cases waiting for approval'; link.appendChild(badge); }
+      badge.textContent = waiting || ''; badge.style.display = waiting ? '' : 'none';
+    }
+  } catch { /* not signed in yet, or no permission */ }
+}
+setInterval(refreshApprovalBadge, 20000);

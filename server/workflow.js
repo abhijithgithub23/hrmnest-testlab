@@ -100,11 +100,14 @@ function createCaseFromBug(bug, fields, userId) {
   const base = `BUG-${bug.ado_id || 'L' + bug.id}`;
   let caseId = base; let n = 2;
   while (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) caseId = `${base}-${n++}`;
-  run(`INSERT INTO test_cases (case_id, module, feature, scenario, preconditions, steps, expected, priority, test_type, source, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Bug retest', ?, ?)`,
+  // a new case: it waits for approval (see the approval flow below)
+  run(`INSERT INTO test_cases (case_id, module, feature, scenario, preconditions, steps, expected, priority, test_type, state, source, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Bug retest', ?, ?, ?)`,
     caseId, fields.module || bug.module || '', '', fields.scenario || bug.title, fields.preconditions || '',
     fields.steps || bug.repro_steps || '', fields.expected || `The problem in bug ${bug.ado_id || bug.id} no longer happens.`,
-    fields.priority || 'P1', `Created from bug ${bug.ado_id || bug.id}`, userId);
+    fields.priority || 'P1', NEW_CASE_STATE, `Created from bug ${bug.ado_id || bug.id}`, userId);
+  const creator = userId ? get('SELECT id, name FROM users WHERE id = ?', userId) : null;
+  recordNewCase(caseId, NEW_CASE_STATE, `Created from bug ${bug.ado_id || bug.id}`, creator);
   run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bug.id, caseId, userId);
   return caseId;
 }
@@ -169,5 +172,49 @@ function changeCaseStates(caseIds, to, note, user, automatedIds) {
   return changes;
 }
 
+// ---------- approval flow for NEW test cases (tester, 30-Nov-2026) ----------
+// Existing cases are never touched: they stay Active. A case that is new to Test Lab
+// (written in Test Lab, created from a bug, or a new automated test in the spec files)
+// starts as Awaiting approval. The reviewer then either
+//   Approves it  → Active   (it has an automated test: it now runs)
+//                → Approved (no automated test yet: it becomes Active by itself once its test is added)
+//   Sends it back → Proposed, with a reason; the author fixes it and sends it for approval again.
+const NEW_CASE_STATE = 'awaiting-approval';
+let baseline = null;
+/** Automated case IDs that existed when the flow started (config/approval-baseline.json): they start Active. */
+function isBaselineCase(caseId) {
+  if (!baseline) {
+    try { baseline = new Set(require('../config/approval-baseline.json').caseIds); } catch { baseline = new Set(); }
+  }
+  return baseline.has(caseId);
+}
+
+/** Records the first history line of a case that was just created. */
+function recordNewCase(caseId, state, note, user) {
+  run('INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, ?, ?, ?, ?, ?)',
+    caseId, '', state, user?.id ?? null, user?.name ?? 'Test Lab', note);
+}
+
+/**
+ * "Approve" on the Approvals screen: every chosen case must be Awaiting approval.
+ * Cases with an automated test become Active, the others Approved. All or nothing (call inside a transaction).
+ */
+function approveCases(caseIds, note, user, automatedIds) {
+  const ids = [...new Set(caseIds.map((c) => String(c).trim().toUpperCase()).filter(Boolean))];
+  if (!ids.length) throw new Error('Choose at least one test case.');
+  for (const caseId of ids) {
+    const tc = get('SELECT state FROM test_cases WHERE case_id = ?', caseId);
+    if (!tc) throw new Error(`${caseId} is not in the case list.`);
+    if (tc.state !== NEW_CASE_STATE) throw new Error(`${caseId} is ${STATE_LABELS[tc.state] || tc.state}, not waiting for approval.`);
+  }
+  const withTest = ids.filter((id) => automatedIds.has(id));
+  const withoutTest = ids.filter((id) => !automatedIds.has(id));
+  return [
+    ...(withTest.length ? changeCaseStates(withTest, 'active', note, user, automatedIds) : []),
+    ...(withoutTest.length ? changeCaseStates(withoutTest, 'approved', note, user, automatedIds) : []),
+  ];
+}
+
 module.exports = { RETEST_RESULTS, retestDecision, updateRegressionSuite, addToSuites, createCaseFromBug, lastRetest, lastVerified, latestStatus, all,
-  CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates };
+  CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates,
+  NEW_CASE_STATE, isBaselineCase, recordNewCase, approveCases };

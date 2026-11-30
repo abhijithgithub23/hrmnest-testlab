@@ -21,7 +21,7 @@
 // Nothing here writes to ADO (ADO writes always need the tester's yes per bug).
 // ------------------------------------------------------------------
 const { all, get, run, setting, settingList } = require('./db');
-const { lastRetest, lastVerified } = require('./workflow');
+const { lastRetest, lastVerified, NEW_CASE_STATE, isBaselineCase, recordNewCase, changeCaseStates } = require('./workflow');
 
 // ---- one-time additions (safe to repeat) ----
 for (const sql of [
@@ -31,6 +31,9 @@ for (const sql of [
   'ALTER TABLE bugs ADD COLUMN last_failed_env TEXT',
   'ALTER TABLE bugs ADD COLUMN last_failed_build TEXT',
   'ALTER TABLE bugs ADD COLUMN failure_type TEXT',
+  // 30-Nov-2026: "Create bug" fills the expected and actual result as their own fields
+  "ALTER TABLE bugs ADD COLUMN expected_result TEXT DEFAULT ''",
+  "ALTER TABLE bugs ADD COLUMN actual_result TEXT DEFAULT ''",
 ]) { try { run(sql); } catch { /* column already there */ } }
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.enabled', 'on')");
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.skipTypes', 'Environment issue, Test-data issue, Automation script failure')");
@@ -45,6 +48,8 @@ run(`CREATE TABLE IF NOT EXISTS failure_reviews (
   repro_run_id TEXT, repro_result TEXT,          -- 'reproduced' | 'not reproduced' | ''
   bug_id INTEGER, decided_by TEXT, decided_at TEXT, decision_note TEXT,
   created_at TEXT DEFAULT (datetime('now')), last_seen_at TEXT DEFAULT (datetime('now')))`);
+// the actions the automated test performed (JSON list), used as reproduction steps on "Create bug"
+try { run("ALTER TABLE failure_reviews ADD COLUMN steps TEXT DEFAULT ''"); } catch { /* already there */ }
 
 const OPEN = "('new', 'reproducing')";
 
@@ -55,14 +60,17 @@ const OPEN = "('new', 'reproducing')";
 function recordFailure(f) {
   const env = String(f.environment || '').toLowerCase();
   const open = get(`SELECT * FROM failure_reviews WHERE case_id = ? AND lower(environment) = ? AND status IN ${OPEN} ORDER BY id DESC LIMIT 1`, f.caseId, env);
+  const steps = Array.isArray(f.steps) && f.steps.length ? JSON.stringify(f.steps.slice(0, 60)) : '';
   if (open) {
-    run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = ?, failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
-      String(f.actual || '').slice(0, 2000), f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
+    // the latest failure wins: its actual result, expected result and steps describe the bug best
+    run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = ?, expected = COALESCE(NULLIF(?, ''), expected), steps = COALESCE(NULLIF(?, ''), steps),
+           failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
+      String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), steps, f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
     return { reviewId: open.id, action: 'updated' };
   }
-  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
-  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '');
+  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type, steps)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
+  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '', steps);
   return { reviewId: info.lastInsertRowid, action: 'new' };
 }
 
@@ -80,8 +88,10 @@ function decideBug(reviewId, user) {
   const r = get('SELECT * FROM failure_reviews WHERE id = ?', reviewId);
   if (!r) return { error: 'Not found.' };
   if (r.status === 'bug') return { action: 'already', bugId: r.bug_id };
+  let steps = [];
+  try { steps = r.steps ? JSON.parse(r.steps) : []; } catch { /* older entry without steps */ }
   const out = bugFromFailure({ caseId: r.case_id, environment: r.environment, build: r.build, buildId: r.build_id, actual: r.actual,
-    expected: r.expected, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
+    expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
   if (out.bugId) run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
   return out;
 }
@@ -94,18 +104,30 @@ function decideDismiss(reviewId, user, note) {
 const PHASE_SUITE = { smoke: 'Smoke', sanity: 'Sanity', regression: 'Regression', e2e: 'E2E' };
 const SEVERITY = { P0: 'High', P1: 'Medium', P2: 'Low' };
 
-/** Adds automated cases (from the spec files) that are missing in test_cases, and puts each in its phase suite. */
+/**
+ * Adds automated cases (from the spec files) that are missing in test_cases, and puts each in its phase suite.
+ * Approval flow (30-Nov-2026): an automated case that existed on 30-Nov (config/approval-baseline.json) starts
+ * Active; a NEW automated test starts as Awaiting approval and does not run until a reviewer approves it.
+ * A case that was Approved while it had no automated test becomes Active as soon as its test appears.
+ */
 function registerAutomatedCases(cases) {
   let added = 0;
+  const automatedIds = new Set(cases.map((c) => c.id));
   for (const c of cases) {
     const name = c.moduleName || c.module;            // the module name as HRMNest shows it
-    if (!get('SELECT 1 FROM test_cases WHERE case_id = ?', c.id)) {
-      run(`INSERT INTO test_cases (case_id, module, scenario, priority, test_type, automation_ref, source)
-           VALUES (?, ?, ?, 'P1', ?, ?, 'automation')`, c.id, name, c.name, c.tags.includes('negative') ? 'Negative' : 'Positive', c.file);
+    const existing = get('SELECT state FROM test_cases WHERE case_id = ?', c.id);
+    if (!existing) {
+      const state = isBaselineCase(c.id) ? 'active' : NEW_CASE_STATE;
+      run(`INSERT INTO test_cases (case_id, module, scenario, priority, test_type, automation_ref, state, source)
+           VALUES (?, ?, ?, 'P1', ?, ?, ?, 'automation')`, c.id, name, c.name, c.tags.includes('negative') ? 'Negative' : 'Positive', c.file, state);
+      if (state === NEW_CASE_STATE) recordNewCase(c.id, state, `New automated test found in ${c.file}`, null);
       added++;
     } else {
       // keep every automated case under the real HRMNest module name (also older imported cases)
       run('UPDATE test_cases SET module = ? WHERE case_id = ? AND module IS NOT ?', name, c.id, name);
+      if (existing.state === 'approved') {
+        changeCaseStates([c.id], 'active', `Its automated test was added (${c.file}); it was approved earlier`, { id: null, name: 'Test Lab' }, automatedIds);
+      }
     }
     const suite = get('SELECT id FROM suites WHERE kind = ? ORDER BY id LIMIT 1', PHASE_SUITE[c.phase] || 'Smoke');
     if (suite) run("INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added) VALUES (?, ?, 'Automated case')", suite.id, c.id);
@@ -131,6 +153,27 @@ function existingBugFor(caseId) {
 }
 
 /**
+ * Steps to reproduce for a bug: where it failed, the preconditions, then the steps.
+ * The case's written steps are used when it has them (manual cases); otherwise the actions the
+ * automated test performed in the failing run (recorded by reporters/summary-reporter.js).
+ */
+function reproText(tc, f, where) {
+  const written = String(tc.steps || '').trim();
+  const recorded = Array.isArray(f.steps) ? f.steps.filter(Boolean) : [];
+  const steps = written || (recorded.length ? recorded.map((s, i) => (/^…/.test(s) ? s : `${i + 1}. ${s}`)).join('\n') : `Run test case ${f.caseId} (${tc.automation_ref || 'see the test case'}).`);
+  return [
+    `Server: ${where || '—'}`,
+    `Test case: ${f.caseId} — ${tc.scenario}`,
+    '',
+    'Preconditions:',
+    String(tc.preconditions || '').trim() || (f.source === 'manual' ? '—' : 'Signed in to HRMNest with the run\'s test login.'),
+    '',
+    `Steps to reproduce${!written && recorded.length ? ' (the actions of the automated test in the failing run)' : ''}:`,
+    steps,
+  ].join('\n');
+}
+
+/**
  * Handles one failed result. f = { caseId, environment, build, buildId, actual, expected, failureType, runId, source, userId, userName }
  * Returns { action: 'created' | 'updated' | 'reopened' | 'skipped', bugId?, regression: 'added' | 'already there', why? }
  */
@@ -145,30 +188,32 @@ function bugFromFailure(f) {
   const found = existingBugFor(f.caseId);
   let bugId; let action;
 
+  const expected = String(f.expected || tc.expected || '').trim() || `${tc.scenario} works as described in test case ${f.caseId}.`;
+  const actual = String(f.actual || '').trim() || '(not recorded)';
   if (found && found.state === 'open') {
     bugId = found.bug.id; action = 'updated';
-    run(`UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ?
-         WHERE id = ?`, when, f.environment || '', f.build || '', f.failureType || '', bugId);
+    // keep the bug's actual result current (the latest failure); fill expected / steps when the bug had none
+    run(`UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ?,
+           actual_result = ?, expected_result = COALESCE(NULLIF(expected_result, ''), ?), repro_steps = COALESCE(NULLIF(repro_steps, ''), ?)
+         WHERE id = ?`, when, f.environment || '', f.build || '', f.failureType || '', actual, expected, reproText(tc, f, where), bugId);
   } else if (found && found.state === 'verified') {
     bugId = found.bug.id; action = 'reopened';
     run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks)
          VALUES (?, ?, ?, ?, ?, 'Reopened', ?, ?)`, bugId, f.caseId, f.buildId || null, f.environment || '', f.userId || null,
     String(f.actual || '').slice(0, 2000), `Failed again in ${f.source === 'manual' ? 'a manual execution' : `automated run ${f.runId || ''}`} on ${where} — reopened automatically.`);
-    run('UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ? WHERE id = ?',
-      when, f.environment || '', f.build || '', f.failureType || '', bugId);
+    run('UPDATE bugs SET occurrences = COALESCE(occurrences, 1) + 1, last_failed_at = ?, last_failed_env = ?, last_failed_build = ?, failure_type = ?, actual_result = ? WHERE id = ?',
+      when, f.environment || '', f.build || '', f.failureType || '', actual, bugId);
   } else {
     action = 'created';
     const title = `[Auto] ${f.caseId} failed — ${tc.scenario}`.slice(0, 250);
     const description = [
       `Test case ${f.caseId} failed on ${where} (${f.source === 'manual' ? `manual execution by ${f.userName || 'a tester'}` : `automated run ${f.runId || ''}`}).`,
-      `Expected: ${f.expected || tc.expected || '(see the test case)'}`,
-      `Actual: ${f.actual || '(not recorded)'}`,
       f.failureType ? `Failure type: ${f.failureType}` : '',
-      'Created automatically by Test Lab. Not sent to ADO — raise it there only with the tester\'s yes.',
+      'Created by Test Lab when the tester chose "Create bug". Not sent to ADO — raise it there only with the tester\'s yes.',
     ].filter(Boolean).join('\n');
-    const info = run(`INSERT INTO bugs (title, description, repro_steps, module, severity, priority, found_in_build, source, origin_case_id, occurrences, last_failed_at, last_failed_env, last_failed_build, failure_type)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, 'auto', ?, 1, ?, ?, ?, ?)`,
-    title, description, tc.steps || `Run test case ${f.caseId}.`, tc.module || '', SEVERITY[tc.priority] || 'Medium', tc.priority || 'P1',
+    const info = run(`INSERT INTO bugs (title, description, repro_steps, expected_result, actual_result, module, severity, priority, found_in_build, source, origin_case_id, occurrences, last_failed_at, last_failed_env, last_failed_build, failure_type)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'auto', ?, 1, ?, ?, ?, ?)`,
+    title, description, reproText(tc, f, where), expected, actual, tc.module || '', SEVERITY[tc.priority] || 'Medium', tc.priority || 'P1',
     f.build || '', f.caseId, when, f.environment || '', f.build || '', f.failureType || '');
     bugId = info.lastInsertRowid;
   }

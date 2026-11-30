@@ -9,6 +9,13 @@ const SUITE_TEXT = {
   Regression: 'Full coverage — includes cases added automatically from bug retests.',
 };
 
+/** Actual result of the latest execution: what happened; a pass without notes is "As expected". */
+function actualCell(r) {
+  if (r.actual) return esc(r.actual);
+  if (r.status === 'Pass') return '<span class="muted">As expected</span>';
+  return '<span class="muted">—</span>';
+}
+
 /** One table of cases with filters; used by the suite screens and Test Case Management. */
 async function caseTable(root, { suite, title, intro }) {
   const st = { q: '', module: '', status: '', tester: '', priority: '' };
@@ -36,8 +43,8 @@ async function caseTable(root, { suite, title, intro }) {
       </div>
       <div class="table-wrap"><table class="t"><thead><tr>
         ${suite && can('suites.manage') ? '<th><input type="checkbox" id="selAll" aria-label="Select all"></th>' : ''}
-        <th>Test Case ID</th><th>Scenario</th><th>Module</th><th>Priority</th><th>Type</th>${suite ? '<th>Tester</th>' : '<th>Suites</th>'}<th>Bugs</th><th>Status</th><th></th>
-      </tr></thead><tbody id="caseRows"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody></table></div>
+        <th>Test Case ID</th><th>Scenario</th><th>Expected result</th><th>Actual result</th><th>Module</th><th>Priority</th><th>Type</th>${suite ? '<th>Tester</th>' : '<th>Suites</th>'}<th>Bugs</th><th>Status</th><th></th>
+      </tr></thead><tbody id="caseRows"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody></table></div>
       <small class="muted" id="caseCount"></small>
     </div>`;
 
@@ -64,12 +71,15 @@ async function caseTable(root, { suite, title, intro }) {
     $('#caseRows').innerHTML = list.slice(0, 500).map((r) => `
       <tr class="clickable" data-id="${esc(r.case_id)}">
         ${suite && can('suites.manage') ? `<td><input type="checkbox" class="sel" value="${esc(r.case_id)}" aria-label="Select ${esc(r.case_id)}"></td>` : ''}
-        <td class="cid">${esc(r.case_id)} ${stateTag(r.state)}</td><td class="wrap">${esc(r.scenario)}</td><td>${esc(r.module)}</td><td>${esc(r.priority)}</td><td>${esc(r.test_type)}</td>
+        <td class="cid">${esc(r.case_id)} ${stateTag(r.state)}</td><td class="wrap">${esc(r.scenario)}</td>
+        <td class="wrap"><div class="clamp" title="${esc(r.expected)}">${esc(r.expected) || '<span class="muted">—</span>'}</div></td>
+        <td class="wrap"><div class="clamp${r.status === 'Fail' ? ' actual-fail' : ''}" title="${esc(r.actual)}">${actualCell(r)}</div></td>
+        <td>${esc(r.module)}</td><td>${esc(r.priority)}</td><td>${esc(r.test_type)}</td>
         <td>${suite ? esc(r.tester || '—') : (r.suites || '').split(', ').filter(Boolean).map((s) => `<span class="tag brand">${esc(s)}</span>`).join('')}</td>
         <td>${(r.bugs || '').split(', ').filter(Boolean).map((b) => `<span class="tag warn">${esc(b)}</span>`).join('')}</td>
         <td>${badge(r.status)}</td>
         <td>${can('executions.record') ? '<button class="btn btn-sm exec">Execute</button>' : ''}</td>
-      </tr>`).join('') || '<tr><td colspan="10" class="empty">No test cases match these filters.</td></tr>';
+      </tr>`).join('') || '<tr><td colspan="12" class="empty">No test cases match these filters.</td></tr>';
     $('#caseCount').textContent = `${list.length} shown${list.length > 500 ? ' (first 500 listed — narrow the filters)' : ''}`;
     $$('#caseRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
       if (e.target.closest('input')) return updateAssignBtn();

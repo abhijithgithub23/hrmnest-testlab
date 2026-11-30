@@ -9,7 +9,7 @@
 const { route, sendJson, HttpError } = require('../http');
 const { all, get, transaction } = require('../db');
 const { audit } = require('../auth');
-const { CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates, latestStatus } = require('../workflow');
+const { CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates, latestStatus, NEW_CASE_STATE, approveCases } = require('../workflow');
 const { automatedIdSet } = require('./automation');
 
 /** The cases in one state (with search and module filters), and how many cases each state has. */
@@ -31,18 +31,31 @@ route('GET', '/api/approvals', 'cases.view', ({ res, query }) => {
   sendJson(res, 200, { state, rows, counts, modules, labels: STATE_LABELS, transitions: STATE_TRANSITIONS, needsReason: NEEDS_REASON });
 });
 
-/** Changes the state of the chosen cases (all or nothing) and keeps the history. */
+/** How many new cases are waiting for approval (the menu counter). */
+route('GET', '/api/approvals/count', 'cases.view', ({ res }) => {
+  sendJson(res, 200, { waiting: get('SELECT COUNT(*) AS n FROM test_cases WHERE state = ?', NEW_CASE_STATE).n });
+});
+
+/**
+ * Changes the state of the chosen cases (all or nothing) and keeps the history.
+ * to = 'approve' is the simple flow's Approve: cases with an automated test become Active,
+ * the others Approved (they become Active by themselves once their automated test is added).
+ */
 route('POST', '/api/approvals', 'cases.approve', ({ res, body, user }) => {
   const caseIds = [].concat(body.caseIds || []);
   let changes;
   try {
-    changes = transaction(() => changeCaseStates(caseIds, body.to, body.note, user, automatedIdSet()));
+    changes = transaction(() => (body.to === 'approve'
+      ? approveCases(caseIds, body.note, user, automatedIdSet())
+      : changeCaseStates(caseIds, body.to, body.note, user, automatedIdSet())));
   } catch (err) {
     throw new HttpError(err.status || 400, err.message);
   }
+  const targets = [...new Set(changes.map((c) => c.to))];
   audit(user, 'case.state', 'case', changes.length === 1 ? changes[0].caseId : `${changes.length} cases`,
-    { to: body.to, from: [...new Set(changes.map((c) => c.from))].join('/'), cases: changes.map((c) => c.caseId), note: body.note || '' });
-  sendJson(res, 200, { changed: changes.length, label: STATE_LABELS[body.to] });
+    { to: targets.join('/'), from: [...new Set(changes.map((c) => c.from))].join('/'), cases: changes.map((c) => c.caseId), note: body.note || '' });
+  const byState = Object.fromEntries(targets.map((t) => [t, changes.filter((c) => c.to === t).length]));
+  sendJson(res, 200, { changed: changes.length, label: targets.map((t) => STATE_LABELS[t]).join(' / '), byState });
 });
 
 /** The state history of one case, newest first. */

@@ -89,23 +89,71 @@ async function apiChecks() {
     });
 
     const caseId = `SAN-VAL-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-    await check('a new test case starts as Proposed, with its history', async () => {
-      const r = await call('POST', '/api/cases', { case_id: caseId, scenario: 'Validation case (temporary database copy)' });
+    let activeBefore = 0;
+    await check('existing test cases are not touched: no case changed state at start', async () => {
+      const r = await call('GET', '/api/approvals?state=active');
+      activeBefore = r.body.counts.active;
+      assert.equal(r.body.counts['awaiting-approval'], 0, 'cases waiting for approval right after start');
+      assert.equal(r.body.counts.proposed, 0);
+    });
+    await check('a new test case starts as Awaiting approval, with its history and the menu counter', async () => {
+      const r = await call('POST', '/api/cases', { case_id: caseId, scenario: 'Validation case (temporary database copy)', steps: '1. Open Leave\n2. Apply', expected: 'The leave is applied.' });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       const c = await call('GET', `/api/cases/${caseId}`);
-      assert.equal(c.body.state, 'proposed');
+      assert.equal(c.body.state, 'awaiting-approval');
       assert.equal(c.body.stateHistory.length, 1);
+      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 1);
     });
-    await check('approvals: a change that is not allowed is refused', async () => {
+    await check('approvals: Send back needs a reason; with one the case goes to Proposed', async () => {
+      const no = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'proposed' });
+      assert.equal(no.status, 400); assert.match(no.body.error, /reason/);
+      assert.equal((await call('POST', '/api/approvals', { caseIds: [caseId], to: 'proposed', note: 'validation: add the leave type' })).status, 200);
+      assert.equal((await call('GET', `/api/cases/${caseId}`)).body.state, 'proposed');
+    });
+    await check('approvals: a change that is not allowed is refused (Proposed → Approve)', async () => {
       const r = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approved' });
       assert.equal(r.status, 400); assert.match(r.body.error, /not an allowed change/);
+      const a = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approve' });
+      assert.equal(a.status, 400); assert.match(a.body.error, /not waiting for approval/);
     });
-    await check('approvals: Proposed → Awaiting approval → Approved, all kept in the history', async () => {
+    await check('approvals: Send for approval again, then ✓ Approve → Approved (no automated test yet), all in the history', async () => {
       assert.equal((await call('POST', '/api/approvals', { caseIds: [caseId], to: 'awaiting-approval' })).status, 200);
-      assert.equal((await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approved', note: 'validation' })).status, 200);
+      const r = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approve', note: 'validation' });
+      assert.equal(r.status, 200, JSON.stringify(r.body)); assert.deepEqual(r.body.byState, { approved: 1 });
       const c = await call('GET', `/api/cases/${caseId}`);
       assert.equal(c.body.state, 'approved');
-      assert.deepEqual(c.body.stateHistory.map((h) => h.to_state), ['approved', 'awaiting-approval', 'proposed']);
+      assert.deepEqual(c.body.stateHistory.map((h) => h.to_state), ['approved', 'awaiting-approval', 'proposed', 'awaiting-approval']);
+      assert.equal((await call('GET', '/api/approvals/count')).body.waiting, 0);
+    });
+    await check('approvals: ✓ Approve makes a case with an automated test Active (it runs again)', async () => {
+      assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'needs-maintenance', note: 'validation' })).status, 200);
+      assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'awaiting-approval' })).status, 200);
+      const r = await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'approve' });
+      assert.deepEqual(r.body.byState, { active: 1 });
+      assert.equal((await call('GET', '/api/cases/SMK-LGN-02')).body.state, 'active');
+    });
+    await check('the case list has the expected result and the actual result of the latest execution', async () => {
+      const exec = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'An error toast appeared: "Something went wrong".' });
+      assert.equal(exec.status, 200, JSON.stringify(exec.body));
+      const row = (await call('GET', `/api/cases?q=${caseId}`)).body.find((r) => r.case_id === caseId);
+      assert.equal(row.expected, 'The leave is applied.');
+      assert.equal(row.actual, 'An error toast appeared: "Something went wrong".');
+      assert.equal(row.status, 'Fail');
+    });
+    await check('Create bug on a failed case fills steps to reproduce, expected and actual result', async () => {
+      const review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === caseId);
+      assert.ok(review, 'the failure is not in Failed cases');
+      const d = await call('POST', '/api/failures/decide', { ids: [review.id], action: 'bug' });
+      assert.equal(d.status, 200, JSON.stringify(d.body));
+      const bugId = (await call('GET', '/api/failures?status=all')).body.find((f) => f.id === review.id).bug_id;
+      const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
+      assert.equal(bug.expected_result, 'The leave is applied.');
+      assert.equal(bug.actual_result, 'An error toast appeared: "Something went wrong".');
+      assert.match(bug.repro_steps, /Steps to reproduce/); assert.match(bug.repro_steps, /1\. Open Leave/); assert.match(bug.repro_steps, /Server: US13/);
+    });
+    await check('existing test cases are still Active (only the validation cases changed)', async () => {
+      const r = await call('GET', '/api/approvals?state=active');
+      assert.equal(r.body.counts.active, activeBefore, 'the number of Active cases changed');
     });
     await check('approvals: a case without an automated test cannot become Active', async () => {
       const r = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'active' });
@@ -169,8 +217,57 @@ async function apiChecks() {
   }
 }
 
+// ---------- rules, in this process, on a NEW empty database ----------
+// (new automated tests from the spec files, and bugs built from a failing run's recorded steps)
+async function ruleChecks() {
+  console.log('Rules (on a new, empty database)');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'testlab-rules-'));
+  process.env.TESTLAB_DB = path.join(dir, 'rules.db');
+  const { get, all, db } = require('../server/db');
+  const { registerAutomatedCases, recordFailure, decideBug } = require('../server/autobug');
+  const { changeCaseStates } = require('../server/workflow');
+  const baselineId = require('../config/approval-baseline.json').caseIds[0];
+  const fake = (id) => ({ id, name: `Validation ${id}`, tags: [], file: 'validation.spec.js', phase: 'smoke', module: 'Validation' });
+  const state = (id) => get('SELECT state FROM test_cases WHERE case_id = ?', id)?.state;
+  try {
+    await check('an automated test that existed on 30-Nov starts Active; a NEW one starts Awaiting approval', () => {
+      registerAutomatedCases([fake(baselineId), fake('E2E-VAL-901')]);
+      assert.equal(state(baselineId), 'active');
+      assert.equal(state('E2E-VAL-901'), 'awaiting-approval');
+      assert.match(get("SELECT note FROM case_state_history WHERE case_id = 'E2E-VAL-901'").note, /New automated test/);
+    });
+    await check('registering again changes nothing (no duplicates, no state change)', () => {
+      registerAutomatedCases([fake(baselineId), fake('E2E-VAL-901')]);
+      assert.equal(get("SELECT COUNT(*) n FROM test_cases WHERE case_id IN (?, 'E2E-VAL-901')", baselineId).n, 2);
+      assert.equal(state('E2E-VAL-901'), 'awaiting-approval');
+    });
+    await check('a case Approved before its automated test existed becomes Active when the test appears', () => {
+      db.prepare("INSERT INTO test_cases (case_id, scenario, state) VALUES ('E2E-VAL-902', 'Approved, test still to write', 'approved')").run();
+      registerAutomatedCases([fake('E2E-VAL-902')]);
+      assert.equal(state('E2E-VAL-902'), 'active');
+      assert.match(get("SELECT note FROM case_state_history WHERE case_id = 'E2E-VAL-902' ORDER BY id DESC").note, /automated test was added/);
+    });
+    await check('Create bug on an automated failure uses the recorded steps, expected and actual result', () => {
+      changeCaseStates(['E2E-VAL-901'], 'active', '', { name: 'validation' }, new Set(['E2E-VAL-901']));
+      const { reviewId } = recordFailure({ caseId: 'E2E-VAL-901', environment: 'US13', build: '3.7.18', actual: '"Leave applied" was not found on the page',
+        expected: '"Leave applied" is visible', steps: ['Open /app/leave', 'Click the "Apply" button', 'Check that "Leave applied" is visible   ← failed here'], source: 'automation', runId: 'validation' });
+      const out = decideBug(reviewId, { id: null, name: 'validation' });
+      const bug = get('SELECT * FROM bugs WHERE id = ?', out.bugId);
+      assert.equal(bug.expected_result, '"Leave applied" is visible');
+      assert.equal(bug.actual_result, '"Leave applied" was not found on the page');
+      assert.match(bug.repro_steps, /1\. Open \/app\/leave\n2\. Click the "Apply" button\n3\. Check that "Leave applied" is visible {3}← failed here/);
+      assert.match(bug.repro_steps, /Server: US13 3\.7\.18/);
+      assert.equal(all('SELECT * FROM bug_cases WHERE bug_id = ?', out.bugId).length, 1);
+    });
+  } finally {
+    try { db.close(); } catch { /* already closed */ }
+    try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows may hold the file a moment */ }
+  }
+}
+
 (async () => {
   const before = fingerprint(REAL_DB);
+  await ruleChecks();
   await apiChecks();
   await check('the real database was not touched', () => assert.equal(fingerprint(REAL_DB), before));
   console.log(`\n${passed} passed, ${failures.length} failed`);

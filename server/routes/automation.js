@@ -93,7 +93,7 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
     // Failed → the tester is informed first (Failed cases list); a bug is created only on their choice
     if (autoBugs && status === 'Fail') {
       const r = recordFailure({ caseId: t.id, environment: env, build: s.build, buildId, actual: t.actual, expected: t.expected,
-        failureType: t.failureType, runId, source: 'automation' });
+        steps: t.steps, failureType: t.failureType, runId, source: 'automation' });
       bugs.push({ caseId: t.id, ...r });
     }
   }
