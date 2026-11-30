@@ -243,15 +243,53 @@ function openImportCsv(onDone) {
     } });
 }
 
+// ---------- + Add bug (entered by hand) ----------
+// Same standard as a bug from Failed cases (tester, 30-Nov-2026): steps, expected, actual and PROOF are
+// required; server and build are the current ones; and every bug gets its regression test case —
+// link a similar existing case, or Test Lab creates one (Regression, through Approvals).
 function openBugForm(onDone) {
+  const build = currentBuild();
   openModal('Add bug', `
-    <p class="muted">Use the ADO ID when the bug exists in ADO; leave it empty for a local bug.</p>
-    <div class="grid-2"><label>ADO ID<input name="ado_id" placeholder="e.g. 11353"></label><label>ADO state<input name="ado_state" placeholder="e.g. Resolved"></label></div>
-    <label>Title<input name="title" required></label>
-    <div class="grid-2"><label>Module / area<input name="module"></label><label>Assigned to<input name="assigned_to"></label>
-    <label>Severity<input name="severity" placeholder="e.g. 2 - High"></label><label>Priority<input name="priority" placeholder="e.g. 2"></label>
-    <label>Found in build<input name="found_in_build"></label><label>Fixed in build<input name="fixed_in_build"></label></div>
-    <label>Description<textarea name="description"></textarea></label><label>Steps to reproduce<textarea name="repro_steps"></textarea></label>
-    <div class="grid-2"><label>Expected result<textarea name="expected_result"></textarea></label><label>Actual result<textarea name="actual_result"></textarea></label></div>`, {
-    wide: true, submitLabel: 'Add bug', onSubmit: async (f) => { await api('/api/bugs', Object.fromEntries(f)); toast('Bug added.'); await onDone?.(); } });
+    <div class="field"><span>Found on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+    <label>Title *<input name="title" required placeholder="e.g. Half-day Casual Leave deducts a full day"></label>
+    <div class="grid-2"><label>Module *<input name="module" required placeholder="e.g. Leave"></label>
+      <label>Assigned to<input name="assigned_to"></label>
+      <label>Severity<select name="severity">${['High', 'Medium', 'Low'].map((s) => `<option ${s === 'Medium' ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>Priority<select name="priority">${['P0', 'P1', 'P2', 'P3'].map((p) => `<option ${p === 'P1' ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
+    <label>Steps to reproduce *<textarea name="repro_steps" required style="min-height:100px" placeholder="1. Sign in as …&#10;2. Open …&#10;3. …"></textarea></label>
+    <div class="grid-2"><label>Expected result *<textarea name="expected_result" required></textarea></label><label>Actual result *<textarea name="actual_result" required></textarea></label></div>
+    <label>Proof: screenshot or screen recording * <small class="muted">(required — saved with the bug)</small><input type="file" id="bugFiles" multiple accept="${EVIDENCE_ACCEPT}"></label>
+    <label>Description <small class="muted">(optional)</small><textarea name="description"></textarea></label>
+    <section class="panel stack" style="box-shadow:none;background:#fafcfb">
+      <b>Regression test case for this bug</b>
+      <small class="muted">So the fix is checked on every build. Link a case that already covers it, or let Test Lab create one.</small>
+      <div id="similarBox"><small class="muted">Type the title and module to see similar test cases…</small></div>
+      <label class="row" style="display:flex;gap:8px"><input type="radio" name="case_choice" value="new" checked style="width:auto"> Create a new test case from this bug <small class="muted">(Regression · waits in Approvals)</small></label>
+    </section>
+    <details><summary class="muted">The bug is also in ADO</summary><div class="grid-2" style="margin-top:8px"><label>ADO ID<input name="ado_id" placeholder="e.g. 11353"></label><label>ADO state<input name="ado_state" placeholder="e.g. Active"></label></div></details>`, {
+    wide: true, submitLabel: 'Add bug',
+    onSubmit: async (f) => {
+      requireEvidence($('#bugFiles'), 'of the bug');
+      const choice = f.get('case_choice') || 'new';
+      const body = { ...Object.fromEntries([...f].filter(([k]) => k !== 'case_choice')), environment: TL.env, attachments: await readFiles($('#bugFiles')),
+        link_case_id: choice === 'new' ? '' : choice };
+      const r = await api('/api/bugs', body);
+      toast(`Bug L${r.id} added with ${r.proof} proof file(s). Test case ${r.caseId}: ${r.caseAction}.`);
+      refreshApprovalBadge();
+      await onDone?.();
+    } });
+  // similar existing cases, as the tester types (link one instead of creating a duplicate)
+  let timer;
+  const look = () => { clearTimeout(timer); timer = setTimeout(async () => {
+    const title = $('#modal [name=title]').value.trim(); const module = $('#modal [name=module]').value.trim();
+    if (title.length < 6) return;
+    const rows = await api(`/api/similar-cases?${new URLSearchParams({ title, module })}`).catch(() => []);
+    $('#similarBox').innerHTML = rows.length
+      ? `<small class="muted">Similar test cases — pick one to link instead of creating a new case:</small>${rows.map((r) => `
+        <label class="row" style="display:flex;gap:8px;align-items:flex-start;margin-top:4px"><input type="radio" name="case_choice" value="${esc(r.case_id)}" style="width:auto;margin-top:3px">
+          <span><span class="cid">${esc(r.case_id)}</span> ${esc(r.scenario)} <small class="muted">· ${esc(r.module || '')} · ${r.score}% match${r.state !== 'active' ? ` · ${esc(CASE_STATE_LABELS[r.state] || r.state)}` : ''}</small></span></label>`).join('')}`
+      : '<small class="muted">No similar test case found — a new one will be created.</small>';
+  }, 350); };
+  $('#modal [name=title]').addEventListener('input', look);
+  $('#modal [name=module]').addEventListener('input', look);
 }

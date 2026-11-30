@@ -189,6 +189,41 @@ async function apiChecks() {
       const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
       assert.equal(bug.retests.find((x) => x.result === 'Reopened').attachments.length, 1);
     });
+    const manualBug = { title: 'Validation: leave copy shows the wrong balance', module: 'Leave', repro_steps: '1. Open Leave\n2. Look at the balance',
+      expected_result: 'Balance 4', actual_result: 'Balance 5', environment: 'US13', severity: 'High', priority: 'P1' };
+    await check('+ Add bug: steps, expected, actual and proof are required', async () => {
+      const r = await call('POST', '/api/bugs', { title: 'Only a title' });
+      assert.equal(r.status, 400); assert.match(r.body.error, /Module.*Steps to reproduce.*Expected result.*Actual result/);
+      const noProof = await call('POST', '/api/bugs', manualBug);
+      assert.equal(noProof.status, 400); assert.match(noProof.body.error, /proof/);
+    });
+    await check('+ Add bug finds similar test cases to link', async () => {
+      const r = await call('GET', `/api/similar-cases?title=${encodeURIComponent('Validation copy of the database is wrong')}&module=`);
+      assert.equal(r.status, 200); assert.ok(r.body.some((x) => x.case_id === caseId), JSON.stringify(r.body));
+    });
+    await check('+ Add bug without a linked case creates its Regression test case (waits in Approvals) and keeps the proof', async () => {
+      const r = await call('POST', '/api/bugs', { ...manualBug, attachments: [PNG('bug.png')] });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      assert.equal(r.body.caseId, `BUG-L${r.body.id}`);
+      const bug = (await call('GET', `/api/bugs/${r.body.id}`)).body;
+      assert.equal(bug.evidence.length, 1); assert.equal(bug.found_in_build, (await call('GET', '/api/environments')).body.find((e) => e.environment === 'US13').build.build_number);
+      assert.deepEqual(bug.caseDetails.map((c) => c.case_id), [r.body.caseId]);
+      const tc = (await call('GET', `/api/cases/${r.body.caseId}`)).body;
+      assert.equal(tc.state, 'awaiting-approval');
+      const regressionId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
+      assert.equal(tc.requested_suites, String(regressionId));
+      assert.equal((await call('POST', '/api/approvals', { caseIds: [r.body.caseId], to: 'approve' })).status, 200);
+      assert.ok((await call('GET', `/api/cases?suite=${regressionId}&q=${r.body.caseId}`)).body.some((x) => x.case_id === r.body.caseId), 'not in Regression after approval');
+    });
+    await check('+ Add bug linked to an existing case: no new case, the case joins Regression', async () => {
+      const before = (await call('GET', '/api/cases?q=BUG-L')).body.length;
+      const r = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: linked bug', link_case_id: caseId, attachments: [PNG('linked.png')] });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      assert.equal(r.body.caseId, caseId); assert.match(r.body.caseAction, /linked/);
+      assert.equal((await call('GET', '/api/cases?q=BUG-L')).body.length, before, 'a new case was created');
+      const regressionId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
+      assert.ok((await call('GET', `/api/cases?suite=${regressionId}&q=${caseId}`)).body.some((x) => x.case_id === caseId));
+    });
     await check('existing test cases are still Active (only the validation cases changed)', async () => {
       const r = await call('GET', '/api/approvals?state=active');
       assert.equal(r.body.counts.active, activeBefore, 'the number of Active cases changed');

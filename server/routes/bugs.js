@@ -7,7 +7,7 @@
 const { route, sendJson, HttpError } = require('../http');
 const { all, get, run, transaction, setting } = require('../db');
 const { audit } = require('../auth');
-const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified } = require('../workflow');
+const { RETEST_RESULTS, retestDecision, addToSuites, createCaseFromBug, lastRetest, lastVerified, findSimilarCases, regressionForBug } = require('../workflow');
 const { saveAttachments, buildForResult } = require('./testing');
 const { isEvidenceName, evidenceOf } = require('../evidence');
 
@@ -114,13 +114,53 @@ route('POST', '/api/bugs/import-csv', 'bugs.import', ({ res, body, user }) => {
   sendJson(res, 200, tally);
 });
 
+/** Existing test cases that look like a bug being entered (title + module), best first. */
+route('GET', '/api/similar-cases', 'cases.view', ({ res, query }) => {
+  sendJson(res, 200, findSimilarCases(query.title, query.module));
+});
+
+/**
+ * "+ Add bug" (a bug entered by hand). Tester's rules, 30-Nov-2026:
+ *  - required: title, module, steps to reproduce, expected result, actual result, and PROOF
+ *    (a screenshot or screen recording) — the same as a bug created from Failed cases;
+ *  - server and build come from the current build of the server being tested;
+ *  - its regression test case: link an existing (similar) case, or Test Lab creates one from the bug
+ *    (testing type Regression; it waits in Approvals and appears in Regression once approved).
+ * Bugs imported from an ADO CSV keep their own path (their proof lives in ADO).
+ */
 route('POST', '/api/bugs', 'bugs.import', ({ res, body, user }) => {
-  if (!body.title?.trim()) throw new HttpError(400, 'Title is required.');
+  const need = [['title', 'Title'], ['module', 'Module'], ['repro_steps', 'Steps to reproduce'], ['expected_result', 'Expected result'], ['actual_result', 'Actual result']]
+    .filter(([k]) => !String(body[k] || '').trim()).map(([, label]) => label);
+  if (need.length) throw new HttpError(400, `Required: ${need.join(', ')}.`);
+  if (!(body.attachments || []).some((f) => isEvidenceName(f.name))) {
+    throw new HttpError(400, 'Attach a screenshot or a screen recording as proof of the bug (PNG, JPG, GIF, WEBP, WEBM or MP4).');
+  }
   if (body.ado_id && get('SELECT 1 FROM bugs WHERE ado_id = ?', String(body.ado_id).trim())) throw new HttpError(409, `Bug ${body.ado_id} already exists.`);
-  upsertBug(body, body.ado_id ? 'ado' : 'manual');
-  const bug = body.ado_id ? get('SELECT id FROM bugs WHERE ado_id = ?', String(body.ado_id).trim()) : get('SELECT id FROM bugs ORDER BY id DESC LIMIT 1');
-  audit(user, 'bug.create', 'bug', bug.id, { ado_id: body.ado_id, title: body.title });
-  sendJson(res, 200, { id: bug.id });
+  const linkCase = String(body.link_case_id || '').trim().toUpperCase();
+  if (linkCase && !get('SELECT 1 FROM test_cases WHERE case_id = ?', linkCase)) throw new HttpError(404, `Test case ${linkCase} does not exist.`);
+  const build = body.environment ? buildForResult(body) : null;
+  const where = build ? `${build.environment} ${build.build_number}` : '';
+
+  let bugId; let caseId; let caseAction;
+  transaction(() => {
+    upsertBug({ ...body, found_in_build: body.found_in_build || build?.build_number || '',
+      description: [String(body.description || '').trim(), where ? `Found on ${where} by ${user.name} (entered by hand).` : `Entered by hand by ${user.name}.`].filter(Boolean).join('\n') },
+    body.ado_id ? 'ado' : 'manual');
+    bugId = body.ado_id ? get('SELECT id FROM bugs WHERE ado_id = ?', String(body.ado_id).trim()).id : get('SELECT id FROM bugs ORDER BY id DESC LIMIT 1').id;
+    if (where) run("UPDATE bugs SET last_failed_env = ?, last_failed_build = ?, last_failed_at = datetime('now') WHERE id = ?", build.environment, build.build_number, bugId);
+    const bug = get('SELECT * FROM bugs WHERE id = ?', bugId);
+    if (linkCase) {
+      caseId = linkCase;
+      run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bugId, caseId, user.id);
+      caseAction = `linked; ${regressionForBug(caseId, bug, user.id)}`;
+    } else {
+      caseId = createCaseFromBug(bug, { module: body.module, scenario: `Bug ${bug.ado_id || 'L' + bugId} does not happen again: ${body.title}`, steps: body.repro_steps, expected: body.expected_result, priority: /^P[0-3]$/.test(body.priority || '') ? body.priority : 'P1' }, user.id);
+      caseAction = 'created from the bug — waits in Approvals, then appears in Regression';
+    }
+  });
+  const proof = saveAttachments('bug', bugId, body.attachments.filter((f) => isEvidenceName(f.name)), user.id);
+  audit(user, 'bug.create', 'bug', bugId, { ado_id: body.ado_id, title: body.title, case: caseId, caseAction, proof: proof.length });
+  sendJson(res, 200, { id: bugId, caseId, caseAction, proof: proof.length });
 });
 
 route('PUT', '/api/bugs/:id', 'bugs.import', ({ res, params, body, user }) => {

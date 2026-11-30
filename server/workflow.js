@@ -100,12 +100,14 @@ function createCaseFromBug(bug, fields, userId) {
   const base = `BUG-${bug.ado_id || 'L' + bug.id}`;
   let caseId = base; let n = 2;
   while (get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) caseId = `${base}-${n++}`;
-  // a new case: it waits for approval (see the approval flow below)
-  run(`INSERT INTO test_cases (case_id, module, feature, scenario, preconditions, steps, expected, priority, test_type, state, source, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Bug retest', ?, ?, ?)`,
+  // a new case: it waits for approval (see the approval flow below); its testing type is Regression,
+  // so after approval it appears in the Regression suite and guards the fix on every build
+  const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");
+  run(`INSERT INTO test_cases (case_id, module, feature, scenario, preconditions, steps, expected, priority, test_type, state, requested_suites, source, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Bug retest', ?, ?, ?, ?)`,
     caseId, fields.module || bug.module || '', '', fields.scenario || bug.title, fields.preconditions || '',
-    fields.steps || bug.repro_steps || '', fields.expected || `The problem in bug ${bug.ado_id || bug.id} no longer happens.`,
-    fields.priority || 'P1', NEW_CASE_STATE, `Created from bug ${bug.ado_id || bug.id}`, userId);
+    fields.steps || bug.repro_steps || '', fields.expected || bug.expected_result || `The problem in bug ${bug.ado_id || bug.id} no longer happens.`,
+    fields.priority || 'P1', NEW_CASE_STATE, regression ? String(regression.id) : '', `Created from bug ${bug.ado_id || bug.id}`, userId);
   const creator = userId ? get('SELECT id, name FROM users WHERE id = ?', userId) : null;
   recordNewCase(caseId, NEW_CASE_STATE, `Created from bug ${bug.ado_id || bug.id}`, creator);
   run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bug.id, caseId, userId);
@@ -238,6 +240,54 @@ function approveCases(caseIds, note, user, automatedIds, suiteIds = []) {
   return changes;
 }
 
+// ---------- bugs entered by hand → their regression test case (tester, 30-Nov-2026) ----------
+const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'when', 'into', 'after', 'before', 'shows', 'show', 'page', 'test', 'case',
+  'should', 'does', 'not', 'are', 'was', 'were', 'has', 'have', 'can', 'cannot', 'able', 'user', 'employee', 'admin']);
+// a light stem, so "applies" / "applied" / "applying" all match "apply"
+const stem = (w) => w.replace(/ies$/, 'y').replace(/(ing|ed|es)$/, '').replace(/s$/, '').replace(/ie$/, 'y');
+const words = (s) => [...new Set(String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+  .filter((w) => w.length >= 3 && !STOP_WORDS.has(w)).map(stem).filter((w) => w.length >= 3))];
+
+/**
+ * Existing test cases that look like this bug (shared words in the scenario; same module counts extra),
+ * best first. Used before a manual bug creates a new case, so the tester can link one instead of duplicating it.
+ */
+function findSimilarCases(title, module, limit = 5) {
+  const want = words(title);
+  if (!want.length) return [];
+  const like = want.slice(0, 6).map(() => 'lower(scenario) LIKE ?').join(' OR ');
+  // match on the start of each word (e.g. "appl" finds apply / applies / applied); the score below is exact
+  const rows = all(`SELECT case_id, scenario, module, state FROM test_cases WHERE state <> 'retired' AND (${like}) LIMIT 800`, ...want.slice(0, 6).map((w) => `%${w.slice(0, Math.max(4, w.length - 2))}%`));
+  const mod = String(module || '').toLowerCase().trim();
+  return rows.map((r) => {
+    const have = new Set(words(r.scenario));
+    const shared = want.filter((w) => have.has(w)).length;
+    const sameModule = mod && String(r.module || '').toLowerCase().includes(mod) ? 1 : 0;
+    return { ...r, score: shared / want.length + sameModule * 0.25, shared };
+  }).filter((r) => r.shared >= Math.min(2, want.length)).sort((a, b) => b.score - a.score).slice(0, limit)
+    .map(({ shared, ...r }) => ({ ...r, score: Math.round(r.score * 100) }));
+}
+
+/**
+ * Puts a case linked to a bug into the Regression suite, respecting Approvals: a case still waiting
+ * for approval gets Regression as its testing type and joins the suite when it is approved.
+ */
+function regressionForBug(caseId, bug, userId) {
+  const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");
+  if (!regression) return 'no Regression suite';
+  const tc = get('SELECT state, requested_suites FROM test_cases WHERE case_id = ?', caseId);
+  if (['awaiting-approval', 'proposed'].includes(tc.state)) {
+    const requested = new Set(String(tc.requested_suites || '').split(',').filter(Boolean));
+    requested.add(String(regression.id));
+    run('UPDATE test_cases SET requested_suites = ? WHERE case_id = ?', [...requested].join(','), caseId);
+    return 'Regression after approval';
+  }
+  const added = run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added, added_from_bug_id, added_by) VALUES (?, ?, ?, ?, ?)',
+    regression.id, caseId, `Linked to bug ${bug.ado_id || 'L' + bug.id} (entered by hand)`, bug.id, userId).changes;
+  return added ? 'added to Regression' : 'already in Regression';
+}
+
 module.exports = { RETEST_RESULTS, retestDecision, updateRegressionSuite, addToSuites, createCaseFromBug, lastRetest, lastVerified, latestStatus, all,
+  findSimilarCases, regressionForBug,
   CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates,
   NEW_CASE_STATE, isBaselineCase, recordNewCase, approveCases };

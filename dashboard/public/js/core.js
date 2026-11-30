@@ -76,7 +76,8 @@ function openModal(title, bodyHtml, { submitLabel = 'Save', onSubmit, wide = fal
     if (!onSubmit) return modal.close();
     const btn = $('#modalSubmit'); btn.disabled = true;
     try { const keepOpen = await onSubmit(new FormData(e.target), e.target); if (!keepOpen) modal.close(); }
-    catch (err) { $('#modalError').textContent = err.message; }
+    // long forms: the message is scrolled into view and also shown as a toast, so it is never missed
+    catch (err) { $('#modalError').textContent = err.message; $('#modalError').scrollIntoView({ block: 'nearest' }); toast(err.message, true); }
     finally { btn.disabled = false; }
   };
   modal.showModal();

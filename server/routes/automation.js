@@ -27,8 +27,28 @@ function listSpecFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => { const full = path.join(dir, e.name); return e.isDirectory() ? listSpecFiles(full) : e.name.endsWith('.spec.js') ? [full] : []; });
 }
 
-/** Automated cases = test('<ID> <name> @tags', …) titles in the spec files. */
+// ---- the spec files are read once and again only when one of them changes (30-Nov-2026) ----
+// Test Lab used to re-read all spec files and re-register every automated case for each stored run
+// folder at start-up (212 folders × 1,853 cases took about two minutes).
+let specCache = { sig: null, cases: [], registered: null };
+function specSignature() {
+  return listSpecFiles(TESTS_DIR).map((f) => { try { return `${f}:${fs.statSync(f).mtimeMs}`; } catch { return f; } }).join('|');
+}
+/** Automated cases from the spec files (cached until a spec file changes). */
 function readAutomatedCases() {
+  const sig = specSignature();
+  if (sig !== specCache.sig) specCache = { sig, cases: parseAutomatedCases(), registered: specCache.registered };
+  return specCache.cases;
+}
+/** The automated cases, registered in Test Lab's case list when the spec files changed since the last registration. */
+function syncAutomatedCases() {
+  const cases = readAutomatedCases();
+  if (specCache.registered !== specCache.sig) { registerAutomatedCases(cases); specCache.registered = specCache.sig; }
+  return cases;
+}
+
+/** Automated cases = test('<ID> <name> @tags', …) titles in the spec files. */
+function parseAutomatedCases() {
   const cases = [];
   for (const file of listSpecFiles(TESTS_DIR)) {
     // Titles may contain an escaped apostrophe (e.g. 'Today\'s Attendance'), so allow \' inside the quotes
@@ -75,8 +95,7 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
       || get('SELECT id FROM builds WHERE environment = ? ORDER BY datetime(created_at) DESC, id DESC LIMIT 1', env)?.id || null;
   }
   // Each case's result is filed under its own suite (a run may mix Smoke, Sanity, Regression, E2E)
-  const automated = readAutomatedCases();
-  registerAutomatedCases(automated);                 // new spec cases become Test Lab cases (no duplicates)
+  const automated = syncAutomatedCases();            // new spec cases become Test Lab cases (no duplicates)
   const phaseOf = new Map(automated.map((c) => [c.id, PHASES.find((p) => p.key === c.phase)?.name]));
   let stored = 0;
   const bugs = [];
@@ -119,8 +138,7 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   const lastBuild = {};
   for (const r of listReports()) { const e = r.summary?.environment?.toLowerCase(); if (e && !lastBuild[e] && r.summary.build && r.summary.build !== 'not read') lastBuild[e] = { build: r.summary.build, when: r.summary.finished }; }
   const environments = ENVIRONMENTS.map((e) => ({ ...e, lastBuild: lastBuild[e.key] || null, ready: true }));
-  const cases = readAutomatedCases();
-  registerAutomatedCases(cases);                     // keeps Test Lab's case list and suites in step with the spec files
+  const cases = syncAutomatedCases();                // keeps Test Lab's case list and suites in step with the spec files
   sendJson(res, 200, { environments, phases: PHASES, cases: withStates(cases) });
 });
 
