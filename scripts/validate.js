@@ -311,6 +311,30 @@ async function apiChecks() {
       assert.equal(again.body.items.find((x) => x.username === 'val.admin@example.test').status, 'already saved');
       for (let i = 0; i < 40 && (await call('GET', `/api/testers/${tester}/import-env`)).body.status !== 'done'; i++) await new Promise((r) => setTimeout(r, 250));
     });
+    await check('Paste welcome e-mails: server from each URL (www. too), Staafin / Production / no password listed but never checked, organisation shown, nothing secret sent back', async () => {
+      const secrets = ['m4il/One+1', 'm4ilTwo2', 'st4afin3', 'pr0d4'];
+      const mail = (name, url, user, pass) => `Dear ${name},\n\nYour HRMNest account is active now. Please find your login information below.\n\nURL : ${url}\nUsername : ${user}\n${pass ? `Password : ${pass}\n` : ''}`;
+      const text = [mail('Val One', 'https://us3-test.hrmnest.com/app', 'val.mail1@example.test', secrets[0]),
+        mail('Val Two', 'https://www.us13.hrmnest.com/app', 'val.mail2@example.test', secrets[1]),
+        mail('Val Staafin', 'https://test.staafin.com/app', 'val.staafin@example.test', secrets[2]),
+        mail('Val Prod', 'https://hrmnest.com/app', 'val.prod@example.test', secrets[3]),
+        mail('Val NoPass', 'https://us3-test.hrmnest.com/app', 'val.nopass@example.test', ''),
+        mail('Val One again', 'https://us3-test.hrmnest.com/app', 'val.mail1@example.test', secrets[0])].join('\n\t\n');
+      assert.equal((await call('POST', `/api/testers/${tester}/import-mails`, { text: 'hello' })).status, 400);
+      const started = await call('POST', `/api/testers/${tester}/import-mails`, { text });
+      assert.equal(started.status, 200, JSON.stringify(started.body));
+      let job = started.body;
+      for (let i = 0; i < 40 && job.status !== 'done'; i++) { await new Promise((r) => setTimeout(r, 250)); job = (await call('GET', `/api/testers/${tester}/import-env`)).body; }
+      const st = Object.fromEntries(job.items.map((x) => [x.username, `${x.environment} ${x.status} ${x.organisation}`.trim()]));
+      assert.deepEqual(st, { 'val.mail1@example.test': 'US3 saved validation', 'val.mail2@example.test': 'US13 saved validation',
+        'val.staafin@example.test': '— skipped', 'val.prod@example.test': '— skipped', 'val.nopass@example.test': 'US3 skipped' });
+      assert.match(job.items.find((x) => x.username === 'val.staafin@example.test').message, /Staafin/);
+      assert.match(job.items.find((x) => x.username === 'val.prod@example.test').message, /Production/);
+      const seen = JSON.stringify(started.body) + JSON.stringify(job);
+      assert.ok(!secrets.some((p) => seen.includes(p)), 'a pasted password reached the page');
+      const mine = (await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts;
+      assert.ok(mine.some((a) => a.username === 'val.mail2@example.test' && a.environment === 'US13' && a.tenant === 'validation' && a.display_name === 'Validation'));
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);
@@ -840,7 +864,9 @@ async function ruleChecks() {
     await check('the dashboard never uses the browser\'s own confirm / alert / prompt boxes (askConfirm / askText instead)', () => {
       const pub = path.join(ROOT, 'dashboard', 'public');
       const files = ['index.html', ...fs.readdirSync(path.join(pub, 'js')).filter((f) => f.endsWith('.js')).map((f) => `js/${f}`)];
-      const found = files.flatMap((f) => fs.readFileSync(path.join(pub, f), 'utf8').split('\n')
+      // split on \r?\n: on Windows git checks the files out with CRLF, and a "\r" left on a line stops the
+      // comment strip below (// … $) from removing the comment (30-Nov-2026: core.js's comment was flagged)
+      const found = files.flatMap((f) => fs.readFileSync(path.join(pub, f), 'utf8').split(/\r?\n/)
         .map((line, i) => (/(^|[^\w.$])(window\.)?(confirm|alert|prompt)\s*\(/.test(line.replace(/\/\/.*$/, '')) ? `${f}:${i + 1}: ${line.trim()}` : null)).filter(Boolean));
       assert.deepEqual(found, [], `native dialog(s) found:\n${found.join('\n')}`);
     });
