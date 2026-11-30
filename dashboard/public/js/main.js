@@ -73,7 +73,17 @@ async function startApp() {
   TL.suites = suites; TL.users = users.filter((u) => !u.status || u.status === 'active');
   await refreshBuilds();
   route();
+  refreshBuildInfo(); setInterval(refreshBuildInfo, 60_000);   // Test Lab's own build, bottom of the side panel
   setTimeout(() => startTour(), 800);                     // first visit of this tester only
+}
+
+/** Test Lab's own build number (side panel), and a "restart" note when newer code was committed after it started. */
+async function refreshBuildInfo() {
+  let b;
+  try { b = await api('/api/build-info'); } catch { return; }
+  // the build number only (tester's choice); the note appears only when newer code waits for a restart
+  $('#buildInfo').innerHTML = `<div><b>Build ${esc(b.number ?? b.version)}</b></div>
+    ${b.restartNeeded ? `<div class="restart">⟳ Build ${esc(b.newerBuild.number ?? '?')} is ready. Restart Test Lab to use it.</div>` : ''}`;
 }
 
 // ---------- events ----------

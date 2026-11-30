@@ -673,6 +673,14 @@ async function apiChecks() {
       });
     } finally { await fakeAdo.close(); }
 
+    await check('the side panel shows Test Lab\'s own build: number = commits, the commit, the start time, no restart needed', async () => {
+      const { execFileSync } = require('node:child_process');
+      const r = await call('GET', '/api/build-info');
+      assert.equal(r.status, 200);
+      assert.equal(r.body.commit, execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim());
+      assert.equal(r.body.number, Number(execFileSync('git', ['rev-list', '--count', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim()));
+      assert.ok(r.body.startedAt); assert.equal(r.body.restartNeeded, false);
+    });
     await check('Test Lab listens on this computer only (by default)', async () => {
       const info = await call('GET', '/api/server-info');
       assert.equal(info.body.host, '127.0.0.1'); assert.equal(info.body.shared, false);
