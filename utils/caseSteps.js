@@ -197,7 +197,7 @@ function readiness(tc = {}) {
   }
   if (!String(tc.expected || '').trim()) problems.push({ message: 'Write the expected result.' });
   const firstAction = steps.find((s) => s.ok);
-  if (firstAction && firstAction.action !== 'signIn' && !steps.some((s) => s.ok && s.action === 'signIn')) {
+  if (firstAction && !['signIn', 'signInNamed'].includes(firstAction.action) && !steps.some((s) => s.ok && ['signIn', 'signInNamed'].includes(s.action))) {
     warnings.push('No "Sign in as Admin / Employee" step: the run starts signed out (fine only for the Login or Sign Up page).');
   }
   if (steps.some((s) => s.ok && ['enter', 'choose', 'pickDate'].includes(s.action) && !/\{random\}/i.test(s.value || '') && /^(name|employee name|title|policy name|shift name)$/i.test(s.field || ''))) {

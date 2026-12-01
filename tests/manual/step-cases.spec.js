@@ -77,9 +77,13 @@ async function signIn(page, role) {
 /** Signs in with one of the tester's saved logins by its HRMNest name (Test Lab passes them as <ENV>_NAMED_n_*). */
 async function signInNamed(page, name) {
   const prefix = String(process.env.ENV || 'us13').toUpperCase();
-  const want = String(name).trim().toLowerCase();
-  const n = Object.keys(process.env).map((k) => (k.match(new RegExp(`^${prefix}_NAMED_(\\d+)_NAME$`)) || [])[1]).filter(Boolean)
-    .find((i) => String(process.env[`${prefix}_NAMED_${i}_NAME`]).trim().toLowerCase() === want);
+  // HRMNest may show a title ("Dr QA PSTDay"): it is ignored; else one saved login whose name contains the text
+  const plain = (s) => String(s).trim().toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '');
+  const want = plain(name);
+  const ids = Object.keys(process.env).map((k) => (k.match(new RegExp(`^${prefix}_NAMED_(\\d+)_NAME$`)) || [])[1]).filter(Boolean);
+  const nameOf = (i) => plain(process.env[`${prefix}_NAMED_${i}_NAME`]);
+  const partial = ids.filter((i) => nameOf(i).includes(want));
+  const n = ids.find((i) => nameOf(i) === want) || (partial.length === 1 ? partial[0] : undefined);
   if (!n) {
     failureType('Test-data issue', `no saved login named "${name}" for this server — add it in My HRMNest logins (Check again reads its name)`);
     throw new Error(`No saved login named "${name}"`);
