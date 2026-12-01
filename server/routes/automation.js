@@ -391,24 +391,28 @@ function startRun(user, body) {
     if (!process.env.PROD_RUN_CODE || body.runCode !== process.env.PROD_RUN_CODE) throw new HttpError(403, 'Production needs the correct run code.');
     if (!testerLogins.PRODUCTION_ADMIN_USER && !(process.env.PRODUCTION_ADMIN_USER && process.env.PRODUCTION_ADMIN_PASSWORD)) throw new HttpError(400, 'Add your Production HRMNest login first (My HRMNest logins).');
   }
-  // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs
-  const phases = [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
-  let selected = withStates(runnableCases());
-  if (phases.length) selected = selected.filter((c) => (c.phases || [c.phase]).some((p) => phases.includes(p)));
-  else if (!body.caseIds?.length) throw new HttpError(400, 'Choose at least one testing type.');
-  if (body.modules?.length) selected = selected.filter((c) => body.modules.includes(c.module));
-  if (body.caseIds?.length) selected = selected.filter((c) => body.caseIds.includes(c.id));
-  if (environment.needsConfirmation) selected = selected.filter((c) => c.prodSafe);
-  if (!selected.length) throw new HttpError(400, 'No automated test cases match this selection yet.');
-  // Approvals: only Active cases run; a verification run (ticked on the Runs page) also takes cases not yet approved
-  const runnable = selected.filter((c) => (body.includeUnapproved ? c.state !== 'retired' : c.state === 'active'));
-  if (!runnable.length) {
-    throw new HttpError(400, `None of these cases is Active yet (${[...new Set(selected.map((c) => c.stateLabel))].join(', ')}). Approve them on the Approvals screen, or tick "Include cases not yet approved" on the Runs page for a verification run.`);
+  // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs.
+  // A discovery run (screen map, 1-Dec-2026) runs only tests/discovery/screen-map.spec.js — read only, no cases.
+  const discovery = !!body.discovery && !environment.needsConfirmation;
+  const phases = discovery ? [] : [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
+  let selected = discovery ? [] : withStates(runnableCases());
+  if (!discovery) {
+    if (phases.length) selected = selected.filter((c) => (c.phases || [c.phase]).some((p) => phases.includes(p)));
+    else if (!body.caseIds?.length) throw new HttpError(400, 'Choose at least one testing type.');
+    if (body.modules?.length) selected = selected.filter((c) => body.modules.includes(c.module));
+    if (body.caseIds?.length) selected = selected.filter((c) => body.caseIds.includes(c.id));
+    if (environment.needsConfirmation) selected = selected.filter((c) => c.prodSafe);
+    if (!selected.length) throw new HttpError(400, 'No automated test cases match this selection yet.');
+    // Approvals: only Active cases run; a verification run (ticked on the Runs page) also takes cases not yet approved
+    const runnable = selected.filter((c) => (body.includeUnapproved ? c.state !== 'retired' : c.state === 'active'));
+    if (!runnable.length) {
+      throw new HttpError(400, `None of these cases is Active yet (${[...new Set(selected.map((c) => c.stateLabel))].join(', ')}). Approve them on the Approvals screen, or tick "Include cases not yet approved" on the Runs page for a verification run.`);
+    }
+    selected = runnable;
   }
-  selected = runnable;
 
-  const usedPhases = [...new Set(selected.map((c) => c.phase))];
-  const label = body.label || usedPhases.map((p) => PHASES.find((x) => x.key === p).name).join(' + ');
+  const usedPhases = discovery ? ['discovery'] : [...new Set(selected.map((c) => c.phase))];
+  const label = discovery ? 'Screen map (discovery, read only)' : body.label || usedPhases.map((p) => PHASES.find((x) => x.key === p).name).join(' + ');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const browserTag = [].concat(body.browsers || [])[0];
   const runId = `${body.env}_${usedPhases.join('+')}_${stamp}${browserTag && browserTag !== 'chromium' && !environment.needsConfirmation ? '_' + browserTag : ''}`;
@@ -470,7 +474,10 @@ function startRun(user, body) {
   // a retest from Bug Retesting: the bugs it retests (their results become retests when the run is stored)
   const retestBugs = body.retestBugs ? writeRetestPlan(runId, body.retestBugs, user) : [];
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
-  const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
+  if (discovery) childEnv.TESTLAB_DISCOVERY = '1';
+  const child = spawn(process.execPath, discovery
+    ? [cli, 'test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
+    : [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org };
   runs.set(runId, run);

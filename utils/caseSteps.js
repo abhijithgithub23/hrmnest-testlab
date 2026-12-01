@@ -66,6 +66,14 @@ const FORMS = [
   // an icon with no text (lucide icon name, e.g. "pencil", "trash", "funnel", "chevron-right"), optionally in one row or card
   [/^click (?:on )?(?:the )?"([^"]+)"\s+icon(?:\s+(?:in|on) the (?:row|card|line) with\s+"([^"]+)")?\.?$/i,
     (m) => ({ action: 'clickIcon', icon: m[1], within: m[2] || '' })],
+  // the unnamed action icons at the end of a row (screen map, US13 1-Dec-2026: Leave Policy = 1st edit, 2nd delete;
+  // Attendance Policy = edit): Click the 1st icon in the row with "PW Sanity Policy"   (or: the last icon)
+  [/^click (?:on )?(?:the )?(?:(first|second|third|1st|2nd|3rd|last)\s+)?icon\s+(?:in|on) the (?:row|line) with\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'clickRowIcon', nth: /last/i.test(m[1] || '') ? -1 : nth(m[1]), row: m[2] })],
+  // the unnamed icons next to a heading or label (screen map: Create Shift › Add Spots — next to "Monday" the 1st icon
+  // opens "copy to days", the 2nd adds a spot row): Click the 2nd icon next to "Monday"
+  [/^click (?:on )?(?:the )?(?:(first|second|third|1st|2nd|3rd|last)\s+)?icon\s+next to\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'clickIconNear', nth: /last/i.test(m[1] || '') ? -1 : nth(m[1]), text: m[2] })],
   // two controls with the same name (e.g. two "Pick a Date" buttons): "the 2nd "Pick a Date" field" — by order on screen
   [re(`^click (?:on )?(?:the )?${ORD}"([^"]+)"(?:\\s+(button|link|tab|menu item|menu|option|checkbox|icon|text))?\\.?$`),
     (m) => ({ action: 'click', nth: nth(m[1]), text: m[2], role: CLICK_ROLES[(m[3] || '').toLowerCase()] || '' })],
@@ -107,6 +115,13 @@ const FORMS = [
   // what the page loaded from HRMNest (read-only — no extra call is made), e.g. a branch's stored time zone
   [/^check that the (?:loaded\s+)?"([^"]+)"\s+data\s+(contains|does not contain)\s+"(.+)"\.?$/i,
     (m) => ({ action: 'checkData', source: m[1], text: m[3], present: !/not/i.test(m[2]) })],
+  // the signed-in user's language (screen map: profile menu › Language › English | Português | Español | Bahasa Melayu | العربية)
+  [/^(?:switch|change|set) the language to\s+"([^"]+)"\.?$/i, (m) => ({ action: 'setLanguage', language: m[1] })],
+  // one field of the loaded data for one employee (screen map: Attendance Status › Filter loads "attendance_report" with
+  // status, hours (seconds), auto_checkout, check_in, check_out, attendance_list …):
+  // Check that the loaded "attendance_report" data for "QA PSTDay" has "auto_checkout" "true"
+  [/^check that the (?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+(has|does not have)\s+"([\w.]+)"\s+"([^"]*)"\.?$/i,
+    (m) => ({ action: 'checkDataField', source: m[1], who: m[2], field: m[4], value: m[5], present: !/not/i.test(m[3]) })],
   // a one-row attendance file is made and uploaded (Attendance Status › Upload Attendance)
   [/^upload attendance for\s+"([^"]+)"\s+with ID\s+"([^"]+)"\s+on\s+"([^"]+)"\s+from\s+"(\d{1,2}:\d{2})"\s+to\s+"(\d{1,2}:\d{2})"\s+in the\s+"([^"]+)"\s+branch\.?$/i,
     (m) => ({ action: 'uploadAttendance', employee: m[1], id: m[2], date: m[3], from: m[4], to: m[5], branch: m[6] })],

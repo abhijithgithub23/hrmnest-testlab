@@ -361,11 +361,13 @@ async function runStep(page, s, ctx = {}) {
       const top = page.locator('[role="alertdialog"], [role="dialog"]').filter({ visible: true }).last();
       if (await top.count().catch(() => 0)) scopes.push(top);
       scopes.push(page);
+      // inside an open window, a partial match ("Buffer" → "Buffer – Allow a tolerance period", US3 3.10) comes before
+      // anything on the page behind it, which the window's overlay covers anyway (US3 trial, 1-Dec-2026)
       const candidates = scopes.flatMap((sc) => [
         ...(s.role && s.role !== 'text' ? [sc.getByRole(s.role, { name: exactText(t) }), sc.getByRole(s.role, { name: t })] : []),
         sc.getByRole('button', { name: exactText(t) }), sc.getByRole('link', { name: exactText(t) }),
         sc.locator('[cmdk-item], [role="option"], [role="tab"], [role="menuitem"]').filter({ hasText: exactText(t) }), sc.getByText(exactText(t)),
-        ...(sc === page ? [page.getByText(t)] : [])]);
+        sc.getByText(t)]);
       if (/^pick a date$/i.test(t)) return (await findField(page, t, s.nth || 0)).click();
       const el = await firstThere(candidates, `"${t}"${s.role && s.role !== 'text' ? ` (${s.role})` : ''}`, s.nth || 0);
       return el.click();
@@ -512,6 +514,59 @@ async function runStep(page, s, ctx = {}) {
       const el = await firstThere([scope.locator(`svg[class*="lucide-${icon}" i]`), scope.locator(`[aria-label*="${s.icon}" i], [title*="${s.icon}" i]`),
         scope.getByRole('button', { name: exactText(s.icon) }), scope.locator(`[class*="${icon}" i]`)], `The "${s.icon}" icon${s.within ? ` in the row with "${s.within}"` : ''}`);
       return el.click();
+    }
+    case 'setLanguage': {
+      // profile menu (the last header button) › the item with a sub-menu (its name is translated: Language, Idioma, اللغة …)
+      // › the language as the list writes it ("English" may also be written "English (en-GB)")
+      const want = v(s.language).replace(/\s*\(.*\)\s*$/, '').trim();
+      // the arrow next to the signed-in user's name and e-mail (top right; US13 3.7.19 has no <header> element)
+      const email = page.locator('p').filter({ hasText: /^\S+@\S+\.\S+$/ }).first();
+      const arrow = email.locator('xpath=../following-sibling::*[1]');
+      await ((await arrow.count()) ? arrow : email.locator('xpath=../..')).click();
+      const sub = page.locator('[role="menuitem"][aria-haspopup="menu"], [role="menuitem"][data-state]').first();
+      await sub.hover(); await page.waitForTimeout(600);
+      if (!(await page.getByRole('menuitem', { name: exactText(want) }).isVisible().catch(() => false))) await sub.click();
+      await page.getByRole('menuitem', { name: new RegExp(`^\\s*${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i') }).first().click();
+      await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      say('Language', want);
+      return;
+    }
+    case 'clickRowIcon': {
+      // the clickable icons of the row's action cell (custom icons without a name — screen map, US13 1-Dec-2026)
+      const row = await rowOrCard(page, v(s.row));
+      const icons = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)');
+      const n = await icons.count();
+      if (!n) { failureType('Automation script failure (to confirm)', `the row with "${s.row}" has no action icons`); throw new Error(`No action icons in the row with "${s.row}"`); }
+      const i = s.nth < 0 ? n - 1 : s.nth;
+      if (i >= n) throw new Error(`The row with "${s.row}" has ${n} action icon(s), not ${i + 1}`);
+      return icons.nth(i).click();
+    }
+    case 'clickIconNear': {
+      // the icons next to a heading / label, e.g. the weekday blocks of Create Shift › Add Spots
+      const t = v(s.text);
+      const label = await firstThere([page.locator('[role="dialog"]').getByRole('heading', { name: exactText(t) }), page.getByRole('heading', { name: exactText(t) }),
+        page.locator('[role="dialog"]').getByText(exactText(t)), page.getByText(exactText(t))], `"${t}"`);
+      const icons = label.locator('xpath=..').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)');
+      const n = await icons.count();
+      if (!n) throw new Error(`No icons next to "${t}"`);
+      return icons.nth(s.nth < 0 ? n - 1 : Math.min(s.nth, n - 1)).click();
+    }
+    case 'checkDataField': {
+      // one field of the loaded data, in the item of one employee (employee_name / name; a title such as "Dr" is ignored)
+      const key = v(s.source).toLowerCase(); const who = v(s.who).toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '').trim(); const want = String(v(s.value));
+      const items = () => responses.filter((r) => r.url.toLowerCase().includes(key)).flatMap((r) => {
+        let j; try { j = JSON.parse(r.body); } catch { return []; }
+        const list = Array.isArray(j) ? j : Array.isArray(j?.data) ? j.data : [j?.data || j];
+        return list.filter((x) => x && typeof x === 'object');
+      }).filter((x) => String(x.employee_name || x.name || x.employee?.name || '').toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '').trim().includes(who));
+      await expect.poll(() => items().length, { timeout: 20_000, message: `No "${s.source}" data for "${s.who}" was loaded — open and filter the page that shows it first (e.g. Attendance Status: dates, Employee, Filter)` }).toBeGreaterThan(0);
+      const valueOf = (x) => s.field.split('.').reduce((o, k) => (o == null ? o : o[k]), x);
+      const values = items().map((x) => (valueOf(x) === undefined ? '(no such field)' : JSON.stringify(valueOf(x)).replace(/^"|"$/g, '')));
+      const found = values.includes(want);
+      say('Loaded data', `${s.source} for "${s.who}": ${s.field} = ${[...new Set(values)].join(' / ')}`);
+      actual(`${s.source} for "${s.who}": ${s.field} = ${[...new Set(values)].join(' / ')}`);
+      return expect(found, `"${s.field}" of the loaded "${s.source}" data for "${s.who}" should ${s.present ? '' : 'not '}be "${want}" (it is ${[...new Set(values)].join(' / ')})`).toBe(s.present);
     }
     case 'checkEnabled': {
       const t = v(s.text);

@@ -58,6 +58,18 @@ async function freeName(page, base) {
   return taken ? `${base} ${letters()}` : base;
 }
 
+/** Opens a list and picks the option whose text is (or starts with) `text`; types into the list's search box when it has one. */
+async function pickInList(page, opener, text) {
+  await opener.click(); await page.waitForTimeout(600);
+  const search = page.locator('[cmdk-input], [role=dialog] input[placeholder*="earch" i], [data-radix-popper-content-wrapper] input').filter({ visible: true }).last();
+  if (await search.count().catch(() => 0)) { await search.fill(text); await page.waitForTimeout(600); }
+  const items = page.locator('[cmdk-item], [role=option]').filter({ visible: true });
+  const exactItem = items.filter({ hasText: exact(text) }).first();
+  const item = (await exactItem.count()) ? exactItem : items.filter({ hasText: new RegExp(`^\\s*${String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i') }).first();
+  if (!(await item.count())) { await page.keyboard.press('Escape'); throw new DataIssue(`"${text}" is not offered in the list`); }
+  await item.click();
+}
+
 // ---------------- branches ----------------
 async function branchZoneText(page, name) {
   const br = new BranchPage(page);
@@ -84,10 +96,15 @@ async function createBranch(page, req) {
   const pick = all.find((t) => req.zone.label.test(t));
   if (!pick) throw new DataIssue(`no time zone option matches ${req.zone.label} for the branch "${name}"`);
   await zones.filter({ hasText: exact(pick) }).first().click();
-  await choose(d, /Country/i, 'India').catch(() => choose(d, /Country/i));
-  await fill(d, /Contact/i, '9876543210').catch(() => {});
-  await fill(d, /City/i, 'Kochi').catch(() => choose(d, /City/i).catch(() => {}));
-  await fill(d, /State/i, 'Kerala').catch(() => choose(d, /State/i).catch(() => {}));
+  // US3 trial 1-Dec: "Country*" is not linked to its list, and the phone number has its own "Country selector"
+  // (+376 by default) — so both are found by what the form shows (Add Branch snapshot), never by the label alone
+  await pickInList(page, d.getByRole('combobox').filter({ hasText: /^\s*Select Country\s*$/ }).first(), 'India');
+  const dial = d.getByRole('combobox', { name: /Country selector/i }).first();
+  if (await dial.count()) await pickInList(page, dial, 'India').catch(() => {});
+  const phone = dial.locator('xpath=following::input[1]');
+  await phone.fill(''); await phone.fill('9876543210');
+  await d.getByRole('textbox', { name: /^City$/i }).first().fill('Kochi');
+  await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill('Kerala');
   const mark = await startToastLog(page);
   await d.getByRole('button', { name: /^Add$/i }).click();
   const msg = (await toastsSince(page, mark, 30_000, /Success|error|exists/i)).join(' / ');
@@ -152,7 +169,8 @@ async function leavePolicyRow(page, name) {
 }
 async function verifyLeaveType(page, req, name) {
   const row = await leavePolicyRow(page, name);
-  return !!row && (req.amount === undefined || row.some((c) => c === String(req.amount)));
+  // the Total No Of Leaves cell reads "40 hours" / "5 days" on US13 (screen map, 1-Dec-2026), "40" elsewhere
+  return !!row && (req.amount === undefined || row.some((c) => (String(c).trim().match(/^(\d+(?:\.\d+)?)\s*(?:hours?|days?|h|d)?$/i) || [])[1] === String(req.amount)));
 }
 async function createLeaveType(page, req) {
   // Basic days leave types only, for now; hours units, weekly-hours and advanced rules need the Advanced Leave
