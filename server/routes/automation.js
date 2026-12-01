@@ -118,7 +118,8 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
     if (!info.changes) continue;                       // this result was stored before
     // A "Try to reproduce" rerun: record whether the failure came back (no new review line)
     const reproReview = get("SELECT id FROM failure_reviews WHERE repro_run_id = ? AND case_id = ? AND status = 'reproducing'", runId, t.id);
-    if (recordReproduce(runId, t.id, status)) {
+    if (recordReproduce(runId, t.id, status, { actual: t.actual, expected: t.expected, steps: t.steps, failureType: t.failureType,
+      logins: s.logins, browser: s.browser || '', build: s.build, buildId })) {
       if (status === 'Fail' && reproReview) saveRunEvidence(runId, t.id, info.lastInsertRowid, reproReview.id);   // proof that it came back
       continue;
     }
@@ -142,8 +143,9 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
 // "▶ Run retests", "▶ Run selected" and a bug's "▶ Run linked" on Bug Retesting start an automated run of the
 // bugs' linked cases. The run keeps which bugs it retests (retest-bugs.json in its folder). When its results
 // are stored, a bug still waiting for a retest whose linked cases all passed gets a Verified retest, exactly
-// like "Retest → Pass / Verified" by hand: it moves to the Verified tab, its cases join Regression, and a bug
-// pushed to ADO moves to UAT there (with the tester's own ADO connection). A failing case goes to Failed cases
+// like "Retest → Pass / Verified" by hand: it moves to the Verified tab and its cases join Regression. A bug
+// pushed to ADO is NOT changed there by itself: the retest waits for the tester's OK ("Send to ADO", which asks
+// in a window first — tester's rule, 1-Dec-2026), then moves the ADO bug to UAT. A failing case goes to Failed cases
 // as before, where the tester decides; the bug stays in Pending retests.
 const RETEST_FILE = 'retest-bugs.json';
 
@@ -163,7 +165,7 @@ function recordAutomatedRetests(runId, summary, env, buildId) {
   const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
   const { retestDecision, addToSuites } = require('../workflow');
   const { userFromTester } = require('../auth');
-  const { sendRetestToAdo, isPushed } = require('../adoRetest');
+  const { isPushed } = require('../adoRetest');
   const user = userFromTester(plan.testerId, env);
   const tester = { ...user, name: user.id ? user.name : (plan.testerName || 'Automation') };
   const results = new Map((summary.tests || []).filter((t) => t.id).map((t) => [t.id, t.status]));
@@ -182,11 +184,10 @@ function recordAutomatedRetests(runId, summary, env, buildId) {
     if (summary.logins?.length) run('UPDATE retests SET run_logins = ? WHERE id = ?', JSON.stringify(summary.logins), retestId);
     const regression = addToSuites(bug, cases, build?.build_number || '?', user.id ?? null, ['Regression']);
     audit(tester, 'retest.record', 'bug', bug.id, { result: 'Verified', build: build?.build_number || '', automated: runId, regression });
-    // a bug pushed to ADO: Verified → UAT there, with the tester's own connection (as the manual retest does)
+    // a bug pushed to ADO: the result is NOT sent by itself — the tester confirms every ADO write in a window
+    // (1-Dec-2026). It waits with a "Send to ADO" button in the bug's retest history (Verified → UAT there).
     if (isPushed(bug) && can(user, 'ado.write')) {
-      sendRetestToAdo(tester, bug.id, retestId)
-        .then((ado) => audit(tester, ado?.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: 'Verified', state: ado?.state || '', message: ado?.message || '' }))
-        .catch((err) => run('UPDATE retests SET ado_update = ? WHERE id = ?', `not sent: ${err.message}`, retestId));
+      run('UPDATE retests SET ado_update = ? WHERE id = ?', 'not sent: automated retest — waiting for your OK to send it to ADO.', retestId);
     } else {
       run('UPDATE retests SET ado_update = ? WHERE id = ?', isPushed(bug)
         ? 'not sent: the tester who started the run may not send retest results to ADO (permission ado.write).'

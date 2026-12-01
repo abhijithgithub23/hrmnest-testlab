@@ -2,9 +2,19 @@
 // Failed cases — every failure is shown to the tester first. Nothing becomes a bug
 // until the tester chooses:
 //   🐞 Create bug        → bug in Bug Retesting + case in the Regression suite (no duplicates)
-//   ↻ Try to reproduce   → reruns the case on the same server; "reproduced" / "not reproduced" comes back here
+//   ↻ Try to reproduce   → reruns the case on the same server; "reproduced" / "not reproduced" comes back here.
+//                          Reproduced: the line now shows the rerun (actual result, Ran as, +1 time); the earlier
+//                          run is kept under "Earlier runs". Not reproduced: a window asks Dismiss or Keep (1-Dec-2026).
 //   ✕ Dismiss            → not a product bug (e.g. server down), with an optional note
 // ------------------------------------------------------------------
+/** The earlier runs of a reproduced failure (newest first): what happened and who the run signed in as. */
+function earlierRunsHtml(r) {
+  let runs = []; try { runs = JSON.parse(r.earlier_runs || '[]'); } catch { /* none */ }
+  if (!runs.length) return '';
+  return `<details style="margin-top:4px"><summary><small class="muted">Earlier run${runs.length > 1 ? `s (${runs.length})` : ''}</small></summary>
+    ${runs.map((e) => `<div style="margin:4px 0 0 10px"><small class="muted">${esc(fmtDate(e.at))}${e.build ? ` · build ${esc(e.build)}` : ''}${e.run_id ? ` · run ${esc(e.run_id)}` : ''}</small><br>
+      <small>${esc(String(e.actual || '').slice(0, 220))}</small>${e.run_logins ? `<div><small class="muted">Ran as:</small>${loginTags(e.run_logins)}</div>` : ''}</div>`).join('')}</details>`;
+}
 TL.views.failures = async (root, _rest, params) => {
   const view = params.get('view') || 'open';
   const rows = await api(`/api/failures?status=${view === 'open' ? 'open' : 'all'}`);
@@ -34,7 +44,8 @@ TL.views.failures = async (root, _rest, params) => {
         <td class="wrap">${esc(r.scenario || '')}<br><small class="muted">${esc(r.module || '')}${r.source === 'manual' ? ' · manual' : ''}</small></td>
         <td><b>${esc(String(r.environment || '').toUpperCase())}</b><br><small class="mono">${esc(r.build || '')}</small></td>
         <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small>
-          ${r.run_logins ? `<div style="margin-top:4px"><small class="muted">Ran as:</small>${loginTags(r.run_logins)}</div>` : ''}</td>
+          ${r.run_logins ? `<div style="margin-top:4px"><small class="muted">Ran as:</small>${loginTags(r.run_logins)}</div>` : ''}
+          ${r.repro_result === 'reproduced' ? '<div><small class="muted">↻ Shows the rerun that reproduced it.</small></div>' : ''}${earlierRunsHtml(r)}</td>
         <td style="white-space:nowrap">${(r.evidence || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank" title="${esc(a.original_name)}">${a.kind === 'video' ? '🎥' : '📷'}</a>`).join(' ')
           || '<span class="evidence-missing" title="A screenshot or recording is required before Create bug">No proof</span>'}
           ${view === 'open' ? `<button class="btn btn-sm btn-ghost" data-proof="${r.id}" title="Add a screenshot or screen recording">📎</button>` : ''}</td>
@@ -131,6 +142,30 @@ TL.views.failures = async (root, _rest, params) => {
 
   // While a reproduce rerun is going, refresh by itself
   if (list.some((r) => r.status === 'reproducing')) setTimeout(() => { if (location.hash.startsWith('#/failures')) TL.views.failures(root, _rest, params); }, 15000);
+
+  // Not reproduced (the rerun passed): ask at once — Dismiss or Keep — so invalid failures do not pile up
+  // (tester's rule, 1-Dec-2026). Kept lines stay here and are not asked about again.
+  const notRepro = view === 'open' ? list.filter((r) => r.status === 'new' && r.repro_result === 'not reproduced') : [];
+  if (notRepro.length && !TL.askingNotRepro) {
+    TL.askingNotRepro = true;
+    try {
+      const ok = await confirmDialog({ title: `${notRepro.length === 1 ? 'Not reproduced' : `${notRepro.length} failures not reproduced`}`,
+        confirmLabel: 'Dismiss ticked', cancelLabel: 'Keep all', html: `
+        <p style="margin:0 0 8px">The rerun <b>passed</b>, so ${notRepro.length === 1 ? 'this failure was' : 'these failures were'} not reproduced. Dismiss ${notRepro.length === 1 ? 'it' : 'them'} (not a product bug), or keep ${notRepro.length === 1 ? 'it' : 'them'} here — e.g. when it fails only sometimes. Untick a line to keep it.</p>
+        <div class="data-choice">${notRepro.map((r) => `<label class="choice-line"><input type="checkbox" name="nrDismiss" value="${r.id}" checked><span><b class="cid">${esc(r.case_id)}</b> ${esc(r.scenario || '')}
+          <small class="muted">${esc(String(r.environment || '').toUpperCase())} · failed ${r.occurrences}× · ${esc((r.actual || '').slice(0, 90))}</small></span></label>`).join('')}</div>
+        <label>Note for the dismissed lines<input name="nrNote" value="Not reproduced: the rerun passed."></label>` });
+      const ticked = ok ? $$('#confirmForm input[name=nrDismiss]:checked').map((b) => Number(b.value)) : [];
+      const note = ok ? ($('#confirmForm input[name=nrNote]')?.value.trim() || 'Not reproduced: the rerun passed.') : '';
+      const kept = notRepro.map((r) => r.id).filter((id) => !ticked.includes(id));
+      if (ticked.length) await api('/api/failures/decide', { ids: ticked, action: 'dismiss', note });
+      if (kept.length) await api('/api/failures/decide', { ids: kept, action: 'keep' });
+      toast(`${ticked.length ? `${ticked.length} dismissed` : ''}${ticked.length && kept.length ? ', ' : ''}${kept.length ? `${kept.length} kept in Failed cases` : ''}.`);
+      await refreshFailureBadge();
+    } catch (err) { toast(err.message, true); }
+    TL.askingNotRepro = false;
+    if (location.hash.startsWith('#/failures')) await TL.views.failures(root, _rest, params);
+  }
 };
 
 /** Menu counter + a message when new failures arrive (checked every 20 s). */

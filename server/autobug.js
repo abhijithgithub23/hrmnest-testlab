@@ -67,6 +67,8 @@ try { run("ALTER TABLE failure_reviews ADD COLUMN steps TEXT DEFAULT ''"); } cat
 try { run("ALTER TABLE failure_reviews ADD COLUMN run_logins TEXT DEFAULT ''"); } catch { /* already there */ }
 // the browser of the failing run (bug report template "Browser") — added here, after the table exists
 try { run("ALTER TABLE failure_reviews ADD COLUMN browser TEXT DEFAULT ''"); } catch { /* already there */ }
+// earlier runs of a failure that was reproduced (JSON list, newest first): the line itself shows the latest run
+try { run("ALTER TABLE failure_reviews ADD COLUMN earlier_runs TEXT DEFAULT ''"); } catch { /* already there */ }
 
 const OPEN = "('new', 'reproducing')";
 
@@ -96,11 +98,27 @@ function recordFailure(f) {
 }
 
 /** A reproduce run finished: store whether the failure came back. Returns true when the result belonged to a reproduce. */
-function recordReproduce(runId, caseId, status) {
+function recordReproduce(runId, caseId, status, rerun = {}) {
   const r = get("SELECT * FROM failure_reviews WHERE repro_run_id = ? AND case_id = ? AND status = 'reproducing'", runId, caseId);
   if (!r) return false;
   const result = status === 'Fail' ? 'reproduced' : status === 'Pass' ? 'not reproduced' : `not finished (${status})`;
   run("UPDATE failure_reviews SET status = 'new', repro_result = ? WHERE id = ?", result, r.id);
+  if (status === 'Fail') {
+    // Reproduced (tester's request, 1-Dec-2026): the line now describes the RERUN — its actual result, steps,
+    // the data it ran with ("Ran as"), browser and build — so "Create bug" reports what was just reproduced.
+    // The earlier run's details are kept in the line's history (earlier_runs), newest first.
+    let earlier = []; try { earlier = JSON.parse(r.earlier_runs || '[]'); } catch { /* none */ }
+    earlier.unshift({ run_id: r.run_id, build: r.build, actual: r.actual, run_logins: r.run_logins || '', browser: r.browser || '', at: r.last_seen_at });
+    const steps = Array.isArray(rerun.steps) && rerun.steps.length ? JSON.stringify(rerun.steps.slice(0, 60)) : '';
+    const logins = Array.isArray(rerun.logins) && rerun.logins.length
+      ? JSON.stringify(rerun.logins.map((l) => ({ role: l.role, username: l.username, name: l.name || '', organisation: l.organisation || '', source: l.source || '' }))) : '';
+    run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = COALESCE(NULLIF(?, ''), actual), expected = COALESCE(NULLIF(?, ''), expected),
+           steps = COALESCE(NULLIF(?, ''), steps), run_logins = COALESCE(NULLIF(?, ''), run_logins), browser = COALESCE(NULLIF(?, ''), browser),
+           failure_type = COALESCE(NULLIF(?, ''), failure_type), build = COALESCE(NULLIF(?, ''), build), build_id = COALESCE(?, build_id),
+           run_id = ?, earlier_runs = ?, last_seen_at = datetime('now') WHERE id = ?`,
+    String(rerun.actual || '').slice(0, 2000), String(rerun.expected || '').slice(0, 1000), steps, logins, String(rerun.browser || ''),
+    rerun.failureType || '', rerun.build && rerun.build !== 'not read' ? rerun.build : '', rerun.buildId ?? null, runId, JSON.stringify(earlier.slice(0, 10)), r.id);
+  }
   return true;
 }
 

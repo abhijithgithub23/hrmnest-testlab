@@ -501,6 +501,47 @@ async function apiChecks() {
       const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
       try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(folder).n, 2, 'both results stored'); } finally { copy.close(); }
     });
+    // Tester's rules, 1-Dec-2026: a reproduced failure describes the RERUN (its data, its actual result), keeping the
+    // first run as history; a failure that was not reproduced is asked about (Dismiss / Keep), and "Keep" stops the question
+    await check('Try to reproduce → reproduced: the line shows the rerun (actual, Ran as, one more time) and keeps the first run; not reproduced → Keep', async () => {
+      const firstFolder = 'us13_2026-11-30T09-00-00';
+      const first = (await call('GET', '/api/failures')).body.find((f) => f.case_id === 'SMK-LGN-01' && f.run_id === firstFolder);
+      assert.ok(first, 'the failure from the outside run is not in Failed cases');
+      const { DatabaseSync } = require('node:sqlite');
+      const reproducing = (runId) => {      // what "↻ Try to reproduce" does once its rerun has started
+        const db = new DatabaseSync(path.join(dir, 'testlab.db'));
+        try { db.exec('PRAGMA busy_timeout = 5000'); db.prepare("UPDATE failure_reviews SET status = 'reproducing', repro_run_id = ?, repro_result = '' WHERE id = ?").run(runId, first.id); } finally { db.close(); }
+      };
+      const rerun = async (folder, status) => {
+        reproducing(folder);
+        fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+        fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T11:00:00.000Z',
+          finished: '2026-11-30T11:00:30.000Z', overall: status === 'Passed' ? 'passed' : 'failed', browser: 'Chromium',
+          logins: [{ role: 'Admin', username: 'admin.other@validation.test', name: 'Other Admin', organisation: 'other-org', source: 'saved' }],
+          tests: [{ id: 'SMK-LGN-01', name: 'Admin signs in', status, durationSec: 6,
+            ...(status === 'Failed' ? { expected: 'The dashboard is shown', actual: 'Rerun: the dashboard stayed blank', steps: ['Open /app/', 'Sign in'], failureType: 'Needs review', screenshot: '', video: '' } : {}) }] }));
+        let line;
+        for (let i = 0; i < 40; i++) {
+          await new Promise((r) => setTimeout(r, 250));
+          line = (await call('GET', '/api/failures?status=all')).body.find((f) => f.id === first.id);
+          if (line && line.status !== 'reproducing') break;
+        }
+        return line;
+      };
+      let line = await rerun('us13_2026-11-30T11-00-00', 'Failed');
+      assert.equal(line.status, 'new'); assert.equal(line.repro_result, 'reproduced');
+      assert.equal(line.actual, 'Rerun: the dashboard stayed blank', 'the line still shows the first run');
+      assert.match(line.run_logins, /other-org/, 'Ran as is not the rerun\'s data'); assert.equal(line.browser, 'Chromium');
+      assert.equal(line.occurrences, first.occurrences + 1); assert.equal(line.run_id, 'us13_2026-11-30T11-00-00');
+      const earlier = JSON.parse(line.earlier_runs || '[]');
+      assert.equal(earlier.length, 1); assert.equal(earlier[0].run_id, firstFolder); assert.equal(earlier[0].actual, first.actual);
+      line = await rerun('us13_2026-11-30T11-10-00', 'Passed');
+      assert.equal(line.repro_result, 'not reproduced'); assert.equal(line.actual, 'Rerun: the dashboard stayed blank', 'a passing rerun changed the line');
+      const kept = await call('POST', '/api/failures/decide', { ids: [first.id], action: 'keep' });
+      assert.equal(kept.status, 200, JSON.stringify(kept.body)); assert.equal(kept.body.results[0].action, 'kept');
+      line = (await call('GET', '/api/failures')).body.find((f) => f.id === first.id);
+      assert.ok(line, 'a kept line left Failed cases'); assert.equal(line.repro_result, 'not reproduced — kept');
+    });
     await check('step runner: a written case\'s result is filed under its own suite; its failure reaches Failed cases with the tester\'s steps', async () => {
       const folder = 'us13_2026-11-30T10-00-00';
       fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
@@ -818,7 +859,7 @@ async function apiChecks() {
         // each time ADO verified it (UAT, Ready To Resolve, Closed after QA/New, Verified): one record, never one for a state it stayed verified in
         assert.equal((await bugById(added.body.id)).retests.filter((r) => /Verified in ADO/.test(r.actual_result)).length, 4);
       });
-      await check('automated retest (▶ Run on Bug Retesting): a failing run leaves the bug pending; a passing run verifies it and moves it to UAT in ADO, like Pass by hand', async () => {
+      await check('automated retest (▶ Run on Bug Retesting): a failing run leaves the bug pending; a passing run verifies it; ADO waits for the tester's OK (Send to ADO), then moves to UAT', async () => {
         const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retested by a run', attachments: [PNG('run.png')] });
         assert.equal(added.status, 200, JSON.stringify(added.body));
         const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
@@ -843,16 +884,38 @@ async function apiChecks() {
         assert.equal(bug.pending, true, 'a failed retest run verified the bug'); assert.equal(bug.retests.length, 0);
         assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'Ready To Work');
         await finishedRun('us13_2026-11-30T12-05-00', 'Passed');
-        for (let i = 0; i < 20 && !/^sent/.test((await bugById(added.body.id)).retests[0]?.ado_update || ''); i++) await wait(250);   // ADO is told after the results are stored
         bug = await bugById(added.body.id);
         assert.equal(bug.pending, false, bug.queue_reason);
         assert.ok((await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === bug.id), 'not in the Verified tab');
         assert.equal(bug.retests.length, 1); assert.equal(bug.retests[0].result, 'Verified'); assert.equal(bug.retests[0].tester_id, tester);
-        assert.match(bug.retests[0].actual_result, /Automated retest passed/); assert.match(bug.retests[0].ado_update, /^sent: ADO #\d+ moved to UAT/);
+        assert.match(bug.retests[0].actual_result, /Automated retest passed/);
+        // ADO is never changed by itself (1-Dec-2026): the retest waits for the tester's OK ("Send to ADO", after a window)
+        assert.match(bug.retests[0].ado_update, /^not sent: automated retest — waiting for your OK/);
+        assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'Ready To Work', 'an automated retest changed ADO without the tester\'s OK');
+        const sent = await call('POST', `/api/bugs/${added.body.id}/retests/${bug.retests[0].id}/ado`, {});
+        assert.equal(sent.status, 200, JSON.stringify(sent.body)); assert.equal(sent.body.sent, true, JSON.stringify(sent.body));
+        bug = await bugById(added.body.id);
+        assert.match(bug.retests[0].ado_update, /^sent: ADO #\d+ moved to UAT/);
         assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'UAT');
         assert.match((fakeAdo.state.items.get(Number(line.adoId)).comments || []).at(-1) || '', /Retest Verified/);
         // stored again (e.g. at the next start): nothing is recorded twice
         assert.equal((await bugById(added.body.id)).retests.length, 1);
+      });
+      await check('retest of a pushed bug with "Save in Test Lab only": ADO is not changed; Send to ADO sends it later', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retest kept for later', attachments: [PNG('later.png')] });
+        assert.equal(added.status, 200, JSON.stringify(added.body));
+        const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(line.ok, true, JSON.stringify(line));
+        const said = (fakeAdo.state.items.get(Number(line.adoId)).comments || []).length;
+        const r = await call('POST', `/api/bugs/${added.body.id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'validation: later', sendAdo: false });
+        assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.ado.sent, false); assert.equal(r.body.ado.later, true);
+        const item = fakeAdo.state.items.get(Number(line.adoId));
+        assert.equal(item.fields['System.State'], 'Ready To Work', 'ADO changed although the tester chose "later"');
+        assert.equal((item.comments || []).length, said, 'a comment went to ADO');
+        assert.match((await bugById(added.body.id)).retests[0].ado_update, /^not sent: kept in Test Lab/);
+        const sent = await call('POST', `/api/bugs/${added.body.id}/retests/${r.body.id}/ado`, {});
+        assert.equal(sent.body.sent, true, JSON.stringify(sent.body));
+        assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'UAT');
       });
       // ---------- stage 3: retest results to ADO (pushed bugs only) ----------
       const retest = (bugId, result, extra = {}) => call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: `validation: ${result}`, ...extra });

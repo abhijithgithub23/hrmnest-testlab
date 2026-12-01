@@ -243,6 +243,8 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
   });
   // "Send to ADO": the latest retest could not be sent (not connected, ADO unreachable, or ADO changed the bug meanwhile)
   $$('#drawer [data-send-ado]').forEach((btn) => btn.addEventListener('click', async () => {
+    const rt = (b.retests || []).find((x) => String(x.id) === btn.dataset.sendAdo) || {};
+    if (!await askAdoRetest({ bugs: [b], result: rt.result || '', files: (rt.attachments || []).length, targets: b.adoTargets || {}, withLater: false })) return;
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const r = await api(`/api/bugs/${b.id}/retests/${btn.dataset.sendAdo}/ado`, {});
@@ -283,15 +285,37 @@ function retestAdoLine(r, isLatest, bug) {
   }
   if (u.startsWith('sent: ')) return `<small style="color:var(--pass)">🔗 ADO: ${esc(u.slice(6))}</small>`;
   if (u.startsWith('not sent: ')) {
-    return `<small style="color:var(--fail)">⚠ ADO not updated: ${esc(u.slice(10))}</small>${isLatest && can('ado.write') ? ` <button class="btn btn-sm" data-send-ado="${r.id}">🔗 Send to ADO</button>` : ''}`;
+    const waiting = /waiting for your OK|send it to ADO later/.test(u);   // the tester's choice, not an error
+    return `<small style="color:var(--${waiting ? 'ink-3' : 'fail'})">${waiting ? '⏸' : '⚠'} ADO not updated: ${esc(u.slice(10))}</small>${isLatest && can('ado.write') ? ` <button class="btn btn-sm" data-send-ado="${r.id}">🔗 Send to ADO</button>` : ''}`;
   }
   if (u.startsWith('prepared: ')) return `<small class="muted">ADO: prepared comment — not sent: ${esc(u.slice(10))}</small>`;
   return '';
 }
 
+/**
+ * Every write to ADO is confirmed in a window first (tester's rule, 1-Dec-2026): a retest of a pushed bug,
+ * "Send to ADO" later, an automated retest. Resolves 'send', 'later' (save in Test Lab only) or null (back).
+ * withLater = false: only Send / Cancel (the retest is already saved).
+ */
+async function askAdoRetest({ bugs, result, files = 0, targets = {}, withLater = true }) {
+  const to = result === 'Verified' ? `moves to <b>${esc(targets.Verified || 'UAT')}</b>` : result === 'Reopened' ? `moves back to <b>${esc(targets.Reopened || 'Ready To Work')}</b>`
+    : 'gets a comment only (its state does not change)';
+  const one = bugs.length === 1;
+  const html = `<p style="margin:0 0 8px">${one ? `ADO <b>#${esc(bugs[0].ado_id)}</b>` : `<b>${bugs.length}</b> ADO bugs (${bugs.map((b) => '#' + esc(b.ado_id)).join(', ')})`} ${to},
+    with your <b>${esc(result)}</b> result as a comment${files ? ` and ${files} proof file(s) attached` : ''}. ADO shows it under your ADO name.</p>
+    ${withLater ? `<div class="data-choice">
+      <label class="choice-line"><input type="radio" name="adoWhen" value="send" checked><span><b>Send to ADO now</b></span></label>
+      <label class="choice-line"><input type="radio" name="adoWhen" value="later"><span><b>Save in Test Lab only</b> <small class="muted">— send it later with "Send to ADO" in the bug's retest history</small></span></label></div>` : ''}`;
+  const ok = await confirmDialog({ title: one ? `Update ADO #${bugs[0].ado_id}?` : `Update ${bugs.length} ADO bugs?`, html,
+    confirmLabel: withLater ? 'Save retest' : 'Send to ADO', cancelLabel: withLater ? 'Back' : 'Cancel' });
+  if (!ok) return null;
+  return withLater ? ($('#confirmForm input[name=adoWhen]:checked')?.value || 'send') : 'send';
+}
+
 /** The ADO outcome of a saved retest, for the "Retest saved" window. */
 function retestAdoResult(ado) {
   if (ado.sent) return `<div class="banner">🔗 <div><b>ADO updated.</b> ${esc(ado.message)}${ado.notes.length ? `<br><small>${esc(ado.notes.join(' '))}</small>` : ''}</div></div>`;
+  if (ado.later) return `<div class="banner">⏸ <div><b>ADO not changed — as you chose.</b> ${esc(ado.message)}</div></div>`;
   return `<div class="banner warn">⚠ <div><b>ADO not updated.</b> ${esc(ado.message)}<br><small>The retest is saved in Test Lab. Press "Send to ADO" in the bug's retest history when you are ready.</small></div></div>`;
 }
 
@@ -342,10 +366,17 @@ function openRetest(b, onDone) {
       const result = $('#rtChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
       // proof is required when the bug persists; optional when it is verified (tester's rule, 30-Nov-2026)
       if (result === 'Reopened') requireEvidence($('#rtFiles'), `for "${result}"`);
+      // a bug pushed to ADO: ask before ADO is changed (send now, or keep it in Test Lab and send later)
+      let sendAdo;
+      if (b.adoTargets && can('ado.write')) {
+        const when = await askAdoRetest({ bugs: [b], result, files: $('#rtFiles').files.length, targets: b.adoTargets });
+        if (!when) return true;                    // Back: the retest form stays open, nothing saved
+        sendAdo = when === 'send';
+      }
       const attachments = await readFiles($('#rtFiles'));
       const newCase = $('#mkCase').checked ? { scenario: f.get('nc_scenario'), steps: f.get('nc_steps'), expected: f.get('nc_expected'), module: f.get('nc_module'), priority: f.get('nc_priority') } : null;
       const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: f.get('case_ids').split(',').map((s) => s.trim()).filter(Boolean),
-        new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
+        new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments, sendAdo });
       $('#modal').close();
       openModal('Retest saved', `
         <p>${badge(result)} recorded for bug <b>${esc(b.ado_id || 'L' + b.id)}</b> on ${esc(buildLabel(build))}. ${result === 'Verified' ? 'It is now in the <b>Verified</b> tab.' : 'It stays in the retest queue.'}</p>
@@ -383,15 +414,24 @@ function openBulkRetest(bugs, onDone, ado = {}) {
     onSubmit: async (f) => {
       const result = $('#bkChoices .on')?.dataset.r; if (!result) throw new Error('Choose a retest result.');
       if (result === 'Reopened') requireEvidence($('#bkFiles'), `for "${result}"`);
+      // bugs pushed to ADO: ask before ADO is changed (send now, or keep the results in Test Lab and send later)
+      const pushed = bugs.filter((b) => b.ado_id && b.ado_pushed_by);
+      let sendAdo;
+      if (pushed.length && can('ado.write')) {
+        const when = await askAdoRetest({ bugs: pushed, result, files: $('#bkFiles').files.length,
+          targets: { Verified: ado.verifiedState || 'UAT', Reopened: ado.pushedState || 'Ready To Work' } });
+        if (!when) return true;                    // Back: the form stays open, nothing saved
+        sendAdo = when === 'send';
+      }
       const attachments = await readFiles($('#bkFiles'));
       const lines = [];
       for (const b of bugs) {
         const newCase = $('#bkMake').checked && !b.cases.length
           ? { scenario: `Bug ${b.ado_id || b.id} does not happen again: ${b.title}`, steps: '', expected: `The problem described in bug ${b.ado_id || b.id} no longer happens.`, module: b.module } : null;
         try {
-          const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments });
+          const r = await api(`/api/bugs/${b.id}/retests`, { environment: TL.env, result, case_ids: [], new_case: newCase, suites: f.getAll('suite'), actual_result: f.get('actual_result'), remarks: f.get('remarks'), attachments, sendAdo });
           lines.push(`<div class="row">${badge(result)}<span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(r.regression.map((o) => `${o.caseId}: ${o.action}`).join(' · '))}</small></div>
-            ${r.ado ? `<div><small style="color:var(--${r.ado.sent ? 'pass' : 'fail'})">${r.ado.sent ? '🔗 ADO' : '⚠ ADO not updated'}: ${esc(r.ado.message)}</small></div>` : ''}`);
+            ${r.ado ? `<div><small style="color:var(--${r.ado.sent ? 'pass' : r.ado.later ? 'ink-3' : 'fail'})">${r.ado.sent ? '🔗 ADO' : r.ado.later ? '⏸ ADO not changed' : '⚠ ADO not updated'}: ${esc(r.ado.message)}</small></div>` : ''}`);
         } catch (err) {
           lines.push(`<div class="row"><span class="status s-Fail">Not saved</span><span class="cid">${esc(b.ado_id || 'L' + b.id)}</span><small>${esc(err.message)}</small></div>`);
         }

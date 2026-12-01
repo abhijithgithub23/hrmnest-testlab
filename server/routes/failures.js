@@ -90,7 +90,15 @@ route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
         for (const r of auto) results.push({ id: r.id, caseId: r.case_id, action: 'error', why: err.message });
       }
     }
-  } else throw new HttpError(400, 'Action must be bug, reproduce or dismiss.');
+  } else if (body.action === 'keep') {
+    // "Not reproduced" → the tester is asked: Dismiss it, or Keep it (e.g. it may come back). Kept lines stay in
+    // "Waiting for you" without being asked again (tester's rule, 1-Dec-2026: no pile of invalid failures).
+    for (const r of rows.filter((x) => x.status === 'new')) {
+      run("UPDATE failure_reviews SET repro_result = 'not reproduced — kept' WHERE id = ?", r.id);
+      results.push({ id: r.id, caseId: r.case_id, action: 'kept' });
+    }
+    audit(user, 'failure.keep', 'failure', ids.join(','), {});
+  } else throw new HttpError(400, 'Action must be bug, reproduce, dismiss or keep.');
 
   sendJson(res, 200, { results });
 });

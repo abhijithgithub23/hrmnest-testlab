@@ -243,8 +243,13 @@ route('POST', '/api/bugs/:id/retests', 'retest.execute', async ({ res, params, b
   audit(user, 'retest.record', 'bug', bug.id, { result: body.result, build: build.build_number, regression: outcome });
   // A bug pushed from Test Lab: the retest goes to ADO now, with the tester's own connection (server/adoRetest.js).
   // Any other bug (e.g. from an ADO CSV): the comment is only prepared, never sent.
+  // The tester confirms every ADO write in a window first (1-Dec-2026): sendAdo === false = "save in Test Lab only";
+  // the retest then waits with a "Send to ADO" button in the bug's retest history.
   let ado = null;
-  if (isPushed(bug) && can(user, 'ado.write')) {
+  if (isPushed(bug) && can(user, 'ado.write') && body.sendAdo === false) {
+    run('UPDATE retests SET ado_update = ? WHERE id = ?', 'not sent: kept in Test Lab — you chose to send it to ADO later.', retestId);
+    ado = { sent: false, later: true, message: 'Kept in Test Lab. Press "Send to ADO" in the bug\'s retest history when you are ready.', notes: [] };
+  } else if (isPushed(bug) && can(user, 'ado.write')) {
     ado = await sendRetestToAdo(user, bug.id, retestId);
     audit(user, ado.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: body.result, state: ado.state || '', message: ado.message });
   } else {
