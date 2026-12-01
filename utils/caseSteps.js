@@ -25,6 +25,11 @@
 //   Check that the "Generate" button is disabled   (or: is enabled)
 //   Check that the row with "Hshift" shows "00:00" (or: does not show)
 //
+// Putting back what a case changed — the steps after a "Finally:" line ALWAYS run, also when a step failed:
+//   …  Click the "Update" button          ← the case ticks a General Info box
+//   Finally:
+//   Open /app/organization/generalinfo   …   ← and here it is unticked again, whatever happened
+//
 // Test data placeholders: {today}, {today+N}, {today-N}, {workday+N} (first Monday–Friday at least
 // N days ahead), {random} (4 digits, for unique names such as "QA-{random}").
 //
@@ -38,6 +43,8 @@ const CLICK_ROLES = { button: 'button', link: 'link', tab: 'tab', option: 'optio
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
   [/^sign in as (?:the |an? )?(admin|employee)\b\.?$/i, (m) => ({ action: 'signIn', role: ROLES[m[1].toLowerCase()] })],
+  // the steps after this line always run at the end of the case — also when a step failed — to put back what it changed
+  [/^(?:finally|at the end|always at the end|clean[- ]?up|put back)\s*:?$/i, () => ({ action: 'finally' })],
   // before "Open …", which would otherwise not match these anyway
   [/^set (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+(?:time|clock)\s+to\s+"(\d{1,2}):(\d{2})"\.?$/i,
     (m) => (Number(m[2]) < 24 && Number(m[3]) < 60 ? { action: 'branchTime', branch: m[1], time: `${m[2].padStart(2, '0')}:${m[3]}` } : null)],

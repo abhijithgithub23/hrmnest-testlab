@@ -218,10 +218,18 @@ async function runStep(page, s, random, changes = []) {
       return page.waitForLoadState('domcontentloaded');
     case 'click': {
       const t = v(s.text);
-      const byRole = s.role && s.role !== 'text' ? [page.getByRole(s.role, { name: exactText(t) }), page.getByRole(s.role, { name: t })] : [];
-      const el = await firstThere([...byRole, page.getByRole('button', { name: exactText(t) }), page.getByRole('link', { name: exactText(t) }),
-        page.locator('[cmdk-item], [role="option"], [role="tab"], [role="menuitem"]').filter({ hasText: exactText(t) }), page.getByText(exactText(t)), page.getByText(t)],
-      `"${t}"${s.role && s.role !== 'text' ? ` (${s.role})` : ''}`);
+      // a confirmation on top often repeats the action's text ("Approve" → "Approve"): look in the topmost open
+      // window first, then the page (as the working scripts do with .last())
+      const scopes = [];
+      const top = page.locator('[role="alertdialog"], [role="dialog"]').filter({ visible: true }).last();
+      if (await top.count().catch(() => 0)) scopes.push(top);
+      scopes.push(page);
+      const candidates = scopes.flatMap((sc) => [
+        ...(s.role && s.role !== 'text' ? [sc.getByRole(s.role, { name: exactText(t) }), sc.getByRole(s.role, { name: t })] : []),
+        sc.getByRole('button', { name: exactText(t) }), sc.getByRole('link', { name: exactText(t) }),
+        sc.locator('[cmdk-item], [role="option"], [role="tab"], [role="menuitem"]').filter({ hasText: exactText(t) }), sc.getByText(exactText(t)),
+        ...(sc === page ? [page.getByText(t)] : [])]);
+      const el = await firstThere(candidates, `"${t}"${s.role && s.role !== 'text' ? ` (${s.role})` : ''}`);
       return el.click();
     }
     case 'enter': {
@@ -296,8 +304,13 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       const waited = r.steps.filter((s) => s.action === 'wait').reduce((t, s) => t + s.seconds * 1000, 0);
       const clock = r.steps.some((s) => ['branchTime', 'moveEmployee'].includes(s.action));
       if (clock || waited > 60_000) test.setTimeout((clock ? 15 : 5) * 60_000 + waited);
+      // "Finally:" — the steps after it put back what the case changed; they ALWAYS run (1-Dec-2026)
+      const cut = r.steps.findIndex((s) => s.action === 'finally');
+      const main = cut < 0 ? r.steps : r.steps.slice(0, cut);
+      const putBack = cut < 0 ? [] : r.steps.slice(cut + 1);
+      let mainError = null;
       try {
-        for (const s of r.steps) {
+        for (const s of main) {
           await test.step(s.line, async () => {
             try { await runStep(page, s, random, changes); } catch (err) {
               // a check that did not pass = what the tester expected did not happen
@@ -308,10 +321,26 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
             }
           });
         }
-      } finally {
+      } catch (err) { mainError = err; } finally {
+        // every put-back step is tried, even when one of them fails; a failed one goes on the clean-up list
+        let putBackError = null;
+        for (const s of putBack) {
+          await test.step(`Finally: ${s.line}`, async () => {
+            try { await runStep(page, s, random, changes); } catch (err) {
+              putBackError = putBackError || err;
+              say('Not put back', `${s.line}: ${String(err.message).split('\n')[0]}`);
+              logCleanup(`${c.id}: the put-back step "${s.line}" failed — please check and do it by hand.`);
+            }
+          });
+        }
         if (changes.length) await test.step('Put back the branch time zones and the employee\'s branch', () => restoreChanges(page, changes));
+        if (mainError) throw mainError;
+        if (putBackError) {
+          failureType('Test-data issue', 'the case passed, but putting back what it changed did not fully work — see the clean-up list');
+          throw putBackError;
+        }
       }
-      actual(`All ${r.steps.length} steps done; every check passed.`);
+      actual(`All ${main.length} steps done; every check passed${putBack.length ? `; ${putBack.length} put-back step(s) done` : ''}.`);
     });
   }
 });
