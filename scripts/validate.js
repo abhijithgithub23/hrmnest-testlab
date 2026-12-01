@@ -476,6 +476,21 @@ async function apiChecks() {
       assert.equal((await call('GET', `/api/cases/${caseId}`)).body.autoRun.ready, false);
       assert.equal((await call('GET', '/api/cases/SMK-LGN-01')).body.autoRun.hasSpec, true);
     });
+    // Tester, 1-Dec-2026: "we can't always wait for IST" — attendance follows the employee's branch time zone
+    await check('clock steps: "Set the … branch time to …" and "Move the Employee to the … branch" are understood; the zone picked has that time now, never going back a day', () => {
+      const { parseStep } = require('../utils/caseSteps');
+      const { pickZone, restoreGoesBack } = require('../utils/branchTime');
+      assert.deepEqual((({ action, branch, time }) => ({ action, branch, time }))(parseStep('Set the "QA IST" branch time to "8:30"')), { action: 'branchTime', branch: 'QA IST', time: '08:30' });
+      assert.equal(parseStep('Move the Employee to the "QA IST" branch').action, 'moveEmployee');
+      assert.equal(parseStep('Set the "QA IST" branch time to "24:10"').ok, false);
+      const zones = ['(UTC+05:30) Asia/Kolkata', '(UTC+07:00) Asia/Bangkok', '(UTC-08:00) America/Los_Angeles', '(UTC+00:00) Europe/London'];
+      const now = new Date('2026-12-01T07:10:00Z');
+      const bkk = pickZone(zones, '14:05', { now, fromOffset: 330 });
+      assert.equal(bkk.option, '(UTC+07:00) Asia/Bangkok'); assert.equal(bkk.local, '14:10'); assert.equal(bkk.dayShift, 0);
+      assert.equal(pickZone(zones, '10:00', { now }), null, 'no zone within 20 minutes must give none');
+      assert.equal(pickZone(zones, '23:10', { now, fromOffset: 330 }).dayShift, -1, 'a zone in yesterday must be flagged (the runner refuses it)');
+      assert.equal(restoreGoesBack(330, 420, now), false); assert.equal(restoreGoesBack(330, 840, new Date('2026-12-01T12:00:00Z')), true);
+    });
     await check('step runner: a written case with runnable steps becomes Active on approval and joins the runs (never Production)', async () => {
       assert.equal((await call('POST', '/api/cases', { case_id: stepId, scenario: 'Validation: written case run by its steps', module: 'Leave', steps: goodSteps, expected: '"Leave submitted" is shown', suites: [sanityId] })).status, 200);
       const ap = (await call('GET', `/api/approvals?state=awaiting-approval&q=${stepId}`)).body.rows.find((r) => r.case_id === stepId);

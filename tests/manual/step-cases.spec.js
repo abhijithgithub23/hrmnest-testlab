@@ -13,6 +13,11 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { pickDate } = require('../../utils/datePicker');
 const { readiness, fillPlaceholders, dateValue } = require('../../utils/caseSteps');
+const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime');
+const { logCleanup } = require('../../utils/timeTravel');
+const { EmployeeListPage } = require('../../pages/EmployeeListPage');
+const { AddEmployeePage } = require('../../pages/AddEmployeePage');
+const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 
 const file = process.env.STEP_CASES_FILE;
@@ -67,8 +72,132 @@ async function signIn(page, role) {
   if (b) build(b);
 }
 
+// ---------- clock cases without waiting for IST (tester, 1-Dec-2026) ----------
+// Attendance follows the time zone of the employee's BRANCH. "Set the "QA IST" branch time to "08:30"" gives the
+// branch the time zone where it is about 08:30 now; "Move the Employee to the "QA IST" branch" puts the Run-as
+// Employee there. Both are undone at the end of the case (see restoreChanges), and every change is also written
+// to the clean-up list (Obsidian/Automation/Runs/Cleanup_Pending.md) with the annotation "Clean-up".
+const say = (type, description) => test.info().annotations.push({ type, description });
+
+/** Opens a branch's edit form (Organization › Branch) and returns its dialog and Time Zone list. */
+async function openBranchForm(page, branch) {
+  await page.goto('/app/organization/branches', { waitUntil: 'domcontentloaded' });
+  const row = page.locator('tbody tr').filter({ hasText: branch }).first();
+  await expect(row, `The branch "${branch}"`).toBeVisible({ timeout: 120_000 });
+  await row.click();
+  const dlg = page.locator('[role=dialog]').last();
+  const tz = dlg.locator('label').filter({ hasText: /Time Zone/i }).first().locator('xpath=following::*[@role="combobox"][1]');
+  await expect(tz, 'The branch form\'s "Time Zone" list').toBeVisible({ timeout: 60_000 });
+  return { dlg, tz };
+}
+
+/** Picks a Time Zone option and saves the branch. Returns the message shown. */
+async function saveBranchZone(page, dlg, tz, option) {
+  await tz.click();
+  await page.locator('[cmdk-item], [role=option]').filter({ hasText: option }).first().click();
+  const mark = await startToastLog(page);
+  await dlg.getByRole('button', { name: /^(Update|Save)$/i }).first().click();
+  return (await toastsSince(page, mark, 60_000, /Success|error|fail/i)).join(' / ');
+}
+
+async function setBranchTime(page, s, changes) {
+  await signIn(page, 'admin');
+  const { dlg, tz } = await openBranchForm(page, s.branch);
+  const original = (await tz.innerText()).trim();
+  await tz.click();
+  const options = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+  await page.keyboard.press('Escape');
+  const pick = pickZone(options, s.time, { fromOffset: offsetOf(original) });
+  if (!pick) {
+    failureType('Test-data issue', `no time zone has the time ${s.time} within 20 minutes right now — run the case again later`);
+    throw new Error(`No time zone is at ${s.time} now (±20 min)`);
+  }
+  if (pick.dayShift < 0) {
+    // going back into yesterday re-opens a closed day for everyone in the branch (tester's method, 23-Nov)
+    failureType('Test-data issue', `${s.time} at "${s.branch}" is only reachable now by moving the branch back into yesterday (re-opens a closed day) — run the case again later the same day`);
+    throw new Error(`${s.time} is not reachable now without moving "${s.branch}" back a day`);
+  }
+  const msg = await saveBranchZone(page, dlg, tz, pick.option);
+  changes.push({ kind: 'zone', branch: s.branch, original, chosen: pick.option, offset: pick.offset });
+  say('Branch time', `"${s.branch}": time zone ${original} → ${pick.option}; its local time was ${pick.local} (asked ${s.time})${pick.dayShift ? `, its date moved ${pick.dayShift > 0 ? 'forward' : 'back'} ${Math.abs(pick.dayShift)} day` : ''}. Message: "${msg || 'none'}".`);
+  logCleanup(`Branch "${s.branch}" time zone set from "${original}" to "${pick.option}" for a clock case (local ${pick.local}). Restored at the end of the case when safe.`);
+}
+
+/** The Run-as Employee's name (Test Lab passes who the run signs in as, without passwords). */
+function runAsEmployeeName() {
+  let logins = []; try { logins = JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { /* none */ }
+  return (logins.find((l) => /^Employee$/i.test(l.role))?.name || process.env[`${String(process.env.ENV || '').toUpperCase()}_EMPLOYEE_NAME`] || '').trim();
+}
+
+/** Opens the employee's Edit page (Active Employees › the card's pencil) and returns the form. */
+async function openEmployeeEdit(page, name) {
+  await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
+  await new EmployeeListPage(page).searchFor(name);
+  await page.waitForTimeout(1500);
+  const card = page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
+  await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
+  await page.waitForURL(/editemployee/, { timeout: 120_000 });
+  await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
+  await page.waitForTimeout(2500);
+  return new AddEmployeePage(page);
+}
+
+async function saveEmployeeBranch(page, form, branch) {
+  await form.choose('Branch', branch);
+  const mark = await startToastLog(page);
+  await page.getByRole('button', { name: /^Update$/ }).last().click();
+  return (await toastsSince(page, mark, 60_000, /Success|Successfully|Error|required/i)).join(' / ');
+}
+
+async function moveEmployee(page, s, changes) {
+  const name = runAsEmployeeName();
+  if (!name) {
+    failureType('Test-data issue', 'the Run-as Employee\'s name is not known — check the login in My HRMNest logins (Check again)');
+    throw new Error('The Run-as Employee has no name');
+  }
+  await signIn(page, 'admin');
+  const form = await openEmployeeEdit(page, name);
+  const original = (await (await form.dropdown('Branch')).innerText()).trim();
+  if (original === s.branch) { say('Employee branch', `${name} is already in "${s.branch}".`); return; }
+  const msg = await saveEmployeeBranch(page, form, s.branch);
+  if (!/Success/i.test(msg)) {
+    failureType('Test-data issue', `moving ${name} to "${s.branch}" was not saved: "${msg || 'no message'}"`);
+    throw new Error(`Moving ${name} to "${s.branch}" was not saved`);
+  }
+  changes.push({ kind: 'employee', name, original, branch: s.branch });
+  say('Employee branch', `${name}: branch "${original}" → "${s.branch}". Message: "${msg}".`);
+  logCleanup(`Employee ${name} moved from branch "${original}" to "${s.branch}" for a clock case. Put back at the end of the case.`);
+}
+
+/** Undoes the case's branch changes, newest first. A zone that would jump back into a closed day stays, listed for the tester. */
+async function restoreChanges(page, changes) {
+  if (!changes.length) return;
+  await signIn(page, 'admin').catch(() => {});
+  for (const c of [...changes].reverse()) {
+    try {
+      if (c.kind === 'employee') {
+        const msg = await saveEmployeeBranch(page, await openEmployeeEdit(page, c.name), c.original);
+        say('Restored', `${c.name} back to branch "${c.original}" ("${msg || 'no message'}").`);
+        logCleanup(`Employee ${c.name} put back in branch "${c.original}" ("${msg || 'no message'}").`);
+      } else if (restoreGoesBack(offsetOf(c.original), c.offset)) {
+        say('Not restored', `"${c.branch}" stays at ${c.chosen}: going back to ${c.original} now would re-open a closed day. See the clean-up list.`);
+        logCleanup(`NOT restored: branch "${c.branch}" is still at "${c.chosen}". Put it back to "${c.original}" once that zone has reached the same date.`);
+      } else {
+        const { dlg, tz } = await openBranchForm(page, c.branch);
+        const msg = await saveBranchZone(page, dlg, tz, c.original);
+        say('Restored', `"${c.branch}" back to ${c.original} ("${msg || 'no message'}").`);
+        logCleanup(`Branch "${c.branch}" time zone put back to "${c.original}".`);
+      }
+    } catch (err) {
+      say('Not restored', `${c.kind === 'employee' ? `${c.name}'s branch` : `"${c.branch}" time zone`}: ${err.message.split('\n')[0]}`);
+      logCleanup(`COULD NOT put back automatically: ${c.kind === 'employee' ? `employee ${c.name} → branch "${c.original}"` : `branch "${c.branch}" → time zone "${c.original}"`}. Please do it by hand.`);
+    }
+  }
+}
+
 /** Runs one parsed step. */
-async function runStep(page, s, random) {
+async function runStep(page, s, random, changes = []) {
   const v = (x) => fillPlaceholders(x, new Date(), random);   // one {random} per case, so a name typed twice matches
   switch (s.action) {
     case 'signIn': return signIn(page, s.role);
@@ -117,6 +246,8 @@ async function runStep(page, s, random) {
     case 'checkUrl': return expect(page).toHaveURL(new RegExp(String(v(s.text)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     case 'wait': return page.waitForTimeout(s.seconds * 1000);
     case 'press': return page.keyboard.press(s.key);
+    case 'branchTime': return setBranchTime(page, s, changes);
+    case 'moveEmployee': return moveEmployee(page, s, changes);
     default: throw new Error(`Unknown step: ${s.line}`);
   }
 }
@@ -133,16 +264,23 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
         throw new Error('The steps need details before they can run automatically (see the case in Test Lab).');
       }
       const random = String(Math.floor(1000 + Math.random() * 9000));
-      for (const s of r.steps) {
-        await test.step(s.line, async () => {
-          try { await runStep(page, s, random); } catch (err) {
-            // a check that did not pass = what the tester expected did not happen
-            if (/^check/.test(s.action) && !test.info().annotations.some((a) => a.type === 'Failure type')) {
-              failureType('Application defect (to confirm)', `the check "${s.line}" did not pass`);
+      const changes = [];          // branch time zones and employee moves made by this case — undone at the end
+      // a clock case signs in several times and saves twice more to put things back: more time than the usual 5 min
+      if (r.steps.some((s) => ['branchTime', 'moveEmployee'].includes(s.action))) test.setTimeout(15 * 60_000);
+      try {
+        for (const s of r.steps) {
+          await test.step(s.line, async () => {
+            try { await runStep(page, s, random, changes); } catch (err) {
+              // a check that did not pass = what the tester expected did not happen
+              if (/^check/.test(s.action) && !test.info().annotations.some((a) => a.type === 'Failure type')) {
+                failureType('Application defect (to confirm)', `the check "${s.line}" did not pass`);
+              }
+              throw err;
             }
-            throw err;
-          }
-        });
+          });
+        }
+      } finally {
+        if (changes.length) await test.step('Put back the branch time zones and the employee\'s branch', () => restoreChanges(page, changes));
       }
       actual(`All ${r.steps.length} steps done; every check passed.`);
     });

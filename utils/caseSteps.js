@@ -14,6 +14,10 @@
 //   Check that the page address contains "/leave/leavestatus"
 //   Wait 3 seconds                         Press Enter | Escape | Tab
 //
+// Clock cases without waiting for IST (tester, 1-Dec-2026 — attendance follows the employee's branch time zone):
+//   Set the "QA IST" branch time to "08:30"     (the branch gets the time zone where it is about 08:30 now)
+//   Move the Employee to the "QA IST" branch    (your Run-as Employee; put back at the end of the case)
+//
 // Test data placeholders: {today}, {today+N}, {today-N}, {workday+N} (first Monday–Friday at least
 // N days ahead), {random} (4 digits, for unique names such as "QA-{random}").
 //
@@ -27,6 +31,10 @@ const CLICK_ROLES = { button: 'button', link: 'link', tab: 'tab', option: 'optio
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
   [/^sign in as (?:the |an? )?(admin|employee)\b\.?$/i, (m) => ({ action: 'signIn', role: ROLES[m[1].toLowerCase()] })],
+  // before "Open …", which would otherwise not match these anyway
+  [/^set (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+(?:time|clock)\s+to\s+"(\d{1,2}):(\d{2})"\.?$/i,
+    (m) => (Number(m[2]) < 24 && Number(m[3]) < 60 ? { action: 'branchTime', branch: m[1], time: `${m[2].padStart(2, '0')}:${m[3]}` } : null)],
+  [/^move (?:the\s+)?employee\s+to\s+(?:the\s+)?"([^"]+)"\s+branch\.?$/i, (m) => ({ action: 'moveEmployee', branch: m[1] })],
   [/^(?:open|go to)\s+(?:the\s+)?(.+?)\.?$/i, (m) => {
     const target = m[1].trim().replace(/^"|"$/g, '');
     if (/^(\/|https?:\/\/)/i.test(target)) return { action: 'open', url: target };
@@ -72,6 +80,8 @@ const HINTS = {
   look: 'Check that "Leave submitted" is visible',
   see: 'Check that "Leave submitted" is visible',
   wait: 'Wait 3 seconds',
+  set: 'Set the "QA IST" branch time to "08:30"',
+  move: 'Move the Employee to the "QA IST" branch',
 };
 const DEFAULT_HINT = 'one of: Sign in as Admin · Open … · Click the "…" button · Enter "…" in the "…" field · Choose "…" in the "…" field · Pick the date "…" in the "…" field · Check that "…" is visible';
 
