@@ -123,7 +123,7 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
     // Failed → the tester is informed first (Failed cases list); a bug is created only on their choice
     if (autoBugs && status === 'Fail') {
       const r = recordFailure({ caseId: t.id, environment: env, build: s.build, buildId, actual: t.actual, expected: t.expected,
-        steps: t.steps, failureType: t.failureType, runId, source: 'automation', logins: s.logins });
+        steps: t.steps, failureType: t.failureType, runId, source: 'automation', logins: s.logins, browser: s.browser || '' });
       // the screenshot and video Playwright took of the failure: kept with the result and the failure (→ the bug)
       saveRunEvidence(runId, t.id, info.lastInsertRowid, r.reviewId);
       bugs.push({ caseId: t.id, ...r });

@@ -39,6 +39,26 @@ route('GET', '/api/bugs', 'bugs.view', ({ res, query }) => {
   sendJson(res, 200, rows);
 });
 
+/** The bug in the team's report template (bug page and "Copy bug report"). */
+route('GET', '/api/bugs/:id/report', 'bugs.view', ({ res, params }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ? OR ado_id = ?', params.id, params.id);
+  if (!bug) throw new HttpError(404, 'Bug not found.');
+  const { bugReportFields, bugReportText } = require('../bugReport');
+  sendJson(res, 200, { fields: bugReportFields(bug), text: bugReportText(bug) });
+});
+
+/**
+ * The template fields a tester fills by hand: Feature, Browser, Remarks. Written directly (not through the
+ * ADO-synced fields), so editing them never looks like a change made in ADO.
+ */
+route('PUT', '/api/bugs/:id/report', 'bugs.import', ({ res, params, body, user }) => {
+  const bug = get('SELECT * FROM bugs WHERE id = ?', params.id); if (!bug) throw new HttpError(404, 'Bug not found.');
+  const v = (k) => (body[k] === undefined ? bug[k] : String(body[k]).trim().slice(0, k === 'remarks' ? 2000 : 120));
+  run('UPDATE bugs SET feature = ?, browser = ?, remarks = ? WHERE id = ?', v('feature'), v('browser'), v('remarks'), bug.id);
+  audit(user, 'bug.report', 'bug', bug.id, { feature: v('feature'), browser: v('browser') });
+  sendJson(res, 200, { ok: true });
+});
+
 route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   const bug = get('SELECT * FROM bugs WHERE id = ? OR ado_id = ?', params.id, params.id);
   if (!bug) throw new HttpError(404, 'Bug not found.');
@@ -57,7 +77,8 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
 });
 
 // expected_result / actual_result: own fields since 30-Nov-2026 (columns added in server/autobug.js); an ADO import without them keeps what is there
-const BUG_FIELDS = ['title', 'description', 'repro_steps', 'expected_result', 'actual_result', 'module', 'severity', 'priority', 'assigned_to', 'ado_state', 'found_in_build', 'fixed_in_build'];
+const BUG_FIELDS = ['title', 'description', 'repro_steps', 'expected_result', 'actual_result', 'module', 'severity', 'priority', 'assigned_to', 'ado_state', 'found_in_build', 'fixed_in_build',
+  'feature', 'browser', 'remarks'];   // bug report template (1-Dec-2026)
 
 /** Inserts or updates a bug by ADO id. Returns 'added' | 'updated' | 'unchanged'. */
 function upsertBug(data, source) {
@@ -150,6 +171,7 @@ route('POST', '/api/bugs', 'bugs.import', ({ res, body, user }) => {
     body.ado_id ? 'ado' : 'manual');
     bugId = body.ado_id ? get('SELECT id FROM bugs WHERE ado_id = ?', String(body.ado_id).trim()).id : get('SELECT id FROM bugs ORDER BY id DESC LIMIT 1').id;
     if (where) run("UPDATE bugs SET last_failed_env = ?, last_failed_build = ?, last_failed_at = datetime('now') WHERE id = ?", build.environment, build.build_number, bugId);
+    run("UPDATE bugs SET reported_by = COALESCE(NULLIF(reported_by, ''), ?) WHERE id = ?", user.name || '', bugId);   // template: Reported By
     const bug = get('SELECT * FROM bugs WHERE id = ?', bugId);
     if (linkCase) {
       caseId = linkCase;

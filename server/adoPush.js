@@ -72,16 +72,25 @@ function severityFor(sev, allowed) {
   return word ? list.find((v) => new RegExp(`\\b${word}\\b`, 'i').test(v)) || null : null;
 }
 
-/** The text of the ADO bug: how to reproduce, expected and actual result, notes, and our hidden reference. */
+/**
+ * The text of the ADO bug, in the team's bug report template (tester, 1-Dec-2026; server/bugReport.js):
+ * Module, Feature, Steps to Reproduce, Expected / Actual Result, Severity, Priority, Environment, Build,
+ * Browser, Reported By / Date, Attachment/Link, Remarks — then notes and our hidden reference.
+ * Bug ID, Bug Summary and Status are ADO's own (its ID, the Title, the State).
+ */
 function reproHtml(bug, user, ref, notes) {
-  // the line saying the bug was not sent to ADO is about Test Lab, not about the product
-  const description = String(bug.description || '').split('\n').filter((l) => !/not sent to ado/i.test(l)).join('\n').trim();
+  const { bugReportFields } = require('./bugReport');
+  const fields = bugReportFields({ ...bug, reported_by: bug.reported_by || user.name });
+  const value = (label) => fields.find((x) => x.label === label)?.value || '';
+  const line = (label) => `<div><b>${label}:</b> ${html(value(label) || '-')}</div>`;
   const part = (title, text) => (String(text || '').trim() ? `<div><b>${title}</b></div><div>${html(String(text).trim())}</div><br>` : '');
   return [
-    part('Description', description),
-    part('How to reproduce', bug.repro_steps),
-    part('Expected result', bug.expected_result),
-    part('Actual result', bug.actual_result),
+    line('Module'), line('Feature'), '<br>',
+    part('Steps to Reproduce', value('Steps to Reproduce')),
+    part('Expected Result', value('Expected Result')),
+    part('Actual Result', value('Actual Result')),
+    line('Severity'), line('Priority'), line('Environment'), line('Build'), line('Browser'),
+    line('Reported By'), line('Reported Date'), line('Attachment/Link'), line('Remarks'), '<br>',
     notes.length ? part('Notes', notes.join('\n')) : '',
     `<div style="color:#888;font-size:11px">Raised from HRMNest Test Lab by ${html(user.name)} · Test Lab ref: ${html(ref)}</div>`,
   ].join('');

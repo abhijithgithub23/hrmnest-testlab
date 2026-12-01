@@ -380,6 +380,23 @@ async function apiChecks() {
       assert.deepEqual(JSON.parse(bug.found_logins).map((l) => `${l.role}|${l.organisation}`), ['Admin (Owner)|orga', 'Employee|orgb', 'QA organisation · Admin|']);
       assert.ok((await call('GET', '/api/bugs')).body.find((b) => b.id === bugId)?.found_logins, 'the bug list does not carry the data it was found with');
     });
+    await check('bug report template: every field in the team\'s order; Feature / Browser / Remarks saved; Reported By and Date filled; copy text', async () => {
+      const r = await call('POST', '/api/bugs', { title: 'Validation: early check-in is not blocked', module: 'Attendance', feature: 'Employee Check-in', browser: 'Chrome',
+        remarks: 'validation remark', repro_steps: '1. Login as Admin.\n2. Enable Block Early Check-in.', expected_result: 'Check-in refused', actual_result: 'Check-in allowed',
+        severity: 'High', priority: 'P1', environment: 'US13', attachments: [PNG('template.png')] });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      const rep = (await call('GET', `/api/bugs/${r.body.id}/report`)).body;
+      assert.deepEqual(rep.fields.map((x) => x.label), ['Bug ID', 'Module', 'Feature', 'Bug Summary', 'Steps to Reproduce', 'Expected Result', 'Actual Result',
+        'Severity', 'Priority', 'Environment', 'Build', 'Browser', 'Status', 'Reported By', 'Reported Date', 'Attachment/Link', 'Remarks']);
+      const v = Object.fromEntries(rep.fields.map((x) => [x.label, x.value]));
+      assert.equal(v['Bug ID'], `L${r.body.id}`); assert.equal(v.Feature, 'Employee Check-in'); assert.equal(v.Browser, 'Chrome'); assert.equal(v.Environment, 'US13');
+      assert.equal(v['Steps to Reproduce'], '1. Login as Admin.\n2. Enable Block Early Check-in.');
+      assert.match(v['Reported By'], /^Validation/); assert.match(v['Reported Date'], /^\d\d-\d\d-\d{4}$/); assert.equal(v.Remarks, 'validation remark');
+      assert.match(rep.text, /^Bug ID: L\d+\nModule: Attendance\nFeature: Employee Check-in\nBug Summary: Validation: early check-in is not blocked\nSteps to Reproduce:\n\n1\. Login as Admin\./);
+      assert.equal((await call('PUT', `/api/bugs/${r.body.id}/report`, { feature: 'Check-in', browser: 'Edge', remarks: '' })).status, 200);
+      const v2 = Object.fromEntries((await call('GET', `/api/bugs/${r.body.id}/report`)).body.fields.map((x) => [x.label, x.value]));
+      assert.deepEqual([v2.Feature, v2.Browser, v2.Remarks], ['Check-in', 'Edge', '']);
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);
@@ -558,8 +575,13 @@ async function apiChecks() {
         assert.equal(f['System.Title'], manualBug.title);
         assert.equal(f['Microsoft.VSTS.Common.Priority'], 2); assert.equal(f['Microsoft.VSTS.Common.Severity'], '2 - High');
         assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /1\. Open Leave<br>2\. Look at the balance/);
-        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Expected result<\/b><\/div><div>Balance 4/);
-        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Actual result<\/b><\/div><div>Balance 5/);
+        // the team's bug report template (1-Dec-2026): its labels and order
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Expected Result<\/b><\/div><div>Balance 4/);
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Actual Result<\/b><\/div><div>Balance 5/);
+        const order = ['Module:', 'Feature:', 'Steps to Reproduce', 'Expected Result', 'Actual Result', 'Severity:', 'Priority:', 'Environment:', 'Build:', 'Browser:', 'Reported By:', 'Reported Date:', 'Attachment/Link:', 'Remarks:']
+          .map((label) => f['Microsoft.VSTS.TCM.ReproSteps'].indexOf(`<b>${label}`));
+        assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1])), `template order: ${order.join(', ')}`);
+        assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /<b>Environment:<\/b> US13/);
         assert.match(f['Microsoft.VSTS.TCM.ReproSteps'], /Test Lab ref: TL-[0-9a-f]+-L\d+/);
         assert.match(f['Microsoft.VSTS.Build.FoundIn'], /^US13 \S+/);
         assert.equal(item.relations.filter((x) => x.rel === 'AttachedFile').length, 1, 'the proof is not attached');

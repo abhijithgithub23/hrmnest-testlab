@@ -187,6 +187,8 @@ function showPushResults(results) {
 TL.openBug = async (id, onChange, { synced = false } = {}) => {
   let b;
   try { b = await api(`/api/bugs/${encodeURIComponent(id)}`); } catch (err) { return toast(`Bug ${id}: ${err.message}`, true); }
+  // the team's bug report template (1-Dec-2026): the same order and labels as "Copy bug report" and ADO
+  const rep = await api(`/api/bugs/${b.id}/report`).catch(() => null);
   const f = (label, value) => `<div class="field"><span>${label}</span><span class="pre">${esc(value) || '<span class="muted">—</span>'}</span></div>`;
   openDrawer(`
     <div class="d-head" data-bug="${b.id}"><div><div class="cid">Bug ${esc(b.ado_id || 'L' + b.id)}</div><h2>${esc(b.title)}</h2>
@@ -195,17 +197,19 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
       ${can('ado.write') && !b.ado_id && !String(b.last_retest || '').startsWith('Verified') ? '<button class="btn btn-sm" id="pushOne">⬆ Push to ADO</button>' : ''}
       ${can('retest.execute') ? '<button class="btn btn-primary btn-sm" id="doRetest">Retest</button>' : ''}<button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
-      <section class="stack">${f('Module', b.module)}${f('Severity', b.severity)}${f('Priority', b.priority)}${f('Assigned to', b.assigned_to)}
+      ${rep ? `<section class="bug-report"><div class="row"><h3 style="margin:0">Bug report</h3><span class="spacer"></span>
+          ${can('bugs.import') ? '<button class="btn btn-sm" id="editReport" title="Feature, Browser, Remarks">✎ Edit</button>' : ''}
+          <button class="btn btn-sm" id="copyReport" title="Copies the report in the team template, ready to paste">📋 Copy bug report</button></div>
+        <dl class="report-grid">${rep.fields.map((x) => `<dt>${esc(x.label)}</dt><dd class="${x.block ? 'pre' : ''}${x.label === 'Actual Result' ? ' actual' : ''}">${esc(x.value) || '<span class="muted">-</span>'}</dd>`).join('')}</dl></section>` : ''}
+      <section class="stack"><h3 style="margin:0">ADO and data</h3>${f('Assigned to', b.assigned_to)}
         ${b.ado_url ? `<div class="field"><span>In ADO</span><span><a href="${esc(b.ado_url)}" target="_blank" rel="noopener">#${esc(b.ado_id)} ↗</a> · <span class="tag">${esc(b.ado_state || '—')}</span>${b.ado_pushed_at ? ` <small class="muted">pushed ${fmtDate(b.ado_pushed_at)}</small>` : ''}</span></div>`
     : b.ado_id ? f('ADO state', b.ado_state) : f('In ADO', 'Not yet')}
         ${b.ado_sync_note ? `<div class="banner warn">⚠ <div>${esc(b.ado_sync_note)}</div></div>` : ''}
         ${(b.adoHistory || []).length ? `<details><summary class="muted">ADO history (${b.adoHistory.length})</summary><div class="history" style="margin-top:6px">${b.adoHistory.map((h) => `
           <div class="row"><span class="tag">${esc(h.from_state || (h.source === 'push' ? 'pushed' : '—'))}</span>→<span class="tag">${esc(h.to_state)}</span>
-            <small class="muted">${esc(h.changed_by || '')}${h.source === 'push' ? ' · from Test Lab' : ''} · ${fmtDate(h.changed_at || h.seen_at)}</small></div>`).join('')}</div></details>` : ''}${f('Found in build', b.found_in_build)}${b.found_logins ? `<div class="field"><span>Found with</span><span>${loginTags(b.found_logins)}</span></div>` : ''}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced ? fmtDate(b.last_synced) : '')}</section>
-      <section><h3>Description</h3><div class="pre">${esc(b.description) || '<span class="muted">—</span>'}</div></section>
-      <section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
-      ${b.expected_result || b.actual_result ? `<section><h3>Expected result</h3><div class="pre">${esc(b.expected_result) || '<span class="muted">—</span>'}</div></section>
-      <section><h3>Actual result</h3><div class="pre" style="color:var(--fail)">${esc(b.actual_result) || '<span class="muted">—</span>'}</div></section>` : ''}
+            <small class="muted">${esc(h.changed_by || '')}${h.source === 'push' ? ' · from Test Lab' : ''} · ${fmtDate(h.changed_at || h.seen_at)}</small></div>`).join('')}</div></details>` : ''}${b.found_logins ? `<div class="field"><span>Found with</span><span>${loginTags(b.found_logins)}</span></div>` : ''}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced ? fmtDate(b.last_synced) : '')}</section>
+      ${b.description ? `<details><summary class="muted">Test Lab notes</summary><div class="pre" style="margin-top:6px">${esc(b.description)}</div></details>` : ''}
+      ${rep ? '' : `<section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>`}
       ${b.source === 'auto' || (b.evidence || []).length ? `<section><h3>Evidence (${(b.evidence || []).length})</h3>${evidenceHtml(b.evidence) || '<p class="evidence-missing">No screenshot or recording saved with this bug.</p>'}</section>` : ''}
       <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
         ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
@@ -220,6 +224,23 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
     </div>`);
   $('#doRetest')?.addEventListener('click', () => openRetest(b, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
   $('#pushOne')?.addEventListener('click', () => openPushToAdo({ ids: [b.id] }, async () => { await onChange?.(); TL.openBug(b.id, onChange); }));
+  // 📋 the report in the team template, ready to paste (ADO, Teams, mail)
+  $('#copyReport')?.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(rep.text); toast('Bug report copied — paste it anywhere.'); }
+    catch { openModal('Bug report', `<textarea readonly style="min-height:360px;font-family:inherit">${esc(rep.text)}</textarea>`, {}); }
+  });
+  // ✎ the template fields a tester fills by hand (Feature, Browser, Remarks)
+  $('#editReport')?.addEventListener('click', () => {
+    const browsers = ['', 'Chromium', 'Chrome', 'Edge', 'Firefox', 'Safari'];
+    openModal(`Bug ${b.ado_id || 'L' + b.id} — report details`, `
+      <label>Feature<input name="feature" value="${esc(b.feature || '')}" placeholder="e.g. Employee Check-in"></label>
+      <label>Browser<select name="browser">${browsers.map((x) => `<option value="${x}" ${x === (b.browser || '') ? 'selected' : ''}>${x || '—'}</option>`).join('')}</select></label>
+      <label>Remarks<textarea name="remarks" placeholder="-">${esc(b.remarks || '')}</textarea></label>`, {
+      submitLabel: 'Save', onSubmit: async (fd) => {
+        await api(`/api/bugs/${b.id}/report`, { feature: fd.get('feature'), browser: fd.get('browser'), remarks: fd.get('remarks') }, 'PUT');
+        toast('Saved.'); TL.openBug(b.id, onChange);
+      } });
+  });
   // "Send to ADO": the latest retest could not be sent (not connected, ADO unreachable, or ADO changed the bug meanwhile)
   $$('#drawer [data-send-ado]').forEach((btn) => btn.addEventListener('click', async () => {
     btn.disabled = true; btn.textContent = 'Sending…';
@@ -399,16 +420,22 @@ function openImportCsv(onDone) {
 function openBugForm(onDone) {
   const build = currentBuild();
   openModal('Add bug', `
-    <div class="field"><span>Found on</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
-    <label>Title *<input name="title" required placeholder="e.g. Half-day Casual Leave deducts a full day"></label>
-    <div class="grid-2"><label>Module *<input name="module" required placeholder="e.g. Leave"></label>
-      <label>Assigned to<input name="assigned_to"></label>
-      <label>Severity<select name="severity">${['High', 'Medium', 'Low'].map((s) => `<option ${s === 'Medium' ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-      <label>Priority<select name="priority">${['P0', 'P1', 'P2', 'P3'].map((p) => `<option ${p === 'P1' ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
-    <label>Steps to reproduce *<textarea name="repro_steps" required style="min-height:100px" placeholder="1. Sign in as …&#10;2. Open …&#10;3. …"></textarea></label>
-    <div class="grid-2"><label>Expected result *<textarea name="expected_result" required></textarea></label><label>Actual result *<textarea name="actual_result" required></textarea></label></div>
-    <label>Proof: screenshot or screen recording * <small class="muted">(required — saved with the bug)</small><input type="file" id="bugFiles" multiple accept="${EVIDENCE_ACCEPT}"></label>
-    <label>Description <small class="muted">(optional)</small><textarea name="description"></textarea></label>
+    <p class="muted" style="margin:0;font-size:12.5px">In the team's bug report template. Environment, Build, Status, Reported By and Reported Date are filled in by Test Lab.</p>
+    <div class="field"><span>Environment · Build</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+    <div class="grid-2"><label>Module *<input name="module" required placeholder="e.g. Attendance"></label>
+      <label>Feature<input name="feature" placeholder="e.g. Employee Check-in"></label></div>
+    <label>Bug Summary *<input name="title" required placeholder="e.g. Early check-in is not blocked for fixed shift employees."></label>
+    <label>Steps to Reproduce *<textarea name="repro_steps" required style="min-height:100px" placeholder="1. Login as Admin.&#10;2. Enable Block Early Check-in.&#10;3. …"></textarea></label>
+    <div class="grid-2"><label>Expected Result *<textarea name="expected_result" required placeholder="The employee should not be allowed to check in before the permitted time."></textarea></label>
+      <label>Actual Result *<textarea name="actual_result" required placeholder="The employee can check in before the permitted time."></textarea></label></div>
+    <div class="grid-2">
+      <label>Severity<select name="severity">${['Critical', 'High', 'Medium', 'Low'].map((s) => `<option ${s === 'Medium' ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>Priority<select name="priority">${['P0', 'P1', 'P2', 'P3'].map((p) => `<option ${p === 'P1' ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+      <label>Browser<select name="browser">${['Chrome', 'Edge', 'Firefox', 'Safari', 'Chromium'].map((x) => `<option>${x}</option>`).join('')}</select></label>
+      <label>Assigned to<input name="assigned_to"></label></div>
+    <label>Attachment: screenshot or screen recording * <small class="muted">(required — saved with the bug)</small><input type="file" id="bugFiles" multiple accept="${EVIDENCE_ACCEPT}"></label>
+    <label>Remarks <small class="muted">(optional)</small><textarea name="remarks" placeholder="-"></textarea></label>
+    <label>Notes for Test Lab <small class="muted">(optional, not part of the report)</small><textarea name="description"></textarea></label>
     <section class="panel stack" style="box-shadow:none;background:#fafcfb">
       <b>Regression test case for this bug</b>
       <small class="muted">So the fix is checked on every build. Link a case that already covers it, or let Test Lab create one.</small>

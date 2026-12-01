@@ -184,6 +184,8 @@ class SummaryReporter {
     const count = (s) => this.rows.filter((r) => r.status === s).length;
     const summary = {
       environment: (process.env.ENV || 'us13').toUpperCase(),
+      // the browser of the run (bug report template "Browser")
+      browser: ({ chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' })[process.env.RUN_BROWSER || 'chromium'] || process.env.RUN_BROWSER,
       // who the run signed in as, per role, with the organisation (Test Lab runs; usernames only, never a password)
       logins: (() => { try { return JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { return []; } })(),
       build,

@@ -122,6 +122,13 @@ nav a.active .count { background: #fff; }
 /* who a run signed in as: role · name · organisation */
 .login-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .login-tags .tag { font-size: 11.5px; }
+/* bug page: the team's bug report template */
+.bug-report { border: 1px solid var(--line, #dfe5e3); border-radius: 12px; padding: 12px 14px; }
+.report-grid { display: grid; grid-template-columns: 150px 1fr; gap: 6px 12px; margin: 10px 0 0; }
+.report-grid dt { color: var(--ink-2, #555); font-size: 13px; font-weight: 600; }
+.report-grid dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.report-grid dd.actual { color: var(--fail); }
+@media (max-width: 560px) { .report-grid { grid-template-columns: 1fr; } .report-grid dd { margin-bottom: 6px; } }
 /* rerun / retest: which data (same as the failure or bug, my current, other) */
 .data-choice { display: flex; flex-direction: column; gap: 6px; }
 .choice-line { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; border: 1px solid var(--line, #dfe5e3); border-radius: 10px; padding: 8px 10px; cursor: pointer; }

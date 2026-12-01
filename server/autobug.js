@@ -40,6 +40,12 @@ for (const sql of [
   "ALTER TABLE bugs ADD COLUMN found_logins TEXT DEFAULT ''",
   // … and the data an automated retest ran with
   "ALTER TABLE retests ADD COLUMN run_logins TEXT DEFAULT ''",
+  // 1-Dec-2026: the team's bug report template (Bug ID, Module, Feature, Summary, Steps, Expected, Actual,
+  // Severity, Priority, Environment, Build, Browser, Status, Reported By / Date, Attachment, Remarks)
+  "ALTER TABLE bugs ADD COLUMN feature TEXT DEFAULT ''",
+  "ALTER TABLE bugs ADD COLUMN browser TEXT DEFAULT ''",
+  "ALTER TABLE bugs ADD COLUMN reported_by TEXT DEFAULT ''",
+  "ALTER TABLE bugs ADD COLUMN remarks TEXT DEFAULT ''",
 ]) { try { run(sql); } catch { /* column already there */ } }
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.enabled', 'on')");
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.skipTypes', 'Environment issue, Test-data issue, Automation script failure')");
@@ -59,6 +65,8 @@ try { run("ALTER TABLE failure_reviews ADD COLUMN steps TEXT DEFAULT ''"); } cat
 // who the failing run signed in as, per role, with the organisation (JSON list; usernames only) — 1-Dec-2026:
 // when a failure comes from the data (wrong organisation, old login), the tester sees it and reruns with other data
 try { run("ALTER TABLE failure_reviews ADD COLUMN run_logins TEXT DEFAULT ''"); } catch { /* already there */ }
+// the browser of the failing run (bug report template "Browser") — added here, after the table exists
+try { run("ALTER TABLE failure_reviews ADD COLUMN browser TEXT DEFAULT ''"); } catch { /* already there */ }
 
 const OPEN = "('new', 'reproducing')";
 
@@ -70,19 +78,20 @@ function recordFailure(f) {
   const env = String(f.environment || '').toLowerCase();
   const open = get(`SELECT * FROM failure_reviews WHERE case_id = ? AND lower(environment) = ? AND status IN ${OPEN} ORDER BY id DESC LIMIT 1`, f.caseId, env);
   const steps = Array.isArray(f.steps) && f.steps.length ? JSON.stringify(f.steps.slice(0, 60)) : '';
+  const browser = String(f.browser || '');                        // the browser the failing run used
   const logins = Array.isArray(f.logins) && f.logins.length
     ? JSON.stringify(f.logins.map((l) => ({ role: l.role, username: l.username, name: l.name || '', organisation: l.organisation || '', source: l.source || '' })))
     : '';
   if (open) {
     // the latest failure wins: its actual result, expected result, steps and logins describe the bug best
     run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = ?, expected = COALESCE(NULLIF(?, ''), expected), steps = COALESCE(NULLIF(?, ''), steps),
-           run_logins = ?, failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
-      String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), steps, logins, f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
+           run_logins = ?, browser = ?, failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
+      String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), steps, logins, browser, f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
     return { reviewId: open.id, action: 'updated' };
   }
-  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type, steps, run_logins)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
-  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '', steps, logins);
+  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type, steps, run_logins, browser)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
+  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '', steps, logins, browser);
   return { reviewId: info.lastInsertRowid, action: 'new' };
 }
 
@@ -109,7 +118,7 @@ function decideBug(reviewId, user) {
   // the review line stores the server in lower case; bugs and retests show it as US13 / US3 / PRODUCTION
   const out = bugFromFailure({ caseId: r.case_id, environment: String(r.environment || '').toUpperCase(), build: r.build, buildId: r.build_id, actual: r.actual,
     expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true,
-    logins: r.run_logins || '' });
+    logins: r.run_logins || '', browser: r.browser || '' });
   if (out.bugId) {
     run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
     out.evidence = linkAttachments(evidence.map((a) => a.id), 'bug', out.bugId);   // saved with the bug report
@@ -252,6 +261,9 @@ function bugFromFailure(f) {
   }
   // the data the bug was found with: set when the bug is created; an older bug without it gets it now
   if (f.logins) run("UPDATE bugs SET found_logins = ? WHERE id = ? AND COALESCE(found_logins, '') = ''", String(f.logins), bugId);
+  // bug report template: Feature (from the test case), Browser (of the failing run), Reported By (the tester) — kept when already set
+  run(`UPDATE bugs SET feature = COALESCE(NULLIF(feature, ''), ?), browser = COALESCE(NULLIF(browser, ''), ?), reported_by = COALESCE(NULLIF(reported_by, ''), ?) WHERE id = ?`,
+    tc.feature || '', f.browser || '', f.userName || '', bugId);
 
   run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bugId, f.caseId, f.userId || null);
   const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");
