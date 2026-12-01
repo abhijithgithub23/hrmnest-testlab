@@ -445,6 +445,29 @@ async function apiChecks() {
       assert.ok(v.body.regression.some((o) => o.caseId === smoke.id && /stays in its own section/.test(o.action)), JSON.stringify(v.body.regression));
       assert.equal(await inRegression(smoke.id), false, 'Verified moved the original case into Regression');
     });
+    await check('Record steps: the forms are understood, and a "Recorded" result is stored as Recorded — never a failure', async () => {
+      const { parseStep } = require('../utils/caseSteps');
+      for (const l of ['Record the last message as "result"', 'Record "Spots" of the row with "QA X" as "spots"', 'Record the row with "QA X" as "row"',
+        'Record the "Shift Code" field as "code"', 'Record the loaded "attendance_report" data for "QA PSTDay" field "hours" as "hours"',
+        'Record whether "(+1)" is visible as "plus one"', 'Record whether the "Check In" button is enabled as "check in"']) {
+        const p = parseStep(l); assert.ok(p.ok && p.action === 'record', `not understood: ${l}`);
+      }
+      const smoke = (await call('GET', '/api/options')).body.cases.find((c) => c.phase === 'smoke');
+      const folder = 'us13_2026-12-01T12-00-00';
+      fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T12:00:00.000Z',
+        finished: '2026-12-01T12:00:20.000Z', overall: 'passed', totals: { passed: 0, failed: 0, skipped: 0, recorded: 1 },
+        tests: [{ id: smoke.id, name: 'x', status: 'Recorded', actual: 'All 3 steps done; every check passed. Recorded – awaiting ruling: result = "Saved".', failureType: '', durationSec: 3, steps: [], screenshot: '', video: '' }] }));
+      let exec;
+      for (let i = 0; i < 40 && !exec; i++) {
+        await new Promise((res) => setTimeout(res, 250));
+        exec = (await call('GET', `/api/cases/${smoke.id}`)).body.executions?.find((e) => e.run_id === folder);
+      }
+      assert.ok(exec, 'the recorded result was not stored');
+      assert.equal(exec.status, 'Recorded');
+      assert.ok(/awaiting ruling: result = "Saved"/.test(exec.actual_result), exec.actual_result);
+      assert.ok(!(await call('GET', '/api/failures')).body.some((f) => f.case_id === smoke.id && f.run_id === folder), 'a Recorded result reached Failed cases');
+    });
     await check('a case LISTED in Regression runs in Regression runs too (not only cases tagged @regression)', async () => {
       const regId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
       const smoke = (await call('GET', '/api/options')).body.cases.find((c) => c.phase === 'smoke' && !(c.phases || []).includes('regression'));

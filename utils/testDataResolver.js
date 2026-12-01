@@ -34,7 +34,17 @@ const spanHours = (start, end) => { let d = minutes(end) - minutes(start); if (d
 const exact = (t) => new RegExp(`^\\s*${String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
 
 /** Saves a value through Test Lab (tester's own mapping, run's server + organisation). Silent when Test Lab is not reachable. */
+// what this run already found or created (name → value), shared by all its workers: a failed case restarts the
+// Playwright worker, which would otherwise start again from the test data as it was when the run began and
+// check — or create — the same item again (1-Dec-2026: one new QA IST branch per case)
+const runFile = () => (process.env.RUN_DIR ? require('path').join(process.env.RUN_DIR, 'test-data-this-run.json') : '');
+function readRunFile() { try { return JSON.parse(require('fs').readFileSync(runFile(), 'utf8')); } catch { return {}; } }
+function writeRunFile(name, value) {
+  if (!runFile()) return;
+  try { const m = readRunFile(); m[name.toLowerCase()] = value; require('fs').writeFileSync(runFile(), JSON.stringify(m, null, 2)); } catch { /* only a speed-up and a guard */ }
+}
 async function saveMapping(name, value, note, created) {
+  writeRunFile(name, value);
   if (!process.env.TESTLAB_API || !process.env.TESTLAB_RUN_TOKEN) return;
   try {
     await fetch(`${process.env.TESTLAB_API}/api/run-data/mapping`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -76,9 +86,12 @@ async function branchZoneText(page, name) {
   await br.open(); await search(page, name);
   const row = page.locator('tbody tr').filter({ has: page.locator('td').first().filter({ hasText: exact(name) }) }).first();
   if (!(await row.count())) return null;
-  await row.click(); await page.waitForTimeout(1500);
-  const text = (await br.timeZoneCombo.innerText().catch(() => '')).trim();
+  // the row opens with its 1st action icon (screen map, US13 1-Dec-2026: rows do not open on a click)
+  const edit = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)').first();
+  await ((await edit.count()) ? edit : row).click(); await page.waitForTimeout(1500);
+  const text = (await br.timeZoneCombo.innerText({ timeout: 15_000 }).catch(() => '')).trim();
   await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));
+  if (!text) throw new Error(`the branch "${name}" is in the list, but its time zone could not be read`);
   return text;
 }
 async function verifyBranch(page, req, name) { const z = await branchZoneText(page, name); return !!z && req.zone.label.test(z); }
@@ -267,6 +280,8 @@ const CREATE = { branch: createBranch, workingHours: createWorkingHours, shift: 
 async function resolveCaseData(page, names, data, opts) {
   const { signInAdmin, say = () => {}, logCleanup = () => {}, checked = new Set() } = opts;
   const order = resolutionOrder(names);
+  // found or created earlier in this run (by any worker): use it as checked
+  for (const [k, val] of Object.entries(readRunFile())) { data[k] = val; checked.add(k); }
   let signedIn = false;
   const admin = async () => { if (!signedIn) { await signInAdmin(); signedIn = true; } };
   for (const name of order) {
@@ -295,7 +310,15 @@ async function resolveCaseData(page, names, data, opts) {
     }
     // branch / working hours / shift / leave type / employee: check the mapped one, else create
     await admin();
-    if (have && await VERIFY[req.kind](page, req, have).catch(() => false)) { checked.add(key); say('Test data', `${req.name}: reused "${have}"`); continue; }
+    if (have) {
+      // a check that could not be done is NOT "missing": nothing is created then (1-Dec-2026 — a branch check that
+      // could not open the branch created a new QA IST branch on every run)
+      let ok;
+      try { ok = await VERIFY[req.kind](page, req, have); } catch (err) {
+        throw new DataIssue(`could not check "${have}" (${req.name}), so nothing was created: ${String(err.message).split('\n')[0]}`);
+      }
+      if (ok) { checked.add(key); writeRunFile(req.name, have); say('Test data', `${req.name}: reused "${have}"`); continue; }
+    }
     const value = await CREATE[req.kind](page, req, data, say, logCleanup);
     data[key] = value;
     await saveMapping(req.name, value, '', true);

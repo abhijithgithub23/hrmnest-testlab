@@ -18,6 +18,7 @@ TL.views.dashboard = async (root) => {
       ${kpi(d.totals.Fail || 0, 'Failed (this build)', 'fail')}
       ${kpi(d.totals.Blocked || 0, 'Blocked (this build)', 'block')}
       ${kpi(d.totals['Not Run'] || 0, 'Not run (this build)', 'notrun')}
+      ${d.totals.Recorded ? kpi(d.totals.Recorded, 'Recorded – awaiting ruling', 'notrun') : ''}
       ${kpi(d.pendingRetests, 'Pending retests', 'info', '#/retest')}
       ${kpi(d.verifiedBugs, 'Verified bugs', 'pass', '#/retest?view=verified')}
       ${kpi(d.regression.coveragePct + '%', `Regression coverage (${d.regression.cases} cases)`, 'brand', '#/suite/Regression')}

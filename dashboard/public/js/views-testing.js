@@ -35,7 +35,7 @@ async function caseTable(root, { suite, title, intro }) {
       <div class="filters">
         <input type="search" id="fQ" placeholder="Search ID, scenario or feature…">
         <select id="fModule"><option value="">All modules</option></select>
-        <select id="fStatus"><option value="">All statuses</option>${['Pass', 'Fail', 'Blocked', 'Not Run'].map((s) => `<option>${s}</option>`).join('')}</select>
+        <select id="fStatus"><option value="">All statuses</option>${['Pass', 'Fail', 'Blocked', 'Not Run', 'Recorded'].map((s) => `<option>${s}</option>`).join('')}</select>
         <select id="fPriority"><option value="">All priorities</option>${['P0', 'P1', 'P2', 'P3'].map((s) => `<option>${s}</option>`).join('')}</select>
         ${suite ? `<select id="fTester">${options(users, 'id', (u) => u.name, '', 'All testers')}</select>` : ''}
         <span class="spacer"></span>
@@ -55,7 +55,7 @@ async function caseTable(root, { suite, title, intro }) {
     const modules = [...new Set(rows.map((r) => r.module).filter(Boolean))].sort();
     $('#fModule').innerHTML = '<option value="">All modules</option>' + modules.map((m) => `<option ${m === st.module ? 'selected' : ''}>${esc(m)}</option>`).join('');
     if (suite) {
-      const s = { total: rows.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0 };
+      const s = { total: rows.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0, Recorded: 0 };
       rows.forEach((r) => { s[r.status === 'Skipped' ? 'Not Run' : r.status] = (s[r.status] || 0) + 1; });
       $('#suiteSummary').innerHTML = `<div class="row"><h2>${esc(suite.name)} · ${rows.length} cases</h2><span class="spacer"></span><small class="muted">${build ? esc(buildLabel(build)) : 'All builds'}</small></div><div style="margin-top:10px">${stackBar(s)}</div>`;
     } else {

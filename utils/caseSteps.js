@@ -101,6 +101,24 @@ const FORMS = [
     (m) => ({ action: 'allocate', shift: m[2], employee: m[3], date: m[4], mustSucceed: !m[1] })],
   [/^check that\s+"([^"]+)"\s+is\s+(offered|not offered)\s+for (?:the\s+)?"([^"]+)"\s+shift\s+on\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'checkOffered', employee: m[1], offered: !/not/i.test(m[2]), shift: m[3], date: m[4] })],
+  // Create Shift › Add Spots (screen map, US13 1-Dec-2026): a spot row on one weekday — the organisation's first
+  // department and designation unless named — optionally copied to other days ("every day" = all six others):
+  //   Add "1" spot on "Monday"      Add "2" spots on "Monday" for "IT" / "Designer" and copy them to every day
+  [/^add\s+"(\d+)"\s+spots?\s+on\s+"([A-Za-z]+)"(?:\s+for\s+"([^"]+)"\s*\/\s*"([^"]+)")?(?:\s+and copy (?:them|it) to\s+(?:"([^"]+)"|(every day|all days)))?\.?$/i,
+    (m) => ({ action: 'addSpots', count: Number(m[1]), day: m[2], department: m[3] || '', designation: m[4] || '', copyTo: m[6] ? 'all' : (m[5] || '') })],
+  // RECORD (1-Dec-2026): for results that are "undefined: record actual; ruling needed" — the value is written down,
+  // never judged. A case with Record steps and no failed check ends as "Recorded – awaiting ruling" (not Passed);
+  // after the ruling the Record step is replaced by a Check. The value can also be used later as {name}.
+  [/^record the last message as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'message', name: m[1] })],
+  [/^record (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+    (m) => ({ action: 'record', what: 'cell', column: m[1], row: m[2], name: m[3] })],
+  [/^record the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'row', row: m[1], name: m[2] })],
+  [/^record (?:the\s+)?"([^"]+)"\s+(?:field|value)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'field', field: m[1], name: m[2] })],
+  [/^record (?:the\s+)?(?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+field\s+"([\w.]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+    (m) => ({ action: 'record', what: 'data', source: m[1], who: m[2], field: m[3], name: m[4] })],
+  [/^record whether\s+"([^"]+)"\s+is (?:visible|shown)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'visible', text: m[1], name: m[2] })],
+  [/^record whether (?:the\s+)?"([^"]+)"(?:\s+(?:button|field|box|switch))?\s+is (?:enabled|disabled|on|off|ticked)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+    (m) => ({ action: 'record', what: 'state', text: m[1], name: m[2] })],
   [/^check that the last message (contains|does not contain)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkMessage', text: m[2], present: !/not/i.test(m[1]) })],
   // Leave › Leave Status (Admin View): the preset "Pending" chip is removed and another status chosen
   [/^show (?:the\s+)?(?:"([^"]+)"|leaves of every status|all statuses)(?:\s+leaves)?\s+in\s+(?:the\s+)?leave status\.?$/i,

@@ -10,7 +10,7 @@ const { retestDecision } = require('../workflow');
 /** Latest status of every case of a suite, for one build (or across builds). */
 function suiteBreakdown(suiteId, buildId) {
   const cases = all('SELECT case_id FROM suite_cases WHERE suite_id = ?', suiteId).map((c) => c.case_id);
-  const tally = { total: cases.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0 };
+  const tally = { total: cases.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0, Recorded: 0 };
   const latest = buildId
     ? all('SELECT case_id, status FROM executions WHERE id IN (SELECT MAX(id) FROM executions WHERE build_id = ? AND suite_id = ? GROUP BY case_id)', buildId, suiteId)
     : all('SELECT case_id, status FROM executions WHERE id IN (SELECT MAX(id) FROM executions WHERE suite_id = ? GROUP BY case_id)', suiteId);
@@ -124,9 +124,9 @@ route('GET', '/api/dashboard', 'dashboard.view', ({ res, query }) => {
   const latestInBuild = build
     ? all('SELECT case_id, status FROM executions WHERE id IN (SELECT MAX(id) FROM executions WHERE build_id = ? GROUP BY case_id)', build.id)
     : [];
-  const totals = { Pass: 0, Fail: 0, Blocked: 0 };
+  const totals = { Pass: 0, Fail: 0, Blocked: 0, Recorded: 0 };
   for (const l of latestInBuild) if (totals[l.status] !== undefined) totals[l.status]++;
-  totals['Not Run'] = totalCases - totals.Pass - totals.Fail - totals.Blocked;
+  totals['Not Run'] = totalCases - totals.Pass - totals.Fail - totals.Blocked - totals.Recorded;
   const testers = all(`SELECT u.id, u.name,
       (SELECT COUNT(*) FROM assignments a WHERE a.tester_id = u.id) AS assigned,
       (SELECT COUNT(*) FROM executions e WHERE e.tester_id = u.id ${build ? 'AND e.build_id = ' + Number(build.id) : ''}) AS executed,

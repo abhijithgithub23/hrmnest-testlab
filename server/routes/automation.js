@@ -114,7 +114,8 @@ function storeRunResults(runId, startedBy, { autoBugs = true, live = false } = {
     const inSuites = all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? ORDER BY s.id', t.id).map((x) => x.kind);
     const kind = inSuites.find((k) => String(s.phase || '').includes(k)) || phaseOf.get(t.id) || inSuites[0] || String(s.phase || 'Smoke').split(' + ')[0];
     const suite = get('SELECT id FROM suites WHERE kind = ?', kind);
-    const status = t.status === 'Passed' ? 'Pass' : t.status === 'Failed' ? 'Fail' : 'Not Run';
+    // "Recorded" (Record steps, 1-Dec-2026): values written down for a ruling — neither Pass nor Fail, never a failure
+    const status = t.status === 'Passed' ? 'Pass' : t.status === 'Failed' ? 'Fail' : t.status === 'Recorded' ? 'Recorded' : 'Not Run';
     const info = run(`INSERT OR IGNORE INTO executions (case_id, suite_id, build_id, environment, tester_label, status, actual_result, remarks, duration_sec, run_id, source, created_at)
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'automation', ?)`, t.id, suite?.id || null, buildId, env, `Automation${startedBy ? ' (started by ' + startedBy + ')' : ''}`, status,
       t.actual || '', t.failureType || (t.status === 'Skipped' ? 'Skipped by the test' : ''), t.durationSec, runId, (s.finished || s.started || new Date().toISOString()).replace('T', ' ').slice(0, 19));

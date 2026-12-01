@@ -8,11 +8,13 @@ async function startToastLog(page) {
   await page.evaluate(() => {
     if (window.__qaToasts) return;
     window.__qaToasts = [];
-    const seen = new WeakSet();
+    // element → its last text: a toast that is still on screen and gets a NEW text is a new message
+    // (US13 1-Dec-2026: a second attendance-policy error replaced the first one's text in the same toast)
+    const seen = new WeakMap();
     const grab = () => document.querySelectorAll('.rnc__notification-item, li[data-sonner-toast], [role="alert"], [role="status"], [class*="toast" i]').forEach((el) => {
       const text = (el.innerText || '').replace(/\s+/g, ' ').trim();
-      if (!text || seen.has(el)) return;
-      seen.add(el);
+      if (!text || seen.get(el) === text) return;
+      seen.set(el, text);
       window.__qaToasts.push({ at: Date.now(), text });
     });
     new MutationObserver(grab).observe(document.body, { childList: true, subtree: true, characterData: true });

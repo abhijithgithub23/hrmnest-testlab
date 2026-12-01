@@ -52,6 +52,9 @@ function fieldCandidates(page, name) {
     page.getByLabel(n, { exact: true }),
     page.getByPlaceholder(n, { exact: true }),
     page.getByRole('combobox', { name: n, exact: true }),
+    // a list that shows its placeholder as text (US13 Add Shift: "Select Compensation") — before the "text, then the
+    // next control" fallback below, which would take the NEXT list (Branch)
+    page.getByRole('combobox').filter({ hasText: exactText(n) }),
     page.getByRole('textbox', { name: n, exact: true }),
     page.getByLabel(n),
     page.getByPlaceholder(n),
@@ -250,15 +253,21 @@ async function findField(page, field, nth = 0) {
     const scope = (await topDialog(page)) || page;
     return firstThere([scope.getByRole('button', { name: /^\s*(Pick a Date|\d{2}\/\d{2}\/\d{4})\s*$/i })], `The ${nth ? `${nth + 1}. ` : ''}"Pick a Date" field`, nth);
   }
-  return firstThere(fieldCandidates(page, field), `The ${nth ? `${nth + 1}. ` : ''}"${field}" field`, nth);
+  // the open window first, then the main area, then the page: a sidebar item with the same text (e.g. "Branch")
+  // must not be taken for a field of the open form (US13 Add Shift, 1-Dec-2026)
+  const dlg = await topDialog(page);
+  const scopes = [...(dlg ? [dlg] : []), page.locator('main'), page];
+  return firstThere(scopes.flatMap((sc) => fieldCandidates(sc, field)), `The ${nth ? `${nth + 1}. ` : ''}"${field}" field`, nth);
 }
 
 /** A switch or tick box by its label: its accessible name, else the first switch / box after the label text (as the page objects do). */
 async function toggleFor(page, label) {
-  return firstThere([page.getByRole('switch', { name: exactText(label) }), page.getByRole('checkbox', { name: exactText(label) }),
-    page.getByRole('switch', { name: label }), page.getByRole('checkbox', { name: label }),
-    page.getByText(label).first().locator('xpath=following::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]'),
-    page.getByText(label).first().locator('xpath=preceding::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]')], `The "${label}" switch or box`);
+  const dlg = await topDialog(page);
+  const of = (sc) => [sc.getByRole('switch', { name: exactText(label) }), sc.getByRole('checkbox', { name: exactText(label) }),
+    sc.getByRole('switch', { name: label }), sc.getByRole('checkbox', { name: label }),
+    sc.getByText(label).first().locator('xpath=following::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]'),
+    sc.getByText(label).first().locator('xpath=preceding::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]')];
+  return firstThere([...(dlg ? of(dlg) : []), ...of(page)], `The "${label}" switch or box`);
 }
 async function isOn(el) {
   return el.evaluate((e) => e.getAttribute('aria-checked') === 'true' || e.getAttribute('data-state') === 'checked' || (e.tagName === 'INPUT' && e.checked));
@@ -330,8 +339,32 @@ async function leaveStatusFilter(page, status) {
 }
 
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
+// steps that act on the page: the messages (toasts) shown after them are "the last message"
+const ACTIONS = new Set(['click', 'clickIcon', 'clickRowIcon', 'clickIconNear', 'press', 'enter', 'choose', 'searchChoose', 'pickDate', 'pickTime',
+  'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance']);
+
+/** The message(s) shown since the last action step (or the one a page-object step kept). */
+async function lastMessageOf(page, ctx) {
+  if (ctx.lastMessage) return ctx.lastMessage;
+  if (!ctx.actionMark) return '';
+  return (await toastsSince(page, ctx.actionMark, 8000)).join(' / ');
+}
+
+/** The items of the loaded data (e.g. attendance_report) that belong to one employee (a title such as "Dr" is ignored). */
+function loadedItems(responses, source, who) {
+  const plain = (x) => String(x || '').toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '').trim();
+  const key = String(source).toLowerCase(); const name = plain(who);
+  return responses.filter((r) => r.url.toLowerCase().includes(key)).flatMap((r) => {
+    let j; try { j = JSON.parse(r.body); } catch { return []; }
+    const list = Array.isArray(j) ? j : Array.isArray(j?.data) ? j.data : [j?.data || j];
+    return list.filter((x) => x && typeof x === 'object');
+  }).filter((x) => plain(x.employee_name || x.name || x.employee?.name).includes(name));
+}
+const fieldOf = (x, field) => { const val = field.split('.').reduce((o, k) => (o == null ? o : o[k]), x); return val === undefined ? '(no such field)' : JSON.stringify(val).replace(/^"|"$/g, ''); };
+
 async function runStep(page, s, ctx = {}) {
   const { random, changes = [], vars = {}, responses = [] } = ctx;
+  if (ACTIONS.has(s.action)) { ctx.lastMessage = ''; ctx.actionMark = await startToastLog(page).catch(() => Date.now()); }
   // one {random} per case; remembered values as {name}; {data:…} = this server's value in data/test-data.json
   const v = (x) => {
     const out = fillPlaceholders(x, new Date(), random, vars, TEST_DATA);
@@ -491,8 +524,36 @@ async function runStep(page, s, ctx = {}) {
       say('Offered', `${s.shift} on ${date.toDateString()}: ${offered.length} offered${offered.length ? ` (${offered.slice(0, 12).join(', ')}${offered.length > 12 ? ' …' : ''})` : ''}.`);
       return expect(there, `"${s.employee}" should ${s.offered ? '' : 'not '}be offered for ${s.shift} on ${date.toDateString()}`).toBe(s.offered);
     }
+    case 'record': {
+      // written down, never judged (results to be ruled on); a missing element is recorded as such, not a failure
+      let value;
+      try {
+        if (s.what === 'message') value = (await lastMessageOf(page, ctx)) || '(no message)';
+        else if (s.what === 'cell') value = await cellText(page, v(s.row), v(s.column));
+        else if (s.what === 'row') value = (await (await rowOrCard(page, v(s.row))).innerText()).replace(/\s+/g, ' ');
+        else if (s.what === 'field') value = await (await findField(page, v(s.field))).evaluate((e) => ('value' in e && e.value !== undefined && e.tagName !== 'BUTTON' ? e.value : e.innerText) || '');
+        else if (s.what === 'data') {
+          await expect.poll(() => loadedItems(responses, v(s.source), v(s.who)).length, { timeout: 15_000 }).toBeGreaterThan(0).catch(() => {});
+          const vals = [...new Set(loadedItems(responses, v(s.source), v(s.who)).map((x) => fieldOf(x, s.field)))];
+          value = vals.length ? vals.join(' / ') : `(no "${s.source}" data for "${s.who}" was loaded)`;
+        } else if (s.what === 'visible') value = (await page.getByText(v(s.text)).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
+        else if (s.what === 'state') {
+          const t = v(s.text);
+          const el = await firstThere([page.getByRole('button', { name: exactText(t) }), page.getByRole('switch', { name: t }), page.getByRole('checkbox', { name: t }), ...fieldCandidates(page, t)], `"${t}"`);
+          const disabled = await el.isDisabled().catch(() => false);
+          const checked = await el.evaluate((e) => e.getAttribute('aria-checked') ?? (('checked' in e) ? String(e.checked) : null)).catch(() => null);
+          value = `${disabled ? 'disabled' : 'enabled'}${checked != null ? `, ${checked === 'true' ? 'on' : 'off'}` : ''}`;
+        }
+      } catch (err) { value = `(not found: ${String(err.message).split('\n')[0]})`; }
+      value = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      vars[s.name.toLowerCase()] = value;
+      (ctx.recorded = ctx.recorded || []).push({ name: s.name, value });
+      test.info().annotations.push({ type: 'Recorded', description: `${s.name} = ${value}` });
+      say('Recorded', `${s.name} = "${value}"`);
+      return;
+    }
     case 'checkMessage': {
-      const got = String(ctx.lastMessage || '');
+      const got = String(await lastMessageOf(page, ctx));
       return expect(got.includes(v(s.text)), `the last message ("${got || 'none'}") should ${s.present ? '' : 'not '}contain "${v(s.text)}"`).toBe(s.present);
     }
     case 'leaveStatusFilter': return leaveStatusFilter(page, v(s.status));
@@ -514,6 +575,41 @@ async function runStep(page, s, ctx = {}) {
       const el = await firstThere([scope.locator(`svg[class*="lucide-${icon}" i]`), scope.locator(`[aria-label*="${s.icon}" i], [title*="${s.icon}" i]`),
         scope.getByRole('button', { name: exactText(s.icon) }), scope.locator(`[class*="${icon}" i]`)], `The "${s.icon}" icon${s.within ? ` in the row with "${s.within}"` : ''}`);
       return el.click();
+    }
+    case 'addSpots': {
+      // the open Add Shift / Edit Shift form: Add Spots (once), the 2nd icon next to the day adds a row, the 1st copies
+      const d = page.locator('[role="dialog"]').filter({ visible: true }).last();
+      const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const day = DAYS.find((x) => x.toLowerCase() === s.day.toLowerCase());
+      if (!day) throw new Error(`"${s.day}" is not a weekday`);
+      const heading = () => d.getByText(day, { exact: true }).first();
+      if (!(await heading().isVisible().catch(() => false))) await d.getByRole('button', { name: /^\s*Add Spots\s*$/i }).click();
+      await expect(heading()).toBeVisible({ timeout: 10_000 });
+      const icons = heading().locator('xpath=following-sibling::div/span');
+      await icons.nth(1).click(); await page.waitForTimeout(800);
+      const block = heading().locator('xpath=ancestor::div[2]');
+      const pick = async (i, text) => {
+        await block.getByRole('combobox').nth(i).click(); await page.waitForTimeout(600);
+        const opts = page.locator('[cmdk-item], [role="option"]').filter({ hasNotText: /Add New/i });
+        await (text ? opts.filter({ hasText: exactText(v(text)) }).first() : opts.first()).click();
+      };
+      // the newest row of the day (a day may already have rows)
+      const rows = await block.getByPlaceholder('Spots').count();
+      await pick((rows - 1) * 2, s.department); await pick((rows - 1) * 2 + 1, s.designation);
+      await block.getByPlaceholder('Spots').nth(rows - 1).fill(String(s.count));
+      if (s.copyTo) {
+        await icons.nth(0).click(); await page.waitForTimeout(600);
+        const targets = s.copyTo === 'all' ? DAYS.filter((x) => x !== day) : v(s.copyTo).split(/\s*,\s*|\s+and\s+/).map((x) => DAYS.find((y) => y.toLowerCase() === x.toLowerCase())).filter(Boolean);
+        for (const t of targets) {
+          // as ShiftListPage.addSpots: the tick box right after the day's name in the copy panel
+          const box = block.getByText(t, { exact: true }).locator('xpath=following-sibling::button[@role="checkbox"]').first();
+          if (!(await box.count())) throw new Error(`No "${t}" tick box in the copy-to-days panel of ${day}`);
+          await box.click();
+        }
+        await block.getByRole('button', { name: 'Apply' }).click(); await page.waitForTimeout(600);
+      }
+      say('Spots', `${s.count} on ${day}${s.copyTo ? `, copied to ${s.copyTo === 'all' ? 'every day' : s.copyTo}` : ''}`);
+      return;
     }
     case 'setLanguage': {
       // profile menu (the last header button) › the item with a sub-menu (its name is translated: Language, Idioma, اللغة …)
@@ -661,7 +757,9 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
           throw putBackError;
         }
       }
-      actual(`All ${main.length} steps done; every check passed${putBack.length ? `; ${putBack.length} put-back step(s) done` : ''}.`);
+      const rec = ctx.recorded || [];
+      actual(`All ${main.length} steps done; every check passed${putBack.length ? `; ${putBack.length} put-back step(s) done` : ''}.`
+        + (rec.length ? ` Recorded – awaiting ruling: ${rec.map((x) => `${x.name} = "${x.value}"`).join('; ')}.` : ''));
     });
   }
 });

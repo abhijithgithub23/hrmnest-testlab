@@ -156,7 +156,8 @@ class SummaryReporter {
       result.errors.map((e) => (e.message || '').replace(/\u001b\[[0-9;]*m/g, '')).join('\n'))).slice(0, 1500);
     const shot = (result.attachments || []).find((a) => a.name === 'screenshot' && a.path);
     const video = (result.attachments || []).find((a) => a.name === 'video' && a.path);   // recording of the failing test
-    const status = result.status === 'passed' ? 'Passed' : result.status === 'skipped' ? 'Skipped' : 'Failed';
+    // a case with Record steps whose checks all passed: "Recorded" — values written down for a ruling, not judged (1-Dec-2026)
+    const status = result.status === 'passed' ? (note('Recorded') ? 'Recorded' : 'Passed') : result.status === 'skipped' ? 'Skipped' : 'Failed';
     const failed = status === 'Failed' ? failureDetails(result, error) : null;
     this.rows.push({
       id,
@@ -212,7 +213,7 @@ class SummaryReporter {
       ...this.header(),
       finished: new Date().toISOString(),
       overall: result.status,
-      totals: { passed: count('Passed'), failed: count('Failed'), skipped: count('Skipped') },
+      totals: { passed: count('Passed'), failed: count('Failed'), skipped: count('Skipped'), recorded: count('Recorded') },
       tests: this.rows,
     };
     fs.writeFileSync(path.join(runDir, 'summary.json'), JSON.stringify(summary, null, 2));
@@ -221,9 +222,9 @@ class SummaryReporter {
     const lines = [
       `# HRMNest automation run — ${summary.environment} — ${summary.phase}`,
       '',
-      `| Environment | Build | Phase | Started | Finished | Passed | Failed | Skipped |`,
-      `|---|---|---|---|---|---|---|---|`,
-      `| ${summary.environment} | ${summary.build} | ${summary.phase} | ${summary.started} | ${summary.finished} | ${summary.totals.passed} | ${summary.totals.failed} | ${summary.totals.skipped} |`,
+      `| Environment | Build | Phase | Started | Finished | Passed | Failed | Skipped | Recorded |`,
+      `|---|---|---|---|---|---|---|---|---|`,
+      `| ${summary.environment} | ${summary.build} | ${summary.phase} | ${summary.started} | ${summary.finished} | ${summary.totals.passed} | ${summary.totals.failed} | ${summary.totals.skipped} | ${summary.totals.recorded} |`,
       '',
       '| Test Case ID | Test Case Name | Result | Expected | Actual | Duration (s) | Failure type | Screenshot |',
       '|---|---|---|---|---|---|---|---|',
