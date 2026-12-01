@@ -11,7 +11,7 @@ const { test, expect } = require('../../utils/fixtures');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
-const { pickDate } = require('../../utils/datePicker');
+const { pickDate, dateDisabled } = require('../../utils/datePicker');
 const { readiness, fillPlaceholders, dateValue, dataKeys } = require('../../utils/caseSteps');
 const { resolveCaseData, DataIssue } = require('../../utils/testDataResolver');
 // names already checked in the tenant during this run (each item is checked once per run, not once per case)
@@ -466,6 +466,14 @@ async function runStep(page, s, ctx = {}) {
       const opener = await findField(page, s.field, s.nth || 0);
       return pickDate(page, opener, date);
     }
+    case 'checkDatePickable': {
+      const date = dateValue(v(s.value)) || dateValue(s.value);
+      if (!date) throw new Error(`"${s.value}" is not a date (use {today+7} or dd/mm/yyyy)`);
+      const opener = await findField(page, s.field, s.nth || 0);
+      const disabled = await dateDisabled(page, opener, date);
+      say('Calendar', `${date.toDateString()} in "${s.field}": ${disabled ? 'greyed out (cannot be picked)' : 'can be picked'}`);
+      return expect(!disabled, `${date.toDateString()} should ${s.pickable ? '' : 'not '}be pickable in "${s.field}"`).toBe(s.pickable);
+    }
     case 'setToggle': {
       const el = await toggleFor(page, v(s.label));
       if ((await isOn(el)) !== s.on) await el.click();
@@ -664,7 +672,11 @@ async function runStep(page, s, ctx = {}) {
     case 'clickRowIcon': {
       // the clickable icons of the row's action cell (custom icons without a name — screen map, US13 1-Dec-2026)
       const row = await rowOrCard(page, v(s.row));
-      const icons = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)');
+      const cell = row.locator('td:last-child, [role="cell"]:last-child').first();
+      // the icons may render a moment after the row (a fresh search), and are not always <svg> (US13 Working hours)
+      let icons = cell.locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)');
+      await icons.first().waitFor({ timeout: 8000 }).catch(() => {});
+      if (!(await icons.count())) icons = cell.locator('button, [role="button"], [class*="cursor-pointer"], img');
       const n = await icons.count();
       if (!n) { failureType('Automation script failure (to confirm)', `the row with "${s.row}" has no action icons`); throw new Error(`No action icons in the row with "${s.row}"`); }
       const i = s.nth < 0 ? n - 1 : s.nth;

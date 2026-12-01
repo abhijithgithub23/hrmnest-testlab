@@ -27,10 +27,30 @@ async function pickDate(page, opener, date) {
   await calendar.locator(`button[aria-label*="${dayLabel(date)}"]`).first().click();
 }
 
+/**
+ * Can this day be picked? Opens the calendar, goes to the month, reads the day button's disabled state and
+ * closes the calendar again by clicking the opener (Escape could close the whole form around it).
+ */
+async function dateDisabled(page, opener, date) {
+  await opener.click();
+  const calendar = page.locator('[role="dialog"]').last();
+  await calendar.waitFor();
+  const selects = calendar.locator('select');
+  if (await selects.count() >= 2) {
+    await selects.nth(0).selectOption(String(date.getMonth()));
+    await selects.nth(1).selectOption(String(date.getFullYear()));
+  }
+  const day = calendar.locator(`button[aria-label*="${dayLabel(date)}"]`).first();
+  await day.waitFor({ timeout: 10_000 });
+  const disabled = await day.isDisabled();
+  await opener.click({ force: true }).catch(() => {});
+  return disabled;
+}
+
 /** Date helpers for test data */
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); x.setHours(0, 0, 0, 0); return x; };
 const isWeekday = (d) => d.getDay() >= 1 && d.getDay() <= 5;
 /** How HRMNest lists dates in Leave Status, e.g. "Wed Dec 09 2026" */
 const listFormat = (d) => d.toDateString();
 
-module.exports = { pickDate, dayLabel, addDays, isWeekday, listFormat, MONTHS };
+module.exports = { pickDate, dateDisabled, dayLabel, addDays, isWeekday, listFormat, MONTHS };

@@ -225,7 +225,7 @@ test.describe('Screen map (discovery, read only)', () => {
 /** Opens each "Add / Create / New / Assign" button of the current view, reads its form, and closes it unsaved. */
 async function openers(page, url, screen, where, reopenView) {
   const view = where ? screen.tabs[screen.tabs.length - 1] : screen.main;
-  const names = [...new Set((view.controls || []).filter((c) => c.role === 'button' && (OPENER.test(c.name) || (url.includes('/shifts/rotation') && ASSIGN.test(c.name))) && !NEVER.test(c.name) && !c.disabled).map((c) => c.name))].slice(0, 5);
+  const names = [...new Set((view.controls || []).filter((c) => c.role === 'button' && (OPENER.test(c.name) || (url.includes('/shifts/rotation') && ASSIGN.test(c.name)) || (url.includes('/timesheets/projects') && /^\s*(\+\s*)?Project\s*$/i.test(c.name))) && !NEVER.test(c.name) && !c.disabled).map((c) => c.name))].slice(0, 5);
   screen.forms = screen.forms || [];
   for (const name of names) {
     const btn = page.getByRole('button', { name, exact: true }).first();

@@ -84,6 +84,10 @@ const FORMS = [
     (m) => ({ action: 'searchChoose', value: m[1], nth: nth(m[2]), field: m[3] })],
   [re(`^(?:choose|select)\\s+"([^"]+)"\\s+(?:in|from)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|drop-down|box))?\\.?$`),
     (m) => ({ action: 'choose', value: m[1], nth: nth(m[2]), field: m[3] })],
+  // a greyed-out (disabled) day in a date picker, e.g. End before Start (TC-TSR-030):
+  //   Check that the date "{today+30}" cannot be picked in the "Start Date" field   (or: can be picked)
+  [re(`^check that the date\\s+"([^"]+)"\\s+(cannot|can not|can)\\s+be picked\\s+in\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|box|button))?\\.?$`),
+    (m) => ({ action: 'checkDatePickable', value: m[1], pickable: !/not/i.test(m[2]), nth: nth(m[3]), field: m[4] })],
   // any value will do (every tester's organisation has its own masters): the first real option, never "Add New";
   // the chosen text is kept as {field name} for later steps, e.g. Choose any option in the "Job Type" field → {Job Type}
   [re(`^(?:choose|select)\\s+(?:any|the first)\\s+option\\s+(?:in|from)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|drop-down|box))?\\.?$`),
