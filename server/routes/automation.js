@@ -105,8 +105,10 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
   for (const t of s.tests || []) {
     if (!t.id || !get('SELECT 1 FROM test_cases WHERE case_id = ?', t.id)) continue;
     // a case written in Test Lab (step runner): the run's testing type it belongs to, else its first suite
-    const inSuites = phaseOf.has(t.id) ? [] : all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? ORDER BY s.id', t.id).map((x) => x.kind);
-    const kind = phaseOf.get(t.id) || inSuites.find((k) => String(s.phase || '').includes(k)) || inSuites[0] || String(s.phase || 'Smoke').split(' + ')[0];
+    // the section of the run's testing type when the case is listed there (a case listed in Regression that ran in a
+    // Regression run is a Regression result), else its spec's type, else its first section
+    const inSuites = all('SELECT s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ? ORDER BY s.id', t.id).map((x) => x.kind);
+    const kind = inSuites.find((k) => String(s.phase || '').includes(k)) || phaseOf.get(t.id) || inSuites[0] || String(s.phase || 'Smoke').split(' + ')[0];
     const suite = get('SELECT id FROM suites WHERE kind = ?', kind);
     const status = t.status === 'Passed' ? 'Pass' : t.status === 'Failed' ? 'Fail' : 'Not Run';
     const info = run(`INSERT OR IGNORE INTO executions (case_id, suite_id, build_id, environment, tester_label, status, actual_result, remarks, duration_sec, run_id, source, created_at)
@@ -206,7 +208,7 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   // written cases join the run list once their steps can run; the others are pointed out (Runs page)
   const written = stepCases();
   const needsDetails = written.filter((c) => !c.ready && c.state !== 'retired').map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
-  sendJson(res, 200, { environments, phases: PHASES, cases: withStates([...readAutomatedCases(), ...written.filter((c) => c.ready)]), needsDetails });
+  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails });
 });
 
 // ---------- Approvals: only Active cases run (unless a verification run is asked for) ----------
@@ -247,8 +249,21 @@ function stepCases() {
     })
     .filter((c) => c.phases.length);
 }
+/**
+ * An automated case runs in its spec's testing type AND in every section it is listed in (tester, 1-Dec-2026:
+ * a case added to Regression — e.g. a bug's similar case — must run in Regression runs, not only be listed).
+ */
+function withListedPhases(cases) {
+  const listed = new Map();
+  for (const r of all('SELECT sc.case_id, s.kind FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id')) {
+    const p = PHASE_OF_KIND[r.kind]; if (!p) continue;
+    if (!listed.has(r.case_id)) listed.set(r.case_id, new Set());
+    listed.get(r.case_id).add(p);
+  }
+  return cases.map((c) => (c.stepRunner ? c : { ...c, phases: [...new Set([c.phase, ...(listed.get(c.id) || [])])] }));
+}
 /** What can run automatically: cases with a spec, and written cases whose steps the step runner can follow. */
-function runnableCases() { return [...readAutomatedCases(), ...stepCases().filter((c) => c.ready)]; }
+function runnableCases() { return withListedPhases([...readAutomatedCases(), ...stepCases().filter((c) => c.ready)]); }
 /** IDs that can become Active on approval (an automated test, or steps that run automatically). */
 function runnableIdSet() { return new Set(runnableCases().map((c) => c.id)); }
 /** Automated cases with their lifecycle state from the case list (a case not listed yet counts as Active). */

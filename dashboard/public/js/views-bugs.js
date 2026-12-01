@@ -302,7 +302,10 @@ function retestAdoResult(ado) {
 // others → comment), with the comment and the proof (server/adoRetest.js).
 function openRetest(b, onDone) {
   const build = currentBuild();
-  const hasCases = b.cases.length > 0;
+  // the case the bug was found with stays in its own section; the bug needs its own REGRESSION case
+  // (tester's rule, 1-Dec-2026) — when it has none yet, "create one from this bug" is ticked
+  const original = String(b.origin_case_id || '').toUpperCase();
+  const hasCases = b.cases.some((c) => String(c).toUpperCase() !== original);
   openModal(`Retest bug ${b.ado_id || 'L' + b.id}`, `
     <div class="banner"><div><b>${esc(b.title)}</b><br><small>${esc(b.module)} · ADO state ${esc(b.ado_state || '—')}</small></div></div>
     ${b.adoTargets ? `<div class="banner">🔗 <div><b>ADO #${esc(b.ado_id)}</b> is now <b>${esc(b.ado_state || '—')}</b>. When you save, your result goes to ADO with your actual result and proof:
@@ -314,8 +317,9 @@ function openRetest(b, onDone) {
     <label>Actual result<textarea name="actual_result" required placeholder="What you observed on this build"></textarea></label>
 
     <section class="panel stack" style="box-shadow:none;background:#fafcfb">
-      <b>Test case for this bug</b>
-      ${hasCases ? `<small class="muted">Already linked: ${b.cases.map((c) => `<span class="cid">${esc(c)}</span>`).join(', ')}</small>` : ''}
+      <b>Regression test case for this bug</b>
+      ${b.cases.length ? `<small class="muted">Already linked: ${b.cases.map((c) => `<span class="cid">${esc(c)}</span>${String(c).toUpperCase() === original ? ' <i>(found with — stays in its own section)</i>' : ''}`).join(', ')}</small>` : ''}
+      ${hasCases ? '' : `<small class="muted">This bug has no regression case yet. Create one from the bug below (it waits in Approvals, then runs in Regression), or enter an existing case ID.</small>`}
       <label>Other existing test case IDs <small class="muted">(optional, comma-separated)</small><input name="case_ids" placeholder="e.g. SAN-AT-002"></label>
       <label class="row" style="display:flex;gap:8px"><input type="checkbox" id="mkCase" ${hasCases ? '' : 'checked'} style="width:auto"> Create a test case from this bug</label>
       <div id="newCaseBox" class="stack ${hasCases ? 'hidden' : ''}">

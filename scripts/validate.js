@@ -397,6 +397,44 @@ async function apiChecks() {
       const v2 = Object.fromEntries((await call('GET', `/api/bugs/${r.body.id}/report`)).body.fields.map((x) => [x.label, x.value]));
       assert.deepEqual([v2.Feature, v2.Browser, v2.Remarks], ['Check-in', 'Edge', '']);
     });
+    // Tester's rule (1-Dec-2026): the failed case stays in its own section; the bug's regression case goes to Regression
+    await check('Create bug: the failed Smoke case stays in Smoke; the bug\'s new regression case waits for approval as Regression; Verified never moves the original', async () => {
+      const suites = (await call('GET', '/api/suites')).body;
+      const regId = suites.find((s) => s.kind === 'Regression').id;
+      const inRegression = async (id) => (await call('GET', `/api/cases?suite=${regId}&q=${id}`)).body.some((x) => x.case_id === id);
+      const smoke = (await call('GET', '/api/options')).body.cases.find((c) => c.phase === 'smoke' && !(c.phases || []).includes('regression'));
+      assert.ok(smoke, 'no Smoke case outside Regression to use');
+      const folder = 'us13_2026-12-01T11-00-00';
+      fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T11:00:00.000Z',
+        finished: '2026-12-01T11:00:20.000Z', overall: 'failed', totals: { passed: 0, failed: 1, skipped: 0 },
+        tests: [{ id: smoke.id, name: 'x', status: 'Failed', actual: 'validation failure', failureType: 'Application defect (to confirm)', durationSec: 3, steps: [], screenshot: '', video: '' }] }));
+      let review;
+      for (let i = 0; i < 40 && !review; i++) { await new Promise((res) => setTimeout(res, 250)); review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === smoke.id && f.run_id === folder); }
+      assert.ok(review, 'the failure did not reach Failed cases');
+      assert.equal((await call('POST', `/api/failures/${review.id}/evidence`, { attachments: [PNG('rule.png')] })).status, 200);
+      const similar = (await call('GET', `/api/failures/${review.id}/similar`)).body;
+      assert.ok(!similar.some((c) => c.case_id === smoke.id), 'the failed case itself was suggested');
+      const d = (await call('POST', '/api/failures/decide', { ids: [review.id], action: 'bug', regression: { [review.id]: 'new' } })).body.results[0];
+      assert.ok(d.bugId && d.regressionCase, JSON.stringify(d));
+      assert.equal(await inRegression(smoke.id), false, 'the failed Smoke case was added to Regression');
+      const newCase = (await call('GET', `/api/cases/${d.regressionCase}`)).body;
+      assert.equal(newCase.state, 'awaiting-approval'); assert.ok(String(newCase.requested_suites).split(',').includes(String(regId)), 'the new case is not a Regression case');
+      const bug = (await call('GET', `/api/bugs/${d.bugId}`)).body;
+      assert.deepEqual([...bug.cases].sort(), [smoke.id, d.regressionCase].sort());
+      const v = await call('POST', `/api/bugs/${d.bugId}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed' });
+      assert.equal(v.status, 200, JSON.stringify(v.body));
+      assert.ok(v.body.regression.some((o) => o.caseId === smoke.id && /stays in its own section/.test(o.action)), JSON.stringify(v.body.regression));
+      assert.equal(await inRegression(smoke.id), false, 'Verified moved the original case into Regression');
+    });
+    await check('a case LISTED in Regression runs in Regression runs too (not only cases tagged @regression)', async () => {
+      const regId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
+      const smoke = (await call('GET', '/api/options')).body.cases.find((c) => c.phase === 'smoke' && !(c.phases || []).includes('regression'));
+      assert.equal((await call('POST', `/api/suites/${regId}/cases`, { case_ids: [smoke.id], reason: 'validation' })).status, 200);
+      const after = (await call('GET', '/api/options')).body.cases.find((c) => c.id === smoke.id);
+      assert.ok(after.phases.includes('regression') && after.phases.includes('smoke'), JSON.stringify(after.phases));
+      assert.equal((await call('DELETE', `/api/suites/${regId}/cases/${smoke.id}`)).status, 200);
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);

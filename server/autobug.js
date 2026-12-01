@@ -105,7 +105,7 @@ function recordReproduce(runId, caseId, status) {
 }
 
 /** Tester chose "Create bug" for a review entry. */
-function decideBug(reviewId, user) {
+function decideBug(reviewId, user, { regressionChoice } = {}) {
   const r = get('SELECT * FROM failure_reviews WHERE id = ?', reviewId);
   if (!r) return { error: 'Not found.' };
   if (r.status === 'bug') return { action: 'already', bugId: r.bug_id };
@@ -122,6 +122,8 @@ function decideBug(reviewId, user) {
   if (out.bugId) {
     run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
     out.evidence = linkAttachments(evidence.map((a) => a.id), 'bug', out.bugId);   // saved with the bug report
+    // a NEW bug gets its regression case now if the tester chose one (an existing bug already has one, or gets it at Retest)
+    if (out.action === 'created') Object.assign(out, regressionCaseFor(out.bugId, regressionChoice || 'later', user.id));
   }
   return out;
 }
@@ -266,14 +268,33 @@ function bugFromFailure(f) {
     tc.feature || '', f.browser || '', f.userName || '', bugId);
 
   run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bugId, f.caseId, f.userId || null);
-  const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");
-  let regressionState = 'already there';
-  if (regression && !get('SELECT 1 FROM suite_cases WHERE suite_id = ? AND case_id = ?', regression.id, f.caseId)) {
-    run('INSERT INTO suite_cases (suite_id, case_id, reason_added, added_from_bug_id, added_by) VALUES (?, ?, ?, ?, ?)',
-      regression.id, f.caseId, `Failed on ${where}; bug L${bugId} created automatically`, bugId, f.userId || null);
-    regressionState = 'added';
-  }
-  return { action, bugId, regression: regressionState };
+  // The failed case stays in its own section (e.g. Smoke) — it is linked to the bug, not moved to Regression.
+  // The bug's REGRESSION case is a similar case or one created from the bug (decideBug's choice, or at Retest).
+  // Tester's rule, 1-Dec-2026.
+  return { action, bugId, regression: 'the failed case stays in its own section' };
 }
 
-module.exports = { registerAutomatedCases, bugFromFailure, eligible, recordFailure, recordReproduce, decideBug, decideDismiss };
+/**
+ * The bug's regression case, chosen with "Create bug" (tester's rule, 1-Dec-2026):
+ *   'case:<ID>' — link a similar existing case (it joins Regression; after approval when it is still waiting)
+ *   'new'       — create a test case from the bug (testing type Regression; it waits in Approvals)
+ *   'later'     — nothing now; chosen at Retest
+ */
+function regressionCaseFor(bugId, choice, userId) {
+  const { regressionForBug, createCaseFromBug } = require('./workflow');
+  const bug = get('SELECT * FROM bugs WHERE id = ?', bugId);
+  if (!bug || !choice || choice === 'later') return { regressionCase: null, regression: 'regression case: chosen later, at Retest' };
+  if (choice === 'new') {
+    const caseId = createCaseFromBug(bug, { module: bug.module, scenario: `Bug L${bug.id} does not happen again: ${String(bug.title || '').replace(/^\[(Auto|Manual)\]\s*/, '')}`,
+      steps: bug.repro_steps, expected: bug.expected_result, priority: /^P[0-3]$/.test(bug.priority || '') ? bug.priority : 'P1' }, userId);
+    return { regressionCase: caseId, regression: `${caseId} created from the bug — waits in Approvals, then appears in Regression` };
+  }
+  const caseId = String(choice).replace(/^case:/, '').trim().toUpperCase();
+  if (!caseId || caseId === String(bug.origin_case_id || '').toUpperCase() || !get('SELECT 1 FROM test_cases WHERE case_id = ?', caseId)) {
+    return { regressionCase: null, regression: `regression case ${caseId || '?'} not found — choose it at Retest` };
+  }
+  run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bug.id, caseId, userId || null);
+  return { regressionCase: caseId, regression: `${caseId} linked — ${regressionForBug(caseId, bug, userId || null)}` };
+}
+
+module.exports = { registerAutomatedCases, bugFromFailure, eligible, recordFailure, recordReproduce, decideBug, decideDismiss, regressionCaseFor };

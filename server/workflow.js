@@ -106,10 +106,16 @@ function updateRegressionSuite(bug, caseIds, buildLabel, userId) {
  */
 function addToSuites(bug, caseIds, buildLabel, userId, suiteKinds) {
   const outcome = [];
+  // The case the bug was FOUND with (e.g. a Smoke case) stays in its own section; only the bug's regression
+  // case(s) — a similar case or one created from the bug — go to Regression (tester's rule, 1-Dec-2026)
+  const original = String(bug.origin_case_id || '').toUpperCase();
+  if (original && caseIds.some((c) => String(c).toUpperCase() === original)) {
+    outcome.push({ caseId: original, action: 'stays in its own section (the case the bug was found with)' });
+  }
   for (const kind of suiteKinds) {
     const suite = get('SELECT id, name FROM suites WHERE kind = ? ORDER BY id LIMIT 1', kind);
     if (!suite) continue;
-    for (const caseId of caseIds) {
+    for (const caseId of caseIds.filter((c) => String(c).toUpperCase() !== original)) {
       if (get('SELECT 1 FROM suite_cases WHERE suite_id = ? AND case_id = ?', suite.id, caseId)) {
         outcome.push({ caseId, action: `already in ${suite.name}` });
       } else {

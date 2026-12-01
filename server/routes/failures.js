@@ -1,6 +1,7 @@
 // ------------------------------------------------------------------
 // Failed cases — the tester is told about every failure first and decides:
-//   Create bug        → bug in Bug Retesting + case in Regression (no duplicates)
+//   Create bug        → bug in Bug Retesting; the failed case stays in its own section; the bug's regression
+//                       case is a similar case or one created from the bug (or chosen later, at Retest)
 //   Try to reproduce  → reruns that one case on the same server; the result comes back here
 //   Dismiss           → not a product bug (e.g. server down), with an optional note
 // Tester's rule, 29-Nov-2026: "inform the tester first; after permission create bug or try to reproduce".
@@ -37,6 +38,14 @@ route('GET', '/api/failures', 'bugs.view', ({ res, query }) => {
   sendJson(res, 200, all(`SELECT * FROM failure_reviews WHERE ${where} ORDER BY datetime(last_seen_at) DESC, id DESC LIMIT 500`, ...args).map(withCase));
 });
 
+/** Test cases similar to a failed case — candidates for the bug's regression case (never the failed case itself). */
+route('GET', '/api/failures/:id/similar', 'bugs.view', ({ res, params }) => {
+  const r = get('SELECT * FROM failure_reviews WHERE id = ?', params.id); if (!r) throw new HttpError(404, 'Failed case not found.');
+  const tc = get('SELECT scenario, module FROM test_cases WHERE case_id = ?', r.case_id) || {};
+  const { findSimilarCases } = require('../workflow');
+  sendJson(res, 200, findSimilarCases(tc.scenario || '', tc.module || '', 8).filter((c) => c.case_id !== r.case_id).slice(0, 5));
+});
+
 route('GET', '/api/failures/count', 'signed-in', ({ res }) => {
   sendJson(res, 200, { open: get("SELECT COUNT(*) n FROM failure_reviews WHERE status IN ('new', 'reproducing')").n });
 });
@@ -49,8 +58,10 @@ route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
   const results = [];
 
   if (body.action === 'bug') {
+    // regression: { <failure id>: 'case:<ID>' | 'new' | 'later' } — the bug's regression case (tester's choice)
+    const choices = body.regression && typeof body.regression === 'object' ? body.regression : {};
     for (const r of rows) {
-      const out = decideBug(r.id, user);
+      const out = decideBug(r.id, user, { regressionChoice: choices[r.id] || 'later' });
       results.push({ id: r.id, caseId: r.case_id, ...out });
       if (out.bugId) audit(user, `bug.from-failure.${out.action}`, 'bug', out.bugId, { case: r.case_id, regression: out.regression });
     }

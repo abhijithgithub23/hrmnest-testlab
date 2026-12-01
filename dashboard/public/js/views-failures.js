@@ -17,7 +17,7 @@ TL.views.failures = async (root, _rest, params) => {
 
   root.innerHTML = `
     <div class="page-head"><div><h1>Failed cases</h1>
-      <p>Every failed test case comes here first. Nothing becomes a bug until you choose: <b>Create bug</b> (bug in Bug Retesting + case in Regression, no duplicates),
+      <p>Every failed test case comes here first. Nothing becomes a bug until you choose: <b>Create bug</b> (bug in Bug Retesting; the case stays in its own section, and the bug gets its own regression case),
       <b>Try to reproduce</b> (reruns the case on the same server) or <b>Dismiss</b> (not a product bug).</p></div></div>
     <div class="row" style="margin-bottom:10px">${tabs.map(([k, l]) => `<a class="btn btn-sm ${view === k ? 'btn-primary' : ''}" href="#/failures?view=${k}">${l}${k === 'open' ? ` · ${rows.length && view === 'open' ? rows.length : ''}` : ''}</a>`).join('')}</div>
     ${view === 'open' ? `<div class="row" id="failBar" style="margin-bottom:8px">
@@ -78,9 +78,26 @@ TL.views.failures = async (root, _rest, params) => {
         placeholder: 'e.g. server was down', confirmLabel: 'Dismiss' });
       if (note === null) return;
     }
-    if (action === 'bug' && !await askConfirm({ title: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'}`,
-      message: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'} in Bug Retesting? The case(s) will also be added to the Regression suite (no duplicates).`,
-      confirmLabel: ids.length === 1 ? 'Create bug' : 'Create bugs' })) return;
+    // Create bug: the failed case stays in its own section (e.g. Smoke); the bug gets its own REGRESSION case —
+    // a similar existing case, or one created from the bug (tester's rule, 1-Dec-2026)
+    let regression = {};
+    if (action === 'bug' && ids.length === 1) {
+      const r = list.find((x) => x.id === ids[0]);
+      const similar = await api(`/api/failures/${ids[0]}/similar`).catch(() => []);
+      const best = similar[0] && similar[0].score >= 60 ? `case:${similar[0].case_id}` : 'new';
+      const opt = (value, html) => `<label class="choice-line"><input type="radio" name="regChoice" value="${esc(value)}" ${value === best ? 'checked' : ''}><span>${html}</span></label>`;
+      const answer = confirmDialog({ title: 'Create a bug', confirmLabel: 'Create bug', cancelLabel: 'Cancel', html: `
+        <p style="margin:0 0 8px"><span class="cid">${esc(r?.case_id || '')}</span> stays in its own section and is linked to the bug. Choose the bug's <b>regression case</b> — the case that runs in Regression to guard the fix:</p>
+        <div class="data-choice">
+          ${similar.map((c) => opt(`case:${c.case_id}`, `<b class="cid">${esc(c.case_id)}</b> ${esc(c.scenario)} <small class="muted">${esc(c.module || '')} · ${c.score}% similar${c.state !== 'active' ? ` · ${esc(CASE_STATE_LABELS[c.state] || c.state)}` : ''}</small>`)).join('')}
+          ${opt('new', '<b>Create a new test case from the bug</b> <small class="muted">— testing type Regression; it waits in Approvals, then runs in Regression</small>')}
+          ${opt('later', '<b>Decide later</b> <small class="muted">— choose it when you retest the bug</small>')}
+        </div>` });
+      if (!await answer) return;
+      regression = { [ids[0]]: document.querySelector('#confirmForm input[name=regChoice]:checked')?.value || 'later' };
+    } else if (action === 'bug' && !await askConfirm({ title: `Create ${ids.length} bugs`,
+      message: `Create ${ids.length} bugs in Bug Retesting? Each failed case stays in its own section and is linked to its bug. Choose each bug's regression case when you retest it (or create the bugs one at a time to choose now).`,
+      confirmLabel: 'Create bugs' })) return;
     // Try to reproduce: the tester sees which logins (and organisations) the failed run used, and may rerun
     // with other data — other saved logins, or test data changed in .env (read again at every run)
     let logins = null;
@@ -97,11 +114,11 @@ TL.views.failures = async (root, _rest, params) => {
         message: `Rerun ${ids.length} failed case(s) on ${envs.join(' and ')}? Each server uses your saved "Run as" logins. To pick other logins, rerun one server at a time.`, confirmLabel: 'Rerun now' })) return;
     }
     try {
-      const body = { ids, action, note };
+      const body = { ids, action, note, regression };
       if (action === 'reproduce') Object.assign(body, logins || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
       const { results } = await api('/api/failures/decide', body);
       const by = (a) => results.filter((r) => r.action === a).length;
-      const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.${by('needs-evidence') ? ` ${by('needs-evidence')} not created: no screenshot or recording yet — add one with 📎 (${results.filter((r) => r.action === 'needs-evidence').map((r) => r.caseId).join(', ')}).` : ''}`
+      const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.${results.filter((r) => r.regressionCase).map((r) => ` Regression case: ${r.regression}.`).join('')}${by('needs-evidence') ? ` ${by('needs-evidence')} not created: no screenshot or recording yet — add one with 📎 (${results.filter((r) => r.action === 'needs-evidence').map((r) => r.caseId).join(', ')}).` : ''}`
         : action === 'reproduce' ? `${by('reproducing')} case(s) rerunning${by('manual') ? `; ${by('manual')} not automated — retest by hand` : ''}${by('error') ? `; ${by('error')} could not start: ${results.find((r) => r.action === 'error').why}` : ''}. The result appears here when the run finishes.`
         : `${results.length} dismissed.`;
       toast(msg, by('error') > 0 || by('needs-evidence') > 0);
