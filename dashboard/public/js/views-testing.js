@@ -195,6 +195,10 @@ const STEP_FORMS = [
   'Check that the loaded "branches" data contains "+05:30"   (what the page loaded from HRMNest)',
   'Set the "QA IST" branch time to "08:30"   ·   Move the Employee to the "QA IST" branch   (put back at the end)',
   'Upload attendance for "Neeraja ann" with ID "772" on "{today}" from "09:00" to "17:00" in the "QA UK" branch',
+  'Pick the time "09:00" in the 1st "Pick a Time" field   (hour / minute / am-pm lists, e.g. a shift\'s start)',
+  'Allocate the "QA IST Morning" shift to "QA ISTVariable" on "{today+2}"   ·   Try to allocate … (keeps the message)   ·   Check that the last message contains "…"',
+  'Check that "QA ISTVariable" is offered for the "QA IST Morning" shift on "{today+2}"   (or: is not offered)',
+  'Show the "Unapproved" leaves in Leave Status   ·   Show the leaves of every status in Leave Status',
   'Finally:   (the steps after it always run, also after a failure — to put back what the case changed)',
 ];
 function stepFormsHelp() {

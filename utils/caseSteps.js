@@ -83,6 +83,20 @@ const FORMS = [
     (m) => ({ action: 'setToggle', label: m[2], on: /^(tick|switch on|turn on)$/i.test(m[1]) })],
   [/^check that (?:the\s+)?"([^"]+)"\s+(?:box|checkbox|tick box|switch|toggle)\s+is\s+(on|off|ticked|unticked|checked|unchecked)\.?$/i,
     (m) => ({ action: 'checkToggle', label: m[1], on: /^(on|ticked|checked)$/i.test(m[2]) })],
+  // ---- steps built on the page objects that already worked on US13 (pages/ShiftPages.js), 1-Dec-2026 ----
+  // a time in a "Pick a Time" field (hour / minute / am-pm lists), e.g. a shift's start and end
+  [re(`^pick (?:the )?time\\s+"(\\d{1,2}):(\\d{2})"\\s+in\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+field)?\\.?$`),
+    (m) => (Number(m[1]) < 24 && Number(m[2]) < 60 ? { action: 'pickTime', time: `${m[1].padStart(2, '0')}:${m[2]}`, nth: nth(m[3]), field: m[4] } : null)],
+  // Shifts › Allocation › Allocate (manual): shift, one date, Add Staff → the employee → Done → Allocate.
+  // "Allocate …" must succeed; "Try to allocate …" only keeps the message (for a case that expects a refusal).
+  [/^(try to )?allocate (?:the\s+)?"([^"]+)"\s+shift\s+to\s+"([^"]+)"\s+on\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'allocate', shift: m[2], employee: m[3], date: m[4], mustSucceed: !m[1] })],
+  [/^check that\s+"([^"]+)"\s+is\s+(offered|not offered)\s+for (?:the\s+)?"([^"]+)"\s+shift\s+on\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'checkOffered', employee: m[1], offered: !/not/i.test(m[2]), shift: m[3], date: m[4] })],
+  [/^check that the last message (contains|does not contain)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkMessage', text: m[2], present: !/not/i.test(m[1]) })],
+  // Leave › Leave Status (Admin View): the preset "Pending" chip is removed and another status chosen
+  [/^show (?:the\s+)?(?:"([^"]+)"|leaves of every status|all statuses)(?:\s+leaves)?\s+in\s+(?:the\s+)?leave status\.?$/i,
+    (m) => ({ action: 'leaveStatusFilter', status: m[1] || 'all' })],
   // a value kept for later steps: {name} in any later step is replaced by it (e.g. hours on two report pages)
   [/^remember (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w-]*)"\.?$/i,
     (m) => ({ action: 'remember', column: m[1], row: m[2], name: m[3] })],

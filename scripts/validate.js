@@ -505,6 +505,13 @@ async function apiChecks() {
       assert.equal(act('Check that the loaded "branches" data contains ""time_zone":"+07:00""'), 'checkData');
       assert.equal(act('Upload attendance for "Neeraja ann" with ID "772" on "{today}" from "09:00" to "17:00" in the "QA UK" branch'), 'uploadAttendance');
       assert.equal(parseStep('Sign in as "QA ISTVariable"').name, 'QA ISTVariable'); assert.equal(act('Sign in as Admin'), 'signIn');
+      // steps built on the shift / leave page objects (1-Dec-2026)
+      const t = parseStep('Pick the time "9:00" in the 2nd "Pick a Time" field'); assert.equal(t.action, 'pickTime'); assert.equal(t.time, '09:00'); assert.equal(t.nth, 1);
+      assert.equal(parseStep('Allocate the "QA IST Morning" shift to "QA ISTVariable" on "{today+2}"').mustSucceed, true);
+      assert.equal(parseStep('Try to allocate the "QA One Spot" shift to "QA ISTVariable" on "{today+2}"').mustSucceed, false);
+      assert.equal(parseStep('Check that "QA ISTVariable" is not offered for the "QA IST Morning" shift on "{today+2}"').offered, false);
+      assert.equal(act('Check that the last message contains "Allocation Added Successfully"'), 'checkMessage');
+      assert.equal(parseStep('Show the "Unapproved" leaves in Leave Status').status, 'Unapproved'); assert.equal(parseStep('Show the leaves of every status in Leave Status').status, 'all');
       // a remembered value only counts after the step that remembers it
       const order = readiness({ expected: 'x', steps: '1. Check that the row with "A" shows "{h}"\n2. Remember the "B" field as "h"\n3. Check that the row with "C" shows "{h}"' });
       assert.deepEqual(order.problems.map((p) => p.step), [1]);

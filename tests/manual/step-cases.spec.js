@@ -17,6 +17,7 @@ const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime'
 const { logCleanup } = require('../../utils/timeTravel');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
+const { AllocationPage } = require('../../pages/ShiftPages');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
@@ -275,6 +276,54 @@ async function cellText(page, row, column) {
   return (await label.locator('xpath=..').innerText()).replace(column, '').replace(/^[\s:]+/, '').trim();
 }
 
+/** A time in a "Pick a Time" field: hour (12, 01–11) · minute · am/pm lists — as ShiftListPage.pickTime does. */
+async function pickTimeIn(page, s) {
+  const scope = (await topDialog(page)) || page;
+  const input = await firstThere([scope.getByPlaceholder(s.field, { exact: true }), ...fieldCandidates(scope, s.field)], `The ${s.nth ? `${s.nth + 1}. ` : ''}"${s.field}" field`, s.nth || 0);
+  const [h, m] = s.time.split(':').map(Number);
+  const hour12 = String(h % 12 === 0 ? 12 : h % 12).padStart(2, '0');
+  await input.click();
+  await page.waitForTimeout(500);
+  const lists = scope.locator('ul:visible');
+  if ((await lists.count()) < 3) throw new Error(`The time lists did not open for "${s.field}"`);
+  await lists.nth(0).locator('li', { hasText: new RegExp(`^${hour12}$`) }).first().click();
+  await lists.nth(1).locator('li', { hasText: new RegExp(`^${String(m).padStart(2, '0')}$`) }).first().click();
+  await lists.nth(2).locator('li', { hasText: h < 12 ? /^am$/i : /^pm$/i }).first().click();
+  // close the lists the way the page object does: click a heading / label of the form, not Escape (that closes the drawer)
+  await scope.locator('h1, h2, h3, [role="heading"], label').first().click().catch(() => page.keyboard.press('Tab'));
+  await page.waitForTimeout(300);
+}
+
+/** Leave Status (Admin View) filter: remove the preset "Pending" chip, choose a status (or none = every status), Apply Filters. */
+async function leaveStatusFilter(page, status) {
+  const opener = await firstThere([page.getByRole('button', { name: /^\s*filters?\s*$/i }), page.locator('button:has(svg[class*="lucide-funnel" i]), button:has(svg[class*="lucide-filter" i])'),
+    page.locator('[aria-label*="filter" i]')], 'The Leave Status filter button');
+  await opener.click();
+  await page.waitForTimeout(1500);
+  const panel = (await topDialog(page)) || page;
+  const chip = panel.getByText('Pending', { exact: true }).first();
+  if (await chip.isVisible().catch(() => false)) {
+    await chip.locator('xpath=..').locator('svg, button').first().click();
+    await page.waitForTimeout(600);
+    if (await panel.getByText('Pending', { exact: true }).first().isVisible().catch(() => false)) {
+      failureType('Automation script failure (to confirm)', 'the preset "Pending" chip could not be removed in the Leave Status filter');
+      throw new Error('The "Pending" chip could not be removed');
+    }
+  }
+  if (!/^all$/i.test(status)) {
+    const field = await firstThere(fieldCandidates(panel, 'Leave Status'), 'The filter\'s "Leave Status" field');
+    await field.click();
+    await page.waitForTimeout(800);
+    const option = await firstThere([page.locator('[cmdk-item], [role="option"]').filter({ hasText: exactText(status) })], `The status "${status}" in the filter`);
+    await option.click();
+    await page.keyboard.press('Escape').catch(() => {});
+  }
+  const apply = await firstThere([panel.getByRole('button', { name: /^\s*Apply Filters?\s*$/i }), page.getByRole('button', { name: /^\s*Apply Filters?\s*$/i })], 'The "Apply Filters" button');
+  await apply.click();
+  await page.waitForTimeout(2500);
+  say('Leave Status filter', /^all$/i.test(status) ? 'every status (Pending chip removed)' : `status "${status}" (Pending chip removed)`);
+}
+
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
 async function runStep(page, s, ctx = {}) {
   const { random, changes = [], vars = {}, responses = [] } = ctx;
@@ -388,6 +437,47 @@ async function runStep(page, s, ctx = {}) {
       return;
     }
     case 'signInNamed': return signInNamed(page, v(s.name));
+    case 'pickTime': return pickTimeIn(page, s);
+    case 'allocate': {
+      // pages/ShiftPages.js AllocationPage — the flow the shift smoke tests ran on US13 (28-Nov-2026)
+      const date = dateValue(v(s.date)) || dateValue(s.date);
+      if (!date) throw new Error(`"${s.date}" is not a date`);
+      const alloc = new AllocationPage(page);
+      await alloc.openManual();
+      await alloc.filter(v(s.shift), date);
+      const r = await alloc.allocate(v(s.employee));
+      ctx.lastMessage = r.toasts || '';
+      say('Allocation', `${s.shift} on ${date.toDateString()} → ${s.employee}: "${r.toasts || 'no message'}" (server ${r.status || 'no call'})`);
+      if (/Success/i.test(r.toasts)) {
+        // no tested way to take an allocation out again: listed for the tester
+        logCleanup(`Allocation made by a case: shift "${s.shift}" on ${date.toDateString()} → ${s.employee}. Remove it by hand if it should not stay.`);
+      }
+      if (s.mustSucceed && !/Success/i.test(r.toasts)) {
+        failureType('Application defect (to confirm)', `the allocation was not saved: "${r.toasts || 'no message'}"`);
+        throw new Error(`Allocating ${s.employee} to ${s.shift} was not saved: "${r.toasts || 'no message'}"`);
+      }
+      return;
+    }
+    case 'checkOffered': {
+      const date = dateValue(v(s.date)) || dateValue(s.date);
+      if (!date) throw new Error(`"${s.date}" is not a date`);
+      const alloc = new AllocationPage(page);
+      await alloc.openManual();
+      await alloc.filter(v(s.shift), date);
+      const offered = (await alloc.offeredEmployees()).map((t) => t.trim());
+      await page.keyboard.press('Escape').catch(() => {});
+      const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
+      await panel.getByRole('button', { name: 'Cancel' }).click().catch(() => {});   // nothing is allocated
+      const want = v(s.employee).toLowerCase();
+      const there = offered.some((o) => o.toLowerCase().includes(want));
+      say('Offered', `${s.shift} on ${date.toDateString()}: ${offered.length} offered${offered.length ? ` (${offered.slice(0, 12).join(', ')}${offered.length > 12 ? ' …' : ''})` : ''}.`);
+      return expect(there, `"${s.employee}" should ${s.offered ? '' : 'not '}be offered for ${s.shift} on ${date.toDateString()}`).toBe(s.offered);
+    }
+    case 'checkMessage': {
+      const got = String(ctx.lastMessage || '');
+      return expect(got.includes(v(s.text)), `the last message ("${got || 'none'}") should ${s.present ? '' : 'not '}contain "${v(s.text)}"`).toBe(s.present);
+    }
+    case 'leaveStatusFilter': return leaveStatusFilter(page, v(s.status));
     case 'checkText': {
       const loc = page.getByText(v(s.text)).first();
       return s.visible ? expect(loc).toBeVisible({ timeout: 20_000 }) : expect(loc).toBeHidden({ timeout: 20_000 });
