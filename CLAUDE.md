@@ -39,7 +39,7 @@ Read first, in this order:
    test's trace in `reports/…/artifacts` can contain it: never open those traces, and never paste them
    anywhere. The updated folder's own `.env` was not read or copied in the merge.
    **ADO tokens follow the same rule** (30-Nov-2026): every tester connects their own Azure DevOps
-   in the dashboard (My ADO connection, a Personal Access Token encrypted with `data/secret.key`).
+   in the dashboard (Azure DevOps page, "My connection": a Personal Access Token encrypted with `data/secret.key`).
    Claude never reads, prints or types a real token and never reads the `token_enc` column of
    `ado_connections`. Checks use only the fake ADO (`scripts/fake-ado.js`) and its made-up token;
    pushing to the real ADO is done by the tester, from the dashboard.

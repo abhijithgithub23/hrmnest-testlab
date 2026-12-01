@@ -133,12 +133,12 @@ function adoBanner(ado) {
   if (ado.connected) {
     const every = ado.syncEverySeconds ? `every ${ado.syncEverySeconds >= 60 ? `${Math.round(ado.syncEverySeconds / 60)} min` : `${ado.syncEverySeconds} s`}` : 'only with Sync now';
     return `<div class="banner">🔗 <div style="flex:1"><b>ADO: connected as ${esc(ado.name || 'you')}.</b> ${ado.areaPath ? `Your new bugs go to <b>${esc(ado.areaPath)}</b>` : '<b>Choose the area path</b> for your bugs before you push'}
-      (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). <a href="#/ado">My ADO connection</a>
+      (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). <a href="#/ado">Azure DevOps</a>
       <br><small class="muted">Your pushed bugs sync from ADO ${every}. Last sync: ${ado.lastSyncAt ? `${fmtDate(ado.lastSyncAt)} (${esc(ado.lastSyncMessage)})` : 'not yet'}${!ado.lastSyncAt && ado.lastSyncMessage ? ` — ${esc(ado.lastSyncMessage)}` : ''}</small></div>
       ${can('bugs.import') ? '<button class="btn btn-sm" id="syncNow" title="Read the state, assignee and fixed-in build of your pushed bugs from ADO now">↻ Sync now</button>' : ''}</div>`;
   }
   return `<div class="banner warn">⏸ <div><b>ADO: ${ado.refused ? 'your token was refused' : 'not connected'}.</b> ${ado.refused ? `${esc(ado.message)} ` : ''}Connect your own ADO in
-    <a href="#/ado">My ADO connection</a> to push bugs (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). Importing an ADO CSV still works.</div></div>`;
+    <a href="#/ado">Azure DevOps</a> to push bugs (state ${esc(ado.pushedState)}, tag ${esc(ado.tag)}). Importing an ADO CSV still works.</div></div>`;
 }
 
 // ---------- push bugs to ADO ----------
@@ -148,7 +148,7 @@ async function openPushToAdo(choice, onDone) {
   const status = await api('/api/ado/status');
   if (!status.connected || !status.areaPath) {
     const what = !status.connected ? (status.refused ? 'ADO refused your token. Connect again' : 'Connect your own ADO first') : 'Choose the area path for your bugs first';
-    return openModal('Push to ADO', `<div class="banner warn">⏸ <div>${what} in <a href="#/ado" onclick="document.getElementById('modal').close()">My ADO connection</a>.</div></div>`, {});
+    return openModal('Push to ADO', `<div class="banner warn">⏸ <div>${what} in <a href="#/ado" onclick="document.getElementById('modal').close()">Azure DevOps</a>.</div></div>`, {});
   }
   const plan = await api('/api/ado/push', { ...choice, dryRun: true });
   const rows = (list, why) => list.map((b) => `<tr><td class="cid">${esc(b.label)}</td><td class="wrap">${esc(b.title)}</td>${why ? `<td><small class="muted">${esc(b.why)}</small></td>` : ''}</tr>`).join('');

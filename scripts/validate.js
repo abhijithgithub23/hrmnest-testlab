@@ -80,8 +80,10 @@ async function apiChecks() {
     // TESTLAB_REPORTS_DIR: an empty reports folder of its own (checks never write into reports/); runs started
     // outside Test Lab are picked up every second (TESTLAB_IMPORT_SECONDS)
     // TESTLAB_ENV_FILE + TESTLAB_FAKE_HRM_CHECK: "Import from .env" reads a made-up .env and never signs in to HRMNest
-    cwd: ROOT, env: { ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2',
-      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1', TESTLAB_ENV_FILE: path.join(dir, 'fake.env'), TESTLAB_FAKE_HRM_CHECK: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: ROOT, env: {
+      ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2',
+      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1', TESTLAB_ENV_FILE: path.join(dir, 'fake.env'), TESTLAB_FAKE_HRM_CHECK: '1'
+    }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
   server.stdout.on('data', (d) => (serverLog += d)); server.stderr.on('data', (d) => (serverLog += d));
@@ -210,8 +212,10 @@ async function apiChecks() {
       const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
       assert.equal(bug.retests.find((x) => x.result === 'Reopened').attachments.length, 1);
     });
-    const manualBug = { title: 'Validation: leave copy shows the wrong balance', module: 'Leave', repro_steps: '1. Open Leave\n2. Look at the balance',
-      expected_result: 'Balance 4', actual_result: 'Balance 5', environment: 'US13', severity: 'High', priority: 'P1' };
+    const manualBug = {
+      title: 'Validation: leave copy shows the wrong balance', module: 'Leave', repro_steps: '1. Open Leave\n2. Look at the balance',
+      expected_result: 'Balance 4', actual_result: 'Balance 5', environment: 'US13', severity: 'High', priority: 'P1'
+    };
     await check('+ Add bug: steps, expected, actual and proof are required', async () => {
       const r = await call('POST', '/api/bugs', { title: 'Only a title' });
       assert.equal(r.status, 400); assert.match(r.body.error, /Module.*Steps to reproduce.*Expected result.*Actual result/);
@@ -301,8 +305,10 @@ async function apiChecks() {
       let job = started.body;
       for (let i = 0; i < 40 && job.status !== 'done'; i++) { await new Promise((r) => setTimeout(r, 250)); job = (await call('GET', `/api/testers/${tester}/import-env`)).body; }
       const st = Object.fromEntries(job.items.map((x) => [`${x.environment} ${x.username}`, x.status]));
-      assert.deepEqual(st, { 'US13 val.down@example.test': 'server down', 'US13 val.later@example.test': 'skipped',
-        'US3 val.admin@example.test': 'saved', 'US3 val.refused@example.test': 'not saved' });
+      assert.deepEqual(st, {
+        'US13 val.down@example.test': 'server down', 'US13 val.later@example.test': 'skipped',
+        'US3 val.admin@example.test': 'saved', 'US3 val.refused@example.test': 'not saved'
+      });
       const seen = JSON.stringify(started.body) + JSON.stringify(job);
       assert.ok(!fakePasswords.some((p) => seen.includes(p)) && !/"password"\s*:/i.test(seen), 'a password reached the page');
       const mine = (await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts;
@@ -315,19 +321,21 @@ async function apiChecks() {
       const secrets = ['m4il/One+1', 'm4ilTwo2', 'st4afin3', 'pr0d4'];
       const mail = (name, url, user, pass) => `Dear ${name},\n\nYour HRMNest account is active now. Please find your login information below.\n\nURL : ${url}\nUsername : ${user}\n${pass ? `Password : ${pass}\n` : ''}`;
       const text = [mail('Val One', 'https://us3-test.hrmnest.com/app', 'val.mail1@example.test', secrets[0]),
-        mail('Val Two', 'https://www.us13.hrmnest.com/app', 'val.mail2@example.test', secrets[1]),
-        mail('Val Staafin', 'https://test.staafin.com/app', 'val.staafin@example.test', secrets[2]),
-        mail('Val Prod', 'https://hrmnest.com/app', 'val.prod@example.test', secrets[3]),
-        mail('Val NoPass', 'https://us3-test.hrmnest.com/app', 'val.nopass@example.test', ''),
-        mail('Val One again', 'https://us3-test.hrmnest.com/app', 'val.mail1@example.test', secrets[0])].join('\n\t\n');
+      mail('Val Two', 'https://www.us13.hrmnest.com/app', 'val.mail2@example.test', secrets[1]),
+      mail('Val Staafin', 'https://test.staafin.com/app', 'val.staafin@example.test', secrets[2]),
+      mail('Val Prod', 'https://hrmnest.com/app', 'val.prod@example.test', secrets[3]),
+      mail('Val NoPass', 'https://us3-test.hrmnest.com/app', 'val.nopass@example.test', ''),
+      mail('Val One again', 'https://us3-test.hrmnest.com/app', 'val.mail1@example.test', secrets[0])].join('\n\t\n');
       assert.equal((await call('POST', `/api/testers/${tester}/import-mails`, { text: 'hello' })).status, 400);
       const started = await call('POST', `/api/testers/${tester}/import-mails`, { text });
       assert.equal(started.status, 200, JSON.stringify(started.body));
       let job = started.body;
       for (let i = 0; i < 40 && job.status !== 'done'; i++) { await new Promise((r) => setTimeout(r, 250)); job = (await call('GET', `/api/testers/${tester}/import-env`)).body; }
       const st = Object.fromEntries(job.items.map((x) => [x.username, `${x.environment} ${x.status} ${x.organisation}`.trim()]));
-      assert.deepEqual(st, { 'val.mail1@example.test': 'US3 saved validation', 'val.mail2@example.test': 'US13 saved validation',
-        'val.staafin@example.test': '— skipped', 'val.prod@example.test': '— skipped', 'val.nopass@example.test': 'US3 skipped' });
+      assert.deepEqual(st, {
+        'val.mail1@example.test': 'US3 saved validation', 'val.mail2@example.test': 'US13 saved validation',
+        'val.staafin@example.test': '— skipped', 'val.prod@example.test': '— skipped', 'val.nopass@example.test': 'US3 skipped'
+      });
       assert.match(job.items.find((x) => x.username === 'val.staafin@example.test').message, /Staafin/);
       assert.match(job.items.find((x) => x.username === 'val.prod@example.test').message, /Production/);
       const seen = JSON.stringify(started.body) + JSON.stringify(job);
@@ -355,9 +363,11 @@ async function apiChecks() {
     // Tester's report, 1-Dec-2026: US3 runs still signed in to an old organisation from .env
     await check('a run with the tester\'s saved logins uses only those: other .env logins of that server are blanked (so .env cannot fill them again); other servers untouched', () => {
       const { onlyTesterLogins } = require('../server/runLogins');
-      const env = { US3_ADMIN_USER: 'old.admin@x.test', US3_ADMIN_PASSWORD: 'x', US3_ADMIN_2_USER: 'old.admin2@x.test', US3_ADMIN_2_PASSWORD: 'x',
+      const env = {
+        US3_ADMIN_USER: 'old.admin@x.test', US3_ADMIN_PASSWORD: 'x', US3_ADMIN_2_USER: 'old.admin2@x.test', US3_ADMIN_2_PASSWORD: 'x',
         US3_QAADMIN_USER: 'old.qa@x.test', US3_QAADMIN_PASSWORD: 'x', US3_MANAGER_USER: 'old.mgr@x.test', US3_MANAGER_PASSWORD: 'x',
-        US3_EMPLOYEE_NAME: 'kept fact', US13_ADMIN_USER: 'us13@x.test', US13_ADMIN_PASSWORD: 'x' };
+        US3_EMPLOYEE_NAME: 'kept fact', US13_ADMIN_USER: 'us13@x.test', US13_ADMIN_PASSWORD: 'x'
+      };
       const tester = { US3_ADMIN_USER: 'mine@x.test', US3_ADMIN_PASSWORD: 'p', US3_QAADMIN_USER: 'mine@x.test', US3_QAADMIN_PASSWORD: 'p' };
       const child = { ...env, ...tester };
       const blanked = onlyTesterLogins(child, 'us3', tester);
@@ -374,11 +384,13 @@ async function apiChecks() {
       const folder = 'us3_2026-12-01T09-00-00';
       fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
       const logins = [{ role: 'Admin (Owner)', username: 'val.admin.a@example.test', name: 'Val A', organisation: 'orga', source: 'saved login' },
-        { role: 'Employee', username: 'val.emp.b@example.test', name: 'Val B', organisation: 'orgb', source: 'saved login' },
-        { role: 'QA organisation · Admin', username: 'val.qa@example.test', name: '', organisation: '', source: '.env' }];
-      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US3', build: 'not read', phase: 'Smoke', logins,
+      { role: 'Employee', username: 'val.emp.b@example.test', name: 'Val B', organisation: 'orgb', source: 'saved login' },
+      { role: 'QA organisation · Admin', username: 'val.qa@example.test', name: '', organisation: '', source: '.env' }];
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+        environment: 'US3', build: 'not read', phase: 'Smoke', logins,
         started: '2026-12-01T09:00:00.000Z', finished: '2026-12-01T09:00:20.000Z', overall: 'failed',
-        tests: [{ id: 'SMK-LGN-03', name: 'x', status: 'Failed', actual: 'Leave already applied on the date', failureType: 'Test-data issue (to confirm)', durationSec: 5, steps: [], screenshot: '', video: '' }] }));
+        tests: [{ id: 'SMK-LGN-03', name: 'x', status: 'Failed', actual: 'Leave already applied on the date', failureType: 'Test-data issue (to confirm)', durationSec: 5, steps: [], screenshot: '', video: '' }]
+      }));
       let review;
       for (let i = 0; i < 40 && !review; i++) {
         await new Promise((res) => setTimeout(res, 250));
@@ -399,9 +411,11 @@ async function apiChecks() {
       assert.ok((await call('GET', '/api/bugs')).body.find((b) => b.id === bugId)?.found_logins, 'the bug list does not carry the data it was found with');
     });
     await check('bug report template: every field in the team\'s order; Feature / Browser / Remarks saved; Reported By and Date filled; copy text', async () => {
-      const r = await call('POST', '/api/bugs', { title: 'Validation: early check-in is not blocked', module: 'Attendance', feature: 'Employee Check-in', browser: 'Chrome',
+      const r = await call('POST', '/api/bugs', {
+        title: 'Validation: early check-in is not blocked', module: 'Attendance', feature: 'Employee Check-in', browser: 'Chrome',
         remarks: 'validation remark', repro_steps: '1. Login as Admin.\n2. Enable Block Early Check-in.', expected_result: 'Check-in refused', actual_result: 'Check-in allowed',
-        severity: 'High', priority: 'P1', environment: 'US13', attachments: [PNG('template.png')] });
+        severity: 'High', priority: 'P1', environment: 'US13', attachments: [PNG('template.png')]
+      });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       const rep = (await call('GET', `/api/bugs/${r.body.id}/report`)).body;
       assert.deepEqual(rep.fields.map((x) => x.label), ['Bug ID', 'Module', 'Feature', 'Bug Summary', 'Steps to Reproduce', 'Expected Result', 'Actual Result',
@@ -424,9 +438,11 @@ async function apiChecks() {
       assert.ok(smoke, 'no Smoke case outside Regression to use');
       const folder = 'us13_2026-12-01T11-00-00';
       fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
-      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T11:00:00.000Z',
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+        environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T11:00:00.000Z',
         finished: '2026-12-01T11:00:20.000Z', overall: 'failed', totals: { passed: 0, failed: 1, skipped: 0 },
-        tests: [{ id: smoke.id, name: 'x', status: 'Failed', actual: 'validation failure', failureType: 'Application defect (to confirm)', durationSec: 3, steps: [], screenshot: '', video: '' }] }));
+        tests: [{ id: smoke.id, name: 'x', status: 'Failed', actual: 'validation failure', failureType: 'Application defect (to confirm)', durationSec: 3, steps: [], screenshot: '', video: '' }]
+      }));
       let review;
       for (let i = 0; i < 40 && !review; i++) { await new Promise((res) => setTimeout(res, 250)); review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === smoke.id && f.run_id === folder); }
       assert.ok(review, 'the failure did not reach Failed cases');
@@ -476,6 +492,30 @@ async function apiChecks() {
       assert.ok(after.phases.includes('regression') && after.phases.includes('smoke'), JSON.stringify(after.phases));
       assert.equal((await call('DELETE', `/api/suites/${regId}/cases/${smoke.id}`)).status, 200);
     });
+    await check('a malformed address or cookie is refused (400) and never stops Test Lab', async () => {
+      for (const u of ['/x%ZZ.js', '/api/bugs/%E0', '/reports/%E0', '/api/cases/%E0%A4']) {
+        assert.equal((await call('GET', u)).status, 400, `${u} was not refused`);
+      }
+      const odd = await fetch(base + '/api/reports', { headers: { Cookie: 'other=%E0', 'X-Tester': String(tester) } });
+      assert.equal(odd.status, 200, 'an odd cookie from another app broke the request');
+      assert.equal((await call('GET', '/api/reports')).status, 200, 'Test Lab stopped');
+    });
+    await check('run report files (traces, HTML report) are refused to a Guest who picked no tester; the picked tester gets them (header or cookie)', async () => {
+      const folder = 'us13_2026-12-01T08-00-00';
+      fs.mkdirSync(path.join(reportsDir, folder, 'artifacts'), { recursive: true });
+      fs.writeFileSync(path.join(reportsDir, folder, 'artifacts', 'trace.zip'), 'made-up trace');
+      const url = `${base}/reports/${folder}/artifacts/trace.zip`;
+      assert.equal((await fetch(url)).status, 401, 'a Guest got a trace');
+      assert.equal((await fetch(url, { headers: { 'X-Tester': String(tester) } })).status, 200);
+      const viaCookie = await fetch(url, { headers: { Cookie: `tl_tester=${tester}` } });
+      assert.equal(viaCookie.status, 200, 'a plain link from the page (cookie) was refused');
+      assert.equal(await viaCookie.text(), 'made-up trace');
+      assert.equal((await fetch(`${base}/reports/..%2f..%2fpackage.json`, { headers: { 'X-Tester': String(tester) } })).status, 404, 'a file outside reports was served');
+    });
+    await check('Stop names its run: a page without a run, or with a run that is not going, stops nothing', async () => {
+      assert.equal((await call('POST', '/api/stop', {})).status, 404);
+      assert.equal((await call('POST', '/api/stop', { runId: 'us13_no-such-run' })).status, 404);
+    });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'off' })).status, 200);
@@ -485,6 +525,21 @@ async function apiChecks() {
       assert.equal((await call('POST', '/api/run', { env: 'production', phases: ['smoke'] })).status, 403);
       assert.equal((await call('POST', '/api/run', { env: 'us13', caseIds: [caseId] })).status, 400);
       assert.deepEqual((await call('GET', '/api/runs')).body, []);
+    });
+    // Runs screen, live (1-Dec-2026): the server sends the run list instead of the page asking every 2 s
+    await check('Runs screen: the live run list (server-sent events) sends the list at once, then stays quiet while nothing runs', async () => {
+      const ctrl = new AbortController();
+      const res = await fetch(base + '/api/runs/stream', { headers: { 'X-Tester': String(tester), 'X-Env': 'US13' }, signal: ctrl.signal });
+      try {
+        assert.equal(res.status, 200);
+        assert.match(res.headers.get('content-type'), /text\/event-stream/);
+        const reader = res.body.getReader(); const dec = new TextDecoder();
+        let text = '';
+        while (!/\n\n/.test(text.replace(/^retry: \d+\n/, ''))) text += dec.decode((await reader.read()).value);
+        assert.deepEqual(JSON.parse(text.match(/^data: (.*)$/m)[1]), [], 'the first message is not the run list');
+        const more = await Promise.race([reader.read().then(() => 'sent'), new Promise((r) => setTimeout(r, 2500)).then(() => 'quiet')]);
+        assert.equal(more, 'quiet', 'something was sent while nothing runs');
+      } finally { ctrl.abort(); }
     });
     // Step runner (tester's decision, 30-Nov-2026): a case written in Test Lab runs from its own steps;
     // whatever the run cannot follow is pointed out to the tester
@@ -563,8 +618,10 @@ async function apiChecks() {
     // ("it doesn't need a UI" — the values live in one file, data/test-data.json, next to the database)
     await check('Test data: a case names its data as {data:…}; data/test-data.json holds each server\'s value; a run gets only its server\'s values', async () => {
       const id = 'VAL-DATA-01';
-      assert.equal((await call('POST', '/api/cases', { case_id: id, scenario: 'Validation: test data per server', module: 'Leave',
-        steps: '1. Sign in as "{data:Variable employee}"\n2. Check that "{data:IST branch}" is visible', expected: 'x', suites: [sanityId] })).status, 200);
+      assert.equal((await call('POST', '/api/cases', {
+        case_id: id, scenario: 'Validation: test data per server', module: 'Leave',
+        steps: '1. Sign in as "{data:Variable employee}"\n2. Check that "{data:IST branch}" is visible', expected: 'x', suites: [sanityId]
+      })).status, 200);
       assert.equal((await call('GET', `/api/cases/${id}`)).body.autoRun.ready, true, 'a {data:…} step is not understood');
       assert.equal((await call('GET', '/api/test-data')).status, 404, 'the Test data page API should be gone');
       // per TESTER ("this is my data — it must not be used by other testers"): a run reads only the file of the
@@ -576,8 +633,12 @@ async function apiChecks() {
         const me = { id: 1, name: 'Tester One' }; const other = { id: 2, name: 'Tester Two' };
         fs.mkdirSync(path.dirname(fileOf(me)), { recursive: true });
         // one column per server AND organisation: a tester's old and new tenant keep their own values
-        fs.writeFileSync(fileOf(me), JSON.stringify({ names: { 'Variable employee': { note: 'Variable roster', 'US13 · oldorg': 'QA ISTVariable', 'US13 · neworg': 'QA Var New', 'US3 · forleave': 'US3QA One' },
-          'IST branch': { 'US13 · oldorg': 'QA IST', 'US3 · forleave': '' } } }));
+        fs.writeFileSync(fileOf(me), JSON.stringify({
+          names: {
+            'Variable employee': { note: 'Variable roster', 'US13 · oldorg': 'QA ISTVariable', 'US13 · neworg': 'QA Var New', 'US3 · forleave': 'US3QA One' },
+            'IST branch': { 'US13 · oldorg': 'QA IST', 'US3 · forleave': '' }
+          }
+        }));
         const logins = [{ role: 'Admin (Owner)', name: 'Admin A', organisation: 'oldorg' }, { role: 'Employee', name: 'Emp A', organisation: 'oldorg' }];
         assert.deepEqual(testDataFor('us13', me, logins), { 'variable employee': 'QA ISTVariable', 'ist branch': 'QA IST', 'run-as employee name': 'Emp A', "admin's employee name": 'Admin A' });
         assert.deepEqual(testDataFor('us13', me, [{ role: 'Admin (Owner)', name: 'Admin N', organisation: 'NewOrg' }]), { 'variable employee': 'QA Var New', "admin's employee name": 'Admin N' }, 'the new tenant has its own values');
@@ -613,13 +674,13 @@ async function apiChecks() {
       const deps = ['ist branch', 'hours leave type (ist)', 'days leave type (ist)', 'variable employee', 'ist evening shift'];
       const data = Object.fromEntries(deps.map((k) => [k, 'X']));
       data['variable one-shift day'] = `${String(day.getDate()).padStart(2, '0')}/${String(day.getMonth() + 1).padStart(2, '0')}/${day.getFullYear()}`;
-      await resolveCaseData(null, ['Variable one-shift day (row)'], data, { signInAdmin: async () => {}, checked: new Set(deps) });
+      await resolveCaseData(null, ['Variable one-shift day (row)'], data, { signInAdmin: async () => { }, checked: new Set(deps) });
       day.setHours(0, 0, 0, 0); assert.equal(data['variable one-shift day (row)'], day.toDateString());
-      await assert.rejects(resolveCaseData(null, ['Legacy employee'], {}, { signInAdmin: async () => {}, checked: new Set() }), (e) => e instanceof DataIssue);
+      await assert.rejects(resolveCaseData(null, ['Legacy employee'], {}, { signInAdmin: async () => { }, checked: new Set() }), (e) => e instanceof DataIssue);
       const saved = process.env.TESTLAB_ALLOW_EMPLOYEES; delete process.env.TESTLAB_ALLOW_EMPLOYEES;
       try {
         const m = { 'ist branch': 'a', 'ist night working hours': 'b', 'hours leave type (ist)': 'c', 'days leave type (ist)': 'd', 'advanced days leave type': 'e' };
-        await assert.rejects(resolveCaseData(null, ['Fixed employee'], m, { signInAdmin: async () => {}, checked: new Set(Object.keys(m)) }), /confirm "Create if needed"/);
+        await assert.rejects(resolveCaseData(null, ['Fixed employee'], m, { signInAdmin: async () => { }, checked: new Set(Object.keys(m)) }), /confirm "Create if needed"/);
       } finally { if (saved !== undefined) process.env.TESTLAB_ALLOW_EMPLOYEES = saved; }
     });
     // Tester's request, 1-Dec-2026: cases the step runner cannot do are "run by hand", not "needs details"
@@ -651,12 +712,16 @@ async function apiChecks() {
       const runPath = path.join(reportsDir, folder);
       fs.mkdirSync(path.join(runPath, 'artifacts', 'login-01'), { recursive: true });
       fs.writeFileSync(path.join(runPath, 'artifacts', 'login-01', 'test-failed-1.png'), Buffer.from(PNG('x').data.split(',')[1], 'base64'));
-      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T09:00:00.000Z',
+      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({
+        environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T09:00:00.000Z',
         finished: '2026-11-30T09:00:30.000Z', overall: 'failed', tests: [
-          { id: 'SMK-LGN-01', name: 'Admin signs in', status: 'Failed', expected: 'The dashboard is shown', actual: 'page.goto: Target page, context or browser has been closed',
-            steps: ['Open /app/'], failureType: 'Needs review', durationSec: 6, screenshot: 'artifacts/login-01/test-failed-1.png', video: '' },
+          {
+            id: 'SMK-LGN-01', name: 'Admin signs in', status: 'Failed', expected: 'The dashboard is shown', actual: 'page.goto: Target page, context or browser has been closed',
+            steps: ['Open /app/'], failureType: 'Needs review', durationSec: 6, screenshot: 'artifacts/login-01/test-failed-1.png', video: ''
+          },
           { id: 'SMK-LGN-02', name: 'Employee signs in', status: 'Passed', durationSec: 4 },
-        ] }));
+        ]
+      }));
       let review;
       for (let i = 0; i < 40 && !review; i++) {
         await new Promise((r) => setTimeout(r, 250));
@@ -675,8 +740,10 @@ async function apiChecks() {
       fs.mkdirSync(path.join(runPath, 'artifacts', 'att-01'), { recursive: true });
       fs.writeFileSync(path.join(runPath, 'artifacts', 'att-01', 'test-failed-1.png'), Buffer.from(PNG('x').data.split(',')[1], 'base64'));
       const head = { environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T08:00:00.000Z', browser: 'Chromium', logins: [] };
-      const first = { id: 'SMK-ATT-01', name: 'live failure', status: 'Failed', expected: 'Check In is shown', actual: 'Live: Check In was not found on the page',
-        steps: ['Open Attendance'], failureType: 'Needs review', durationSec: 5, screenshot: 'artifacts/att-01/test-failed-1.png', video: '' };
+      const first = {
+        id: 'SMK-ATT-01', name: 'live failure', status: 'Failed', expected: 'Check In is shown', actual: 'Live: Check In was not found on the page',
+        steps: ['Open Attendance'], failureType: 'Needs review', durationSec: 5, screenshot: 'artifacts/att-01/test-failed-1.png', video: ''
+      };
       fs.writeFileSync(path.join(runPath, 'live.json'), JSON.stringify({ ...head, live: true, tests: [first, { id: 'SMK-ATT-02', name: 'ok', status: 'Passed', durationSec: 3 }] }));
       const lines = async () => (await call('GET', '/api/failures')).body.filter((f) => f.run_id === folder);
       let found = [];
@@ -686,8 +753,10 @@ async function apiChecks() {
       assert.equal(fs.existsSync(path.join(runPath, 'summary.json')), false);
       // the run ends: its summary holds the same failure plus a new one → one more line, no duplicate
       const second = { ...first, id: 'SMK-ATT-03', actual: 'Final: a second failure', screenshot: '' };
-      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({ ...head, finished: '2026-12-01T08:05:00.000Z', overall: 'failed',
-        tests: [first, { id: 'SMK-ATT-02', name: 'ok', status: 'Passed', durationSec: 3 }, second] }));
+      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({
+        ...head, finished: '2026-12-01T08:05:00.000Z', overall: 'failed',
+        tests: [first, { id: 'SMK-ATT-02', name: 'ok', status: 'Passed', durationSec: 3 }, second]
+      }));
       for (let i = 0; i < 40 && found.length < 2; i++) { await new Promise((r) => setTimeout(r, 250)); found = await lines(); }
       assert.deepEqual(found.map((f) => f.case_id).sort(), ['SMK-ATT-01', 'SMK-ATT-03']);
       assert.equal(found.find((f) => f.case_id === 'SMK-ATT-01').occurrences, 1, 'the live failure was counted twice');
@@ -709,11 +778,15 @@ async function apiChecks() {
       const rerun = async (folder, status) => {
         reproducing(folder);
         fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
-        fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T11:00:00.000Z',
+        fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+          environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-11-30T11:00:00.000Z',
           finished: '2026-11-30T11:00:30.000Z', overall: status === 'Passed' ? 'passed' : 'failed', browser: 'Chromium',
           logins: [{ role: 'Admin', username: 'admin.other@validation.test', name: 'Other Admin', organisation: 'other-org', source: 'saved' }],
-          tests: [{ id: 'SMK-LGN-01', name: 'Admin signs in', status, durationSec: 6,
-            ...(status === 'Failed' ? { expected: 'The dashboard is shown', actual: 'Rerun: the dashboard stayed blank', steps: ['Open /app/', 'Sign in'], failureType: 'Needs review', screenshot: '', video: '' } : {}) }] }));
+          tests: [{
+            id: 'SMK-LGN-01', name: 'Admin signs in', status, durationSec: 6,
+            ...(status === 'Failed' ? { expected: 'The dashboard is shown', actual: 'Rerun: the dashboard stayed blank', steps: ['Open /app/', 'Sign in'], failureType: 'Needs review', screenshot: '', video: '' } : {})
+          }]
+        }));
         let line;
         for (let i = 0; i < 40; i++) {
           await new Promise((r) => setTimeout(r, 250));
@@ -739,11 +812,15 @@ async function apiChecks() {
     await check('step runner: a written case\'s result is filed under its own suite; its failure reaches Failed cases with the tester\'s steps', async () => {
       const folder = 'us13_2026-11-30T10-00-00';
       fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
-      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Smoke + Sanity', started: '2026-11-30T10:00:00.000Z',
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+        environment: 'US13', build: 'not read', phase: 'Smoke + Sanity', started: '2026-11-30T10:00:00.000Z',
         finished: '2026-11-30T10:00:30.000Z', overall: 'failed', tests: [
-          { id: caseId, name: 'written case', status: 'Failed', expected: '"Leave submitted" is shown', actual: '"Leave submitted" was not found on the page',
+          {
+            id: caseId, name: 'written case', status: 'Failed', expected: '"Leave submitted" is shown', actual: '"Leave submitted" was not found on the page',
             steps: ['Sign in as Employee', 'Click the "Submit" button', 'Check that "Leave submitted" is visible   ← failed here'],
-            failureType: 'Application defect (to confirm): the check did not pass', durationSec: 9, screenshot: '', video: '' }] }));
+            failureType: 'Application defect (to confirm): the check did not pass', durationSec: 9, screenshot: '', video: ''
+          }]
+      }));
       let review;
       for (let i = 0; i < 40 && !review; i++) {
         await new Promise((r) => setTimeout(r, 250));
@@ -994,8 +1071,10 @@ async function apiChecks() {
       });
       await check('bugs imported from an ADO CSV keep the earlier rule: a change in ADO brings a verified bug back', async () => {
         const csv = await bugByTitle('Validation CSV bug');
-        const v = await call('POST', `/api/bugs/${csv.id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'fixed',
-          new_case: { scenario: 'Validation CSV bug does not happen again', steps: '1. Open Leave', expected: 'No error', module: 'Leave' }, attachments: [PNG('csv.png')] });
+        const v = await call('POST', `/api/bugs/${csv.id}/retests`, {
+          environment: 'US13', result: 'Verified', actual_result: 'fixed',
+          new_case: { scenario: 'Validation CSV bug does not happen again', steps: '1. Open Leave', expected: 'No error', module: 'Leave' }, attachments: [PNG('csv.png')]
+        });
         assert.equal(v.status, 200, JSON.stringify(v.body));
         assert.equal((await bugById(csv.id)).pending, false);
         await call('POST', '/api/bugs/import-csv', { csv: 'ID,Title,State,Rev\n990001,Validation CSV bug,Resolved,7' });
@@ -1045,7 +1124,7 @@ async function apiChecks() {
           return v ? 'Verified' : 'Pending';
         };
         for (const [s, tab] of [['Active', 'Pending'], ['UAT', 'Verified'], ['QA', 'Pending'], ['Ready To Resolve', 'Verified'], ['New', 'Pending'],
-          ['Closed', 'Verified'], ['Resolved', 'Verified'], ['Ready To Work', 'Pending'], ['Verified', 'Verified'], ['Active', 'Pending']]) {
+        ['Closed', 'Verified'], ['Resolved', 'Verified'], ['Ready To Work', 'Pending'], ['Verified', 'Verified'], ['Active', 'Pending']]) {
           await wait(1100);   // times are kept to the second: each change comes after the last record
           fakeAdo.state.devChange(line.adoId, { 'System.State': s }, 'Lead One');
           assert.equal(await tabOf(), tab, `ADO state "${s}"`);
@@ -1063,10 +1142,14 @@ async function apiChecks() {
         // a finished retest run, as Test Lab stores it: the bugs it retests first, then its results
         const finishedRun = async (folder, status) => {
           fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
-          fs.writeFileSync(path.join(reportsDir, folder, 'retest-bugs.json'), JSON.stringify({ bugs: [added.body.id], testerId: tester, testerName: 'Validation' }));
-          fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Retest bug', started: '2026-11-30T12:00:00.000Z',
-            finished: '2026-11-30T12:00:20.000Z', overall: status === 'Passed' ? 'passed' : 'failed', tests: [{ id: caseId, name: 'retest', status, durationSec: 5,
-              ...(status === 'Failed' ? { expected: 'Balance 4', actual: 'Balance 5', steps: ['Open Leave'], failureType: 'Needs review', screenshot: '', video: '' } : {}) }] }));
+          fs.writeFileSync(path.join(reportsDir, folder, 'retest-bugs.json'), JSON.stringify({ bugs: [added.body.id], testerId: tester, testerName: 'Validation', started: new Date().toISOString() }));
+          fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+            environment: 'US13', build: 'not read', phase: 'Retest bug', started: '2026-11-30T12:00:00.000Z',
+            finished: '2026-11-30T12:00:20.000Z', overall: status === 'Passed' ? 'passed' : 'failed', tests: [{
+              id: caseId, name: 'retest', status, durationSec: 5,
+              ...(status === 'Failed' ? { expected: 'Balance 4', actual: 'Balance 5', steps: ['Open Leave'], failureType: 'Needs review', screenshot: '', video: '' } : {})
+            }]
+          }));
           for (let i = 0; i < 40; i++) {   // the run importer stores it within a second or two
             await wait(250);
             if (copyDb('SELECT COUNT(*) n FROM executions WHERE run_id = ?', folder).n) break;
@@ -1094,6 +1177,49 @@ async function apiChecks() {
         assert.match((fakeAdo.state.items.get(Number(line.adoId)).comments || []).at(-1) || '', /Retest Verified/);
         // stored again (e.g. at the next start): nothing is recorded twice
         assert.equal((await bugById(added.body.id)).retests.length, 1);
+      });
+      await check('automated retest is decided once, on every linked case, in every browser: an old pass never verifies a reopened bug; a skipped case or another browser\'s failure keeps it pending', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retest run edge cases', attachments: [PNG('edge.png')] });
+        assert.equal(added.status, 200, JSON.stringify(added.body));
+        const id = added.body.id;
+        const [caseId] = (await bugById(id)).cases;
+        const other = copyDb('SELECT case_id FROM test_cases WHERE case_id != ? ORDER BY case_id LIMIT 1', caseId).case_id;
+        const planFile = (folder) => path.join(reportsDir, folder, 'retest-bugs.json');
+        const storeRun = async (folder, plan, tests) => {
+          fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+          fs.writeFileSync(planFile(folder), JSON.stringify({ bugs: [id], testerId: tester, testerName: 'Validation', started: new Date().toISOString(), ...plan }));
+          fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({
+            environment: 'US13', build: 'not read', phase: 'Retest bug', started: new Date().toISOString(),
+            finished: new Date().toISOString(), overall: 'passed', tests: tests.map(([cid, status]) => ({ id: cid, name: 'retest', status, durationSec: 5 }))
+          }));
+          for (let i = 0; i < 40 && !JSON.parse(fs.readFileSync(planFile(folder), 'utf8')).decided; i++) await wait(250);
+          return JSON.parse(fs.readFileSync(planFile(folder), 'utf8'));
+        };
+        // 1. a linked case the run included was skipped: not verified
+        let plan = await storeRun('us13_2026-12-01T09-00-00', { cases: { [id]: [caseId, other] } }, [[caseId, 'Passed'], [other, 'Skipped']]);
+        assert.ok(plan.decided, 'the plan was not decided'); assert.match(plan.outcome[id], /not verified: .*did not pass/);
+        assert.equal((await bugById(id)).pending, true, 'verified although a linked case was skipped');
+        // 2. several browser types: Chromium failed, Firefox passed → not verified; the first run waits for the last
+        plan = await storeRun('us13_2026-12-01T09-10-00', { cases: { [id]: [caseId] }, last: false }, [[caseId, 'Failed']]);
+        assert.match(plan.outcome.all, /last browser/);
+        assert.equal((await bugById(id)).retests.length, 0, 'the first browser decided alone');
+        plan = await storeRun('us13_2026-12-01T09-12-00_firefox', { cases: { [id]: [caseId] }, earlierRuns: ['us13_2026-12-01T09-10-00'] }, [[caseId, 'Passed']]);
+        assert.match(plan.outcome[id], /not verified/);
+        assert.equal((await bugById(id)).pending, true, 'one browser\'s pass hid another browser\'s failure');
+        // 3. verified by hand, a passing run while verified, then reopened by hand: storing that run again changes nothing
+        assert.equal((await call('POST', `/api/bugs/${id}/retests`, { environment: 'US13', result: 'Verified', actual_result: 'validation: fixed' })).status, 200);
+        const folder = 'us13_2026-12-01T09-20-00';
+        plan = await storeRun(folder, { cases: { [id]: [caseId] } }, [[caseId, 'Passed']]);
+        assert.equal(plan.outcome[id], 'already verified');
+        const reopened = await call('POST', `/api/bugs/${id}/retests`, { environment: 'US13', result: 'Reopened', actual_result: 'validation: back again', attachments: [PNG('again.png')] });
+        assert.equal(reopened.status, 200, JSON.stringify(reopened.body));
+        const before = (await bugById(id)).retests.length;
+        // the next start (importer) stores every report folder again
+        fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), fs.readFileSync(path.join(reportsDir, folder, 'summary.json')));
+        await wait(2500);
+        const after = await bugById(id);
+        assert.equal(after.pending, true, 'an old passing run verified a reopened bug');
+        assert.equal(after.retests.length, before, 'an old run added a retest');
       });
       await check('retest of a pushed bug with "Save in Test Lab only": ADO is not changed; Send to ADO sends it later', async () => {
         const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retest kept for later', attachments: [PNG('later.png')] });
@@ -1281,8 +1407,13 @@ async function apiChecks() {
         assert.ok(up, 'the second Test Lab did not start');
         const info = await fetch(`http://127.0.0.1:${port2}/api/build-info`, { headers: { 'X-Tester': String(tester) } }).then((r) => r.json());
         assert.equal(info.autoRestart, true); assert.equal(info.restartPending, null);
+        // an open Runs screen (live run list) must not hold the restart up (server.close waits for open connections)
+        const ctrl = new AbortController();
+        const stream = await fetch(`http://127.0.0.1:${port2}/api/runs/stream`, { headers: { 'X-Tester': String(tester) }, signal: ctrl.signal });
+        assert.equal(stream.status, 200);
         second.send({ type: 'restart' });
-        const code = await Promise.race([exited, new Promise((r) => setTimeout(() => r('still running'), 15_000))]);
+        const code = await Promise.race([exited, new Promise((r) => setTimeout(() => r('still running after 5 s'), 5_000))]);
+        ctrl.abort();
         assert.equal(code, 0, `Test Lab did not stop for the restart (${code})`);
       } finally { if (second.exitCode === null) second.kill(); }
     });
@@ -1354,8 +1485,10 @@ async function ruleChecks() {
     });
     await check('Create bug is refused while the failure has no screenshot or recording', () => {
       changeCaseStates(['E2E-VAL-901'], 'active', '', { name: 'validation' }, new Set(['E2E-VAL-901']));
-      const { reviewId } = recordFailure({ caseId: 'E2E-VAL-901', environment: 'US13', build: '3.7.18', actual: '"Leave applied" was not found on the page',
-        expected: '"Leave applied" is visible', steps: ['Open /app/leave', 'Click the "Apply" button', 'Check that "Leave applied" is visible   ← failed here'], source: 'automation', runId: 'validation' });
+      const { reviewId } = recordFailure({
+        caseId: 'E2E-VAL-901', environment: 'US13', build: '3.7.18', actual: '"Leave applied" was not found on the page',
+        expected: '"Leave applied" is visible', steps: ['Open /app/leave', 'Click the "Apply" button', 'Check that "Leave applied" is visible   ← failed here'], source: 'automation', runId: 'validation'
+      });
       const out = decideBug(reviewId, { id: null, name: 'validation' });
       assert.equal(out.action, 'needs-evidence'); assert.equal(out.bugId, undefined);
       assert.equal(get('SELECT COUNT(*) n FROM bugs').n, 0, 'a bug was created without evidence');
@@ -1377,8 +1510,10 @@ async function ruleChecks() {
       assert.match(bug.title, /^\[Auto\] E2E-VAL-901 failed/);
     });
     await check('Create bug on a MANUAL failure is titled [Manual], not [Auto]', () => {
-      const { reviewId } = recordFailure({ caseId: 'E2E-VAL-902', environment: 'US13', build: '3.7.18', actual: 'A second request was created',
-        expected: 'An error is shown', source: 'manual', userName: 'validation' });
+      const { reviewId } = recordFailure({
+        caseId: 'E2E-VAL-902', environment: 'US13', build: '3.7.18', actual: 'A second request was created',
+        expected: 'An error is shown', source: 'manual', userName: 'validation'
+      });
       const shot = path.join(dir, 'manual.png'); fs.writeFileSync(shot, Buffer.from(PNG('x').data.split(',')[1], 'base64'));
       storeFile('failure', reviewId, shot, 'E2E-VAL-902-manual.png');
       const out = decideBug(reviewId, { id: null, name: 'validation' });
@@ -1410,18 +1545,66 @@ async function ruleChecks() {
         delete process.env.VAL_KEEP;
       }
     });
+    await check('a run whose Time Machine travel was not switched OFF gets a warning (log, run card, audit); a clean run does not', () => {
+      const { warnAboutCleanup } = require('../server/routes/automation');
+      const folder = path.join(dir, 'reports-cleanup', 'us3_2026-12-01T10-00-00');
+      fs.mkdirSync(folder, { recursive: true });
+      const head = '# Clean-up\n\n| When (UTC) | Run | What to check / undo |\n|---|---|---|\n';
+      const row = (t) => `| 2026-12-01 10:00 | run | ${t} |\n`;
+      const runOf = () => ({ runId: 'us3_2026-12-01T10-00-00', envName: 'US3', runDir: path.relative(ROOT, folder), log: [] });
+      fs.writeFileSync(path.join(folder, 'cleanup.md'), head + row('Time Machine travel to Tue Dec 01 2026 started (all organisations on this server).'));
+      let r = runOf(); warnAboutCleanup(r, { id: null, name: 'Validation' });
+      assert.match(r.warning || '', /Time Machine may still be ON on US3/); assert.match(r.log.at(-1), /^⚠/);
+      fs.appendFileSync(path.join(folder, 'cleanup.md'), row('Time Machine switched OFF (message "Sucess").'));
+      r = runOf(); warnAboutCleanup(r, { id: null, name: 'Validation' });
+      assert.equal(r.warning, undefined, 'warned although the travel was switched OFF');
+      fs.appendFileSync(path.join(folder, 'cleanup.md'), row('FAILED to switch Time Machine OFF automatically (page closed) — switch it OFF by hand now.'));
+      r = runOf(); warnAboutCleanup(r, { id: null, name: 'Validation' });
+      assert.match(r.warning || '', /may still be ON/, 'a failed switch-OFF was not warned about');
+    });
+    await check('a run\'s own key (run-data saves) never reaches the pages: the run list and /api/status leave it out', () => {
+      const { publicRun } = require('../server/routes/automation');
+      const shown = publicRun({ runId: 'r1', status: 'running', runToken: 'secret-key', child: {}, log: ['x'], selected: [] });
+      assert.equal('runToken' in shown, false, 'the run key is shown');
+      assert.equal(JSON.stringify(shown).includes('secret-key'), false);
+      assert.equal(shown.runId, 'r1');
+    });
     await check('step runner language: every step form is understood; test data placeholders and dates', () => {
       const { readiness, fillPlaceholders, dateValue } = require('../utils/caseSteps');
-      const all = readiness({ expected: 'x', steps: ['Sign in as Admin', 'Open /app/leave/leavestatus', 'Open Leave → Apply Leave', 'Click the "Submit" button', 'Click "Casual Leave"',
-        'Enter "QA {random}" in the "Reason" field', 'Choose "Casual Leave" in the "Leave Type" field', 'Pick the date "{workday+7}" in the "Start Date" field',
-        'Check that "Leave submitted" is visible', 'Check that "Delete" is not visible', 'Check that the "Number of Leaves" field shows "1"',
-        'Check that the page address contains "/leave"', 'Wait 3 seconds', 'Press Enter'].map((s, i) => `${i + 1}. ${s}`).join('\n') });
+      const all = readiness({
+        expected: 'x', steps: ['Sign in as Admin', 'Open /app/leave/leavestatus', 'Open Leave → Apply Leave', 'Click the "Submit" button', 'Click "Casual Leave"',
+          'Enter "QA {random}" in the "Reason" field', 'Choose "Casual Leave" in the "Leave Type" field', 'Pick the date "{workday+7}" in the "Start Date" field',
+          'Check that "Leave submitted" is visible', 'Check that "Delete" is not visible', 'Check that the "Number of Leaves" field shows "1"',
+          'Check that the page address contains "/leave"', 'Wait 3 seconds', 'Press Enter'].map((s, i) => `${i + 1}. ${s}`).join('\n')
+      });
       assert.equal(all.ready, true, JSON.stringify(all.problems));
       const now = new Date(2026, 10, 27);   // Friday 27-Nov-2026
       assert.equal(fillPlaceholders('{today+3}', now), '30/11/2026');
       assert.equal(dateValue('{workday+1}', now).getDate(), 30, 'Saturday must move to Monday');
       assert.equal(fillPlaceholders('QA-{random}', now, '1234'), 'QA-1234');
       assert.equal(readiness({ steps: '1. Enter "{tomorrow}" in the "Date" field\n2. Check that "x" is visible', expected: 'x' }).problems[0].step, 1);
+    });
+    await check('every spec file and helper loads in Playwright (playwright test --list: no error, tests found) — nothing signs in', () => {
+      const listed = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '--list', '--reporter=list'],
+        { cwd: ROOT, encoding: 'utf8', timeout: 180_000, env: { ...process.env, RUN_DIR: path.join(dir, 'list-run') } });   // its report folder: in the temp folder, never reports/
+      const out = `${listed.stdout || ''}${listed.stderr || ''}`;
+      const total = Number((out.match(/Total: (\d+) tests? in \d+ files?/) || [])[1] || 0);
+      assert.equal(listed.status, 0, out.split('\n').filter((l) => /Error/.test(l)).slice(0, 3).join(' | ') || `exit ${listed.status}`);
+      assert.ok(total > 1000, `only ${total} tests listed: a spec or helper does not load`);
+    });
+    await check('HTML report: a typed password is masked in every step title (saved login\'s *_PASSWORD, or any password field)', () => {
+      process.env.VAL_US13_ADMIN_PASSWORD = 'Made-up-pw-9182';      // set before the reporter is first loaded
+      const { maskStep } = require('../reporters/summary-reporter');
+      const fill = { title: 'Fill "Made-up-pw-9182"', subtitle: "locator('#user')", params: { value: 'Made-up-pw-9182' } };
+      maskStep(fill);
+      assert.equal(fill.title, 'Fill "•••"'); assert.equal(fill.params.value, '•••');
+      const field = { title: 'Fill "not-in-env-123"', subtitle: "getByLabel('Password')", params: { value: 'not-in-env-123' } };
+      maskStep(field);
+      assert.equal(field.title, 'Fill "•••"', 'a value typed in a password field is shown');
+      const plain = { title: 'Fill "QA Auto Branch"', subtitle: "getByLabel('Branch')", params: { value: 'QA Auto Branch' } };
+      maskStep(plain);
+      assert.equal(plain.title, 'Fill "QA Auto Branch"', 'an ordinary value was hidden');
+      delete process.env.VAL_US13_ADMIN_PASSWORD;
     });
     await check('VS Code runs: a second run in the same VS Code process gets its own report folder; a Test Lab run keeps the folder Test Lab named', () => {
       const Reporter = require('../reporters/summary-reporter');

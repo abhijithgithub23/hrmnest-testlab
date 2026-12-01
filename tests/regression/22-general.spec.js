@@ -323,33 +323,42 @@ test.describe('Regression › General / Cross-cutting', () => {
     needsYes('REG-GEN-012', 'time travel: starts and stops a Time Machine travel (US3, all organisations)');
     expected('Progress, correct text and state');
     test.skip(String(process.env.ENV || '').toLowerCase() !== 'us3', 'Time Machine exists on US3 only.');
-    const { openTimeMachine, logCleanup } = require('../../utils/timeTravel');
+    const { openTimeMachine, stopTravel, logCleanup } = require('../../utils/timeTravel');
     const { startToastLog, toastsSince } = require('../../utils/toasts');
     await signIn(page, 'qaAdmin');
     await openTimeMachine(page);
     const sw = page.getByRole('switch').first();
     const target = addDays(new Date(), 1);
-    // 1. Switch ON, pick tomorrow, commit — watch for a progress indicator during the 25–37 s wait
-    if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click();
-    await pickDate(page, page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}|Travel to/i }).first(), target);
-    let mark = await startToastLog(page);
-    const t0 = Date.now();
-    await page.getByText(/Click to Time Travel/i).first().click();
-    logCleanup(`Time Machine travel to ${target.toDateString()} started by REG-GEN-012.`);
-    await page.waitForTimeout(3000);
-    const progress = await page.locator('[role=progressbar], [aria-busy=true], .animate-spin, [class*=spinner i], [class*=loading i]').count()
-      + await page.getByRole('button', { name: /Click to Time Travel/i }).isDisabled().then((d) => (d ? 1 : 0)).catch(() => 0);
-    const onMsgs = await toastsSince(page, mark, 90_000, /Suc+ess|error/i);
-    const seconds = Math.round((Date.now() - t0) / 1000);
-    // 2. Re-open the page while the travel is active: does the switch show ON?
-    await page.reload({ waitUntil: 'domcontentloaded' }); await openTimeMachine(page);
-    const stateWhileActive = await page.getByRole('switch').first().getAttribute('aria-checked');
-    // 3. Stop the travel (always)
-    if ((await page.getByRole('switch').first().getAttribute('aria-checked')) === 'true') await page.getByRole('switch').first().click();
-    mark = await startToastLog(page);
-    await page.getByText(/Click to Time Travel/i).first().click();
-    const offMsgs = await toastsSince(page, mark, 90_000, /Suc+ess|error/i);
-    logCleanup(`Time Machine switched OFF by REG-GEN-012 ("${offMsgs.join(' / ') || 'no message'}").`);
+    let progress = 0; let onMsgs = []; let seconds = 0; let stateWhileActive = null; let offMsgs = null;
+    // the travel is ALWAYS switched OFF, also when a step below fails (audit 1-Dec-2026: it had no finally)
+    try {
+      // 1. Switch ON, pick tomorrow, commit — watch for a progress indicator during the 25–37 s wait
+      if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click();
+      await pickDate(page, page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}|Travel to/i }).first(), target);
+      let mark = await startToastLog(page);
+      const t0 = Date.now();
+      page._tlTravelAs = 'qaAdmin';
+      logCleanup(`Time Machine travel to ${target.toDateString()} started by REG-GEN-012.`);
+      await page.getByText(/Click to Time Travel/i).first().click();
+      await page.waitForTimeout(3000);
+      progress = await page.locator('[role=progressbar], [aria-busy=true], .animate-spin, [class*=spinner i], [class*=loading i]').count()
+        + await page.getByRole('button', { name: /Click to Time Travel/i }).isDisabled().then((d) => (d ? 1 : 0)).catch(() => 0);
+      onMsgs = await toastsSince(page, mark, 90_000, /Suc+ess|error/i);
+      seconds = Math.round((Date.now() - t0) / 1000);
+      // 2. Re-open the page while the travel is active: does the switch show ON?
+      await page.reload({ waitUntil: 'domcontentloaded' }); await openTimeMachine(page);
+      stateWhileActive = await page.getByRole('switch').first().getAttribute('aria-checked');
+      // 3. Stop the travel
+      if ((await page.getByRole('switch').first().getAttribute('aria-checked')) === 'true') await page.getByRole('switch').first().click();
+      mark = await startToastLog(page);
+      await page.getByText(/Click to Time Travel/i).first().click();
+      offMsgs = await toastsSince(page, mark, 90_000, /Suc+ess|error/i);
+      logCleanup(`Time Machine switched OFF by REG-GEN-012 ("${offMsgs.join(' / ') || 'no message'}").`);
+    } finally {
+      if (offMsgs === null) {
+        await stopTravel(page).catch((e) => logCleanup(`FAILED to switch Time Machine OFF automatically (${String(e.message).split('\n')[0]}) — switch it OFF by hand now.`));
+      }
+    }
     const text = onMsgs.join(' / ');
     actual(`ON: progress shown ${progress ? 'yes' : 'NO'}; message "${text || 'none'}" after ${seconds}s; re-opened during travel the switch shows ${stateWhileActive === 'true' ? 'ON' : 'OFF'}; OFF message "${offMsgs.join(' / ') || 'none'}".`);
     if (!progress || /Sucess/.test(text) || stateWhileActive !== 'true') failureType('Known defect', 'D-18 (ADO 9965) still present');

@@ -57,8 +57,8 @@ async function sendRetestToAdo(user, bugId, retestId) {
 
   if (bug.ado_sync_note) return notSent(`Test Lab no longer follows this bug in ADO. ${bug.ado_sync_note}`);
   const row = connectionRow(user.id);
-  if (!row) return notSent('Connect your ADO (My ADO connection), then press "Send to ADO" on this retest.');
-  if (row.check_status !== 'ok') return notSent('ADO refused your token last time. Connect again in My ADO connection, then press "Send to ADO".');
+  if (!row) return notSent('Connect your ADO (Azure DevOps in the side panel), then press "Send to ADO" on this retest.');
+  if (row.check_status !== 'ok') return notSent('ADO refused your token last time. Connect again in Azure DevOps (side panel), then press "Send to ADO".');
   const conn = clientFor(row); const info = typeInfo(row);
   const wanted = targetFor(retest.result);
   const target = wanted ? findState(info, wanted) : null;

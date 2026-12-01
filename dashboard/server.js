@@ -32,7 +32,7 @@ const automation = require('../server/routes/automation');
 // test data per tester + organisation ({data:…}) lives in data/test-data/ — on-demand: runs find or create it (server/routes/runData.js)
 require('../server/routes/runData');
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
-const { dispatch, sendFile } = require('../server/http');
+const { dispatch, sendFile, safeDecode } = require('../server/http');
 const { importAll } = require('../server/importer');
 const { markRestartPending } = require('../server/buildInfo');
 
@@ -49,17 +49,28 @@ try {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://localhost:${PORT}`);
-  // Basic protection headers for every response
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  res.setHeader('Referrer-Policy', 'same-origin');
-  if (await dispatch(req, res, url)) return;
-  if (url.pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"Not found"}'); }
-  // Everything else is the single-page app (it shows the sign-in screen when needed)
-  const file = url.pathname === '/' || !path.extname(url.pathname) ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
-  sendFile(res, PUBLIC_DIR, file);
+  // One request must never stop Test Lab (audit 1-Dec-2026: "/x%ZZ.js" did): any error becomes an answer
+  try {
+    const url = new URL(req.url, `http://localhost:${PORT}`);
+    // Basic protection headers for every response
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    if (await dispatch(req, res, url)) return;
+    if (url.pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"Not found"}'); }
+    // Everything else is the single-page app (it shows the sign-in screen when needed)
+    const file = url.pathname === '/' || !path.extname(url.pathname) ? 'index.html' : safeDecode(url.pathname.slice(1));
+    if (file === null) { res.writeHead(400); return res.end('This address is not valid.'); }
+    sendFile(res, PUBLIC_DIR, file);
+  } catch (err) {
+    console.error(`Request ${req.method} ${String(req.url).slice(0, 200)} failed:`, err.message);
+    if (!res.headersSent) { res.writeHead(500, { 'Content-Type': 'application/json' }); res.end('{"error":"Something went wrong."}'); } else res.destroy();
+  }
 });
+
+// A mistake in background work (a timer, a run that ends, an import) is written to the console instead of
+// stopping Test Lab with runs going (audit 1-Dec-2026).
+process.on('unhandledRejection', (err) => console.error('Background error (Test Lab keeps running):', err?.stack || err));
 
 server.listen(PORT, HOST, () => {
   process.env.TESTLAB_BOUND_HOST = HOST;     // shown in Settings
@@ -90,6 +101,7 @@ function restartWhenIdle() {
       markRestartPending(where);
       return setTimeout(tryNow, 5000);
     }
+    automation.closeRunStreams();             // open Runs screens: they reconnect to the new Test Lab by themselves
     server.close(() => process.exit(0));      // lets requests in progress finish
     setTimeout(() => process.exit(0), 10_000).unref();
   };

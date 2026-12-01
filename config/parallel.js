@@ -7,7 +7,8 @@
 // Everything else is safe to run side by side.
 // Matched only on the part of the path after "tests/", so folder names above it never count.
 // ------------------------------------------------------------------
-const ONE_AT_A_TIME_WORDS = 'attendance|leave|shift|timesheet|flows|midnight|org-general|general-info|org-attendance-policy|attendance-policy|org-weekend|weekend|holiday|working-hours|workinghours|settings|login|shell|signup|navigation|employee-ex-lifecycle|separation|access|roles';
+// general: REG-GEN-012 travels with Time Machine; step-cases: written cases can move a branch clock (audit 1-Dec-2026)
+const ONE_AT_A_TIME_WORDS = 'general|step-cases|attendance|leave|shift|timesheet|flows|midnight|org-general|general-info|org-attendance-policy|attendance-policy|org-weekend|weekend|holiday|working-hours|workinghours|settings|login|shell|signup|navigation|employee-ex-lifecycle|separation|access|roles';
 
 // only spec files (helpers such as 10-flows-helpers.js are not tests)
 const ONE_AT_A_TIME = new RegExp(`tests[\\\\/].*(${ONE_AT_A_TIME_WORDS}).*\\.spec\\.js$`, 'i');

@@ -35,6 +35,30 @@ function maskValue(value, locator) {
   if (SENSITIVE_FIELD.test(locator || '') || SECRET_VALUES.some((s) => v.includes(s))) return '•••';
   return maskEmails(v);
 }
+/**
+ * Passwords never reach the HTML report (audit 1-Dec-2026). Playwright names a fill step `Fill "<the value>"`, and
+ * the HTML report keeps every step of every test, passed ones too, so each sign-in put the password in the report
+ * in plain text. Reporters share Playwright's step objects and the HTML report writes them only at the end, so each
+ * step is masked here as it starts: any secret value from the environment (every saved login's *_PASSWORD), and the
+ * value typed into a password-like field. Traces of failed tests still hold the typed value (CLAUDE.md, rule 1).
+ */
+const hideSecrets = (text) => SECRET_VALUES.reduce((t, secret) => t.split(secret).join('•••'), String(text));
+function maskStep(step) {
+  if (!step) return;
+  const field = `${step.subtitle || ''} ${step.params?.locator || ''} ${step.params?.selector || ''}`;
+  const typed = /^(Fill|Type|Insert|Press sequentially)\b/i.test(step.title || '') && SENSITIVE_FIELD.test(field);
+  if (typeof step.title === 'string') {
+    step.title = hideSecrets(step.title);
+    if (typed) step.title = step.title.replace(/"[\s\S]*"/, '"•••"');
+  }
+  if (typeof step.subtitle === 'string') step.subtitle = hideSecrets(step.subtitle);
+  if (step.params && typeof step.params === 'object') {
+    for (const k of Object.keys(step.params)) if (typeof step.params[k] === 'string') step.params[k] = hideSecrets(step.params[k]);
+    if (typed && 'value' in step.params) step.params.value = '•••';
+    if (typed && 'text' in step.params) step.params.text = '•••';
+  }
+}
+
 /** getByRole('button', { name: 'Save' }) → the "Save" button; getByLabel('Email') → the "Email" field … */
 function describeLocator(loc) {
   const l = String(loc || '').trim();
@@ -144,6 +168,12 @@ class SummaryReporter {
     }
   }
 
+  onStepBegin(test, result, step) { maskStep(step); }
+  onStepEnd(test, result, step) {
+    maskStep(step);
+    if (step?.error?.message) step.error.message = hideSecrets(step.error.message);
+  }
+
   onTestEnd(test, result) {
     // Annotations can appear on both the test and the result: keep each text once
     const note = (type) => [...new Set(test.annotations.concat(result.annotations || [])
@@ -239,3 +269,4 @@ class SummaryReporter {
 }
 
 module.exports = SummaryReporter;
+module.exports.maskStep = maskStep;   // for npm run validate

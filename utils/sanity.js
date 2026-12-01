@@ -77,6 +77,7 @@ async function signIn(page, who = 'admin') {
   }
   const dash = new DashboardPage(page);
   if (await reuseSession(page, who).catch(() => false)) {
+    page._tlSignedInAs = who;                 // Time Machine signs in as this account again to switch OFF (utils/timeTravel.js)
     build(await dash.readBuildNumber().catch(() => 'not read'));
     return dash;
   }
@@ -87,6 +88,7 @@ async function signIn(page, who = 'admin') {
   await login.login(accounts[who].username, accounts[who].password);
   await dash.waitUntilLoaded();
   await saveSession(page, who);
+  page._tlSignedInAs = who;
   build(await dash.readBuildNumber().catch(() => 'not read'));
   return dash;
 }

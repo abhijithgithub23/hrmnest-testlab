@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Azure DevOps (ADO): each tester's own connection, and talking to ADO.
 // Tester's decisions, 30-Nov-2026:
-//  - every tester connects their OWN ADO account from the dashboard (My ADO connection);
+//  - every tester connects their OWN ADO account from the dashboard (Azure DevOps page);
 //    nothing is hard-coded and nothing is shared between testers;
 //  - the connection is a Personal Access Token (Work Items: Read & write). It is stored
 //    encrypted (server/secrets.js, like the HRMNest passwords), used only to call ADO,

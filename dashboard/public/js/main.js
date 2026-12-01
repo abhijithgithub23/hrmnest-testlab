@@ -18,7 +18,7 @@ const MENU = [
   { group: 'Help', items: [{ id: 'help', label: 'Help', icon: '?', perm: 'dashboard.view' }] },
   { group: 'Settings', items: [
     { id: 'logins', label: 'My HRMNest logins', icon: '🔐', perm: 'open' },
-    { id: 'ado', label: 'My ADO connection', icon: '🔗', perm: 'open' },       // each tester's own Azure DevOps token
+    { id: 'ado', label: 'Azure DevOps', icon: '🔗', perm: 'open', alt: 'settings.manage' },   // my own ADO connection + the team's ADO mapping (settings.manage)
     { id: 'users', label: 'Testers & Users', icon: '👥', perm: 'users.manage', loginModeOnly: true },
     { id: 'roles', label: 'Roles & Permissions', icon: '🔑', perm: 'roles.manage', hideWhenPermissionsOff: true },
     { id: 'settings', label: 'Settings & Audit', icon: '⚙', perm: 'settings.manage', alt: 'audit.view' },
@@ -44,7 +44,7 @@ async function showTesterPicker() {
 function renderNav() {
   const active = (location.hash.slice(2) || 'dashboard').split('?')[0];
   $('#nav').innerHTML = MENU.map((g) => {
-    const items = g.items.filter((i) => (i.perm === 'open' ? TL.me.mode === 'open' && TL.me.id : can(i.perm) || (i.alt && can(i.alt))) && !(i.loginModeOnly && TL.me.mode === 'open') &&   /* open mode: Testers & Users is a section of Settings & Audit */ !(i.hideWhenPermissionsOff && TL.me.permissionsOff));
+    const items = g.items.filter((i) => ((i.perm === 'open' ? TL.me.mode === 'open' && TL.me.id : can(i.perm)) || (i.alt && can(i.alt))) && !(i.loginModeOnly && TL.me.mode === 'open') &&   /* open mode: Testers & Users is a section of Settings & Audit */ !(i.hideWhenPermissionsOff && TL.me.permissionsOff));
     if (!items.length) return '';
     return `<div class="group"><div class="group-title">${g.group}</div>${items.map((i) => `<a href="#/${i.id}" class="${active === i.id ? 'active' : ''}"><span aria-hidden="true">${i.icon}</span>${i.label}</a>`).join('')}</div>`;
   }).join('');
