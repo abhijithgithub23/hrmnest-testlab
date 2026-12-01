@@ -352,6 +352,24 @@ async function apiChecks() {
       assert.doesNotMatch(String(r.body.error || ''), /organisation|not one of your saved logins/i, 'the mix of organisations was refused');
       assert.deepEqual((await call('GET', '/api/runs')).body, [], 'a run started');
     });
+    // Tester's report, 1-Dec-2026: US3 runs still signed in to an old organisation from .env
+    await check('a run with the tester\'s saved logins uses only those: other .env logins of that server are blanked (so .env cannot fill them again); other servers untouched', () => {
+      const { onlyTesterLogins } = require('../server/runLogins');
+      const env = { US3_ADMIN_USER: 'old.admin@x.test', US3_ADMIN_PASSWORD: 'x', US3_ADMIN_2_USER: 'old.admin2@x.test', US3_ADMIN_2_PASSWORD: 'x',
+        US3_QAADMIN_USER: 'old.qa@x.test', US3_QAADMIN_PASSWORD: 'x', US3_MANAGER_USER: 'old.mgr@x.test', US3_MANAGER_PASSWORD: 'x',
+        US3_EMPLOYEE_NAME: 'kept fact', US13_ADMIN_USER: 'us13@x.test', US13_ADMIN_PASSWORD: 'x' };
+      const tester = { US3_ADMIN_USER: 'mine@x.test', US3_ADMIN_PASSWORD: 'p', US3_QAADMIN_USER: 'mine@x.test', US3_QAADMIN_PASSWORD: 'p' };
+      const child = { ...env, ...tester };
+      const blanked = onlyTesterLogins(child, 'us3', tester);
+      assert.deepEqual(blanked.sort(), ['US3_ADMIN_2_USER', 'US3_MANAGER_USER']);
+      assert.equal(child.US3_ADMIN_USER, 'mine@x.test'); assert.equal(child.US3_QAADMIN_USER, 'mine@x.test');
+      assert.equal(child.US3_ADMIN_2_USER, ''); assert.equal(child.US3_ADMIN_2_PASSWORD, ''); assert.equal(child.US3_MANAGER_PASSWORD, '');
+      assert.ok(Object.prototype.hasOwnProperty.call(child, 'US3_MANAGER_USER'), 'removed instead of blanked: .env would fill it again');
+      assert.equal(child.US3_EMPLOYEE_NAME, 'kept fact'); assert.equal(child.US13_ADMIN_USER, 'us13@x.test');
+      // no saved login for the server: .env as before
+      const plain = { ...env };
+      assert.deepEqual(onlyTesterLogins(plain, 'us3', {}), []); assert.equal(plain.US3_MANAGER_USER, 'old.mgr@x.test');
+    });
     await check('a failure keeps who the run signed in as, per role, with each login\'s organisation (no password)', async () => {
       const folder = 'us3_2026-12-01T09-00-00';
       fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
@@ -859,7 +877,7 @@ async function apiChecks() {
         // each time ADO verified it (UAT, Ready To Resolve, Closed after QA/New, Verified): one record, never one for a state it stayed verified in
         assert.equal((await bugById(added.body.id)).retests.filter((r) => /Verified in ADO/.test(r.actual_result)).length, 4);
       });
-      await check('automated retest (▶ Run on Bug Retesting): a failing run leaves the bug pending; a passing run verifies it; ADO waits for the tester's OK (Send to ADO), then moves to UAT', async () => {
+      await check('automated retest (▶ Run on Bug Retesting): a failing run leaves the bug pending; a passing run verifies it; ADO waits for the tester\'s OK (Send to ADO), then moves to UAT', async () => {
         const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retested by a run', attachments: [PNG('run.png')] });
         assert.equal(added.status, 200, JSON.stringify(added.body));
         const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];

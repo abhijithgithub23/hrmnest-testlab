@@ -303,8 +303,13 @@ function testerLoginsFor(user, envKey, choice = {}) {
   const sameOrg = (a, b) => (a.tenant || '') === (b.tenant || '');
   if (admin) put('ADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
   if (employee) put('EMPLOYEE', [employee, ...accs.filter((a) => !isAdmin(a) && a.id !== employee.id && sameOrg(a, employee))]);
+  // Tester's rule, 1-Dec-2026: "use the tester's credentials (Run as)". The tests that sign in as the
+  // "QA organisation Admin" (e.g. E2E) use the Run-as Admin too — never an organisation from .env.
+  if (admin) put('QAADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
   return out;
 }
+// the tester has saved logins for the server → only those are used in the run (server/runLogins.js)
+const { onlyTesterLogins } = require('../runLogins');
 
 /**
  * Who a run signs in as, per role: username, name and organisation (never a password). Saved logins carry
@@ -416,6 +421,7 @@ function startRun(user, body) {
     RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
   // who this run signs in as, per role, with the organisation (shown on the run and with each failure)
+  const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
   const runLogins = runLoginsOf(user, body.env, childEnv);
   childEnv.TESTLAB_LOGINS = JSON.stringify(runLogins);       // usernames and organisations only: the report keeps them
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
@@ -434,7 +440,9 @@ function startRun(user, body) {
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
     browser, nextBrowsers, logins: runLogins };
   runs.set(runId, run);
-  const addLog = (chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
+  run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
+  if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
+  const addLog =(chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);
   child.on('close', (code) => {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : 'finished with failures';
