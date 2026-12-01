@@ -22,6 +22,8 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 
+// this server's values of the Test data page (lower-case name → value), passed by Test Lab for {data:…}
+const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
 const file = process.env.STEP_CASES_FILE;
 const cases = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
 
@@ -327,12 +329,21 @@ async function leaveStatusFilter(page, status) {
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
 async function runStep(page, s, ctx = {}) {
   const { random, changes = [], vars = {}, responses = [] } = ctx;
-  const v = (x) => fillPlaceholders(x, new Date(), random, vars);   // one {random} per case; remembered values as {name}
+  // one {random} per case; remembered values as {name}; {data:…} = this server's value on the Test data page
+  const v = (x) => {
+    const out = fillPlaceholders(x, new Date(), random, vars, TEST_DATA);
+    const missing = (String(out).match(/\{data:\s*([^}]+?)\s*\}/i) || [])[1];
+    if (missing) {
+      failureType('Test-data issue', `no value for "${missing}" on ${String(process.env.ENV || '').toUpperCase()} — add it on the Test data page`);
+      throw new Error(`No ${String(process.env.ENV || '').toUpperCase()} value for {data:${missing}} (Test data page)`);
+    }
+    return out;
+  };
   switch (s.action) {
     case 'signIn': return signIn(page, s.role);
-    case 'open': return page.goto(s.url, { waitUntil: 'domcontentloaded' });
+    case 'open': return page.goto(v(s.url), { waitUntil: 'domcontentloaded' });
     case 'openMenu':
-      for (const item of s.menu) {
+      for (const item of s.menu.map(v)) {
         const el = await firstThere([page.getByRole('link', { name: exactText(item) }), page.getByRole('button', { name: exactText(item) }), page.getByText(exactText(item))], `The menu item "${item}"`);
         await el.click();
       }
@@ -507,8 +518,8 @@ async function runStep(page, s, ctx = {}) {
       const row = await rowOrCard(page, v(s.row));
       return s.present ? expect(row).toContainText(v(s.text), { timeout: 20_000 }) : expect(row).not.toContainText(v(s.text), { timeout: 20_000 });
     }
-    case 'branchTime': return setBranchTime(page, s, changes);
-    case 'moveEmployee': return moveEmployee(page, s, changes);
+    case 'branchTime': return setBranchTime(page, { ...s, branch: v(s.branch) }, changes);
+    case 'moveEmployee': return moveEmployee(page, { ...s, branch: v(s.branch) }, changes);
     default: throw new Error(`Unknown step: ${s.line}`);
   }
 }

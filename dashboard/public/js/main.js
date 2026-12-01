@@ -13,6 +13,7 @@ const MENU = [
     { id: 'failures', label: 'Failed cases', icon: '⚠', perm: 'bugs.view' },
     { id: 'retest', label: 'Bug Retesting', icon: '🐞', perm: 'bugs.view' },
     { id: 'runs', label: 'Runs', icon: '▶', perm: 'runs.start' },
+    { id: 'testdata', label: 'Test data', icon: '🧩', perm: 'cases.view' },   // one value per server: the same case runs on US3 and US13
   ] },
   { group: 'Reports', items: [{ id: 'reports', label: 'Reports', icon: '▤', perm: 'reports.view' }] },
   { group: 'Help', items: [{ id: 'help', label: 'Help', icon: '?', perm: 'dashboard.view' }] },

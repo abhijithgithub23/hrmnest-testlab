@@ -165,12 +165,20 @@ const PLACEHOLDER = /\{([^}]*)\}/g;
 // {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
 // {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
 const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text'];
+// {data:Variable employee} — the server's own test data (Test data page: one value per server), so the same case
+// runs on US3 and US13 (tester, 1-Dec-2026: "US3 and US13 equally important, every case exists in both")
+const DATA_PLACEHOLDER = /^data:\s*([^{}]+?)\s*$/i;
 const KNOWN_PLACEHOLDER = new RegExp(`^(today|workday)(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?$|^random$`, 'i');
 
 /** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
 function placeholderProblem(line, known = new Set()) {
-  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !known.has(p.trim().toLowerCase()));
-  return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7}, {today+7:text}, {random}, or a value remembered in an earlier step.` : '';
+  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !DATA_PLACEHOLDER.test(p) && !known.has(p.trim().toLowerCase()));
+  return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7}, {today+7:text}, {random}, {data:Name} (Test data page), or a value remembered in an earlier step.` : '';
+}
+
+/** The {data:…} names a case's steps use (for the Test data page and the run's check). */
+function dataKeys(text) {
+  return [...new Set([...String(text || '').matchAll(PLACEHOLDER)].map((m) => (m[1].match(DATA_PLACEHOLDER) || [])[1]).filter(Boolean).map((k) => k.trim()))];
 }
 
 /** One step → { line, ok, action?, problem?, hint? } */
@@ -242,10 +250,14 @@ function formatDate(d, format = 'dd/mm/yyyy') {
   }
 }
 /** Fills {today+7}, {workday+7} (dd/mm/yyyy, or the format after ":"), {random} and remembered values {name} in a value. */
-function fillPlaceholders(text, now = new Date(), random = String(Math.floor(1000 + Math.random() * 9000)), vars = {}) {
+// `data` = the run's server values of the Test data page, by lower-case name; a name without a value stays as
+// {data:…} (the runner then reports a test-data issue instead of typing the placeholder)
+function fillPlaceholders(text, now = new Date(), random = String(Math.floor(1000 + Math.random() * 9000)), vars = {}, data = {}) {
   return String(text).replace(PLACEHOLDER, (all, p) => {
     const key = p.trim();
     if (/^random$/i.test(key)) return random;
+    const dk = (key.match(DATA_PLACEHOLDER) || [])[1];
+    if (dk) return Object.prototype.hasOwnProperty.call(data, dk.trim().toLowerCase()) && data[dk.trim().toLowerCase()] !== '' ? data[dk.trim().toLowerCase()] : all;
     if (Object.prototype.hasOwnProperty.call(vars, key.toLowerCase())) return vars[key.toLowerCase()];
     const d = dateFor(key, now);
     return d ? formatDate(d, (key.match(/:\s*(.+)$/) || [])[1]) : all;
@@ -259,4 +271,4 @@ function dateValue(value, now = new Date()) {
   return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null;
 }
 
-module.exports = { readiness, parseStep, stepLines, fillPlaceholders, dateValue, DEFAULT_HINT };
+module.exports = { readiness, parseStep, stepLines, fillPlaceholders, dateValue, dataKeys, DEFAULT_HINT };

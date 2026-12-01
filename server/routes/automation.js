@@ -442,6 +442,8 @@ function startRun(user, body) {
   const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
   const runLogins = runLoginsOf(user, body.env, childEnv);
   childEnv.TESTLAB_LOGINS = JSON.stringify(runLogins);       // usernames and organisations only: the report keeps them
+  // this server's test data ({data:…} in written cases — the same case runs on US3 and US13 with each one's own data)
+  childEnv.TESTLAB_TEST_DATA = JSON.stringify(require('./testData').testDataFor(body.env));
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
   const written = selected.filter((c) => c.stepRunner);
   if (written.length) {

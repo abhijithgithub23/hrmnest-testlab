@@ -29,6 +29,7 @@ require('../server/routes/testers');
 require('../server/routes/failures');
 require('../server/routes/ado');         // each tester's own ADO connection; pushing bugs to ADO
 const automation = require('../server/routes/automation');
+require('../server/routes/testData');    // test data per server ({data:…} in written cases)
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');
