@@ -334,8 +334,10 @@ async function runStep(page, s, ctx = {}) {
     const out = fillPlaceholders(x, new Date(), random, vars, TEST_DATA);
     const missing = (String(out).match(/\{data:\s*([^}]+?)\s*\}/i) || [])[1];
     if (missing) {
-      failureType('Test-data issue', `no value for "${missing}" on ${String(process.env.ENV || '').toUpperCase()} — add it in data/test-data.json`);
-      throw new Error(`No ${String(process.env.ENV || '').toUpperCase()} value for {data:${missing}} (data/test-data.json)`);
+      // e.g. "US3 in your test data file (data/test-data/haripriya-1.json)"
+      const column = process.env.TESTLAB_TEST_DATA_COLUMN || String(process.env.ENV || '').toUpperCase();
+      failureType('Test-data issue', `no value for "${missing}" for ${column}`);
+      throw new Error(`No value for {data:${missing}} for ${column}`);
     }
     return out;
   };

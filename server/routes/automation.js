@@ -442,8 +442,12 @@ function startRun(user, body) {
   const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
   const runLogins = runLoginsOf(user, body.env, childEnv);
   childEnv.TESTLAB_LOGINS = JSON.stringify(runLogins);       // usernames and organisations only: the report keeps them
-  // this server's test data ({data:…} in written cases — the same case runs on US3 and US13 with each one's own data)
-  childEnv.TESTLAB_TEST_DATA = JSON.stringify(require('./testData').testDataFor(body.env));
+  // the test data of the tester who starts the run ({data:…} in written cases) — their own file only, never another
+  // tester's (tester, 1-Dec-2026: "this is my data — it must not be used by other testers"); login names from
+  // their own saved logins
+  const td = require('./testData');
+  childEnv.TESTLAB_TEST_DATA = JSON.stringify(td.testDataFor(body.env, user, runLogins));
+  childEnv.TESTLAB_TEST_DATA_COLUMN = `${td.serverOf(body.env)} in your test data file (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`;
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
   const written = selected.filter((c) => c.stepRunner);
   if (written.length) {

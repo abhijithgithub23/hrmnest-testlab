@@ -544,17 +544,22 @@ async function apiChecks() {
         steps: '1. Sign in as "{data:Variable employee}"\n2. Check that "{data:IST branch}" is visible', expected: 'x', suites: [sanityId] })).status, 200);
       assert.equal((await call('GET', `/api/cases/${id}`)).body.autoRun.ready, true, 'a {data:…} step is not understood');
       assert.equal((await call('GET', '/api/test-data')).status, 404, 'the Test data page API should be gone');
-      const file = path.join(dir, 'test-data.json');
-      fs.writeFileSync(file, JSON.stringify({ names: { 'Variable employee': { note: 'Variable roster', US13: 'QA ISTVariable', US3: 'US3QA One' }, 'IST branch': { US13: 'QA IST', US3: '' } } }));
+      // per TESTER ("this is my data — it must not be used by other testers"): a run reads only the file of the
+      // tester who started it; the two login names come from that tester's own Run-as logins
       const saved = process.env.TESTLAB_DB; process.env.TESTLAB_DB = path.join(dir, 'testlab.db');
       try {
         delete require.cache[require.resolve('../server/routes/testData')];
-        const { testDataFor } = require('../server/routes/testData');
-        assert.deepEqual(testDataFor('us13'), { 'variable employee': 'QA ISTVariable', 'ist branch': 'QA IST' });
-        assert.deepEqual(testDataFor('us3'), { 'variable employee': 'US3QA One' }, 'an empty US3 value must not be passed');
-        fs.writeFileSync(file, '{ not json');
-        assert.deepEqual(testDataFor('us3'), {}, 'an unreadable file must give no values, not an error');
-      } finally { if (saved === undefined) delete process.env.TESTLAB_DB; else process.env.TESTLAB_DB = saved; fs.rmSync(file, { force: true }); }
+        const { testDataFor, fileOf } = require('../server/routes/testData');
+        const me = { id: 1, name: 'Tester One' }; const other = { id: 2, name: 'Tester Two' };
+        fs.mkdirSync(path.dirname(fileOf(me)), { recursive: true });
+        fs.writeFileSync(fileOf(me), JSON.stringify({ names: { 'Variable employee': { note: 'Variable roster', US13: 'QA ISTVariable', US3: 'US3QA One' }, 'IST branch': { US13: 'QA IST', US3: '' } } }));
+        const logins = [{ role: 'Admin (Owner)', name: 'Admin A' }, { role: 'Employee', name: 'Emp A' }];
+        assert.deepEqual(testDataFor('us13', me, logins), { 'variable employee': 'QA ISTVariable', 'ist branch': 'QA IST', 'run-as employee name': 'Emp A', "admin's employee name": 'Admin A' });
+        assert.deepEqual(testDataFor('us3', me, []), { 'variable employee': 'US3QA One' }, 'an empty value must not be passed');
+        assert.deepEqual(testDataFor('us13', other, [{ role: 'Employee', name: 'Emp B' }]), { 'run-as employee name': 'Emp B' }, 'another tester must not get these values');
+        fs.writeFileSync(fileOf(me), '{ not json');
+        assert.deepEqual(testDataFor('us3', me, []), {}, 'an unreadable file must give no values, not an error');
+      } finally { if (saved === undefined) delete process.env.TESTLAB_DB; else process.env.TESTLAB_DB = saved; fs.rmSync(path.join(dir, 'test-data'), { recursive: true, force: true }); }
       const { fillPlaceholders } = require('../utils/caseSteps');
       assert.equal(fillPlaceholders('{data:Variable employee}/{data:IST branch}', new Date(), '1', {}, { 'variable employee': 'US3QA One' }), 'US3QA One/{data:IST branch}');
     });
