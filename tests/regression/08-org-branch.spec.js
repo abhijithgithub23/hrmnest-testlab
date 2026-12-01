@@ -11,6 +11,7 @@ const {
   needsYes, startToasts, toastTexts, fill, choose, clickAndRead, dialog, stamp,
 } = require('../../utils/sanity');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
+const { orgData } = require('../../utils/orgData');
 
 const LEGACY = 'bjkbjk';
 
@@ -185,7 +186,7 @@ test.describe('Regression › Organization › Branches', () => {
     await openMenu(page, 'Attendance', 'Attendance Status', '/app/attendance/status');
     await page.getByRole('button', { name: /Upload/i }).first().click();
     const d = dialog(page);
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i));
+    await choose(d, /Branch/i, orgData('QA branch', 'E2E_QA_BRANCH')).catch(() => choose(d, /Branch/i));
     const dl = page.waitForEvent('download', { timeout: 60_000 });
     await d.getByText(/Template|Download/i).first().click();
     const file = await dl;

@@ -14,9 +14,10 @@ const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { addDays, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { employeeFact, envKey } = require('../../config/environments');
+const { runAsEmployeeName, orgData } = require('../../utils/orgData');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann' };
-const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
+const F = { name: runAsEmployeeName() };
+const QA_SHIFT = () => orgData('QA shift', 'E2E_QA_SHIFT');   // this organisation's QA shift (your test data); read inside the test
 const S = 'e2e-shift-rotation';
 const us3Only = () => test.skip(envKey !== 'us3', 'US3 only: Rotation Patterns exist on the US3 reference build.');
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -139,8 +140,8 @@ test.describe('E2E › Shifts › Rotation Patterns (SHF-P-08)', () => {
     const cycle = d.locator('label').filter({ hasText: /Cycle Length/ }).first().locator('xpath=following::input[1]');
     await cycle.fill('4'); await page.waitForTimeout(800);                // 1.
     const day5 = await d.getByText(/^\s*Day 5\s*$/).count();
-    await setDay(page, d, 1, QA_SHIFT.split(' ')[0]).catch(() => setDay(page, d, 1, 'QA'));   // 2.
-    await setDay(page, d, 2, QA_SHIFT.split(' ')[0]).catch(() => setDay(page, d, 2, 'QA'));
+    await setDay(page, d, 1, QA_SHIFT().split(' ')[0]).catch(() => setDay(page, d, 1, 'QA'));   // 2.
+    await setDay(page, d, 2, QA_SHIFT().split(' ')[0]).catch(() => setDay(page, d, 2, 'QA'));
     const counter = ((await d.innerText()).match(/Working days in the cycle:\s*\d+\s*\/\s*\d+/) || [''])[0];
     const refused = [];
     for (const v of ['0', '-1', '', '32']) {                              // 3.
@@ -170,7 +171,7 @@ test.describe('E2E › Shifts › Rotation Patterns (SHF-P-08)', () => {
     const name = `QA Auto Rotation 4on3off ${stamp()}`;
     const d = await openDrawer(page);
     await d.getByPlaceholder(/e\.g\. Long days and nights/).fill(name);  // 1.
-    for (const n of [1, 2, 3, 4]) await setDay(page, d, n, QA_SHIFT.split(' ')[0]).catch(() => setDay(page, d, n, 'QA'));
+    for (const n of [1, 2, 3, 4]) await setDay(page, d, n, QA_SHIFT().split(' ')[0]).catch(() => setDay(page, d, n, 'QA'));
     const m = await startToasts(page);
     await d.getByRole('button', { name: 'Add', exact: true }).click();    // 2.
     const msg = await toastTexts(page, m, 20_000);

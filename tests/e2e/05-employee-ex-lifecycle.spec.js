@@ -16,14 +16,12 @@ const { createInbox } = require('../../utils/tempMail');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { orgData, qaMasters } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
 const envVal = (k) => (process.env[k] || '').trim();
-const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
-};
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
@@ -172,7 +170,7 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     needsYes('E2E-EMP-044', 'terminates a QA Auto employee with today\'s date + branch time-zone move (midnight)');
     expected('Leave after exit refused; leave already applied for dates after exit cancelled on the exit date and balance returned; past leave records retained; positive balance frozen for final settlement');
     const name = needData('E2E_EXIT2_EMPLOYEE', 'QA Auto employee "QA Auto Exit2" with a balance and an approved leave dated after today');
-    const leaveType = envVal('E2E_NOTICE_LEAVE_TYPE') || 'Casual Leave';
+    const leaveType = orgData('Casual leave type', 'E2E_NOTICE_LEAVE_TYPE');
     let after = addDays(new Date(), 3); while ([0, 6].includes(after.getDay())) after = addDays(after, 1);
     let term = ''; let refused = ''; let statusText = ''; let balance = '';
     const { result } = await crossBranchMidnight(page, {

@@ -20,13 +20,14 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
 const { employeeFact, envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { orgData } = require('../../utils/orgData');
 
 const S = 'regression-shift';
 const F = { name: employeeFact('NAME'), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const OTHER = process.env[`${envKey.toUpperCase()}_OTHER_BRANCH_EMPLOYEE`] || '';
 const VARIABLE = process.env[`${envKey.toUpperCase()}_VARIABLE_EMPLOYEE`] || '';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const LEAVE_TYPE = 'Casual Leave';
+const LEAVE_TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -574,7 +575,7 @@ test.describe('Regression › Shifts', () => {
     await d.getByLabel(/Name/i).or(d.getByPlaceholder(/Name/i)).first().fill(name);
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), date);
     await d.getByText(/Branch/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-    await page.locator('[cmdk-item], [role=option]').filter({ hasText: /QA Branch Kochi/ }).first().click().catch(() => {});
+    await page.locator('[cmdk-item], [role=option]').filter({ hasText: orgData('QA branch', 'E2E_QA_BRANCH') }).first().click().catch(() => {});
     await page.keyboard.press('Escape').catch(() => {});
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Holiday ${name} on ${date.toDateString()} (QA Auto)` });

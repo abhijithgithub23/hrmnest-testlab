@@ -9,9 +9,10 @@ const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, TimesheetListPage, TimesheetEntryForm, dialogOrMain,
 } = require('../../pages/TimesheetPages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const S = 'sanity-ts';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
 

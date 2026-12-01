@@ -21,9 +21,10 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { createInbox } = require('../../utils/tempMail');
 const { logCleanup } = require('../../utils/timeTravel');
 const { JobTypePage } = require('../../pages/OrganizationSetupPages');
+const { qaMasters } = require('../../utils/orgData');
 
 const S = 'e2e-org-jobtype';
-const MASTERS = { branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (only for this file) ----------------
 

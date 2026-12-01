@@ -15,8 +15,9 @@ const { accounts, envKey } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, failureType } = require('../../utils/testCase');
+const { qaMasters } = require('../../utils/orgData');
 
-const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 /** Letters-only stamp so names stay readable and unique */
 const lettersStamp = () => [...Date.now().toString().slice(-6)].map((d) => 'abcdefghij'[Number(d)]).join('');

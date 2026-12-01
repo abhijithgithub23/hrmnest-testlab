@@ -20,8 +20,9 @@ const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { envKey } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const NON_DEDUCTIBLE = process.env[`${envKey.toUpperCase()}_NON_DEDUCTIBLE_LEAVE`] || '';
 
 // ---------------- branch-midnight helpers ----------------
@@ -79,10 +80,10 @@ async function addWeekendPolicy(page, prefix, type, day = 'Saturday') {
   await wk.addButton.click();
   const d = dialog(page);
   await fill(d, /Name/i, name);
-  await choose(d, /Type/i, type); await choose(d, /Day/i, day); await choose(d, /Branch/i, QA_BRANCH).catch(() => {});
+  await choose(d, /Type/i, type); await choose(d, /Day/i, day); await choose(d, /Branch/i, QA_BRANCH()).catch(() => {});
   const msg = await clickAndRead(d, /^(Add|Save)$/i);
   const ok = (await tableRows(page)).some((r) => r.includes(name));
-  if (ok) test.info().annotations.push({ type: 'Created data', description: `Weekend policy ${name} (${type}-${day}, ${QA_BRANCH}) — "${msg}"` });
+  if (ok) test.info().annotations.push({ type: 'Created data', description: `Weekend policy ${name} (${type}-${day}, ${QA_BRANCH()}) — "${msg}"` });
   return ok ? name : '';
 }
 /** Adds a weekend policy chip to the employee's "Weekend Holidays" (as SAN-WK-005); returns the toast. */
@@ -109,7 +110,7 @@ async function openHoliday(page, who = 'qaAdmin') {
 const ahead = (days) => addDays(new Date(), days);
 
 /** Adds a company holiday; returns the toast text. Closes the dialog if it stayed open (refused). */
-async function addHoliday(page, name, date, branch = QA_BRANCH) {
+async function addHoliday(page, name, date, branch = QA_BRANCH()) {
   const hol = new HolidayPolicyPage(page);
   await hol.addButton.click();
   const d = dialog(page);
@@ -133,7 +134,7 @@ async function otherQaBranch(page) {
   await openMenu(page, 'Organization', 'Branch', '/app/organization/branches');
   await page.waitForTimeout(2000);
   const rows = await page.locator('tbody tr td:first-child').allInnerTexts();
-  return (rows.map((x) => x.trim()).find((x) => /^QA/i.test(x) && x !== QA_BRANCH)) || '';
+  return (rows.map((x) => x.trim()).find((x) => /^QA/i.test(x) && x !== QA_BRANCH())) || '';
 }
 
 test.describe('Regression › Organization › Weekend / Holiday', () => {
@@ -141,7 +142,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   // ======================= A. Functional regression =======================
 
   test('REG-WK-001 Duplicate holiday date per branch @regression @org-weekend-holiday', async ({ page }) => {
-    expected(`A second holiday on the same date for ${QA_BRANCH} is refused with a message; the same date on another QA branch is allowed (N208).`);
+    expected(`A second holiday on the same date for ${QA_BRANCH()} is refused with a message; the same date on another QA branch is allowed (N208).`);
     await signIn(page, 'qaAdmin');
     const other = await otherQaBranch(page);
     test.skip(!other, 'Test data: needs a second QA branch in QA Auto (e.g. from SAN-BR-002).');
@@ -150,7 +151,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     const first = await addHoliday(page, `QA Reg Hol A ${s}`, date);
     const second = await addHoliday(page, `QA Reg Hol B ${s}`, date);
     const third = await addHoliday(page, `QA Reg Hol C ${s}`, date, other);
-    actual(`${QA_BRANCH}: first "${first}", second "${second}". ${other}: "${third}".`);
+    actual(`${QA_BRANCH()}: first "${first}", second "${second}". ${other}: "${third}".`);
     expect(first).toMatch(/Success/i);
     expect(second, 'same date, same branch refused').not.toMatch(/Success/i);
     expect(second, 'with a message').not.toBe('');
@@ -179,14 +180,14 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   });
 
   test('REG-WK-004 Weekend label and no Unapproved on weekend/holiday @regression @org-weekend-holiday', async ({ page }) => {
-    needsYes('REG-WK-004', `moves "${QA_BRANCH}" (QA Auto) so its midnight is minutes away; on a non-Saturday adds a QA holiday on the closing day`);
+    needsYes('REG-WK-004', `moves "${QA_BRANCH()}" (QA Auto) so its midnight is minutes away; on a non-Saturday adds a QA holiday on the closing day`);
     expected('"Weekend" / "Holiday" labels; no Unapproved records (see REG-AP-22, REG-AP-23, REG-ATT-19/20).');
     test.setTimeout(60 * 60_000);
     await signIn(page, 'qaAdmin');
     const who = await qaAutoEmployee(page);
     let day; let kind;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         // Saturday closes as a weekend (All-Saturday policy, SAN-WK-002/005); any other day gets a QA holiday
         day = branchDate(m); kind = day.getDay() === 6 ? 'Weekend' : 'Holiday';
@@ -201,7 +202,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   });
 
   test('REG-WK-005 Weekend policy edit affects future days only @regression @org-weekend-holiday', async ({ page }) => {
-    needsYes('REG-WK-005', `moves "${QA_BRANCH}" (QA Auto) so its Saturday midnight is minutes away; adds a QA All-Saturday weekend policy and assigns it to the QA Auto employee`);
+    needsYes('REG-WK-005', `moves "${QA_BRANCH()}" (QA Auto) so its Saturday midnight is minutes away; adds a QA All-Saturday weekend policy and assigns it to the QA Auto employee`);
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || closing.getDay() !== 6, 'Run when it is late Saturday evening in some time zone (about Sat 09:30 UTC – Sun 12:00 UTC).');
     expected('After adding Saturday to a QA weekend policy, future Saturdays are weekend; past rows keep their label.');
@@ -214,7 +215,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     test.skip(/Weekend/i.test(pastBefore), `Test data: Saturday is already a weekend for ${who} (needs an employee without a Saturday policy).`);
     let day;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         day = branchDate(m);
         // The edit: Saturday becomes a weekend for the employee before this Saturday closes
@@ -258,21 +259,21 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   });
 
   test('REG-WK-008 Branch-scoped holiday hidden from other branches @regression @org-weekend-holiday', async () => {
-    expected(`A QA holiday on ${QA_BRANCH} is not shown on the Leave Calendar or dashboard of a bjkbjk employee.`);
+    expected(`A QA holiday on ${QA_BRANCH()} is not shown on the Leave Calendar or dashboard of a bjkbjk employee.`);
     test.skip(true, 'Test data: needs an employee login on another branch of the QA Auto organisation; only the QA Auto admin login is configured.');
   });
 
   test('REG-WK-009 Second-Saturday policy in a five-Saturday month @regression @org-weekend-holiday', async ({ page }) => {
-    needsYes('REG-WK-009', `moves "${QA_BRANCH}" (QA Auto) so its Saturday midnight is minutes away; adds a QA Second-Saturday policy and assigns it to the QA Auto employee in REG_WK_SECOND_SAT_EMPLOYEE`);
+    needsYes('REG-WK-009', `moves "${QA_BRANCH()}" (QA Auto) so its Saturday midnight is minutes away; adds a QA Second-Saturday policy and assigns it to the QA Auto employee in REG_WK_SECOND_SAT_EMPLOYEE`);
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || closing.getDay() !== 6 || saturdaysIn(closing) !== 5, 'Run when it is late Saturday evening in some time zone in a month with five Saturdays (e.g. Jan, May, Jul 2027).');
     const who = process.env.REG_WK_SECOND_SAT_EMPLOYEE;
-    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on QA Branch Kochi with no other Saturday weekend policy>.');
+    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on your QA branch with no other Saturday weekend policy>.');
     expected('In a month with five Saturdays on a QA second-Saturday policy, only the 2nd Saturday is weekend.');
     test.setTimeout(60 * 60_000);
     let day;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         day = branchDate(m);
         await assignWeekend(page, who, await addWeekendPolicy(page, 'QA Reg Second Sat', 'Second'));
@@ -288,7 +289,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   // ======================= B. Defect / finding retests =======================
 
   test('REG-WK-010 Second holiday on the same date for the same branch refused (US3-0001) @regression @org-weekend-holiday @negative', async ({ page }) => {
-    expected(`A holiday on a date that already has one for ${QA_BRANCH} is refused (N9 / N208).`);
+    expected(`A holiday on a date that already has one for ${QA_BRANCH()} is refused (N9 / N208).`);
     await openHoliday(page);
     const date = ahead(130); const s = stamp();
     const first = await addHoliday(page, `QA Reg Hol One ${s}`, date);

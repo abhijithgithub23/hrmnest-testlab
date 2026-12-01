@@ -23,9 +23,10 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { employeeFact } = require('../../config/environments');
 const { logCleanup } = require('../../utils/timeTravel');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
-const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
+const F = { name: runAsEmployeeName(), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const QA_SHIFT = () => orgData('QA shift', 'E2E_QA_SHIFT');   // this organisation's QA shift (your test data); read inside the test
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
 
 // ---------------- helpers (this file only) ----------------
@@ -141,10 +142,10 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     needSecond();
     await signIn(page, 'admin');
     const a = weekdayAhead(13); const b = addDays(a, 2);
-    const t0 = await allocateStaff(page, QA_SHIFT, a, b, [F.name, SECOND]);   // precondition: 3 days × 2 spots, 2 employees
-    const row0 = await listRow(page, QA_SHIFT, a);
+    const t0 = await allocateStaff(page, QA_SHIFT(), a, b, [F.name, SECOND]);   // precondition: 3 days × 2 spots, 2 employees
+    const row0 = await listRow(page, QA_SHIFT(), a);
     test.skip(!row0, `Test data: allocation not created ("${t0}").`);
-    await page.locator('tbody tr').filter({ hasText: QA_SHIFT }).filter({ hasText: a.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }).first()
+    await page.locator('tbody tr').filter({ hasText: QA_SHIFT() }).filter({ hasText: a.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }).first()
       .locator('button, svg').first().click();                            // 1. edit
     await page.waitForTimeout(4000);
     const url = new URL(page.url()).pathname;                             // 2. URL + fields
@@ -156,14 +157,14 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     const m = await startToasts(page);
     await page.getByRole('button', { name: /^(Save|Update|Allocate)$/ }).last().click();   // 4. save
     const t1 = await toastTexts(page, m, 60_000, /Allocation|Success|Error/i);
-    const row1 = await listRow(page, QA_SHIFT, a);                         // 5. list + calendar
+    const row1 = await listRow(page, QA_SHIFT(), a);                         // 5. list + calendar
     const cell = await calendarCell(page, a, SECOND);
     actual(`URL ${url}; shift locked ${shiftLocked}; update "${t1}"; counts before ${row0 && row0.slice(3, 6).join('·')}, after ${row1 && row1.slice(3, 6).join('·')}; second employee's cell "${cell}". (Step 6 re-add recorded by the tester.)`);
     expect(url).toMatch(/^\/app\/shifts\/allocation\/manual\/[\w-]+$/);
     expect(shiftLocked, 'shift not editable').toBe(true);
     expect(t1).toMatch(/Allocation Updated Successfully/i);
     expect(row1.slice(3, 6).join('·')).toBe('6·1·3');
-    expect(cell).not.toContain(QA_SHIFT);
+    expect(cell).not.toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-014 Delete allocation: confirmation No / Yes, claims removed, spot reopened @e2e @shift', async ({ page }) => {
@@ -171,10 +172,10 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     expected('Modal "Do you want to delete this Shift Allocation?" with No / Yes. No: nothing changes. Yes: "Allocation deleted successfully"; row gone; calendar cells updated without refresh to "Assign Shift / Off Duty"; the claim is removed too; no undo.');
     await signIn(page, 'admin');
     const d = weekdayAhead(16);
-    await allocateStaff(page, QA_SHIFT, d, d, [F.name]);
+    await allocateStaff(page, QA_SHIFT(), d, d, [F.name]);
     const dateText = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     const alloc = new AllocationPage(page); await alloc.openList();
-    const row = () => page.locator('tbody tr').filter({ hasText: QA_SHIFT }).filter({ hasText: dateText }).first();
+    const row = () => page.locator('tbody tr').filter({ hasText: QA_SHIFT() }).filter({ hasText: dateText }).first();
     await row().locator('button, svg').nth(1).click();                    // 1. delete icon
     const modal = page.locator('[role=dialog], [role=alertdialog]').last();
     const text = (await modal.innerText()).replace(/\s+/g, ' ');          // 2. read; No
@@ -191,37 +192,37 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     expect(afterNo, 'No keeps the row').toBe(1);
     expect(t).toMatch(/Allocation deleted successfully/i);
     expect(gone).toBe(true);
-    expect(cell).not.toContain(QA_SHIFT);
+    expect(cell).not.toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-015 Approving a leave removes the day\'s allocation (also half day); cancel does not restore @e2e @shift', async ({ page }) => {
     expected('At apply: unchanged. At approval: her whole shift on D removed (Employees Allocated 1 → 0), spot open and claimable by others. After cancel: not restored.');
     await signIn(page, 'admin');
     const D = weekdayAhead(17);
-    await allocateStaff(page, QA_SHIFT, D, D, [F.name]);
+    await allocateStaff(page, QA_SHIFT(), D, D, [F.name]);
     await signIn(page, 'employee');                                       // 1. First Half leave on D
-    const ap = new ApplyLeavePage(page); await ap.open(); await ap.chooseType('Casual Leave'); await ap.chooseDates(D);
+    const ap = new ApplyLeavePage(page); await ap.open(); await ap.chooseType(orgData('Casual leave type')); await ap.chooseDates(D);
     await page.getByText('First Half', { exact: true }).first().click();
     await ap.reason.fill('QA Auto E2E shift');
     let m = await startToasts(page); await ap.submit();
     const sub = await toastTexts(page, m, 30_000, /submitted|error|balance/i);
     test.skip(!/submitted/i.test(sub), `Test data: leave not applied ("${sub}").`);
-    test.info().annotations.push({ type: 'Created data', description: `Casual Leave First Half ${listFormat(D)} for ${F.name}` });
+    test.info().annotations.push({ type: 'Created data', description: `${orgData('Casual leave type')} First Half ${listFormat(D)} for ${F.name}` });
     await signIn(page, 'admin');
-    const atApply = await listRow(page, QA_SHIFT, D);                     // 2. still there
+    const atApply = await listRow(page, QA_SHIFT(), D);                     // 2. still there
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);   // 3. approve
     await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
-    await ls.row(listFormat(D), 'Casual Leave').click();
+    await ls.row(listFormat(D), orgData('Casual leave type')).click();
     m = await startToasts(page);
     await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Approve|Yes|Confirm|Proceed)$/i }).last().click().catch(() => {});
     const ok = await toastTexts(page, m, 30_000, /Success|Approved|error/i);
-    const atApprove = await listRow(page, QA_SHIFT, D);                   // 4. list + calendar
+    const atApprove = await listRow(page, QA_SHIFT(), D);                   // 4. list + calendar
     const cell = await calendarCell(page, D);
     actual(`Apply "${sub}"; at apply ${atApply && atApply.slice(3, 6).join('·')}; approve "${ok}"; after ${atApprove && atApprove.slice(3, 6).join('·')}; cell "${cell}". (Step 5 cancel → not restored, recorded by the tester.)`);
     expect(atApply && atApply[4], 'unchanged at apply').toMatch(/1/);
     expect(atApprove && atApprove[4], 'Employees Allocated 1 → 0').toMatch(/^0/);
-    expect(cell).not.toContain(QA_SHIFT);
+    expect(cell).not.toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-016 Allocation and Auto Allocation create no Shift History rows @e2e @shift @negative @prod-safe', async ({ page }) => {
@@ -335,7 +336,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     await page.keyboard.press('Escape');
     await page.getByRole('combobox').first().click(); await page.waitForTimeout(1000);   // 3. Shift list
     const shifts = (await page.locator('[cmdk-item]').allInnerTexts()).map((x) => x.trim());
-    await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${QA_SHIFT}\\s*$`) }).first().click();   // 4.
+    await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${QA_SHIFT()}\\s*$`) }).first().click();   // 4.
     const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pk().nth(0).click();
     const yesterday = await page.locator('[role=dialog]').last().locator(`button[aria-label*="${dayLabel(addDays(today(), -1))}"]`).first().isDisabled().catch(() => null);
@@ -364,8 +365,8 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     expected('"Allocation Added Successfully"; row listed with correct counts; calendar cells "<Shift> 09:00 AM – 06:00 PM" on both days; own shift entries in User View.');
     await signIn(page, 'admin');
     const a = weekdayAhead(19); const b = weekdayAhead(20);
-    const t = await allocateStaff(page, QA_SHIFT, a, b, [F.name]);         // 1–3.
-    const row = await listRow(page, QA_SHIFT, a);                         // 4.
+    const t = await allocateStaff(page, QA_SHIFT(), a, b, [F.name]);         // 1–3.
+    const row = await listRow(page, QA_SHIFT(), a);                         // 4.
     const ca = await calendarCell(page, a); const cb = await calendarCell(page, b);   // 5.
     await signIn(page, 'employee');
     const uv = new ShiftCalendarPage(page); await uv.open();
@@ -373,18 +374,18 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     actual(`Toast "${t}"; row ${row && row.join(' · ')}; cells "${ca}" / "${cb}"; User View ${JSON.stringify(own)}.`);
     expect(t).toMatch(/Allocation Added Successfully/i);
     expect(row, 'row listed').not.toBeNull();
-    expect(ca).toMatch(new RegExp(`${QA_SHIFT}.*09:00 AM\\s*[–-]\\s*06:00 PM`));
-    expect(cb).toContain(QA_SHIFT);
-    expect((own || []).join(' ')).toContain(QA_SHIFT);
+    expect(ca).toMatch(new RegExp(`${QA_SHIFT()}.*09:00 AM\\s*[–-]\\s*06:00 PM`));
+    expect(cb).toContain(QA_SHIFT());
+    expect((own || []).join(' ')).toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-022 Duplicate allocation for the same shift and dates @e2e @shift @negative', async ({ page }) => {
     expected('Toast "Error – Allocation for this date already exists"; nothing saved (screen looks empty after toast — record).');
     await signIn(page, 'admin');
     const a = weekdayAhead(19); const b = weekdayAhead(20);
-    test.skip(!(await listRow(page, QA_SHIFT, a)), 'Test data: E2E-SHF-021 allocation not present.');
+    test.skip(!(await listRow(page, QA_SHIFT(), a)), 'Test data: E2E-SHF-021 allocation not present.');
     const before = (await new AllocationPage(page).openList().then(() => tableRows(page))).length;
-    const t = await allocateStaff(page, QA_SHIFT, a, b, [F.name]).catch((e) => `no demand row (${String(e.message).split('\n')[0]})`);   // 1–2.
+    const t = await allocateStaff(page, QA_SHIFT(), a, b, [F.name]).catch((e) => `no demand row (${String(e.message).split('\n')[0]})`);   // 1–2.
     const screen = (await page.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 120);
     const after = (await new AllocationPage(page).openList().then(() => tableRows(page))).length;
     actual(`Toast "${t}"; screen after "${screen}"; rows ${before} → ${after}.`);
@@ -396,9 +397,9 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     expected('No demand row shown (no message) — record.');
     await signIn(page, 'admin');
     const a = weekdayAhead(19);
-    test.skip(!(await listRow(page, QA_SHIFT, a)), 'Test data: E2E-SHF-021 allocation not present.');
+    test.skip(!(await listRow(page, QA_SHIFT(), a)), 'Test data: E2E-SHF-021 allocation not present.');
     const m = await startToasts(page);
-    await filterManual(page, QA_SHIFT, addDays(a, -1), a);                // 1–2. overlap by one day
+    await filterManual(page, QA_SHIFT(), addDays(a, -1), a);                // 1–2. overlap by one day
     const rows = await page.getByRole('button', { name: /Add Staff/i }).count();
     const msg = await toastTexts(page, m, 3000);
     actual(`Demand rows ${rows}; message "${msg || 'none'}".`);
@@ -436,7 +437,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const d = weekdayAhead(23);
     const t1 = await allocateStaff(page, ONE, d, d, [F.name, SECOND]);    // 1. 2 employees on 1 spot
     const w = weekdayAhead(27); let end = w; for (let i = 0; i < 3; i++) end = addDays(end, 1);
-    const t2 = await allocateStaff(page, QA_SHIFT, w, end, [F.name]);     // 2. > 16 h in one week (4 × 9 h)
+    const t2 = await allocateStaff(page, QA_SHIFT(), w, end, [F.name]);     // 2. > 16 h in one week (4 × 9 h)
     actual(`1-spot day: "${t1}"; 4 days × 9 h: "${t2}".`);
     expect(t1).toMatch(/Allocation Added Successfully/i);
     expect(t2).toMatch(/Allocation Added Successfully/i);
@@ -447,7 +448,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     expected('Date tabs (one per date), Assign Staff +, Select Employee picker, counter " / 2 Allocated" then "1 / 2 Allocated", Apply to all dates toggle (Off) with "This will assign the same staffs to all remaining dates", Done, Cancel.');
     await signIn(page, 'admin');
     const s = weekdayAhead(30);
-    await filterManual(page, QA_SHIFT, s, addDays(s, 2));
+    await filterManual(page, QA_SHIFT(), s, addDays(s, 2));
     await page.getByRole('button', { name: /Add Staff/i }).first().click();   // 1.
     const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await expect(panel).toBeVisible({ timeout: 120_000 });
@@ -470,7 +471,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     expected('ON: tabs greyed, staff copied to all remaining dates. Re-ON should copy again to day 2 (intended; currently not re-copied) — record. Demand row Employees Allocated / Spots Filled updated.');
     await signIn(page, 'admin');
     const s = weekdayAhead(30);
-    await filterManual(page, QA_SHIFT, s, addDays(s, 2));
+    await filterManual(page, QA_SHIFT(), s, addDays(s, 2));
     await page.getByRole('button', { name: /Add Staff/i }).first().click();
     const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
@@ -497,7 +498,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     expected('Cancel: demand row unchanged. Done: counts increase.');
     await signIn(page, 'admin');
     const s = weekdayAhead(30);
-    await filterManual(page, QA_SHIFT, s, addDays(s, 2));
+    await filterManual(page, QA_SHIFT(), s, addDays(s, 2));
     const demand = async () => (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     const d0 = await demand();
     const add = async (btn) => {
@@ -521,7 +522,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const [otherDesig, joiner, disabled, notice] = names;
     await signIn(page, 'admin');
     const d1 = weekdayAhead(31); const d3 = addDays(d1, 2);
-    const alloc = await filterManual(page, QA_SHIFT, d1, d3);
+    const alloc = await filterManual(page, QA_SHIFT(), d1, d3);
     const day1 = await alloc.offeredEmployees();                          // 1. day 1
     const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await page.keyboard.press('Escape');

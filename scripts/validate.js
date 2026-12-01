@@ -685,6 +685,52 @@ async function apiChecks() {
         await assert.rejects(resolveCaseData(null, ['Fixed employee'], m, { signInAdmin: async () => { }, checked: new Set(Object.keys(m)) }), /confirm "Create if needed"/);
       } finally { if (saved !== undefined) process.env.TESTLAB_ALLOW_EMPLOYEES = saved; }
     });
+    // Tester, 1-Dec-2026: "when the tenant changes the data also changes" — coded specs take the organisation's own data
+    await check('coded specs: data comes from the run\'s organisation (test data → .env → HRMNest default → test-data skip), never from another organisation', async () => {
+      const { lookupData, missingMessage, orgData } = require('../utils/orgData');
+      const keep = { d: process.env.TESTLAB_TEST_DATA, c: process.env.TESTLAB_TEST_DATA_COLUMN, k: process.env.VALIDATE_FAKE_BRANCH };
+      const restore = (k, v) => { if (v === undefined) delete process.env[k]; else process.env[k] = v; };
+      try {
+        process.env.TESTLAB_TEST_DATA = JSON.stringify({ 'qa branch': 'QA New Org Branch', 'run-as employee name': 'Emp New' });
+        process.env.TESTLAB_TEST_DATA_COLUMN = '"US13 · neworg" (data/test-data/t-1.json)';
+        process.env.VALIDATE_FAKE_BRANCH = 'QA Old Org Branch';
+        assert.deepEqual(lookupData('QA branch', 'VALIDATE_FAKE_BRANCH'), { value: 'QA New Org Branch', source: 'test data' }, 'the organisation\'s own value must win over .env');
+        assert.deepEqual(lookupData('qa BRANCH', ['NOPE_NOT_SET', 'VALIDATE_FAKE_BRANCH']).value, 'QA New Org Branch', 'names are not case-sensitive');
+        assert.deepEqual(lookupData('QA shift', ['NOPE_NOT_SET', 'VALIDATE_FAKE_BRANCH']), { value: 'QA Old Org Branch', source: '.env VALIDATE_FAKE_BRANCH' }, '.env is the fallback');
+        assert.deepEqual(lookupData('Casual leave type', 'NOPE_NOT_SET'), { value: 'Casual Leave', source: 'HRMNest default' }, 'HRMNest adds Casual Leave to every organisation');
+        assert.deepEqual(lookupData('QA Auto employee', 'NOPE_NOT_SET'), { value: '', source: '' }, 'no made-up employee name');
+        assert.match(missingMessage('QA Auto employee', 'NOPE_NOT_SET'), /^Test data: "QA Auto employee".*"US13 · neworg"/, 'the skip must be a test-data issue naming the column to fill');
+        // read in a file body: only names with an HRMNest default; others must be read inside the test (so only that test skips)
+        assert.equal(orgData('Casual leave type'), 'Casual Leave');
+        assert.throws(() => orgData('QA branch'), /read outside a test/);
+        // the Run-as employee: the run's own data first, never .env's facts about another person
+        const { employeeFact } = require('../config/environments');
+        assert.equal(employeeFact('NAME'), 'Emp New', 'the Run-as employee\'s name must come from the run');
+        process.env.TESTLAB_TEST_DATA = JSON.stringify({ 'run-as employee job type': 'QA JT' });
+        assert.equal(employeeFact('JOB_TYPE'), 'QA JT');
+      } finally { restore('TESTLAB_TEST_DATA', keep.d); restore('TESTLAB_TEST_DATA_COLUMN', keep.c); restore('VALIDATE_FAKE_BRANCH', keep.k); }
+      const { onlyRunAsEmployeeFacts } = require('../server/runLogins');
+      const env = () => ({ US13_EMPLOYEE_USER: 'saved@x', US13_EMPLOYEE_NAME: 'Old Emp', US13_EMPLOYEE_BRANCH: 'Old Branch', US13_ADMIN_USER: 'a@x' });
+      let child = env();
+      assert.deepEqual(onlyRunAsEmployeeFacts(child, 'us13', { US13_EMPLOYEE_USER: 'env@x' }, { US13_EMPLOYEE_USER: 'saved@x' }).sort(), ['US13_EMPLOYEE_BRANCH', 'US13_EMPLOYEE_NAME']);
+      assert.equal(child.US13_EMPLOYEE_NAME, ''); assert.equal(child.US13_EMPLOYEE_USER, 'saved@x', 'logins are not facts');
+      child = env();
+      assert.deepEqual(onlyRunAsEmployeeFacts(child, 'us13', { US13_EMPLOYEE_USER: 'Saved@X' }, { US13_EMPLOYEE_USER: 'saved@x' }), [], 'the .env employee itself keeps its facts');
+      assert.deepEqual(onlyRunAsEmployeeFacts(env(), 'us13', {}, {}), [], 'no saved Employee login: .env as before');
+      // the specs: no name that exists in one organisation only (comments and the HRMNest seed checks aside)
+      const ONE_ORG = [/'QA Branch Kochi'/, /\/QA Branch Kochi\//, /'QA Auto Employee 1'/, /\|\| 'QA Auto Shift (Day|Night)'/, /'QA Full Time'/, /'QA Engineer'/, /'QA Department'/,
+        /employeeFact\('NAME'\)\s*\|\|/, /\|\| 'Casual Leave'/, /^const \w+ = 'Casual Leave'/, /chooseType\('Casual Leave'\)/];
+      const ALLOWED = [/E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE/];   // a leave type with "Don't allow": another kind of data (later phase)
+      const found = [];
+      const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.js$/.test(e.name)) {
+        fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => {
+          if (/^\s*(\/\/|\*|\/\*)/.test(l) || ALLOWED.some((a) => a.test(l))) return;
+          if (ONE_ORG.some((re) => re.test(l))) found.push(`${path.relative(ROOT, p)}:${i + 1}`);
+        });
+      } } };
+      walk(path.join(ROOT, 'tests'));
+      assert.deepEqual(found, [], `use orgData() / qaMasters() / runAsEmployeeName() (utils/orgData.js) instead of one organisation's names: ${found.join(', ')}`);
+    });
     // Tester's request, 1-Dec-2026: cases the step runner cannot do are "run by hand", not "needs details"
     await check('Run by hand: a written case leaves "needs details" and the runs, shows its reason, and can go back', async () => {
       assert.equal((await call('PUT', `/api/cases/${caseId}/run-mode`, { manual: true })).status, 400, 'no reason was accepted');

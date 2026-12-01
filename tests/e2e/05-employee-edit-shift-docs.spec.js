@@ -17,6 +17,7 @@ const { AutoAllocationPanel, AllocationPage } = require('../../pages/ShiftPages'
 const { employeeFact, envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -212,7 +213,7 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
     needsYes('E2E-EMP-108', 'Auto Allocate + changes Neeraja ann\'s Maximum Contract Hours in revathy (restored)');
     expected('≤16 h allocated in the Sunday–Saturday week (not the org Contract Hours); restore Neeraja\'s values');
     await signIn(page, 'admin');
-    const neeraja = employeeFact('NAME') || 'Neeraja';
+    const neeraja = runAsEmployeeName();
     let form = await openTabOf(page, neeraja, 'Shift Preferences');
     const old = await hours(form);
     let summary = null; let allocated = null;

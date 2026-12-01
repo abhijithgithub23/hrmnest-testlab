@@ -15,13 +15,11 @@ const { AllocationPage } = require('../../pages/ShiftPages');
 const { createInbox } = require('../../utils/tempMail');
 const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
+const { qaMasters, orgData } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
-const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
-};
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 const REQUIRED_14 = ['Job Type', 'Title', 'First Name', 'Last Name', 'Full Name', 'Work Email', 'Branch', 'Designation', 'Department', 'Date of Join', 'Confirmation Date', 'Supervisor', 'Working hour', 'Work Permit'];
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
@@ -571,7 +569,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     needsYes('E2E-EMP-066', 'creates "QA Auto Future" (Date of Join +7 days) → welcome e-mail (temp-mail inbox)');
     expected('Not offered before DOJ; offered from DOJ');
     await signIn(page, 'qaAdmin');
-    const shift = needData('E2E_QA_SHIFT', 'a shift of the QA Auto organisation with open demand');
+    const shift = orgData('QA shift', 'E2E_QA_SHIFT');
     const ctx = await browser.newContext();
     try {
       const mail = (await createInbox(ctx)).address; const last = `Auto Future ${stamp()}`; const doj = addDays(new Date(), 7);

@@ -14,11 +14,12 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
 const { employeeFact, envKey } = require('../../config/environments');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann' };
-const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
+const F = { name: runAsEmployeeName() };
+const QA_SHIFT = () => orgData('QA shift', 'E2E_QA_SHIFT');   // this organisation's QA shift (your test data); read inside the test
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
-const TYPE = 'Casual Leave';
+const TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 function weekdayAhead(n) { let d = addDays(today(), n); while (!isWeekday(d)) d = addDays(d, 1); return d; }
@@ -92,7 +93,7 @@ async function sendCoverage(page, n) {
   needSecond();
   await signIn(page, 'admin');
   const D = weekdayAhead(n);
-  await allocate(page, QA_SHIFT, D, D, [F.name]);
+  await allocate(page, QA_SHIFT(), D, D, [F.name]);
   await applyLeave(page, D);
   const rv = await openReview(page, D);
   const affected = (await rv.innerText()).replace(/\s+/g, ' ');
@@ -102,7 +103,7 @@ async function sendCoverage(page, n) {
   const m = await startToasts(page);
   await rv.getByRole('button', { name: /Send Request/ }).first().click();
   const sent = await toastTexts(page, m, 30_000, /request|error/i);
-  test.info().annotations.push({ type: 'Created data', description: `Coverage request ${QA_SHIFT} ${listFormat(D)} → ${SECOND}` });
+  test.info().annotations.push({ type: 'Created data', description: `Coverage request ${QA_SHIFT()} ${listFormat(D)} → ${SECOND}` });
   return { D, sent, affected, review: (await rv.innerText().catch(() => '')).replace(/\s+/g, ' ') };
 }
 
@@ -111,11 +112,11 @@ async function secondHistoryRow(page, D) {
   await signInSecond(page);
   await page.goto('/app/shifts/history?type=shift_coverage_request', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(5000);
-  for (let i = 0; i < 8 && !(await page.locator('tbody tr').filter({ hasText: QA_SHIFT }).count()); i++) {
+  for (let i = 0; i < 8 && !(await page.locator('tbody tr').filter({ hasText: QA_SHIFT() }).count()); i++) {
     await page.getByRole('button', { name: '>' }).or(page.locator('button:has(svg[class*="right" i])')).first().click().catch(() => {});
     await page.waitForTimeout(2000);
   }
-  return page.locator('tbody tr').filter({ hasText: QA_SHIFT }).first();
+  return page.locator('tbody tr').filter({ hasText: QA_SHIFT() }).first();
 }
 
 test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
@@ -159,7 +160,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     actual(`Affected shifts: ${affected.slice(0, 160)}; send "${sent}"; review ${review.slice(0, 160)}; bell ${b.slice(0, 200)}; history row ${rowText}.`);
     expect(sent).toMatch(/Coverage request sent successfully/i);
     expect(review).toMatch(/Request Sent/);
-    expect(b).toMatch(new RegExp(`You have received a request to cover ${QA_SHIFT} shift on .*Review and respond`));
+    expect(b).toMatch(new RegExp(`You have received a request to cover ${QA_SHIFT()} shift on .*Review and respond`));
     expect(rowText).toMatch(/Admin/);
     expect(rowText).toMatch(/Pending/);
   });
@@ -191,7 +192,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     expect(stillPending).toBe(true);
     expect(ok).toMatch(/Shift request accepted successfully/i);
     expect(accepted).toMatch(/Accepted/);
-    expect(cells[D.getDay()] || '').toContain(QA_SHIFT);
+    expect(cells[D.getDay()] || '').toContain(QA_SHIFT());
     expect(review).toMatch(new RegExp(`Request Accepted by ${SECOND}`));
   });
 
@@ -211,8 +212,8 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     const b = await bell(page);
     actual(`Row ${rowText}; ${F.name}'s cell "${cells[D.getDay()]}"; Admin bell ${b.slice(0, 200)}.`);
     expect(rowText).toMatch(/Reject/i);
-    expect(cells[D.getDay()] || '', 'allocation unchanged').toContain(QA_SHIFT);
-    expect(b).toMatch(new RegExp(`has rejected your request to cover ${QA_SHIFT} shift on`));
+    expect(cells[D.getDay()] || '', 'allocation unchanged').toContain(QA_SHIFT());
+    expect(b).toMatch(new RegExp(`has rejected your request to cover ${QA_SHIFT()} shift on`));
   });
 
   test('E2E-SHF-060 Approve with uncovered shift @e2e @shift', async ({ page }) => {
@@ -220,7 +221,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     expected('Confirmation adds "1 affected shift(s) are still not covered. Proceeding may leave those shifts unattended."; after approval the whole shift that day is removed.');
     await signIn(page, 'admin');
     const D = weekdayAhead(25);
-    await allocate(page, QA_SHIFT, D, D, [F.name]);
+    await allocate(page, QA_SHIFT(), D, D, [F.name]);
     await applyLeave(page, D);
     const rv = await openReview(page, D);
     await rv.getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();   // 1.
@@ -234,7 +235,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     const cells = (await cal.adminWeekOf(F.name, D)) || [];
     actual(`Confirmation "${text}"; approve "${ok}"; cell "${cells[D.getDay()]}".`);
     expect(text).toContain('1 affected shift(s) are still not covered. Proceeding may leave those shifts unattended.');
-    expect(cells[D.getDay()] || '').not.toContain(QA_SHIFT);
+    expect(cells[D.getDay()] || '').not.toContain(QA_SHIFT());
   });
 });
 
@@ -246,14 +247,14 @@ test.describe('E2E › Shifts › Shift notifications (C6.3.11)', () => {
     needSecond();
     await signIn(page, 'admin');
     let s = addDays(today(), 28); while (s.getDay() !== 1) s = addDays(s, 1);
-    const t = await allocate(page, QA_SHIFT, s, addDays(s, 4), [F.name]); // 1. 2 spots, 1 employee, a week
+    const t = await allocate(page, QA_SHIFT(), s, addDays(s, 4), [F.name]); // 1. 2 spots, 1 employee, a week
     await page.waitForTimeout(60_000);                                    // 2. bells within 1 min
     const adminBell = await bell(page);
     await signIn(page, 'employee'); const empBell = await bell(page);
     await signInSecond(page); const secondBell = await bell(page);
     actual(`Allocate "${t}"; Admin bell ${adminBell.slice(0, 200)}; ${F.name} bell ${empBell.slice(0, 200)}; ${SECOND} bell ${secondBell.slice(0, 200)}. (Step 3 fill → "All slots … have been filled" recorded by the tester.)`);
     const all = `${adminBell} ${empBell} ${secondBell}`;
-    expect(all).toMatch(new RegExp(`New shift slots for ${QA_SHIFT} shift are available from .*Allocate yourself now`));
-    expect(all).toMatch(new RegExp(`Some slots in ${QA_SHIFT} shift from .* are still vacant\\. Please review allocation`));
+    expect(all).toMatch(new RegExp(`New shift slots for ${QA_SHIFT()} shift are available from .*Allocate yourself now`));
+    expect(all).toMatch(new RegExp(`Some slots in ${QA_SHIFT()} shift from .* are still vacant\\. Please review allocation`));
   });
 });

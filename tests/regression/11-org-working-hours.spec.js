@@ -18,8 +18,9 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { listFormat } = require('../../utils/datePicker');
 const { envKey } = require('../../config/environments');
 const { WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const WH_ROW = process.env.REG_WH_ROW || '';
 
 // ---------------- branch-midnight helpers ----------------
@@ -169,14 +170,14 @@ test.describe('Regression › Organization › Working Hours', () => {
   });
 
   test('REG-WH-003 Attendance thresholds follow each employee\'s working hours @regression @org-workinghours', async ({ page }) => {
-    needsYes('REG-WH-003', `moves "${QA_BRANCH}" (QA Auto) so its midnight is minutes away; edits the QA working-hours row twice and restores it; the QA Auto employee checks in/out`);
+    needsYes('REG-WH-003', `moves "${QA_BRANCH()}" (QA Auto) so its midnight is minutes away; edits the QA working-hours row twice and restores it; the QA Auto employee checks in/out`);
     test.skip(!WH_ROW || !qaEmpLogin(), 'Test data: set REG_WH_ROW=<QA working-hours row used only by the QA Auto employee> and <ENV>_QAEMP_USER / _PASSWORD / _NAME (QA Auto employee login) in .env.');
     expected('Verdicts re-base to the schedule at the close: ~4 min worked, 20-min window cut to 3 min before the close → Full, no Unapproved (REG-AP-28).');
     test.setTimeout(60 * 60_000);
     const original = {};
     let day;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 16, maxMinutes: 25,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 16, maxMinutes: 25,
       before: async (m) => {
         day = branchDate(m);
         // 1. Admin: the row becomes a 20-min window starting now (branch time)

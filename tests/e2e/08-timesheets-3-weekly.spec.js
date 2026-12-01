@@ -24,9 +24,10 @@ const { employeeFact } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { logCleanup } = require('../../utils/timeTravel');
 const { TimesheetProjectsPage, TimesheetListPage, WeeklyTimesheetPage } = require('../../pages/TimesheetPages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const S = 'e2e-ts-week';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const ADMIN_MEMBER = process.env.E2E_TS_ADMIN_MEMBER_NAME || '';
 const LABEL_WEEK = process.env.E2E_TS_LABEL_WEEK || '';
 const PROJECTS = TimesheetProjectsPage.URL;

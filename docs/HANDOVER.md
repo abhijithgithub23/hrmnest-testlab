@@ -144,6 +144,30 @@ only, same `/api/settings`, still audited) below. The menu item shows for a test
 anyone with `settings.manage`. Settings & Audit no longer has the ADO form. Server messages, Help, the tour,
 README and DEVELOPER-PROMPT say "Azure DevOps" instead of "My ADO connection".
 
+## Coded specs and other organisations, phase 1 (1-Dec-2026)
+
+The user's report: the coded specs (`tests/e2e`, `regression`, `sanity`, `smoke`) only worked for one organisation:
+names like `QA Branch Kochi`, `QA Full Time`, `QA Auto Employee 1`, `QA Auto Shift Day` and `Neeraja ann` were
+written into them as defaults (133 lines in 82 files). The written cases already had per-organisation test data;
+phase 1 gives the coded specs the same, for the most common names.
+- `utils/orgData.js`: `orgData(name, envKey)`, `qaMasters()`, `runAsEmployeeName()`. Order: the tester's test data
+  for the run's server + organisation (`TESTLAB_TEST_DATA`, same file as the written cases) → the spec's old `.env`
+  key → HRMNest's own default (Casual Leave only: `add_default_leaves` in `hrmnest_api_organization.erl` adds Casual
+  Leave and Sick Leave, 12 each, to every new organisation) → skip as "Test data: …" naming the column. Every value
+  used is noted on the test with its source. Names that can be missing must be read inside a test (it throws otherwise).
+- New catalog names (kind `read`, never created): QA branch, QA job type, QA designation, QA department, QA shift,
+  QA night shift, QA Auto employee, Run-as employee branch / department / designation / gender / ID / job type.
+- `employeeFact()` reads the run's test data first ("Run-as employee name" comes from the chosen saved login).
+  `server/runLogins.js` `onlyRunAsEmployeeFacts`: when the Run-as Employee is a saved login other than `.env`'s,
+  `.env`'s `<ENV>_EMPLOYEE_NAME/BRANCH/…` are blanked for the run (they described another person); the run log says so.
+- Seed checks keep the literal names (E2E-LP-004/009/013, Leave Balance 12-day checks, ledger "Casual + Sick").
+- Checked: `npm run validate` 108/108 (new check incl. a scan that refuses the old names), `playwright test --list`
+  1,854 tests / 135 files, identical titles to before. **Not run against HRMNest** (needs a run, the user's call).
+- Later phases (not done): creating missing QA data for coded specs (the resolver can already make branches, shifts,
+  working hours); the other ~200 `.env` data keys (dates, second employees, …); tenant-specific *settings* the
+  specs assume (e.g. E2E-LP-050 expects Casual Leave without half days, but HRMNest seeds it with half days);
+  the "Don't allow" leave type (`E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE`, still defaults to Casual Leave).
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

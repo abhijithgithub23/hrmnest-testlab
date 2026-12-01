@@ -47,9 +47,9 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     needsYes('E2E-FLOW-033', 'holiday policy on a shared branch; branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H1 "Holiday Policy Added Successfully"; duplicate refused "A holiday already exists on this date for this branch." (currently accepted). H2 shown for the QA branch only. H3 start on holiday refused ("Cannot apply leave on holidays"); range counts per holiday Count setting. H4 holiday marked on Leave Calendar (intended — currently not); Shift Calendar: no effect, no marker, allocation kept. H5 "Holiday" label; no Unapproved; skipped by the policy.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy (Neeraja ann\'s branch)');
+    const branch = F.qaData('QA branch', 'E2E_QA_BRANCH');
     const otherEmp = F.needData('E2E_OTHER_BRANCH_EMPLOYEE', 'QA employee of another branch (login E2E_OTHER_BRANCH_EMPLOYEE_USER)');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
+    const shift = F.qaData('QA shift', 'E2E_QA_SHIFT');
     await signIn(page, 'employee');
     const hDay = await F.freeWeekday(page, { from: 7 });
     await signIn(page, 'admin');
@@ -110,7 +110,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     needsYes('E2E-FLOW-034', 'weekend policy on a shared branch; branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H1 "Weekend Policy Added Successfully". H2 branch policies default for a new employee. H4 Neeraja "Weekend", no Unapproved; colleague Unapproved (per-employee effect — intended per branch, E2-ATT-10); leave counting follows the weekend Count setting; Working Days excludes weekend (currently included, E2-RPT-01); per-employee weekend under No. of Holidays; Employee Report weekend column recorded.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy');
+    const branch = F.qaData('QA branch', 'E2E_QA_BRANCH');
     const colleague = F.needData('E2E_SECOND_EMPLOYEE_NAME', 'QA colleague on the same branch without the Saturday weekend');
     await signIn(page, 'admin');
 

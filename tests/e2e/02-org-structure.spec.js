@@ -13,6 +13,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { logCleanup } = require('../../utils/timeTravel');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
+const { orgData } = require('../../utils/orgData');
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -168,7 +169,7 @@ test.describe('E2E › Organization › Structure', () => {
     // 1. Neeraja applies one day QA leave
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType(process.env.E2E_QA_LEAVE_TYPE || 'Casual Leave').catch(() => {});
+    await apply.chooseType(orgData('Casual leave type', 'E2E_QA_LEAVE_TYPE')).catch(() => {});
     const day = new Date(); day.setDate(day.getDate() + 14);
     if (day.getDay() === 0) day.setDate(day.getDate() + 1); if (day.getDay() === 6) day.setDate(day.getDate() + 2);
     await apply.chooseDates(day);

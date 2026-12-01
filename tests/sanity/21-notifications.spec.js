@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, signIn, startToasts, toastTexts } = require('../../utils/sanity');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
+const { orgData } = require('../../utils/orgData');
 
 /** Opens the bell; returns { badge, items }. */
 async function bell(page) {
@@ -52,10 +53,10 @@ test.describe('Sanity › Notifications', () => {
     const listed = (await ls.listedStartDates()).join(' ');
     let d = addDays(new Date(), 40); while (!isWeekday(d) || listed.includes(listFormat(d))) d = addDays(d, 1);
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType('Casual Leave'); await apply.chooseDates(d); await apply.reason.fill('QA Auto notification check');
+    await apply.chooseType(orgData('Casual leave type')); await apply.chooseDates(d); await apply.reason.fill('QA Auto notification check');
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
-    test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(d)} (notification check)` });
+    test.info().annotations.push({ type: 'Created data', description: `${orgData('Casual leave type')} ${listFormat(d)} (notification check)` });
     await signIn(page, 'admin');
     const after = await bell(page);
     const fresh = after.items.filter((i) => !before.items.includes(i));

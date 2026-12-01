@@ -4,8 +4,9 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, tableRows, needsYes, manualOnly } = require('../../utils/sanity');
 const { employeeFact } = require('../../config/environments');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 
 test.describe('Sanity › Role-based access', () => {
 

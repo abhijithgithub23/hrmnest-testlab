@@ -56,10 +56,17 @@ function hasAccount(role) {
   return !!(process.env[prefix + 'USER'] && process.env[prefix + 'PASSWORD']);
 }
 
-/** Non-secret facts about the Employee login (name, branch, designation, department), from .env
- *  e.g. US13_EMPLOYEE_NAME. Empty string when not set. */
+/** Non-secret facts about the Run-as Employee (name, branch, designation, department …). Empty string when
+ *  not known. First the tester's own test data for this run's organisation ("Run-as employee name" is filled
+ *  from the chosen login; "Run-as employee branch" … from their file), then .env, e.g. US13_EMPLOYEE_NAME.
+ *  (Tester, 1-Dec-2026: another organisation's employee must never be assumed.) */
 function employeeFact(field) {
-  return process.env[`${envKey.toUpperCase()}_EMPLOYEE_${field}`] || '';
+  let mapped = '';
+  try {
+    const data = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}') || {};
+    mapped = String(data[`run-as employee ${String(field).toLowerCase().replace(/_/g, ' ')}`] || '').trim();
+  } catch { /* no test data: .env only */ }
+  return mapped || process.env[`${envKey.toUpperCase()}_EMPLOYEE_${field}`] || '';
 }
 
 module.exports = {

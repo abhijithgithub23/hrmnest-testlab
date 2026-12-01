@@ -29,9 +29,10 @@ const { pickDate, dayLabel, addDays, listFormat } = require('../../utils/datePic
 const { hasAccount, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
 const ROUTE = '/app/organization/attendancepolicy';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 const FREE_BRANCH = process.env.E2E_AP_FREE_BRANCH || '';
 const POLICY = process.env.E2E_AP_POLICY || '';
@@ -688,7 +689,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
 
   test('E2E-ORGP-070 Balance only changes on admin action; dashboard count @e2e @org-attendance-policy', async ({ page }) => {
     const half = process.env.E2E_AP_HALF_DATE; const abs = process.env.E2E_AP_ABSENCE_DATE;
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = orgData('Casual leave type', 'E2E_LEAVE_TYPE');
     test.skip(!half || !abs, 'Test data: E2E_AP_HALF_DATE / E2E_AP_ABSENCE_DATE (YYYY-MM-DD of a Half and an Absence Unapproved of Neeraja) not set in .env.');
     expected(`Before admin action no balance change; after Approve (Half, ${LEAVE}) 0.5 is deducted and after LOP (Absence) 1.0 LOP is recorded; Dashboard "Unapproved Leaves (This Year)" = Leave Status Unapproved for the year.`);
     const balance = async () => {

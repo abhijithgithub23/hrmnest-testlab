@@ -16,8 +16,9 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { employeeFact, envKey } = require('../../config/environments');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 const pad = (n) => String(n).padStart(2, '0');

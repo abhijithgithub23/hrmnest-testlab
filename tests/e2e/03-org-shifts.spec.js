@@ -24,11 +24,12 @@ const { addDays, isWeekday, pickDate, dayLabel } = require('../../utils/datePick
 const { hasAccount, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { ShiftPolicyListPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const QA_DEPT = process.env.E2E_QA_DEPARTMENT || '';
 const QA_DESIG = process.env.E2E_QA_DESIGNATION || '';
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
+const F = { name: runAsEmployeeName(), branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SHIFT_ROUTE = '/app/organization/shiftpolicy';
 
@@ -59,7 +60,7 @@ const weekdayAhead = (n) => { let d = addDays(new Date(), n); while (!isWeekday(
 /** Form data of a QA shift. org = 'qa' (QA Auto masters) or 'revathy' (Neeraja's branch / masters). */
 function shiftData(label, org = 'qa', overrides = {}) {
   const s = stamp();
-  const masters = org === 'qa' ? { branch: QA_BRANCH, department: QA_DEPT, designation: QA_DESIG } : F;
+  const masters = org === 'qa' ? { branch: QA_BRANCH(), department: QA_DEPT, designation: QA_DESIG } : F;
   return {
     code: `QAE${label}${s}`.slice(0, 20), name: `QA Auto ${label} ${s}`,
     start: addDays(new Date(), 1), nonExpiring: true, startTime: '09:00', endTime: '17:00', breakHours: 1,
@@ -329,7 +330,7 @@ test.describe('E2E › Organization › Shifts', () => {
     const endDisabled = await list.endDateButton().isDisabled().catch(() => null);
     const endLabel = (await d.getByText(/^End Date\*?$/).first().innerText().catch(() => '')).trim();
     await list.close();
-    const sh = await createShift(page, shiftData('NonExp', 'qa', { spots: undefined, branch: QA_BRANCH }));
+    const sh = await createShift(page, shiftData('NonExp', 'qa', { spots: undefined, branch: QA_BRANCH() }));
     let reopened = { ticked: '', end: '' };
     if (sh.created) {
       const e = await openEdit(page, sh.code);
@@ -831,7 +832,7 @@ test.describe('E2E › Organization › Shifts', () => {
 
   test('E2E-ORGP-027 Leave approval removes the day\'s shift allocation; cancel does not restore @e2e @org-shifts', async ({ page }) => {
     needEmployeeFacts();
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = orgData('Casual leave type', 'E2E_LEAVE_TYPE');
     expected('After the leave on D is approved, Neeraja\'s allocation on D is removed from the Shift Calendar; after the leave is cancelled it is not restored.');
     await signIn(page, 'admin');
     const data = shiftData('Leave', 'revathy');

@@ -37,11 +37,12 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { employeeFact, hasAccount, envKey } = require('../../config/environments');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 const S = 'regression-attendance';
-const TYPE = 'Casual Leave';
+const TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // Neeraja's working hours 23:00–00:30
 const GRACE = Number(process.env.REG_ATT_AUTO_GRACE_MIN || 2);

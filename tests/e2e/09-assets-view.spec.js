@@ -13,12 +13,13 @@ const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, CategoryPage } = require('../../pages/AssetPages');
+const { orgData } = require('../../utils/orgData');
 
 const VIEW = '/app/assetmanagement/viewassets';
 const CATEGORY = '/app/assetmanagement/category';
 const VENDORS = '/app/assetmanagement/vendors';
 const ASSET_REPORT = '/app/reports/assetreport';
-const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
+const EMP1 = () => orgData('QA Auto employee', 'E2E_QA_AUTO_EMPLOYEE_NAME');   // this organisation's QA Auto employee (your test data); read inside the test
 const QA_SERIAL = /QA-AUTO-SN-/;
 
 // ---------------- helpers for this file ----------------
@@ -210,7 +211,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
     const addAsset = await view.addAssetButtons.count();
     const icons = await view.buttonIcons(view.rows.first()).count().catch(() => 0);
     actual(`Columns: ${headers.join(' | ')}; Add Asset buttons ${addAsset}; action icons on first row ${icons}; ${rows.length} row(s): ${rows.slice(0, 3).join(' || ')}.`);
-    test.skip(!rows.length, `Test data: no QA asset assigned to ${EMP1} (E2E-AST-027 assigns one).`);
+    test.skip(!rows.length, `Test data: no QA asset assigned to ${EMP1()} (E2E-AST-027 assigns one).`);
     expect(addAsset).toBe(0);
     expect(icons).toBe(0);
     expect(headers.length).toBe(5);

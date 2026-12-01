@@ -13,8 +13,9 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, pickDate, dayLabel, listFormat, isWeekday } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { employeeFact } = require('../../config/environments');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
 /** Presses Check In / Check Out; a "too early" refusal becomes a test-data skip. */
@@ -85,10 +86,10 @@ test.describe('Sanity › Attendance', () => {
     expected('Check In disabled on the leave day.');
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType('Casual Leave'); await apply.chooseDates(today());
+    await apply.chooseType(orgData('Casual leave type')); await apply.chooseDates(today());
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
-    test.info().annotations.push({ type: 'Created data', description: `Casual Leave today (${listFormat(today())}) for ${NAME}, approved` });
+    test.info().annotations.push({ type: 'Created data', description: `${orgData('Casual leave type')} today (${listFormat(today())}) for ${NAME}, approved` });
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
     await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);

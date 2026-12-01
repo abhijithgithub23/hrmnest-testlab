@@ -20,9 +20,10 @@ const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const S = 'e2e-ts';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
 const PROJECT_A = 'QA Auto TS Project A';

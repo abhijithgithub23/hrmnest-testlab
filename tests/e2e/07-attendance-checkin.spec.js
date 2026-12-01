@@ -24,10 +24,11 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { pickDate, addDays, isWeekday, listFormat, dayLabel } = require('../../utils/datePicker');
 const { crossBranchMidnight, withTravel, logCleanup } = require('../../utils/timeTravel');
 const { employeeFact, envKey } = require('../../config/environments');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
-const TYPE = 'Casual Leave';
+const TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 
 // ---------------- small helpers (this file only) ----------------

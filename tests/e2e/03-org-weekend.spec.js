@@ -23,8 +23,9 @@ const { addDays, listFormat } = require('../../utils/datePicker');
 const { hasAccount } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField } = require('../../pages/OrganizationPolicyPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const ROUTE = '/app/organization/weekendpolicy';
 const TYPES = ['All', 'First', 'Second', 'Third', 'Fourth', 'Last'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -58,7 +59,7 @@ async function optionsOf(page, d, label) {
 }
 
 /** Adds a weekend policy on the open page. Returns { name, msg, row }. */
-async function addPolicy(page, { name = `QA Auto Weekend ${stamp()}`, type = 'All', day = 'Saturday', branch = QA_BRANCH } = {}) {
+async function addPolicy(page, { name = `QA Auto Weekend ${stamp()}`, type = 'All', day = 'Saturday', branch = QA_BRANCH() } = {}) {
   const d = await openAdd(page);
   await fill(d, /Weekend Policy Name|Name/i, name);
   await choose(d, /^Type/i, type);
@@ -144,7 +145,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     await page.waitForTimeout(800);
     const panel = wk.filterPanel;
     const labels = (await panel.locator('label').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
-    await choose(panel, /Branch/i, QA_BRANCH).catch(() => {});
+    await choose(panel, /Branch/i, QA_BRANCH()).catch(() => {});
     await wk.applyFiltersButton(panel).click().catch(() => {});
     await page.waitForTimeout(2500);
     const filtered = await tableRows(page);
@@ -161,7 +162,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     actual(`Filter labels ${labels.join(', ')}. Rows all ${all.length}, filtered ${filtered.length} (first row branches "${firstBranches}"), cleared ${cleared.length}.`);
     expect(labels.filter((l) => !/Branch/i.test(l))).toEqual([]);
     expect(filtered.length).toBeLessThanOrEqual(all.length);
-    if (firstBranches) expect(firstBranches).toContain(QA_BRANCH);
+    if (firstBranches) expect(firstBranches).toContain(QA_BRANCH());
     expect(cleared.length).toBe(all.length);
   });
 
@@ -178,14 +179,14 @@ test.describe('E2E › Organization › Weekend Policy', () => {
   });
 
   test('E2E-ORGP-033 Weekend day effect per employee (observed) vs per branch (intended) @e2e @org-weekend-holiday', async ({ page }) => {
-    needsYes('E2E-ORGP-033', `moves "${QA_BRANCH}" (QA Auto) so its Sunday midnight is minutes away; adds a QA All-Sunday policy ticked for employee A only`);
+    needsYes('E2E-ORGP-033', `moves "${QA_BRANCH()}" (QA Auto) so its Sunday midnight is minutes away; adds a QA All-Sunday policy ticked for employee A only`);
     const A = process.env.E2E_QA_EMPLOYEE_A; const B = process.env.E2E_QA_EMPLOYEE_B;
     test.skip(!A || !B, 'Test data: E2E_QA_EMPLOYEE_A / E2E_QA_EMPLOYEE_B (two QA Auto employees on the QA branch) not set in .env.');
     expected('Intended: both A and B show "Weekend" on the Sunday, no Unapproved (holidays fixed per branch); currently only A shows "Weekend", B may get Unapproved (OI-150/OI-154). A\'s Sunday punches would be recorded as hours.');
     test.setTimeout(60 * 60_000);
     let day;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         day = branchDate(m);
         test.skip(day.getDay() !== 0, 'Timing: run when it is late Sunday evening in some time zone.');
@@ -213,16 +214,16 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     expected('Weekend Holidays pre-filled with the branch\'s weekend policies (ORG-P-10-M1 §12 says not pre-filled — record which; C3).');
     await signIn(page, 'qaAdmin');
     const add = new AddEmployeePage(page); await add.open();
-    await add.choose('Branch', QA_BRANCH).catch(() => {});
+    await add.choose('Branch', QA_BRANCH()).catch(() => {});
     await page.waitForTimeout(2000);
     const box = new WeekendHolidaysField(page).box;
     const prefilled = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
-    actual(`Branch ${QA_BRANCH}: Weekend Holidays shows "${prefilled}". Not saved.`);
+    actual(`Branch ${QA_BRANCH()}: Weekend Holidays shows "${prefilled}". Not saved.`);
     expect(prefilled, 'pre-filled from the branch').not.toMatch(/^(Select.*)?$/i);
   });
 
   test('E2E-ORGP-035 Leave on a weekend date refused @e2e @org-weekend-holiday @negative', async ({ page }) => {
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = orgData('Casual leave type', 'E2E_LEAVE_TYPE');
     expected('Leave for a Sunday only is refused "Cannot apply leave on holidays" (3.10.1 wording "Cannot apply on holidays/weekends" — recorded).');
     await signIn(page, 'employee');
     let sunday = addDays(new Date(), 7); while (sunday.getDay() !== 0) sunday = addDays(sunday, 1);
@@ -264,7 +265,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const wk = new WeekendPolicyPage(page);
     await field(d, /Branch/i).click(); await page.waitForTimeout(600);
     const branches = (await wk.options.allInnerTexts()).map((t) => t.trim());
-    await page.keyboard.type(QA_BRANCH.slice(0, 4)); await page.waitForTimeout(600);
+    await page.keyboard.type(QA_BRANCH().slice(0, 4)); await page.waitForTimeout(600);
     const searched = (await wk.options.allInnerTexts()).map((t) => t.trim());
     await page.keyboard.press('Escape');
     if (!(await d.isVisible().catch(() => false))) await openAdd(page);
@@ -272,12 +273,12 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     await page.waitForTimeout(1000);
     const closed = !(await dialog(page).isVisible().catch(() => false));
     const after = (await tableRows(page)).length;
-    actual(`Form: ${text.slice(0, 250)}. Type ${types.join(', ')}; Day ${days.join(', ')}; Branch ${branches.join(', ')}; search "${QA_BRANCH.slice(0, 4)}" → ${searched.join(', ')}. Cancel closed ${closed}; rows ${before} → ${after}.`);
+    actual(`Form: ${text.slice(0, 250)}. Type ${types.join(', ')}; Day ${days.join(', ')}; Branch ${branches.join(', ')}; search "${QA_BRANCH().slice(0, 4)}" → ${searched.join(', ')}. Cancel closed ${closed}; rows ${before} → ${after}.`);
     for (const t of ['Weekend Policy Name', 'Type', 'Day', 'Branch']) expect(text).toContain(t);
     expect(types).toEqual(TYPES);
     expect(days).toEqual(WEEKDAYS);
     expect(branches[0]).toBe('All');
-    expect(searched.every((s) => s.toLowerCase().includes(QA_BRANCH.slice(0, 4).toLowerCase()))).toBe(true);
+    expect(searched.every((s) => s.toLowerCase().includes(QA_BRANCH().slice(0, 4).toLowerCase()))).toBe(true);
     expect(closed).toBe(true);
     expect(after).toBe(before);
   });
@@ -359,14 +360,14 @@ test.describe('E2E › Organization › Weekend Policy', () => {
   });
 
   test('E2E-ORGP-042 "Second" + "Saturday" = 2nd Saturday of each month @e2e @org-weekend-holiday', async ({ page }) => {
-    needsYes('E2E-ORGP-042', `moves "${QA_BRANCH}" (QA Auto) so its Saturday midnight is minutes away; adds a QA Second-Saturday policy ticked on a QA Auto employee`);
+    needsYes('E2E-ORGP-042', `moves "${QA_BRANCH()}" (QA Auto) so its Saturday midnight is minutes away; adds a QA Second-Saturday policy ticked on a QA Auto employee`);
     const emp = process.env.E2E_SECOND_SAT_EMPLOYEE;
     test.skip(!emp, 'Test data: E2E_SECOND_SAT_EMPLOYEE (QA Auto employee on the QA branch with no other Saturday policy) not set in .env.');
     expected('2nd Saturday shows "Weekend"; the 1st Saturday is a working day (effect not yet observed — OI-152).');
     test.setTimeout(60 * 60_000);
     let day;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         day = branchDate(m);
         test.skip(day.getDay() !== 6 || ![1, 2].includes(Math.ceil(day.getDate() / 7)), 'Timing: run late on the 1st or 2nd Saturday of a month in some time zone.');

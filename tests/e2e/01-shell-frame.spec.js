@@ -12,6 +12,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, env, employeeFact } = require('../../config/environments');
 const { addDays, isWeekday } = require('../../utils/datePicker');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 // ---------------- helpers for this file ----------------
 
@@ -97,7 +98,7 @@ async function applyQaLeave(page, date, reason) {
   return toastTexts(page, mark, 30_000, /Success|Error|exceed|balance|already/i);
 }
 
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+const EMP_NAME = () => runAsEmployeeName();
 
 test.describe('E2E › Application shell › Frame, notifications, profile, session', () => {
   test.slow();

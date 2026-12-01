@@ -160,7 +160,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('Advanced Leave Builder');
     F.longFlow(60);
     expected('H1 builder lists only existing masters/roles, Branch mandatory, "Leave Policy Added Successfully"; H2 View shows every saved setting (currently only Effective After, E2-C01); H3 type in Ledger criteria, rows follow the entitlement; H4 matching employee gets credits on the Birth Date, no-DOB employee none, non-matching not offered; H5 after the attribute change the type becomes available; H6 "This leave type expired on {date}."');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy');
+    const branch = F.qaData('QA branch', 'E2E_QA_BRANCH');
     const empB = F.needData('E2E_EMPLOYEE_B_NAME', 'second QA employee (different Gender / Marital Status / Branch, DOB missing)');
     const name = `QA Auto Birthday Leave ${stamp()}`;
     await signIn(page, 'admin');
@@ -242,7 +242,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     expected('H1 each refused at apply time — intended texts "Maximum {n} day(s) per application.", "Maximum {n} consecutive day(s) allowed.", "Insufficient leave balance. Available: {n} day(s).", "At least {n} day(s) are required between two applications.", "Only {n} application(s) allowed per {period}.", "Please attach a file.", "Cannot apply leave on holidays", "Leave already applied on this date." (currently lower-case server texts E2-C4-16…25; over-balance accepted E2-C4-11). H2 weekend counted, holiday not; balance correct. H3 approved leave unchanged after tightening. H4 same restrictions on Edit Shift › Apply Leave (currently not enforced, E2-C28).');
     const type = F.needData('E2E_RESTRICTED_TYPE', '"QA Auto Restricted" leave type for Neeraja ann (balance 2, Max 5, consecutive 2, gap 5, 2/month, Don\'t Allow, attachment, weekend Count / holiday Don\'t Count)');
     const holiday = F.flowEnv('E2E_QA_HOLIDAY_DATE');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy with Neeraja allocatable');
+    const shift = F.qaData('QA shift', 'E2E_QA_SHIFT');
     await signIn(page, 'employee');
 
     // 1. Refusals
@@ -303,7 +303,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     needsYes('E2E-FLOW-009', 'branch time-zone move (midnight) for the re-derived attendance label');
     F.longFlow(90);
     expected('H1 "Leave Rejected Successfully", balance restored. H2 approval removes the allocation and opens a claimable spot; "Leave Cancelled Successfully"; allocation NOT restored. H3 balance restored once; status Cancelled (own colour — currently no swatch); bell "Neeraja ann has cancelled a leave"; attendance label re-derived from punches (currently a stale "Unapproved leave" can persist — known defect); report figures follow.');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy with Neeraja allocatable');
+    const shift = F.qaData('QA shift', 'E2E_QA_SHIFT');
 
     // Preconditions: Neeraja allocated on two days; two Casual applications on those days
     await signIn(page, 'employee');
@@ -579,7 +579,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('Optional Holiday leave type');
     F.longFlow(30);
     expected('H1 "Holiday Policy Added Successfully". H2 allowed on the optional date (taken as leave); refused on other dates.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy (Neeraja ann\'s branch)');
+    const branch = F.qaData('QA branch', 'E2E_QA_BRANCH');
     const type = F.flowEnv('E2E_OPTIONAL_HOLIDAY_TYPE') || 'Optional Holiday';
     await signIn(page, 'employee');
     const day = await F.freeWeekday(page, { from: 30 });

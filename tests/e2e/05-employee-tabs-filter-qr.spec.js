@@ -15,6 +15,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { AllocationPage } = require('../../pages/ShiftPages');
 const { envKey } = require('../../config/environments');
 const { addDays } = require('../../utils/datePicker');
+const { orgData } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 
@@ -162,7 +163,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     needsYes('E2E-EMP-017', 'termination + leave in the QA Auto organisation');
     expected('Leave applies and is approved as for an enabled employee; accrual continues until the Date of Exit');
     const name = needData('E2E_NOTICE_EMPLOYEE', 'a QA Auto employee on notice period with a leave balance');
-    const type = envVal('E2E_NOTICE_LEAVE_TYPE') || 'Casual Leave';
+    const type = orgData('Casual leave type', 'E2E_NOTICE_LEAVE_TYPE');
     let day = addDays(new Date(), 2); while ([0, 6].includes(day.getDay())) day = addDays(day, 1);
     // 1. Sign in as the notice-period employee  2. Apply 1 day leave before the exit date
     await signInAs(page, 'E2E_NOTICE_EMPLOYEE', 'the notice-period QA Auto employee');
@@ -196,7 +197,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     await signIn(page, 'qaAdmin');
     const name = needData('E2E_NOTICE_EMPLOYEE', 'a QA Auto employee on notice period');
     const sepDate = needData('E2E_NOTICE_SEPARATION_DATE', 'that employee\'s Separation Date (dd-mm-yyyy)');
-    const shift = needData('E2E_QA_SHIFT', 'a shift of the QA Auto organisation with open demand');
+    const shift = orgData('QA shift', 'E2E_QA_SHIFT');
     const [d, m, y] = sepDate.split('-').map(Number); const after = addDays(new Date(y, m - 1, d), 1);
     // 1. Shifts › allocation employee list for a date after the termination date (view only)
     const alloc = new AllocationPage(page); await alloc.openManual(); await alloc.filter(shift, after);

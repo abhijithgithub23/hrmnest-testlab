@@ -16,9 +16,10 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel, MONTHS } = require('../../utils/datePicker');
 const { employeeFact, envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
+const NAME = runAsEmployeeName();
 const S = 'regression-leave';
 
 // ---------------- small rules ----------------

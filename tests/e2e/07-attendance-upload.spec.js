@@ -22,8 +22,9 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, bulkAttendanceCsv } = require('../../utils/timeTravel');
 const { employeeFact, envKey } = require('../../config/environments');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 const HEADER = 'Date,Employee Name,Employee ID,Check-In,Check-Out';
 

@@ -18,8 +18,9 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { pickDate, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 
 test.describe('E2E › Organization › Workflows (part 2)', () => {
   test.slow();
@@ -72,14 +73,14 @@ test.describe('E2E › Organization › Workflows (part 2)', () => {
   });
 
   test('E2E-ORGP-115 WF-14 weekends and holidays for a branch @e2e @org-weekend-holiday', async ({ page }) => {
-    needsYes('E2E-ORGP-115', `moves "${QA_BRANCH}" (QA Auto) so its midnight is minutes away; adds a QA weekend policy or holiday for the closing day`);
+    needsYes('E2E-ORGP-115', `moves "${QA_BRANCH()}" (QA Auto) so its midnight is minutes away; adds a QA weekend policy or holiday for the closing day`);
     const emp = process.env.E2E_QA_EMPLOYEE_A;
     test.skip(!emp, 'Test data: E2E_QA_EMPLOYEE_A (QA Auto employee on the QA branch) not set in .env.');
     expected('The closing day shows "Weekend" (weekend policy ticked for the employee) or "Holiday" (company holiday for the branch) in attendance; no Unapproved (skipped by the Attendance Policy); leave on such days is refused (see E2E-ORGP-035/083).');
     test.setTimeout(60 * 60_000);
     let day; let kind;
     const { moved, result } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         const x = new Date(Date.now() + m.offset * 60_000);
         day = new Date(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
@@ -91,7 +92,7 @@ test.describe('E2E › Organization › Workflows (part 2)', () => {
         await fill(d, /Holiday Policy Name/i, name);
         await pickDate(page, d.getByRole('button', { name: /Pick a Date/ }).first(), day);
         await choose(d, /Holiday Type/i, 'Holiday');
-        await choose(d, /^Branch/i, QA_BRANCH).catch(() => {});
+        await choose(d, /^Branch/i, QA_BRANCH()).catch(() => {});
         await clickAndRead(d, /^(Add|Save)$/i);
         logCleanup(`QA Auto holiday "${name}" on ${day.toDateString()} (E2E-ORGP-115) — remove when done.`);
       },

@@ -23,12 +23,13 @@ const { pickDate, addDays } = require('../../utils/datePicker');
 const { hasAccount, employeeFact, envKey } = require('../../config/environments');
 const { withTravel, logCleanup } = require('../../utils/timeTravel');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
 const ROUTE = '/app/organization/holidaypolicy';
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const QA_BRANCH_2 = process.env.E2E_QA_BRANCH_2 || '';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
-const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+const NAME = runAsEmployeeName();
+const LEAVE = orgData('Casual leave type', 'E2E_LEAVE_TYPE');
 const isoDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 /** "Fri Nov 13 2026" as the list shows dates. */
 const listDate = (d) => d.toDateString();
@@ -57,7 +58,7 @@ async function openAdd(page) {
 }
 
 /** Adds a holiday; returns the message. branches: list of names or ['All']. */
-async function addHoliday(page, { name, date, type = 'Holiday', branches = [QA_BRANCH] }) {
+async function addHoliday(page, { name, date, type = 'Holiday', branches = [QA_BRANCH()] }) {
   const hol = new HolidayPolicyPage(page);
   const d = await openAdd(page);
   await fill(d, /Holiday Policy Name/i, name);
@@ -153,7 +154,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     await hol.filterButton.click();
     await page.waitForTimeout(800);
     const panel = hol.filterPanel;
-    await choose(panel, /Branch/i, QA_BRANCH).catch(() => {});
+    await choose(panel, /Branch/i, QA_BRANCH()).catch(() => {});
     await hol.applyButton(panel).click().catch(() => {});
     await page.waitForTimeout(2500);
     const filtered = await tableRows(page);
@@ -171,7 +172,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const cleared = (await tableRows(page)).length;
     actual(`Rows all ${all}, filtered ${filtered.length} (first row branches "${branchesOfFirst}"), optional tab ${optFiltered}, cleared ${cleared}.`);
     expect(filtered.length).toBeLessThanOrEqual(all);
-    if (branchesOfFirst) expect(branchesOfFirst).toContain(QA_BRANCH);
+    if (branchesOfFirst) expect(branchesOfFirst).toContain(QA_BRANCH());
     expect(cleared).toBe(all);
   });
 
@@ -479,7 +480,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     expected('Fields prefilled (Branch shows both); Cancel saves nothing; Update saves (message recorded — OI-173); Date column D+1 but the Name still carries the old date; Deductible Holidays recalculated on US3 (see E2E-ORGP-085).');
     await openHoliday(page, 'qaAdmin');
     const name = `QA Auto Hol ${stamp()}`; const D = addDays(new Date(), 110);
-    expect(await addHoliday(page, { name, date: D, branches: [QA_BRANCH, QA_BRANCH_2] })).toMatch(/Success/i);
+    expect(await addHoliday(page, { name, date: D, branches: [QA_BRANCH(), QA_BRANCH_2] })).toMatch(/Success/i);
     await rowIcon(page, name, 'first');
     let d = dialog(page);
     const pre = { name: await field(d, /Holiday Policy Name/i).inputValue().catch(() => ''), branch: (await field(d, /^Branch/i).locator('xpath=ancestor::div[1]').innerText().catch(() => '')).replace(/\s+/g, ' ') };
@@ -495,7 +496,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const row = (await allRows(page)).find((r) => r.includes(name)) || '';
     actual(`Prefilled ${JSON.stringify(pre)}; Cancel saved ${cancelled}. Update "${msg}"; row "${row}".`);
     expect(pre.name).toContain(name);
-    expect(pre.branch).toContain(QA_BRANCH); expect(pre.branch).toContain(QA_BRANCH_2);
+    expect(pre.branch).toContain(QA_BRANCH()); expect(pre.branch).toContain(QA_BRANCH_2);
     expect(cancelled).toBe(false);
     expect(row).toContain(listDate(addDays(D, 1)));
     expect(row).toContain(`(${listDate(D)})`);
@@ -519,7 +520,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const closed = !(await d.isVisible().catch(() => false));
     actual(`Window "${text}"; closed ${closed}.`);
     expect(text.replace(/Branches:?|Done|Close/g, '').trim().length).toBeGreaterThan(0);
-    if (process.env.E2E_QA_TWO_BRANCH_HOLIDAY) { expect(text).toContain(QA_BRANCH); if (QA_BRANCH_2) expect(text).toContain(QA_BRANCH_2); }
+    if (process.env.E2E_QA_TWO_BRANCH_HOLIDAY) { expect(text).toContain(QA_BRANCH()); if (QA_BRANCH_2) expect(text).toContain(QA_BRANCH_2); }
     expect(closed).toBe(true);
   });
 

@@ -15,8 +15,9 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, hasAccount, env } = require('../../config/environments');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
+const { orgData } = require('../../utils/orgData');
 
-const TYPE = 'Casual Leave';
+const TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 const S = 'regression-general';
 
 /** A free weekday ≥ 21 days ahead that this run has not used and that is not in the employee's Leave Status. */
@@ -148,7 +149,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     const d = dialog(page);
     await fill(d, /Name/i, name);
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), addDays(new Date(), 60));
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i).catch(() => {}));
+    await choose(d, /Branch/i, orgData('QA branch', 'E2E_QA_BRANCH')).catch(() => choose(d, /Branch/i).catch(() => {}));
     await d.getByRole('button', { name: /^(Add|Save)$/i }).last().dblclick();
     await page.waitForTimeout(8000);
     const holidays = (await tableRows(page)).filter((r) => r.includes(name)).length;

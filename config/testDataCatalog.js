@@ -61,7 +61,11 @@ const CATALOG = {
   'Days leave type (3)': { kind: 'leaveType', qaName: 'QA Reg Days 3', unit: 'days', amount: 3, branch: 'IST branch' },
   'Advanced days leave type': { kind: 'leaveType', qaName: 'QA Reg Adv Days', unit: 'days', amount: 6, advanced: true },
   'Overnight control leave type': { kind: 'leaveType', qaName: 'QA IST Overnight Ctrl', unit: 'days', amount: 1, branch: 'IST branch' },
-  'Casual leave type': { kind: 'read', read: 'casualLeaveType' },
+  // HRMNest adds "Casual Leave" (CL1, 12 a year) and "Sick Leave" to every NEW organisation (add_default_leaves,
+  // hrmnest_api_organization.erl, branch origin/QA), so it is the default when the tester has no value; an
+  // organisation may have renamed, removed or let it expire (one year after the organisation was created)
+  'Casual leave type': { kind: 'read', read: 'casualLeaveType', hrmnestDefault: 'Casual Leave',
+    note: 'a days leave type the Run-as employee can apply for' },
   'Casual leave entitlement': { kind: 'read', read: 'casualLeaveEntitlement' },
 
   // ---- QA employees (PERMANENT: created only after the tester confirms the run) ----
@@ -111,6 +115,24 @@ const CATALOG = {
   "Admin's branch zone label": { kind: 'field', of: "Admin's branch", read: 'zoneLabel' },
   "Admin's branch zone (form)": { kind: 'field', of: "Admin's branch", read: 'zoneOption' },
   "Admin's employee ID": { kind: 'read', read: 'adminEmployeeId' },
+
+  // ---- the organisation's own QA data, for the coded specs (utils/orgData.js, 1-Dec-2026) ----
+  // Found in the tester's test data for the run's organisation (or the spec's old .env key); never created here.
+  'QA branch': { kind: 'read', read: 'qaBranch', note: 'the QA branch where your QA employees work' },
+  'QA job type': { kind: 'read', read: 'qaJobType', note: 'job type new QA employees are added with' },
+  'QA designation': { kind: 'read', read: 'qaDesignation', note: 'designation new QA employees are added with' },
+  'QA department': { kind: 'read', read: 'qaDepartment', note: 'department new QA employees are added with' },
+  'QA shift': { kind: 'read', read: 'qaShift', note: 'QA day shift, 09:00–18:00, non-expiring, with open spots; the Run-as employee can be allocated to it' },
+  'QA night shift': { kind: 'read', read: 'qaNightShift', note: 'QA night shift, 22:00–06:00' },
+  'QA Auto employee': { kind: 'read', read: 'qaAutoEmployee', note: 'the name of the QA employee whose login is E2E_QA_AUTO_EMPLOYEE_USER' },
+
+  // facts about the Run-as Employee (config/environments.js employeeFact); the name comes from the chosen login
+  'Run-as employee branch': { kind: 'read', read: 'runAsBranch', note: "the Run-as employee's branch" },
+  'Run-as employee department': { kind: 'read', read: 'runAsDepartment', note: "the Run-as employee's department" },
+  'Run-as employee designation': { kind: 'read', read: 'runAsDesignation', note: "the Run-as employee's designation" },
+  'Run-as employee gender': { kind: 'read', read: 'runAsGender', note: "the Run-as employee's gender" },
+  'Run-as employee ID': { kind: 'read', read: 'runAsId', note: "the Run-as employee's Employee ID" },
+  'Run-as employee job type': { kind: 'read', read: 'runAsJobType', note: "the Run-as employee's job type" },
 
   // ---- from the tester's own Run-as logins ----
   'Run-as employee name': { kind: 'login', role: 'Employee' },

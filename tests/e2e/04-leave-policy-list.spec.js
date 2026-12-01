@@ -18,10 +18,11 @@ const { envKey, employeeFact } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
+const NEERAJA = () => runAsEmployeeName();
 const FIRST = () => NEERAJA().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();

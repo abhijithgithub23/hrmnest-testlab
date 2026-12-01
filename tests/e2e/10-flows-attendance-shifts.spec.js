@@ -559,7 +559,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
   test('E2E-FLOW-025 Leave ↔ shift: cover request → acceptance → approval removes allocation → claim; Edit Shift → Apply Leave; delete allocation @e2e @flows', async ({ page }) => {
     F.longFlow(60);
     expected('H1 colleague bell "You have received a request to cover … Review and respond." H2 "Accept Request? Are you sure you want to accept this shift coverage request?" → "Shift request accepted successfully"; allocation moves before approval; requester bell "… has accepted your request …". H3 "1 affected shift(s) are still not covered…" when uncovered; "Leave Approved Successfully"; allocation removed. H4 freed spot offered; "Shift claimed successfully!". H5 "Success – Leave Applied Successfully"; auto-approved, shift removed, restrictions applied; in Leave Status. H6 "Do you want to delete this Shift Allocation?" → calendar updated, claims removed.');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
+    const shift = F.qaData('QA shift', 'E2E_QA_SHIFT');
     const colleague = F.needData('E2E_SECOND_EMPLOYEE_NAME', 'QA colleague of Neeraja ann (same branch) with a login');
     F.needData('E2E_SECOND_EMPLOYEE_USER', 'QA colleague login');
     await signIn(page, 'employee');
@@ -647,7 +647,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     F.us3Only('Rotation Patterns');
     F.longFlow(45);
     expected('H1 day options = Off + each defined shift (code and time range). H2 note "Days that already have a shift or leave are skipped, never overwritten. Generated shifts appear in the Shift Calendar." H3 generated shifts appear; existing shift and leave days untouched (result Unverified, OI-747).');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
+    const shift = F.qaData('QA shift', 'E2E_QA_SHIFT');
     await signIn(page, 'employee');
     const leaveDay = await F.freeWeekday(page, { from: 9 });
     const shiftDay = await F.freeWeekday(page, { from: 10 });

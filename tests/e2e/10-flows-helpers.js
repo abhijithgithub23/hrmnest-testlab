@@ -18,10 +18,10 @@ const { addDays, isWeekday, listFormat, MONTHS } = require('../../utils/datePick
 const { employeeFact, envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
 const BRANCH = employeeFact('BRANCH');
-const CASUAL = 'Casual Leave';
+const CASUAL = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 const SICK = 'Sick Leave';
 const S = 'e2e-flows';
 const FLOW_TIMEOUT = 90 * 60_000;      // long flows (midnight waits included)
@@ -39,6 +39,9 @@ function needData(key, what) {
   test.skip(!v, `Test data: ${what} — set ${key} in .env.`);
   return v;
 }
+
+/** This organisation's QA data (utils/orgData.js): your test data first, then .env <ENV>_<key> / <key>; skips as "Test data" when missing. */
+function qaData(name, key) { return orgData(name, [`${envKey.toUpperCase()}_${key}`, key]); }
 
 function us3Only(why) { test.skip(envKey !== 'us3', `US3 only: ${why}`); }
 
@@ -141,7 +144,7 @@ async function applyLeave(page, { type = CASUAL, date, end, half = null, reason 
 }
 
 /** Leave Status › Admin View, searched for `who`; allStatuses removes the default Pending chip. */
-async function leaveAdminView(page, who = NAME, { allStatuses = false } = {}) {
+async function leaveAdminView(page, who = runAsEmployeeName(), { allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click().catch(() => {});
@@ -152,7 +155,7 @@ async function leaveAdminView(page, who = NAME, { allStatuses = false } = {}) {
 }
 
 /** Admin/reviewer opens the request of `who` on `date` and clicks an action; returns the toast text. */
-async function reviewAction(page, { who = NAME, date, action, reason, pickType, allStatuses = false, times = null }) {
+async function reviewAction(page, { who = runAsEmployeeName(), date, action, reason, pickType, allStatuses = false, times = null }) {
   const ls = await leaveAdminView(page, who, { allStatuses });
   await ls.row(listFormat(date)).click();
   const dlg = dialog(page);
@@ -221,7 +224,7 @@ async function calendarEvents(page, date) {
 }
 
 /** Leave Status (Admin View) filtered by a status, e.g. 'Unapproved', 'Loss of pay'. Returns the rows. */
-async function leaveRowsByStatus(page, status, who = NAME) {
+async function leaveRowsByStatus(page, status, who = runAsEmployeeName()) {
   await leaveAdminView(page, who, { allStatuses: true });
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => {});
   await page.waitForTimeout(1500);
@@ -235,7 +238,7 @@ async function leaveRowsByStatus(page, status, who = NAME) {
 }
 
 /** Leave Ledger text for an employee and type (US3). */
-async function ledgerText(page, who = NAME, type = null) {
+async function ledgerText(page, who = runAsEmployeeName(), type = null) {
   await openMenu(page, 'Leave', 'Leave Ledger', '/app/organization/leavepolicy');
   await page.getByText('Leave Ledger', { exact: true }).first().click().catch(() => {});
   const box = page.getByPlaceholder(/Search|Employee/i).first();
@@ -264,7 +267,7 @@ async function checkInView(page) {
 }
 
 /** Attendance Status rows for one day and employee. */
-async function attendanceRows(page, date, who = NAME) {
+async function attendanceRows(page, date, who = runAsEmployeeName()) {
   const st = new AttendanceStatusPage(page);
   await st.open();
   return st.filter(date, who);
@@ -349,8 +352,10 @@ async function addOnList(page, { group, item, url, button = /^\s*(\+\s*)?(Add|Cr
 }
 
 module.exports = {
-  NAME, BRANCH, CASUAL, SICK, FLOW_TIMEOUT,
-  flowEnv, needData, us3Only, handOver, knownDefect, longFlow,
+  // read when a spec asks (each spec file in its own body): this module runs only once per worker
+  get NAME() { return runAsEmployeeName(); },
+  BRANCH, CASUAL, SICK, FLOW_TIMEOUT,
+  flowEnv, needData, qaData, us3Only, handOver, knownDefect, longFlow,
   signOut, signInWith, sidebarText, visit, mainText, bell,
   freeWeekday, applyLeave, leaveAdminView, reviewAction, ownLeaveRow, readBalances, showBalances, applyLeaveOffer,
   calendarEvents, leaveRowsByStatus, ledgerText, ledgerBalance,

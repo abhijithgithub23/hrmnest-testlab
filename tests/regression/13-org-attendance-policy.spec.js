@@ -31,12 +31,13 @@ const { readState, saveState } = require('../../utils/runState');
 const { hasAccount, envKey, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, restoreBranchZone, waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage, WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
 const S = 'regression-ap';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 const POLICY = process.env.REG_AP_QA_POLICY || '';
-const LEAVE_TYPE = process.env.REG_AP_LEAVE_TYPE || 'Casual Leave';
+const LEAVE_TYPE = orgData('Casual leave type', 'REG_AP_LEAVE_TYPE');
 // The employee's weekend (REG_AP_WEEKEND_DAYS, e.g. "Sat,Sun") and QA holidays on her branch (REG_AP_HOLIDAY_DATES, YYYY-MM-DD,…)
 const WEEKEND_TEXT = process.env.REG_AP_WEEKEND_DAYS || 'Sat,Sun';
 const WEEKEND = WEEKEND_TEXT.split(',').map((d) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(d.trim().slice(0, 3).toLowerCase())).filter((i) => i >= 0);

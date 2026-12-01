@@ -394,7 +394,7 @@ function testerLoginsFor(user, envKey, choice = {}) {
   return out;
 }
 // the tester has saved logins for the server → only those are used in the run (server/runLogins.js)
-const { onlyTesterLogins } = require('../runLogins');
+const { onlyTesterLogins, onlyRunAsEmployeeFacts } = require('../runLogins');
 
 /**
  * Who a run signs in as, per role: username, name and organisation (never a password). Saved logins carry
@@ -511,6 +511,7 @@ function startRun(user, body) {
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
   // who this run signs in as, per role, with the organisation (shown on the run and with each failure)
   const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
+  const blankedFacts = onlyRunAsEmployeeFacts(childEnv, body.env, freshEnv, testerLogins);   // .env facts about another employee: not used
   const runLogins = runLoginsOf(user, body.env, childEnv);
   childEnv.TESTLAB_LOGINS = JSON.stringify(runLogins);       // usernames and organisations only: the report keeps them
   // the test data of the tester who starts the run ({data:…} in written cases) — their own file only, never another
@@ -552,6 +553,7 @@ function startRun(user, body) {
   runs.set(runId, run);
   notifyRuns();
   run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
+  if (blankedFacts.length) run.log.push(`Not used: .env's ${blankedFacts.join(', ')} (they describe the .env employee, not your Run-as employee) — the Run-as employee's name comes from your saved login; branch, ID … from your test data ("Run-as employee branch" …).`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
   const addLog =(chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);

@@ -14,14 +14,12 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
+const { qaMasters } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const HEADERS = ['Title', 'First Name', 'Middle Name', 'Last Name', 'Email', 'Date of Birth', 'Date of Joining', 'Department', 'Designation', 'Job Type', 'Branch', 'Employee ID'];
 const envVal = (k) => (process.env[k] || '').trim();
-const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
-};
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 

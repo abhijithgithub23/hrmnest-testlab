@@ -9,8 +9,9 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { createInbox } = require('../../utils/tempMail');
 const { readState, saveState } = require('../../utils/runState');
+const { qaMasters } = require('../../utils/orgData');
 
-const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 const S = 'sanity-employee';
 
 async function fillValid(form, { lastName, email }) {

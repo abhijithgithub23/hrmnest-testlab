@@ -92,6 +92,7 @@ You are extending **HRMNest Test Lab**, a QA application built **by a tester, fo
 - **Automated test conventions:**
   - **Title:** `'<CASE-ID> <readable name> @<phase> @<module> [@negative] [@prod-safe] [@once-per-build]'`, e.g. `SMK-LGN-03 Sign-in with an unregistered e-mail is refused @smoke @login @negative @prod-safe`. The Runs page, suites and reports read these IDs and tags.
   - **Expected / Actual:** record them with `expected(...)` and `actual(...)` from `utils/testCase.js`, and use `failureType(...)` when the cause is known.
+  - **Organisation data (1-Dec-2026):** never write a name that exists in one organisation only (a branch, job type, designation, department, shift, leave type, employee). Ask for it by name with `orgData('QA branch', '<old .env key>')`, `qaMasters()` or `runAsEmployeeName()` (`utils/orgData.js`), **inside the test**, so a missing value skips only that test as a test-data issue; new names go in `config/testDataCatalog.js`. The value comes from the tester's own test data for the run's organisation, then `.env`, then HRMNest's own default (Casual Leave only). `npm run validate` refuses the known one-organisation names.
   - **Selectors:** use stable selectors (placeholder, role, label text). When HRMNest gives no label link, locate by position, like `AddEmployeePage.controlUnder`. Never rely on fixed coordinates.
 - **Permission checks:** every API route declares its permission in `route(method, path, permission, handler)`. Keep this even while permissions are switched off.
 

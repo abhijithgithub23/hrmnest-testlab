@@ -15,15 +15,13 @@ const { CheckInPage } = require('../../pages/AttendancePages');
 const { createInbox } = require('../../utils/tempMail');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
+const { qaMasters } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
 const REASONS = ['Contract Not Renewed', 'Deceased', 'Dismissed', 'Resigned – Company Requested', 'Resigned – Self', 'Retired', 'Laid Off'];
 const envVal = (k) => (process.env[k] || '').trim();
-const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
-};
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 

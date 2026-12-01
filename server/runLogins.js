@@ -21,4 +21,21 @@ function onlyTesterLogins(childEnv, envKey, testerLogins) {
   return blanked;
 }
 
-module.exports = { onlyTesterLogins };
+/**
+ * .env's facts about the Employee login (<ENV>_EMPLOYEE_NAME, _BRANCH, _ID …) describe the .env employee. When the
+ * run signs in as another employee (a saved login with another username), they are blanked in childEnv, so no
+ * test uses another person's name or branch (tester, 1-Dec-2026: "the data changes when the tenant changes").
+ * dotEnv: .env as read for this run; returns the blanked names.
+ */
+function onlyRunAsEmployeeFacts(childEnv, envKey, dotEnv, testerLogins) {
+  const prefix = envKey === 'production' ? 'PRODUCTION' : String(envKey).toUpperCase();
+  const chosen = String(testerLogins[`${prefix}_EMPLOYEE_USER`] || '').trim().toLowerCase();
+  const fromEnv = String((dotEnv || {})[`${prefix}_EMPLOYEE_USER`] || process.env[`${prefix}_EMPLOYEE_USER`] || '').trim().toLowerCase();
+  if (!chosen || chosen === fromEnv) return [];   // .env's employee (or no saved Employee login): its facts still apply
+  const fact = new RegExp(`^${prefix}_EMPLOYEE_(NAME|BRANCH|DEPARTMENT|DESIGNATION|GENDER|ID|JOB_TYPE)$`);
+  const blanked = [];
+  for (const k of Object.keys(childEnv)) if (fact.test(k) && childEnv[k]) { childEnv[k] = ''; blanked.push(k); }
+  return blanked;
+}
+
+module.exports = { onlyTesterLogins, onlyRunAsEmployeeFacts };

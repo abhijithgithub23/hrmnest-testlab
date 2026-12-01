@@ -11,8 +11,9 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, hasAccount } = require('../../config/environments');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { expected, actual, failureType } = require('../../utils/testCase');
+const { orgData } = require('../../utils/orgData');
 
-const LEAVE_TYPE = 'Casual Leave';
+const LEAVE_TYPE = orgData('Casual leave type');   // HRMNest's own Casual Leave, unless your test data names this organisation's type
 
 async function signIn(page, who) {
   const login = new LoginPage(page);

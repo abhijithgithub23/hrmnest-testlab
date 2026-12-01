@@ -9,8 +9,9 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts,
 const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { listFormat } = require('../../utils/datePicker');
 const { employeeFact } = require('../../config/environments');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
 
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };

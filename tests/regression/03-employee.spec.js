@@ -18,8 +18,9 @@ const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { createInbox } = require('../../utils/tempMail');
 const { accounts, env } = require('../../config/environments');
 const { dayLabel, addDays } = require('../../utils/datePicker');
+const { qaMasters } = require('../../utils/orgData');
 
-const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
@@ -556,7 +557,7 @@ test.describe('Regression › Employee', () => {
     const branchB = process.env.REG_EMP_BRANCH_B;
     needsYes('REG-EMP-015', `moves the time zones of ${MASTERS.branch} and ${branchB || 'a second QA branch'} (QA Auto) so their midnights are minutes away (two closes); moves the QA Auto employee to the second branch and back; the employee checks in/out on both days`);
     const k = (f) => process.env[`${envKey.toUpperCase()}_QAEMP_${f}`] || '';
-    test.skip(!k('USER') || !k('PASSWORD') || !k('NAME') || !branchB, 'Test data: set <ENV>_QAEMP_USER / _PASSWORD / _NAME (QA Auto employee login, on QA Branch Kochi) and REG_EMP_BRANCH_B=<second QA branch> in .env.');
+    test.skip(!k('USER') || !k('PASSWORD') || !k('NAME') || !branchB, 'Test data: set <ENV>_QAEMP_USER / _PASSWORD / _NAME (QA Auto employee login, on your QA branch) and REG_EMP_BRANCH_B=<second QA branch> in .env.');
     expected('Old days keep old branch clock/date; new days use new zone');
     test.setTimeout(130 * 60_000);
     const who = k('NAME');

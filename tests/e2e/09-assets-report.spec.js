@@ -9,9 +9,10 @@ const { test, expect, expected, actual, signIn, tableHeaders, needsYes, dialog, 
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, AutoIdPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
-const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_AUTO_BRANCH');   // this organisation's QA branch (your test data); read inside the test
+const EMP1 = () => orgData('QA Auto employee', 'E2E_QA_AUTO_EMPLOYEE_NAME');   // this organisation's QA Auto employee (your test data); read inside the test
 const REPORT_COLUMNS = ['Asset ID', 'Category', 'Serial No.', 'Branch', 'Device Brand', 'Device Model', 'Status', 'Actions'];
 
 // ---------------- helpers for this file ----------------
@@ -73,7 +74,7 @@ test.describe('E2E › Reports › Asset Report (C09 cases) and WF-50', () => {
       for (const [re, name] of [[/^Category$/i, 'category'], [/Serial/i, 'serial'], [/Brand/i, 'brand'], [/Model/i, 'model']]) if (col(a, re) !== col(r, re)) diffs.push(`${col(a, /Asset ID/i)} ${name} ${col(a, re)} vs ${col(r, re)}`);
       if (norm(col(a, /^Status$/i)) !== norm(col(r, /^Status$/i))) diffs.push(`${col(a, /Asset ID/i)} status ${col(a, /^Status$/i)} vs ${col(r, /^Status$/i)}`);
     }
-    const qaBranch = rows.filter((r) => /QA-AUTO-SN-/.test(col(r, /Serial/i) || '')).filter((r) => col(r, /^Branch$/i) !== QA_BRANCH);
+    const qaBranch = rows.filter((r) => /QA-AUTO-SN-/.test(col(r, /Serial/i) || '')).filter((r) => col(r, /^Branch$/i) !== QA_BRANCH());
     // 3. Return an asset and reload both: covered by E2E-AST-031 / RPT-049 (write); here the current state is compared
     actual(`View Assets ${assets.length}, report ${rows.length}; differences: ${diffs.slice(0, 6).join('; ') || 'none'}; QA assets with another branch: ${qaBranch.length}.`);
     expect(rows.length).toBe(assets.length);
@@ -169,13 +170,13 @@ test.describe('E2E › Reports › Asset Report (C09 cases) and WF-50', () => {
     const popText = await autoId.boxText();
     const id = (popText.match(/[A-Z0-9]+-\d+-[A-Z0-9]+/i) || [''])[0];
     if (id) await autoId.idOption(id).click().catch(() => {});
-    await form.fillAfterCategory({ sn, vendor, branch: QA_BRANCH, brand: 'QA Auto Brand', model: 'QA Auto Phone M1', description: 'QA Auto phone' });
+    await form.fillAfterCategory({ sn, vendor, branch: QA_BRANCH(), brand: 'QA Auto Brand', model: 'QA Auto Phone M1', description: 'QA Auto phone' });
     toasts.asset = await clickAndRead(d, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Category ${cat.name}, vendor ${vendor}, asset ${id} (${sn}) — QA Auto org` });
     const plain = id.replace(/-/g, '');
     // 4. Assign to QA Auto Employee 1
     d = await openEdit(page, sn);
-    toasts.assign = await form.assignTo(EMP1);
+    toasts.assign = await form.assignTo(EMP1());
     // 5. Employee view
     await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.context().clearCookies();
     const login = new LoginPage(page); await login.open(); await login.login(process.env.E2E_QA_AUTO_EMPLOYEE_USER, process.env.E2E_QA_AUTO_EMPLOYEE_PASSWORD);
@@ -210,7 +211,7 @@ test.describe('E2E › Reports › Asset Report (C09 cases) and WF-50', () => {
     expect(n(col(catRow, /^Total$/i))).toBe(1);
     expect(n(col(catRow, /^Instock$/i))).toBe(1);
     expect(history[0]).toMatch(/Unassigned/i);
-    expect(history.some((h) => h.includes(EMP1))).toBe(true);
+    expect(history.some((h) => h.includes(EMP1()))).toBe(true);
     expect(history.length).toBeGreaterThanOrEqual(3);
     expect(col(repRow, /^Status$/i)).toMatch(/In[ -]?stock/i);
   });

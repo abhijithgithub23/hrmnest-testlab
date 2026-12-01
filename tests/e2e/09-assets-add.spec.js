@@ -14,8 +14,9 @@ const { pickDate, addDays } = require('../../utils/datePicker');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_AUTO_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const MONITORS = { name: 'QA Auto Monitors', prefix: 'QM', format: '010', suffix: 'X' };
 const VENDOR1 = 'QA Auto Vendor 1';
@@ -72,7 +73,7 @@ const openAddAsset = (page) => new ViewAssetsPage(page).openAddAsset();
 
 /** Fills Add Asset completely (except what `skip` names) and returns { id, serial }. */
 async function fillAsset(page, { category = LAPTOPS.name, sn = serial(), vendor = VENDOR1, brand = BRAND, model = 'QA Auto M1', description = 'QA Auto laptop', skip = [] } = {}) {
-  const id = await new AssetForm(page).fillAll({ category, sn, vendor, branch: QA_BRANCH, brand, model, description, skip });
+  const id = await new AssetForm(page).fillAll({ category, sn, vendor, branch: QA_BRANCH(), brand, model, description, skip });
   return { id, sn };
 }
 

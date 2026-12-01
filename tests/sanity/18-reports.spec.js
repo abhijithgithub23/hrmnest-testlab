@@ -5,8 +5,9 @@
 const { test, expect, expected, actual, failureType, signIn, seeTexts, tableHeaders, tableRows, needsYes, choose } = require('../../utils/sanity');
 const { employeeFact } = require('../../config/environments');
 const { ReportPage, AttendanceReportPage, EmployeeReportPage, LeaveReportPage } = require('../../pages/ReportPages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 async function open(page, item, url) {
   await signIn(page, 'admin');
   await new ReportPage(page).openFromMenu(item, url, 4000);

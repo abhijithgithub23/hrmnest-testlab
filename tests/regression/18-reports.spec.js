@@ -17,10 +17,11 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ReportPage, AttendanceReportPage, LeaveReportPage, EmployeeReportPage } = require('../../pages/ReportPages');
 const { listFormat, pickDate, addDays } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BRANCH = employeeFact('BRANCH');
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const ATTENDANCE = AttendanceReportPage.URL;
 const LEAVE = LeaveReportPage.URL;
 const EMPLOYEE = EmployeeReportPage.URL;
@@ -230,7 +231,7 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-007 Weekends/holidays not counted as working days @regression @reports', async ({ page }) => {
-    needsYes('REG-RPT-007', `moves "${QA_BRANCH}" (QA Auto) so its midnight is minutes away; adds a QA holiday on the closing weekday`);
+    needsYes('REG-RPT-007', `moves "${QA_BRANCH()}" (QA Auto) so its midnight is minutes away; adds a QA holiday on the closing weekday`);
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || closing.getDay() % 6 === 0, 'Run when a weekday (Mon–Fri) is closing late evening in some time zone.');
     expected('Summary from the previous Saturday to the closing day: working days exclude the weekend and the holiday; No. of Holidays = 1.');
@@ -241,7 +242,7 @@ test.describe('Regression › Reports', () => {
     test.skip(!who, 'Test data: no "QA Auto" employee in the QA organisation.');
     let day; let added = '';
     const { moved } = await crossBranchMidnight(page, {
-      branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
+      branch: QA_BRANCH(), signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
         // The closing weekday becomes a QA holiday on QA Branch Kochi
         day = branchDate(m);
@@ -250,9 +251,9 @@ test.describe('Regression › Reports', () => {
         const d = dialog(page);
         await fill(d, /Name/i, `QA Reg Rpt Hol ${stamp()}`);
         await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), day);
-        await choose(d, /Branch/i, QA_BRANCH).catch(() => {});
+        await choose(d, /Branch/i, QA_BRANCH()).catch(() => {});
         added = await clickAndRead(d, /^(Add|Save)$/i);
-        test.info().annotations.push({ type: 'Created data', description: `QA holiday on ${day.toDateString()} (${QA_BRANCH}, QA Auto): "${added}"` });
+        test.info().annotations.push({ type: 'Created data', description: `QA holiday on ${day.toDateString()} (${QA_BRANCH()}, QA Auto): "${added}"` });
       },
       check: () => closedStatus(page, day, who, 'qaAdmin'),
     });
@@ -348,10 +349,10 @@ test.describe('Regression › Reports', () => {
         // Employee applies a full-day leave on the closing day; Admin approves
         await signIn(page, 'employee');
         const apply = new ApplyLeavePage(page); await apply.open();
-        await apply.chooseType('Casual Leave'); await apply.chooseDates(day); await apply.reason.fill('QA Auto report cancel');
+        await apply.chooseType(orgData('Casual leave type')); await apply.chooseDates(day); await apply.reason.fill('QA Auto report cancel');
         const t = await startToasts(page); await apply.submit(); msg = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
         test.skip(!/submitted/i.test(msg), `Test data: could not apply a leave for ${day.toDateString()} ("${msg}").`);
-        test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME}, approved then cancelled` });
+        test.info().annotations.push({ type: 'Created data', description: `${orgData('Casual leave type')} ${listFormat(day)} for ${NAME}, approved then cancelled` });
         await review(day, 'Approve');
       },
       check: () => closedStatus(page, day),

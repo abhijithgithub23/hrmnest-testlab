@@ -10,8 +10,9 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, tableHead
 const { employeeFact, envKey, env } = require('../../config/environments');
 const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { runAsEmployeeName, orgData } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const ATS = '/app/reports/atsreport';
 const ASSET_REPORT = '/app/reports/assetreport';
 const VIEW = '/app/assetmanagement/viewassets';
@@ -21,7 +22,7 @@ const DETAILED = '/app/reports/employeereport/detailedReport';
 const ATTENDANCE = '/app/reports/attendancereport';
 const LEAVE = '/app/reports/leavereport';
 const STATUS = '/app/attendance/status';
-const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
+const EMP1 = () => orgData('QA Auto employee', 'E2E_QA_AUTO_EMPLOYEE_NAME');   // this organisation's QA Auto employee (your test data); read inside the test
 
 // ---------------- helpers for this file ----------------
 
@@ -143,10 +144,10 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
       await page.locator('tbody tr').filter({ hasText: col(free, /Serial/i) }).first().locator('td').last().locator('button, svg').nth(1).click();
       const d = dialog(page); await page.waitForTimeout(1500);
       await choose(d, 'Status', 'Assign');
-      await choose(d, 'Employee Assigned To', EMP1);
+      await choose(d, 'Employee Assigned To', EMP1());
       await pickDate(page, d.getByText(/^\s*Assigned Date\s*\*?\s*$/i).first().locator('xpath=following::button[1]'), new Date());
       await clickAndRead(d, /^Update$/i);
-      test.info().annotations.push({ type: 'Changed data', description: `Asset ${col(free, /Asset ID/i)} assigned to ${EMP1} (QA Auto org)` });
+      test.info().annotations.push({ type: 'Changed data', description: `Asset ${col(free, /Asset ID/i)} assigned to ${EMP1()} (QA Auto org)` });
       await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await page.waitForTimeout(5000);
       after = col((await rowsAsObjects(page.locator('main'))).find((r) => col(r, /Asset ID/i) === col(free, /Asset ID/i)), /^Status$/i);
     }

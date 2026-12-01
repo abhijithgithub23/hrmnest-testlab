@@ -14,12 +14,13 @@ const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { envKey, env, employeeFact } = require('../../config/environments');
 const { addDays, isWeekday, pickDate } = require('../../utils/datePicker');
 const { withTravel, travelTo, stopTravel, openTimeMachine, logCleanup } = require('../../utils/timeTravel');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 // ---------------- helpers for this file ----------------
 
 const bodyText = async (page) => (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
 const usOnly3 = (what) => test.skip(envKey !== 'us3', `US3 only: ${what}`);
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+const EMP_NAME = () => runAsEmployeeName();
 
 function e2eLogin(key, why) {
   const user = process.env[`E2E_${key}_USER`];

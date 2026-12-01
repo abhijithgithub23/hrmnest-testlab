@@ -10,11 +10,12 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
+const { qaMasters } = require('../../utils/orgData');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const TABS = ['Basic', 'Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation'];
 const envVal = (k) => (process.env[k] || '').trim();
-const MASTERS = { jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time' };
+const MASTERS = qaMasters({ jobType: 'E2E_QA_JOBTYPE', branch: 'E2E_QA_BRANCH', designation: 'E2E_QA_DESIGNATION', department: 'E2E_QA_DEPARTMENT' });   // this organisation's QA masters (your test data)
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 

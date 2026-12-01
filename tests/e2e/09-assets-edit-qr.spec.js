@@ -14,12 +14,13 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ViewAssetsPage, AssetForm, AssetQrPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { orgData } = require('../../utils/orgData');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = () => orgData('QA branch', 'E2E_QA_AUTO_BRANCH');   // this organisation's QA branch (your test data); read inside the test
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const VENDOR1 = 'QA Auto Vendor 1';
 const BRAND = 'QA Auto Brand';
-const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
+const EMP1 = () => orgData('QA Auto employee', 'E2E_QA_AUTO_EMPLOYEE_NAME');   // this organisation's QA Auto employee (your test data); read inside the test
 
 // ---------------- helpers for this file ----------------
 
@@ -79,7 +80,7 @@ async function addAsset(page, { sn = serial() } = {}) {
     id = ((await form.autoId.box.innerText().catch(() => '')).match(/[A-Z0-9]+-\d+-[A-Z0-9]+/i) || [''])[0];
     if (id) await form.autoId.idOption(id).click().catch(() => {});
   }
-  await form.fillAfterCategory({ sn, vendor: VENDOR1, branch: QA_BRANCH, brand: BRAND, model: 'QA Auto M1', description: 'QA Auto laptop' });
+  await form.fillAfterCategory({ sn, vendor: VENDOR1, branch: QA_BRANCH(), brand: BRAND, model: 'QA Auto M1', description: 'QA Auto laptop' });
   const toast = await clickAndRead(d, /^Add$/i);
   test.info().annotations.push({ type: 'Created data', description: `Asset ${id} serial ${sn} (QA Auto org)` });
   await page.waitForTimeout(2500);
@@ -91,7 +92,7 @@ const openEdit = (page, key) => new ViewAssetsPage(page).openEdit(key);
 /** Opens the QR popup (first row icon). */
 const openQr = (page, key) => new ViewAssetsPage(page).openQr(key);
 /** Edit › Assign to an employee on a date; returns the toast. */
-async function assign(page, key, emp = EMP1, date = new Date()) {
+async function assign(page, key, emp = EMP1(), date = new Date()) {
   await openEdit(page, key);
   return new AssetForm(page).assignTo(emp, date);
 }
@@ -192,7 +193,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     const text = await d.innerText();
     const fields = ['Employee Assigned To', 'Employee Id', 'Assigned Date'].filter((f) => text.includes(f));
     // 3–4. Employee; Employee Id auto-fills
-    await choose(d, 'Employee Assigned To', EMP1);
+    await choose(d, 'Employee Assigned To', EMP1());
     await page.waitForTimeout(1000);
     const empId = (await form.employeeIdInput.inputValue().catch(() => '')).trim();
     // 5–6. Assigned Date = today; Update
@@ -213,7 +214,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     expect(fields).toEqual(['Employee Assigned To', 'Employee Id', 'Assigned Date']);
     expect(empId).not.toBe('');
     expect(formStatus).toMatch(/In-Use/i);
-    expect(col(row, /Assigned Employee/i)).toContain(EMP1);
+    expect(col(row, /Assigned Employee/i)).toContain(EMP1());
     expect(col(row, /^Status$/i)).toMatch(/In Use/i);
     expect(n(col(after, /Assigned/i))).toBe(n(col(before, /Assigned/i)) + 1);
     expect(n(col(after, /Instock/i))).toBe(n(col(before, /Instock/i)) - 1);
@@ -233,7 +234,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     // 1. Nothing chosen
     const t1 = await clickAndRead(d, /^Update$/i, 6000); const r1 = await redFields(d);
     // 2. Employee only
-    await choose(d, 'Employee Assigned To', EMP1).catch(() => choose(d, 'Employee Assigned To'));
+    await choose(d, 'Employee Assigned To', EMP1()).catch(() => choose(d, 'Employee Assigned To'));
     const t2 = await clickAndRead(d, /^Update$/i, 6000); const r2 = await redFields(d);
     await page.keyboard.press('Escape');
     // 3. Date only
@@ -326,7 +327,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     const row = (await rowsAsObjects(page)).find((r) => col(r, /Serial/i) === a.sn) || {};
     const after = await counts(page);
     const h = await history(page, a.sn);
-    const assignRow = h.rows.find((r) => Object.values(r).join(' ').includes(EMP1)) || {};
+    const assignRow = h.rows.find((r) => Object.values(r).join(' ').includes(EMP1())) || {};
     await signInWith(page, 'QA_AUTO_EMPLOYEE');
     await viewAssets(page);
     const employeeSees = (await mainText(page)).includes(a.sn);
@@ -380,7 +381,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     actual(`Radios checked by default ${checked}; lists — Employee ${lists.Employee.length}, Branch ${lists.Branch.join(', ')}, Vendor ${lists.Vendor.join(', ')}; toast "${toast}"; row status "${col(row, /^Status$/i)}"; Repair ${col(before, /Repair/i)}→${col(after, /Repair/i)}; expected return ${ddmmyyyy} kept in Edit ${kept.includes(ddmmyyyy)}.`);
     expect(checked).toBe(0);
     expect(lists.Vendor).toContain(VENDOR1);
-    expect(lists.Branch).toContain(QA_BRANCH);
+    expect(lists.Branch).toContain(QA_BRANCH());
     expect(lists.Employee).not.toEqual(lists.Vendor);
     expect(col(row, /^Status$/i)).toMatch(/Repair/i);
     expect(n(col(after, /Repair/i))).toBe(n(col(before, /Repair/i)) + 1);

@@ -18,6 +18,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { GeneralInfoPage, BranchPage, JobTypePage } = require('../../pages/OrganizationSetupPages');
+const { runAsEmployeeName } = require('../../utils/orgData');
 
 const GI_URL = '/app/organization/generalinfo';
 const SWITCHES = {
@@ -578,7 +579,7 @@ test.describe('E2E › Organization › General Info', () => {
     const branch = employeeFact('BRANCH'); const nightReady = process.env.E2E_NIGHT_SHIFT_NAME;
     test.skip(!branch || !nightReady, 'Test data: needs Neeraja ann allocated a QA overnight shift 22:00–06:00 (E2E_NIGHT_SHIFT_NAME) and her branch (<ENV>_EMPLOYEE_BRANCH).');
     expected('Worked hours counted on the shift start date; the next date shows no separate partial day (intended; effect Unverified OI-180).');
-    const name = employeeFact('NAME') || 'Neeraja';
+    const name = runAsEmployeeName();
     let main = await openGI(page, 'admin');
     const wasNight = await isOn(switchOf(main, SWITCHES.night));
     try {

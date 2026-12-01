@@ -18,9 +18,10 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate, MONTHS } = require('../../utils/datePicker');
 const { employeeFact } = require('../../config/environments');
+const { runAsEmployeeName, orgData } = require('../../utils/orgData');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
-const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
+const F = { name: runAsEmployeeName(), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const QA_SHIFT = () => orgData('QA shift', 'E2E_QA_SHIFT');   // this organisation's QA shift (your test data); read inside the test
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
 
 // ---------------- helpers (this file only) ----------------
@@ -264,8 +265,8 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
     await signIn(page, 'admin');
     let a = weekdayAhead(36); if (a.getDay() === 5) a = addDays(a, 3);    // two days in one week
     const b = addDays(a, 1);
-    await allocate(page, QA_SHIFT, a, b, [F.name]);
-    const before = await listRow(page, QA_SHIFT, a);
+    await allocate(page, QA_SHIFT(), a, b, [F.name]);
+    const before = await listRow(page, QA_SHIFT(), a);
     await adminWeek(page, a);
     await page.getByRole('button', { name: /^Select$/ }).click();          // 1. tick her 2 cells
     for (const d of [a, b]) await cellLocator(page, F.name, d).locator('[role=checkbox], input[type=checkbox]').first().click().catch(() => cellLocator(page, F.name, d).click());
@@ -277,11 +278,11 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^Yes$/ }).click();
     const t = await toastTexts(page, m, 30_000, /deleted|error/i);
     const { cells } = await adminWeek(page, a);
-    const after = await listRow(page, QA_SHIFT, a);                       // 4.
+    const after = await listRow(page, QA_SHIFT(), a);                       // 4.
     actual(`After No: ${noCells[a.getDay()]}; Yes "${t}"; cells ${cells[a.getDay()]} / ${cells[b.getDay()]}; list ${before && before.slice(3, 6).join('·')} → ${after && after.slice(3, 6).join('·')}.`);
-    expect(noCells[a.getDay()], 'No: unchanged').toContain(QA_SHIFT);
+    expect(noCells[a.getDay()], 'No: unchanged').toContain(QA_SHIFT());
     expect(t).toMatch(/Shift deleted successfully/i);
-    expect(`${cells[a.getDay()]} ${cells[b.getDay()]}`).not.toContain(QA_SHIFT);
+    expect(`${cells[a.getDay()]} ${cells[b.getDay()]}`).not.toContain(QA_SHIFT());
     expect(after && after[5], 'Spots Filled reduced').not.toBe(before && before[5]);
   });
 });
@@ -294,8 +295,8 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     await signIn(page, 'admin');
     const d = weekdayAhead(n);
     let { cells } = await adminWeek(page, d);
-    if (!String(cells[d.getDay()] || '').includes(QA_SHIFT)) { await allocate(page, QA_SHIFT, d, d, [F.name]); ({ cells } = await adminWeek(page, d)); }
-    await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click();
+    if (!String(cells[d.getDay()] || '').includes(QA_SHIFT())) { await allocate(page, QA_SHIFT(), d, d, [F.name]); ({ cells } = await adminWeek(page, d)); }
+    await cellLocator(page, F.name, d).getByText(QA_SHIFT()).first().click();
     await page.waitForTimeout(1500);
     return { d, panel: page.locator('[role=dialog]').last() };
   }
@@ -330,8 +331,8 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     expected('"Success – Leave Applied Successfully"; leave Approved automatically; shift removed from the cell; Spots Filled e.g. 8 → 7; spot claimable. Intended: balance not below 0 under "Don\'t Allow" (currently −6 possible, OI-672) — record.');
     const LT = process.env.E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE || 'Casual Leave';
     const { d, panel } = await openEdit(page, 37);
-    const before = await listRow(page, QA_SHIFT, d).catch(() => null);
-    await adminWeek(page, d); await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click(); await page.waitForTimeout(1500);
+    const before = await listRow(page, QA_SHIFT(), d).catch(() => null);
+    await adminWeek(page, d); await cellLocator(page, F.name, d).getByText(QA_SHIFT()).first().click(); await page.waitForTimeout(1500);
     await panel.getByText('Apply Leave').first().click();                 // 1. type, Full Day, Apply
     await panel.locator('label').filter({ hasText: /Leave Type/ }).first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: LT }).first().click();
@@ -346,11 +347,11 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const leaveRow = (await tableRows(page)).find((r) => r.includes(listFormat(d))) || '';
     const { cells } = await adminWeek(page, d);                           // 3. calendar + list
-    const after = await listRow(page, QA_SHIFT, d);
+    const after = await listRow(page, QA_SHIFT(), d);
     actual(`Toast "${t}"; leave row ${leaveRow}; cell "${cells[d.getDay()]}"; Spots Filled ${before && before[5]} → ${after && after[5]}. (Balance under "Don't Allow" recorded, OI-672.)`);
     expect(t).toMatch(/Leave Applied Successfully/i);
     expect(leaveRow).toMatch(/Approved/i);
-    expect(cells[d.getDay()] || '').not.toContain(QA_SHIFT);
+    expect(cells[d.getDay()] || '').not.toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-049 Transfer target list and transfer result @e2e @shift', async ({ page }) => {
@@ -366,7 +367,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     const m = await startToasts(page);
     await panel.getByRole('button', { name: /Transfer|Apply|Save/ }).last().click().catch(() => {});
     const t = await toastTexts(page, m, 30_000);
-    test.info().annotations.push({ type: 'Created data', description: `Transfer of ${QA_SHIFT} ${listFormat(d)} ${F.name} → ${SECOND}` });
+    test.info().annotations.push({ type: 'Created data', description: `Transfer of ${QA_SHIFT()} ${listFormat(d)} ${F.name} → ${SECOND}` });
     const { cells } = await adminWeek(page, d, SECOND);                   // 4.
     actual(`Targets ${targets.join(', ')}; transfer "${t}"; ${SECOND}'s cell "${cells[d.getDay()]}" (OI-669).`);
     expect(targets.join(' '), 'current employee excluded').not.toContain(F.name);
@@ -379,22 +380,22 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     expected('Panel: Employee, Date, AVAILABLE SHIFTS, card "Open Shift · 1 spot left · <shift> 09:00–18:00", Assign Shift. After assign: she is rostered; spot count drops; link gone when full (OI-673 record). Disabled shift should not be offered (currently offered) — record.');
     await signIn(page, 'admin');
     const d = weekdayAhead(39);
-    await allocate(page, QA_SHIFT, d, d, []);                              // precondition: open spot, nobody assigned
+    await allocate(page, QA_SHIFT(), d, d, []);                              // precondition: open spot, nobody assigned
     const { cells } = await adminWeek(page, d);
-    test.skip(String(cells[d.getDay()] || '').includes(QA_SHIFT), `Test data: ${F.name} already rostered on ${listFormat(d)}.`);
+    test.skip(String(cells[d.getDay()] || '').includes(QA_SHIFT()), `Test data: ${F.name} already rostered on ${listFormat(d)}.`);
     await cellLocator(page, F.name, d).getByText('Assign Shift').first().click();   // 1.
     await page.waitForTimeout(1500);
     const panel = page.locator('[role=dialog]').last();
     const text = (await panel.innerText()).replace(/\s+/g, ' ');           // 2.
     const DIS = process.env.E2E_QA_DISABLED_SHIFT || '';
     const m = await startToasts(page);
-    await panel.locator('div').filter({ hasText: QA_SHIFT }).getByRole('button', { name: 'Assign Shift' }).last().click();   // 3.
+    await panel.locator('div').filter({ hasText: QA_SHIFT() }).getByRole('button', { name: 'Assign Shift' }).last().click();   // 3.
     const t = await toastTexts(page, m, 30_000);
-    test.info().annotations.push({ type: 'Created data', description: `Assigned ${QA_SHIFT} ${listFormat(d)} to ${F.name}` });
+    test.info().annotations.push({ type: 'Created data', description: `Assigned ${QA_SHIFT()} ${listFormat(d)} to ${F.name}` });
     const after = await adminWeek(page, d);                               // 4.
     actual(`Panel ${text.slice(0, 300)}; assign "${t}" (OI-673); cell "${after.cells[d.getDay()]}"; disabled shift offered ${DIS ? text.includes(DIS) : 'not checked'}.`);
-    for (const x of ['AVAILABLE SHIFTS', 'Open Shift', 'spot', QA_SHIFT]) expect(text).toContain(x);
-    expect(after.cells[d.getDay()] || '').toContain(QA_SHIFT);
+    for (const x of ['AVAILABLE SHIFTS', 'Open Shift', 'spot', QA_SHIFT()]) expect(text).toContain(x);
+    expect(after.cells[d.getDay()] || '').toContain(QA_SHIFT());
     if (DIS && text.includes(DIS)) failureType('Known defect', 'OI-673: disabled shift still offered in Assign Shift');
     if (DIS) expect(text, 'disabled shift not offered').not.toContain(DIS);
   });
@@ -434,7 +435,7 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     needSecond();
     await signIn(page, 'admin');
     const D = weekdayAhead(40);
-    await allocate(page, QA_SHIFT, D, D, []);                              // manual open spot on D (auto vacancy E needs a yes: E2E-SHF-032)
+    await allocate(page, QA_SHIFT(), D, D, []);                              // manual open spot on D (auto vacancy E needs a yes: E2E-SHF-032)
     await signIn(page, 'employee');                                       // 1. first employee views D
     const cal = new ShiftCalendarPage(page); await cal.open();
     const before = await cal.employeeDay(D);
@@ -444,7 +445,7 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     const m = await startToasts(page);
     await page.locator('[role=dialog]').last().getByRole('button', { name: 'Claim Shift' }).first().click().catch(() => {});
     const claim = await toastTexts(page, m, 20_000);
-    test.info().annotations.push({ type: 'Created data', description: `${SECOND} claimed ${QA_SHIFT} on ${listFormat(D)}` });
+    test.info().annotations.push({ type: 'Created data', description: `${SECOND} claimed ${QA_SHIFT()} on ${listFormat(D)}` });
     await c2.open(); const claimant = await c2.employeeDay(D);            // 3. re-view
     await signIn(page, 'employee'); const c1 = new ShiftCalendarPage(page); await c1.open(); const others = await c1.employeeDay(D);
     actual(`Before ${JSON.stringify(before)}; claim "${claim}"; claimant ${JSON.stringify(claimant)}; first employee after ${JSON.stringify(others)} (OI-675 scope recorded).`);
@@ -457,8 +458,8 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     expected('Header "Claim Shift · <Weekday> · <date> · Open Shift"; SHIFT TYPE shows her own shift that day; open shift rows "<shift> HH:MM-HH:MM" with Claim Shift; Close. Claim: "Shift claimed successfully!" at once (no confirmation, no approval); allocation count rises; Admin calendar shows her; marker gone for her.');
     await signIn(page, 'admin');
     const D = weekdayAhead(41);
-    await allocate(page, QA_SHIFT, D, D, []);
-    const before = await listRow(page, QA_SHIFT, D);
+    await allocate(page, QA_SHIFT(), D, D, []);
+    const before = await listRow(page, QA_SHIFT(), D);
     await signIn(page, 'employee');
     const cal = new ShiftCalendarPage(page); await cal.open(); await cal.employeeDay(D);
     await page.getByText(/Claim Shift/).first().click();                  // 1.
@@ -468,9 +469,9 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     await win.getByRole('button', { name: 'Claim Shift' }).first().click();   // 3.
     const t = await toastTexts(page, m, 20_000);
     const confirm = await page.locator('[role=alertdialog]').count();
-    test.info().annotations.push({ type: 'Created data', description: `${F.name} claimed ${QA_SHIFT} on ${listFormat(D)}` });
+    test.info().annotations.push({ type: 'Created data', description: `${F.name} claimed ${QA_SHIFT()} on ${listFormat(D)}` });
     await signIn(page, 'admin');                                          // 4.
-    const after = await listRow(page, QA_SHIFT, D);
+    const after = await listRow(page, QA_SHIFT(), D);
     const { cells } = await adminWeek(page, D);
     actual(`Window ${text.slice(0, 250)}; toast "${t}"; confirmation dialogs ${confirm}; list ${before && before[4]} → ${after && after[4]}; cell "${cells[D.getDay()]}".`);
     expect(text).toMatch(/Claim Shift/);
@@ -478,7 +479,7 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     expect(text).toMatch(/SHIFT TYPE/i);
     expect(t).toMatch(/Shift claimed successfully!/);
     expect(confirm, 'no confirmation').toBe(0);
-    expect(cells[D.getDay()] || '').toContain(QA_SHIFT);
+    expect(cells[D.getDay()] || '').toContain(QA_SHIFT());
   });
 
   test('E2E-SHF-054 Expired open shift today @e2e @shift', async ({ page }) => {

@@ -18,10 +18,11 @@ const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../ut
 const { logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { employeeFact, envKey } = require('../../config/environments');
+const { runAsEmployeeName, orgData } = require('../../utils/orgData');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
-const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
-const QA_NIGHT = process.env.E2E_QA_NIGHT_SHIFT || 'QA Auto Shift Night';
+const F = { name: runAsEmployeeName(), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const QA_SHIFT = () => orgData('QA shift', 'E2E_QA_SHIFT');   // this organisation's QA shift (your test data); read inside the test
+const QA_NIGHT = () => orgData('QA night shift', 'E2E_QA_NIGHT_SHIFT');   // this organisation's QA night shift (your test data); read inside the test
 
 // ---------------- helpers (this file only) ----------------
 
@@ -145,27 +146,27 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
   test('E2E-SHF-004 Disabled shift disappears from allocation everywhere except existing allocations @e2e @shift @negative', async ({ page }) => {
     expected('Steps 2–5: shift absent ("No data" if none left). Step 6: existing allocations still shown; Assign Shift should not offer it (currently offered, OI-673) — record. Step 7: still listed.');
     await signIn(page, 'admin');
-    await shiftRow(page, QA_SHIFT);
+    await shiftRow(page, QA_SHIFT());
     const day = weekdayAhead(9);
-    await allocateOn(page, QA_SHIFT, day);                                // precondition: one allocation
-    const was = await setShiftEnabled(page, QA_SHIFT, false);             // 1. disable
+    await allocateOn(page, QA_SHIFT(), day);                                // precondition: one allocation
+    const was = await setShiftEnabled(page, QA_SHIFT(), false);             // 1. disable
     const seen = {};
     try {
-      seen.allocate = (await offeredShifts(page)).some((x) => x.includes(QA_SHIFT));   // 2. Allocate list
+      seen.allocate = (await offeredShifts(page)).some((x) => x.includes(QA_SHIFT()));   // 2. Allocate list
       const cal = new ShiftCalendarPage(page); await cal.open();          // 5. calendar filter By Shift
       await page.locator('button:has(svg[class*="filter" i]), button[aria-label*="filter" i]').first().click().catch(() => {});
       await page.waitForTimeout(1000);
-      seen.filter = (await page.locator('main').innerText()).includes(QA_SHIFT);
+      seen.filter = (await page.locator('main').innerText()).includes(QA_SHIFT());
       seen.cell = await calendarCell(page, day);                          // 6. existing allocation still shown
       const list = new ShiftListPage(page); await list.open();
-      seen.listed = (await list.allRows()).some((r) => r.includes(QA_SHIFT));   // 7. still listed
+      seen.listed = (await list.allRows()).some((r) => r.includes(QA_SHIFT()));   // 7. still listed
     } finally {
-      await setShiftEnabled(page, QA_SHIFT, was);                         // 8. re-enable
-      logCleanup(`Shift "${QA_SHIFT}" set back to ${was ? 'enabled' : 'disabled'} (E2E-SHF-004).`);
+      await setShiftEnabled(page, QA_SHIFT(), was);                         // 8. re-enable
+      logCleanup(`Shift "${QA_SHIFT()}" set back to ${was ? 'enabled' : 'disabled'} (E2E-SHF-004).`);
     }
     actual(`Offered in Allocate ${seen.allocate}; in calendar filter ${seen.filter}; existing cell "${seen.cell}"; still listed ${seen.listed}. (Auto Allocate / Preferred Shifts / Assign Shift recorded manually, OI-673.)`);
     expect(seen.allocate, 'absent from Allocate').toBe(false);
-    expect(seen.cell, 'existing allocation still shown').toContain(QA_SHIFT);
+    expect(seen.cell, 'existing allocation still shown').toContain(QA_SHIFT());
     expect(seen.listed, 'still on Organization › Shifts').toBe(true);
   });
 
@@ -191,9 +192,9 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
   test('E2E-SHF-006 Overnight shift shown on its start day @e2e @shift', async ({ page }) => {
     expected('Cell shown only on day D ("<Shift> 10:00 PM – 06:00 AM"), not on D+1.');
     await signIn(page, 'admin');
-    await shiftRow(page, QA_NIGHT);
+    await shiftRow(page, QA_NIGHT());
     let D = weekdayAhead(10); if (D.getDay() === 6) D = addDays(D, 1);   // D and D+1 in the same week
-    const r = await allocateOn(page, QA_NIGHT, D);                        // 1. allocate for D
+    const r = await allocateOn(page, QA_NIGHT(), D);                        // 1. allocate for D
     const cal = new ShiftCalendarPage(page); await cal.open();            // 2. calendar week of D
     const cells = (await cal.adminWeekOf(F.name, D)) || [];
     await signIn(page, 'employee');                                       // 3. User View
@@ -201,9 +202,9 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     const own = await uv.employeeDay(D); const next = await uv.employeeDay(addDays(D, 1));
     actual(`Allocate "${r.toasts}"; admin D "${cells[D.getDay()]}", D+1 "${cells[(D.getDay() + 1) % 7]}"; user D ${JSON.stringify(own)}, D+1 ${JSON.stringify(next)}.`);
     expect(cells[D.getDay()]).toMatch(/10:00 PM\s*[–-]\s*06:00 AM/);
-    expect(cells[(D.getDay() + 1) % 7] || '', 'not on D+1').not.toContain(QA_NIGHT);
-    expect((own || []).join(' ')).toContain(QA_NIGHT);
-    expect((next || []).join(' ')).not.toContain(QA_NIGHT);
+    expect(cells[(D.getDay() + 1) % 7] || '', 'not on D+1').not.toContain(QA_NIGHT());
+    expect((own || []).join(' ')).toContain(QA_NIGHT());
+    expect((next || []).join(' ')).not.toContain(QA_NIGHT());
   });
 
   test('E2E-SHF-007 Shift branch limits staff; branch optional @e2e @shift', async ({ page }) => {
@@ -213,7 +214,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     await signIn(page, 'admin');
     const day = weekdayAhead(11);
     const alloc = new AllocationPage(page);
-    await alloc.openManual(); await alloc.filter(QA_SHIFT, day);          // 1. with branch
+    await alloc.openManual(); await alloc.filter(QA_SHIFT(), day);          // 1. with branch
     const withBranch = await alloc.offeredEmployees();
     await alloc.openManual(); await alloc.filter(NOBRANCH, day);          // without branch
     const without = await alloc.offeredEmployees();
@@ -283,12 +284,12 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     expected('"Allocation Added Successfully", no warning; calendar shows the shift with no holiday marker.');
     const hol = new Date(`${dataValue('E2E_FUTURE_HOLIDAY_DATE', 'a future company holiday of the QA branch (YYYY-MM-DD)')}T00:00:00`);
     await signIn(page, 'admin');
-    const r = await allocateOn(page, QA_SHIFT, hol);                      // 1. allocate on the holiday
+    const r = await allocateOn(page, QA_SHIFT(), hol);                      // 1. allocate on the holiday
     const cell = await calendarCell(page, hol);                           // 2. calendar
     actual(`Allocate "${r.toasts}"; cell "${cell}".`);
     expect(r.toasts).toMatch(/Allocation Added Successfully/i);
     expect(r.toasts).not.toMatch(/holiday|warning/i);
-    expect(cell).toContain(QA_SHIFT);
+    expect(cell).toContain(QA_SHIFT());
     expect(cell).not.toMatch(/holiday/i);
   });
 });

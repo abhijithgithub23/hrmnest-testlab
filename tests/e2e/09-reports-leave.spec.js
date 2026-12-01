@@ -12,8 +12,9 @@ const { employeeFact } = require('../../config/environments');
 const { LeaveStatusPage, ApplyLeavePage } = require('../../pages/LeavePages');
 const { LeaveReportPage } = require('../../pages/ReportPages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
+const { orgData, runAsEmployeeName } = require('../../utils/orgData');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = runAsEmployeeName();
 const BALANCE = '/app/leave/leavebalance';
 const TILES = ['Total Leaves Taken', 'Pending Approvals', 'Avg Balance Left', 'Absenteeism Rate'];
 const PANELS = ['Daily Leave Status', 'Workforce Availability', 'Leave Status'];
@@ -43,11 +44,11 @@ async function futureApprovedLeave(page) {
   let day = addDays(new Date(), 7); while (!isWeekday(day)) day = addDays(day, 1);
   await signIn(page, 'employee');
   const apply = new ApplyLeavePage(page); await apply.open();
-  await apply.chooseType('Casual Leave'); await apply.chooseDates(day); await apply.reason.fill('QA Auto E2E leave report');
+  await apply.chooseType(orgData('Casual leave type')); await apply.chooseDates(day); await apply.reason.fill('QA Auto E2E leave report');
   const t = await startToasts(page); await apply.submit();
   const msg = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
   test.skip(!/submitted/i.test(msg), `Test data: could not apply a QA leave for ${day.toDateString()} ("${msg}").`);
-  test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME} (QA Auto E2E leave report), approved` });
+  test.info().annotations.push({ type: 'Created data', description: `${orgData('Casual leave type')} ${listFormat(day)} for ${NAME} (QA Auto E2E leave report), approved` });
   await signIn(page, 'admin');
   await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
