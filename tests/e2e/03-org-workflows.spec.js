@@ -18,10 +18,13 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { pickDate, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 
 test.describe('E2E › Organization › Workflows (part 2)', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   test('E2E-ORGP-114 WF-10 set up a new organisation @e2e @org-general', async ({ page }) => {

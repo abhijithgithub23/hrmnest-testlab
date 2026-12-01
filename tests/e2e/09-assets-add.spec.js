@@ -14,8 +14,9 @@ const { pickDate, addDays } = require('../../utils/datePicker');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const MONITORS = { name: 'QA Auto Monitors', prefix: 'QM', format: '010', suffix: 'X' };
 const VENDOR1 = 'QA Auto Vendor 1';
@@ -87,6 +88,8 @@ async function addAsset(page, opts = {}) {
 }
 
 test.describe('E2E › Asset Management › Add Asset', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   test('E2E-AST-012 Add an asset with every field, from beginning to end @e2e @assets', async ({ page }) => {

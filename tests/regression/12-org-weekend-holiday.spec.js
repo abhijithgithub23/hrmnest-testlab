@@ -20,8 +20,9 @@ const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { envKey } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const NON_DEDUCTIBLE = process.env[`${envKey.toUpperCase()}_NON_DEDUCTIBLE_LEAVE`] || '';
 
 // ---------------- branch-midnight helpers ----------------
@@ -137,6 +138,8 @@ async function otherQaBranch(page) {
 }
 
 test.describe('Regression › Organization › Weekend / Holiday', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
 
   // ======================= A. Functional regression =======================
 

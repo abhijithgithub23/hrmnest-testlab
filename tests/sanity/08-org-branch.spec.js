@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, fill, choose, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const S = 'sanity-branch';
 
@@ -104,9 +105,12 @@ test.describe('Sanity › Organization › Branches', () => {
   test('SAN-BR-007 Disable a branch with employees @sanity @org-branch @negative', async ({ page }) => {
     needsYes('SAN-BR-007', 'disables "QA Branch Kochi", where the QA employees work (re-enabled at the end)');
     expected('Behaviour recorded (warn / block / allow); the branch is enabled again afterwards.');
+    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch; never a real one
+    await openBranches(page);
+    await ensureQaMastersOn(page, { branch: qaBranch });   // created when missing
     await openBranches(page);
     const br = new BranchPage(page);
-    const row = br.row('QA Branch Kochi');
+    const row = br.row(qaBranch);
     const mark = await (require('../../utils/sanity').startToasts)(page);
     await br.rowSwitch(row).click();
     await br.confirmButton(/^(Yes|Confirm|Disable)$/).click().catch(() => {});

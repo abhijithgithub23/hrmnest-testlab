@@ -23,9 +23,10 @@ const { pickDate, addDays } = require('../../utils/datePicker');
 const { hasAccount, employeeFact, envKey } = require('../../config/environments');
 const { withTravel, logCleanup } = require('../../utils/timeTravel');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const ROUTE = '/app/organization/holidaypolicy';
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const QA_BRANCH_2 = process.env.E2E_QA_BRANCH_2 || '';
 const NAME = employeeFact('NAME') || 'Neeraja ann';
 const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
@@ -107,6 +108,8 @@ function laterThisMonth(offset = 2) {
 }
 
 test.describe('E2E › Organization › Holiday Policy', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'admin'); });
   test.slow();
 
   // ======================= ORG-P-12 Holiday Policy =======================

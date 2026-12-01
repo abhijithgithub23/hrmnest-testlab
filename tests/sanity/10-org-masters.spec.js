@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, fill, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { MasterListPage } = require('../../pages/OrganizationSetupPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const S = 'sanity-masters';
 
@@ -145,8 +146,10 @@ test.describe('Sanity › Organization › Masters', () => {
 
   test('SAN-MST-011 Master in use is guarded @sanity @org-masters @negative', async ({ page }) => {
     expected('Disabling "QA Department" (in use) is blocked or warned (recorded); it stays / is put back enabled.');
-    const ml = await openMaster(page, 'Department', '/app/organization/departments');
-    const row = ml.row(/^QA Department|QA Department/);
+    const qaDept = qaMaster('department', 'E2E_QA_DEPARTMENT', 'QA Department');   // the tester's own QA department; never a real one
+    let ml = await openMaster(page, 'Department', '/app/organization/departments');
+    if ((await ensureQaMastersOn(page, { department: qaDept })).length) ml = await openMaster(page, 'Department', '/app/organization/departments');
+    const row = ml.row(qaDept);
     const mark = await (require('../../utils/sanity').startToasts)(page);
     await ml.rowSwitch(row).click();
     const confirmText = await ml.confirmDialog.innerText().catch(() => '');

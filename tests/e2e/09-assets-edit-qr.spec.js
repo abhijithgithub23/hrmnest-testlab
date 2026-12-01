@@ -14,8 +14,9 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ViewAssetsPage, AssetForm, AssetQrPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const VENDOR1 = 'QA Auto Vendor 1';
 const BRAND = 'QA Auto Brand';
@@ -123,6 +124,8 @@ const counts = async (page) => categoryRow(page, LAPTOPS.name);
 const n = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, '')) || 0;
 
 test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   test('E2E-AST-025 Edit Asset tabs and read-only fields @e2e @assets', async ({ page }) => {

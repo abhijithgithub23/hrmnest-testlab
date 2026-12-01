@@ -23,8 +23,9 @@ const { addDays, listFormat } = require('../../utils/datePicker');
 const { hasAccount } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField } = require('../../pages/OrganizationPolicyPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const ROUTE = '/app/organization/weekendpolicy';
 const TYPES = ['All', 'First', 'Second', 'Third', 'Fourth', 'Last'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -102,6 +103,8 @@ async function unapprovedOn(page, date, name) {
 const branchDate = (m) => { const d = new Date(Date.now() + m.offset * 60_000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
 
 test.describe('E2E › Organization › Weekend Policy', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   // ======================= ORG-P-10 Weekend Policy =======================

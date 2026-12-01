@@ -15,6 +15,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, hasAccount, env } = require('../../config/environments');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const TYPE = 'Casual Leave';
 const S = 'regression-general';
@@ -142,13 +143,15 @@ test.describe('Regression › General / Cross-cutting', () => {
     test.info().annotations.push({ type: 'Created data', description: `${TYPE} on ${listFormat(date)} for the employee` });
     // Add Holiday (QA Auto organisation)
     await signIn(page, 'qaAdmin');
+    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');
+    await ensureQaMastersOn(page, { branch: qaBranch });   // created when missing
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     const name = `QA Auto Dbl ${stamp()}`;
     await page.getByRole('button', { name: /Add Holiday/i }).first().click();
     const d = dialog(page);
     await fill(d, /Name/i, name);
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), addDays(new Date(), 60));
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i).catch(() => {}));
+    await choose(d, /Branch/i, qaBranch);   // never another (real) branch
     await d.getByRole('button', { name: /^(Add|Save)$/i }).last().dblclick();
     await page.waitForTimeout(8000);
     const holidays = (await tableRows(page)).filter((r) => r.includes(name)).length;

@@ -94,7 +94,7 @@ async function addEmployee(page, browser, jobType, label) {
     const last = `${label} ${stamp()}`;
     await form.choose('Title', 'Ms.').catch(() => {});
     await form.firstName.fill('QA Auto'); await form.lastName.fill(last); await form.workEmail.fill(inbox.address);
-    await form.choose('Branch', MASTERS.branch); await form.choose('Designation', MASTERS.designation); await form.choose('Department', MASTERS.department);
+    MASTERS.branch = await form.chooseMaster('Branch', MASTERS.branch); MASTERS.designation = await form.chooseMaster('Designation', MASTERS.designation); MASTERS.department = await form.chooseMaster('Department', MASTERS.department);
     await form.chooseFirst('Working hour').catch(() => {});
     await form.pickDate('Date of Join', { day: new Date().getDate() });
     await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 });

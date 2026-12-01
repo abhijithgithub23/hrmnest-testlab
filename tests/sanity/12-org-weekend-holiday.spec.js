@@ -9,9 +9,10 @@ const { readState, saveState } = require('../../utils/runState');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const S = 'sanity-weekend';
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 
 /** The day that would close now if a branch were moved so its midnight is 6–25 min away (null if no zone fits). */
 function dayClosingSomewhere(minMin = 6, maxMin = 25) {
@@ -42,6 +43,8 @@ async function openHoliday(page) {
 }
 
 test.describe('Sanity › Organization › Weekend / Holiday', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
 
   test('SAN-WK-001 Weekend policy list @sanity @org-weekend-holiday @prod-safe', async ({ page }) => {
     expected('Columns Weekend Policy Name, Weekend Policy Type, Branches (View Branches).');
@@ -58,7 +61,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     await new WeekendPolicyPage(page).addButton.click();
     const d = dialog(page);
     await fill(d, /Name/i, name);
-    await choose(d, /Type/i, 'All'); await choose(d, /Day/i, 'Saturday'); await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i));
+    await choose(d, /Type/i, 'All'); await choose(d, /Day/i, 'Saturday'); await choose(d, /Branch/i, QA_BRANCH);
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; row ${row || 'not found'}`);
@@ -165,7 +168,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     const d = dialog(page);
     await fill(d, /Name/i, name);
     await pickDate(page, hol.dateButton(d), date);
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i).catch(() => {}));
+    await choose(d, /Branch/i, QA_BRANCH);
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; row ${row || 'not found'} (fields: ${(await d.locator('label').allInnerTexts().catch(() => [])).join(', ')})`);
@@ -205,7 +208,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     const d = dialog(page);
     await fill(d, /Name/i, name);
     await pickDate(page, hol.dateButton(d), addDays(new Date(), 50));
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => {});
+    await choose(d, /Branch/i, QA_BRANCH);
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; row ${row || 'not found'}`);

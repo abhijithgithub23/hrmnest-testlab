@@ -17,10 +17,11 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ReportPage, AttendanceReportPage, LeaveReportPage, EmployeeReportPage } = require('../../pages/ReportPages');
 const { listFormat, pickDate, addDays } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
 const NAME = employeeFact('NAME') || 'Neeraja ann';
 const BRANCH = employeeFact('BRANCH');
-const QA_BRANCH = 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const ATTENDANCE = AttendanceReportPage.URL;
 const LEAVE = LeaveReportPage.URL;
 const EMPLOYEE = EmployeeReportPage.URL;
@@ -123,6 +124,8 @@ async function onApprovedLeaveToday(page) {
 }
 
 test.describe('Regression › Reports', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   // ---------------- A. Functional regression ----------------

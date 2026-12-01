@@ -59,12 +59,18 @@ async function upload(page, dlg, name, content) {
 }
 const count = (text, label) => { const m = text.match(new RegExp(`${label}\\s*:?\\s*(\\d+)|(\\d+)\\s*${label}`, 'i')); return m ? +(m[1] || m[2]) : null; };
 
+let mastersResolved = false;   // this organisation's own masters, read once per worker
 /** Next free IDs of the Job Type series (read from the Add form's Auto-Generate popup; nothing saved). */
 async function nextIds(page, n, jobType = MASTERS.jobType) {
   const form = new AddEmployeePage(page); await form.open();
-  await form.choose('Job Type', jobType);
+  // this organisation's own options when the QA ones are missing (the CSV rows use the same names)
+  if (jobType === MASTERS.jobType) { jobType = MASTERS.jobType = await form.chooseMaster('Job Type', jobType); } else await form.choose('Job Type', jobType);
   const shown = (await page.getByText('Auto-Generated ID:').locator('xpath=following-sibling::*[1]').innerText({ timeout: 20_000 })).trim();
   await page.mouse.click(5, 5);                                       // backdrop: close without assigning
+  if (!mastersResolved) {                                             // Branch / Designation / Department for the CSV rows (nothing saved)
+    for (const [label, key] of [['Branch', 'branch'], ['Designation', 'designation'], ['Department', 'department']]) MASTERS[key] = await form.chooseMaster(label, MASTERS[key]).catch(() => MASTERS[key]);
+    mastersResolved = true;
+  }
   const m = shown.match(/^(.*?)(\d+)(\D*)$/);
   return Array.from({ length: n }, (_, i) => `${m[1]}${String(+m[2] + i).padStart(m[2].length, '0')}${m[3]}`);
 }

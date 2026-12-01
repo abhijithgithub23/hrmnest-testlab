@@ -328,4 +328,4 @@ async function resolveCaseData(page, names, data, opts) {
   }
 }
 
-module.exports = { resolveCaseData, DataIssue, zoneLabel };
+module.exports = { resolveCaseData, DataIssue, zoneLabel, createBranch };

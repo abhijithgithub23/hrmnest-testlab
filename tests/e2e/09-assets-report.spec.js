@@ -9,8 +9,9 @@ const { test, expect, expected, actual, signIn, tableHeaders, needsYes, dialog, 
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, AutoIdPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_AUTO_BRANCH || 'QA Branch Kochi';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
 const REPORT_COLUMNS = ['Asset ID', 'Category', 'Serial No.', 'Branch', 'Device Brand', 'Device Model', 'Status', 'Actions'];
 
@@ -34,6 +35,8 @@ async function viewAssets(page) { await new ViewAssetsPage(page).open(); }
 const openEdit = (page, key) => new ViewAssetsPage(page).openEdit(key);
 
 test.describe('E2E › Reports › Asset Report (C09 cases) and WF-50', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH }, 'qaAdmin'); });
   test.slow();
 
   test('E2E-AST-055 Asset Report layout @e2e @reports @prod-safe', async ({ page }) => {

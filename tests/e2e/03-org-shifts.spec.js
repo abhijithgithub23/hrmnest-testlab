@@ -24,9 +24,10 @@ const { addDays, isWeekday, pickDate, dayLabel } = require('../../utils/datePick
 const { hasAccount, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { ShiftPolicyListPage } = require('../../pages/OrganizationPolicyPages');
+const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const QA_BRANCH = process.env.E2E_QA_BRANCH || 'QA Branch Kochi';
-const QA_DEPT = process.env.E2E_QA_DEPARTMENT || '';
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_DEPT = qaMaster('department', 'E2E_QA_DEPARTMENT', '');
 const QA_DESIG = process.env.E2E_QA_DESIGNATION || '';
 const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -126,6 +127,8 @@ async function shiftsOfferedInAllocate(page) {
 }
 
 test.describe('E2E › Organization › Shifts', () => {
+  // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them
+  test.beforeAll(async ({ browser }) => { await ensureQaMasters(browser, { branch: QA_BRANCH, department: QA_DEPT }, 'qaAdmin'); });
   test.slow();
 
   // ======================= ORG-P-08 Shift Policy =======================

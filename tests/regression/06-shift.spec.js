@@ -15,6 +15,7 @@ const {
   test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows,
   needsYes, manualOnly, startToasts, toastTexts, stamp, clickAndRead, dialog,
 } = require('../../utils/sanity');
+const { qaMaster, pickQaOption } = require('../../utils/orgOptions');
 const { ShiftListPage, AllocationPage, AutoAllocationPanel, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
@@ -566,6 +567,7 @@ test.describe('Regression › Shifts', () => {
     expected('A QA holiday on a QA branch is marked on that day of the Shift Calendar week for the branch\'s staff.');
     // Holiday writes are allowed only in the QA Auto organisation → the whole case runs there.
     await signIn(page, 'qaAdmin');
+    await ensureQaMastersOn(page, { branch: qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi') });   // created when missing
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     const name = `QA Reg Holiday ${stamp()}`;
     const date = weekdayAhead(24);
@@ -574,7 +576,8 @@ test.describe('Regression › Shifts', () => {
     await d.getByLabel(/Name/i).or(d.getByPlaceholder(/Name/i)).first().fill(name);
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), date);
     await d.getByText(/Branch/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-    await page.locator('[cmdk-item], [role=option]').filter({ hasText: /QA Branch Kochi/ }).first().click().catch(() => {});
+    // the tester's own QA branch (test data "QA branch"); never another branch — the holiday changes its employees' days
+    await pickQaOption(page, qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi'));
     await page.keyboard.press('Escape').catch(() => {});
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Holiday ${name} on ${date.toDateString()} (QA Auto)` });
