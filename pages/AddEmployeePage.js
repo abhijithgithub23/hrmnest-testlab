@@ -64,6 +64,25 @@ class AddEmployeePage {
     await this.page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }).first().click();
   }
 
+  /**
+   * A master list (Job Type, Branch, Designation, Department): the preferred QA option when this organisation has it,
+   * else the first real option (never "Add New"). Returns the text actually chosen. Every tester's organisation has
+   * its own masters (US13 1-Dec-2026: "QA Full Time" exists only in the organisation the tests were written for).
+   */
+  async chooseMaster(label, preferred) {
+    await this.page.keyboard.press('Escape');
+    await (await this.dropdown(label)).scrollIntoViewIfNeeded();
+    await (await this.dropdown(label)).click();
+    const items = this.page.locator('[cmdk-item]').filter({ hasNotText: /Add New/i });
+    await items.first().waitFor({ timeout: 15_000 }).catch(() => {});
+    const exact = preferred ? items.filter({ hasText: new RegExp(`^\\s*${String(preferred).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }) : null;
+    const pick = exact && (await exact.count()) ? exact.first() : items.first();
+    if (!(await pick.count())) throw new Error(`The "${label}" list has no option to choose (only "Add New") — add one in Organization first`);
+    const text = (await pick.innerText()).trim();
+    await pick.click();
+    return text;
+  }
+
   /** Opens a drop-down and picks its first real option (skips "Add New"). Returns the option text. */
   async chooseFirst(label) {
     await this.page.keyboard.press('Escape');

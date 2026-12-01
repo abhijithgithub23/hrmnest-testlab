@@ -84,6 +84,10 @@ const FORMS = [
     (m) => ({ action: 'searchChoose', value: m[1], nth: nth(m[2]), field: m[3] })],
   [re(`^(?:choose|select)\\s+"([^"]+)"\\s+(?:in|from)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|drop-down|box))?\\.?$`),
     (m) => ({ action: 'choose', value: m[1], nth: nth(m[2]), field: m[3] })],
+  // any value will do (every tester's organisation has its own masters): the first real option, never "Add New";
+  // the chosen text is kept as {field name} for later steps, e.g. Choose any option in the "Job Type" field → {Job Type}
+  [re(`^(?:choose|select)\\s+(?:any|the first)\\s+option\\s+(?:in|from)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|drop-down|box))?\\.?$`),
+    (m) => ({ action: 'chooseAny', nth: nth(m[1]), field: m[2] })],
   [re(`^pick (?:the )?date\\s+"([^"]+)"\\s+in\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|box|button))?\\.?$`),
     (m) => ({ action: 'pickDate', value: m[1], nth: nth(m[2]), field: m[3] })],
   // a switch or tick box, found by its label (as the page objects do); clicked only when it is not already so
@@ -243,7 +247,8 @@ function readiness(tc = {}) {
   const lines = stepLines(tc.steps);
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
-  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && (s.action === 'remember' || s.action === 'record')) known.add(s.name.toLowerCase()); return s; });
+  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && (s.action === 'remember' || s.action === 'record')) known.add(s.name.toLowerCase());
+    if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
   if (!lines.length) problems.push({ message: 'Write the test steps, one per line.', hint: 'Sign in as Employee\nOpen Leave → Apply Leave\nClick the "Submit" button\nCheck that "Leave submitted" is visible' });

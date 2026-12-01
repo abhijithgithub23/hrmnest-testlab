@@ -418,6 +418,29 @@ async function runStep(page, s, ctx = {}) {
       const option = await firstThere([page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: exactText(value) }), page.getByText(exactText(value))], `The option "${value}" in "${s.field}"`);
       return option.click();
     }
+    case 'chooseAny': {
+      // the first real option of this organisation's list (never "Add New"); kept as {field} for later steps
+      const el = await findField(page, v(s.field), s.nth || 0);
+      let text;
+      if (await el.evaluate((e) => e.tagName === 'SELECT').catch(() => false)) {
+        text = await el.evaluate((e) => { const o = [...e.options].find((x) => x.value && !/^(select|add new)/i.test(x.text.trim())); if (o) e.value = o.value; return o ? o.text.trim() : ''; });
+        if (!text) throw new Error(`The "${s.field}" list has no option to choose`);
+        await el.selectOption({ label: text });
+      } else {
+        await el.click();
+        const items = page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasNotText: /^\s*(\+\s*)?Add New/i }).filter({ visible: true });
+        await items.first().waitFor({ timeout: 15_000 }).catch(() => {});
+        if (!(await items.count())) {
+          failureType('Test-data issue', `the "${s.field}" list has no option in this organisation (only "Add New") — add one in Organization first`);
+          throw new Error(`The "${s.field}" list has no option to choose`);
+        }
+        text = (await items.first().innerText()).replace(/\s+/g, ' ').trim();
+        await items.first().click();
+      }
+      vars[String(s.field).toLowerCase()] = text;
+      say('Chose', `"${text}" in "${s.field}" (the first option this organisation has)`);
+      return;
+    }
     case 'searchChoose': {
       // a list with its own search box (e.g. the Employee picker): open it, type, choose the option.
       // The open window and the main area are searched first, so a sidebar item with the same name is not taken.
