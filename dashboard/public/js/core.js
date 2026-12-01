@@ -184,21 +184,40 @@ function addKnownLogin(env, username = '', name = '') {
  * logins on that server, grouped and tagged by organisation. Resolves { adminAccountId, employeeAccountId },
  * {} when they have no saved login there (the run uses .env), or null on Cancel.
  */
-async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 'Run now', usedLogins = [] } = {}) {
+async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 'Run now', usedLogins = [], usedLabel = 'Same data as the failed run', usedEnv = '' } = {}) {
   const ENV = String(env).toUpperCase();
   let mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
   const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === ENV);
   const remembered = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${ENV}`) || '{}');
   const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role || '');
-  // default: the logins the failed run used (when still saved), else the remembered Run-as choice
-  const used = (role) => mine.find((a) => (usedLogins || []).some((l) => l.role.startsWith(role) && l.username.toLowerCase() === a.username.toLowerCase()))?.id;
-  const def = { admin: used('Admin') || remembered.adminAccountId, employee: used('Employee') || remembered.employeeAccountId };
+  const usedList = (() => { if (Array.isArray(usedLogins)) return usedLogins; try { return JSON.parse(usedLogins || '[]'); } catch { return []; } })();
+  // the tester CHOOSES the data (tester, 1-Dec-2026): the same data as the failure / the bug, their current
+  // Run-as data, or any other logins. "Same data" works when its Admin and Employee logins are still saved.
+  const usedId = (role) => mine.find((a) => usedList.some((l) => l.role.startsWith(role) && l.username.toLowerCase() === a.username.toLowerCase()))?.id;
+  const same = { admin: usedId('Admin'), employee: usedId('Employee') };
+  const sameNeeded = usedList.filter((l) => /^(Admin|Employee)/.test(l.role));
+  // found on another server: its logins belong to that server — say so instead of "not saved"
+  const otherServer = usedEnv && String(usedEnv).toUpperCase() !== ENV ? String(usedEnv).toUpperCase() : '';
+  const sameUsable = !otherServer && sameNeeded.length > 0 && sameNeeded.every((l) => usedId(l.role.startsWith('Admin') ? 'Admin' : 'Employee'));
+  const missing = sameNeeded.filter((l) => !usedId(l.role.startsWith('Admin') ? 'Admin' : 'Employee'));
+  const cur = { admin: remembered.adminAccountId, employee: remembered.employeeAccountId };
+  const nameOf = (id) => { const a = mine.find((x) => String(x.id) === String(id)); return a ? `${a.display_name || a.username} · org ${a.tenant || 'not read'}` : '—'; };
+  const def = sameUsable ? same : cur;
   const fill = (sel) => {
     const admins = mine.filter(isAdmin); const others = mine.filter((a) => !isAdmin(a));
     $('#clAdmin').innerHTML = (admins.length ? '' : '<option value="">— no Admin login saved yet —</option>') + loginOptions(admins, sel.admin, known);
     $('#clEmployee').innerHTML = (others.length ? '' : '<option value="">— no Employee login saved yet —</option>') + loginOptions(others, sel.employee, known);
   };
-  const html = `${usedLogins?.length ? `<p style="margin:0 0 4px"><b>The failed run used:</b></p>${loginTags(usedLogins)}` : ''}
+  const choices = usedList.length ? `<div class="data-choice">
+      <label class="choice-line"><input type="radio" name="clData" value="same" ${sameUsable ? 'checked' : 'disabled'}>
+        <span><b>${esc(usedLabel)}</b>${loginTags(usedList)}${sameUsable ? ''
+    : otherServer ? `<small style="color:var(--fail)">Found on ${esc(envName(otherServer))}, and this retest runs on ${esc(envName(ENV))}. To retest with the same data, switch the top bar to ${esc(envName(otherServer))} and run it again.</small>`
+      : `<small style="color:var(--fail)">Not available: ${missing.map((l) => `${esc(l.role)} ${esc(l.username)} ${l.source === '.env' ? 'came from .env (not a saved login)' : 'is not saved'}`).join('; ') || 'no Admin / Employee login recorded'}. Add it with ➕ below to use the same data.</small>`}</span></label>
+      <label class="choice-line"><input type="radio" name="clData" value="current" ${sameUsable ? '' : 'checked'}>
+        <span><b>My current data</b> <small class="muted">(Run as on the Runs page)</small><br><small>Admin: ${esc(nameOf(cur.admin))} · Employee: ${esc(nameOf(cur.employee))}</small></span></label>
+      <label class="choice-line"><input type="radio" name="clData" value="other"><span><b>Other logins</b> <small class="muted">— pick them below (any organisation, or ➕ add one)</small></span></label>
+    </div>` : '';
+  const html = `${choices}
     ${mine.length || known.length ? `<div class="grid-2" style="margin-top:10px">
       <label>Admin cases as<select id="clAdmin"></select></label>
       <label>Employee cases as<select id="clEmployee"></select></label></div>
@@ -216,10 +235,16 @@ async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 
   if ($('#clAdmin')) {
     let current = { admin: def.admin, employee: def.employee };
     fill(current);
+    // the three choices set the two lists; changing a list by hand means "Other logins"
+    const radio = (v) => { const r = document.querySelector(`#confirmForm input[name=clData][value=${v}]`); if (r && !r.disabled) r.checked = true; };
+    document.querySelectorAll('#confirmForm input[name=clData]').forEach((r) => r.addEventListener('change', () => {
+      if (r.value === 'same') { current = { ...same }; fill(current); note(); }
+      if (r.value === 'current') { current = { ...cur }; fill(current); note(); }
+    }));
     for (const [id, role] of [['#clAdmin', 'admin'], ['#clEmployee', 'employee']]) {
       $(id).addEventListener('change', async (e) => {
         const v = e.target.value;
-        if (!v.startsWith('known:') && !v.startsWith('new:')) { current[role] = v; return note(); }
+        if (!v.startsWith('known:') && !v.startsWith('new:')) { current[role] = v; radio('other'); return note(); }
         // ➕ a known account (password only) or a new one (username + password), in a small window on top
         const name = e.target.selectedOptions[0]?.dataset.name || '';    // read before the list goes back
         e.target.value = current[role] || '';
@@ -227,7 +252,11 @@ async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 
         if (!added) return;
         mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
         current = { ...current, [isAdmin(added) ? 'admin' : 'employee']: added.id };
-        fill(current); note();
+        // the added login may be one the "same data" choice was missing
+        same.admin = usedId('Admin'); same.employee = usedId('Employee');
+        const r = document.querySelector('#confirmForm input[name=clData][value=same]');
+        if (r && !otherServer && sameNeeded.length && sameNeeded.every((l) => usedId(l.role.startsWith('Admin') ? 'Admin' : 'Employee'))) r.disabled = false;
+        fill(current); radio('other'); note();
       });
     }
     note();
@@ -363,10 +392,11 @@ async function startRun(what) {
   // a retest can be run with other data: the tester picks the logins first (what.chooseLogins)
   let picked = null;
   if (what.chooseLogins) {
-    picked = await chooseLogins({ title: what.chooseTitle || 'Run with which logins?', message: what.chooseMessage || '', confirmLabel: 'Run now' });
+    picked = await chooseLogins({ title: what.chooseTitle || 'Run with which logins?', message: what.chooseMessage || '', confirmLabel: 'Run now',
+      usedLogins: what.usedLogins || [], usedLabel: what.usedLabel || 'Same data as when the bug was found', usedEnv: what.usedEnv || '' });
     if (picked === null) return;
   }
-  const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, ...body } = what;
+  const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, usedLogins: _u, usedLabel: _l, usedEnv: _e, ...body } = what;
   const go = async (runCode) => {
     const runAs = picked || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // picked now, or the saved "Run as" choice
     const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode });

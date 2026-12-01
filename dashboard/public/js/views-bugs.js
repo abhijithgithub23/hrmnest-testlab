@@ -4,6 +4,20 @@
 // ------------------------------------------------------------------
 const RETEST_CHOICES = [['Verified', 'Pass / Verified'], ['Reopened', 'Fail / Reopened'], ['Blocked', 'Blocked'], ['Unable to Test', 'Unable to Test']];
 
+/**
+ * The data the bug(s) were found with, for the retest picker's "Same data" choice (tester, 1-Dec-2026).
+ * Several bugs found with different data: the first one's, and the label says so.
+ */
+function foundWith(bugs) {
+  const lists = bugs.map((b) => b.found_logins || '').filter(Boolean);
+  if (!lists.length) return {};
+  const same = lists.every((l) => l === lists[0]);
+  const first = bugs.find((b) => b.found_logins);
+  return { usedLogins: lists[0], usedEnv: String(first?.last_failed_env || '').toUpperCase(),
+    usedLabel: bugs.length === 1 ? 'Same data as when the bug was found'
+      : same ? 'Same data as when these bugs were found' : 'Same data as the first bug was found with (the bugs were found with different data — retest them one by one to use each one\'s own)' };
+}
+
 TL.views.retest = async (root, _rest, params) => {
   const st = { view: params.get('view') || 'pending', q: '', module: '', severity: '' };
   const ado = await api('/api/ado/status');
@@ -66,7 +80,8 @@ TL.views.retest = async (root, _rest, params) => {
       // retestBugs: when the run is stored, a bug whose linked cases all passed is verified (and moves to UAT in ADO)
       startRun({ caseIds: auto, retestBugs: chosen.filter((b) => b.cases.some((c) => auto.includes(c))).map((b) => b.id),
         label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}`,
-        chooseLogins: true, chooseTitle: `Retest ${chosen.length} bug(s) on ${envName()}`, chooseMessage: 'Pick the logins (the data) for this retest. Each login shows its organisation.' });
+        chooseLogins: true, chooseTitle: `Retest ${chosen.length} bug(s) on ${envName()}`, ...foundWith(chosen),
+        chooseMessage: 'Choose the data for this retest: the same data the bug was found with, your current data, or other logins.' });
     });
     $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load, ado));
     $('#bulkPush')?.addEventListener('click', () => openPushToAdo({ ids: selected().map((b) => b.id) }, load));
@@ -96,7 +111,8 @@ TL.views.retest = async (root, _rest, params) => {
     $('#runPending').title = auto.length ? 'Runs the automated cases linked to bugs waiting for a retest' : 'Link automated test cases to pending bugs to run them here';
     $('#runPending').addEventListener('click', () => startRun({ caseIds: auto, label: 'Bug retests',
       retestBugs: pending.filter((x) => x.cases.some((c) => auto.includes(c))).map((x) => x.id),
-      chooseLogins: true, chooseTitle: `Run bug retests on ${envName()}`, chooseMessage: 'Pick the logins (the data) for these retests. Each login shows its organisation.' }));
+      chooseLogins: true, chooseTitle: `Run bug retests on ${envName()}`, ...foundWith(pending.filter((x) => x.cases.some((c) => auto.includes(c)))),
+      chooseMessage: 'Choose the data for these retests: the same data the bugs were found with, your current data, or other logins.' }));
   }
   $('#addBug')?.addEventListener('click', () => openBugForm(load));
   $('#pushAll')?.addEventListener('click', () => openPushToAdo({ all: true }, load));
@@ -185,7 +201,7 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
         ${b.ado_sync_note ? `<div class="banner warn">⚠ <div>${esc(b.ado_sync_note)}</div></div>` : ''}
         ${(b.adoHistory || []).length ? `<details><summary class="muted">ADO history (${b.adoHistory.length})</summary><div class="history" style="margin-top:6px">${b.adoHistory.map((h) => `
           <div class="row"><span class="tag">${esc(h.from_state || (h.source === 'push' ? 'pushed' : '—'))}</span>→<span class="tag">${esc(h.to_state)}</span>
-            <small class="muted">${esc(h.changed_by || '')}${h.source === 'push' ? ' · from Test Lab' : ''} · ${fmtDate(h.changed_at || h.seen_at)}</small></div>`).join('')}</div></details>` : ''}${f('Found in build', b.found_in_build)}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced ? fmtDate(b.last_synced) : '')}</section>
+            <small class="muted">${esc(h.changed_by || '')}${h.source === 'push' ? ' · from Test Lab' : ''} · ${fmtDate(h.changed_at || h.seen_at)}</small></div>`).join('')}</div></details>` : ''}${f('Found in build', b.found_in_build)}${b.found_logins ? `<div class="field"><span>Found with</span><span>${loginTags(b.found_logins)}</span></div>` : ''}${f('Fixed in build', b.fixed_in_build)}${f('Last synced', b.last_synced ? fmtDate(b.last_synced) : '')}</section>
       <section><h3>Description</h3><div class="pre">${esc(b.description) || '<span class="muted">—</span>'}</div></section>
       <section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>
       ${b.expected_result || b.actual_result ? `<section><h3>Expected result</h3><div class="pre">${esc(b.expected_result) || '<span class="muted">—</span>'}</div></section>
@@ -197,6 +213,7 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
         <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
           <small class="muted">${esc(r.tester || (r.result === 'Verified' && String(r.ado_update || '').includes('verified in ADO') ? 'Verified in ADO' : ''))} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>
           <div class="pre">${esc(r.actual_result)}</div>${r.remarks ? `<small class="muted pre">${esc(r.remarks)}</small>` : ''}
+          ${r.run_logins ? `<div><small class="muted">Retested with:</small>${loginTags(r.run_logins)}</div>` : ''}
           ${evidenceHtml(r.attachments)}
           ${(r.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}
           ${retestAdoLine(r, i === 0, b)}</div>`).join('') || '<p class="muted">Not retested yet.</p>'}</div></section>
@@ -227,7 +244,8 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
     if (auto.length) {
       $('#runLinked').classList.remove('hidden'); $('#runLinked').textContent = `▶ Run ${auto.length} linked automated case(s)`;
       $('#runLinked').addEventListener('click', () => startRun({ caseIds: auto, label: `Retest bug ${b.ado_id || b.id}`, retestBugs: [b.id],
-        chooseLogins: true, chooseTitle: `Retest bug ${b.ado_id || 'L' + b.id} on ${envName()}`, chooseMessage: 'Pick the logins (the data) for this retest. Each login shows its organisation.' }));
+        chooseLogins: true, chooseTitle: `Retest bug ${b.ado_id || 'L' + b.id} on ${envName()}`, ...foundWith([b]),
+        chooseMessage: 'Choose the data for this retest: the same data the bug was found with, your current data, or other logins.' }));
     }
   }
   $('#linkCase')?.addEventListener('click', () => openModal(`Link a test case to bug ${b.ado_id || b.id}`, `<label>Test Case ID<input name="case_id" required placeholder="e.g. SAN-AT-002" list="caseIds"></label><p class="muted">The case must already exist (no duplicates are created).</p>`, {

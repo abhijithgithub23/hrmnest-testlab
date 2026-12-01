@@ -90,7 +90,7 @@ TL.views.failures = async (root, _rest, params) => {
       const usedLogins = (() => { try { return JSON.parse(chosen.find((r) => r.run_logins)?.run_logins || '[]'); } catch { return []; } })();
       const dataHint = chosen.some((r) => /test-data|data issue/i.test(r.failure_type || ''));
       if (envs.length === 1) {
-        logins = await chooseLogins({ env: envs[0], title: `Rerun ${ids.length} failed case(s) on ${envName(envs[0])}`, usedLogins,
+        logins = await chooseLogins({ env: envs[0], title: `Rerun ${ids.length} failed case(s) on ${envName(envs[0])}`, usedLogins, usedLabel: 'Same data as the failed run', usedEnv: envs[0],
           message: `${dataHint ? 'The failure type points to the test data. ' : ''}A Chromium window opens on ${envName(envs[0])}. Rerun with the same logins, or pick others.`, confirmLabel: 'Rerun now' });
         if (logins === null) return;
       } else if (!await askConfirm({ title: 'Rerun failed cases',

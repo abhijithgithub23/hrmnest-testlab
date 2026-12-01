@@ -176,6 +176,8 @@ function recordAutomatedRetests(runId, summary, env, buildId) {
     const retestId = run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks, ado_rev_at_retest, ado_state_at_retest)
                           VALUES (?, ?, ?, ?, ?, 'Verified', ?, ?, ?, ?)`, bug.id, ran.join(', '), build?.id ?? null, env, user.id ?? null,
     `Automated retest passed: ${ran.join(', ')}.`, `Automated retest, run ${runId}`, bug.ado_rev || 0, bug.ado_state || '').lastInsertRowid;
+    // the data this retest ran with (who the run signed in as, with the organisation), shown with the retest
+    if (summary.logins?.length) run('UPDATE retests SET run_logins = ? WHERE id = ?', JSON.stringify(summary.logins), retestId);
     const regression = addToSuites(bug, cases, build?.build_number || '?', user.id ?? null, ['Regression']);
     audit(tester, 'retest.record', 'bug', bug.id, { result: 'Verified', build: build?.build_number || '', automated: runId, regression });
     // a bug pushed to ADO: Verified → UAT there, with the tester's own connection (as the manual retest does)

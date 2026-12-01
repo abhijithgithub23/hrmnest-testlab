@@ -35,6 +35,11 @@ for (const sql of [
   // 30-Nov-2026: "Create bug" fills the expected and actual result as their own fields
   "ALTER TABLE bugs ADD COLUMN expected_result TEXT DEFAULT ''",
   "ALTER TABLE bugs ADD COLUMN actual_result TEXT DEFAULT ''",
+  // 1-Dec-2026: the data the bug was found with (who the failing run signed in as, per role, with the
+  // organisation; usernames only) — a retest can use the same data or the tester's current data
+  "ALTER TABLE bugs ADD COLUMN found_logins TEXT DEFAULT ''",
+  // … and the data an automated retest ran with
+  "ALTER TABLE retests ADD COLUMN run_logins TEXT DEFAULT ''",
 ]) { try { run(sql); } catch { /* column already there */ } }
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.enabled', 'on')");
 run("INSERT OR IGNORE INTO settings (key, value) VALUES ('autobug.skipTypes', 'Environment issue, Test-data issue, Automation script failure')");
@@ -103,7 +108,8 @@ function decideBug(reviewId, user) {
   try { steps = r.steps ? JSON.parse(r.steps) : []; } catch { /* older entry without steps */ }
   // the review line stores the server in lower case; bugs and retests show it as US13 / US3 / PRODUCTION
   const out = bugFromFailure({ caseId: r.case_id, environment: String(r.environment || '').toUpperCase(), build: r.build, buildId: r.build_id, actual: r.actual,
-    expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true });
+    expected: r.expected, steps, failureType: r.failure_type, runId: r.run_id, source: r.source, userId: user.id, userName: user.name, force: true,
+    logins: r.run_logins || '' });
   if (out.bugId) {
     run("UPDATE failure_reviews SET status = 'bug', bug_id = ?, decided_by = ?, decided_at = datetime('now') WHERE id = ?", out.bugId, user.name, reviewId);
     out.evidence = linkAttachments(evidence.map((a) => a.id), 'bug', out.bugId);   // saved with the bug report
@@ -244,6 +250,8 @@ function bugFromFailure(f) {
     f.build || '', f.caseId, when, f.environment || '', f.build || '', f.failureType || '');
     bugId = info.lastInsertRowid;
   }
+  // the data the bug was found with: set when the bug is created; an older bug without it gets it now
+  if (f.logins) run("UPDATE bugs SET found_logins = ? WHERE id = ? AND COALESCE(found_logins, '') = ''", String(f.logins), bugId);
 
   run('INSERT OR IGNORE INTO bug_cases (bug_id, case_id, linked_by) VALUES (?, ?, ?)', bugId, f.caseId, f.userId || null);
   const regression = get("SELECT id FROM suites WHERE kind = 'Regression' ORDER BY id LIMIT 1");

@@ -122,6 +122,15 @@ nav a.active .count { background: #fff; }
 /* who a run signed in as: role · name · organisation */
 .login-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .login-tags .tag { font-size: 11.5px; }
+/* rerun / retest: which data (same as the failure or bug, my current, other) */
+.data-choice { display: flex; flex-direction: column; gap: 6px; }
+.choice-line { display: flex !important; flex-direction: row !important; gap: 8px; align-items: flex-start; border: 1px solid var(--line, #dfe5e3); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.choice-line:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.choice-line:has(input:disabled) { opacity: .75; cursor: not-allowed; }
+.choice-line input { width: auto; margin-top: 3px; }
+.choice-line small { display: block; }
+.choice-line > span { min-width: 0; }
+.choice-line .tag, .login-tags .tag { white-space: normal; overflow-wrap: anywhere; }
 /* login pickers inside the small confirm box must not make it scroll sideways */
 #confirmBox .grid-2 > label { min-width: 0; }
 #confirmBox select { width: 100%; max-width: 100%; }

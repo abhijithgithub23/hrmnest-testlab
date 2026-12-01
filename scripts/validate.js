@@ -371,6 +371,14 @@ async function apiChecks() {
       assert.deepEqual(kept.map((l) => `${l.role}|${l.username}|${l.organisation}|${l.source}`),
         ['Admin (Owner)|val.admin.a@example.test|orga|saved login', 'Employee|val.emp.b@example.test|orgb|saved login', 'QA organisation · Admin|val.qa@example.test||.env']);
       assert.ok(!/password/i.test(review.run_logins));
+      // Create bug: the bug remembers the data it was found with (the retest can use the same data — tester's choice)
+      assert.equal((await call('POST', `/api/failures/${review.id}/evidence`, { attachments: [PNG('found.png')] })).status, 200);
+      const d = await call('POST', '/api/failures/decide', { ids: [review.id], action: 'bug' });
+      assert.equal(d.status, 200, JSON.stringify(d.body));
+      const bugId = d.body.results[0].bugId;
+      const bug = (await call('GET', `/api/bugs/${bugId}`)).body;
+      assert.deepEqual(JSON.parse(bug.found_logins).map((l) => `${l.role}|${l.organisation}`), ['Admin (Owner)|orga', 'Employee|orgb', 'QA organisation · Admin|']);
+      assert.ok((await call('GET', '/api/bugs')).body.find((b) => b.id === bugId)?.found_logins, 'the bug list does not carry the data it was found with');
     });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
