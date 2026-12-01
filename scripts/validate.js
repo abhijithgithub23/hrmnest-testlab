@@ -67,6 +67,8 @@ async function apiChecks() {
     const { DatabaseSync } = require('node:sqlite');
     const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
     try { copy.exec('DELETE FROM ado_connections'); } catch { /* no ADO table yet */ }
+    // the copy never opens itself to the network, even when the real Test Lab is shared (Settings → Share on the network)
+    try { copy.exec("UPDATE settings SET value = 'off' WHERE key = 'network.share'"); } catch { /* no settings table yet */ }
     try { for (const r of copy.prepare('SELECT state, COUNT(*) n FROM test_cases GROUP BY state').all()) stateAtStart[r.state] = r.n; } catch { /* new database */ }
     copy.close();
   }

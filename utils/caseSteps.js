@@ -117,7 +117,8 @@ const FORMS = [
   [/^record (?:the\s+)?"([^"]+)"\s+(?:field|value)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'field', field: m[1], name: m[2] })],
   [/^record (?:the\s+)?(?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+field\s+"([\w.]+)"\s+as\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'record', what: 'data', source: m[1], who: m[2], field: m[3], name: m[4] })],
-  [/^record whether\s+"([^"]+)"\s+is (?:visible|shown)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'visible', text: m[1], name: m[2] })],
+  [/^record whether\s+(the name\s+|the exact text\s+)?"([^"]+)"\s+is (?:visible|shown)\s+as\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'record', what: 'visible', text: m[2], exact: !!m[1], name: m[3] })],
   [/^record whether (?:the\s+)?"([^"]+)"(?:\s+(?:button|field|box|switch))?\s+is (?:enabled|disabled|on|off|ticked)\s+as\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'record', what: 'state', text: m[1], name: m[2] })],
   [/^check that the last message (contains|does not contain)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkMessage', text: m[2], present: !/not/i.test(m[1]) })],
@@ -144,8 +145,9 @@ const FORMS = [
   // a one-row attendance file is made and uploaded (Attendance Status › Upload Attendance)
   [/^upload attendance for\s+"([^"]+)"\s+with ID\s+"([^"]+)"\s+on\s+"([^"]+)"\s+from\s+"(\d{1,2}:\d{2})"\s+to\s+"(\d{1,2}:\d{2})"\s+in the\s+"([^"]+)"\s+branch\.?$/i,
     (m) => ({ action: 'uploadAttendance', employee: m[1], id: m[2], date: m[3], from: m[4], to: m[5], branch: m[6] })],
-  [/^check that\s+"([^"]+)"\s+(is visible|is shown|appears|is displayed|is not visible|is not shown|does not appear|is not displayed)\.?$/i,
-    (m) => ({ action: 'checkText', text: m[1], visible: !/not/i.test(m[2]) })],
+  // "the name "X"": the WHOLE text of an element must be X — "QA ISTNightFix" does not match "QA ISTNightFix3" (1-Dec-2026)
+  [/^check that\s+(the name\s+|the exact text\s+)?"([^"]+)"\s+(is visible|is shown|appears|is displayed|is not visible|is not shown|does not appear|is not displayed)\.?$/i,
+    (m) => ({ action: 'checkText', text: m[2], exact: !!m[1], visible: !/not/i.test(m[3]) })],
   [re(`^check that (?:the\\s+)?${ORD}"([^"]+)"\\s+(?:field\\s+)?(?:shows|has the value|has)\\s+"([^"]*)"\\.?$`),
     (m) => ({ action: 'checkValue', nth: nth(m[1]), field: m[2], value: m[3] })],
   [/^check that the page address contains\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkUrl', text: m[1] })],

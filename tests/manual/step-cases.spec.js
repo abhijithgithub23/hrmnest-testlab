@@ -536,7 +536,7 @@ async function runStep(page, s, ctx = {}) {
           await expect.poll(() => loadedItems(responses, v(s.source), v(s.who)).length, { timeout: 15_000 }).toBeGreaterThan(0).catch(() => {});
           const vals = [...new Set(loadedItems(responses, v(s.source), v(s.who)).map((x) => fieldOf(x, s.field)))];
           value = vals.length ? vals.join(' / ') : `(no "${s.source}" data for "${s.who}" was loaded)`;
-        } else if (s.what === 'visible') value = (await page.getByText(v(s.text)).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
+        } else if (s.what === 'visible') value = (await (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
         else if (s.what === 'state') {
           const t = v(s.text);
           const el = await firstThere([page.getByRole('button', { name: exactText(t) }), page.getByRole('switch', { name: t }), page.getByRole('checkbox', { name: t }), ...fieldCandidates(page, t)], `"${t}"`);
@@ -558,7 +558,8 @@ async function runStep(page, s, ctx = {}) {
     }
     case 'leaveStatusFilter': return leaveStatusFilter(page, v(s.status));
     case 'checkText': {
-      const loc = page.getByText(v(s.text)).first();
+      // "the name \"X\"": the whole text of an element (QA ISTNightFix ≠ QA ISTNightFix3)
+      const loc = (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first();
       return s.visible ? expect(loc).toBeVisible({ timeout: 20_000 }) : expect(loc).toBeHidden({ timeout: 20_000 });
     }
     case 'checkValue': {
