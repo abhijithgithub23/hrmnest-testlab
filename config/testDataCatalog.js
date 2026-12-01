@@ -123,7 +123,8 @@ const HISTORY = ['Legacy employee', 'Legacy working hours', 'Legacy working hour
   "Admin's past attendance day", "Admin's past check-in time", 'Hours-policy employee past attendance day', 'Hours-policy employee past check-in time',
   'Hours-policy employee hours-leave row', 'Hours-policy employee hours-leave amount', 'Hours-policy employee days-leave row',
   'Overnight missing-punch day (row)', 'Variable overnight auto-close day (row)', 'Variable overnight auto-close next day (row)',
-  'Variable auto-close Unapproved day (row)'];
+  'Variable auto-close Unapproved day (row)',
+  'Disabled QA employee'];   // a QA employee on the Disabled tab (TC-RGN-029); employees are never disabled by a run
 for (const n of HISTORY) if (!CATALOG[n]) CATALOG[n] = { kind: 'history' };
 
 const byLower = new Map(Object.entries(CATALOG).map(([k, v]) => [k.toLowerCase(), { name: k, ...v }]));

@@ -109,15 +109,16 @@ const FORMS = [
   // RECORD (1-Dec-2026): for results that are "undefined: record actual; ruling needed" — the value is written down,
   // never judged. A case with Record steps and no failed check ends as "Recorded – awaiting ruling" (not Passed);
   // after the ruling the Record step is replaced by a Check. The value can also be used later as {name}.
-  [/^record the last message as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'message', name: m[1] })],
-  [/^record (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+  // the name in quotes is free text (e.g. "1 h shift, 2 h break") — it labels the recorded value
+  [/^record the last message as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'message', name: m[1] })],
+  [/^record (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'record', what: 'cell', column: m[1], row: m[2], name: m[3] })],
-  [/^record the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'row', row: m[1], name: m[2] })],
-  [/^record (?:the\s+)?"([^"]+)"\s+(?:field|value)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'field', field: m[1], name: m[2] })],
-  [/^record (?:the\s+)?(?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+field\s+"([\w.]+)"\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+  [/^record the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'row', row: m[1], name: m[2] })],
+  [/^record (?:the\s+)?"([^"]+)"\s+(?:field|value)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'field', field: m[1], name: m[2] })],
+  [/^record (?:the\s+)?(?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+field\s+"([\w.]+)"\s+as\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'record', what: 'data', source: m[1], who: m[2], field: m[3], name: m[4] })],
-  [/^record whether\s+"([^"]+)"\s+is (?:visible|shown)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i, (m) => ({ action: 'record', what: 'visible', text: m[1], name: m[2] })],
-  [/^record whether (?:the\s+)?"([^"]+)"(?:\s+(?:button|field|box|switch))?\s+is (?:enabled|disabled|on|off|ticked)\s+as\s+"([A-Za-z][\w -]*)"\.?$/i,
+  [/^record whether\s+"([^"]+)"\s+is (?:visible|shown)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'visible', text: m[1], name: m[2] })],
+  [/^record whether (?:the\s+)?"([^"]+)"(?:\s+(?:button|field|box|switch))?\s+is (?:enabled|disabled|on|off|ticked)\s+as\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'record', what: 'state', text: m[1], name: m[2] })],
   [/^check that the last message (contains|does not contain)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkMessage', text: m[2], present: !/not/i.test(m[1]) })],
   // Leave › Leave Status (Admin View): the preset "Pending" chip is removed and another status chosen
@@ -205,7 +206,7 @@ const KNOWN_PLACEHOLDER = new RegExp(`^(today|workday)(?:\\s*([+-])\\s*(\\d+))?(
 
 /** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
 function placeholderProblem(line, known = new Set()) {
-  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !DATA_PLACEHOLDER.test(p) && !known.has(p.trim().toLowerCase()));
+  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !DATA_PLACEHOLDER.test(p) && !known.has(p.trim().toLowerCase()) && !known.has(p.trim().toLowerCase().replace(/:(lower|upper)$/, '')));
   return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7}, {today+7:text}, {random}, {data:Name} (data/test-data.json), or a value remembered in an earlier step.` : '';
 }
 
@@ -240,12 +241,13 @@ function readiness(tc = {}) {
   const lines = stepLines(tc.steps);
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
-  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && s.action === 'remember') known.add(s.name.toLowerCase()); return s; });
+  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && (s.action === 'remember' || s.action === 'record')) known.add(s.name.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
   if (!lines.length) problems.push({ message: 'Write the test steps, one per line.', hint: 'Sign in as Employee\nOpen Leave → Apply Leave\nClick the "Submit" button\nCheck that "Leave submitted" is visible' });
   steps.forEach((s, i) => { if (!s.ok) problems.push({ step: i + 1, line: s.line, message: s.problem, hint: s.hint }); });
-  if (lines.length && !steps.some((s) => s.ok && /^check/.test(s.action))) {
+  // a Record step also counts: its case ends "Recorded – awaiting ruling" (results with no pass/fail yet)
+  if (lines.length && !steps.some((s) => s.ok && (/^check/.test(s.action) || s.action === 'record'))) {
     const quoted = (String(tc.expected || '').match(/"([^"]+)"/) || [])[1];
     problems.push({ message: 'No check step: the automatic run could not tell a pass from a fail. Add at least one check from the expected result.',
       hint: `Check that "${quoted || 'the text you expect'}" is visible` });
@@ -292,6 +294,12 @@ function fillPlaceholders(text, now = new Date(), random = String(Math.floor(100
     const dk = (key.match(DATA_PLACEHOLDER) || [])[1];
     if (dk) return Object.prototype.hasOwnProperty.call(data, dk.trim().toLowerCase()) && data[dk.trim().toLowerCase()] !== '' ? data[dk.trim().toLowerCase()] : all;
     if (Object.prototype.hasOwnProperty.call(vars, key.toLowerCase())) return vars[key.toLowerCase()];
+    // a remembered value in lower / upper case, e.g. {code:lower} (a shift code that differs only in case)
+    const cased = key.match(/^(.+?):(lower|upper)$/i);
+    if (cased && Object.prototype.hasOwnProperty.call(vars, cased[1].trim().toLowerCase())) {
+      const val = String(vars[cased[1].trim().toLowerCase()]);
+      return /^lower$/i.test(cased[2]) ? val.toLowerCase() : val.toUpperCase();
+    }
     const d = dateFor(key, now);
     return d ? formatDate(d, (key.match(/:\s*(.+)$/) || [])[1]) : all;
   });
