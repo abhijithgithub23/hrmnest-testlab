@@ -734,6 +734,42 @@ async function apiChecks() {
         // each time ADO verified it (UAT, Ready To Resolve, Closed after QA/New, Verified): one record, never one for a state it stayed verified in
         assert.equal((await bugById(added.body.id)).retests.filter((r) => /Verified in ADO/.test(r.actual_result)).length, 4);
       });
+      await check('automated retest (▶ Run on Bug Retesting): a failing run leaves the bug pending; a passing run verifies it and moves it to UAT in ADO, like Pass by hand', async () => {
+        const added = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: retested by a run', attachments: [PNG('run.png')] });
+        assert.equal(added.status, 200, JSON.stringify(added.body));
+        const line = (await call('POST', '/api/ado/push', { ids: [added.body.id] })).body.results[0];
+        assert.equal(line.ok, true, JSON.stringify(line));
+        const [caseId] = (await bugById(added.body.id)).cases;
+        assert.ok(caseId, 'the bug has no linked case');
+        // a finished retest run, as Test Lab stores it: the bugs it retests first, then its results
+        const finishedRun = async (folder, status) => {
+          fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+          fs.writeFileSync(path.join(reportsDir, folder, 'retest-bugs.json'), JSON.stringify({ bugs: [added.body.id], testerId: tester, testerName: 'Validation' }));
+          fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US13', build: 'not read', phase: 'Retest bug', started: '2026-11-30T12:00:00.000Z',
+            finished: '2026-11-30T12:00:20.000Z', overall: status === 'Passed' ? 'passed' : 'failed', tests: [{ id: caseId, name: 'retest', status, durationSec: 5,
+              ...(status === 'Failed' ? { expected: 'Balance 4', actual: 'Balance 5', steps: ['Open Leave'], failureType: 'Needs review', screenshot: '', video: '' } : {}) }] }));
+          for (let i = 0; i < 40; i++) {   // the run importer stores it within a second or two
+            await wait(250);
+            if (copyDb('SELECT COUNT(*) n FROM executions WHERE run_id = ?', folder).n) break;
+          }
+          await wait(500);
+        };
+        await finishedRun('us13_2026-11-30T12-00-00', 'Failed');
+        let bug = await bugById(added.body.id);
+        assert.equal(bug.pending, true, 'a failed retest run verified the bug'); assert.equal(bug.retests.length, 0);
+        assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'Ready To Work');
+        await finishedRun('us13_2026-11-30T12-05-00', 'Passed');
+        for (let i = 0; i < 20 && !/^sent/.test((await bugById(added.body.id)).retests[0]?.ado_update || ''); i++) await wait(250);   // ADO is told after the results are stored
+        bug = await bugById(added.body.id);
+        assert.equal(bug.pending, false, bug.queue_reason);
+        assert.ok((await call('GET', '/api/bugs?view=verified')).body.some((x) => x.id === bug.id), 'not in the Verified tab');
+        assert.equal(bug.retests.length, 1); assert.equal(bug.retests[0].result, 'Verified'); assert.equal(bug.retests[0].tester_id, tester);
+        assert.match(bug.retests[0].actual_result, /Automated retest passed/); assert.match(bug.retests[0].ado_update, /^sent: ADO #\d+ moved to UAT/);
+        assert.equal(fakeAdo.state.items.get(Number(line.adoId)).fields['System.State'], 'UAT');
+        assert.match((fakeAdo.state.items.get(Number(line.adoId)).comments || []).at(-1) || '', /Retest Verified/);
+        // stored again (e.g. at the next start): nothing is recorded twice
+        assert.equal((await bugById(added.body.id)).retests.length, 1);
+      });
       // ---------- stage 3: retest results to ADO (pushed bugs only) ----------
       const retest = (bugId, result, extra = {}) => call('POST', `/api/bugs/${bugId}/retests`, { environment: 'US13', result, actual_result: `validation: ${result}`, ...extra });
       const comments = (adoId) => fakeAdo.state.items.get(Number(adoId)).comments || [];

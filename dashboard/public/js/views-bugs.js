@@ -63,7 +63,9 @@ TL.views.retest = async (root, _rest, params) => {
       const linked = new Set(chosen.flatMap((b) => b.cases));
       const auto = (await automatedCases()).filter((c) => linked.has(c.id)).map((c) => c.id);
       if (!auto.length) return toast(`None of the ${chosen.length} selected bug(s) has an automated test case yet — use "Retest selected" to record results by hand.`, true);
-      startRun({ caseIds: auto, label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}` });
+      // retestBugs: when the run is stored, a bug whose linked cases all passed is verified (and moves to UAT in ADO)
+      startRun({ caseIds: auto, retestBugs: chosen.filter((b) => b.cases.some((c) => auto.includes(c))).map((b) => b.id),
+        label: `Retest ${chosen.length} bug(s): ${chosen.slice(0, 3).map((b) => b.ado_id || b.id).join(', ')}${chosen.length > 3 ? '…' : ''}` });
     });
     $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load, ado));
     $('#bulkPush')?.addEventListener('click', () => openPushToAdo({ ids: selected().map((b) => b.id) }, load));
@@ -91,7 +93,8 @@ TL.views.retest = async (root, _rest, params) => {
     $('#runPending').textContent = auto.length ? `▶ Run retests on ${envName()} (${auto.length} automated)` : 'No automated retest cases yet';
     $('#runPending').disabled = !auto.length;
     $('#runPending').title = auto.length ? 'Runs the automated cases linked to bugs waiting for a retest' : 'Link automated test cases to pending bugs to run them here';
-    $('#runPending').addEventListener('click', () => startRun({ caseIds: auto, label: 'Bug retests' }));
+    $('#runPending').addEventListener('click', () => startRun({ caseIds: auto, label: 'Bug retests',
+      retestBugs: pending.filter((x) => x.cases.some((c) => auto.includes(c))).map((x) => x.id) }));
   }
   $('#addBug')?.addEventListener('click', () => openBugForm(load));
   $('#pushAll')?.addEventListener('click', () => openPushToAdo({ all: true }, load));
@@ -221,7 +224,7 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
     const auto = (await automatedCases()).filter((c) => b.cases.includes(c.id)).map((c) => c.id);
     if (auto.length) {
       $('#runLinked').classList.remove('hidden'); $('#runLinked').textContent = `▶ Run ${auto.length} linked automated case(s)`;
-      $('#runLinked').addEventListener('click', () => startRun({ caseIds: auto, label: `Retest bug ${b.ado_id || b.id}` }));
+      $('#runLinked').addEventListener('click', () => startRun({ caseIds: auto, label: `Retest bug ${b.ado_id || b.id}`, retestBugs: [b.id] }));
     }
   }
   $('#linkCase')?.addEventListener('click', () => openModal(`Link a test case to bug ${b.ado_id || b.id}`, `<label>Test Case ID<input name="case_id" required placeholder="e.g. SAN-AT-002" list="caseIds"></label><p class="muted">The case must already exist (no duplicates are created).</p>`, {

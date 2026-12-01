@@ -132,7 +132,63 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
   if (bugs.length) {
     try { fs.writeFileSync(path.join(REPORTS_DIR, runId, 'failures.json'), JSON.stringify(bugs, null, 2)); } catch { /* report folder may be read-only */ }
   }
+  try { recordAutomatedRetests(runId, s, env, buildId); } catch (err) { console.error(`Retest results of run ${runId} not recorded:`, err.message); }
   return stored;
+}
+
+// ---------- automated bug retests (tester's report, 30-Nov-2026) ----------
+// "▶ Run retests", "▶ Run selected" and a bug's "▶ Run linked" on Bug Retesting start an automated run of the
+// bugs' linked cases. The run keeps which bugs it retests (retest-bugs.json in its folder). When its results
+// are stored, a bug still waiting for a retest whose linked cases all passed gets a Verified retest, exactly
+// like "Retest → Pass / Verified" by hand: it moves to the Verified tab, its cases join Regression, and a bug
+// pushed to ADO moves to UAT there (with the tester's own ADO connection). A failing case goes to Failed cases
+// as before, where the tester decides; the bug stays in Pending retests.
+const RETEST_FILE = 'retest-bugs.json';
+
+/** Keeps which bugs a run retests and who started it (read when its results are stored). */
+function writeRetestPlan(runId, bugIds, user) {
+  const ids = [...new Set([].concat(bugIds || []).map(Number).filter((id) => id > 0 && get('SELECT 1 FROM bugs WHERE id = ?', id)))];
+  if (!ids.length) return [];
+  const file = path.join(REPORTS_DIR, runId, RETEST_FILE);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ bugs: ids, testerId: user.id ?? null, testerName: user.name || '' }, null, 2));
+  return ids;
+}
+
+function recordAutomatedRetests(runId, summary, env, buildId) {
+  const file = path.join(REPORTS_DIR, runId, RETEST_FILE);
+  if (!fs.existsSync(file)) return;
+  const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const { retestDecision, addToSuites } = require('../workflow');
+  const { userFromTester } = require('../auth');
+  const { sendRetestToAdo, isPushed } = require('../adoRetest');
+  const user = userFromTester(plan.testerId, env);
+  const tester = { ...user, name: user.id ? user.name : (plan.testerName || 'Automation') };
+  const results = new Map((summary.tests || []).filter((t) => t.id).map((t) => [t.id, t.status]));
+  const build = buildId ? get('SELECT * FROM builds WHERE id = ?', buildId) : null;
+  for (const bugId of plan.bugs || []) {
+    const bug = get('SELECT * FROM bugs WHERE id = ?', bugId);
+    if (!bug || !retestDecision(bug).pending) continue;                                    // verified meanwhile
+    if (get('SELECT 1 FROM retests WHERE bug_id = ? AND remarks LIKE ?', bug.id, `%run ${runId}%`)) continue;   // stored before
+    const cases = all('SELECT case_id FROM bug_cases WHERE bug_id = ?', bug.id).map((c) => c.case_id);
+    const ran = cases.filter((c) => ['Passed', 'Failed'].includes(results.get(c)));
+    if (!ran.length || ran.some((c) => results.get(c) !== 'Passed')) continue;            // not run, or failed: Failed cases decides
+    const retestId = run(`INSERT INTO retests (bug_id, case_id, build_id, environment, tester_id, result, actual_result, remarks, ado_rev_at_retest, ado_state_at_retest)
+                          VALUES (?, ?, ?, ?, ?, 'Verified', ?, ?, ?, ?)`, bug.id, ran.join(', '), build?.id ?? null, env, user.id ?? null,
+    `Automated retest passed: ${ran.join(', ')}.`, `Automated retest, run ${runId}`, bug.ado_rev || 0, bug.ado_state || '').lastInsertRowid;
+    const regression = addToSuites(bug, cases, build?.build_number || '?', user.id ?? null, ['Regression']);
+    audit(tester, 'retest.record', 'bug', bug.id, { result: 'Verified', build: build?.build_number || '', automated: runId, regression });
+    // a bug pushed to ADO: Verified → UAT there, with the tester's own connection (as the manual retest does)
+    if (isPushed(bug) && can(user, 'ado.write')) {
+      sendRetestToAdo(tester, bug.id, retestId)
+        .then((ado) => audit(tester, ado?.sent ? 'ado.retest' : 'ado.retest-not-sent', 'bug', bug.id, { ado_id: bug.ado_id, result: 'Verified', state: ado?.state || '', message: ado?.message || '' }))
+        .catch((err) => run('UPDATE retests SET ado_update = ? WHERE id = ?', `not sent: ${err.message}`, retestId));
+    } else {
+      run('UPDATE retests SET ado_update = ? WHERE id = ?', isPushed(bug)
+        ? 'not sent: the tester who started the run may not send retest results to ADO (permission ado.write).'
+        : `prepared: Retest Verified on ${env} build ${build?.build_number || '?'} by automation: ${ran.join(', ')} passed`, retestId);
+    }
+  }
 }
 
 // Several runs can go at the same time — one per environment (e.g. Smoke on US13
@@ -365,6 +421,8 @@ function startRun(user, body) {
     fs.writeFileSync(file, JSON.stringify(written.map((c) => ({ id: c.id, scenario: c.scenario, steps: c.steps, expected: c.expected, phase: runPhase(c) })), null, 2));
     childEnv.STEP_CASES_FILE = file;
   }
+  // a retest from Bug Retesting: the bugs it retests (their results become retests when the run is stored)
+  const retestBugs = body.retestBugs ? writeRetestPlan(runId, body.retestBugs, user) : [];
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
@@ -383,7 +441,7 @@ function startRun(user, body) {
     }
   });
   audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, organisation: runOrg || '(no saved login: .env)', logins: Object.keys(testerLogins).filter((k) => k.endsWith('_USER')).map((k) => k.replace('_USER', '')).join(', ') || '.env' });   // names only, never passwords
-  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers };
+  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs };
 }
 
 // ---------- browser types ----------
