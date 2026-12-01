@@ -494,6 +494,22 @@ async function apiChecks() {
       const { readiness } = require('../utils/caseSteps');
       const fin = readiness({ expected: 'x', steps: '1. Sign in as Admin\n2. Check that "A" is visible\nFinally:\n3. Click the "Update" button\n4. Finally' });
       assert.equal(fin.ready, true); assert.deepEqual(fin.steps.map((s) => s.action), ['signIn', 'checkText', 'finally', 'click', 'finally']);
+      // switches by label, the nth of same-named fields, type-to-choose, remembered values, loaded data, upload, named sign-in
+      const act = (l) => parseStep(l, new Set(['h'])).action;
+      assert.equal(act('Tick the "Enable night shifts" box'), 'setToggle'); assert.equal(parseStep('Switch off the "X" switch').on, false);
+      assert.equal(act('Check that the "Enable night shifts" switch is on'), 'checkToggle');
+      assert.equal(parseStep('Pick the date "{today}" in the 2nd "Pick a Date" field').nth, 1);
+      assert.equal(act('Search for "Neeraja ann" in the "Employee" field and choose it'), 'searchChoose');
+      assert.equal(act('Remember the "Hours Worked" of the row with "Neeraja ann" as "h"'), 'remember');
+      assert.equal(act('Check that the "Total Hours" of the row with "Neeraja ann" shows "{h}"'), 'checkCell');
+      assert.equal(act('Check that the loaded "branches" data contains ""time_zone":"+07:00""'), 'checkData');
+      assert.equal(act('Upload attendance for "Neeraja ann" with ID "772" on "{today}" from "09:00" to "17:00" in the "QA UK" branch'), 'uploadAttendance');
+      assert.equal(parseStep('Sign in as "QA ISTVariable"').name, 'QA ISTVariable'); assert.equal(act('Sign in as Admin'), 'signIn');
+      // a remembered value only counts after the step that remembers it
+      const order = readiness({ expected: 'x', steps: '1. Check that the row with "A" shows "{h}"\n2. Remember the "B" field as "h"\n3. Check that the row with "C" shows "{h}"' });
+      assert.deepEqual(order.problems.map((p) => p.step), [1]);
+      const { fillPlaceholders } = require('../utils/caseSteps');
+      assert.equal(fillPlaceholders('{today+6:text}|{today+6:dd-mm-yyyy}|{h}', new Date(2026, 11, 1), '1', { h: '8.5' }), 'Mon Dec 07 2026|07-12-2026|8.5');
       const zones = ['(UTC+05:30) Asia/Kolkata', '(UTC+07:00) Asia/Bangkok', '(UTC-08:00) America/Los_Angeles', '(UTC+00:00) Europe/London'];
       const now = new Date('2026-12-01T07:10:00Z');
       const bkk = pickZone(zones, '14:05', { now, fromOffset: 330 });

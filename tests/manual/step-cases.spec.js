@@ -16,6 +16,7 @@ const { readiness, fillPlaceholders, dateValue } = require('../../utils/caseStep
 const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime');
 const { logCleanup } = require('../../utils/timeTravel');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
+const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
@@ -26,10 +27,11 @@ const cases = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'ut
 const exactText = (t) => new RegExp(`^\\s*${String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
 
 /** The first of several ways to find something that is actually on the page. */
-async function firstThere(candidates, what) {
+async function firstThere(candidates, what, nth = 0) {
   for (const loc of candidates) {
     if (await loc.count().catch(() => 0)) {
-      const visible = loc.filter({ visible: true }).first();
+      // nth: "the 2nd "Pick a Date" field" — the nth visible match, in screen order
+      const visible = loc.filter({ visible: true }).nth(nth);
       if (await visible.count().catch(() => 0)) return visible;
     }
   }
@@ -70,6 +72,28 @@ async function signIn(page, role) {
   await dash.waitUntilLoaded();
   const b = await dash.readBuildNumber().catch(() => '');
   if (b) build(b);
+}
+
+/** Signs in with one of the tester's saved logins by its HRMNest name (Test Lab passes them as <ENV>_NAMED_n_*). */
+async function signInNamed(page, name) {
+  const prefix = String(process.env.ENV || 'us13').toUpperCase();
+  const want = String(name).trim().toLowerCase();
+  const n = Object.keys(process.env).map((k) => (k.match(new RegExp(`^${prefix}_NAMED_(\\d+)_NAME$`)) || [])[1]).filter(Boolean)
+    .find((i) => String(process.env[`${prefix}_NAMED_${i}_NAME`]).trim().toLowerCase() === want);
+  if (!n) {
+    failureType('Test-data issue', `no saved login named "${name}" for this server — add it in My HRMNest logins (Check again reads its name)`);
+    throw new Error(`No saved login named "${name}"`);
+  }
+  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+    await page.context().clearCookies();
+  }
+  const login = new LoginPage(page);
+  await login.open();
+  await login.login(process.env[`${prefix}_NAMED_${n}_USER`], process.env[`${prefix}_NAMED_${n}_PASSWORD`]);
+  const dash = new DashboardPage(page);
+  await dash.waitUntilLoaded();
+  say('Signed in as', name);
 }
 
 // ---------- clock cases without waiting for IST (tester, 1-Dec-2026) ----------
@@ -204,9 +228,53 @@ async function rowOrCard(page, text) {
   return label.locator('xpath=ancestor::div[3]');
 }
 
-/** Runs one parsed step. */
-async function runStep(page, s, random, changes = []) {
-  const v = (x) => fillPlaceholders(x, new Date(), random);   // one {random} per case, so a name typed twice matches
+/** The topmost open window (dialog / drawer), if any — searched before the page. */
+async function topDialog(page) {
+  const top = page.locator('[role="alertdialog"], [role="dialog"]').filter({ visible: true }).last();
+  return (await top.count().catch(() => 0)) ? top : null;
+}
+
+/** A field, or the nth of several with the same name. "Pick a Date" buttons show the date once picked, so both count. */
+async function findField(page, field, nth = 0) {
+  if (/^pick a date$/i.test(String(field).trim())) {
+    const scope = (await topDialog(page)) || page;
+    return firstThere([scope.getByRole('button', { name: /^\s*(Pick a Date|\d{2}\/\d{2}\/\d{4})\s*$/i })], `The ${nth ? `${nth + 1}. ` : ''}"Pick a Date" field`, nth);
+  }
+  return firstThere(fieldCandidates(page, field), `The ${nth ? `${nth + 1}. ` : ''}"${field}" field`, nth);
+}
+
+/** A switch or tick box by its label: its accessible name, else the first switch / box after the label text (as the page objects do). */
+async function toggleFor(page, label) {
+  return firstThere([page.getByRole('switch', { name: exactText(label) }), page.getByRole('checkbox', { name: exactText(label) }),
+    page.getByRole('switch', { name: label }), page.getByRole('checkbox', { name: label }),
+    page.getByText(label).first().locator('xpath=following::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]'),
+    page.getByText(label).first().locator('xpath=preceding::*[@role="switch" or @role="checkbox" or (self::input and @type="checkbox")][1]')], `The "${label}" switch or box`);
+}
+async function isOn(el) {
+  return el.evaluate((e) => e.getAttribute('aria-checked') === 'true' || e.getAttribute('data-state') === 'checked' || (e.tagName === 'INPUT' && e.checked));
+}
+
+/** The text in one column of the table row that shows `row` (or, in a card, next to the column's label). */
+async function cellText(page, row, column) {
+  const header = page.locator('th, [role="columnheader"]').filter({ hasText: exactText(column) }).filter({ visible: true }).first();
+  if (await header.count().catch(() => 0)) {
+    const index = await header.evaluate((h) => [...h.parentElement.children].indexOf(h));
+    // the row in the SAME table as the header (a page may show several tables with the same names)
+    const table = header.locator('xpath=ancestor::*[self::table or @role="table" or @role="grid"][1]');
+    const tr = table.locator('tr, [role="row"]').filter({ hasText: row }).filter({ visible: true }).first();
+    if (!(await tr.count().catch(() => 0))) throw new Error(`No row with "${row}" in the table with the column "${column}"`);
+    return (await tr.locator('td, [role="cell"], [role="gridcell"]').nth(index).innerText()).trim();
+  }
+  const card = await rowOrCard(page, row);
+  const label = card.getByText(exactText(column)).first();
+  if (!(await label.count().catch(() => 0))) throw new Error(`No column or label "${column}" for the row with "${row}"`);
+  return (await label.locator('xpath=..').innerText()).replace(column, '').replace(/^[\s:]+/, '').trim();
+}
+
+/** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
+async function runStep(page, s, ctx = {}) {
+  const { random, changes = [], vars = {}, responses = [] } = ctx;
+  const v = (x) => fillPlaceholders(x, new Date(), random, vars);   // one {random} per case; remembered values as {name}
   switch (s.action) {
     case 'signIn': return signIn(page, s.role);
     case 'open': return page.goto(s.url, { waitUntil: 'domcontentloaded' });
@@ -229,34 +297,99 @@ async function runStep(page, s, random, changes = []) {
         sc.getByRole('button', { name: exactText(t) }), sc.getByRole('link', { name: exactText(t) }),
         sc.locator('[cmdk-item], [role="option"], [role="tab"], [role="menuitem"]').filter({ hasText: exactText(t) }), sc.getByText(exactText(t)),
         ...(sc === page ? [page.getByText(t)] : [])]);
-      const el = await firstThere(candidates, `"${t}"${s.role && s.role !== 'text' ? ` (${s.role})` : ''}`);
+      if (/^pick a date$/i.test(t)) return (await findField(page, t, s.nth || 0)).click();
+      const el = await firstThere(candidates, `"${t}"${s.role && s.role !== 'text' ? ` (${s.role})` : ''}`, s.nth || 0);
       return el.click();
     }
     case 'enter': {
-      const el = await firstThere(fieldCandidates(page, s.field), `The "${s.field}" field`);
+      const el = await findField(page, s.field, s.nth || 0);
       await el.fill('');
       return el.fill(v(s.value));
     }
     case 'choose': {
-      const el = await firstThere(fieldCandidates(page, s.field), `The "${s.field}" field`);
+      const el = await findField(page, s.field, s.nth || 0);
       const value = v(s.value);
       if (await el.evaluate((e) => e.tagName === 'SELECT').catch(() => false)) return el.selectOption({ label: value });
       await el.click();
       const option = await firstThere([page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: exactText(value) }), page.getByText(exactText(value))], `The option "${value}" in "${s.field}"`);
       return option.click();
     }
+    case 'searchChoose': {
+      // a list with its own search box (e.g. the Employee picker): open it, type, choose the option.
+      // The open window and the main area are searched first, so a sidebar item with the same name is not taken.
+      const value = v(s.value);
+      const dlg = await topDialog(page);
+      const scopes = [...(dlg ? [dlg] : []), page.locator('main'), page];
+      let el = null;
+      for (const sc of scopes) { el = await firstThere(fieldCandidates(sc, s.field), `The "${s.field}" field`, s.nth || 0).catch(() => null); if (el) break; }
+      if (!el) el = await findField(page, s.field, s.nth || 0);
+      await el.click();
+      await page.waitForTimeout(500);
+      const box = page.locator('[cmdk-input], [role="listbox"] input, [role="dialog"] input[placeholder*="earch" i], [data-radix-popper-content-wrapper] input, input[placeholder*="earch" i]').filter({ visible: true }).last();
+      if (await box.count().catch(() => 0)) await box.fill(value); else await page.keyboard.type(value, { delay: 40 });
+      await page.waitForTimeout(1500);
+      const option = await firstThere([page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: exactText(value) }),
+        page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: value })], `The option "${value}" in "${s.field}"`);
+      return option.click();
+    }
     case 'pickDate': {
-      const date = dateValue(s.value);
+      const date = dateValue(v(s.value)) || dateValue(s.value);
       if (!date) throw new Error(`"${s.value}" is not a date (use {workday+7} or dd/mm/yyyy)`);
-      const opener = await firstThere(fieldCandidates(page, s.field), `The "${s.field}" field`);
+      const opener = await findField(page, s.field, s.nth || 0);
       return pickDate(page, opener, date);
     }
+    case 'setToggle': {
+      const el = await toggleFor(page, v(s.label));
+      if ((await isOn(el)) !== s.on) await el.click();
+      return expect.poll(() => isOn(el), { timeout: 10_000, message: `"${s.label}" should be ${s.on ? 'on' : 'off'}` }).toBe(s.on);
+    }
+    case 'checkToggle': {
+      const el = await toggleFor(page, v(s.label));
+      return expect.poll(() => isOn(el), { timeout: 20_000, message: `"${s.label}" should be ${s.on ? 'on' : 'off'}` }).toBe(s.on);
+    }
+    case 'remember': {
+      const value = s.column ? await cellText(page, v(s.row), v(s.column))
+        : await (await findField(page, v(s.field))).evaluate((e) => ('value' in e && e.value !== undefined && e.tagName !== 'BUTTON' ? e.value : e.innerText) || '');
+      vars[s.name.toLowerCase()] = String(value).trim();
+      say('Remembered', `{${s.name}} = "${String(value).trim()}"`);
+      return;
+    }
+    case 'checkCell': {
+      const want = v(s.text);
+      await expect.poll(async () => (await cellText(page, v(s.row), v(s.column)).catch(() => '')).includes(want), { timeout: 20_000,
+        message: `"${s.column}" of the row with "${s.row}" should ${s.present ? '' : 'not '}show "${want}"` }).toBe(s.present);
+      return;
+    }
+    case 'checkData': {
+      // the data the page loaded from HRMNest (its own read calls, captured during the case) — no extra call is made
+      const key = v(s.source).toLowerCase(); const want = v(s.text);
+      const matching = () => responses.filter((r) => r.url.toLowerCase().includes(key));
+      await expect.poll(() => matching().length, { timeout: 20_000, message: `No "${s.source}" data was loaded by the page — open the page that shows it first` }).toBeGreaterThan(0);
+      const found = matching().some((r) => r.body.includes(want));
+      say('Loaded data', `${matching().length} "${s.source}" response(s); "${want}" ${found ? 'found' : 'not found'}.`);
+      return expect(found, `the loaded "${s.source}" data should ${s.present ? '' : 'not '}contain "${want}"`).toBe(s.present);
+    }
+    case 'uploadAttendance': {
+      // one row: Date, Employee Name, Employee ID, Check-In, Check-Out (the format the upload takes; see utils/timeTravel.js)
+      const date = dateValue(v(s.date)) || dateValue(s.date);
+      if (!date) throw new Error(`"${s.date}" is not a date`);
+      const p2 = (n) => String(n).padStart(2, '0');
+      const file = test.info().outputPath(`attendance-${Date.now()}.csv`);
+      require('fs').writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${p2(date.getDate())}/${p2(date.getMonth() + 1)}/${String(date.getFullYear()).slice(2)},${v(s.employee)},${v(s.id)},${s.from.padStart(5, '0')}:00,${s.to.padStart(5, '0')}:00\r\n`);
+      const status = new AttendanceStatusPage(page);
+      await status.open();
+      const r = await status.upload({ date, branch: v(s.branch), file });
+      say('Upload', `${r.api}; message "${r.toast || 'none'}"${r.rowError ? `; row error "${r.rowError}"` : ''}.`);
+      if (!r.status) throw new Error('The upload request was not seen');
+      return;
+    }
+    case 'signInNamed': return signInNamed(page, v(s.name));
     case 'checkText': {
       const loc = page.getByText(v(s.text)).first();
       return s.visible ? expect(loc).toBeVisible({ timeout: 20_000 }) : expect(loc).toBeHidden({ timeout: 20_000 });
     }
     case 'checkValue': {
-      const el = await firstThere(fieldCandidates(page, s.field), `The "${s.field}" field`);
+      const el = await findField(page, s.field, s.nth || 0);
       return expect(el).toHaveValue(new RegExp(String(v(s.value)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     }
     case 'checkUrl': return expect(page).toHaveURL(new RegExp(String(v(s.text)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -299,6 +432,14 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       }
       const random = String(Math.floor(1000 + Math.random() * 9000));
       const changes = [];          // branch time zones and employee moves made by this case — undone at the end
+      // values remembered by "Remember … as "x"", and the HRMNest data the page loads (for "Check that the loaded … data")
+      const ctx = { random, changes, vars: {}, responses: [] };
+      page.on('response', async (res) => {
+        try {
+          if (!/\/v4\//.test(res.url()) || !['xhr', 'fetch'].includes(res.request().resourceType()) || ctx.responses.length > 400) return;
+          ctx.responses.push({ url: res.url(), status: res.status(), body: (await res.text()).slice(0, 2_000_000) });
+        } catch { /* a response without a body */ }
+      });
       // a clock case signs in several times and saves twice more to put things back: more time than the usual 5 min
       // and long waits ("Wait 10 minutes") are added on top
       const waited = r.steps.filter((s) => s.action === 'wait').reduce((t, s) => t + s.seconds * 1000, 0);
@@ -312,7 +453,7 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       try {
         for (const s of main) {
           await test.step(s.line, async () => {
-            try { await runStep(page, s, random, changes); } catch (err) {
+            try { await runStep(page, s, ctx); } catch (err) {
               // a check that did not pass = what the tester expected did not happen
               if (/^check/.test(s.action) && !test.info().annotations.some((a) => a.type === 'Failure type')) {
                 failureType('Application defect (to confirm)', `the check "${s.line}" did not pass`);
@@ -326,7 +467,7 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
         let putBackError = null;
         for (const s of putBack) {
           await test.step(`Finally: ${s.line}`, async () => {
-            try { await runStep(page, s, random, changes); } catch (err) {
+            try { await runStep(page, s, ctx); } catch (err) {
               putBackError = putBackError || err;
               say('Not put back', `${s.line}: ${String(err.message).split('\n')[0]}`);
               logCleanup(`${c.id}: the put-back step "${s.line}" failed — please check and do it by hand.`);

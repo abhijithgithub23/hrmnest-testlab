@@ -40,9 +40,17 @@
 const ROLES = { admin: 'admin', employee: 'employee' };
 const CLICK_ROLES = { button: 'button', link: 'link', tab: 'tab', option: 'option', checkbox: 'checkbox', 'menu item': 'menuitem', menu: 'menuitem', icon: 'button', text: 'text' };
 
+// "the 2nd "Pick a Date" field": which of several controls with the same name (0-based; 0 when not said)
+const ORD = '(?:(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\\s+)?';
+const ORDINALS = { first: 0, '1st': 0, second: 1, '2nd': 1, third: 2, '3rd': 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4 };
+const nth = (word) => ORDINALS[String(word || '').toLowerCase()] || 0;
+const re = (source) => new RegExp(source, 'i');
+
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
   [/^sign in as (?:the |an? )?(admin|employee)\b\.?$/i, (m) => ({ action: 'signIn', role: ROLES[m[1].toLowerCase()] })],
+  // one of the tester's saved logins by its HRMNest name, e.g. Sign in as "QA ISTVariable" (My HRMNest logins)
+  [/^sign in as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'signInNamed', name: m[1] })],
   // the steps after this line always run at the end of the case — also when a step failed — to put back what it changed
   [/^(?:finally|at the end|always at the end|clean[- ]?up|put back)\s*:?$/i, () => ({ action: 'finally' })],
   // before "Open …", which would otherwise not match these anyway
@@ -58,18 +66,40 @@ const FORMS = [
   // an icon with no text (lucide icon name, e.g. "pencil", "trash", "funnel", "chevron-right"), optionally in one row or card
   [/^click (?:on )?(?:the )?"([^"]+)"\s+icon(?:\s+(?:in|on) the (?:row|card|line) with\s+"([^"]+)")?\.?$/i,
     (m) => ({ action: 'clickIcon', icon: m[1], within: m[2] || '' })],
-  [/^click (?:on )?(?:the )?"([^"]+)"(?:\s+(button|link|tab|menu item|menu|option|checkbox|icon|text))?\.?$/i,
-    (m) => ({ action: 'click', text: m[1], role: CLICK_ROLES[(m[2] || '').toLowerCase()] || '' })],
-  [/^(?:enter|type|fill in)\s+"([^"]*)"\s+(?:in|into)\s+(?:the\s+)?"([^"]+)"(?:\s+(?:field|box|input))?\.?$/i,
-    (m) => ({ action: 'enter', value: m[1], field: m[2] })],
-  [/^(?:choose|select)\s+"([^"]+)"\s+(?:in|from)\s+(?:the\s+)?"([^"]+)"(?:\s+(?:field|list|dropdown|drop-down|box))?\.?$/i,
-    (m) => ({ action: 'choose', value: m[1], field: m[2] })],
-  [/^pick (?:the )?date\s+"([^"]+)"\s+in\s+(?:the\s+)?"([^"]+)"(?:\s+(?:field|box))?\.?$/i,
-    (m) => ({ action: 'pickDate', value: m[1], field: m[2] })],
+  // two controls with the same name (e.g. two "Pick a Date" buttons): "the 2nd "Pick a Date" field" — by order on screen
+  [re(`^click (?:on )?(?:the )?${ORD}"([^"]+)"(?:\\s+(button|link|tab|menu item|menu|option|checkbox|icon|text))?\\.?$`),
+    (m) => ({ action: 'click', nth: nth(m[1]), text: m[2], role: CLICK_ROLES[(m[3] || '').toLowerCase()] || '' })],
+  [re(`^(?:enter|type|fill in)\\s+"([^"]*)"\\s+(?:in|into)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|box|input))?\\.?$`),
+    (m) => ({ action: 'enter', value: m[1], nth: nth(m[2]), field: m[3] })],
+  // a list you type into to find the option (e.g. the Employee picker): the text is typed, then the option chosen
+  [re(`^search (?:for\\s+)?"([^"]+)"\\s+in\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|box))?(?:\\s+and choose it)?\\.?$`),
+    (m) => ({ action: 'searchChoose', value: m[1], nth: nth(m[2]), field: m[3] })],
+  [re(`^(?:choose|select)\\s+"([^"]+)"\\s+(?:in|from)\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|list|dropdown|drop-down|box))?\\.?$`),
+    (m) => ({ action: 'choose', value: m[1], nth: nth(m[2]), field: m[3] })],
+  [re(`^pick (?:the )?date\\s+"([^"]+)"\\s+in\\s+(?:the\\s+)?${ORD}"([^"]+)"(?:\\s+(?:field|box|button))?\\.?$`),
+    (m) => ({ action: 'pickDate', value: m[1], nth: nth(m[2]), field: m[3] })],
+  // a switch or tick box, found by its label (as the page objects do); clicked only when it is not already so
+  [/^(tick|untick|switch on|switch off|turn on|turn off)\s+(?:the\s+)?"([^"]+)"(?:\s+(?:box|checkbox|tick box|switch|toggle))?\.?$/i,
+    (m) => ({ action: 'setToggle', label: m[2], on: /^(tick|switch on|turn on)$/i.test(m[1]) })],
+  [/^check that (?:the\s+)?"([^"]+)"\s+(?:box|checkbox|tick box|switch|toggle)\s+is\s+(on|off|ticked|unticked|checked|unchecked)\.?$/i,
+    (m) => ({ action: 'checkToggle', label: m[1], on: /^(on|ticked|checked)$/i.test(m[2]) })],
+  // a value kept for later steps: {name} in any later step is replaced by it (e.g. hours on two report pages)
+  [/^remember (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+as\s+"([A-Za-z][\w-]*)"\.?$/i,
+    (m) => ({ action: 'remember', column: m[1], row: m[2], name: m[3] })],
+  [/^remember (?:the\s+)?"([^"]+)"\s+(?:field|value)\s+as\s+"([A-Za-z][\w-]*)"\.?$/i,
+    (m) => ({ action: 'remember', field: m[1], name: m[2] })],
+  [/^check that (?:the\s+)?"([^"]+)"\s+(?:of|in) the (?:row|card|line) with\s+"([^"]+)"\s+(shows|does not show)\s+"([^"]*)"\.?$/i,
+    (m) => ({ action: 'checkCell', column: m[1], row: m[2], text: m[4], present: !/not/i.test(m[3]) })],
+  // what the page loaded from HRMNest (read-only — no extra call is made), e.g. a branch's stored time zone
+  [/^check that the (?:loaded\s+)?"([^"]+)"\s+data\s+(contains|does not contain)\s+"(.+)"\.?$/i,
+    (m) => ({ action: 'checkData', source: m[1], text: m[3], present: !/not/i.test(m[2]) })],
+  // a one-row attendance file is made and uploaded (Attendance Status › Upload Attendance)
+  [/^upload attendance for\s+"([^"]+)"\s+with ID\s+"([^"]+)"\s+on\s+"([^"]+)"\s+from\s+"(\d{1,2}:\d{2})"\s+to\s+"(\d{1,2}:\d{2})"\s+in the\s+"([^"]+)"\s+branch\.?$/i,
+    (m) => ({ action: 'uploadAttendance', employee: m[1], id: m[2], date: m[3], from: m[4], to: m[5], branch: m[6] })],
   [/^check that\s+"([^"]+)"\s+(is visible|is shown|appears|is displayed|is not visible|is not shown|does not appear|is not displayed)\.?$/i,
     (m) => ({ action: 'checkText', text: m[1], visible: !/not/i.test(m[2]) })],
-  [/^check that (?:the\s+)?"([^"]+)"\s+(?:field\s+)?(?:shows|has the value|has)\s+"([^"]*)"\.?$/i,
-    (m) => ({ action: 'checkValue', field: m[1], value: m[2] })],
+  [re(`^check that (?:the\\s+)?${ORD}"([^"]+)"\\s+(?:field\\s+)?(?:shows|has the value|has)\\s+"([^"]*)"\\.?$`),
+    (m) => ({ action: 'checkValue', nth: nth(m[1]), field: m[2], value: m[3] })],
   [/^check that the page address contains\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkUrl', text: m[1] })],
   // a greyed-out control, e.g. Check that the "Generate" button is disabled
   [/^check that (?:the\s+)?"([^"]+)"(?:\s+(button|field|tab|option|checkbox|link))?\s+is\s+(disabled|greyed out|not enabled|enabled|not disabled)\.?$/i,
@@ -118,22 +148,25 @@ function stepLines(text) {
 }
 
 const PLACEHOLDER = /\{([^}]*)\}/g;
-const KNOWN_PLACEHOLDER = /^(today|workday)(?:\s*([+-])\s*(\d+))?$|^random$/i;
+// {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
+// {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
+const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text'];
+const KNOWN_PLACEHOLDER = new RegExp(`^(today|workday)(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?$|^random$`, 'i');
 
-/** Problems with {…} test data placeholders in one step ('' when fine). */
-function placeholderProblem(line) {
-  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()));
-  return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7} or {random}.` : '';
+/** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
+function placeholderProblem(line, known = new Set()) {
+  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !known.has(p.trim().toLowerCase()));
+  return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7}, {today+7:text}, {random}, or a value remembered in an earlier step.` : '';
 }
 
 /** One step → { line, ok, action?, problem?, hint? } */
-function parseStep(line) {
+function parseStep(line, known = new Set()) {
   for (const [re, make] of FORMS) {
     const m = line.match(re);
     if (!m) continue;
     const action = make(m);
     if (!action) break;
-    const problem = placeholderProblem(line);
+    const problem = placeholderProblem(line, known);
     return problem ? { line, ok: false, problem } : { line, ok: true, ...action };
   }
   const first = (line.toLowerCase().match(/^[a-z]+/) || [''])[0];
@@ -150,7 +183,9 @@ function parseStep(line) {
  */
 function readiness(tc = {}) {
   const lines = stepLines(tc.steps);
-  const steps = lines.map(parseStep);
+  // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
+  const known = new Set();
+  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && s.action === 'remember') known.add(s.name.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
   if (!lines.length) problems.push({ message: 'Write the test steps, one per line.', hint: 'Sign in as Employee\nOpen Leave → Apply Leave\nClick the "Submit" button\nCheck that "Leave submitted" is visible' });
@@ -174,19 +209,32 @@ function readiness(tc = {}) {
 // ---------- test data placeholders (used when the steps run) ----------
 const pad = (n) => String(n).padStart(2, '0');
 function dateFor(token, now = new Date()) {
-  const m = String(token).trim().match(/^(today|workday)(?:\s*([+-])\s*(\d+))?$/i);
+  const m = String(token).trim().replace(/\s*:.*$/, '').match(/^(today|workday)(?:\s*([+-])\s*(\d+))?$/i);
   if (!m) return null;
   const d = new Date(now); d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() + (m[2] === '-' ? -1 : 1) * Number(m[3] || 0));
   if (/workday/i.test(m[1])) while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
   return d;
 }
-/** Fills {today+7}, {workday+7} (as dd/mm/yyyy) and {random} in a value. */
-function fillPlaceholders(text, now = new Date(), random = String(Math.floor(1000 + Math.random() * 9000))) {
+/** A date in one of DATE_FORMATS. */
+function formatDate(d, format = 'dd/mm/yyyy') {
+  const dd = pad(d.getDate()); const mm = pad(d.getMonth() + 1); const yyyy = d.getFullYear();
+  switch (String(format).toLowerCase()) {
+    case 'text': return d.toDateString();                         // "Mon Dec 07 2026"
+    case 'dd-mm-yyyy': return `${dd}-${mm}-${yyyy}`;
+    case 'yyyy-mm-dd': return `${yyyy}-${mm}-${dd}`;
+    case 'dd/mm/yy': return `${dd}/${mm}/${String(yyyy).slice(2)}`;
+    default: return `${dd}/${mm}/${yyyy}`;
+  }
+}
+/** Fills {today+7}, {workday+7} (dd/mm/yyyy, or the format after ":"), {random} and remembered values {name} in a value. */
+function fillPlaceholders(text, now = new Date(), random = String(Math.floor(1000 + Math.random() * 9000)), vars = {}) {
   return String(text).replace(PLACEHOLDER, (all, p) => {
-    if (/^random$/i.test(p.trim())) return random;
-    const d = dateFor(p, now);
-    return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : all;
+    const key = p.trim();
+    if (/^random$/i.test(key)) return random;
+    if (Object.prototype.hasOwnProperty.call(vars, key.toLowerCase())) return vars[key.toLowerCase()];
+    const d = dateFor(key, now);
+    return d ? formatDate(d, (key.match(/:\s*(.+)$/) || [])[1]) : all;
   });
 }
 /** A date step's value → Date: "{workday+7}" or "dd/mm/yyyy". */

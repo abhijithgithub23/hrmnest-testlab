@@ -183,11 +183,23 @@ const STEP_FORMS = [
   'Pick the date "{workday+7}" in the "Start Date" field',
   'Check that "Leave submitted" is visible   ·   Check that "Delete" is not visible',
   'Check that the "Number of Leaves" field shows "1"   ·   Check that the page address contains "/leave"',
-  'Wait 3 seconds   ·   Press Enter',
+  'Wait 3 seconds   ·   Wait 10 minutes (at most 30)   ·   Press Enter',
+  'Sign in as "QA ISTVariable"   (one of your saved logins, by its HRMNest name)',
+  'Pick the date "{today}" in the 2nd "Pick a Date" field   (the 2nd of two with the same name)',
+  'Search for "Neeraja ann" in the "Employee" field and choose it   (lists you type into)',
+  'Tick the "Enable night shifts" box   ·   Untick …   ·   Switch on / Switch off the "…" switch',
+  'Check that the "Enable night shifts" switch is on   ·   Check that the "Generate" button is disabled',
+  'Click the "pencil" icon in the row with "Mshift"   (icons with no text: pencil, trash-2, funnel …)',
+  'Check that the row with "Hshift" shows "00:00"',
+  'Remember the "Hours Worked" of the row with "Neeraja ann" as "hours"   →   Check that the "Total Hours" of the row with "Neeraja ann" shows "{hours}"',
+  'Check that the loaded "branches" data contains "+05:30"   (what the page loaded from HRMNest)',
+  'Set the "QA IST" branch time to "08:30"   ·   Move the Employee to the "QA IST" branch   (put back at the end)',
+  'Upload attendance for "Neeraja ann" with ID "772" on "{today}" from "09:00" to "17:00" in the "QA UK" branch',
+  'Finally:   (the steps after it always run, also after a failure — to put back what the case changed)',
 ];
 function stepFormsHelp() {
   return `<details class="step-help"><summary class="muted">How to write steps that run automatically</summary>
-    <p class="muted" style="margin:6px 0">One step per line, the on-screen text in double quotes. Test data: {today}, {today+7}, {workday+7}, {random}.</p>
+    <p class="muted" style="margin:6px 0">One step per line, the on-screen text in double quotes. Test data: {today}, {today+7}, {workday+7}, {random}; dates in other forms: {today+7:text} (Mon Dec 07 2026), {today+7:dd-mm-yyyy}.</p>
     <pre>${STEP_FORMS.map(esc).join('\n')}</pre></details>`;
 }
 function stepCheckHtml(r) {

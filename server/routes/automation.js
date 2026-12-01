@@ -314,6 +314,16 @@ function testerLoginsFor(user, envKey, choice = {}) {
   // Tester's rule, 1-Dec-2026: "use the tester's credentials (Run as)". The tests that sign in as the
   // "QA organisation Admin" (e.g. E2E) use the Run-as Admin too — never an organisation from .env.
   if (admin) put('QAADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
+  // every saved login of this server by its HRMNest name, for the step "Sign in as "QA ISTVariable"" (1-Dec-2026).
+  // Separate _USER / _PASSWORD names, so the report's masking (any name with PASS) hides them like the others.
+  let n = 0;
+  for (const a of accs.slice(0, 30)) {
+    let password; try { password = decrypt(a.password_enc); } catch { continue; }   // one unreadable login must not stop the run
+    n += 1;
+    out[`${prefix}_NAMED_${n}_NAME`] = a.display_name || a.username;
+    out[`${prefix}_NAMED_${n}_USER`] = a.username;
+    out[`${prefix}_NAMED_${n}_PASSWORD`] = password;
+  }
   return out;
 }
 // the tester has saved logins for the server → only those are used in the run (server/runLogins.js)
