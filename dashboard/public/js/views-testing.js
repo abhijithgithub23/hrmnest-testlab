@@ -138,7 +138,9 @@ async function openCase(caseId, onChange, suite = null) {
       <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
     <div class="d-body">
       <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
-      <section><h3>Automatic run</h3>${stepCheckHtml(c.autoRun)}${c.autoRun && !c.autoRun.hasSpec && !c.autoRun.ready && can('cases.edit') ? '<p><button class="btn btn-sm" id="dFixSteps">Fix the steps</button></p>' : ''}</section>
+      <section><h3>Automatic run</h3>${stepCheckHtml(c.autoRun)}${c.autoRun && !c.autoRun.hasSpec && !c.autoRun.ready && can('cases.edit')
+        ? `<p class="row">${c.autoRun.manual ? '<button class="btn btn-sm" id="dAutoAgain">Try the automatic run again</button>'
+          : '<button class="btn btn-sm" id="dFixSteps">Fix the steps</button><button class="btn btn-sm btn-ghost" id="dByHand">✍ Run by hand</button>'}</p>` : ''}</section>
       <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('')}
         ${String(c.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => TL.suites.find((s) => s.id === id)).filter(Boolean).map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag">${esc(s.name)}</span><small class="muted">Testing type chosen by the author — added here when the case is approved</small></div>`).join('')}
         ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any suite.</p>' : ''}</section>
@@ -156,6 +158,17 @@ async function openCase(caseId, onChange, suite = null) {
   $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, suite, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $('#dFixSteps')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
+  // "Run by hand" on / off (1-Dec-2026): a case the step runner cannot do stops being pointed out as "needs details"
+  const setRunMode = async (body) => {
+    try { await api(`/api/cases/${encodeURIComponent(c.case_id)}/run-mode`, body, 'PUT'); TL.automated = null; await onChange?.(); openCase(c.case_id, onChange, suite); }
+    catch (err) { toast(err.message, true); }
+  };
+  $('#dByHand')?.addEventListener('click', async () => {
+    const reason = await askText({ title: `Run ${c.case_id} by hand`, message: 'It leaves the automatic runs and the "needs details" list, and is tested by hand (Execute in its suite).',
+      label: 'Why can the step runner not do it?', placeholder: 'e.g. it needs a check-in at a set time of day', required: true, confirmLabel: 'Run by hand' });
+    if (reason) await setRunMode({ manual: true, reason });
+  });
+  $('#dAutoAgain')?.addEventListener('click', () => setRunMode({ manual: false }));
   $$('[data-bug]').forEach((a) => a.addEventListener('click', () => setTimeout(() => TL.openBug(a.dataset.bug), 300)));
 }
 
@@ -180,6 +193,7 @@ function stepFormsHelp() {
 function stepCheckHtml(r) {
   if (!r) return '';
   if (r.hasSpec) return '<div class="step-check ok">🤖 Runs automatically — it has its own automated test.</div>';
+  if (r.manual) return `<div class="step-check">✍ <b>Run by hand</b> — the step runner cannot do it${r.reason ? `: ${esc(r.reason)}` : ''}. It is not in automatic runs; test it with Execute.</div>`;
   const warn = (r.warnings || []).map((w) => `<li class="muted">⚠ ${esc(w)}</li>`).join('');
   if (r.ready) return `<div class="step-check ok">🤖 <b>Runs automatically</b> — the step runner can follow every step${(r.steps || []).length ? ` (${r.steps.length})` : ''}.${warn ? `<ul>${warn}</ul>` : ''}</div>`;
   return `<div class="step-check todo">✋ <b>Cannot run automatically yet</b> — ${r.problems.length} thing(s) to fix; until then it is tested by hand:

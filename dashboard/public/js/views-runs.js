@@ -82,6 +82,10 @@ TL.views.runs = async (root) => {
     const waiting = TL.env === 'PRODUCTION' ? [] : (TL.needsDetails || []).filter((c) => c.phases.some((p) => picked().includes(p)));
     $('#needsDetails').innerHTML = waiting.length ? `<details class="banner warn" style="margin-top:10px"><summary>✋ <b>${waiting.length} written test case(s)</b> in these testing types cannot run automatically yet — their steps need details. They are not in this run; open one to see what to fix.</summary>
       <div style="max-height:180px;overflow:auto;margin-top:6px">${waiting.slice(0, 200).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${c.problems} fix(es)</small></div>`).join('')}</div></details>` : '';
+    // "Run by hand" cases of these types: never in a run — listed so they are tested by hand (1-Dec-2026)
+    const byHand = TL.env === 'PRODUCTION' ? [] : (TL.byHand || []).filter((c) => c.phases.some((p) => picked().includes(p)));
+    if (byHand.length) $('#needsDetails').innerHTML += `<details class="banner" style="margin-top:10px"><summary>✍ <b>${byHand.length} test case(s)</b> in these testing types are <b>run by hand</b> (the step runner cannot do them). They are not in this run — test them in the suite with Execute.</summary>
+      <div style="max-height:180px;overflow:auto;margin-top:6px">${byHand.slice(0, 500).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${esc(c.reason)}</small></div>`).join('')}</div></details>`;
     $$('#needsDetails [data-open]').forEach((a) => a.addEventListener('click', () => openCase(a.dataset.open, () => {})));
     updateHint();
   };

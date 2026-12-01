@@ -487,6 +487,20 @@ async function apiChecks() {
       assert.ok(c?.stepRunner, 'not in the run list'); assert.deepEqual(c.phases, ['sanity']); assert.equal(c.module, 'leave'); assert.equal(c.prodSafe, false);
       assert.ok(opt.needsDetails.some((x) => x.id === caseId), 'the written case whose steps cannot run is not pointed out');
     });
+    // Tester's request, 1-Dec-2026: cases the step runner cannot do are "run by hand", not "needs details"
+    await check('Run by hand: a written case leaves "needs details" and the runs, shows its reason, and can go back', async () => {
+      assert.equal((await call('PUT', `/api/cases/${caseId}/run-mode`, { manual: true })).status, 400, 'no reason was accepted');
+      const r = await call('PUT', `/api/cases/${caseId}/run-mode`, { manual: true, reason: 'needs a check-in at a set time of day' });
+      assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.autoRun.manual, true);
+      let opt = (await call('GET', '/api/options')).body;
+      assert.ok(!opt.needsDetails.some((x) => x.id === caseId), 'still pointed out as needing details');
+      assert.equal(opt.byHand.find((x) => x.id === caseId)?.reason, 'needs a check-in at a set time of day');
+      assert.ok(!opt.cases.some((x) => x.id === caseId), 'a by-hand case is in the run list');
+      assert.equal((await call('GET', `/api/cases/${caseId}`)).body.autoRun.reason, 'needs a check-in at a set time of day');
+      assert.equal((await call('PUT', `/api/cases/${caseId}/run-mode`, { manual: false })).status, 200);
+      opt = (await call('GET', '/api/options')).body;
+      assert.ok(opt.needsDetails.some((x) => x.id === caseId), 'back to automatic: pointed out again');
+    });
     await check('step runner: edited steps that no longer run → Needs maintenance; an Approved case whose steps are fixed → Active', async () => {
       const broke = await call('PUT', `/api/cases/${stepId}`, { steps: '1. Sign in as Employee\n2. Click Submit' });
       assert.equal(broke.body.stateChange, 'needs-maintenance');

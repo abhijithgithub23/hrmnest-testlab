@@ -193,6 +193,11 @@ try { db.exec("ALTER TABLE test_cases ADD COLUMN state TEXT NOT NULL DEFAULT 'ac
 // The testing type chosen for a NEW case (suite ids, comma-separated). The case joins those
 // suites only when it is approved (tester, 30-Nov-2026); until then it is only on Approvals.
 try { db.exec("ALTER TABLE test_cases ADD COLUMN requested_suites TEXT DEFAULT ''"); } catch { /* already there */ }
+// "Run by hand" (tester, 1-Dec-2026): a written case the step runner cannot do — e.g. it needs a set clock time,
+// another employee, or tenant-wide changes. run_mode 'manual' = tested by hand, not pointed out as "needs details";
+// manual_reason says why. '' = automatic as soon as its steps can run.
+try { db.exec("ALTER TABLE test_cases ADD COLUMN run_mode TEXT DEFAULT ''"); } catch { /* already there */ }
+try { db.exec("ALTER TABLE test_cases ADD COLUMN manual_reason TEXT DEFAULT ''"); } catch { /* already there */ }
 // Every change of a case's state, who made it, when and why. Append-only: nothing here is ever changed or deleted.
 db.exec(`CREATE TABLE IF NOT EXISTS case_state_history (
   id INTEGER PRIMARY KEY, case_id TEXT NOT NULL, from_state TEXT DEFAULT '', to_state TEXT NOT NULL,

@@ -213,8 +213,9 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   syncAutomatedCases();                              // keeps Test Lab's case list and suites in step with the spec files
   // written cases join the run list once their steps can run; the others are pointed out (Runs page)
   const written = stepCases();
-  const needsDetails = written.filter((c) => !c.ready && c.state !== 'retired').map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
-  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails });
+  const needsDetails = written.filter((c) => !c.ready && !c.manual && c.state !== 'retired').map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
+  const byHand = written.filter((c) => c.manual).map((c) => ({ id: c.id, name: c.name, phases: c.phases, reason: c.manualReason }));
+  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails, byHand });
 });
 
 // ---------- Approvals: only Active cases run (unless a verification run is asked for) ----------
@@ -242,14 +243,16 @@ function stepCases() {
     if (!listed.has(r.case_id)) listed.set(r.case_id, []);
     listed.get(r.case_id).push(kindOf.get(r.suite_id));
   }
-  return all("SELECT case_id, scenario, module, steps, expected, state, requested_suites FROM test_cases WHERE state <> 'retired' ORDER BY case_id")
+  return all("SELECT case_id, scenario, module, steps, expected, state, requested_suites, run_mode, manual_reason FROM test_cases WHERE state <> 'retired' ORDER BY case_id")
     .filter((r) => !automated.has(r.case_id))
     .map((r) => {
       // its testing types: the suites it is in, or (waiting for approval) the ones its author chose
       const kinds = listed.get(r.case_id) || String(r.requested_suites || '').split(',').map((id) => kindOf.get(Number(id))).filter(Boolean);
       const phases = Object.keys(PHASE_OF_KIND).filter((k) => kinds.includes(k)).map((k) => PHASE_OF_KIND[k]);
-      const rd = readiness(r);
-      return { id: r.case_id, name: r.scenario, scenario: r.scenario, steps: r.steps, expected: r.expected, state: r.state, phases, phase: phases[0] || 'smoke',
+      // "Run by hand" (1-Dec-2026): never in a run, never "needs details"
+      const manual = r.run_mode === 'manual';
+      const rd = manual ? { ready: false, problems: [], warnings: [] } : readiness(r);
+      return { manual, manualReason: r.manual_reason || '', id: r.case_id, name: r.scenario, scenario: r.scenario, steps: r.steps, expected: r.expected, state: r.state, phases, phase: phases[0] || 'smoke',
         tags: [...phases, 'steps'], module: moduleKey(r.module), moduleName: moduleName(r.module || 'Other'), prodSafe: false, file: STEP_SPEC,
         oneAtATime: true, stepRunner: true, ready: rd.ready, problems: rd.problems, warnings: rd.warnings };
     })

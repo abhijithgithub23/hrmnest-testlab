@@ -146,6 +146,7 @@ nav a.active .count { background: #fff; }
 .step-check { border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
 .step-check.ok { background: var(--pass-soft); color: var(--pass); }
 .step-check.todo { background: var(--fail-soft); color: #8a2b20; }
+.step-check:not(.ok):not(.todo) { background: var(--info-soft); color: var(--info); }
 .step-check ul { margin: 6px 0 0 18px; padding: 0; } .step-check li { margin: 3px 0; }
 .step-help pre { font-size: 12.5px; background: var(--brand-soft); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; margin: 4px 0 0; }
 .cid { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12.5px; color: var(--brand); font-weight: 600; white-space: nowrap; }

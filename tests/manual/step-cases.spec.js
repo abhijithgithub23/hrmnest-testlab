@@ -52,6 +52,12 @@ async function signIn(page, role) {
     failureType('Test-data issue', `no ${role} login is saved for this server (My HRMNest logins)`);
     throw new Error(`No ${role} login for this server`);
   }
+  // a second "Sign in as …" in the same case (e.g. Employee applies, Admin checks): drop the first session,
+  // or the login page would go straight to the signed-in Dashboard (as utils/sanity.js signIn does)
+  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
+    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+    await page.context().clearCookies();
+  }
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts[role].username, accounts[role].password);

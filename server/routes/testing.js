@@ -13,6 +13,8 @@ const { readiness } = require('../../utils/caseSteps');
 function autoRunOf(tc) {
   const { automatedIdSet } = require('./automation');
   if (automatedIdSet().has(tc.case_id)) return { hasSpec: true, ready: true, problems: [], warnings: [], steps: [] };
+  // "Run by hand": tested by hand on purpose — not a case whose steps need details
+  if (tc.run_mode === 'manual') return { hasSpec: false, manual: true, reason: tc.manual_reason || '', ready: false, problems: [], warnings: [], steps: [] };
   const r = readiness(tc);
   return { hasSpec: false, ready: r.ready, problems: r.problems, warnings: r.warnings, steps: r.steps.map((s) => ({ line: s.line, ok: s.ok })) };
 }
@@ -114,6 +116,18 @@ route('GET', '/api/cases/:caseId', 'cases.view', ({ res, params }) => {
   tc.stateHistory = all('SELECT from_state, to_state, changed_by_name, note, source, created_at FROM case_state_history WHERE case_id = ? ORDER BY id DESC', tc.case_id);
   tc.autoRun = autoRunOf(tc);
   sendJson(res, 200, tc);
+});
+
+/** "Run by hand" on / off for a written case: { manual: true, reason } or { manual: false }. */
+route('PUT', '/api/cases/:caseId/run-mode', 'cases.edit', ({ res, params, body, user }) => {
+  const tc = get('SELECT * FROM test_cases WHERE case_id = ?', params.caseId);
+  if (!tc) throw new HttpError(404, 'Test case not found.');
+  const manual = !!body.manual;
+  const reason = manual ? String(body.reason || '').trim().slice(0, 500) : '';
+  if (manual && !reason) throw new HttpError(400, 'Say why this case is run by hand.');
+  run("UPDATE test_cases SET run_mode = ?, manual_reason = ?, updated_at = datetime('now') WHERE case_id = ?", manual ? 'manual' : '', reason, tc.case_id);
+  audit(user, manual ? 'case.run-by-hand' : 'case.run-automatic', 'case', tc.case_id, manual ? { reason } : undefined);
+  sendJson(res, 200, { ok: true, autoRun: autoRunOf(get('SELECT * FROM test_cases WHERE case_id = ?', tc.case_id)) });
 });
 
 /** Live check while the tester writes a case: can its steps run automatically, and what is missing? */
