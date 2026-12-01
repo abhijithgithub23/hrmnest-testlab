@@ -164,11 +164,17 @@ TL.views.runs = async (root) => {
     return orgs.map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
       `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} — ${esc(a.hrm_role)} · org ${esc(org || 'not read')}</option>`).join('')}</optgroup>`).join('');
   };
+  // Known test accounts without a saved password cannot sign in, so they cannot be picked — but they are listed
+  // (greyed out) so the tester sees them and knows to save the password first (tester, 1-Dec-2026)
+  const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === TL.env);
+  const knownGroup = known.length ? `<optgroup label="Not saved yet — add the password in My HRMNest logins">${known.map((k) =>
+    `<option disabled>${esc(k.name || k.username)} — ${esc(k.username)}${k.organisation ? ` · org ${esc(k.organisation)}` : ''} · not saved</option>`).join('')}</optgroup>` : '';
   $('#runAs').innerHTML = (mine.length ? `
-      <label>Run as — Admin cases<select id="asAdmin">${opt(mine.filter(isAdmin), saved.adminAccountId) || '<option value="">no Admin login saved</option>'}</select></label>
-      <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}</select></label>
+      <label>Run as — Admin cases<select id="asAdmin">${opt(mine.filter(isAdmin), saved.adminAccountId) || '<option value="">no Admin login saved</option>'}${knownGroup}</select></label>
+      <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}${knownGroup}</select></label>
       <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>`
-    : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`);
+    : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`)
+    + (known.length ? `<p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">${known.length} more known ${esc(envName())} account(s) are listed greyed out: Test Lab can sign in only with a saved password. <a href="#/logins">Add them in My HRMNest logins</a> (Add, or paste their welcome e-mails → Save all) and they become selectable here.</p>` : '');
   // Admin and Employee cases build on each other's data: say so when the two logins are in different organisations
   const orgOf = (id) => mine.find((a) => String(a.id) === String(id))?.tenant || '';
   const showOrgs = () => {
