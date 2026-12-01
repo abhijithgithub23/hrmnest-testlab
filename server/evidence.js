@@ -56,8 +56,10 @@ function evidenceOf(ownerType, ownerId) {
 
 /** The screenshot / video of one test in an automated run folder (summary.json), as absolute paths. */
 function runFiles(runId, caseId) {
-  const f = path.join(REPORTS_DIR, String(runId || ''), 'summary.json');
-  if (!runId || !fs.existsSync(f)) return [];
+  // a run still going has only live.json (its results so far)
+  const folder = path.join(REPORTS_DIR, String(runId || ''));
+  const f = [path.join(folder, 'summary.json'), path.join(folder, 'live.json')].find((p) => fs.existsSync(p));
+  if (!runId || !f) return [];
   let s; try { s = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return []; }
   const t = (s.tests || []).find((x) => x.id === caseId && x.status === 'Failed');
   return t ? [t.screenshot, t.video].filter(Boolean).map((p) => path.join(REPORTS_DIR, runId, p)).filter((p) => fs.existsSync(p)) : [];

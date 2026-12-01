@@ -80,9 +80,13 @@ function listReports() {
 }
 
 /** Stores one finished run (summary.json) as executions + build. Safe to repeat: (run_id, case) is unique. */
-function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
-  const f = path.join(REPORTS_DIR, runId, 'summary.json');
+function storeRunResults(runId, startedBy, { autoBugs = true, live = false } = {}) {
+  // live = the run is still going: live.json holds the results so far (tester's request, 1-Dec-2026 — failures
+  // reach Failed cases while the run goes on). Each result is stored once (run + case), so the final
+  // summary.json only adds what is new; retests and failures.json wait for the end of the run.
+  const f = path.join(REPORTS_DIR, runId, live ? 'live.json' : 'summary.json');
   if (!fs.existsSync(f)) return 0;
+  if (live && fs.existsSync(path.join(REPORTS_DIR, runId, 'summary.json'))) return 0;   // finished: the summary is stored instead
   // a summary saved by another tool may start with a byte-order mark (e.g. Windows PowerShell's UTF-8): ignore it
   let s; try { s = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return 0; }
   const env = String(s.environment || '').toUpperCase();
@@ -132,6 +136,7 @@ function storeRunResults(runId, startedBy, { autoBugs = true } = {}) {
       bugs.push({ caseId: t.id, ...r });
     }
   }
+  if (live) return stored;
   if (bugs.length) {
     try { fs.writeFileSync(path.join(REPORTS_DIR, runId, 'failures.json'), JSON.stringify(bugs, null, 2)); } catch { /* report folder may be read-only */ }
   }
@@ -447,7 +452,8 @@ function startRun(user, body) {
   child.on('close', (code) => {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : 'finished with failures';
     run.finished = new Date().toISOString();
-    run.stored = storeRunResults(runId, user.name);
+    try { importLiveResults(); } catch { /* the summary below has everything */ }
+    run.stored = (run.liveStored || 0) + storeRunResults(runId, user.name);   // results stored while it ran + the rest
     // next browser type (not after Stop)
     if (run.status !== 'stopped' && nextBrowsers.length) {
       try { run.nextRunId = startRun(user, { ...body, browsers: nextBrowsers, _baseLabel: baseLabel }).runId; }
@@ -537,11 +543,39 @@ function importOutsideRuns({ remember = false } = {}) {
   }
   return stored;
 }
-/** Starts looking for runs started outside Test Lab (dashboard/server.js). Every 10 s; TESTLAB_IMPORT_SECONDS for checks. */
+/**
+ * Results of runs that are still going (Test Lab's own and VS Code / terminal runs): the reporter rewrites
+ * live.json after each test, and each new result is stored at once — a failure reaches Failed cases while the
+ * run goes on (tester's request, 1-Dec-2026). Stops for a run as soon as its summary.json exists.
+ */
+const seenLive = new Map();   // report folder → time its live.json was last read
+function importLiveResults() {
+  if (!fs.existsSync(REPORTS_DIR)) return 0;
+  let stored = 0;
+  for (const d of fs.readdirSync(REPORTS_DIR, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    let written;
+    try { written = fs.statSync(path.join(REPORTS_DIR, d.name, 'live.json')).mtimeMs; } catch { continue; }
+    if (seenLive.get(d.name) === written) continue;
+    seenLive.set(d.name, written);
+    if (fs.existsSync(path.join(REPORTS_DIR, d.name, 'summary.json'))) continue;   // finished: stored from its summary
+    const own = runs.get(d.name);
+    try {
+      const n = storeRunResults(d.name, own ? own.startedBy : 'VS Code or a terminal', { live: true });
+      if (own) own.liveStored = (own.liveStored || 0) + n;
+      stored += n;
+    } catch (err) { console.error(`Could not store the live results of run ${d.name}:`, err.message); }
+  }
+  return stored;
+}
+
+/** Starts looking for runs started outside Test Lab (dashboard/server.js). Every 10 s; TESTLAB_IMPORT_SECONDS for checks.
+ *  Results of runs still going are read every 3 s (or TESTLAB_IMPORT_SECONDS when it is shorter). */
 function startOutsideRunImport() {
   importOutsideRuns({ remember: true });
   const every = Math.max(1, Number(process.env.TESTLAB_IMPORT_SECONDS) || 10);
   setInterval(() => importOutsideRuns(), every * 1000).unref();
+  setInterval(() => importLiveResults(), Math.min(every, 3) * 1000).unref();
   return every;
 }
 

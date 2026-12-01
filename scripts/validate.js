@@ -519,6 +519,33 @@ async function apiChecks() {
       const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
       try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(folder).n, 2, 'both results stored'); } finally { copy.close(); }
     });
+    // Tester's request, 1-Dec-2026: failures reach Failed cases while the run is still going, not only at its end
+    await check('a run still going: each failure reaches Failed cases from live.json (with its screenshot); the final summary adds only what is new', async () => {
+      const folder = 'us13_2026-12-01T08-00-00';
+      const runPath = path.join(reportsDir, folder);
+      fs.mkdirSync(path.join(runPath, 'artifacts', 'att-01'), { recursive: true });
+      fs.writeFileSync(path.join(runPath, 'artifacts', 'att-01', 'test-failed-1.png'), Buffer.from(PNG('x').data.split(',')[1], 'base64'));
+      const head = { environment: 'US13', build: 'not read', phase: 'Smoke', started: '2026-12-01T08:00:00.000Z', browser: 'Chromium', logins: [] };
+      const first = { id: 'SMK-ATT-01', name: 'live failure', status: 'Failed', expected: 'Check In is shown', actual: 'Live: Check In was not found on the page',
+        steps: ['Open Attendance'], failureType: 'Needs review', durationSec: 5, screenshot: 'artifacts/att-01/test-failed-1.png', video: '' };
+      fs.writeFileSync(path.join(runPath, 'live.json'), JSON.stringify({ ...head, live: true, tests: [first, { id: 'SMK-ATT-02', name: 'ok', status: 'Passed', durationSec: 3 }] }));
+      const lines = async () => (await call('GET', '/api/failures')).body.filter((f) => f.run_id === folder);
+      let found = [];
+      for (let i = 0; i < 40 && !found.length; i++) { await new Promise((r) => setTimeout(r, 250)); found = await lines(); }
+      assert.equal(found.length, 1, 'the failure did not reach Failed cases while the run was going');
+      assert.equal(found[0].case_id, 'SMK-ATT-01'); assert.equal(found[0].evidence.length, 1, 'its screenshot is not kept');
+      assert.equal(fs.existsSync(path.join(runPath, 'summary.json')), false);
+      // the run ends: its summary holds the same failure plus a new one → one more line, no duplicate
+      const second = { ...first, id: 'SMK-ATT-03', actual: 'Final: a second failure', screenshot: '' };
+      fs.writeFileSync(path.join(runPath, 'summary.json'), JSON.stringify({ ...head, finished: '2026-12-01T08:05:00.000Z', overall: 'failed',
+        tests: [first, { id: 'SMK-ATT-02', name: 'ok', status: 'Passed', durationSec: 3 }, second] }));
+      for (let i = 0; i < 40 && found.length < 2; i++) { await new Promise((r) => setTimeout(r, 250)); found = await lines(); }
+      assert.deepEqual(found.map((f) => f.case_id).sort(), ['SMK-ATT-01', 'SMK-ATT-03']);
+      assert.equal(found.find((f) => f.case_id === 'SMK-ATT-01').occurrences, 1, 'the live failure was counted twice');
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(folder).n, 3, 'each result stored once'); } finally { copy.close(); }
+    });
     // Tester's rules, 1-Dec-2026: a reproduced failure describes the RERUN (its data, its actual result), keeping the
     // first run as history; a failure that was not reproduced is asked about (Dismiss / Keep), and "Keep" stops the question
     await check('Try to reproduce → reproduced: the line shows the rerun (actual, Ran as, one more time) and keeps the first run; not reproduced → Keep', async () => {

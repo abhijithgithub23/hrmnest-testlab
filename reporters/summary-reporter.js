@@ -175,23 +175,41 @@ class SummaryReporter {
       error,
       failureType: status === 'Failed' ? (note('Failure type') || guessFailureType(error)) : '',
     });
+    this.writeLive();
   }
 
-  onEnd(result) {
-    const runDir = this.runDir;
-    fs.mkdirSync(runDir, { recursive: true });
-    const build = this.rows.map((r) => r.build).find(Boolean) || 'not read';
-    const count = (s) => this.rows.filter((r) => r.status === s).length;
-    const summary = {
+  /** The run so far, rewritten after each test (live.json): Test Lab files each failure while the run is still
+   *  going (tester's request, 1-Dec-2026). summary.json still marks the end of the run. */
+  header() {
+    return {
       environment: (process.env.ENV || 'us13').toUpperCase(),
       // the browser of the run (bug report template "Browser")
       browser: ({ chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' })[process.env.RUN_BROWSER || 'chromium'] || process.env.RUN_BROWSER,
       // who the run signed in as, per role, with the organisation (Test Lab runs; usernames only, never a password)
       logins: (() => { try { return JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { return []; } })(),
-      build,
+      build: this.rows.map((r) => r.build).find(Boolean) || 'not read',
       phase: process.env.PHASE || 'Smoke',
       module: process.env.MODULE || 'see rows',
       started: this.started.toISOString(),
+    };
+  }
+
+  writeLive() {
+    try {
+      fs.mkdirSync(this.runDir, { recursive: true });
+      const file = path.join(this.runDir, 'live.json');
+      const tmp = `${file}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify({ ...this.header(), live: true, updated: new Date().toISOString(), tests: this.rows }));
+      fs.renameSync(tmp, file);
+    } catch { /* live results are only a convenience: summary.json at the end has everything */ }
+  }
+
+  onEnd(result) {
+    const runDir = this.runDir;
+    fs.mkdirSync(runDir, { recursive: true });
+    const count = (s) => this.rows.filter((r) => r.status === s).length;
+    const summary = {
+      ...this.header(),
       finished: new Date().toISOString(),
       overall: result.status,
       totals: { passed: count('Passed'), failed: count('Failed'), skipped: count('Skipped') },
@@ -205,7 +223,7 @@ class SummaryReporter {
       '',
       `| Environment | Build | Phase | Started | Finished | Passed | Failed | Skipped |`,
       `|---|---|---|---|---|---|---|---|`,
-      `| ${summary.environment} | ${build} | ${summary.phase} | ${summary.started} | ${summary.finished} | ${summary.totals.passed} | ${summary.totals.failed} | ${summary.totals.skipped} |`,
+      `| ${summary.environment} | ${summary.build} | ${summary.phase} | ${summary.started} | ${summary.finished} | ${summary.totals.passed} | ${summary.totals.failed} | ${summary.totals.skipped} |`,
       '',
       '| Test Case ID | Test Case Name | Result | Expected | Actual | Duration (s) | Failure type | Screenshot |',
       '|---|---|---|---|---|---|---|---|',

@@ -27,7 +27,7 @@ TL.views.failures = async (root, _rest, params) => {
 
   root.innerHTML = `
     <div class="page-head"><div><h1>Failed cases</h1>
-      <p>Every failed test case comes here first. Nothing becomes a bug until you choose: <b>Create bug</b> (bug in Bug Retesting; the case stays in its own section, and the bug gets its own regression case),
+      <p>Every failed test case comes here first — as soon as it fails, while the run is still going. Nothing becomes a bug until you choose: <b>Create bug</b> (bug in Bug Retesting; the case stays in its own section, and the bug gets its own regression case),
       <b>Try to reproduce</b> (reruns the case on the same server) or <b>Dismiss</b> (not a product bug).</p></div></div>
     <div class="row" style="margin-bottom:10px">${tabs.map(([k, l]) => `<a class="btn btn-sm ${view === k ? 'btn-primary' : ''}" href="#/failures?view=${k}">${l}${k === 'open' ? ` · ${rows.length && view === 'open' ? rows.length : ''}` : ''}</a>`).join('')}</div>
     ${view === 'open' ? `<div class="row" id="failBar" style="margin-bottom:8px">
@@ -179,10 +179,15 @@ async function refreshFailureBadge() {
       if (!badge) { badge = document.createElement('span'); badge.className = 'count-badge'; link.appendChild(badge); }
       badge.textContent = open || ''; badge.style.display = open ? '' : 'none';
     }
+    const changed = lastFailureCount !== null && open !== lastFailureCount;
     if (lastFailureCount !== null && open > lastFailureCount) {
       toast(`⚠ ${open - lastFailureCount} new failed test case(s) — open "Failed cases" to create a bug, reproduce or dismiss.`, true);
     }
     lastFailureCount = open;
+    // Failures arrive while a run is still going (tester's request, 1-Dec-2026): an open Failed cases page shows
+    // them at once — unless the tester is busy there (lines ticked, or a window open)
+    const busy = $$('.failSel:checked').length || $('#modal')?.open || $('#confirmBox')?.open;
+    if (changed && location.hash.startsWith('#/failures') && !busy) route();
   } catch { /* not signed in yet */ }
 }
-setInterval(refreshFailureBadge, 20000);
+setInterval(refreshFailureBadge, 5000);
