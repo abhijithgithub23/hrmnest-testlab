@@ -17,6 +17,13 @@
 // Clock cases without waiting for IST (tester, 1-Dec-2026 — attendance follows the employee's branch time zone):
 //   Set the "QA IST" branch time to "08:30"     (the branch gets the time zone where it is about 08:30 now)
 //   Move the Employee to the "QA IST" branch    (your Run-as Employee; put back at the end of the case)
+//   Wait 10 minutes                             (1–30; e.g. past a branch's midnight, or "read again after T + N")
+//
+// Controls without text, greyed-out controls and values in one row (1-Dec-2026):
+//   Click the "pencil" icon                     Click the "trash" icon in the row with "QA Reg Shift"
+//                                               (lucide icon names: pencil, trash-2, funnel, chevron-right, x, eye …)
+//   Check that the "Generate" button is disabled   (or: is enabled)
+//   Check that the row with "Hshift" shows "00:00" (or: does not show)
 //
 // Test data placeholders: {today}, {today+N}, {today-N}, {workday+N} (first Monday–Friday at least
 // N days ahead), {random} (4 digits, for unique names such as "QA-{random}").
@@ -41,6 +48,9 @@ const FORMS = [
     const menu = target.replace(/\s+(page|screen|menu)$/i, '').split(/\s*(?:→|->|>|›|»)\s*/).map((s) => s.trim().replace(/^"|"$/g, '')).filter(Boolean);
     return menu.length ? { action: 'openMenu', menu } : null;
   }],
+  // an icon with no text (lucide icon name, e.g. "pencil", "trash", "funnel", "chevron-right"), optionally in one row or card
+  [/^click (?:on )?(?:the )?"([^"]+)"\s+icon(?:\s+(?:in|on) the (?:row|card|line) with\s+"([^"]+)")?\.?$/i,
+    (m) => ({ action: 'clickIcon', icon: m[1], within: m[2] || '' })],
   [/^click (?:on )?(?:the )?"([^"]+)"(?:\s+(button|link|tab|menu item|menu|option|checkbox|icon|text))?\.?$/i,
     (m) => ({ action: 'click', text: m[1], role: CLICK_ROLES[(m[2] || '').toLowerCase()] || '' })],
   [/^(?:enter|type|fill in)\s+"([^"]*)"\s+(?:in|into)\s+(?:the\s+)?"([^"]+)"(?:\s+(?:field|box|input))?\.?$/i,
@@ -54,7 +64,15 @@ const FORMS = [
   [/^check that (?:the\s+)?"([^"]+)"\s+(?:field\s+)?(?:shows|has the value|has)\s+"([^"]*)"\.?$/i,
     (m) => ({ action: 'checkValue', field: m[1], value: m[2] })],
   [/^check that the page address contains\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkUrl', text: m[1] })],
+  // a greyed-out control, e.g. Check that the "Generate" button is disabled
+  [/^check that (?:the\s+)?"([^"]+)"(?:\s+(button|field|tab|option|checkbox|link))?\s+is\s+(disabled|greyed out|not enabled|enabled|not disabled)\.?$/i,
+    (m) => ({ action: 'checkEnabled', text: m[1], kind: (m[2] || '').toLowerCase(), enabled: /^(enabled|not disabled)$/i.test(m[3]) })],
+  // a value in one row of a table (or one card), e.g. Check that the row with "Hshift" shows "00:00"
+  [/^check that the (?:row|card|line) with\s+"([^"]+)"\s+(shows|has|contains|does not show|does not have|does not contain)\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'checkRow', row: m[1], text: m[3], present: !/not/i.test(m[2]) })],
   [/^wait\s+(\d+)\s+seconds?\.?$/i, (m) => (Number(m[1]) <= 60 ? { action: 'wait', seconds: Number(m[1]) } : null)],
+  // minutes for "read again after N minutes" and a branch's midnight (at most 30)
+  [/^wait\s+(\d+)\s+minutes?\.?$/i, (m) => (Number(m[1]) >= 1 && Number(m[1]) <= 30 ? { action: 'wait', seconds: Number(m[1]) * 60 } : null)],
   [/^press\s+(?:the\s+)?(enter|escape|esc|tab)(?:\s+key)?\.?$/i, (m) => ({ action: 'press', key: { esc: 'Escape' }[m[1].toLowerCase()] || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() })],
 ];
 
@@ -79,7 +97,7 @@ const HINTS = {
   verify: 'Check that "Leave submitted" is visible',
   look: 'Check that "Leave submitted" is visible',
   see: 'Check that "Leave submitted" is visible',
-  wait: 'Wait 3 seconds',
+  wait: 'Wait 3 seconds   (or: Wait 10 minutes, at most 30)',
   set: 'Set the "QA IST" branch time to "08:30"',
   move: 'Move the Employee to the "QA IST" branch',
 };

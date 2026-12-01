@@ -483,6 +483,13 @@ async function apiChecks() {
       assert.deepEqual((({ action, branch, time }) => ({ action, branch, time }))(parseStep('Set the "QA IST" branch time to "8:30"')), { action: 'branchTime', branch: 'QA IST', time: '08:30' });
       assert.equal(parseStep('Move the Employee to the "QA IST" branch').action, 'moveEmployee');
       assert.equal(parseStep('Set the "QA IST" branch time to "24:10"').ok, false);
+      // icons, greyed-out controls, one row's value, waits in minutes (1-Dec-2026)
+      assert.deepEqual((({ action, icon, within }) => ({ action, icon, within }))(parseStep('Click the "pencil" icon in the row with "Mshift"')), { action: 'clickIcon', icon: 'pencil', within: 'Mshift' });
+      assert.equal(parseStep('Click the "Submit" button').action, 'click');
+      assert.equal(parseStep('Check that the "Generate" button is disabled').enabled, false);
+      assert.equal(parseStep('Check that "Cycle Length" is enabled').enabled, true);
+      assert.equal(parseStep('Check that the row with "Hshift" does not show "06:00"').present, false);
+      assert.equal(parseStep('Wait 10 minutes').seconds, 600); assert.equal(parseStep('Wait 45 minutes').ok, false);
       const zones = ['(UTC+05:30) Asia/Kolkata', '(UTC+07:00) Asia/Bangkok', '(UTC-08:00) America/Los_Angeles', '(UTC+00:00) Europe/London'];
       const now = new Date('2026-12-01T07:10:00Z');
       const bkk = pickZone(zones, '14:05', { now, fromOffset: 330 });

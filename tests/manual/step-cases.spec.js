@@ -196,6 +196,14 @@ async function restoreChanges(page, changes) {
   }
 }
 
+/** The table row (or list item / card) that shows this text. */
+async function rowOrCard(page, text) {
+  const rows = page.locator('tr, [role="row"], li').filter({ hasText: text });
+  if (await rows.filter({ visible: true }).count().catch(() => 0)) return rows.filter({ visible: true }).first();
+  const label = await firstThere([page.getByText(exactText(text)), page.getByText(text)], `A row or card with "${text}"`);
+  return label.locator('xpath=ancestor::div[3]');
+}
+
 /** Runs one parsed step. */
 async function runStep(page, s, random, changes = []) {
   const v = (x) => fillPlaceholders(x, new Date(), random);   // one {random} per case, so a name typed twice matches
@@ -246,6 +254,24 @@ async function runStep(page, s, random, changes = []) {
     case 'checkUrl': return expect(page).toHaveURL(new RegExp(String(v(s.text)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     case 'wait': return page.waitForTimeout(s.seconds * 1000);
     case 'press': return page.keyboard.press(s.key);
+    case 'clickIcon': {
+      // an icon with no text: the lucide icon class (e.g. lucide-pencil), else its tooltip / accessible name
+      const scope = s.within ? await rowOrCard(page, v(s.within)) : page;
+      const icon = String(s.icon).toLowerCase().replace(/\s+/g, '-');
+      const el = await firstThere([scope.locator(`svg[class*="lucide-${icon}" i]`), scope.locator(`[aria-label*="${s.icon}" i], [title*="${s.icon}" i]`),
+        scope.getByRole('button', { name: exactText(s.icon) }), scope.locator(`[class*="${icon}" i]`)], `The "${s.icon}" icon${s.within ? ` in the row with "${s.within}"` : ''}`);
+      return el.click();
+    }
+    case 'checkEnabled': {
+      const t = v(s.text);
+      const el = await firstThere([...(s.kind && s.kind !== 'field' ? [page.getByRole(s.kind, { name: exactText(t) })] : []), page.getByRole('button', { name: exactText(t) }),
+        ...fieldCandidates(page, t), page.getByRole('button', { name: t })], `"${t}"`);
+      return s.enabled ? expect(el).toBeEnabled({ timeout: 20_000 }) : expect(el).toBeDisabled({ timeout: 20_000 });
+    }
+    case 'checkRow': {
+      const row = await rowOrCard(page, v(s.row));
+      return s.present ? expect(row).toContainText(v(s.text), { timeout: 20_000 }) : expect(row).not.toContainText(v(s.text), { timeout: 20_000 });
+    }
     case 'branchTime': return setBranchTime(page, s, changes);
     case 'moveEmployee': return moveEmployee(page, s, changes);
     default: throw new Error(`Unknown step: ${s.line}`);
@@ -266,7 +292,10 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       const random = String(Math.floor(1000 + Math.random() * 9000));
       const changes = [];          // branch time zones and employee moves made by this case — undone at the end
       // a clock case signs in several times and saves twice more to put things back: more time than the usual 5 min
-      if (r.steps.some((s) => ['branchTime', 'moveEmployee'].includes(s.action))) test.setTimeout(15 * 60_000);
+      // and long waits ("Wait 10 minutes") are added on top
+      const waited = r.steps.filter((s) => s.action === 'wait').reduce((t, s) => t + s.seconds * 1000, 0);
+      const clock = r.steps.some((s) => ['branchTime', 'moveEmployee'].includes(s.action));
+      if (clock || waited > 60_000) test.setTimeout((clock ? 15 : 5) * 60_000 + waited);
       try {
         for (const s of r.steps) {
           await test.step(s.line, async () => {
