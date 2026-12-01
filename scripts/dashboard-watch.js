@@ -6,7 +6,8 @@
 //                tests/ (read again for every run), data/, reports/, .env (read again for every run).
 // A restart never cuts a run short: Test Lab finishes the runs in progress first, then restarts
 // (dashboard/server.js, "restart when idle"). Sign-ins are kept (sessions live in the database).
-// If Test Lab stops on an error (e.g. a typo in the code), the next saved change starts it again.
+// If Test Lab stops on an error at start-up (e.g. a typo in the code), the next saved change starts it again;
+// if it stops on an error after running a while, it starts again by itself after 3 s.
 // Without watching: npm run dashboard:once.
 // ------------------------------------------------------------------
 const { spawn } = require('child_process');
@@ -34,11 +35,19 @@ let changed = new Set();
 
 function start() {
   restartAsked = false;
+  const startedAt = Date.now();
   child = spawn(process.execPath, [SERVER], { cwd: ROOT, stdio: ['inherit', 'inherit', 'inherit', 'ipc'] });
   child.on('exit', (code, signal) => {
     child = null;
     if (stopping) return;
     if (restartAsked) return start();
+    // It ran for a while and then stopped on an error (audit 1-Dec-2026): start it again, so Test Lab is not left
+    // down until someone saves a change. Stopping right at start-up (a typo in the code) still waits for a change.
+    if (Date.now() - startedAt > 15_000) {
+      console.log(`\nTest Lab stopped (${signal || `exit code ${code}`}) after running a while: starting it again in 3 s …`);
+      timer = setTimeout(() => { if (!child && !stopping) start(); }, 3000);
+      return;
+    }
     console.log(`\nTest Lab stopped (${signal || `exit code ${code}`}). It starts again when you save a change; Ctrl+C to quit.`);
   });
 }

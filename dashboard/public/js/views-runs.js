@@ -232,7 +232,8 @@ TL.views.runs = async (root) => {
         <div class="row"><b>${r.env === 'production' ? '🔒 ' : ''}${esc(r.envName)}</b><span class="tag brand">${esc(r.label)}</span>
           ${running ? '<span class="tag"><span class="pulse"></span>running</span>' : `<span class="tag ${r.status === 'passed' ? 'brand' : 'warn'}">${esc(r.status)}</span>`}
           <span class="spacer"></span><small class="muted">${esc(r.startedBy || '')} · ${fmtDate(r.started)}</small>
-          ${running ? `<button class="btn btn-sm" data-stop="${esc(r.runId)}">Stop</button>` : ''}</div>
+          ${running ? `<button class="btn btn-sm" data-stop="${esc(r.runId)}">Stop</button>` : (!r.closed ? '<span class="tag"><span class="pulse"></span>closing…</span>' : '')}</div>
+        ${r.warning ? `<div class="banner warn" style="margin:6px 0">⚠ ${esc(r.warning)}</div>` : ''}
         ${r.logins?.length ? `<div><small class="muted">Signed in as:</small>${loginTags(r.logins)}</div>` : ''}
         <div class="meter" style="margin:6px 0"><div style="width:${running ? pct : 100}%"></div></div>
         <small>${p.done} of ${p.total} done · ✓ ${p.passed} · ✕ ${p.failed}${p.current ? ` · now: <span class="cid">${esc(p.current)}</span>` : ''}</small>

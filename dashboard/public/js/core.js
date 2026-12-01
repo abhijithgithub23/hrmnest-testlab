@@ -13,8 +13,18 @@ const TL = {
   views: {},         // screen name → render function
 };
 
+/**
+ * Open access: the chosen tester also travels as a same-site cookie, so plain links and pictures (run reports,
+ * screenshots) count as that tester. Report files are refused to a visitor who picked no tester (audit 1-Dec-2026).
+ */
+function syncTesterCookie() {
+  const id = localStorage.getItem('tl.tester');
+  document.cookie = id ? `tl_tester=${encodeURIComponent(id)}; path=/; SameSite=Strict` : 'tl_tester=; path=/; Max-Age=0; SameSite=Strict';
+}
+
 /** Calls the server API. Throws an Error with the server's message on failure. */
 async function api(path, body, method) {
+  syncTesterCookie();
   // Open access: the chosen tester and environment travel with every request
   const who = { 'X-Tester': localStorage.getItem('tl.tester') || '', 'X-Env': TL.env };
   const opts = body !== undefined ? { method: method || 'POST', headers: { 'Content-Type': 'application/json', ...who }, body: JSON.stringify(body) } : { method: method || 'GET', headers: who };

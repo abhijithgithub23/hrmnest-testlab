@@ -23,16 +23,23 @@ const { test, expect } = require('./fixtures');
 const { pickDate } = require('./datePicker');
 const { startToastLog, toastsSince } = require('./toasts');
 
-const CLEANUP = path.resolve(__dirname, '..', '..', 'Obsidian', 'Automation', 'Runs', 'Cleanup_Pending.md');
+// The clean-up list: in the run's own folder (reports/<run>/cleanup.md), which Test Lab reads when the run ends
+// and turns into a warning on the run (audit 1-Dec-2026: the Obsidian file below did not exist on the Test Lab
+// computer, so nothing was ever written). The Obsidian list is still written when its folder exists.
+const OBSIDIAN_CLEANUP = path.resolve(__dirname, '..', '..', 'Obsidian', 'Automation', 'Runs', 'Cleanup_Pending.md');
+const cleanupFiles = () => [path.resolve(process.env.RUN_DIR || path.join('reports', 'latest'), 'cleanup.md'), OBSIDIAN_CLEANUP];
 
 /** Appends one line to the clean-up list the tester checks after a run. */
 function logCleanup(line) {
   const stamp = new Date().toISOString().replace('T', ' ').slice(0, 16);
-  try {
-    if (!fs.existsSync(CLEANUP)) fs.writeFileSync(CLEANUP, '# Clean-up pending after automated time-dependent cases\n\n| When (UTC) | Run | What to check / undo |\n|---|---|---|\n');
-    fs.appendFileSync(CLEANUP, `| ${stamp} | ${process.env.RUN_DIR || 'local'} | ${line.replace(/\|/g, '/')} |\n`);
-  } catch { /* the test annotation below still records it */ }
-  test.info().annotations.push({ type: 'Clean-up', description: line });
+  for (const file of cleanupFiles()) {
+    try {
+      if (!fs.existsSync(path.dirname(file))) { if (file === OBSIDIAN_CLEANUP) continue; fs.mkdirSync(path.dirname(file), { recursive: true }); }
+      if (!fs.existsSync(file)) fs.writeFileSync(file, '# Clean-up pending after automated time-dependent cases\n\n| When (UTC) | Run | What to check / undo |\n|---|---|---|\n');
+      fs.appendFileSync(file, `| ${stamp} | ${process.env.RUN_DIR || 'local'} | ${line.replace(/\|/g, '/')} |\n`);
+    } catch { /* the test annotation below still records it */ }
+  }
+  try { test.info().annotations.push({ type: 'Clean-up', description: line }); } catch { /* outside a test */ }
 }
 
 /** Repeats check() every `everySec` until it returns a truthy value or `minutes` pass. Returns the last value. */
@@ -50,10 +57,10 @@ async function waitUntil(page, check, { minutes = 20, everySec = 60, label = 'co
 
 // ---------------- 1. Time Machine ----------------
 
-async function openTimeMachine(page) {
+async function openTimeMachine(page, timeout = 120_000) {
   const nav = page.locator('nav, aside').first();
-  await nav.getByRole('link', { name: /^\s*Time Machine\s*$/i }).first().click();
-  await expect(page.getByText(/Click to Time Travel/i).first()).toBeVisible({ timeout: 120_000 });
+  await nav.getByRole('link', { name: /^\s*Time Machine\s*$/i }).first().click({ timeout: Math.min(timeout, 30_000) });
+  await expect(page.getByText(/Click to Time Travel/i).first()).toBeVisible({ timeout });
 }
 
 /** Switch state as shown (the page always loads OFF, even during a travel — SET-BR-006). */
@@ -72,18 +79,26 @@ async function commitTravel(page) {
 
 /** Starts a forward travel to `date`. Returns the message. */
 async function travelTo(page, date) {
+  page._tlTravelAs = page._tlSignedInAs || 'admin';   // stopTravel signs in as this account again when needed
   await openTimeMachine(page);
   const sw = travelSwitch(page);
   if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click();
   await pickDate(page, page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}|Travel to/i }).first(), date);
-  const msg = await commitTravel(page);
+  // noted BEFORE the click: a travel that starts and then fails (or a run stopped while it waits for the message)
+  // still shows up as started, and Test Lab warns when it was not switched OFF afterwards
   logCleanup(`Time Machine travel to ${date.toDateString()} started (all organisations on this server). Credits posted stay after OFF (SET-BR-003).`);
-  return msg;
+  return commitTravel(page);
 }
 
 /** Stops any active travel (switch OFF + commit). Returns the message. */
 async function stopTravel(page) {
-  await openTimeMachine(page);
+  // The test may have moved on to an account without Time Machine (an Employee step, E2E-SET-006), or to a page
+  // without the sidebar: sign in again as the account that started the travel, then switch OFF (audit 1-Dec-2026)
+  try { await openTimeMachine(page, 20_000); }
+  catch {
+    await require('./sanity').signIn(page, page._tlTravelAs || page._tlSignedInAs || 'admin');
+    await openTimeMachine(page);
+  }
   const sw = travelSwitch(page);
   if ((await sw.getAttribute('aria-checked')) === 'true') await sw.click();
   const msg = await commitTravel(page);
@@ -94,8 +109,10 @@ async function stopTravel(page) {
 /** Travels to `date`, runs fn(), and ALWAYS stops the travel afterwards. */
 async function withTravel(page, date, fn) {
   test.skip(String(process.env.ENV || 'us13').toLowerCase() !== 'us3', 'Time Machine exists on US3 only.');
-  const started = await travelTo(page, date);
+  // travelTo is inside the try: a travel that was committed and then failed (a slow message, a picker error) is
+  // still switched OFF; switching OFF when nothing travels is harmless
   try {
+    const started = await travelTo(page, date);
     return await fn(started);
   } finally {
     await stopTravel(page).catch((e) => logCleanup(`FAILED to switch Time Machine OFF automatically (${String(e.message).split('\n')[0]}) — switch it OFF by hand now.`));
@@ -203,4 +220,4 @@ function bulkAttendanceCsv(file, employees, count, { duplicated = false } = {}) 
   return { file, rows: rows.length - 1 };
 }
 
-module.exports = { logCleanup, waitUntil, openTimeMachine, travelTo, stopTravel, withTravel, branchToJustBeforeMidnight, restoreBranchZone, crossBranchMidnight, bulkAttendanceCsv, CLEANUP };
+module.exports = { logCleanup, waitUntil, openTimeMachine, travelTo, stopTravel, withTravel, branchToJustBeforeMidnight, restoreBranchZone, crossBranchMidnight, bulkAttendanceCsv, CLEANUP: OBSIDIAN_CLEANUP, cleanupFiles };

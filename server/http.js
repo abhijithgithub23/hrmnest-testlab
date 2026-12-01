@@ -17,8 +17,14 @@ function route(method, pattern, permission, handler) {
   routes.push({ method, regex, keys, permission, handler });
 }
 
+/** decodeURIComponent that never throws: null for a malformed value (e.g. "%E0"), which must not stop Test Lab. */
+function safeDecode(text) {
+  try { return decodeURIComponent(text); } catch { return null; }
+}
+
 function cookies(req) {
-  return Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+  return Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter((p) => p[0])
+    .map(([k, ...v]) => [k, safeDecode(v.join('=')) ?? v.join('=')]));   // another app's odd cookie on localhost: kept as it is
 }
 
 function sendJson(res, status, body, headers = {}) {
@@ -41,11 +47,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
 function sendFile(res, baseDir, relPath, extraHeaders = {}) {
   const full = path.normalize(path.join(baseDir, relPath));
-  if (!full.startsWith(path.normalize(baseDir)) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+  const base = path.normalize(baseDir);
+  if (!full.startsWith(base.endsWith(path.sep) ? base : base + path.sep) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
     res.writeHead(404); return res.end('Not found');
   }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(full).toLowerCase()] || 'application/octet-stream', ...extraHeaders });
-  fs.createReadStream(full).pipe(res);
+  fs.createReadStream(full).on('error', () => res.destroy()).pipe(res);
 }
 
 /** Finds the route, checks sign-in and permission, then runs the handler. Returns false if no API route matched. */
@@ -54,9 +61,11 @@ async function dispatch(req, res, url) {
     if (r.method !== req.method) continue;
     const m = url.pathname.match(r.regex);
     if (!m) continue;
-    const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+    const params = Object.fromEntries(r.keys.map((k, i) => [k, safeDecode(m[i + 1])]));
+    if (Object.values(params).some((v) => v === null)) return sendJson(res, 400, { error: 'This address is not valid.' }), true;
     const open = setting('access.mode') !== 'login';
-    const user = open ? userFromTester(req.headers['x-tester'], req.headers['x-env']) : userFromToken(cookies(req).tl_session);
+    // open access: the tester picked in the page (header from api(); the tl_tester cookie for plain links and pictures)
+    const user = open ? userFromTester(req.headers['x-tester'] || cookies(req).tl_tester, req.headers['x-env']) : userFromToken(cookies(req).tl_session);
     if (r.permission && !user) return sendJson(res, 401, { error: 'Please sign in.' }), true;
     if (r.permission && r.permission !== 'signed-in' && !can(user, r.permission)) {
       return sendJson(res, 403, { error: `You do not have permission for this (${r.permission}).` }), true;
@@ -72,4 +81,4 @@ async function dispatch(req, res, url) {
   return false;
 }
 
-module.exports = { route, dispatch, sendJson, sendFile, cookies, HttpError };
+module.exports = { route, dispatch, sendJson, sendFile, cookies, HttpError, safeDecode };
