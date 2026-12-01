@@ -209,24 +209,6 @@ route('GET', '/api/testers/:id/import-env', 'signed-in', ({ res, params, user })
   sendJson(res, 200, imports.get(user.id) || { status: 'none', items: [] });
 });
 
-// ---------- the organisation every run uses, per server (tester's request, 30-Nov-2026) ----------
-const { currentOrg, setCurrentOrg } = require('../currentOrg');
-route('GET', '/api/current-org', 'signed-in', ({ res, user }) => {
-  if (!user.id) throw new HttpError(403, 'Pick your name first (Who is testing?).');
-  sendJson(res, 200, Object.fromEntries(ENVS.map((e) => [e, currentOrg(user.id, e)])));
-});
-route('PUT', '/api/current-org', 'signed-in', ({ res, body, user }) => {
-  if (!user.id) throw new HttpError(403, 'Pick your name first (Who is testing?).');
-  const env = String(body.environment || '').toUpperCase();
-  if (!ENVS.includes(env)) throw new HttpError(400, 'Choose US13, US3 or Production.');
-  const org = currentOrg(user.id, env);
-  const tenant = String(body.tenant ?? '');
-  if (!org.options.includes(tenant)) throw new HttpError(400, `None of your saved ${env} logins is in organisation "${tenant}". Save a login of it first.`);
-  setCurrentOrg(user.id, env, tenant);
-  audit(user, 'org.current', 'user', user.id, { environment: env, tenant });
-  sendJson(res, 200, currentOrg(user.id, env));
-});
-
 // ---------- known test accounts (tester's request, 30-Nov-2026) ----------
 // A local list of the test accounts the team knows, per server: USERNAMES ONLY, never a password.
 // My HRMNest logins shows the ones a tester has not saved yet, with "Add" filling in the server and

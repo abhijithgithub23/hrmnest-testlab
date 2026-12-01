@@ -51,6 +51,9 @@ run(`CREATE TABLE IF NOT EXISTS failure_reviews (
   created_at TEXT DEFAULT (datetime('now')), last_seen_at TEXT DEFAULT (datetime('now')))`);
 // the actions the automated test performed (JSON list), used as reproduction steps on "Create bug"
 try { run("ALTER TABLE failure_reviews ADD COLUMN steps TEXT DEFAULT ''"); } catch { /* already there */ }
+// who the failing run signed in as, per role, with the organisation (JSON list; usernames only) — 1-Dec-2026:
+// when a failure comes from the data (wrong organisation, old login), the tester sees it and reruns with other data
+try { run("ALTER TABLE failure_reviews ADD COLUMN run_logins TEXT DEFAULT ''"); } catch { /* already there */ }
 
 const OPEN = "('new', 'reproducing')";
 
@@ -62,16 +65,19 @@ function recordFailure(f) {
   const env = String(f.environment || '').toLowerCase();
   const open = get(`SELECT * FROM failure_reviews WHERE case_id = ? AND lower(environment) = ? AND status IN ${OPEN} ORDER BY id DESC LIMIT 1`, f.caseId, env);
   const steps = Array.isArray(f.steps) && f.steps.length ? JSON.stringify(f.steps.slice(0, 60)) : '';
+  const logins = Array.isArray(f.logins) && f.logins.length
+    ? JSON.stringify(f.logins.map((l) => ({ role: l.role, username: l.username, name: l.name || '', organisation: l.organisation || '', source: l.source || '' })))
+    : '';
   if (open) {
-    // the latest failure wins: its actual result, expected result and steps describe the bug best
+    // the latest failure wins: its actual result, expected result, steps and logins describe the bug best
     run(`UPDATE failure_reviews SET occurrences = occurrences + 1, actual = ?, expected = COALESCE(NULLIF(?, ''), expected), steps = COALESCE(NULLIF(?, ''), steps),
-           failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
-      String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), steps, f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
+           run_logins = ?, failure_type = ?, build = ?, build_id = ?, run_id = ?, source = ?, last_seen_at = datetime('now') WHERE id = ?`,
+      String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), steps, logins, f.failureType || '', f.build || '', f.buildId || null, f.runId || '', f.source || '', open.id);
     return { reviewId: open.id, action: 'updated' };
   }
-  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type, steps)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
-  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '', steps);
+  const info = run(`INSERT INTO failure_reviews (case_id, environment, build, build_id, run_id, source, actual, expected, failure_type, steps, run_logins)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, f.caseId, env, f.build || '', f.buildId || null, f.runId || '', f.source || '',
+  String(f.actual || '').slice(0, 2000), String(f.expected || '').slice(0, 1000), f.failureType || '', steps, logins);
   return { reviewId: info.lastInsertRowid, action: 'new' };
 }
 

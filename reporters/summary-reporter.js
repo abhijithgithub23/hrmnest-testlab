@@ -184,7 +184,8 @@ class SummaryReporter {
     const count = (s) => this.rows.filter((r) => r.status === s).length;
     const summary = {
       environment: (process.env.ENV || 'us13').toUpperCase(),
-      organisation: process.env.TESTLAB_ORG || '',          // the tester's current organisation (Test Lab runs)
+      // who the run signed in as, per role, with the organisation (Test Lab runs; usernames only, never a password)
+      logins: (() => { try { return JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { return []; } })(),
       build,
       phase: process.env.PHASE || 'Smoke',
       module: process.env.MODULE || 'see rows',

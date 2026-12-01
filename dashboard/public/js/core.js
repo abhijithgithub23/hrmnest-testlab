@@ -118,6 +118,53 @@ function confirmDialog({ title, message, html, confirmLabel, cancelLabel, danger
   });
 }
 
+// ---------- who a run signs in as (tester, 1-Dec-2026) ----------
+// Testers may pick logins from any of their organisations; Test Lab only points out which organisation
+// each login belongs to, so "Admin of one organisation + Employee of another" is never a surprise.
+/** Tags for the logins a run used: role, name/username, organisation (or "from .env"). */
+function loginTags(logins) {
+  const list = Array.isArray(logins) ? logins : (() => { try { return JSON.parse(logins || '[]'); } catch { return []; } })();
+  if (!list.length) return '';
+  const orgs = [...new Set(list.filter((l) => l.organisation && !/^Second organisation/.test(l.role)).map((l) => l.organisation))];
+  return `<div class="login-tags">${list.map((l) => `<span class="tag ${l.source === '.env' ? 'warn' : ''}" title="${esc(l.username)}">${esc(l.role)}: ${esc(l.name || l.username)}
+      · ${l.organisation ? `org <b>${esc(l.organisation)}</b>` : 'from .env (organisation not known)'}</span>`).join('')}
+    ${orgs.length > 1 ? `<span class="tag warn" title="The Admin and Employee cases work on different organisations' data">⚠ ${orgs.length} organisations</span>` : ''}</div>`;
+}
+
+/**
+ * Lets the tester choose the logins (the data) for a rerun: Admin and Employee from ANY of their saved
+ * logins on that server, grouped and tagged by organisation. Resolves { adminAccountId, employeeAccountId },
+ * {} when they have no saved login there (the run uses .env), or null on Cancel.
+ */
+async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 'Run now', usedLogins = [] } = {}) {
+  const ENV = String(env).toUpperCase();
+  const mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
+  const remembered = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${ENV}`) || '{}');
+  const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role || '');
+  // default: the logins the failed run used (when still saved), else the remembered Run-as choice
+  const used = (role) => mine.find((a) => (usedLogins || []).some((l) => l.role.startsWith(role) && l.username.toLowerCase() === a.username.toLowerCase()))?.id;
+  const def = { admin: used('Admin') || remembered.adminAccountId, employee: used('Employee') || remembered.employeeAccountId };
+  const opts = (list, sel) => [...new Set(list.map((a) => a.tenant || ''))].sort().map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org)
+    .map((a) => `<option value="${a.id}" data-org="${esc(org)}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} · org ${esc(org || 'not read')}</option>`).join('')}</optgroup>`).join('');
+  const html = `${usedLogins?.length ? `<p style="margin:0 0 4px"><b>The failed run used:</b></p>${loginTags(usedLogins)}` : ''}
+    ${mine.length ? `<div class="grid-2" style="margin-top:10px">
+      <label>Admin cases as<select id="clAdmin">${opts(mine.filter(isAdmin), def.admin) || '<option value="">no Admin login saved</option>'}</select></label>
+      <label>Employee cases as<select id="clEmployee">${opts(mine.filter((a) => !isAdmin(a)), def.employee) || '<option value="">no Employee login saved</option>'}</select></label></div>
+      <p class="muted" id="clOrgNote" style="margin:6px 0 0;font-size:12.5px"></p>`
+    : `<p class="muted">No saved ${esc(envName(ENV))} login — the run uses the logins in .env. <a href="#/logins">Add logins</a></p>`}
+    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Failed because of the data? Pick other logins here. Test data in <span class="mono">.env</span> (e.g. <span class="mono">E2E_…</span>, <span class="mono">${esc(ENV)}_EMPLOYEE_NAME</span>) is read again at every run: change it, <b>save the file</b>, then rerun.</p>`;
+  const answer = confirmDialog({ title, message, html, confirmLabel, cancelLabel: 'Cancel' });
+  const note = () => {
+    const a = $('#clAdmin')?.selectedOptions[0]; const e = $('#clEmployee')?.selectedOptions[0];
+    if (!$('#clOrgNote') || !a?.value || !e?.value) return;
+    $('#clOrgNote').innerHTML = a.dataset.org === e.dataset.org ? `✓ Both in organisation <b>${esc(a.dataset.org || 'not read')}</b>.`
+      : `<span style="color:var(--fail)">⚠ Admin in <b>${esc(a.dataset.org)}</b>, Employee in <b>${esc(e.dataset.org)}</b> — cases where the Admin works on the Employee's data will not see each other.</span>`;
+  };
+  $('#clAdmin')?.addEventListener('change', note); $('#clEmployee')?.addEventListener('change', note); note();
+  if (!await answer) return null;
+  return mine.length ? { adminAccountId: Number($('#clAdmin')?.value) || undefined, employeeAccountId: Number($('#clEmployee')?.value) || undefined } : {};
+}
+
 // ---------- modal (forms) ----------
 function openModal(title, bodyHtml, { submitLabel = 'Save', onSubmit, wide = false, danger = false } = {}) {
   const modal = $('#modal');
@@ -241,9 +288,16 @@ function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'
 }
 
 async function startRun(what) {
+  // a retest can be run with other data: the tester picks the logins first (what.chooseLogins)
+  let picked = null;
+  if (what.chooseLogins) {
+    picked = await chooseLogins({ title: what.chooseTitle || 'Run with which logins?', message: what.chooseMessage || '', confirmLabel: 'Run now' });
+    if (picked === null) return;
+  }
+  const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, ...body } = what;
   const go = async (runCode) => {
-    const runAs = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // saved "Run as" choice
-    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...what, ...runAs, ...runSpeed(), runCode });
+    const runAs = picked || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // picked now, or the saved "Run as" choice
+    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode });
     toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`
       + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();

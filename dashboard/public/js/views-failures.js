@@ -33,7 +33,8 @@ TL.views.failures = async (root, _rest, params) => {
         <td class="cid">${esc(r.case_id)}</td>
         <td class="wrap">${esc(r.scenario || '')}<br><small class="muted">${esc(r.module || '')}${r.source === 'manual' ? ' · manual' : ''}</small></td>
         <td><b>${esc(String(r.environment || '').toUpperCase())}</b><br><small class="mono">${esc(r.build || '')}</small></td>
-        <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small></td>
+        <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small>
+          ${r.run_logins ? `<div style="margin-top:4px"><small class="muted">Ran as:</small>${loginTags(r.run_logins)}</div>` : ''}</td>
         <td style="white-space:nowrap">${(r.evidence || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank" title="${esc(a.original_name)}">${a.kind === 'video' ? '🎥' : '📷'}</a>`).join(' ')
           || '<span class="evidence-missing" title="A screenshot or recording is required before Create bug">No proof</span>'}
           ${view === 'open' ? `<button class="btn btn-sm btn-ghost" data-proof="${r.id}" title="Add a screenshot or screen recording">📎</button>` : ''}</td>
@@ -80,11 +81,24 @@ TL.views.failures = async (root, _rest, params) => {
     if (action === 'bug' && !await askConfirm({ title: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'}`,
       message: `Create ${ids.length === 1 ? 'a bug' : ids.length + ' bugs'} in Bug Retesting? The case(s) will also be added to the Regression suite (no duplicates).`,
       confirmLabel: ids.length === 1 ? 'Create bug' : 'Create bugs' })) return;
-    if (action === 'reproduce' && !await askConfirm({ title: 'Rerun failed cases',
-      message: `Rerun ${ids.length} failed case(s) now? A Chromium window opens on the same server.`, confirmLabel: 'Rerun now' })) return;
+    // Try to reproduce: the tester sees which logins (and organisations) the failed run used, and may rerun
+    // with other data — other saved logins, or test data changed in .env (read again at every run)
+    let logins = null;
+    if (action === 'reproduce') {
+      const chosen = list.filter((r) => ids.includes(r.id));
+      const envs = [...new Set(chosen.map((r) => String(r.environment || '').toUpperCase()))];
+      const usedLogins = (() => { try { return JSON.parse(chosen.find((r) => r.run_logins)?.run_logins || '[]'); } catch { return []; } })();
+      const dataHint = chosen.some((r) => /test-data|data issue/i.test(r.failure_type || ''));
+      if (envs.length === 1) {
+        logins = await chooseLogins({ env: envs[0], title: `Rerun ${ids.length} failed case(s) on ${envName(envs[0])}`, usedLogins,
+          message: `${dataHint ? 'The failure type points to the test data. ' : ''}A Chromium window opens on ${envName(envs[0])}. Rerun with the same logins, or pick others.`, confirmLabel: 'Rerun now' });
+        if (logins === null) return;
+      } else if (!await askConfirm({ title: 'Rerun failed cases',
+        message: `Rerun ${ids.length} failed case(s) on ${envs.join(' and ')}? Each server uses your saved "Run as" logins. To pick other logins, rerun one server at a time.`, confirmLabel: 'Rerun now' })) return;
+    }
     try {
       const body = { ids, action, note };
-      if (action === 'reproduce') Object.assign(body, JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
+      if (action === 'reproduce') Object.assign(body, logins || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}'));
       const { results } = await api('/api/failures/decide', body);
       const by = (a) => results.filter((r) => r.action === a).length;
       const msg = action === 'bug' ? `${by('created')} bug(s) created, ${by('updated') + by('reopened') + by('already')} existing bug(s) used — see Bug Retesting.${by('needs-evidence') ? ` ${by('needs-evidence')} not created: no screenshot or recording yet — add one with 📎 (${results.filter((r) => r.action === 'needs-evidence').map((r) => r.caseId).join(', ')}).` : ''}`

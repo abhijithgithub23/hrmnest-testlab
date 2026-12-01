@@ -75,7 +75,7 @@ TL.views.roles = async (root) => {
 
 // ---------- My HRMNest logins (open access) ----------
 /** Saved logins grouped by server, then organisation (tester, 30-Nov-2026: "see whether the users are from the same tenant"). */
-function savedByOrg(accounts, current = {}) {
+function savedByOrg(accounts) {
   const groups = new Map();
   for (const a of accounts) {
     const key = `${a.environment}|${a.tenant || ''}`;
@@ -85,13 +85,8 @@ function savedByOrg(accounts, current = {}) {
   return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([key, list]) => {
     const [env, org] = key.split('|');
     const admins = list.filter((a) => /\b(Owner|Admin)\b/.test(a.hrm_role || '')).length;
-    // the organisation every run on this server uses (tester, 30-Nov-2026): one per server
-    const cur = current[env] || {};
-    const isCurrent = cur.tenant === org && (cur.chosen || (cur.options || []).length === 1);
-    return `<div class="org-group ${isCurrent ? 'org-current' : ''}"><div class="row"><b>${esc(envName(env))}</b><span class="tag brand">organisation ${esc(org || 'not read')}</span>
-        <small class="muted">${list.length} login(s) · ${admins} Admin/Owner · ${list.length - admins} other</small><span class="spacer"></span>
-        ${isCurrent ? `<span class="tag ok" title="Every ${esc(envName(env))} run and retest signs in with this organisation's logins">★ Used for all ${esc(envName(env))} runs</span>`
-    : `<button type="button" class="btn btn-sm" data-org="${esc(env)}|${esc(org)}">Use for all ${esc(envName(env))} runs</button>`}</div>
+    return `<div class="org-group"><div class="row"><b>${esc(envName(env))}</b><span class="tag brand">organisation ${esc(org || 'not read')}</span>
+        <small class="muted">${list.length} login(s) · ${admins} Admin/Owner · ${list.length - admins} other</small></div>
       ${list.map((a) => `<div class="row org-login"><span class="mono">${esc(a.username)}</span>${a.display_name ? `<small class="muted">${esc(a.display_name)}</small>` : ''}
         ${String(a.hrm_role || '').split(',').filter(Boolean).map((r) => `<span class="tag">${esc(r.trim())}</span>`).join('')}
         <span class="spacer"></span><small class="muted">checked ${fmtDate(a.checked_at)}</small><button class="btn btn-sm btn-ghost" data-del="${a.id}">Remove</button></div>`).join('')}</div>`;
@@ -101,9 +96,6 @@ function savedByOrg(accounts, current = {}) {
 TL.views.logins = async (root) => {
   const testers = await api('/api/testers');
   const me = testers.find((t) => t.id === TL.me.id) || { accounts: [] };
-  const current = await api('/api/current-org').catch(() => ({}));
-  // a server whose saved logins are in several organisations, none chosen: runs there are refused until one is picked
-  const undecided = Object.entries(current).filter(([, c]) => !c.tenant && c.options.length > 1).map(([e]) => envName(e));
   root.innerHTML = `
     <div class="page-head"><div><h1>My HRMNest logins</h1><p>Add the HRMNest username and password you use on each server — once. Test Lab signs in once to check it, then you just pick it under <b>Run as</b> on the Runs page.</p></div></div>
     <div class="grid-2">
@@ -119,9 +111,8 @@ TL.views.logins = async (root) => {
       </form>
       <section class="panel stack">
         <h2>Saved logins <small class="muted">by server and organisation</small></h2>
-        <p class="muted" style="margin:0;font-size:12.5px">Every run and retest on a server signs in with the logins of <b>one organisation</b> — the one marked ★. With logins in several organisations, press <b>Use for all runs</b> on the one you test in.</p>
-        ${undecided.length ? `<div class="banner warn">⚠ Choose the organisation for ${esc(undecided.join(' and '))}: your logins there are in several organisations, so runs there wait until you pick one.</div>` : ''}
-        ${me.accounts.length ? savedByOrg(me.accounts, current) : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
+        <p class="muted" style="margin:0;font-size:12.5px">You can run with any of your logins, from any organisation — pick them under <b>Run as</b> (Runs) or when you rerun a failure or retest a bug. Every run shows which login and organisation each role used.</p>
+        ${me.accounts.length ? savedByOrg(me.accounts) : '<p class="muted">No logins yet. Add one for the server you test on.</p>'}
       </section>
     </div>
     <section class="panel stack">
@@ -155,11 +146,6 @@ TL.views.logins = async (root) => {
     } catch (err) { $('#loginErr').textContent = err.message; }
     finally { btn.disabled = false; btn.textContent = 'Check and save'; }
   });
-  $$('[data-org]', root).forEach((b) => b.addEventListener('click', async () => {
-    const [environment, tenant] = b.dataset.org.split('|');
-    try { await api('/api/current-org', { environment, tenant }, 'PUT'); toast(`Every ${envName(environment)} run and retest now uses organisation ${tenant}.`); route(); }
-    catch (err) { toast(err.message, true); }
-  }));
   $$('[data-del]', root).forEach((b) => b.addEventListener('click', async () => {
     await api(`/api/testers/${TL.me.id}/accounts/${b.dataset.del}`, undefined, 'DELETE'); toast('Login removed.'); await refreshMe(); route();
   }));

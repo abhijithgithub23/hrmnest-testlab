@@ -335,26 +335,42 @@ async function apiChecks() {
       const mine = (await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts;
       assert.ok(mine.some((a) => a.username === 'val.mail2@example.test' && a.environment === 'US13' && a.tenant === 'validation' && a.display_name === 'Validation'));
     });
-    await check('current organisation (per tester): one organisation is current by itself; with two, runs wait until the tester picks one; a pick must be one of theirs; another tester is not affected', async () => {
-      const one = (await call('GET', '/api/current-org')).body.US3;
-      assert.deepEqual([one.tenant, one.chosen, one.options], ['validation', false, ['validation']]);
+    await check('logins from different organisations may be used together (the tester picks; nothing is refused for it)', async () => {
       const { DatabaseSync } = require('node:sqlite');
       const copy = new DatabaseSync(path.join(dir, 'testlab.db'));
+      let otherId;
       try {
-        copy.prepare("INSERT INTO hrm_accounts (user_id, environment, username, password_enc, hrm_role, tenant, display_name, check_status, check_message, checked_at) VALUES (?, 'US3', 'val.other.org@example.test', 'not-a-real-secret', 'Owner, Admin', 'otherorg', 'Other', 'ok', 'validation row', datetime('now'))").run(tester);
+        otherId = copy.prepare("INSERT INTO hrm_accounts (user_id, environment, username, password_enc, hrm_role, tenant, display_name, check_status, check_message, checked_at) VALUES (?, 'US3', 'val.other.org@example.test', 'not-a-real-secret', 'Employee', 'otherorg', 'Other', 'ok', 'validation row', datetime('now'))").run(tester).lastInsertRowid;
       } finally { copy.close(); }
-      const two = (await call('GET', '/api/current-org')).body.US3;
-      assert.deepEqual([two.tenant, two.options], ['', ['otherorg', 'validation']]);
-      const refused = await call('POST', '/api/run', { env: 'us3', phases: ['smoke'] });
-      assert.equal(refused.status, 400); assert.match(refused.body.error, /2 organisations .*Use for all runs/);
-      assert.equal((await call('PUT', '/api/current-org', { environment: 'US3', tenant: 'nowhere' })).status, 400);
-      const picked = await call('PUT', '/api/current-org', { environment: 'US3', tenant: 'validation' });
-      assert.deepEqual([picked.body.tenant, picked.body.chosen], ['validation', true]);
-      // another tester's choice is their own
-      const otherTester = (await call('POST', '/api/testers', { name: `Validation other ${Date.now()}` })).body.id;
-      const theirs = await fetch(`${base}/api/current-org`, { headers: { 'X-Tester': String(otherTester) } }).then((r) => r.json());
-      assert.deepEqual([theirs.US3.tenant, theirs.US3.options], ['', []]);
+      const orgs = [...new Set((await call('GET', '/api/testers')).body.find((t) => t.id === tester).accounts.filter((a) => a.environment === 'US3').map((a) => a.tenant))];
+      assert.ok(orgs.length >= 2, `only ${orgs.join(', ')}`);
+      // an Employee of "otherorg" with an Admin of "validation": the run is NOT refused for the mix — it stops
+      // later for another reason (this made-up row has no real encrypted password, and no such case exists),
+      // so nothing starts and HRMNest is never touched
+      const r = await call('POST', '/api/run', { env: 'us3', caseIds: ['NO-SUCH-CASE-VAL'], employeeAccountId: Number(otherId) });
+      assert.notEqual(r.status, 200);
+      assert.doesNotMatch(String(r.body.error || ''), /organisation|not one of your saved logins/i, 'the mix of organisations was refused');
       assert.deepEqual((await call('GET', '/api/runs')).body, [], 'a run started');
+    });
+    await check('a failure keeps who the run signed in as, per role, with each login\'s organisation (no password)', async () => {
+      const folder = 'us3_2026-12-01T09-00-00';
+      fs.mkdirSync(path.join(reportsDir, folder), { recursive: true });
+      const logins = [{ role: 'Admin (Owner)', username: 'val.admin.a@example.test', name: 'Val A', organisation: 'orga', source: 'saved login' },
+        { role: 'Employee', username: 'val.emp.b@example.test', name: 'Val B', organisation: 'orgb', source: 'saved login' },
+        { role: 'QA organisation · Admin', username: 'val.qa@example.test', name: '', organisation: '', source: '.env' }];
+      fs.writeFileSync(path.join(reportsDir, folder, 'summary.json'), JSON.stringify({ environment: 'US3', build: 'not read', phase: 'Smoke', logins,
+        started: '2026-12-01T09:00:00.000Z', finished: '2026-12-01T09:00:20.000Z', overall: 'failed',
+        tests: [{ id: 'SMK-LGN-03', name: 'x', status: 'Failed', actual: 'Leave already applied on the date', failureType: 'Test-data issue (to confirm)', durationSec: 5, steps: [], screenshot: '', video: '' }] }));
+      let review;
+      for (let i = 0; i < 40 && !review; i++) {
+        await new Promise((res) => setTimeout(res, 250));
+        review = (await call('GET', '/api/failures')).body.find((f) => f.case_id === 'SMK-LGN-03' && f.run_id === folder);
+      }
+      assert.ok(review, 'the failure did not reach Failed cases');
+      const kept = JSON.parse(review.run_logins);
+      assert.deepEqual(kept.map((l) => `${l.role}|${l.username}|${l.organisation}|${l.source}`),
+        ['Admin (Owner)|val.admin.a@example.test|orga|saved login', 'Employee|val.emp.b@example.test|orgb|saved login', 'QA organisation · Admin|val.qa@example.test||.env']);
+      assert.ok(!/password/i.test(review.run_logins));
     });
     await check('settings: wrong values are refused, right ones saved', async () => {
       assert.equal((await call('PUT', '/api/settings', { 'network.share': 'maybe' })).status, 400);
