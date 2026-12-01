@@ -163,21 +163,20 @@ TL.views.runs = async (root) => {
     const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === TL.env);
     const saved = JSON.parse(localStorage.getItem(key) || '{}');
     const admins = mine.filter(isAdmin); const others = mine.filter((a) => !isAdmin(a));
-    $('#runAs').innerHTML = (mine.length || known.length) ? `
-      <label>Admin cases run as<select id="asAdmin">${admins.length ? '' : '<option value="">— no Admin login saved yet —</option>'}${loginOptions(admins, saved.adminAccountId, known)}</select></label>
-      <label>Employee cases run as<select id="asEmployee">${others.length ? '' : '<option value="">— no Employee login saved yet —</option>'}${loginOptions(others, saved.employeeAccountId, known)}</select></label>
+    $('#runAs').innerHTML = `
+      <label>Admin cases run as<select id="asAdmin">${admins.length ? '' : '<option value="">— no Admin login yet: add one at the bottom of this list —</option>'}${loginOptions(admins, saved.adminAccountId, known)}</select></label>
+      <label>Employee cases run as<select id="asEmployee">${others.length ? '' : '<option value="">— no Employee login yet: add one at the bottom of this list —</option>'}${loginOptions(others, saved.employeeAccountId, known)}</select></label>
       <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>
-      ${known.length ? `<p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">➕ ${known.length} more ${esc(envName())} account(s) at the bottom of each list: pick one and type its password to use it.</p>` : ''}`
-      : `<p class="muted">No HRMNest login for ${esc(envName())} yet. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`;
+      <p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">➕ To use another account, open a list:${known.length ? ` pick one of the ${known.length} known ${esc(envName())} account(s) and type its password, or` : ''} pick <b>Add a new login</b> and type its username and password. For many at once: <a href="#/logins">paste their welcome e-mails</a>.</p>`;
     const prev = { asAdmin: $('#asAdmin')?.value, asEmployee: $('#asEmployee')?.value };
     for (const id of ['asAdmin', 'asEmployee']) {
       $(`#${id}`)?.addEventListener('change', async (e) => {
         const v = e.target.value;
-        if (!v.startsWith('known:')) { prev[id] = v; return remember(); }
-        // ➕ a known account: ask for its password, check it, then select it in the list that fits its role
+        if (!v.startsWith('known:') && !v.startsWith('new:')) { prev[id] = v; return remember(); }
+        // ➕ a known account (type its password) or a new one (type username + password): checked, then selected
         const name = e.target.selectedOptions[0]?.dataset.name || '';    // read before the list goes back
         e.target.value = prev[id] || '';
-        const added = await addKnownLogin(TL.env, v.slice(6), name);
+        const added = await addKnownLogin(TL.env, v.startsWith('known:') ? v.slice(6) : '', name);
         if (!added) return;
         const asAdminRole = isAdmin(added);
         const stored = JSON.parse(localStorage.getItem(key) || '{}');

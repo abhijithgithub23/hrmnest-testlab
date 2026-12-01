@@ -143,7 +143,9 @@ function loginOptions(list, selected, known = []) {
   return orgs.map((org) => `<optgroup label="Organisation: ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
     `<option value="${a.id}" data-org="${esc(org)}" ${String(a.id) === String(selected) ? 'selected' : ''}>${esc(loginOptionText(a))}</option>`).join('')}</optgroup>`).join('')
     + (known.length ? `<optgroup label="➕ Not saved yet — pick one to add its password">${known.map((k) =>
-      `<option value="known:${esc(k.username)}" data-name="${esc(k.name || '')}">➕ ${esc(k.name || k.username.split('@')[0])} — ${esc(k.username)}${k.organisation ? ` · ${esc(k.organisation)}` : ''}</option>`).join('')}</optgroup>` : '');
+      `<option value="known:${esc(k.username)}" data-name="${esc(k.name || '')}">➕ ${esc(k.name || k.username.split('@')[0])} — ${esc(k.username)}${k.organisation ? ` · ${esc(k.organisation)}` : ''}</option>`).join('')}</optgroup>` : '')
+    // last: add ANY login here (username + password), not only the known ones — last, so it is never picked by default
+    + '<optgroup label="Another account"><option value="new:">➕ Add a new login (username + password)…</option></optgroup>';
 }
 
 /**
@@ -151,26 +153,29 @@ function loginOptions(list, selected, known = []) {
  * Test Lab checks it once with HRMNest and saves it encrypted. Resolves the saved account
  * ({ id, hrm_role, tenant, … }) or null when cancelled or refused.
  */
-function addKnownLogin(env, username, name = '') {
+function addKnownLogin(env, username = '', name = '') {
   const ENV = String(env).toUpperCase();
+  const isNew = !username;      // "➕ Add a new login…": the tester types the username too
   return new Promise((resolve) => {
     let done = false;
-    const modal = openModal(`Add ${name || username} on ${envName(ENV)}`, `
-      <div class="field"><span>HRMNest username</span><b class="mono">${esc(username)}</b></div>
-      <label>HRMNest password<input name="password" type="password" required autocomplete="new-password" autofocus></label>
+    const modal = openModal(isNew ? `Add a new ${envName(ENV)} login` : `Add ${name || username} on ${envName(ENV)}`, `
+      ${isNew ? '<label>HRMNest username (e-mail)<input name="username" type="email" required autocomplete="off"></label>'
+    : `<div class="field"><span>HRMNest username</span><b class="mono">${esc(username)}</b></div>`}
+      <label>HRMNest password<input name="password" type="password" required autocomplete="new-password"></label>
       ${ENV === 'PRODUCTION' ? '<label>Production run code<input name="runCode" type="password" autocomplete="off"></label>' : ''}
       <p class="muted" style="font-size:12.5px;margin:0">Test Lab signs in once to check it (about 20 seconds; up to 3 minutes when HRMNest is slow) and saves it encrypted on this computer. It then reads the organisation and role and puts the login in the right list.</p>`, {
       submitLabel: 'Check and save',
       onSubmit: async (f) => {
         $('#modalSubmit').textContent = 'Checking with HRMNest…';
         try {
-          const r = await api(`/api/testers/${TL.me.id}/accounts`, { environment: ENV, username, password: f.get('password'), runCode: f.get('runCode') || undefined });
-          const saved = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).find((a) => a.environment === ENV && a.username.toLowerCase() === username.toLowerCase());
+          const user = isNew ? String(f.get('username') || '').trim() : username;
+          const r = await api(`/api/testers/${TL.me.id}/accounts`, { environment: ENV, username: user, password: f.get('password'), runCode: f.get('runCode') || undefined });
+          const saved = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).find((a) => a.environment === ENV && a.username.toLowerCase() === user.toLowerCase());
           done = true; toast(r.message); resolve(saved || null);
         } finally { if ($('#modalSubmit')) $('#modalSubmit').textContent = 'Check and save'; }
       } });
     modal.addEventListener('close', () => { if (!done) resolve(null); }, { once: true });
-    setTimeout(() => $('#modalForm [name=password]')?.focus(), 50);
+    setTimeout(() => $(`#modalForm [name=${isNew ? 'username' : 'password'}]`)?.focus(), 50);
   });
 }
 
@@ -214,11 +219,11 @@ async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 
     for (const [id, role] of [['#clAdmin', 'admin'], ['#clEmployee', 'employee']]) {
       $(id).addEventListener('change', async (e) => {
         const v = e.target.value;
-        if (!v.startsWith('known:')) { current[role] = v; return note(); }
-        // ➕ a known account: its password is typed in a small window on top, checked, and the login selected
+        if (!v.startsWith('known:') && !v.startsWith('new:')) { current[role] = v; return note(); }
+        // ➕ a known account (password only) or a new one (username + password), in a small window on top
         const name = e.target.selectedOptions[0]?.dataset.name || '';    // read before the list goes back
         e.target.value = current[role] || '';
-        const added = await addKnownLogin(ENV, v.slice(6), name);
+        const added = await addKnownLogin(ENV, v.startsWith('known:') ? v.slice(6) : '', name);
         if (!added) return;
         mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
         current = { ...current, [isAdmin(added) ? 'admin' : 'employee']: added.id };
