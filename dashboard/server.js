@@ -29,7 +29,8 @@ require('../server/routes/testers');
 require('../server/routes/failures');
 require('../server/routes/ado');         // each tester's own ADO connection; pushing bugs to ADO
 const automation = require('../server/routes/automation');
-// test data per server ({data:…} in written cases) lives in data/test-data.json — read at every run (server/routes/testData.js)
+// test data per tester + organisation ({data:…}) lives in data/test-data/ — on-demand: runs find or create it (server/routes/runData.js)
+require('../server/routes/runData');
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile } = require('../server/http');
 const { importAll } = require('../server/importer');

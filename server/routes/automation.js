@@ -449,8 +449,15 @@ function startRun(user, body) {
   childEnv.TESTLAB_TEST_DATA = JSON.stringify(td.testDataFor(body.env, user, runLogins));
   const org = td.organisationOf(runLogins);
   childEnv.TESTLAB_TEST_DATA_COLUMN = org
-    ? `"${td.columnOf(body.env, org)}" — run Prepare test data for this organisation (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`
+    ? `"${td.columnOf(body.env, org)}" (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`
     : `${td.serverOf(body.env)} — the organisation of your Run-as logins is not known; check them in My HRMNest logins`;
+  // on-demand test data (1-Dec-2026): the run finds or creates what a case needs and saves it back through Test
+  // Lab with this run's own key; QA employees (permanent) only when the tester confirmed it before the run
+  const runToken = require('crypto').randomBytes(24).toString('hex');
+  childEnv.TESTLAB_RUN_TOKEN = runToken;
+  childEnv.TESTLAB_API = `http://127.0.0.1:${Number(process.env.TESTLAB_PORT) || 4600}`;
+  childEnv.TESTLAB_ALLOW_EMPLOYEES = body.allowEmployees ? '1' : '';
+  childEnv.TESTLAB_ORGANISATION = org;
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
   const written = selected.filter((c) => c.stepRunner);
   if (written.length) {
@@ -465,7 +472,7 @@ function startRun(user, body) {
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   const child = spawn(process.execPath, [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
-    browser, nextBrowsers, logins: runLogins };
+    browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org };
   runs.set(runId, run);
   run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
@@ -604,4 +611,7 @@ function startOutsideRunImport() {
 /** Runs still going (a code-change restart waits for them: dashboard/server.js). */
 function runningRuns() { return [...runs.values()].filter((r) => r.status === 'running'); }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv };
+/** The running run that owns this key (on-demand test data saves), or null. */
+function runByToken(token) { return token ? [...runs.values()].find((r) => r.status === 'running' && r.runToken === token) || null : null; }
+
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf };

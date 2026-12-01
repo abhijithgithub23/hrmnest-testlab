@@ -399,7 +399,20 @@ async function startRun(what) {
   const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, usedLogins: _u, usedLabel: _l, usedEnv: _e, ...body } = what;
   const go = async (runCode) => {
     const runAs = picked || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // picked now, or the saved "Run as" choice
-    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode });
+    // On-demand test data (1-Dec-2026): a run creates only what its cases need. QA employees are permanent
+    // (HRMNest cannot delete them), so the tester is asked once before such a run.
+    let allowEmployees = false;
+    if (TL.env !== 'PRODUCTION' && Array.isArray(body.caseIds) && body.caseIds.length) {
+      const plan = await api('/api/run-plan', { env: TL.env.toLowerCase(), caseIds: body.caseIds, ...runAs }).catch(() => null);
+      if (plan?.employees?.length) {
+        const ok = await askConfirm({ title: 'This run may create QA employees',
+          message: `To run these cases, Test Lab may need to create ${plan.employees.length} QA employee(s) in your organisation ${plan.organisation || ''} on ${envName()}: ${plan.employees.map((e) => e.name).join(', ')}. Employees cannot be deleted in HRMNest. Each gets its own new e-mail address, and its login is saved for you. Anything else a case needs (a branch, a leave type, a shift) is created only if it is missing.`,
+          confirmLabel: 'Create if needed and run', cancelLabel: 'Not now' });
+        if (!ok) return;
+        allowEmployees = true;
+      }
+    }
+    const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode, allowEmployees });
     toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A Chromium window opens; follow it in Runs.`
       + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();

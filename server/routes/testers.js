@@ -281,4 +281,4 @@ route('DELETE', '/api/testers/:id/accounts/:accountId', 'signed-in', ({ res, par
   sendJson(res, 200, { ok: true });
 });
 
-module.exports = { ENVS };
+module.exports = { ENVS, saveAccount };

@@ -58,4 +58,24 @@ function testDataFor(env, user, runLogins = []) {
   return out;
 }
 
-module.exports = { testDataFor, readTestData, fileOf, DATA_DIR, serverOf, columnOf, organisationOf };
+/**
+ * Saves one value a run found or created (on-demand test data) into the tester's own file, in the column of
+ * the run's server + organisation. Written by Test Lab's server only (one process, so writes do not collide).
+ */
+function writeMapping(user, env, organisation, name, value, note = '') {
+  if (!user || !user.id || !String(organisation || '').trim()) throw new Error('No tester or organisation for this value');
+  const file = fileOf(user);
+  const data = readTestData(user);
+  data.names = data.names || {};
+  if (!data.about) data.about = 'Your own test data, used only by runs you start. One column per server AND organisation; runs add values here by themselves (on-demand test data).';
+  const key = Object.keys(data.names).find((k) => k.toLowerCase() === String(name).trim().toLowerCase()) || String(name).trim();
+  const row = data.names[key] = data.names[key] || {};
+  if (note && !row.note) row.note = note;
+  row[columnOf(env, organisation)] = String(value);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.renameSync(tmp, file);
+}
+
+module.exports = { testDataFor, readTestData, writeMapping, fileOf, DATA_DIR, serverOf, columnOf, organisationOf };
