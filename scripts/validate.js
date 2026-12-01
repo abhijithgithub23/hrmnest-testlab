@@ -537,30 +537,26 @@ async function apiChecks() {
       assert.ok(opt.needsDetails.some((x) => x.id === caseId), 'the written case whose steps cannot run is not pointed out');
     });
     // Tester, 1-Dec-2026: "US3 and US13 equally important, every case exists in both" — {data:…} per server
-    await check('Test data: a case names its data as {data:…}; each server has its own value; a run gets only its server\'s values', async () => {
+    // ("it doesn't need a UI" — the values live in one file, data/test-data.json, next to the database)
+    await check('Test data: a case names its data as {data:…}; data/test-data.json holds each server\'s value; a run gets only its server\'s values', async () => {
       const id = 'VAL-DATA-01';
       assert.equal((await call('POST', '/api/cases', { case_id: id, scenario: 'Validation: test data per server', module: 'Leave',
         steps: '1. Sign in as "{data:Variable employee}"\n2. Check that "{data:IST branch}" is visible', expected: 'x', suites: [sanityId] })).status, 200);
       assert.equal((await call('GET', `/api/cases/${id}`)).body.autoRun.ready, true, 'a {data:…} step is not understood');
-      assert.equal((await call('PUT', '/api/test-data', { name: 'Variable employee', environment: 'US13', value: 'QA ISTVariable' })).status, 200);
-      assert.equal((await call('PUT', '/api/test-data', { name: 'Variable employee', environment: 'US3', value: 'US3QA One' })).status, 200);
-      assert.equal((await call('PUT', '/api/test-data', { name: 'Variable employee', environment: 'Nowhere', value: 'x' })).status, 400);
-      const d = (await call('GET', '/api/test-data')).body;
-      const ve = d.rows.find((r) => r.name === 'Variable employee'); const ib = d.rows.find((r) => r.name === 'IST branch');
-      assert.equal(ve.values.US13, 'QA ISTVariable'); assert.equal(ve.values.US3, 'US3QA One'); assert.ok(ve.cases.includes(id));
-      assert.ok(ib && ib.usedBy >= 1 && !ib.values.US3, 'a name in use without a value is listed'); assert.ok(d.missing.US3 >= 1);
-      // what a run gets: only its server's values, by lower-case name
-      const { DatabaseSync } = require('node:sqlite');
-      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      assert.equal((await call('GET', '/api/test-data')).status, 404, 'the Test data page API should be gone');
+      const file = path.join(dir, 'test-data.json');
+      fs.writeFileSync(file, JSON.stringify({ names: { 'Variable employee': { note: 'Variable roster', US13: 'QA ISTVariable', US3: 'US3QA One' }, 'IST branch': { US13: 'QA IST', US3: '' } } }));
+      const saved = process.env.TESTLAB_DB; process.env.TESTLAB_DB = path.join(dir, 'testlab.db');
       try {
-        const rows = copy.prepare("SELECT name, environment, value FROM test_data WHERE name = 'Variable employee'").all();
-        assert.deepEqual(rows.map((r) => `${r.environment}=${r.value}`).sort(), ['US13=QA ISTVariable', 'US3=US3QA One']);
-      } finally { copy.close(); }
+        delete require.cache[require.resolve('../server/routes/testData')];
+        const { testDataFor } = require('../server/routes/testData');
+        assert.deepEqual(testDataFor('us13'), { 'variable employee': 'QA ISTVariable', 'ist branch': 'QA IST' });
+        assert.deepEqual(testDataFor('us3'), { 'variable employee': 'US3QA One' }, 'an empty US3 value must not be passed');
+        fs.writeFileSync(file, '{ not json');
+        assert.deepEqual(testDataFor('us3'), {}, 'an unreadable file must give no values, not an error');
+      } finally { if (saved === undefined) delete process.env.TESTLAB_DB; else process.env.TESTLAB_DB = saved; fs.rmSync(file, { force: true }); }
       const { fillPlaceholders } = require('../utils/caseSteps');
       assert.equal(fillPlaceholders('{data:Variable employee}/{data:IST branch}', new Date(), '1', {}, { 'variable employee': 'US3QA One' }), 'US3QA One/{data:IST branch}');
-      // an empty value removes it
-      assert.equal((await call('PUT', '/api/test-data', { name: 'Variable employee', environment: 'US3', value: '' })).status, 200);
-      assert.equal((await call('GET', '/api/test-data')).body.rows.find((r) => r.name === 'Variable employee').values.US3, undefined);
     });
     // Tester's request, 1-Dec-2026: cases the step runner cannot do are "run by hand", not "needs details"
     await check('Run by hand: a written case leaves "needs details" and the runs, shows its reason, and can go back', async () => {

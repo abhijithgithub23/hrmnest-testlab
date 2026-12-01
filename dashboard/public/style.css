@@ -275,4 +275,3 @@ table.t td.wrap { max-width: 420px; }
 
 
 #helpBtn { white-space: nowrap; }
-.td-missing { border-color: var(--fail) !important; background: var(--fail-soft); }

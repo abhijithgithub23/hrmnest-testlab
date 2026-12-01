@@ -22,7 +22,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 
-// this server's values of the Test data page (lower-case name → value), passed by Test Lab for {data:…}
+// this server's values of data/test-data.json (lower-case name → value), passed by Test Lab for {data:…}
 const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
 const file = process.env.STEP_CASES_FILE;
 const cases = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
@@ -329,13 +329,13 @@ async function leaveStatusFilter(page, status) {
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
 async function runStep(page, s, ctx = {}) {
   const { random, changes = [], vars = {}, responses = [] } = ctx;
-  // one {random} per case; remembered values as {name}; {data:…} = this server's value on the Test data page
+  // one {random} per case; remembered values as {name}; {data:…} = this server's value in data/test-data.json
   const v = (x) => {
     const out = fillPlaceholders(x, new Date(), random, vars, TEST_DATA);
     const missing = (String(out).match(/\{data:\s*([^}]+?)\s*\}/i) || [])[1];
     if (missing) {
-      failureType('Test-data issue', `no value for "${missing}" on ${String(process.env.ENV || '').toUpperCase()} — add it on the Test data page`);
-      throw new Error(`No ${String(process.env.ENV || '').toUpperCase()} value for {data:${missing}} (Test data page)`);
+      failureType('Test-data issue', `no value for "${missing}" on ${String(process.env.ENV || '').toUpperCase()} — add it in data/test-data.json`);
+      throw new Error(`No ${String(process.env.ENV || '').toUpperCase()} value for {data:${missing}} (data/test-data.json)`);
     }
     return out;
   };

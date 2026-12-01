@@ -368,41 +368,4 @@ async function openBuild(id) {
       <section><h3>Regression ready to execute</h3><p>${s.regressionCases} cases. <a href="#/suite/Regression">Open the Regression Suite</a> · <a href="#/suite/Sanity">Sanity</a> · <a href="#/runs">Automation Runs</a></p></section>
     </div>`);
 }
-
-// ---------- Test data per server (tester, 1-Dec-2026: "US3 and US13 equally important, every case exists in both") ----------
-// A written case names its data as {data:Variable employee}; here each name gets its value on each server, so the
-// same case runs on US3 and US13 with that server's own employees, branches, shifts and policies.
-TL.views.testdata = async (root) => {
-  const d = await api('/api/test-data');
-  const edit = can('cases.edit');
-  const label = { US3: 'US3', US13: 'US13', PRODUCTION: 'Production' };
-  const cell = (r, s) => `<td><input class="td-val${r.usedBy && !r.values[s] ? ' td-missing' : ''}" data-name="${esc(r.name)}" data-env="${s}" value="${esc(r.values[s] || '')}"
-    placeholder="${r.usedBy ? 'needed — not set' : '—'}" ${edit ? '' : 'disabled'} style="min-width:150px"></td>`;
-  root.innerHTML = `
-    <div class="page-head"><div><h1>Test data</h1>
-      <p>A test case is written once and runs on <b>US3 and US13</b> (and Production). Instead of a name that exists on one server only, its steps say <span class="mono">{data:Variable employee}</span>; here each name gets its value on each server. A run fills in its server's value. A case whose name has no value on that server is not run with wrong data — it reports <b>Test-data issue: no value for … on US3</b>.</p></div></div>
-    <div class="row" style="margin-bottom:10px">${d.servers.map((s) => `<span class="tag ${d.missing[s] ? '' : 'brand'}">${label[s]}: ${d.missing[s] ? `${d.missing[s]} name(s) in use without a value` : 'every name in use has a value'}</span>`).join('')}</div>
-    <div class="panel" style="padding:0"><div class="table-wrap"><table class="t">
-      <thead><tr><th>Name (in steps: {data:Name})</th><th>Used by</th>${d.servers.map((s) => `<th>${label[s]}</th>`).join('')}<th>Note</th></tr></thead>
-      <tbody>${d.rows.map((r) => `<tr>
-        <td><span class="mono">{data:${esc(r.name)}}</span></td>
-        <td>${r.usedBy ? `<details><summary>${r.usedBy} case(s)</summary><small class="muted">${r.cases.map((c) => `<a href="javascript:void 0" class="cid" data-open="${esc(c)}">${esc(c)}</a>`).join(' ')}${r.usedBy > r.cases.length ? ' …' : ''}</small></details>` : '<small class="muted">not used</small>'}</td>
-        ${d.servers.map((s) => cell(r, s)).join('')}
-        <td><input class="td-val" data-name="${esc(r.name)}" data-env="*" value="${esc(r.note || '')}" placeholder="what it is, e.g. a Variable-roster employee" ${edit ? '' : 'disabled'}></td></tr>`).join('')
-        || '<tr><td colspan="6" class="empty">No test data yet. Cases use it as {data:Name}; add a name below.</td></tr>'}</tbody>
-    </table></div></div>
-    ${edit ? `<form id="tdAdd" class="row" style="margin-top:10px"><input name="name" placeholder="New name, e.g. Variable employee" required style="max-width:280px">
-      <button class="btn btn-sm btn-primary">Add</button><small class="muted">Then fill in its value on each server.</small></form>` : ''}`;
-  $$('.td-val').forEach((inp) => inp.addEventListener('change', async () => {
-    try {
-      await api('/api/test-data', { name: inp.dataset.name, environment: inp.dataset.env, value: inp.value }, 'PUT');
-      inp.classList.remove('td-missing');
-      toast(inp.dataset.env === '*' ? 'Note saved.' : `${label[inp.dataset.env]} value of "${inp.dataset.name}" ${inp.value.trim() ? 'saved' : 'removed'}.`);
-    } catch (err) { toast(err.message, true); }
-  }));
-  $$('[data-open]', root).forEach((a) => a.addEventListener('click', () => openCase(a.dataset.open, () => {})));
-  $('#tdAdd')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try { await api('/api/test-data', { name: e.target.name.value, environment: '*', value: '' }, 'PUT'); await TL.views.testdata(root); } catch (err) { toast(err.message, true); }
-  });
-};
+
