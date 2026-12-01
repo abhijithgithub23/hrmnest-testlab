@@ -1,5 +1,5 @@
 // ------------------------------------------------------------------
-// Azure DevOps: each tester's own connection (My ADO connection), pushing bugs, and sync.
+// Azure DevOps: each tester's own connection (Azure DevOps page, "My connection"), pushing bugs, and sync.
 // The token is accepted once, checked with ADO, stored encrypted and never sent back
 // (server/ado.js). Pushing is always the tester's click on one bug, the selected bugs
 // or "Push all", after one confirmation (server/adoPush.js). Sync only reads ADO, for the

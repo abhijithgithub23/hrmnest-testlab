@@ -135,6 +135,15 @@ VS Code run wrote into the same folder (`reports/us13_2026-11-30T07-13-55`). Not
   what the real data holds at the start (the user's bug created `BUG-L1`, waiting for approval). 66/66.
 - Checked on a database copy against the real `reports/`: after a restart the 7 failures appear, with evidence.
 
+## One Azure DevOps page (1-Dec-2026)
+
+The user asked why ADO lived in two places (My ADO connection, and the Azure DevOps mapping in
+Settings & Audit). Both are now on one side-panel page, **Azure DevOps** (`#/ado`, `TL.views.ado` in
+`views-admin.js`): "My connection" (each tester, open access) at the top, "Team mapping" (`settings.manage`
+only, same `/api/settings`, still audited) below. The menu item shows for a tester who picked their name or
+anyone with `settings.manage`. Settings & Audit no longer has the ADO form. Server messages, Help, the tour,
+README and DEVELOPER-PROMPT say "Azure DevOps" instead of "My ADO connection".
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

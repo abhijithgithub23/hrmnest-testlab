@@ -14,7 +14,7 @@ const HELP = [
       <li><b>Run tests</b> in <a href="#/runs">Runs</a>, or record results by hand in the suites (Smoke, Sanity, Regression, E2E).</li>
       <li><b>Look at failures</b> in <a href="#/failures">Failed cases</a> and decide: create a bug, try to reproduce, or dismiss.</li>
       <li><b>Retest fixed bugs</b> in <a href="#/retest">Bug Retesting</a>.</li>
-      <li><b>Connect your ADO</b> in <a href="#/ado">My ADO connection</a> to push your bugs to Azure DevOps.</li>
+      <li><b>Connect your ADO</b> in <a href="#/ado">Azure DevOps</a> to push your bugs to Azure DevOps.</li>
     </ol>
     <p class="muted">Production is protected: only read-only cases run there, and every run needs the run code.</p>` },
 
@@ -122,19 +122,21 @@ Check that "Leave submitted" is visible</pre>
       <li>Tick several bugs → <b>▶ Run selected</b> (runs their automated cases) or <b>Retest selected</b>.</li>
       <li>A bug <b>you pushed to ADO</b> stays in <b>Verified</b> after its retest passes, whatever ADO does with it later. It comes back to Pending only when ADO puts it back to <b>Ready To Work</b>. Other bugs (from the ADO CSV) come back when ADO reopens them or their fix changes.</li>
       <li><b>Sync from ADO:</b> your pushed bugs are read back from ADO every few minutes, when you press <b>↻ Sync now</b>, and when you open one of them: state, assigned to, title and fixed-in build come from ADO. Each state change is kept under <b>ADO history</b> in the bug. Only bugs with the tag <b>test-lab</b> that <b>you</b> pushed are synced; a colleague's bugs are synced by their own Test Lab. If someone removes the tag or deletes the bug in ADO, the bug shows <b>⚠ not followed</b> and why.</li>
-      <li><b>⬆ Push to ADO</b> (in a bug), <b>⬆ Push selected to ADO</b> (tick bugs) or <b>⬆ Push all to ADO</b> sends bugs to ADO with your own connection (<a href="#/ado">My ADO connection</a>). You see the list first; nothing goes to ADO without your click. Each bug starts in ADO as <b>Ready To Work</b> with the tag <b>test-lab</b>, assigned to nobody, with its steps, expected and actual result and its screenshots / recordings. Bugs already in ADO or already verified are not pushed.</li>
+      <li><b>⬆ Push to ADO</b> (in a bug), <b>⬆ Push selected to ADO</b> (tick bugs) or <b>⬆ Push all to ADO</b> sends bugs to ADO with your own connection (<a href="#/ado">Azure DevOps</a>). You see the list first; nothing goes to ADO without your click. Each bug starts in ADO as <b>Ready To Work</b> with the tag <b>test-lab</b>, assigned to nobody, with its steps, expected and actual result and its screenshots / recordings. Bugs already in ADO or already verified are not pushed.</li>
       <li>The <b>ADO state</b> column says <b>Not in ADO</b> for bugs you have not pushed yet.</li>
       <li><b>Retest of a bug you pushed:</b> when you save, the result goes to ADO with your actual result, remarks and proof. <b>Pass / Verified</b> moves the ADO bug to <b>UAT</b>, <b>Fail / Reopened</b> moves it back to <b>Ready To Work</b>, <b>Blocked</b> and <b>Unable to Test</b> only add the comment. When you press Save, a window asks first: <b>Send to ADO now</b>, or <b>Save in Test Lab only</b> (send it later with 🔗 Send to ADO, which asks again). An <b>automated retest</b> that passes verifies the bug in Test Lab but never changes ADO by itself: its retest waits with 🔗 Send to ADO.</li>
       <li>If someone changed the bug in ADO since Test Lab last read it, Test Lab does <b>not</b> overwrite it: your retest is saved, Test Lab shows the new ADO state, and you press <b>🔗 Send to ADO</b> in the retest history when you are sure. The same button sends a retest saved while you were not connected or ADO could not be reached. Only the latest retest of a bug can be sent.</li>
     </ul>` },
 
-  { id: 'ado', screen: 'ado', title: 'My ADO connection', body: `
+  { id: 'ado', screen: 'ado', title: 'Azure DevOps', body: `
+    <p>Everything ADO is on this one page: <b>your own connection</b> at the top and, for whoever manages settings, the <b>team mapping</b> below it.</p>
     <ul>
       <li>Connect <b>your own</b> Azure DevOps account once: paste the project address and a <b>Personal access token</b>. Test Lab checks it once with ADO, stores it encrypted on this computer and never shows it again.</li>
       <li>Create the token in ADO: your profile picture or user-settings icon (top right) → <b>Personal access tokens</b> → <b>+ New Token</b> → Scopes <b>Custom defined</b> → <b>Work Items: Read &amp; write</b>. ADO shows it only once.</li>
       <li>Choose the <b>area path</b> your new bugs go to, then push bugs from <a href="#/retest">Bug Retesting</a>. They are created under your ADO name.</li>
-      <li>Test Lab then reads your pushed bugs back from ADO every few minutes (an admin can change how often in Settings), or when you press <b>↻ Sync now</b> on Bug Retesting. Sync only reads ADO; it never changes anything there.</li>
+      <li>Test Lab then reads your pushed bugs back from ADO every few minutes (an admin can change how often in the team mapping below), or when you press <b>↻ Sync now</b> on Bug Retesting. Sync only reads ADO; it never changes anything there.</li>
       <li>When the token expires or is revoked, Test Lab says so: create a new one and connect again. <b>Disconnect</b> removes the token from Test Lab; bugs you pushed stay linked.</li>
+      <li><b>Team mapping</b> (only with the Settings privilege): the ADO state a pushed bug starts in, the state a passed retest moves it to, how often bugs sync, which ADO states mean "ready for retest", "verified" and "reopened", and the ADO fields used as Module and Build. It applies to every tester.</li>
     </ul>` },
 
   { id: 'reports', screen: 'reports', title: 'Reports', body: `
@@ -152,7 +154,7 @@ Check that "Leave submitted" is visible</pre>
     <p>Each server always works on its <b>latest build</b>. A new build is detected by the first automated run on it, or set by hand. On a new build, run <b>Smoke</b> first, then Sanity, then Regression.</p>` },
 
   { id: 'settings', screen: 'settings', title: 'Settings & Audit', body: `
-    <p>ADO mapping (which ADO states mean "ready for retest", "verified", "reopened") and the audit log of who did what.</p>` },
+    <p>Testers and their privileges, whether Test Lab is shared on the network, and the audit log of who did what. The ADO mapping is on <a href="#/ado">Azure DevOps</a>.</p>` },
 
   { id: 'yes', screen: null, title: 'What "needs your yes" means', body: `
     <p>Some cases change more than one QA record, so they <b>only run with the tester's yes for that run</b>. Without the yes they skip with the reason "Runs only with the tester's yes…". Groups:</p>
@@ -243,7 +245,7 @@ const TOUR = [
   { nav: 'failures', title: 'Failed cases', text: 'Every failure comes here first. You decide: Create bug, Try to reproduce, or Dismiss. Nothing becomes a bug without you.' },
   { nav: 'retest', title: 'Bug Retesting', text: 'Retest fixed bugs on the current build: Verified, Reopened, Blocked or Unable to Test.' },
   { nav: 'logins', title: 'My HRMNest logins', text: 'Add your HRMNest username and password for each server — runs use your own logins.' },
-  { nav: 'ado', title: 'My ADO connection', text: 'Connect your own Azure DevOps account with a token, choose the area path, then push your bugs to ADO from Bug Retesting.' },
+  { nav: 'ado', title: 'Azure DevOps', text: 'Connect your own Azure DevOps account with a token, choose the area path, then push your bugs to ADO from Bug Retesting.' },
   { el: '#helpBtn', title: 'Help is always here', text: 'Press ? Help on any screen for help about that screen.' },
 ];
 

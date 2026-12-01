@@ -228,14 +228,23 @@ TL.views.logins = async (root) => {
   poll();
 };
 
-// ---------- My ADO connection (each tester's own; tester's decisions, 30-Nov-2026) ----------
-// A Personal Access Token, checked once with ADO, stored encrypted, never shown again.
-// The tester also chooses the area path their new bugs go to.
+// ---------- Azure DevOps: everything ADO on one page (1-Dec-2026) ----------
+// 1. My connection (each tester's own; tester's decisions, 30-Nov-2026): a Personal Access
+//    Token, checked once with ADO, stored encrypted, never shown again, and the area path
+//    the tester's new bugs go to.
+// 2. Team mapping (settings.manage only): the ADO states and fields every tester's push,
+//    sync and retest use. It was a section of Settings & Audit until 1-Dec-2026.
+const ADO_MAPPING_LABELS = { 'ado.url': 'ADO project address (filled in when a tester connects)', 'ado.state.pushed': 'ADO state of a bug pushed from Test Lab', 'ado.state.verified': 'ADO state when a retest passes (Verified)', 'ado.sync.minutes': 'Sync testers\' pushed bugs from ADO every … minutes (0 = only with "Sync now")', 'ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
+
 TL.views.ado = async (root) => {
-  const d = await api('/api/ado/connection');
-  const c = d.connection;
+  const mine = TL.me.mode === 'open' && !!TL.me.id;          // only a tester who picked their name has a connection
+  const team = can('settings.manage');
+  const [d, settings] = await Promise.all([mine ? api('/api/ado/connection') : null, team ? api('/api/settings') : null]);
+  const c = d?.connection;
+  const pushedState = d?.pushedState || settings?.['ado.state.pushed'] || '';
   root.innerHTML = `
-    <div class="page-head"><div><h1>My ADO connection</h1><p>Connect your own Azure DevOps account once. Test Lab then pushes your bugs to ADO under your name: state <b>${esc(d.pushedState)}</b>, tag <b>${esc(d.tag)}</b>, not assigned to anyone.</p></div></div>
+    <div class="page-head"><div><h1>Azure DevOps</h1><p>${mine ? `Connect your own Azure DevOps account once. Test Lab then pushes your bugs to ADO under your name: state <b>${esc(pushedState)}</b>, tag <b>${esc(d.tag)}</b>, not assigned to anyone.` : 'How Test Lab pushes bugs to ADO and reads them back.'}${team ? ' The team mapping below applies to every tester.' : ''}</p></div></div>
+    ${mine ? `${team ? '<h2 style="margin:4px 0 10px">My connection</h2>' : ''}
     <div class="grid-2">
       ${c ? `<section class="panel stack">
         <h2>${c.status === 'ok' ? '🔗 Connected' : '⚠ ADO refused your token'}</h2>
@@ -262,7 +271,17 @@ TL.views.ado = async (root) => {
         <p class="form-error" id="adoErr"></p>
         <button class="btn btn-primary" id="adoBtn">Check and save</button>
       </form>
-    </div>`;
+    </div>` : ''}
+    ${team ? `<form class="panel stack" id="adoMappingForm" ${mine ? 'style="margin-top:18px"' : ''}><h2>Team mapping</h2>
+      <div class="banner">🔗 <div>These values apply to <b>every tester</b>: how bugs are pushed to ADO and how they are read back. Separate several states with commas. Changes are kept in the audit history (Settings &amp; Audit).</div></div>
+      ${Object.entries(ADO_MAPPING_LABELS).map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(settings[k] || '')}"></label>`).join('')}
+      <div class="row"><span class="spacer"></span><button class="btn btn-primary">Save mapping</button></div></form>` : ''}`;
+
+  $('#adoMappingForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await api('/api/settings', Object.fromEntries(new FormData(e.target)), 'PUT'); toast('ADO mapping saved.'); route(); } catch (err) { toast(err.message, true); }
+  });
+  if (!mine) return;
 
   // area paths, read live from ADO
   if (c) {
@@ -300,26 +319,20 @@ TL.views.settings = async (root) => {
   const settings = can('settings.manage') ? await api('/api/settings') : null;
   const audit = can('audit.view') ? await api('/api/audit?limit=300') : [];
   const server = await api('/api/server-info').catch(() => null);
-  const labels = { 'ado.url': 'ADO project address (filled in when a tester connects)', 'ado.state.pushed': 'ADO state of a bug pushed from Test Lab', 'ado.state.verified': 'ADO state when a retest passes (Verified)', 'ado.sync.minutes': 'Sync testers\' pushed bugs from ADO every … minutes (0 = only with "Sync now")', 'ado.states.readyForRetest': 'ADO states meaning "ready for retest"', 'ado.states.verified': 'ADO states meaning "verified / closed"', 'ado.states.reopened': 'ADO states meaning "reopened / active"', 'ado.field.module': 'ADO field used as Module', 'ado.field.build': 'ADO field used as Build' };
   const showUsers = can('users.manage') && (TL.me.mode !== 'open' || TL.me.isAdmin);
   root.innerHTML = `
-    <div class="page-head"><div><h1>Settings & Audit</h1><p>Testers and their privileges, ADO mapping used by the retest queue, and the history of important changes.</p></div></div>
+    <div class="page-head"><div><h1>Settings & Audit</h1><p>Testers and their privileges, who can open Test Lab, and the history of important changes. Everything ADO is on <a href="#/ado">Azure DevOps</a>.</p></div></div>
     ${showUsers ? '<div id="settingsUsers"></div>' : ''}
     ${settings ? `<form class="panel stack" id="networkForm"><h2>Who can open Test Lab</h2>
       <label>Share Test Lab on the network
         <select name="network.share"><option value="off" ${settings['network.share'] !== 'on' ? 'selected' : ''}>Off — only this computer can open Test Lab</option><option value="on" ${settings['network.share'] === 'on' ? 'selected' : ''}>On — other computers on the network can open it</option></select>
         <small class="muted">${server ? `Now: ${server.shared ? `<b>shared on the network</b> (${esc(server.host)})` : '<b>this computer only</b>'}. ` : ''}A change takes effect when Test Lab is restarted. When shared, anyone who can open Test Lab can start runs with the saved HRMNest logins.</small></label>
       <div class="row"><span class="spacer"></span><button class="btn btn-primary">Save</button></div></form>` : ''}
-    ${settings ? `<form class="panel stack" id="settingsForm"><h2>Azure DevOps mapping</h2>
-      <div class="banner">🔗 <div>Every tester connects their own ADO in <a href="#/ado">My ADO connection</a>. These values decide how bugs are pushed to ADO and read back. Separate several states with commas.</div></div>
-      ${Object.entries(labels).map(([k, l]) => `<label>${l}<input name="${k}" value="${esc(settings[k] || '')}"></label>`).join('')}
-      <div class="row"><span class="spacer"></span><button class="btn btn-primary">Save settings</button></div></form>` : ''}
     ${can('audit.view') ? `<div class="panel"><div class="panel-head"><h2>Audit history</h2><small class="muted">latest ${audit.length}</small></div>
       <div class="table-wrap"><table class="t"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Details</th></tr></thead><tbody>
       ${audit.map((a) => `<tr><td><small>${fmtDate(a.at)}</small></td><td>${esc(a.user_name)}</td><td class="mono">${esc(a.action)}</td><td>${esc(a.object_type)} ${esc(a.object_id)}</td><td class="wrap"><small class="mono">${esc((a.details || '').slice(0, 220))}</small></td></tr>`).join('')}
       </tbody></table></div></div>` : ''}`;
   if (showUsers) await TL.views.users($('#settingsUsers'), { embedded: true });
-  $('#settingsForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/settings', Object.fromEntries(new FormData(e.target)), 'PUT'); toast('Settings saved.'); } catch (err) { toast(err.message, true); } });
   $('#networkForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {

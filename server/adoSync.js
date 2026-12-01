@@ -164,8 +164,8 @@ function verifyAllFromAdo() {
  */
 async function doSync(userId, ids) {
   const row = connectionRow(userId);
-  if (!row) throw new AdoError('Connect your ADO first (My ADO connection).');
-  if (row.check_status !== 'ok') throw new AdoError('ADO refused your token last time. Connect again in My ADO connection.');
+  if (!row) throw new AdoError('Connect your ADO first (Azure DevOps in the side panel).');
+  if (row.check_status !== 'ok') throw new AdoError('ADO refused your token last time. Connect again in Azure DevOps (side panel).');
   const conn = clientFor(row);
   const fields = syncFields(typeInfo(row)).join(',');
   const wanted = ids ? new Set(ids.map(Number)) : null;

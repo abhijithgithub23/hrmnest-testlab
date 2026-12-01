@@ -234,9 +234,9 @@ async function pushOne(conn, info, row, user, bugId) {
  */
 async function pushBugs(user, ids) {
   const row = connectionRow(user.id);
-  if (!row) throw new AdoError('Connect your ADO first (My ADO connection).');
-  if (row.check_status !== 'ok') throw new AdoError('ADO refused your token last time. Connect again in My ADO connection.');
-  if (!row.area_path) throw new AdoError('Choose the area path for new bugs in My ADO connection first.');
+  if (!row) throw new AdoError('Connect your ADO first (Azure DevOps in the side panel).');
+  if (row.check_status !== 'ok') throw new AdoError('ADO refused your token last time. Connect again in Azure DevOps (side panel).');
+  if (!row.area_path) throw new AdoError('Choose the area path for new bugs in Azure DevOps (side panel) first.');
   const conn = clientFor(row); const info = typeInfo(row);
   const plan = planPush({ ids });
   const results = plan.skip.map((s) => ({ ...s, ok: false, skipped: true }));
