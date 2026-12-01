@@ -154,27 +154,40 @@ TL.views.runs = async (root) => {
   drawModules(); drawCases();
   // "Run as": pick from your saved HRMNest logins for this server (remembered for every Run button)
   const key = `tl.runAs.${TL.me.id}.${TL.env}`;
-  // any of the tester's saved logins, from any organisation; each one shows its organisation (tester, 1-Dec-2026)
-  const mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === TL.env && a.check_status === 'ok');
-  const saved = JSON.parse(localStorage.getItem(key) || '{}');
-  const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role);
-  // grouped by organisation, so the tester sees which Admin and Employee belong together (30-Nov-2026)
-  const opt = (list, sel) => {
-    const orgs = [...new Set(list.map((a) => a.tenant || ''))].sort();
-    return orgs.map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
-      `<option value="${a.id}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} — ${esc(a.hrm_role)} · org ${esc(org || 'not read')}</option>`).join('')}</optgroup>`).join('');
+  // Any saved login, from any organisation, grouped by organisation; known accounts without a saved password are
+  // listed with ➕: picking one asks for its password right here, checks it, and selects it (tester, 1-Dec-2026)
+  const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role || '');
+  let mine = [];
+  const drawRunAs = async () => {
+    mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === TL.env && a.check_status === 'ok');
+    const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === TL.env);
+    const saved = JSON.parse(localStorage.getItem(key) || '{}');
+    const admins = mine.filter(isAdmin); const others = mine.filter((a) => !isAdmin(a));
+    $('#runAs').innerHTML = (mine.length || known.length) ? `
+      <label>Admin cases run as<select id="asAdmin">${admins.length ? '' : '<option value="">— no Admin login saved yet —</option>'}${loginOptions(admins, saved.adminAccountId, known)}</select></label>
+      <label>Employee cases run as<select id="asEmployee">${others.length ? '' : '<option value="">— no Employee login saved yet —</option>'}${loginOptions(others, saved.employeeAccountId, known)}</select></label>
+      <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>
+      ${known.length ? `<p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">➕ ${known.length} more ${esc(envName())} account(s) at the bottom of each list: pick one and type its password to use it.</p>` : ''}`
+      : `<p class="muted">No HRMNest login for ${esc(envName())} yet. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`;
+    const prev = { asAdmin: $('#asAdmin')?.value, asEmployee: $('#asEmployee')?.value };
+    for (const id of ['asAdmin', 'asEmployee']) {
+      $(`#${id}`)?.addEventListener('change', async (e) => {
+        const v = e.target.value;
+        if (!v.startsWith('known:')) { prev[id] = v; return remember(); }
+        // ➕ a known account: ask for its password, check it, then select it in the list that fits its role
+        const name = e.target.selectedOptions[0]?.dataset.name || '';    // read before the list goes back
+        e.target.value = prev[id] || '';
+        const added = await addKnownLogin(TL.env, v.slice(6), name);
+        if (!added) return;
+        const asAdminRole = isAdmin(added);
+        const stored = JSON.parse(localStorage.getItem(key) || '{}');
+        localStorage.setItem(key, JSON.stringify({ ...stored, [asAdminRole ? 'adminAccountId' : 'employeeAccountId']: added.id }));
+        if ((id === 'asAdmin') !== asAdminRole) toast(`${added.display_name || added.username} is ${asAdminRole ? 'an Admin' : 'not an Admin'} in HRMNest, so it is now selected under ${asAdminRole ? 'Admin' : 'Employee'} cases.`);
+        await drawRunAs();
+      });
+    }
+    if (mine.length) remember();
   };
-  // Known test accounts without a saved password cannot sign in, so they cannot be picked — but they are listed
-  // (greyed out) so the tester sees them and knows to save the password first (tester, 1-Dec-2026)
-  const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === TL.env);
-  const knownGroup = known.length ? `<optgroup label="Not saved yet — add the password in My HRMNest logins">${known.map((k) =>
-    `<option disabled>${esc(k.name || k.username)} — ${esc(k.username)}${k.organisation ? ` · org ${esc(k.organisation)}` : ''} · not saved</option>`).join('')}</optgroup>` : '';
-  $('#runAs').innerHTML = (mine.length ? `
-      <label>Run as — Admin cases<select id="asAdmin">${opt(mine.filter(isAdmin), saved.adminAccountId) || '<option value="">no Admin login saved</option>'}${knownGroup}</select></label>
-      <label>Run as — Employee cases<select id="asEmployee">${opt(mine.filter((a) => !isAdmin(a)), saved.employeeAccountId) || '<option value="">no Employee login saved</option>'}${knownGroup}</select></label>
-      <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>`
-    : `<p class="muted">No saved HRMNest login for ${esc(envName())}. <a href="#/logins">Add one once</a> — after that you just pick it here.</p>`)
-    + (known.length ? `<p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">${known.length} more known ${esc(envName())} account(s) are listed greyed out: Test Lab can sign in only with a saved password. <a href="#/logins">Add them in My HRMNest logins</a> (Add, or paste their welcome e-mails → Save all) and they become selectable here.</p>` : '');
   // Admin and Employee cases build on each other's data: say so when the two logins are in different organisations
   const orgOf = (id) => mine.find((a) => String(a.id) === String(id))?.tenant || '';
   const showOrgs = () => {
@@ -182,11 +195,10 @@ TL.views.runs = async (root) => {
     const a = $('#asAdmin')?.value; const e = $('#asEmployee')?.value;
     $('#orgNote').innerHTML = !a || !e ? '' : orgOf(a) === orgOf(e)
       ? `✓ Both logins are in organisation <b>${esc(orgOf(a) || 'not read')}</b>.`
-      : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin acts on the Employee's data (approvals, leave balance) will not see each other. Pick two logins of the same organisation.</span>`;
+      : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin works on the Employee's data (approvals, leave balance) will not see each other.</span>`;
   };
   const remember = () => { localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined })); showOrgs(); };
-  $('#asAdmin')?.addEventListener('change', remember); $('#asEmployee')?.addEventListener('change', remember);
-  if (mine.length) remember();
+  await drawRunAs();
 
   // HRMNest allows one login in one browser at a time → at most one browser per saved Admin login on this server
   // Only Admin logins of the SAME organisation as the "Run as" Admin count (tests build on each other's data)
@@ -232,7 +244,7 @@ TL.views.runs = async (root) => {
 
   const reports = await api('/api/reports');
   $('#runHistory').innerHTML = reports.slice(0, 40).map((r) => { const s = r.summary; return `<div class="h"><div class="row"><b>${esc(s?.environment || '?')}</b><span class="mono">${esc(s?.build || '')}</span><span class="tag">${esc(s?.phase || '')}</span><span class="spacer"></span>
-    ${s ? `<span class="tag ${s.totals.failed ? 'warn' : 'brand'}">${s.totals.passed}✓ ${s.totals.failed}✕ ${s.totals.skipped}–</span>` : ''}</div>
+    ${s?.totals ? `<span class="tag ${s.totals.failed ? 'warn' : 'brand'}">${s.totals.passed ?? 0}✓ ${s.totals.failed ?? 0}✕ ${s.totals.skipped ?? 0}–</span>` : ''}</div>
     <small class="muted">${s ? fmtDate(s.started) : esc(r.id)} ${r.hasHtml ? `· <a href="/reports/${r.id}/html/index.html" target="_blank">report</a>` : ''}</small></div>`; }).join('') || '<p class="muted">No runs yet.</p>';
 };
 

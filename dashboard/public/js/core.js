@@ -131,6 +131,49 @@ function loginTags(logins) {
     ${orgs.length > 1 ? `<span class="tag warn" title="The Admin and Employee cases work on different organisations' data">⚠ ${orgs.length} organisations</span>` : ''}</div>`;
 }
 
+/** Short, readable text for a saved login in a drop-down: "Haripriya M (Owner) — segij64202@…" (the organisation is the group's label). */
+function loginOptionText(a) {
+  const roles = String(a.hrm_role || '').split(',').map((r) => r.trim()).filter(Boolean);
+  const main = ['Owner', 'Admin', 'HR', 'Employee'].find((r) => roles.includes(r)) || roles[0] || '';
+  return `${a.display_name || a.username.split('@')[0]}${main ? ` (${main})` : ''} — ${a.username}`;
+}
+/** Login options grouped by organisation, plus "➕ add" entries for known accounts without a saved password. */
+function loginOptions(list, selected, known = []) {
+  const orgs = [...new Set(list.map((a) => a.tenant || ''))].sort();
+  return orgs.map((org) => `<optgroup label="Organisation: ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org).map((a) =>
+    `<option value="${a.id}" data-org="${esc(org)}" ${String(a.id) === String(selected) ? 'selected' : ''}>${esc(loginOptionText(a))}</option>`).join('')}</optgroup>`).join('')
+    + (known.length ? `<optgroup label="➕ Not saved yet — pick one to add its password">${known.map((k) =>
+      `<option value="known:${esc(k.username)}" data-name="${esc(k.name || '')}">➕ ${esc(k.name || k.username.split('@')[0])} — ${esc(k.username)}${k.organisation ? ` · ${esc(k.organisation)}` : ''}</option>`).join('')}</optgroup>` : '');
+}
+
+/**
+ * "Add this login" without leaving the page: the tester types only the password of a known account;
+ * Test Lab checks it once with HRMNest and saves it encrypted. Resolves the saved account
+ * ({ id, hrm_role, tenant, … }) or null when cancelled or refused.
+ */
+function addKnownLogin(env, username, name = '') {
+  const ENV = String(env).toUpperCase();
+  return new Promise((resolve) => {
+    let done = false;
+    const modal = openModal(`Add ${name || username} on ${envName(ENV)}`, `
+      <div class="field"><span>HRMNest username</span><b class="mono">${esc(username)}</b></div>
+      <label>HRMNest password<input name="password" type="password" required autocomplete="new-password" autofocus></label>
+      ${ENV === 'PRODUCTION' ? '<label>Production run code<input name="runCode" type="password" autocomplete="off"></label>' : ''}
+      <p class="muted" style="font-size:12.5px;margin:0">Test Lab signs in once to check it (about 20 seconds; up to 3 minutes when HRMNest is slow) and saves it encrypted on this computer. It then reads the organisation and role and puts the login in the right list.</p>`, {
+      submitLabel: 'Check and save',
+      onSubmit: async (f) => {
+        $('#modalSubmit').textContent = 'Checking with HRMNest…';
+        try {
+          const r = await api(`/api/testers/${TL.me.id}/accounts`, { environment: ENV, username, password: f.get('password'), runCode: f.get('runCode') || undefined });
+          const saved = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).find((a) => a.environment === ENV && a.username.toLowerCase() === username.toLowerCase());
+          done = true; toast(r.message); resolve(saved || null);
+        } finally { if ($('#modalSubmit')) $('#modalSubmit').textContent = 'Check and save'; }
+      } });
+    modal.addEventListener('close', () => { if (!done) resolve(null); }, { once: true });
+    setTimeout(() => $('#modalForm [name=password]')?.focus(), 50);
+  });
+}
+
 /**
  * Lets the tester choose the logins (the data) for a rerun: Admin and Employee from ANY of their saved
  * logins on that server, grouped and tagged by organisation. Resolves { adminAccountId, employeeAccountId },
@@ -138,20 +181,25 @@ function loginTags(logins) {
  */
 async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 'Run now', usedLogins = [] } = {}) {
   const ENV = String(env).toUpperCase();
-  const mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
+  let mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
+  const known = (await api('/api/known-accounts').catch(() => ({ accounts: [] }))).accounts.filter((k) => k.environment === ENV);
   const remembered = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${ENV}`) || '{}');
   const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role || '');
   // default: the logins the failed run used (when still saved), else the remembered Run-as choice
   const used = (role) => mine.find((a) => (usedLogins || []).some((l) => l.role.startsWith(role) && l.username.toLowerCase() === a.username.toLowerCase()))?.id;
   const def = { admin: used('Admin') || remembered.adminAccountId, employee: used('Employee') || remembered.employeeAccountId };
-  const opts = (list, sel) => [...new Set(list.map((a) => a.tenant || ''))].sort().map((org) => `<optgroup label="organisation ${esc(org || 'not read')}">${list.filter((a) => (a.tenant || '') === org)
-    .map((a) => `<option value="${a.id}" data-org="${esc(org)}" ${String(a.id) === String(sel) ? 'selected' : ''}>${esc(a.display_name || a.username)} — ${esc(a.username)} · org ${esc(org || 'not read')}</option>`).join('')}</optgroup>`).join('');
+  const fill = (sel) => {
+    const admins = mine.filter(isAdmin); const others = mine.filter((a) => !isAdmin(a));
+    $('#clAdmin').innerHTML = (admins.length ? '' : '<option value="">— no Admin login saved yet —</option>') + loginOptions(admins, sel.admin, known);
+    $('#clEmployee').innerHTML = (others.length ? '' : '<option value="">— no Employee login saved yet —</option>') + loginOptions(others, sel.employee, known);
+  };
   const html = `${usedLogins?.length ? `<p style="margin:0 0 4px"><b>The failed run used:</b></p>${loginTags(usedLogins)}` : ''}
-    ${mine.length ? `<div class="grid-2" style="margin-top:10px">
-      <label>Admin cases as<select id="clAdmin">${opts(mine.filter(isAdmin), def.admin) || '<option value="">no Admin login saved</option>'}</select></label>
-      <label>Employee cases as<select id="clEmployee">${opts(mine.filter((a) => !isAdmin(a)), def.employee) || '<option value="">no Employee login saved</option>'}</select></label></div>
-      <p class="muted" id="clOrgNote" style="margin:6px 0 0;font-size:12.5px"></p>`
-    : `<p class="muted">No saved ${esc(envName(ENV))} login — the run uses the logins in .env. <a href="#/logins">Add logins</a></p>`}
+    ${mine.length || known.length ? `<div class="grid-2" style="margin-top:10px">
+      <label>Admin cases as<select id="clAdmin"></select></label>
+      <label>Employee cases as<select id="clEmployee"></select></label></div>
+      <p class="muted" id="clOrgNote" style="margin:6px 0 0;font-size:12.5px"></p>
+      ${known.length ? '<p class="muted" style="margin:4px 0 0;font-size:12.5px">➕ Accounts not saved yet are at the bottom of each list: pick one and type its password to use it.</p>' : ''}`
+    : `<p class="muted">No ${esc(envName(ENV))} login — the run uses the logins in .env. <a href="#/logins">Add logins</a></p>`}
     <p class="muted" style="font-size:12.5px;margin:8px 0 0">Failed because of the data? Pick other logins here. Test data in <span class="mono">.env</span> (e.g. <span class="mono">E2E_…</span>, <span class="mono">${esc(ENV)}_EMPLOYEE_NAME</span>) is read again at every run: change it, <b>save the file</b>, then rerun.</p>`;
   const answer = confirmDialog({ title, message, html, confirmLabel, cancelLabel: 'Cancel' });
   const note = () => {
@@ -160,9 +208,28 @@ async function chooseLogins({ env = TL.env, title, message = '', confirmLabel = 
     $('#clOrgNote').innerHTML = a.dataset.org === e.dataset.org ? `✓ Both in organisation <b>${esc(a.dataset.org || 'not read')}</b>.`
       : `<span style="color:var(--fail)">⚠ Admin in <b>${esc(a.dataset.org)}</b>, Employee in <b>${esc(e.dataset.org)}</b> — cases where the Admin works on the Employee's data will not see each other.</span>`;
   };
-  $('#clAdmin')?.addEventListener('change', note); $('#clEmployee')?.addEventListener('change', note); note();
+  if ($('#clAdmin')) {
+    let current = { admin: def.admin, employee: def.employee };
+    fill(current);
+    for (const [id, role] of [['#clAdmin', 'admin'], ['#clEmployee', 'employee']]) {
+      $(id).addEventListener('change', async (e) => {
+        const v = e.target.value;
+        if (!v.startsWith('known:')) { current[role] = v; return note(); }
+        // ➕ a known account: its password is typed in a small window on top, checked, and the login selected
+        const name = e.target.selectedOptions[0]?.dataset.name || '';    // read before the list goes back
+        e.target.value = current[role] || '';
+        const added = await addKnownLogin(ENV, v.slice(6), name);
+        if (!added) return;
+        mine = ((await api('/api/testers')).find((t) => t.id === TL.me.id)?.accounts || []).filter((a) => a.environment === ENV && a.check_status === 'ok');
+        current = { ...current, [isAdmin(added) ? 'admin' : 'employee']: added.id };
+        fill(current); note();
+      });
+    }
+    note();
+  }
   if (!await answer) return null;
-  return mine.length ? { adminAccountId: Number($('#clAdmin')?.value) || undefined, employeeAccountId: Number($('#clEmployee')?.value) || undefined } : {};
+  const pick = (id) => { const v = $(id)?.value || ''; return /^\d+$/.test(v) ? Number(v) : undefined; };
+  return mine.length ? { adminAccountId: pick('#clAdmin'), employeeAccountId: pick('#clEmployee') } : {};
 }
 
 // ---------- modal (forms) ----------
