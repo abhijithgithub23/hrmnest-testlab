@@ -12,7 +12,10 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { pickDate } = require('../../utils/datePicker');
-const { readiness, fillPlaceholders, dateValue } = require('../../utils/caseSteps');
+const { readiness, fillPlaceholders, dateValue, dataKeys } = require('../../utils/caseSteps');
+const { resolveCaseData, DataIssue } = require('../../utils/testDataResolver');
+// names already checked in the tenant during this run (each item is checked once per run, not once per case)
+const CHECKED_DATA = new Set();
 const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime');
 const { logCleanup } = require('../../utils/timeTravel');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
@@ -536,6 +539,21 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       if (!r.ready) {
         failureType('Test-data issue', `the case's steps cannot run automatically: ${r.problems.map((p) => (p.step ? `step ${p.step}: ` : '') + p.message).join(' ')}`);
         throw new Error('The steps need details before they can run automatically (see the case in Test Lab).');
+      }
+      // On-demand test data (1-Dec-2026): find, check and — only if missing — create what this case needs, before
+      // its steps; it runs only when every {data:…} name has a value for this tester, server and organisation
+      const needed = dataKeys(c.steps);
+      if (needed.length) {
+        test.setTimeout(Math.max(test.info().timeout, 20 * 60_000));   // a first run may create items before the steps
+        await test.step(`Test data: ${needed.join(', ')}`, async () => {
+          try {
+            await resolveCaseData(page, needed, TEST_DATA, { signInAdmin: () => signIn(page, 'admin'), say, logCleanup, checked: CHECKED_DATA });
+          } catch (err) {
+            const reason = err instanceof DataIssue ? err.message : `could not prepare it: ${String(err.message).split('\n')[0]}`;
+            failureType('Test-data issue', reason);
+            throw new Error(`Test data not ready: ${reason}`);
+          }
+        });
       }
       const random = String(Math.floor(1000 + Math.random() * 9000));
       const changes = [];          // branch time zones and employee moves made by this case — undone at the end

@@ -567,6 +567,38 @@ async function apiChecks() {
       const { fillPlaceholders } = require('../utils/caseSteps');
       assert.equal(fillPlaceholders('{data:Variable employee}/{data:IST branch}', new Date(), '1', {}, { 'variable employee': 'US3QA One' }), 'US3QA One/{data:IST branch}');
     });
+    // Tester, 1-Dec-2026: "create only what's missing, only when a test case needs it" (on-demand test data)
+    await check('on-demand test data: a case\'s needs come in dependency order; the plan lists only what is missing (employees apart); run-data saves need a running run\'s key', async () => {
+      const { resolutionOrder, planFor, requirementOf } = require('../config/testDataCatalog');
+      assert.deepEqual(resolutionOrder(['Fixed employee ID']), ['IST branch', 'IST night working hours', 'Hours leave type (IST)', 'Days leave type (IST)', 'Advanced days leave type', 'Fixed employee', 'Fixed employee ID']);
+      const empty = planFor(['Variable one-shift day (row)'], {});
+      assert.deepEqual(empty.employees, ['Variable employee']); assert.ok(empty.create.some((c) => c.name === 'IST evening shift' && c.kind === 'shift'));
+      assert.equal(planFor(['Fixed employee'], { 'fixed employee': 'a', 'ist branch': 'b', 'ist night working hours': 'c', 'hours leave type (ist)': 'd', 'days leave type (ist)': 'e', 'advanced days leave type': 'f' }).create.length, 0, 'everything mapped: nothing to create');
+      assert.deepEqual(planFor(['Legacy employee'], {}).blocked, ['Legacy employee']);
+      assert.equal(requirementOf('Some unknown name').kind, 'history', 'an unknown name must never be created');
+      // the Runs page plan: a case without {data:…} creates nothing
+      const plan = await call('POST', '/api/run-plan', { env: 'us13', caseIds: [caseId] });
+      assert.equal(plan.status, 200, JSON.stringify(plan.body)); assert.deepEqual(plan.body.create, []);
+      // saving found / created data and logins: only with the key of a run that is going
+      assert.equal((await call('POST', '/api/run-data/mapping', { token: 'not-a-run', name: 'IST branch', value: 'QA IST' })).status, 403);
+      assert.equal((await call('POST', '/api/run-data/login', { token: '', username: 'x', password: 'y' })).status, 403);
+      // the in-browser part decides without the browser when it can: work a value out, stop on history,
+      // never create an employee without the tester's confirmation
+      const { resolveCaseData, DataIssue, zoneLabel } = require('../utils/testDataResolver');
+      assert.equal(zoneLabel({ zone: { offset: '+07:00' } }), 'GMT+7'); assert.equal(zoneLabel({ zone: { offset: '-08:00' } }), 'GMT-8');
+      const day = new Date(); day.setDate(day.getDate() + 3);
+      const deps = ['ist branch', 'hours leave type (ist)', 'days leave type (ist)', 'variable employee', 'ist evening shift'];
+      const data = Object.fromEntries(deps.map((k) => [k, 'X']));
+      data['variable one-shift day'] = `${String(day.getDate()).padStart(2, '0')}/${String(day.getMonth() + 1).padStart(2, '0')}/${day.getFullYear()}`;
+      await resolveCaseData(null, ['Variable one-shift day (row)'], data, { signInAdmin: async () => {}, checked: new Set(deps) });
+      day.setHours(0, 0, 0, 0); assert.equal(data['variable one-shift day (row)'], day.toDateString());
+      await assert.rejects(resolveCaseData(null, ['Legacy employee'], {}, { signInAdmin: async () => {}, checked: new Set() }), (e) => e instanceof DataIssue);
+      const saved = process.env.TESTLAB_ALLOW_EMPLOYEES; delete process.env.TESTLAB_ALLOW_EMPLOYEES;
+      try {
+        const m = { 'ist branch': 'a', 'ist night working hours': 'b', 'hours leave type (ist)': 'c', 'days leave type (ist)': 'd', 'advanced days leave type': 'e' };
+        await assert.rejects(resolveCaseData(null, ['Fixed employee'], m, { signInAdmin: async () => {}, checked: new Set(Object.keys(m)) }), /confirm "Create if needed"/);
+      } finally { if (saved !== undefined) process.env.TESTLAB_ALLOW_EMPLOYEES = saved; }
+    });
     // Tester's request, 1-Dec-2026: cases the step runner cannot do are "run by hand", not "needs details"
     await check('Run by hand: a written case leaves "needs details" and the runs, shows its reason, and can go back', async () => {
       assert.equal((await call('PUT', `/api/cases/${caseId}/run-mode`, { manual: true })).status, 400, 'no reason was accepted');

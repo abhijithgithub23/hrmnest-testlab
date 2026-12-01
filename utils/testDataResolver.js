@@ -1,0 +1,290 @@
+// ------------------------------------------------------------------
+// On-demand test data — the in-browser part (tester, 1-Dec-2026: "create only what's missing, only when a test
+// case needs it"). Before a written case's steps run, resolveCaseData():
+//   1. takes the {data:…} names the case needs and their dependencies (config/testDataCatalog.js);
+//   2. for each, looks in the tester's mapping for this server + organisation (TESTLAB_TEST_DATA);
+//   3. a mapped item is CHECKED in the tenant (it still exists and matches) and reused;
+//   4. a missing (or no-longer-matching) item is CREATED — only that one — with a QA name; existing
+//      organisation data is never edited;
+//   5. every value found or created is saved back to the tester's own mapping through Test Lab;
+//   6. the case's steps run only when every name has a value; otherwise it stops with a test-data issue.
+// QA employees are permanent: created only when the tester confirmed it before the run (TESTLAB_ALLOW_EMPLOYEES).
+// Their welcome mail is NOT read (temp-mail.org blocks automated browsers; never bypassed): the tester pastes it
+// in My HRMNest logins, and until then only the cases that sign in AS that employee wait.
+// Every created item is also written to the clean-up list, so the tester always knows what a run added.
+// ------------------------------------------------------------------
+const { requirementOf, resolutionOrder } = require('../config/testDataCatalog');
+const { BranchPage } = require('../pages/OrganizationSetupPages');
+const { WorkingHoursPage } = require('../pages/OrganizationPolicyPages');
+const { ShiftListPage, AllocationPage } = require('../pages/ShiftPages');
+const { AddEmployeePage } = require('../pages/AddEmployeePage');
+const { EmployeeListPage } = require('../pages/EmployeeListPage');
+const { dialog, field, fill, choose } = require('./sanity');
+const { createInbox } = require('./tempMail');
+const { startToastLog, toastsSince } = require('./toasts');
+
+class DataIssue extends Error {}
+const pad = (n) => String(n).padStart(2, '0');
+const ddmmyyyy = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+const parseDdmmyyyy = (s) => { const m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : null; };
+const daysFromToday = (n) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const letters = () => [...Date.now().toString().slice(-6)].map((x) => 'abcdefghij'[Number(x)]).join('');
+const minutes = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + m; };
+const spanHours = (start, end) => { let d = minutes(end) - minutes(start); if (d <= 0) d += 1440; return d / 60; };
+const exact = (t) => new RegExp(`^\\s*${String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i');
+
+/** Saves a value through Test Lab (tester's own mapping, run's server + organisation). Silent when Test Lab is not reachable. */
+async function saveMapping(name, value, note, created) {
+  if (!process.env.TESTLAB_API || !process.env.TESTLAB_RUN_TOKEN) return;
+  try {
+    await fetch(`${process.env.TESTLAB_API}/api/run-data/mapping`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: process.env.TESTLAB_RUN_TOKEN, name, value, note, created: !!created }) });
+  } catch { /* the value is still used in this run */ }
+}
+
+// ---------------- list helpers ----------------
+async function rowTexts(page) {
+  await page.waitForTimeout(1500);
+  return page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
+}
+async function search(page, text) {
+  const box = page.getByPlaceholder(/Search/i).first();
+  if (await box.isVisible().catch(() => false)) { await box.fill(text); await box.press('Enter'); await page.waitForTimeout(2500); }
+}
+/** A QA name not yet used in the list: the plain name, else the name + a short letters suffix. */
+async function freeName(page, base) {
+  await search(page, base);
+  const taken = (await rowTexts(page)).some((cells) => (cells[0] || '').toLowerCase() === base.toLowerCase());
+  return taken ? `${base} ${letters()}` : base;
+}
+
+// ---------------- branches ----------------
+async function branchZoneText(page, name) {
+  const br = new BranchPage(page);
+  await br.open(); await search(page, name);
+  const row = page.locator('tbody tr').filter({ has: page.locator('td').first().filter({ hasText: exact(name) }) }).first();
+  if (!(await row.count())) return null;
+  await row.click(); await page.waitForTimeout(1500);
+  const text = (await br.timeZoneCombo.innerText().catch(() => '')).trim();
+  await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));
+  return text;
+}
+async function verifyBranch(page, req, name) { const z = await branchZoneText(page, name); return !!z && req.zone.label.test(z); }
+async function createBranch(page, req) {
+  const br = new BranchPage(page);
+  await br.open();
+  const name = await freeName(page, req.qaName);
+  await br.openAddForm();
+  const d = dialog(page);
+  await fill(d, /Branch Name/i, name);
+  await fill(d, /Address/i, 'QA Test Street 1');
+  await field(d, /Time Zone/i).click(); await page.waitForTimeout(600);
+  const zones = page.locator('[cmdk-item], [role=option]');
+  const all = (await zones.allInnerTexts()).map((t) => t.trim());
+  const pick = all.find((t) => req.zone.label.test(t));
+  if (!pick) throw new DataIssue(`no time zone option matches ${req.zone.label} for the branch "${name}"`);
+  await zones.filter({ hasText: exact(pick) }).first().click();
+  await choose(d, /Country/i, 'India').catch(() => choose(d, /Country/i));
+  await fill(d, /Contact/i, '9876543210').catch(() => {});
+  await fill(d, /City/i, 'Kochi').catch(() => choose(d, /City/i).catch(() => {}));
+  await fill(d, /State/i, 'Kerala').catch(() => choose(d, /State/i).catch(() => {}));
+  const mark = await startToastLog(page);
+  await d.getByRole('button', { name: /^Add$/i }).click();
+  const msg = (await toastsSince(page, mark, 30_000, /Success|error|exists/i)).join(' / ');
+  if (!/Success/i.test(msg)) throw new DataIssue(`the branch "${name}" was not added: "${msg || 'no message'}"`);
+  return name;
+}
+
+// ---------------- working hours ----------------
+async function verifyWorkingHours(page, req, name) {
+  const wh = new WorkingHoursPage(page); await wh.open(); await search(page, name);
+  const row = (await rowTexts(page)).find((c) => (c[0] || '').toLowerCase() === name.toLowerCase());
+  return !!row && row.join(' ').includes(req.start) && row.join(' ').includes(req.end);
+}
+async function createWorkingHours(page, req) {
+  const wh = new WorkingHoursPage(page); await wh.open();
+  const name = await freeName(page, req.qaName);
+  await wh.addButton.click();
+  const d = dialog(page);
+  await wh.namePlaceholder(d).fill(name);
+  await wh.pickTime(d, 0, req.start);
+  await wh.pickTime(d, 1, req.end);
+  const mark = await startToastLog(page);
+  await wh.submitButton(d).click();
+  const msg = (await toastsSince(page, mark, 30_000, /Success|error|exists/i)).join(' / ');
+  if (!/Success/i.test(msg)) throw new DataIssue(`the working hours "${name}" were not added: "${msg || 'no message'}"`);
+  return name;
+}
+
+// ---------------- shifts ----------------
+async function verifyShift(page, req, name) {
+  const sh = new ShiftListPage(page); await sh.open();
+  const rows = await sh.allRows();
+  const row = rows.find((r) => r.toLowerCase().includes(name.toLowerCase()));
+  return !!row && row.includes(req.start) && row.includes(req.end);
+}
+async function createShift(page, req, data) {
+  const sh = new ShiftListPage(page); await sh.open();
+  const existing = (await sh.allRows()).join('\n').toLowerCase();
+  const name = existing.includes(req.qaName.toLowerCase()) ? `${req.qaName} ${letters()}` : req.qaName;
+  await sh.openDrawer();
+  await sh.fill({ code: `QA${letters().toUpperCase()}`.slice(0, 8), name, start: new Date(), nonExpiring: true, startTime: req.start, endTime: req.end,
+    branch: req.branch ? data[req.branch.toLowerCase()] : undefined });
+  // one spot on every weekday, with the organisation's first department and designation (read, never changed)
+  const d = sh.drawer;
+  await d.getByRole('button', { name: /Add Spots/i }).click();
+  const icons = d.getByText('Monday', { exact: true }).first().locator('xpath=following-sibling::div/span');
+  await icons.nth(1).click(); await page.waitForTimeout(800);
+  const block = d.getByText('Monday', { exact: true }).first().locator('xpath=ancestor::div[2]');
+  for (const i of [0, 1]) { await block.getByRole('combobox').nth(i).click(); await page.waitForTimeout(600); await page.locator('[cmdk-item], [role=option]').filter({ hasNotText: /Add New/i }).first().click(); }
+  await block.getByPlaceholder('Spots').fill('5');
+  const r = await sh.add();
+  if (!/Success/i.test(r.toasts) && !(r.status >= 200 && r.status < 300)) throw new DataIssue(`the shift "${name}" was not added: "${r.toasts || r.status || 'no message'}"`);
+  return name;
+}
+
+// ---------------- leave types ----------------
+async function leavePolicyRow(page, name) {
+  await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' });
+  await page.getByText(/Leave Builder/i).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await search(page, name);
+  return (await rowTexts(page)).find((c) => (c[0] || '').toLowerCase() === name.toLowerCase()) || null;
+}
+async function verifyLeaveType(page, req, name) {
+  const row = await leavePolicyRow(page, name);
+  return !!row && (req.amount === undefined || row.some((c) => c === String(req.amount)));
+}
+async function createLeaveType(page, req) {
+  // Basic days leave types only, for now; hours units, weekly-hours and advanced rules need the Advanced Leave
+  // Builder, whose steps are not automated yet.
+  if (req.unit !== 'days' || req.advanced) throw new DataIssue(`creating the ${req.unit === 'hours' ? 'hours' : 'advanced'} leave type "${req.qaName}" is not automated yet — create it once in HRMNest (Leave Builder) or ask for this step`);
+  throw new DataIssue(`creating the leave type "${req.qaName}" (Basic Leave Builder) is not automated yet — create it once in HRMNest or ask for this step`);
+}
+
+// ---------------- QA employees (permanent) ----------------
+async function verifyEmployee(page, req, name) {
+  const list = new EmployeeListPage(page); await list.open(); await list.searchFor(name); await page.waitForTimeout(2000);
+  return (await page.locator('main').getByText(exact(name)).count()) > 0;
+}
+async function createEmployee(page, req, data, say, logCleanup) {
+  if (process.env.TESTLAB_ALLOW_EMPLOYEES !== '1') {
+    throw new DataIssue(`it needs a QA employee ("${req.name}") that does not exist yet — start the run again and confirm "Create if needed"`);
+  }
+  const mailContext = await page.context().browser().newContext();
+  let address;
+  try { address = (await createInbox(mailContext)).address; } finally { await mailContext.close().catch(() => {}); }
+  const first = req.qaName.replace(/\s+/g, ''); const last = `Auto ${letters()}`;
+  const name = `${first} ${last}`;
+  const form = new AddEmployeePage(page); await form.open();
+  await form.chooseFirst('Job Type');
+  await form.acceptAutoGeneratedId().catch(() => {});
+  await form.choose('Title', 'Ms.').catch(() => {});
+  await form.firstName.fill(first); await form.lastName.fill(last); await form.workEmail.fill(address);
+  await form.choose('Branch', data[req.branch.toLowerCase()]);
+  await form.chooseFirst('Designation'); await form.chooseFirst('Department');
+  await form.pickDate('Date of Join', { day: new Date().getDate() });
+  await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 });
+  await form.tickSupervisorNotApplicable().catch(() => {});
+  await form.choose('Work Permit', 'Not Required').catch(() => {});
+  await form.choose('Shift Type', req.shiftType === 'Variable' ? 'Variable (roster)' : 'Fixed').catch(() => {});
+  if (req.workingHours) await form.choose('Working Hours', data[req.workingHours.toLowerCase()]).catch(() => form.choose('Working Hour', data[req.workingHours.toLowerCase()]));
+  const mark = await startToastLog(page);
+  await form.save();
+  const msg = (await toastsSince(page, mark, 60_000, /Success|error|exists|limit/i)).join(' / ');
+  if (!/Success/i.test(msg)) throw new DataIssue(`the QA employee "${name}" was not added: "${msg || 'no message'}"`);
+  say('Created QA employee', `${name} (${address}) — paste its welcome mail in My HRMNest logins → "Paste welcome e-mails" so cases can sign in as it`);
+  logCleanup(`QA employee created (permanent): ${name}, ${address} — paste its welcome mail in My HRMNest logins.`);
+  return name;
+}
+
+// ---------------- roster days (allocations, counted from the run day) ----------------
+async function createRosterDay(page, req, data, say, logCleanup) {
+  const date = daysFromToday(req.daysAhead);
+  for (const shift of req.shifts || []) {
+    const alloc = new AllocationPage(page);
+    await alloc.openManual();
+    await alloc.filter(data[shift.toLowerCase()], date);
+    const r = await alloc.allocate(data[req.employee.toLowerCase()]);
+    if (!/Success/i.test(r.toasts)) throw new DataIssue(`allocating ${data[shift.toLowerCase()]} to ${data[req.employee.toLowerCase()]} on ${ddmmyyyy(date)} failed: "${r.toasts || 'no message'}"`);
+    logCleanup(`Allocation made for test data: ${data[shift.toLowerCase()]} on ${date.toDateString()} → ${data[req.employee.toLowerCase()]}.`);
+  }
+  return ddmmyyyy(date);
+}
+
+// ---------------- values read from other items ----------------
+function zoneLabel(req) {
+  if (req.zone?.named) {
+    const z = new Intl.DateTimeFormat('en-GB', { timeZone: req.zone.named, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName');
+    return z ? z.value.replace(/^GMT\+0$/, 'GMT') : 'GMT';   // HRMNest shows plain "GMT" for London in winter
+  }
+  const m = String(req.zone?.offset || '').match(/^([+-])(\d{2}):(\d{2})$/);
+  if (!m) return '';
+  return `GMT${m[1]}${Number(m[2])}${m[3] !== '00' ? `:${m[3]}` : ''}`;
+}
+async function readField(page, req, data) {
+  const of = requirementOf(req.of); const ofValue = data[of.name.toLowerCase()];
+  switch (req.read) {
+    case 'name': return ofValue;
+    case 'namePrefix': return String(ofValue || '').split(/\s+/).slice(0, req.words || 2).join(' ');
+    case 'start': return of.start;
+    case 'startMinus15': { const t = (minutes(of.start) - 15 + 1440) % 1440; return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; }
+    case 'hoursDecimal': return String(Math.round(spanHours(of.start, of.end) * 100) / 100);
+    case 'hoursTimes': return String(Math.round(spanHours(of.start, of.end) * (req.times || 1) * 100) / 100);
+    case 'zoneLabel': return zoneLabel(of);
+    case 'firstName': return String(ofValue || '').split(/\s+/)[0];
+    case 'dateText': { const d = parseDdmmyyyy(ofValue); return d ? d.toDateString() : ''; }
+    case 'plusOne': return String(Number(ofValue) + 1);
+    default: throw new DataIssue(`reading "${req.name}" (${req.read}) is not automated yet`);
+  }
+}
+
+const VERIFY = { branch: verifyBranch, workingHours: verifyWorkingHours, shift: verifyShift, leaveType: verifyLeaveType, employee: verifyEmployee };
+const CREATE = { branch: createBranch, workingHours: createWorkingHours, shift: createShift, leaveType: createLeaveType, employee: createEmployee };
+
+/**
+ * Makes sure every {data:…} name of a case has a value in `data` (lower-case name → value), finding, checking,
+ * creating and saving as needed. Throws DataIssue (with a plain reason) when a name cannot be provided.
+ * opts: { signInAdmin, say, logCleanup, checked: Set (names already checked in this run) }
+ */
+async function resolveCaseData(page, names, data, opts) {
+  const { signInAdmin, say = () => {}, logCleanup = () => {}, checked = new Set() } = opts;
+  const order = resolutionOrder(names);
+  let signedIn = false;
+  const admin = async () => { if (!signedIn) { await signInAdmin(); signedIn = true; } };
+  for (const name of order) {
+    const req = requirementOf(name); const key = req.name.toLowerCase();
+    if (req.kind === 'login') { if (!data[key]) throw new DataIssue(`"${req.name}" comes from your Run-as logins — check them in My HRMNest logins`); continue; }
+    if (checked.has(key) && data[key]) continue;
+    const have = data[key];
+    if (req.kind === 'history' || req.kind === 'read') {
+      if (!have) throw new DataIssue(`"${req.name}" is existing data that is not created automatically — no value for this organisation yet`);
+      checked.add(key); continue;
+    }
+    if (req.kind === 'field') {
+      if (!have) { const v = await readField(page, req, data); if (!v) throw new DataIssue(`"${req.name}" could not be worked out`); data[key] = v; await saveMapping(req.name, v, '', false); }
+      checked.add(key); continue;
+    }
+    if (req.kind === 'rosterDay') {
+      const d = parseDdmmyyyy(have);
+      const today = daysFromToday(0);
+      if (!d || d < today) {                       // missing or in the past: a new day counted from today
+        await admin();
+        data[key] = await createRosterDay(page, req, data, say, logCleanup);
+        await saveMapping(req.name, data[key], `day ${req.daysAhead} after the run day`, true);
+        say('Test data', `${req.name}: ${data[key]} (allocated now)`);
+      }
+      checked.add(key); continue;
+    }
+    // branch / working hours / shift / leave type / employee: check the mapped one, else create
+    await admin();
+    if (have && await VERIFY[req.kind](page, req, have).catch(() => false)) { checked.add(key); say('Test data', `${req.name}: reused "${have}"`); continue; }
+    const value = await CREATE[req.kind](page, req, data, say, logCleanup);
+    data[key] = value;
+    await saveMapping(req.name, value, '', true);
+    if (req.kind !== 'employee') logCleanup(`Created for test data (${req.kind}): ${value}.`);
+    say('Test data', `${req.name}: created "${value}"${have ? ` (the mapped "${have}" was missing or did not match)` : ''}`);
+    checked.add(key);
+  }
+}
+
+module.exports = { resolveCaseData, DataIssue, zoneLabel };
