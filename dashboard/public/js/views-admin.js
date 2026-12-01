@@ -98,7 +98,7 @@ TL.views.logins = async (root) => {
   const me = testers.find((t) => t.id === TL.me.id) || { accounts: [] };
   root.innerHTML = `
     <div class="page-head"><div><h1>My HRMNest logins</h1><p>Add the HRMNest username and password you use on each server — once. Test Lab signs in once to check it, then you just pick it under <b>Run as</b> on the Runs page.</p></div></div>
-    <div class="grid-2">
+    <div class="grid-2" style="align-items:start">  <!-- the form keeps its own height (the saved-logins list beside it can be long) -->
       <form class="panel stack" id="addLogin">
         <h2>Add a login</h2>
         <label>Server<select name="environment">${['US13', 'US3', 'PRODUCTION'].map((e) => `<option value="${e}" ${e === TL.env ? 'selected' : ''}>${envName(e)}</option>`).join('')}</select></label>
