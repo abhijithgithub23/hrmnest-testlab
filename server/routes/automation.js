@@ -447,7 +447,10 @@ function startRun(user, body) {
   // their own saved logins
   const td = require('./testData');
   childEnv.TESTLAB_TEST_DATA = JSON.stringify(td.testDataFor(body.env, user, runLogins));
-  childEnv.TESTLAB_TEST_DATA_COLUMN = `${td.serverOf(body.env)} in your test data file (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`;
+  const org = td.organisationOf(runLogins);
+  childEnv.TESTLAB_TEST_DATA_COLUMN = org
+    ? `"${td.columnOf(body.env, org)}" — run Prepare test data for this organisation (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`
+    : `${td.serverOf(body.env)} — the organisation of your Run-as logins is not known; check them in My HRMNest logins`;
   // cases written in Test Lab: the step runner reads them (with their steps as they are now) from the run's folder
   const written = selected.filter((c) => c.stepRunner);
   if (written.length) {
