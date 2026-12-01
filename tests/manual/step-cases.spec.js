@@ -20,6 +20,7 @@ const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime'
 const { logCleanup } = require('../../utils/timeTravel');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
+const { fillAttendanceTemplate, TemplateIssue } = require('../../utils/attendanceTemplate');
 const { AllocationPage } = require('../../pages/ShiftPages');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
@@ -497,13 +498,21 @@ async function runStep(page, s, ctx = {}) {
       return expect(found, `the loaded "${s.source}" data should ${s.present ? '' : 'not '}contain "${want}"`).toBe(s.present);
     }
     case 'uploadAttendance': {
-      // one row: Date, Employee Name, Employee ID, Check-In, Check-Out (the format the upload takes; see utils/timeTravel.js)
+      // the branch's OWN template (tester, 1-Dec-2026): it lists the branch's real employees; only the row with the
+      // case's ID AND name is kept and only its date and check-in / check-out are filled — never a made-up row
       const date = dateValue(v(s.date)) || dateValue(s.date);
       if (!date) throw new Error(`"${s.date}" is not a date`);
-      const p2 = (n) => String(n).padStart(2, '0');
-      const file = test.info().outputPath(`attendance-${Date.now()}.csv`);
-      require('fs').writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${p2(date.getDate())}/${p2(date.getMonth() + 1)}/${String(date.getFullYear()).slice(2)},${v(s.employee)},${v(s.id)},${s.from.padStart(5, '0')}:00,${s.to.padStart(5, '0')}:00\r\n`);
       const status = new AttendanceStatusPage(page);
+      await status.open();
+      const tpl = await status.downloadTemplate({ date, branch: v(s.branch) });
+      let filled;
+      try { filled = fillAttendanceTemplate(tpl.text, { date, name: v(s.employee), id: v(s.id), from: s.from, to: s.to }); } catch (err) {
+        if (err instanceof TemplateIssue) failureType('Test-data issue', `attendance upload: ${err.message}`);
+        throw err;
+      }
+      const file = test.info().outputPath(`attendance-${Date.now()}.csv`);
+      require('fs').writeFileSync(file, filled.csv);
+      say('Template', `"${tpl.name}" (${filled.columns.join(' | ')}); filled ${filled.row.id} ${filled.row.name}: ${s.from} → ${s.to}`);
       await status.open();
       const r = await status.upload({ date, branch: v(s.branch), file });
       say('Upload', `${r.api}; message "${r.toast || 'none'}"${r.rowError ? `; row error "${r.rowError}"` : ''}.`);

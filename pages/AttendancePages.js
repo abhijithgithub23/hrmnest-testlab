@@ -128,6 +128,27 @@ class AttendanceStatusPage {
     return this.page.locator('tbody tr').filter({ hasText: name || '' }).evaluateAll((rows) => rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
   }
 
+  /**
+   * Upload Attendance › dates and branch › the branch's template (tester, 1-Dec-2026: "download the template, fill the
+   * time; the data must be the real employee's ID and name"). Returns { file, name, text } and closes the dialog.
+   */
+  async downloadTemplate({ date, branch }) {
+    await this.uploadButton.click();
+    const dialog = this.page.locator('[role="dialog"]').filter({ hasText: 'Upload Attendance' }).last();
+    await expect(dialog.getByText('Branch*')).toBeVisible({ timeout: 120_000 });
+    await pickDate(this.page, dialog.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).nth(0), date);
+    await pickDate(this.page, dialog.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).nth(1), date);
+    await dialog.getByRole('combobox').first().click();
+    await this.page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${branch}\\s*$`) }).first().click();
+    const link = dialog.getByText(/Download.*Template|Template/i).first();
+    await expect(link).toBeVisible({ timeout: 30_000 });
+    const [dl] = await Promise.all([this.page.waitForEvent('download', { timeout: 60_000 }), link.click()]);
+    const path = await dl.path();
+    const text = require('fs').readFileSync(path).toString('utf8').replace(/^﻿/, '');
+    await this.closeDialog();
+    return { file: path, name: dl.suggestedFilename(), text };
+  }
+
   /** Opens Upload Attendance, sets dates first, then branch (OI-628), attaches the file.
    *  The app uploads as soon as the file is chosen ("Upload File" opens the file chooser
    *  and is disabled afterwards). Returns the messages shown. */

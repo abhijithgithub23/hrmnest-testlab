@@ -38,12 +38,13 @@ async function openList(page) {
 async function total(page) { const m = (await mainText(page)).match(/\d+\s*to\s*\d+\s*of\s*(\d+)/i); return m ? +m[1] : null; }
 
 /** + Add Employee › Upload CSV → the Upload Employee Profile dialog. */
-async function openUpload(page) {
+async function openUpload(page, { template = true } = {}) {
   await openList(page);
   await page.getByRole('button', { name: /Add Employee/ }).first().click();
   await page.getByRole('menuitem', { name: /Upload CSV/i }).click();
   const dlg = page.locator('[role=dialog]').last();
   await expect(dlg.getByText('Upload Employee Profile').first()).toBeVisible({ timeout: 60_000 });
+  if (template && !TEMPLATE) TEMPLATE = await downloadTemplate(page, dlg);   // HRMNest's own template, once per worker
   return dlg;
 }
 
@@ -57,7 +58,14 @@ async function upload(page, dlg, name, content) {
   const text = (await page.locator('[role=dialog]').last().innerText().catch(() => '')) || (await mainText(page));
   return { toast, text };
 }
-const count = (text, label) => { const m = text.match(new RegExp(`${label}\\s*:?\\s*(\\d+)|(\\d+)\\s*${label}`, 'i')); return m ? +(m[1] || m[2]) : null; };
+const count = (text, label) => {
+  const m = text.match(new RegExp(`${label}\\s*:?\\s*(\\d+)|(\\d+)\\s*${label}`, 'i'));
+  if (m) return +(m[1] || m[2]);
+  // US13 3.7.19 shows no numbers, only "View Error Records" / "View Added Records" buttons: no such button = none of them
+  if (/Added/i.test(label) && !/Added/i.test(text)) return 0;
+  if (/Error/i.test(label) && !/Error/i.test(text)) return 0;
+  return null;   // there are some, but the panel does not say how many
+};
 
 let mastersResolved = false;   // this organisation's own masters, read once per worker
 /** Next free IDs of the Job Type series (read from the Add form's Auto-Generate popup; nothing saved). */
@@ -75,11 +83,86 @@ async function nextIds(page, n, jobType = MASTERS.jobType) {
   return Array.from({ length: n }, (_, i) => `${m[1]}${String(+m[2] + i).padStart(m[2].length, '0')}${m[3]}`);
 }
 
-/** One CSV line in the template's column order. */
-function row({ last, email, id, dob = '15/01/1995', doj = today(), dept = MASTERS.department, desig = MASTERS.designation, job = MASTERS.jobType, branch = MASTERS.branch }) {
-  return ['Ms.', 'QA', '', last, email, dob, doj, dept, desig, job, branch, id].join(',');
+// ---------------- HRMNest's own template (tester, 1-Dec-2026: "first download the template, then fill the details") ----------------
+let TEMPLATE = null;   // { headers, file } — downloaded once per worker from the Upload dialog; every file is built on it
+const norm = (h) => String(h).toLowerCase().replace(/[^a-z]/g, '');
+// template header (any spelling / case) → the value's name in row()
+const FIELD_OF = { ...Object.fromEntries(HEADERS.map((h) => [norm(h), h])), dob: 'Date of Birth', doj: 'Date of Joining', dateofjoin: 'Date of Joining',
+  emailid: 'Email', workemail: 'Email', officialemail: 'Email', employeecode: 'Employee ID', empid: 'Employee ID' };
+const headers = () => (TEMPLATE ? TEMPLATE.headers : HEADERS);
+
+/** Clicks "Download Employee Template" in the open Upload dialog and reads its header row. */
+async function downloadTemplate(page, dlg) {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), dlg.getByText(/Download Employee Template/i).first().click()]);
+  const text = fs.readFileSync(await dl.path()).toString('utf8').replace(/^\uFEFF/, '');
+  const hs = (text.split(/\r?\n/)[0] || '').split(',').map((c) => c.replace(/"/g, '').trim()).filter(Boolean);
+  if (!hs.length) throw new Error(`The downloaded template "${dl.suggestedFilename()}" has no header row`);
+  const unknown = hs.filter((h) => !FIELD_OF[norm(h)]);
+  test.info().annotations.push({ type: 'Note', description: `Template "${dl.suggestedFilename()}": ${hs.join(' | ')}${unknown.length ? ` — left empty (not known to this test): ${unknown.join(', ')}` : ''}` });
+  return { headers: hs, file: dl.suggestedFilename() };
 }
-const csv = (...rows) => '﻿' + [HEADERS.join(','), ...rows].join('\r\n') + '\r\n';
+/** Downloads the template once (opens and closes the Upload dialog) when no case has done it yet. */
+async function ensureTemplate(page) {
+  if (TEMPLATE) return TEMPLATE;
+  await openUpload(page); await page.keyboard.press('Escape').catch(() => {});
+  return TEMPLATE;
+}
+
+/** One employee's values, by header name. */
+function row({ last, email, id, dob = '15/01/1995', doj = today(), dept = MASTERS.department, desig = MASTERS.designation, job = MASTERS.jobType, branch = MASTERS.branch }) {
+  return { Title: 'Ms.', 'First Name': 'QA', 'Middle Name': '', 'Last Name': last, Email: email, 'Date of Birth': dob, 'Date of Joining': doj,
+    Department: dept, Designation: desig, 'Job Type': job, Branch: branch, 'Employee ID': id };
+}
+const cellText = (v) => (/[",\r\n]/.test(String(v ?? '')) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? ''));
+/** The row's values in the template's column order (a column the test does not know stays empty). */
+const cells = (r, hs = headers()) => hs.map((h) => r[FIELD_OF[norm(h)]] ?? '');
+const line = (r, hs = headers()) => cells(r, hs).map(cellText).join(',');
+/** The filled template: its own header row (same spelling and order) + one line per row. */
+const csv = (...rows) => '\uFEFF' + [headers().join(','), ...rows.map((r) => line(r))].join('\r\n') + '\r\n';
+
+// ---------------- the employee's real data after the upload (tester, 1-Dec-2026: "compare the real employee data") ----------------
+/** Every employee record of the organisation, as the app's own API returns it (read only). */
+async function employeeRecords(page) {
+  let orgId = null;
+  const onReq = (r) => { const m = r.url().match(/\/v4\/organization\/([0-9a-f-]{36})\//i); if (m) orgId = m[1]; };
+  page.on('request', onReq);
+  await openList(page);
+  page.off('request', onReq);
+  const token = await page.evaluate(() => localStorage.getItem('api-key'));
+  const res = await page.request.get(`/v4/organization/${orgId}/employee`, { headers: { Authorization: `Bearer ${token}` } });
+  const body = await res.json().catch(() => null);
+  return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
+}
+/** Does any value of the record mean this calendar day (dd/mm/yyyy)? Epoch (s or ms; UTC or IST), ISO or dd/mm/yyyy text. */
+function hasDate(rec, ddmmyyyy) {
+  const [d, m, y] = ddmmyyyy.split('/').map(Number);
+  const want = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const days = (ms) => [new Date(ms).toISOString().slice(0, 10), new Date(ms + 5.5 * 3600_000).toISOString().slice(0, 10)];
+  const seen = []; const walk = (v) => { if (v && typeof v === 'object') Object.values(v).forEach(walk); else seen.push(v); }; walk(rec);
+  return seen.some((v) => {
+    if (typeof v === 'number' && v > 1e8) return days(v > 1e11 ? v : v * 1000).includes(want);
+    if (typeof v === 'string') return v.startsWith(want) || v.trim() === ddmmyyyy || (/^\d{4}-\d{2}-\d{2}T/.test(v) && days(Date.parse(v)).includes(want));
+    return false;
+  });
+}
+/** Each uploaded row against the employee HRMNest stored: name, ID, masters and dates. */
+async function compareWithEmployees(page, rows) {
+  const list = await employeeRecords(page);
+  const alnum = (x) => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+  return rows.map((r) => {
+    const rec = list.find((e) => JSON.stringify(e).toLowerCase().includes(String(r.Email).toLowerCase()));
+    if (!rec) return { email: r.Email, mismatches: ['no employee with this e-mail'] };
+    const strings = []; const walk = (v) => { if (v && typeof v === 'object') Object.values(v).forEach(walk); else if (typeof v === 'string') strings.push(v); }; walk(rec);
+    const mismatches = [];
+    for (const k of ['First Name', 'Last Name', 'Department', 'Designation', 'Job Type', 'Branch']) {
+      const want = String(r[k] ?? '').trim(); if (want && !strings.some((v) => v.trim() === want)) mismatches.push(`${k} "${want}"`);
+    }
+    if (r['Employee ID'] && !strings.some((v) => alnum(v) === alnum(r['Employee ID']))) mismatches.push(`Employee ID "${r['Employee ID']}"`);
+    for (const k of ['Date of Birth', 'Date of Joining']) if (r[k] && !hasDate(rec, r[k])) mismatches.push(`${k} ${r[k]}`);
+    return { email: r.Email, mismatches };
+  });
+}
+const compared = (results) => results.map((c) => `${c.email}: ${c.mismatches.length ? `differs — ${c.mismatches.join(', ')}` : 'matches the file'}`).join('; ');
 
 test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
   test.slow();
@@ -88,7 +171,7 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
     expected('Title Upload Employee Profile; file selector accepting xls, xlsx, csv; instructions list the 12 case-sensitive headers, dates DD/MM/YYYY, masters must already exist (case-sensitive), Employee ID "should be Unique and match the respective Job Type"; note: dialog does not say Employee ID is mandatory');
     await signIn(page, 'qaAdmin');
     // 1. + Add Employee › Upload CSV  2. Read title, file selector and instructions
-    const dlg = await openUpload(page);
+    const dlg = await openUpload(page, { template: false });
     const text = await dlg.innerText();
     const accept = (await dlg.locator('input[type=file]').first().getAttribute('accept').catch(() => '')) || '';
     const missing = HEADERS.filter((h) => !text.includes(h));
@@ -105,7 +188,7 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
     needsYes('E2E-EMP-030', 'downloads the employee template');
     expected('File has the header row only (12 headers, exact spelling), UTF-8 with BOM, no example row');
     await signIn(page, 'qaAdmin');
-    const dlg = await openUpload(page);
+    const dlg = await openUpload(page, { template: false });
     // 1. Click Download Employee Template  2. Open the file as text
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), dlg.getByText(/Download Employee Template/i).first().click()]);
     const buf = fs.readFileSync(await dl.path());
@@ -129,7 +212,8 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       const s = stamp(); const names = [`Upload1 ${s}`, `Upload2 ${s}`];
       // 1. Select the csv  2. Read toast and result
       const dlg = await openUpload(page);
-      const r = await upload(page, dlg, 'qa-auto-upload.csv', csv(row({ last: `Auto ${names[0]}`, email: mails[0], id: ids[0] }), row({ last: `Auto ${names[1]}`, email: mails[1], id: ids[1] })));
+      const rows = [row({ last: `Auto ${names[0]}`, email: mails[0], id: ids[0] }), row({ last: `Auto ${names[1]}`, email: mails[1], id: ids[1] })];
+      const r = await upload(page, dlg, 'qa-auto-upload.csv', csv(...rows));
       test.info().annotations.push({ type: 'Created data', description: `Uploaded QA Auto ${names.join(', QA Auto ')} (${ids.join(', ')})` });
       // 3. View Records
       await page.getByRole('button', { name: /View (Added )?Records/i }).first().click().catch(() => {});
@@ -151,6 +235,9 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       await page.getByPlaceholder(/Search/i).first().fill(`QA Auto ${names[0]}`).catch(() => {});
       await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
       const balance = (await page.locator('main tbody tr').filter({ hasText: names[0] }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      // 8. Each row of the file against the employee HRMNest stored (names, ID, masters, dates)
+      const cmp = await compareWithEmployees(page, rows);
+      actual(`Stored data: ${compared(cmp)}.`);
       actual(`Toast "${r.toast}"; Added ${count(r.text, 'Records Added')}, Errors ${count(r.text, 'Error Records')}; View Records lists both: ${names.every((n) => viewed.includes(n))}; on Active: ${onActive}; Basic has Employee role ${/Employee/.test(basic)}, Not Applicable ${/Not Applicable/.test(basic)}, Not Required ${/Not Required/.test(basic)}; Personal Single ${/Single/.test(personal)}; Shift Preferences: ${shiftPref.replace(/\n+/g, ' | ').slice(0, 200)}; Leave Balance: ${balance || 'not read'}. Stored file name: checked by hand (Documents).`);
       expect(r.toast).toMatch(/File Uploaded Successfully/i);
       expect(count(r.text, 'Records Added')).toBe(2);
@@ -162,6 +249,7 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       expect(personal).toMatch(/Single/);
       expect(balance).toMatch(/Casual[^0-9]*12/i);
       expect(balance).toMatch(/Sick[^0-9]*12/i);
+      expect(cmp.flatMap((c) => c.mismatches.map((m) => `${c.email}: ${m}`)), 'the uploaded file and the stored employees differ').toEqual([]);
     } finally { await ctx.close(); }
   });
 
@@ -174,15 +262,18 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       const mail = (await createInbox(ctx)).address; const [id] = await nextIds(page, 1); const s = stamp();
       // 1. Upload  2. Read result and error list
       const dlg = await openUpload(page);
-      const r = await upload(page, dlg, 'qa-auto-blank-id.csv', csv(row({ last: `Auto UpOk ${s}`, email: mail, id }), row({ last: `Auto UpNoId ${s}`, email: exampleMail('noid'), id: '' })));
+      const ok = row({ last: `Auto UpOk ${s}`, email: mail, id });
+      const r = await upload(page, dlg, 'qa-auto-blank-id.csv', csv(ok, row({ last: `Auto UpNoId ${s}`, email: exampleMail('noid'), id: '' })));
       test.info().annotations.push({ type: 'Created data', description: `Uploaded QA Auto UpOk ${s} (${id})` });
       await openList(page); await new EmployeeListPage(page).searchFor(`QA Auto UpNoId ${s}`);
       const refusedCreated = (await mainText(page)).includes(`UpNoId ${s}`);
-      actual(`Toast "${r.toast}"; Added ${count(r.text, 'Records Added')}, Errors ${count(r.text, 'Error Records')}; reason ${/Employee id is required/i.test(r.text) ? '"Employee id is required"' : 'not shown'}; refused row created: ${refusedCreated}.`);
+      const cmp = await compareWithEmployees(page, [ok]);   // the imported row against the stored employee
+      actual(`Toast "${r.toast}"; Added ${count(r.text, 'Records Added')}, Errors ${count(r.text, 'Error Records')}; reason ${/Employee id is required/i.test(r.text) ? '"Employee id is required"' : 'not shown'}; refused row created: ${refusedCreated}. Stored data: ${compared(cmp)}.`);
       expect(count(r.text, 'Records Added')).toBe(1);
       expect(count(r.text, 'Error Records')).toBe(1);
       expect(r.text).toMatch(/Employee id is required/i);
       expect(refusedCreated).toBe(false);
+      expect(cmp.flatMap((c) => c.mismatches.map((m) => `${c.email}: ${m}`)), 'the uploaded row and the stored employee differ').toEqual([]);
     } finally { await ctx.close(); }
   });
 
@@ -280,14 +371,14 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
     }
     // csv with a lower-case header, a misspelt header, a missing header
     const variants = {
-      'lower-case header': HEADERS.map((h, i) => (i === 1 ? h.toLowerCase() : h)),
-      'misspelt header': HEADERS.map((h) => (h === 'Branch' ? 'Brnach' : h)),
-      'missing header': HEADERS.filter((h) => h !== 'Department'),
+      'lower-case header': headers().map((h, i) => (i === 1 ? h.toLowerCase() : h)),
+      'misspelt header': headers().map((h) => (h === 'Branch' ? 'Brnach' : h)),
+      'missing header': headers().filter((h) => h !== 'Department'),
     };
     for (const [k, hs] of Object.entries(variants)) {
       const dlg = await openUpload(page);
-      const line = k === 'missing header' ? good.split(',').filter((_, i) => i !== 7).join(',') : good;
-      results[k] = await upload(page, dlg, `qa-auto-${k.replace(/\s/g, '-')}.csv`, '﻿' + hs.join(',') + '\r\n' + line + '\r\n');
+      const ln = line(good, hs);   // the same row under these (wrong) headers
+      results[k] = await upload(page, dlg, `qa-auto-${k.replace(/\s/g, '-')}.csv`, '﻿' + hs.join(',') + '\r\n' + ln + '\r\n');
       await page.keyboard.press('Escape');
     }
     await openList(page); const after = await total(page);
@@ -304,10 +395,12 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
     test.skip(!XLSX, 'Test tooling: the "xlsx" package is not installed, so .xls/.xlsx files cannot be written (add it to devDependencies).');
     const ctx = await browser.newContext();
     try {
-      const ids = await nextIds(page, 2); const s = stamp(); const out = {};
+      const ids = await nextIds(page, 2); const s = stamp(); const out = {}; const rows = [];
+      await ensureTemplate(page);
       for (const [i, ext] of [[0, 'xlsx'], [1, 'xls']]) {
         const mail = (await createInbox(ctx)).address;
-        const sheet = XLSX.utils.aoa_to_sheet([HEADERS, row({ last: `Auto ${ext.toUpperCase()} ${s}`, email: mail, id: ids[i] }).split(',')]);
+        const r1 = row({ last: `Auto ${ext.toUpperCase()} ${s}`, email: mail, id: ids[i] }); rows.push(r1);
+        const sheet = XLSX.utils.aoa_to_sheet([headers(), cells(r1)]);
         const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, sheet, 'Sheet1');
         const file = test.info().outputPath(`qa-auto-upload.${ext}`); XLSX.writeFile(wb, file, { bookType: ext === 'xls' ? 'biff8' : 'xlsx' });
         // 1. Upload .xlsx  2. Upload .xls
@@ -321,8 +414,10 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
         test.info().annotations.push({ type: 'Created data', description: `Uploaded QA Auto ${ext.toUpperCase()} ${s} (${ids[i]})` });
         await page.keyboard.press('Escape');
       }
-      actual(Object.entries(out).map(([k, v]) => `.${k}: toast "${v.toast || 'none'}", Added ${v.added}`).join('; ') + ' (OI-455).');
+      const cmp = await compareWithEmployees(page, rows);
+      actual(Object.entries(out).map(([k, v]) => `.${k}: toast "${v.toast || 'none'}", Added ${v.added}`).join('; ') + ` (OI-455). Stored data: ${compared(cmp)}.`);
       for (const v of Object.values(out)) { expect(v.toast).toMatch(/File Uploaded Successfully/i); expect(v.added).toBe(1); }
+      expect(cmp.flatMap((c) => c.mismatches.map((m) => `${c.email}: ${m}`)), 'the uploaded files and the stored employees differ').toEqual([]);
     } finally { await ctx.close(); }
   });
 

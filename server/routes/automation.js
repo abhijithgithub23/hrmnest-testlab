@@ -544,6 +544,10 @@ function startRun(user, body) {
     : [];
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   if (discovery) childEnv.TESTLAB_DISCOVERY = '1';
+  // the tester's yes for this run only (cases that create permanent data, e.g. employees by upload): RUN_YES for
+  // needsYes(); only IDs that are in this run, and every yes is in the audit log (1-Dec-2026)
+  const yes = [].concat(body.yes || []).map((x) => String(x).trim().toUpperCase()).filter((x) => selected.some((c) => c.id.toUpperCase() === x));
+  if (yes.length) childEnv.RUN_YES = [childEnv.RUN_YES, ...yes].filter(Boolean).join(',');
   const child = spawn(process.execPath, discovery
     ? [cli, 'test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
     : [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
@@ -570,7 +574,7 @@ function startRun(user, body) {
     }
     notifyRuns();
   });
-  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, logins: runLogins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, yes: yes.join(', ') || undefined, logins: runLogins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
   return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs };
 }
 
