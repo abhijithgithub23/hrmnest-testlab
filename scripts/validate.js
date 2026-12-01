@@ -463,6 +463,21 @@ async function apiChecks() {
       assert.equal((await call('POST', '/api/run', { env: 'us13', caseIds: [caseId] })).status, 400);
       assert.deepEqual((await call('GET', '/api/runs')).body, []);
     });
+    // Runs screen, live (1-Dec-2026): the server sends the run list instead of the page asking every 2 s
+    await check('Runs screen: the live run list (server-sent events) sends the list at once, then stays quiet while nothing runs', async () => {
+      const ctrl = new AbortController();
+      const res = await fetch(base + '/api/runs/stream', { headers: { 'X-Tester': String(tester), 'X-Env': 'US13' }, signal: ctrl.signal });
+      try {
+        assert.equal(res.status, 200);
+        assert.match(res.headers.get('content-type'), /text\/event-stream/);
+        const reader = res.body.getReader(); const dec = new TextDecoder();
+        let text = '';
+        while (!/\n\n/.test(text.replace(/^retry: \d+\n/, ''))) text += dec.decode((await reader.read()).value);
+        assert.deepEqual(JSON.parse(text.match(/^data: (.*)$/m)[1]), [], 'the first message is not the run list');
+        const more = await Promise.race([reader.read().then(() => 'sent'), new Promise((r) => setTimeout(r, 2500)).then(() => 'quiet')]);
+        assert.equal(more, 'quiet', 'something was sent while nothing runs');
+      } finally { ctrl.abort(); }
+    });
     // Step runner (tester's decision, 30-Nov-2026): a case written in Test Lab runs from its own steps;
     // whatever the run cannot follow is pointed out to the tester
     const stepId = `SAN-VAL-S${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
@@ -1258,8 +1273,13 @@ async function apiChecks() {
         assert.ok(up, 'the second Test Lab did not start');
         const info = await fetch(`http://127.0.0.1:${port2}/api/build-info`, { headers: { 'X-Tester': String(tester) } }).then((r) => r.json());
         assert.equal(info.autoRestart, true); assert.equal(info.restartPending, null);
+        // an open Runs screen (live run list) must not hold the restart up (server.close waits for open connections)
+        const ctrl = new AbortController();
+        const stream = await fetch(`http://127.0.0.1:${port2}/api/runs/stream`, { headers: { 'X-Tester': String(tester) }, signal: ctrl.signal });
+        assert.equal(stream.status, 200);
         second.send({ type: 'restart' });
-        const code = await Promise.race([exited, new Promise((r) => setTimeout(() => r('still running'), 15_000))]);
+        const code = await Promise.race([exited, new Promise((r) => setTimeout(() => r('still running after 5 s'), 5_000))]);
+        ctrl.abort();
         assert.equal(code, 0, `Test Lab did not stop for the restart (${code})`);
       } finally { if (second.exitCode === null) second.kill(); }
     });

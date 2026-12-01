@@ -7,10 +7,11 @@
 //   3. Earlier runs.
 // ------------------------------------------------------------------
 const RUN_TYPES = [['e2e', 'E2E'], ['smoke', 'Smoke'], ['sanity', 'Sanity'], ['regression', 'Regression']];
-let runsTimer = null;
+let runsStream = null;   // live run list from the server (server-sent events), open while this screen is shown
+const closeRunsStream = () => { runsStream?.close(); runsStream = null; };
 
 TL.views.runs = async (root) => {
-  clearInterval(runsTimer);
+  closeRunsStream();
   const cases = await automatedCases();
   const estimates = await api('/api/estimates').catch(() => ({}));       // seconds per case (median of past runs, or module average)
   const estOf = (list) => list.reduce((a, c) => a + (estimates[c.id] || 0), 0);
@@ -220,9 +221,8 @@ TL.views.runs = async (root) => {
     $('#asAdmin')?.addEventListener('change', capBrowsers);
   }
 
-  const drawCards = async () => {
-    if (!$('#runCards')) return clearInterval(runsTimer);   // left the screen
-    const list = await api('/api/runs').catch(() => []);
+  const drawCards = (list) => {
+    if (!$('#runCards')) return closeRunsStream();   // left the screen
     if (!list.length) return;
     $('#runCards').innerHTML = list.map((r) => {
       const p = r.progress; const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
@@ -240,10 +240,13 @@ TL.views.runs = async (root) => {
         ${t && t.failed ? `<div class="history" style="margin-top:4px">${r.summary.tests.filter((x) => x.status === 'Failed').map((x) => `<small>✕ <span class="cid">${esc(x.id)}</span> ${esc(x.name)} — <span class="muted">${esc(x.failureType || '')}</span> ${x.screenshot ? `<a href="/reports/${esc(r.runId)}/${esc(x.screenshot)}" target="_blank">screenshot</a>` : ''}</small>`).join('')}</div>` : ''}
       </div>`;
     }).join('');
-    $$('[data-stop]').forEach((b) => b.addEventListener('click', () => api('/api/stop', { runId: b.dataset.stop }).then(drawCards)));
+    $$('[data-stop]').forEach((b) => b.addEventListener('click', () => api('/api/stop', { runId: b.dataset.stop }).catch((e) => toast(e.message, true))));
   };
-  await drawCards();
-  runsTimer = setInterval(drawCards, 2000);
+  // The server sends the run list when the connection opens and whenever a run starts, moves on or ends: no
+  // asking every few seconds, nothing at all while nothing runs. EventSource reconnects by itself (e.g. a restart).
+  runsStream = new EventSource('/api/runs/stream');
+  runsStream.onmessage = (e) => { try { drawCards(JSON.parse(e.data)); } catch { /* a broken message: the next one follows */ } };
+  window.addEventListener('hashchange', closeRunsStream, { once: true });   // another screen (Runs again opens a new one)
 
   const reports = await api('/api/reports');
   $('#runHistory').innerHTML = reports.slice(0, 40).map((r) => { const s = r.summary; return `<div class="h"><div class="row"><b>${esc(s?.environment || '?')}</b><span class="mono">${esc(s?.build || '')}</span><span class="tag">${esc(s?.phase || '')}</span><span class="spacer"></span>

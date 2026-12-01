@@ -90,6 +90,7 @@ function restartWhenIdle() {
       markRestartPending(where);
       return setTimeout(tryNow, 5000);
     }
+    automation.closeRunStreams();             // open Runs screens: they reconnect to the new Test Lab by themselves
     server.close(() => process.exit(0));      // lets requests in progress finish
     setTimeout(() => process.exit(0), 10_000).unref();
   };

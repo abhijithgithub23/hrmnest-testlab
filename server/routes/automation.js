@@ -481,9 +481,10 @@ function startRun(user, body) {
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org };
   runs.set(runId, run);
+  notifyRuns();
   run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
-  const addLog =(chunk) => run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim()));
+  const addLog =(chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);
   child.on('close', (code) => {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : 'finished with failures';
@@ -495,6 +496,7 @@ function startRun(user, body) {
       try { run.nextRunId = startRun(user, { ...body, browsers: nextBrowsers, _baseLabel: baseLabel }).runId; }
       catch (e) { run.log.push(`Could not start ${BROWSER_NAMES[nextBrowsers[0]]}: ${e.message}`); }
     }
+    notifyRuns();
   });
   audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, logins: runLogins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
   return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs };
@@ -523,7 +525,7 @@ route('GET', '/api/browsers', 'signed-in', ({ res }) => {
 
 route('POST', '/api/stop', 'runs.start', ({ res, body, user }) => {
   const run = runs.get(body.runId) || [...runs.values()].find((r) => r.status === 'running');
-  if (run && run.status === 'running') { run.status = 'stopped'; run.child.kill(); audit(user, 'run.stop', 'run', run.runId); }
+  if (run && run.status === 'running') { run.status = 'stopped'; run.child.kill(); audit(user, 'run.stop', 'run', run.runId); notifyRuns(); }
   sendJson(res, 200, { ok: true });
 });
 
@@ -535,14 +537,46 @@ function progressOf(run) {
 }
 
 /** All runs of this session (running first), with progress — for the Runs screen. */
-route('GET', '/api/runs', 'signed-in', ({ res }) => {
-  const list = [...runs.values()].map(({ child, log, ...r }) => {
-    const sf = path.join(ROOT, r.runDir, 'summary.json');
-    const summary = r.status !== 'running' && fs.existsSync(sf) ? JSON.parse(fs.readFileSync(sf, 'utf8')) : null;
-    return { ...r, progress: progressOf({ ...r, log }), lastLines: log.slice(-3), summary };
-  }).sort((a, b) => (a.status === 'running' ? -1 : 0) - (b.status === 'running' ? -1 : 0) || b.started.localeCompare(a.started));
-  sendJson(res, 200, list);
+const finishedSummaries = new Map();   // runId → summary.json of a finished run (read from disk once)
+function summaryOf(r) {
+  if (r.status === 'running') return null;
+  if (finishedSummaries.has(r.runId)) return finishedSummaries.get(r.runId);
+  const sf = path.join(ROOT, r.runDir, 'summary.json');
+  if (!fs.existsSync(sf)) return null;                       // not written yet: look again next time
+  const summary = JSON.parse(fs.readFileSync(sf, 'utf8'));
+  finishedSummaries.set(r.runId, summary);
+  return summary;
+}
+function runList() {
+  return [...runs.values()].map(({ child, log, ...r }) => ({ ...r, progress: progressOf({ ...r, log }), lastLines: log.slice(-3), summary: summaryOf(r) }))
+    .sort((a, b) => (a.status === 'running' ? -1 : 0) - (b.status === 'running' ? -1 : 0) || b.started.localeCompare(a.started));
+}
+route('GET', '/api/runs', 'signed-in', ({ res }) => sendJson(res, 200, runList()));
+
+// Runs screen, live (1-Dec-2026): the server sends the run list when a run starts, moves on or ends, instead
+// of the page asking every 2 s. Nothing is sent while nothing runs. At most one message a second during a run.
+const runStreams = new Set();          // open Runs screens (server-sent events)
+let runsNotice = null; let lastRunsSent = '';
+function notifyRuns() {
+  if (!runStreams.size || runsNotice) return;
+  runsNotice = setTimeout(() => {
+    runsNotice = null;
+    const data = JSON.stringify(runList());
+    if (data === lastRunsSent) return;
+    lastRunsSent = data;
+    for (const res of runStreams) res.write(`data: ${data}\n\n`);
+  }, 1000);
+}
+route('GET', '/api/runs/stream', 'signed-in', ({ req, res }) => {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  res.write(`retry: 3000\ndata: ${JSON.stringify(runList())}\n\n`);      // the list as it is now; reconnects after 3 s
+  runStreams.add(res);
+  req.on('close', () => runStreams.delete(res));
 });
+// a comment line now and then keeps idle connections open (shared on the network, sleeping laptops)
+setInterval(() => { for (const res of runStreams) res.write(': still here\n\n'); }, 30_000).unref();
+/** Ends the open Runs screens' connections (a restart waits for open connections: dashboard/server.js). */
+function closeRunStreams() { for (const res of runStreams) res.end(); runStreams.clear(); }
 
 // kept for older pages: status of the newest run
 route('GET', '/api/status', 'signed-in', ({ res, query }) => {
@@ -621,4 +655,4 @@ function runningRuns() { return [...runs.values()].filter((r) => r.status === 'r
 /** The running run that owns this key (on-demand test data saves), or null. */
 function runByToken(token) { return token ? [...runs.values()].find((r) => r.status === 'running' && r.runToken === token) || null : null; }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf };
+module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf, closeRunStreams };
