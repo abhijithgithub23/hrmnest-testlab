@@ -11,6 +11,12 @@ const { createInbox } = require('../../utils/tempMail');
 const { readState, saveState } = require('../../utils/runState');
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
+/** Notes which options were used, and which preferred QA option this organisation did not have (1-Dec-2026). */
+function noteMasters() {
+  const used = Object.entries(MASTERS).map(([k, v]) => `${k} "${v}"${PREFERRED_MASTERS[k] !== v ? ` (no "${PREFERRED_MASTERS[k]}" here)` : ''}`).join(', ');
+  require('../../utils/testCase').actual(`Options used: ${used}.`);   // shown with the result
+}
 const S = 'sanity-employee';
 
 async function fillValid(form, { lastName, email }) {
@@ -23,6 +29,7 @@ async function fillValid(form, { lastName, email }) {
   MASTERS.branch = await form.chooseMaster('Branch', MASTERS.branch);
   MASTERS.designation = await form.chooseMaster('Designation', MASTERS.designation);
   MASTERS.department = await form.chooseMaster('Department', MASTERS.department);
+  noteMasters();
   await form.pickDate('Date of Join', { day: new Date().getDate() });
   await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 });
   await form.tickSupervisorNotApplicable();
