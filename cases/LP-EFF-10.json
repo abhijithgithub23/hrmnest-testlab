@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EFF-10",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Effective After",
+  "scenario": "Checks an 'Effective After' waiting period in Year(s) counted from the Confirmation Date, in Step 3 – Entitlement of the Advanced Leave Builder. A leave type with Effective After 1 Year(s) from the Confirmation Date and 12 days yearly on 1 January, with Start of Policy proration by months rounded up, is given to test employee Dana (confirmed 05-Feb-2027). The effective date must be 05-Feb-2028, with one credit of 11 that day and nothing in 2026 or 2027.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\n\nTest data: Dana: confirmed 05-Feb-2027. Effective After = 1 Year from Confirmation Date. Yearly 12 on 1 Jan, Start of Policy by months, round up.\n\nRule reference: LV-EFF-01, LV-EFF-04",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-EFF-10 {random}\" in the \"Leave Name\" field\n6. Enter \"EFF10{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Effective After 1 year from confirmation test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"1\" in the \"Count\" field\n14. Choose \"Year(s)\" in the \"Unit\" field\n15. Choose \"Confirmation Date\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"Last Day\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Tick the \"Prorate Accrual\" box\n23. Click the \"Advanced\" text\n24. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n25. Check that the \"Round to\" box is on\n26. Click the \"Submit\" button\n27. If the exact text \"Save\" is visible, click the \"Save\" button\n28. Click the \"Next\" button\n29. Choose \"All\" in the \"Gender\" field\n30. Choose \"Single\" in the \"Marital Status\" field\n31. Choose \"Married\" in the \"Marital Status\" field\n32. Choose \"Divorced\" in the \"Marital Status\" field\n33. Choose \"Widowed\" in the \"Marital Status\" field\n34. Choose \"separated\" in the \"Marital Status\" field\n35. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n36. Choose \"Civil Union\" in the \"Marital Status\" field\n37. Choose \"Other\" in the \"Marital Status\" field\n38. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n39. Click the \"Next\" button\n40. Click the \"Submit\" button\n41. Check that the last message contains \"Leave Policy Added Successfully\"\n42. Open Organization → Leave Policy\n43. Click the \"Leave Ledger\" button\n44. Search for \"LP-EFF-10 {random}\" in the \"Leave Type\" field and choose it\n45. Search for \"{data:Dana}\" in the \"Employee\" field and choose it\n46. Pick the date \"01/01/2026\" in the \"Start Date\" field\n47. Pick the date \"31/12/2028\" in the \"End Date\" field\n48. Click the \"Generate Ledger\" button\n49. Wait 15 seconds\n50. Check that \"TOTAL EARNED\" is visible\n51. Check that the row with \"05 Feb 2028\" shows \"+11.0\"\n52. Check that \"1\" rows show \"Accrual\"\n53. Finally:\n54. Open Organization → Leave Policy\n55. Enter \"LP-EFF-10 {random}\" in the \"Search by Name and Press Enter\" field\n56. Press Enter\n57. Click the 2nd icon in the row with \"LP-EFF-10 {random}\"\n58. Confirm the dialog",
+  "expected": "Effective date 05-Feb-2028. Credit on 05-Feb-2028 = 11. Nothing in 2026 or 2027.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:29:01"
+}

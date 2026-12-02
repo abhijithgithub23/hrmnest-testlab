@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDS-02",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Display",
+  "scenario": "Checks how the employee's own Leave Status list shows the amount of hours leave. H-FIX8 has an 8-hour and a 2.5-hour leave on the case's hours policy, and a 1-day and a half-day Days leave. Logged in as the Employee, the list must show the same as the admin list in LP-HDS-01: hours always with 'h' ('8 h', '2.5 h') and days as '1' and '0.5'.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-FIX8 has an 8 h and a 2.5 h hours leave, and a 1-day and a half-day Days leave.\n\nRule reference: Manual 10",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8.\n2. Open Leave → Leave Status (the Employee's own list).\n3. Find the four leaves (the two LP-HDS-02 hours leaves and the two Days leaves) and read the 'Leave Type' and 'No of Leaves' of each row exactly as shown.",
+  "expected": "Same as LP-HDS-01 (hours always with 'h').",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Reads the Employee's own Leave Status list as H-FIX8; H-FIX8 has no saved login, and the Run-as Employee does not hold these leaves. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

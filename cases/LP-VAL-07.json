@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-07",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the Carry Forward percentage on Step 3 – Entitlement of the Advanced Leave Builder when a value above 100 is entered. With 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage and 'Count' = 150, saving the period, 'Next' or 'Submit' should be refused with a clear message. If the form accepts it, a reset must never carry forward more than the unused leave (LV-CF-02).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Carry Forward 150 %.\n\nRule reference: LV-CF-02, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-07 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL07{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"150\" in the 2nd \"Count\" field\n22. Click the \"Save\" button\n23. Record the last message as \"message after Save\"\n24. Record whether \"This field is required\" is visible as \"required message after Save\"\n25. Click the \"Next\" button\n26. Record the last message as \"message after Next\"\n27. Check that \"Marital Status\" is not visible\n28. Open /app/organization/leavepolicy\n29. Enter \"LP-VAL-07 {random}\" in the \"Search by Name and Press Enter\" field\n30. Press Enter\n31. Check that the name \"LP-VAL-07 {random}\" is not visible",
+  "expected": "Refused with a clear message. If the form accepts it, a reset never carries more than the unused leave (LV-CF-02).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

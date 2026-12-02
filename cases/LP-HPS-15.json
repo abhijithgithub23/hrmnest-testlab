@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HPS-15",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Policy set-up",
+  "scenario": "Checks the range allowed for 'Working days per week' on Step 1 – Basic Information of the Advanced Leave Builder for an hours policy. The values 8 and -1 are tried and must be refused, since a week has 1 to 7 days; 2.5 is tried and whether it is allowed is recorded. If 8 or -1 is saved, that is recorded as a finding.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Working days per week = 8; then -1; then 2.5.\n\nRule reference: Market standard (Zoho People)\n\nRemarks: The manual says only that blank or 0 becomes 5. A week has 7 days (Zoho People allows 1–7).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-HPS-15 {random}\" in the \"Leave Name\" field\n6. Enter \"HPS15{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Working days range test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click \"Hours\"\n11. Choose \"Fixed hours\" in the \"Entitlement in hours\" field\n12. Enter \"8\" in the \"Working days per week\" field\n13. Click the \"Next\" button\n14. Check that \"Working days per week\" is visible\n15. Enter \"-1\" in the \"Working days per week\" field\n16. Click the \"Next\" button\n17. Check that \"Working days per week\" is visible\n18. Enter \"2.5\" in the \"Working days per week\" field\n19. Click the \"Next\" button\n20. Record whether \"Working days per week\" is visible as \"2.5: still on Basic Information after Next (shown = refused)\"\n21. Record the last message as \"message after Next with 2.5\"\n22. Finally:\n23. Open /app/organization/leavepolicy\n24. Enter \"LP-HPS-15 {random}\" in the \"Search by Name and Press Enter\" field\n25. Press Enter\n26. If the name \"LP-HPS-15 {random}\" is visible, click the 2nd icon in the row with \"LP-HPS-15 {random}\"\n27. If the name \"LP-HPS-15 {random}\" is visible, confirm the dialog",
+  "expected": "8 and -1 are refused. 2.5: record whether it is allowed. If 8 or -1 is saved, record it as a finding.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:29:10"
+}

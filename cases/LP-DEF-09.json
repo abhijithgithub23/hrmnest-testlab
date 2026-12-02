@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-09",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-29 (ADO 9952): 'Birth Month' accrual for an employee with no date of birth silently used the joining month, and an existing date of birth could be ignored too. A leave type LP-DEF-09 credits Yearly 12 on day 1 of the Birth Month, with 'Prorate Accrual' not ticked, and applies to one employee with a Date of Birth (birth month June) and one with no Date of Birth. The first must be credited in June; the second must receive no credit at all, with no other date used instead.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-ACC-07\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-ACC-08, LP-ACC-09, LP-ACM-17. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-DEF-09, 'Leave Code' = DEF09, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Birth Month re-test, 'Validity From' = 01-Jan-2026, leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. Set 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining. In the 'Accrual' row choose 'Yearly', 'Day' = 1, 'Month' = Birth Month, 'No.of Leaves' = 12. In the 'Reset' row choose 'Yearly', 'Day' = 31, 'Month' = December. In 'Carry Forward' set 'Percentage/Unit' = Percentage and 'Count' = 0. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n5. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose in 'Branch' the branches of both test employees (the one with a Date of Birth in June and the one with no Date of Birth). Click 'Next'. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n6. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-DEF-09, 'Employee' = the employee with a Date of Birth in June, 'Start Date' = 01-Jan-2026 and 'End Date' = 31-Dec-2027, and click 'Generate Ledger'. Read the date and 'Earned' figure of every credit line, including the forecast lines after 'Current Date'.\n7. Generate the same ledger for 'Employee' = the employee with no Date of Birth. Read every line and note whether any credit appears, and on which date. Open Leave → Leave Balance (Admin View) for this employee and read the LP-DEF-09 row, if shown. Record the build number shown in the app.",
+  "expected": "With DOB: credit in the birth month. Without: no credit at all.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs two specific test employees (one with a Date of Birth in June, one with no Date of Birth) whose ledgers are read; neither is a Run-as login or in the test-data catalog. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:10"
+}

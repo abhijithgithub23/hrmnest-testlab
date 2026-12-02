@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-03",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks the 'Weeks x weekly contract hours' entitlement for an employee with no 'Contract Hours' of their own: the organisation's Contract Hours are used instead. The policy gives 5.6 weeks, H-ORG's Contract Hours are empty and the organisation's Contract Hours are 40. H-ORG's total must be 224.00 hours (5.6 × 40).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Weeks 5.6. H-ORG (empty); organisation 40.\n\nRule reference: Manual 8.2",
+  "steps": "1. Open Organization → General Info and read 'Contract Hours' (note the organisation value).\n2. Open Employee Profile → Active Employee, open H-ORG and on the 'Shift Preferences' tab read 'Contract Hours' (note that it is empty).\n3. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-ORG. On the 'LP-HAC-03 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.",
+  "expected": "224.00.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

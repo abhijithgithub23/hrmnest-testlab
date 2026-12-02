@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-22",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks 'Deductible Holidays' = Holidays on workdays on a Fixed hours policy: each holiday costs the employee's working hours (ruling N248). The policy gives a Fixed 40 hours; H-FIX8 has an 8-hour Working hour and Contract Hours 36, and the branch has 2 holidays on workdays. The balance must be 24.00 (40 − 2 × 8); 25.60 (Contract ÷ days per week, 7.2 per holiday) would be a defect, and with N holidays the expected value is 40 − N × 8.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Fixed 40 h; Deductible Holidays ticked (Holidays on workdays); H-FIX8 (Working hour 8 h, Contract 36); 2 holidays on workdays.\n\nRule reference: Ruling N248\n\nRemarks: Ruling N248 (01-Dec-2026). The developers' manual (8.4) charges Contract ÷ days per week (7.2) for every hours policy, which would give 25.60: that is a defect under N248. If the tenant has a different number of holidays, expected = 40 − N × 8.",
+  "steps": "1. Count the holidays of H-FIX8's branch in the policy year that fall on working days (from the branch Holiday list) and note the number.\n2. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HAC-22 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.\n3. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-22, 'Employee' = H-FIX8, from 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'. Read the credit line and every 'Deducted Holidays from Accrual' line (date and amount).",
+  "expected": "24.00 (40 − 2 × 8). Each holiday costs the 8 h working hours.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

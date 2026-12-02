@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-13",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks that 'Leave Name' on Step 1 – Basic Information of the Advanced Leave Builder must be unique regardless of upper or lower case. A leave type named 'LP-VAL-13' already exists, and a new leave type is started with the name 'lp-val-13'. It must be refused with exactly \"A leave type with this name already exists.\" (ruling N223: case is ignored).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: An existing type 'LP-VAL-13'; new type named 'lp-val-13'.\n\nRule reference: LV-TYP-01",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-13 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL13{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Duplicate name test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Click the \"Submit\" button\n35. Check that the last message contains \"Leave Policy Added Successfully\"\n36. Open /app/organization/leavepolicy\n37. Enter \"LP-VAL-13 {random}\" in the \"Search by Name and Press Enter\" field\n38. Press Enter\n39. Check that the name \"LP-VAL-13 {random}\" is visible\n40. Click the \"Leave Builder\" button\n41. Click the \"Advanced Leave Builder\" text\n42. Enter \"lp-val-13 {random}\" in the \"Leave Name\" field\n43. Enter \"VAL13B{random}\" in the \"Leave Code\" field\n44. Choose \"Yes\" in the \"Employee Visibility\" field\n45. Enter \"Duplicate name test\" in the \"Description\" field\n46. Pick the date \"{today}\" in the \"Validity From\" field\n47. Click the \"Next\" button\n48. Record the last message as \"message after Next\"\n49. Check that \"A leave type with this name already exists.\" is visible\n50. Finally:\n51. Open /app/organization/leavepolicy\n52. Enter \"LP-VAL-13 {random}\" in the \"Search by Name and Press Enter\" field\n53. Press Enter\n54. If the name \"LP-VAL-13 {random}\" is visible, click the 2nd icon in the row with \"LP-VAL-13 {random}\"\n55. If the name \"LP-VAL-13 {random}\" is visible, confirm the dialog",
+  "expected": "Refused with exactly: \"A leave type with this name already exists.\" (ruling N223: case is ignored).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

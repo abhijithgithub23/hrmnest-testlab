@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-PRO-02",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Proration",
+  "scenario": "Checks 'Prorate Accrual' ticked with the mode 'No Prorate' in Step 3 – Entitlement of the Advanced Leave Builder. The leave type gives a Yearly credit of 5 days on 1 January and the test employee joined on 05-Aug-2026. The employee must receive the full period amount, +5, on the effective date 05-Aug-2026, and then the next full +5 on 01-Jan-2027 (subject to the reset), which is reached with the Time Machine.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Joined 05-Aug-2026. Yearly 5 on 1 Jan. Prorate ticked, Proration = No Prorate. Reset Yearly on the last day of December, Carry Forward 0 % (so the reset never touches the 1 January credit).\n\nRule reference: LV-PRO-02 (EX-04)",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-PRO-02, 'Leave Code' = PRO02, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = No Prorate test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval make sure only 'Supervisor' is ticked as approver and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row keep 'Yearly' and choose 'Day' = 1, 'Month' = January and 'No.of Leaves' = 5, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Yearly' and choose 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', set 'Count' = 0, 'Percentage/Unit' = Percentage and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0.\n6. Tick 'Prorate Accrual' and choose 'No Prorate' as its mode. Leave 'Deductible Holidays' unticked. Click 'Save' to save the entitlement period, then click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined 05-Aug-2026 in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-PRO-02, 'Employee' = the test employee who joined 05-Aug-2026, the date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n10. Read the date and the 'Earned' figure of every credit line in 2026. Open Leave → Leave Balance, switch to Admin View, pick the same employee and note the LP-PRO-02 row before any time travel.\n11. Travel (agreed first) with the Time Machine to 01-Jan-2027.\n12. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-PRO-02, 'Employee' = the test employee who joined 05-Aug-2026, the date range 01-Jan-2026 to 31-Jan-2027, and click 'Generate Ledger'. Read the date and the 'Earned' figure of the credit line on 01-Jan-2027, and the reset line before it.",
+  "expected": "+5 on 05-Aug-2026. +5 on 01-Jan-2027 (subject to the reset).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

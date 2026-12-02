@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-11",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks the 'Carry Forward' section of Step 3 – Entitlement of the Advanced Leave Builder when the carry-forward kind is changed after numbers have been typed. With 'Carry Forward' 50 % and 'Max Limit' 4 entered, the kind is switched from 'Carry Forward' to 'Carry Forward with expiry'. The 50 % and the Max Limit of 4 must still be there after the switch (ruling N168: today they are cleared, and that is the bug to be fixed).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Carry Forward 50 %, Max Limit 4 entered; then change the kind to 'Carry Forward with expiry'.\n\nRule reference: LV-CF-08",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-CF-11 {random}\" in the \"Leave Name\" field\n6. Enter \"CF11{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Carry forward kind switch test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Carry Forward\" in the \"Carry Forward\" field\n14. Check that \"Percentage\" is visible\n15. Enter \"50\" in the 2nd \"Count\" field\n16. Enter \"4\" in the \"Max Limit\" field\n17. Choose \"Carry Forward with expiry\" in the \"Carry Forward\" field\n18. Check that the 2nd \"Count\" field shows \"50\"\n19. Check that \"Percentage\" is visible\n20. Check that the \"Max Limit\" field shows \"4\"",
+  "expected": "The 50 % and Max Limit 4 are still there. (Ruling N168: today they are cleared – that is the bug to be fixed.)",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-01",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks that applying for leave lowers the balance at once, before any approval (LV-BAL-01, EX-15). The leave type LP-BAL-01 gives the Employee an opening balance of 6 days (or a One Time credit of 6); the Employee applies for 2 working days. Straight after submitting, Leave Balance must read Total Leave 6, Leaves Applied 2 and Leave Balance 4.",
+  "preconditions": "Logins on US3: Admin and Employee.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Opening balance 6 (or One Time 6). Apply 2 working days.\n\nRule reference: LV-BAL-01, LV-STS-04 (EX-15)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-BAL-01 {random}\" in the \"Leave Name\" field\n6. Enter \"BAL01{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Opening balance 6\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"1\" in the \"Day\" field\n16. Choose \"January\" in the \"Month\" field\n17. Enter \"0\" in the \"No.of Leaves\" field\n18. Choose \"31\" in the 2nd \"Day\" field\n19. Choose \"December\" in the 2nd \"Month\" field\n20. Enter \"6\" in the \"Max Balance\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Click the \"Submit\" button\n35. Check that the last message contains \"Leave Policy Added Successfully\"\n36. Wait 60 seconds\n37. Sign in as Employee\n38. Open Leave → Leave Balance\n39. Check that \"Total Leave\" of the row with \"LP-BAL-01 {random}\" shows \"6\"\n40. Check that \"Leaves Applied\" of the row with \"LP-BAL-01 {random}\" shows \"0\"\n41. Check that \"Leave Balance\" of the row with \"LP-BAL-01 {random}\" shows \"6\"\n42. Sign in as Employee\n43. Open Leave → Apply Leave\n44. Choose \"LP-BAL-01 {random}\" in the \"Leave Type\" field\n45. Pick the date \"{monday}\" in the \"Start Date\" field\n46. Pick the date \"{monday+1}\" in the \"End Date\" field\n47. Enter \"Balance test\" in the \"Reason\" field\n48. Click the \"Submit\" button\n49. Check that the last message contains \"Leave submitted\"\n50. Open Leave → Leave Balance\n51. Check that \"Total Leave\" of the row with \"LP-BAL-01 {random}\" shows \"6\"\n52. Check that \"Leaves Applied\" of the row with \"LP-BAL-01 {random}\" shows \"2\"\n53. Check that \"Leave Balance\" of the row with \"LP-BAL-01 {random}\" shows \"4\"\n54. Finally:\n55. Sign in as Employee\n56. Open Leave → Leave Status\n57. Click \"{monday:text}\"\n58. Click the \"Cancel\" button\n59. Click the \"Cancel\" button\n60. Sign in as Admin\n61. Open /app/organization/leavepolicy\n62. Enter \"LP-BAL-01 {random}\" in the \"Search by Name and Press Enter\" field\n63. Press Enter\n64. Click the 2nd icon in the row with \"LP-BAL-01 {random}\"\n65. Confirm the dialog",
+  "expected": "Total 6, Leaves Applied 2, Leave Balance 4.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

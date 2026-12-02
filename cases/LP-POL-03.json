@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-POL-03",
+  "module": "Leave",
+  "feature": "Leave policy – Save, delete & expiry",
+  "scenario": "Checks the built-in basic leave types Casual Leave and Sick Leave on the Leave Balance screen. A fresh employee who matches the built-in types must have 12 days of Casual Leave and 12 days of Sick Leave.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Fresh employee matching the built-in types.\n\nRule reference: LV-POL-08",
+  "steps": "1. Sign in as Employee\n2. Open Leave → Leave Balance\n3. Check that \"Total Leave\" of the row with \"Casual Leave\" shows \"12\"\n4. Check that \"Total Leave\" of the row with \"Sick Leave\" shows \"12\"",
+  "expected": "Casual Leave 12 and Sick Leave 12 (basic leave types).",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

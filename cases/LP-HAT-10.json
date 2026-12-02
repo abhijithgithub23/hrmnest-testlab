@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-10",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "An exploratory check of how hours leave appears on the Leave Calendar and in the mobile app, which the developers have not reviewed. H-FIX8 has one 8-hour and one 2.5-hour leave on the case's hours policy. Both screens must show the hours correctly, with nothing reading as days; what is seen is recorded.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\n\nTest data: H-FIX8: one 8 h and one 2.5 h leave.\n\nRule reference: Manual 14 item 19",
+  "steps": "1. If the two leaves do not exist yet: open Leave → Apply Leave, switch to Admin View, pick H-FIX8 in 'Employee Name' and apply 'Leave Type' = LP-HAT-10 twice, on two working days with no other leave (for example 28-Dec-2026 with 'Hours off on this day' empty, and 29-Dec-2026 with 2.5 typed in 'Hours off on this day'), clicking 'Submit' each time.\n2. Open Leave → Leave Calendar, switch to Admin View and go to the month of the two leaves. Read how H-FIX8's two LP-HAT-10 leaves are shown (chip text, any day or hour figure, the details opened by clicking each one).\n3. Open the HRMNest mobile app and open its leave screens (balance, status and calendar, as offered). Read how the LP-HAT-10 policy, its balance and the 8 h and 2.5 h leaves are shown, and note any figure that reads as days.",
+  "expected": "Exploratory: hours shown correctly, nothing reads as days. Record what you see.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Reads the HRMNest mobile app's leave screens, which the step runner (a desktop browser) cannot open. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

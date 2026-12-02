@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HCK-05",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Checks on Submit",
+  "scenario": "Checks the 'Maximum number of applications allowed within the specified period' restriction on an hours policy: it counts applications, not hours. The case's policy allows 2 applications in the period, and three 1-hour applications are made for H-FIX9 on three dates in the same period (Mon 07, Tue 08 and Wed 09-Dec-2026). The third application must be refused because 2 applications already exist, whatever the number of hours.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Maximum 2 applications in the period. H-FIX9: 1 h, 1 h, 1 h on three dates.\n\nRule reference: Manual 4.3\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX9. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HCK-05. Set 'Start Date' and 'End Date' = 07-Dec-2026, type 1 in 'Hours off on this day', type 'Application 1' in 'Reason' and click 'Submit'. Read the message shown.\n3. Open Leave → Apply Leave again. Choose LP-HCK-05, set 'Start Date' and 'End Date' = 08-Dec-2026, type 1 in 'Hours off on this day', type 'Application 2' in 'Reason' and click 'Submit'. Read the message shown.\n4. Open Leave → Apply Leave again. Choose LP-HCK-05, set 'Start Date' and 'End Date' = 09-Dec-2026, type 1 in 'Hours off on this day', type 'Application 3' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n5. Open Leave → Leave Status, filter on 'Leave Type' = LP-HCK-05 and click 'Apply Filters'. Read how many applications were saved and their dates.",
+  "expected": "Third refused (2 applications already), whatever the hours.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (applications-per-period restriction must refuse the third application); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

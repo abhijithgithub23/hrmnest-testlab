@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACD-35",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual day options",
+  "scenario": "Checks the 'Day' option 'Birth Date' of a Monthly accrual in Step 3 – Entitlement of the Advanced Leave Builder, where the employee is credited on the day of the month of their date of birth. With 'Accrual' = Monthly, 'No.of Leaves' = 1, 'Day' = Birth Date, 'Prorate Accrual' not ticked and the leave type valid from 01-Jan-2026, test employee Evan (Date of Birth 20-Jun-1990) must be credited on the 20th of every month: 20-Jan, 20-Feb and so on to 20-Dec-2026, 12 credits.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\n\nTest data: Accrual = Monthly, No.of Leaves 1. Prorate Accrual NOT ticked. Reset Yearly on 1 December (never a credit date here). Day = Birth Date. Employee Evan with Date of Birth 20-Jun-1990. Validity From 01-Jan-2026.\n\nRule reference: LV-ACC-07 (by analogy); Zoho\n\nRemarks: The guide does not define this Day option. Zoho People meaning used: Joining Date = the day of the month of the employee's date of joining; Policy Date = the day of the month of the leave type's Validity From; Birth Date = the day of the month of the employee's date of birth; Last Day = the last day of each month.",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ACD-35, 'Leave Code' = ACDBD, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Accrual day Birth Date test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval make sure only 'Supervisor' is ticked as approver and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Monthly', 'Day' = Birth Date and 'No.of Leaves' = 1, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Yearly' and choose 'Day' = 1, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', set 'Count' = 0, 'Percentage/Unit' = Percentage and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0.\n6. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Click 'Save' to save the entitlement period, then click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Evan's branch in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACD-35, 'Employee' = Evan, the date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n10. Read the date of every credit line, including the forecast lines after the 'Current Date' line, and count the credit lines.",
+  "expected": "Credits on the 20th of every month: 20-Jan, 20-Feb … 20-Dec-2026. 12 credits.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs Evan with Date of Birth 20-Jun-1990; the catalog's Evan has no Date of Birth and no catalog employee has one, so the Birth Date credit day cannot be checked. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:13"
+}

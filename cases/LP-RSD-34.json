@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RSD-34",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Reset day options",
+  "scenario": "Checks the reset 'Day' option 'Birth Date' of a Monthly 'Reset' in Step 3 – Entitlement of the Advanced Leave Builder, read as the day of the month of the employee's date of birth. The leave type gives Evan (Date of Birth 20-Jun-1990) a Monthly credit of 1 day on the 1st ('Prorate Accrual' not ticked, Carry Forward 0 %), with Reset = Monthly, Day = Birth Date. Every month the ledger must show +1 on the 1st and a −1 lapse on the 20th.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\n\nTest data: Accrual Monthly 1 on the 1st, Prorate not ticked. Carry Forward 0 %. Evan with Date of Birth 20-Jun-1990. Reset Monthly, Day = Birth Date.\n\nRule reference: LV-RST-02, LV-RST-03; Zoho\n\nRemarks: The guide does not define this Day option. Zoho People meaning used: Joining Date = the day of the month of the employee's date of joining; Policy Date = the day of the month of the leave type's Validity From; Birth Date = the day of the month of the employee's date of birth; Last Day = the last day of each month.",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-RSD-34, 'Leave Code' = RSD34, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Reset Birth Date test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only (untick any other approver) and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, with 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Monthly, 'Day' = 1, type 1 in 'No.of Leaves' and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Monthly as the only reset frequency, 'Day' = Birth Date. In 'Carry Forward' choose 'Carry Forward', 'Percentage/Unit' = Percentage, 'Count' = 0 and leave 'Max Limit' at 0 (Carry Forward 0 %). Leave the 'Max Balance' box (it sets the opening balance) at 0.\n6. Leave 'Prorate Accrual' unticked. Leave 'Deductible Holidays' unticked. Save the period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of Evan in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RSD-34, 'Employee' = Evan, date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n10. Read every 'Reset (Lapsed)' line, including the forecast lines after the 'Current Date' line: its date, its figure and the balance after it. Also note the date and 'Earned' figure of each credit line.",
+  "expected": "+1 on the 1st, lapse −1 on the 20th of every month.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a test employee with Date of Birth 20-Jun-1990 (lapses on the 20th); Evan has no Date of Birth and no catalog employee has one. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:15"
+}

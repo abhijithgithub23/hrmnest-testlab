@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-06",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks that HR can approve a leave before the Supervisor has acted, on a leave type with both 'HR' and 'Supervisor' ticked as approvers (ruling N56). The Employee applies for one day, so the leave is 'Pending from Supervisor', and HR approves it straight away. HR's approval must be accepted with no warning and be final (status Approved), and the Supervisor (the Employee's Reporting Manager) must no longer be able to approve or reject it.",
+  "preconditions": "Logins on US3: Admin, Employee, Supervisor (the Employee's Reporting Manager) and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers HR and Supervisor. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-WF-05 (ruling N56)",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-06. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'HR approves first test' in 'Reason' and click 'Submit'.\n3. Open Leave → Leave Status, find this leave and read its 'Leave Status'.\n4. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Click the Employee's LP-APV-06 leave to open 'Review Leave Request', click 'Approve' and confirm. Read every warning and message shown.\n5. As HR, in Leave → Leave Status (Admin View) open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'.\n6. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Find the Employee's LP-APV-06 leave (clear 'Pending' in the filter if it is not listed), click it to open 'Review Leave Request', read its status and note whether 'Approve' and 'Reject' are offered and whether either can be used.",
+  "expected": "HR's approval is accepted with no warning and is final: status Approved. The Reporting Manager can no longer approve or reject it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:36"
+}

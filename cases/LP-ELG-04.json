@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-04",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks that choosing 'All' for Gender and every branch for Branch on the 'Applicable to' tab of the Advanced Leave Builder covers every employee. Leave type LP-ELG-04 (Yearly 12, Prorate Accrual ticked with 'No Prorate') applies to Gender = All, all branches and every Marital Status value. Three employees in different branches and of different genders must all have the leave type on their Leave Balance.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Gender = All, Branch = all branches, Marital Status = all values. Yearly 12, No Prorate.\n\nRule reference: LV-ELG-01",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ELG-04, 'Leave Code' = ELG04, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Applicable to all test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' type 0 in 'Count', choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, type 12 in 'No.of Leaves' and choose 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Reset' = Yearly and choose 'Day' = 31, 'Month' = December. In the 'Carry Forward' row choose 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0 and 'Max Limit' = 0. Leave 'Max Balance' at 0.\n6. Tick 'Prorate Accrual' and choose 'No Prorate' in its mode list. Leave 'Deductible Holidays' unticked. Save the entitlement period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose every branch in the 'Branch' list. Leave the 'Exceptions' tab empty. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-ELG-04 appears in the Leave Policy list.\n9. Open Leave → Leave Balance, switch to Admin View and choose the first of three employees who are in different branches and of different genders. Note whether an LP-ELG-04 row is listed and read its 'Total Leave'.\n10. Still in Admin View on Leave → Leave Balance, choose the second employee and then the third, and for each note whether an LP-ELG-04 row is listed and read its 'Total Leave'. Record each employee's branch and gender with the reading.",
+  "expected": "All three have the leave type.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs every branch chosen and three employees of different branches and genders; neither can be expressed with the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

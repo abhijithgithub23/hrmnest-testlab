@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RSF-10",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Reset frequency",
+  "scenario": "Checks the content of the 'Reset' frequency list in Step 3 – Entitlement of the Advanced Leave Builder. The list must offer the nine repeating frequencies Yearly, Monthly, Half Yearly, Triannually, Quarterly, Bi-Monthly, Semi-Monthly, Bi-Weekly and Weekly, as a single choice. When the tester tries to pick two frequencies, only one may stay chosen.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-RST-01",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-RSF-10 {random}\" in the \"Leave Name\" field\n6. Enter \"RSF10{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Reset frequency list test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Click the 2nd \"Yearly\" text\n14. Check that the name \"Yearly\" is visible\n15. Check that the name \"Monthly\" is visible\n16. Check that the name \"Half Yearly\" is visible\n17. Check that the name \"Triannually\" is visible\n18. Check that the name \"Quarterly\" is visible\n19. Check that the name \"Bi-Monthly\" is visible\n20. Check that the name \"Semi-Monthly\" is visible\n21. Check that the name \"Bi-Weekly\" is visible\n22. Check that the name \"Weekly\" is visible\n23. Check that the name \"One Time\" is not visible\n24. Click the \"Effective After\" text\n25. Choose \"Triannually\" in the \"Yearly\" field\n26. Choose \"Monthly\" in the \"Yearly\" field\n27. Click the \"Effective After\" text\n28. Check that the name \"Yearly\" is not visible\n29. Check that the name \"Monthly\" is visible\n30. Finally:\n31. Open /app/organization/leavepolicy",
+  "expected": "Yearly, Monthly, Half Yearly, Triannually, Quarterly, Bi-Monthly, Semi-Monthly, Bi-Weekly, Weekly are offered. Only one can be chosen.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

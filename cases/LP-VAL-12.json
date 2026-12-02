@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-12",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of 'Leave Name' on Step 1 – Basic Information of the Advanced Leave Builder when the name is made of spaces only. Spaces alone must count as blank: with 'Leave Name' = five spaces and every other field valid, 'Next' or 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave Name = '     '.\n\nRule reference: LV-TYP-01, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"     \" in the \"Leave Name\" field\n6. Enter \"VAL12{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Record the last message as \"message after Next\"\n12. Record whether \"This field is required\" is visible as \"required message after Next\"\n13. Check that the \"Leave Code\" field shows \"VAL12{random}\"",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved. Spaces alone count as blank.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

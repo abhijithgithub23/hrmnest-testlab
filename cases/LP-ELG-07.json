@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-07",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks that moving from Step 4 – Applicable to of the Advanced Leave Builder to the next step and back does not clear what was chosen there. 'Applicable to' is filled with Gender = Female and Branch = Kochi (and the required Marital Status), the user clicks 'Next' to Step 5 – Restrictions and then 'Back'. Every selection must still be there (ruling N168: to be fixed if it is cleared).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Applicable to filled with Gender Female, Branch Kochi.\n\nRule reference: LV-ELG-05",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ELG-07 {random}\" in the \"Leave Name\" field\n6. Enter \"ELG07{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Keep selections test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"Female\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Check that \"Enable File Upload\" is visible\n35. Click the \"Back\" button\n36. Check that \"Female\" is visible\n37. Check that \"Single\" is visible\n38. Check that \"Domestic Partnership\" is visible\n39. Check that \"Other\" is visible\n40. Check that \"{data:Run-as employee branch}\" is visible",
+  "expected": "Every selection is still there. (Ruling N168: to be fixed if cleared.)",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

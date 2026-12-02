@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-13",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-37 (ADO 9963): opening the Entitlement step of the Advanced Leave Builder cleared the selections already made on Step 4 – Applicable to. Applicable to is filled (Gender Female, Branch Kochi), the builder is moved back to Step 3 – Entitlement and forward again, and Applicable to is read. Every selection must still be there (LV-ELG-05).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-ELG-05\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-ELG-07. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-DEF-13 {random}\" in the \"Leave Name\" field\n6. Enter \"DEF13{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Applicable to kept re-test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"1\" in the \"Day\" field\n16. Choose \"January\" in the \"Month\" field\n17. Enter \"12\" in the \"No.of Leaves\" field\n18. Choose \"31\" in the 2nd \"Day\" field\n19. Choose \"December\" in the 2nd \"Month\" field\n20. Click the \"Save\" button\n21. Click the \"Next\" button\n22. Choose \"Female\" in the \"Gender\" field\n23. Choose \"Single\" in the \"Marital Status\" field\n24. Choose \"Married\" in the \"Marital Status\" field\n25. Choose \"Divorced\" in the \"Marital Status\" field\n26. Choose \"Widowed\" in the \"Marital Status\" field\n27. Choose \"separated\" in the \"Marital Status\" field\n28. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n29. Choose \"Civil Union\" in the \"Marital Status\" field\n30. Choose \"Other\" in the \"Marital Status\" field\n31. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n32. Check that \"Female\" is visible\n33. Check that \"Single\" is visible\n34. Check that \"Domestic Partnership\" is visible\n35. Check that \"{data:Run-as employee branch}\" is visible\n36. Click the \"Entitlement\" text\n37. Wait 3 seconds\n38. Click the 1st icon next to \"Entitlement 1\"\n39. Click the \"Cancel\" button\n40. Click the \"Next\" button\n41. Check that \"Female\" is visible\n42. Check that \"Single\" is visible\n43. Check that \"Domestic Partnership\" is visible\n44. Check that \"{data:Run-as employee branch}\" is visible\n45. Click the \"Next\" button\n46. Click the \"Applicable to\" text\n47. Check that \"Female\" is visible\n48. Check that \"Single\" is visible\n49. Check that \"Domestic Partnership\" is visible\n50. Check that \"{data:Run-as employee branch}\" is visible\n51. Finally:\n52. Open /app/organization/leavepolicy",
+  "expected": "Selections kept.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-OTA-03",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – One Time",
+  "scenario": "Checks that a 'One Time' accrual never credits a second time, using the leave type from LP-OTA-01 (One Time 5, Reset at its default) on which the test employee already received the one credit of 5 days on 05-Aug-2026. After travelling to 01-Jan-2027, the 2027 Leave Ledger must show no new credit on 01-Jan-2027 or on any later date. A lapse line at the reset date is not a credit; any second credit line is a defect (FAIL), never a pass.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nUses the leave type made in LP-OTA-01 (run LP-OTA-01 first); no new leave type is made for this case.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Leave type from LP-OTA-01 (Reset at its default). A lapse line at the reset date is not a credit; look only for credit lines.\n\nRule reference: LV-OTA-03 (EX-07)\n\nRemarks: Standing instruction 9: a credit at the next year's accrual date is a defect.",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and pick the test employee. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-OTA-01 row.\n2. Travel (agreed first) with the Time Machine to 01-Jan-2027.\n3. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-OTA-01, 'Employee' = the test employee, date range 01-Jan-2027 to 31-Dec-2027, and click 'Generate Ledger'.\n4. Read every line of the ledger dated 01-Jan-2027 or later, including the forecast lines after the 'Current Date' line. For each line note its date, its type and its 'Earned' figure, and note whether any line is a credit (a 'Reset (Lapsed)' line is not a credit).",
+  "expected": "No new credit on 01-Jan-2027 or any later date. A second credit is a DEFECT (FAIL), never a pass.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

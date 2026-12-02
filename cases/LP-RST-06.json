@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RST-06",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Reset",
+  "scenario": "Checks that the 'Reset' row in Step 3 – Entitlement of the Advanced Leave Builder takes exactly one reset frequency. With the 'Reset' frequency list open, the tester tries to add a second frequency next to the one already chosen. Only one Reset frequency may be set, there must be no way to add a second one, and 'One Time' must not be offered (see LP-ACC-17).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-RST-01",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-RST-06 {random}\" in the \"Leave Name\" field\n6. Enter \"RST06{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Single reset frequency test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. If \"Add Entitlement Period\" is visible, click the \"Add Entitlement Period\" button\n13. Tick the \"Reset\" box\n14. Click the 2nd \"Yearly\" text\n15. Check that \"One Time\" is not visible\n16. Click \"Monthly\"\n17. Click the \"No.of Leaves\" text\n18. Record the row with \"Reset\" as \"Reset frequencies shown after choosing Monthly\"",
+  "expected": "Only one Reset frequency can be set. There is no way to add a second one. One Time is not offered (see LP-ACC-17).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

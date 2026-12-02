@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-LC-04",
+  "module": "Leave",
+  "feature": "Leave policy – Employee lifecycle",
+  "scenario": "Follows a negative balance on leave type LP-LC-04 (Monthly 1 on the 1st, no proration, Reset Quarterly on the last day of March, June, September and December, Carry Forward 0 %, Exceed Leave Balance = Allow, weekends not counted) for test employee Evan. A 4-day leave from 18-Jan-2027 to 21-Jan-2027 takes the balance from 1 to −3; each later monthly credit must repay it by 1, and the 31-Mar reset must not wipe the negative balance. Once the balance is positive again, the 30-Jun reset must lapse the 2 days held, and the 01-Jul credit must bring it to 1.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nLong scenario with several time travels. Each travel must be agreed first and cannot be undone for balances (LV-TM-04): note the balance before each one.\nEmployee Evan.\n\nTest data: Monthly 1 on the 1st, Prorate not ticked. Reset Quarterly on Last Day of March, June, September and December. Carry Forward 0 %. Exceed Leave Balance = Allow. Weekends Don't Count.\n\nRule reference: LV-RES-03, LV-RST-06, LV-BAL-03",
+  "steps": "1. Note Evan's LP-LC-04 balance on Leave → Leave Balance (Admin View) before travelling. Travel (agreed first) with the Time Machine to 15-Jan-2027.\n2. Open Leave → Leave Balance, switch to Admin View, pick Evan and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-LC-04 row.\n3. Open Leave → Apply Leave, switch to Admin View and pick Evan in 'Employee Name'. In 'Leave Type' choose LP-LC-04, set 'Start Date' = 18-Jan-2027 and 'End Date' = 21-Jan-2027 (Monday to Thursday, 4 days), both Full Day, type 'Negative balance test' in 'Reason', click 'Submit' and read the message shown.\n4. Open Leave → Leave Status and click 'Switch to Admin View'. Click Evan's LP-LC-04 leave of 18-Jan-2027 to open 'Review Leave Request', click 'Approve' and confirm. Read the LP-LC-04 row on Leave Balance (Admin View, Evan).\n5. Travel (agreed first) with the Time Machine to 02-Feb-2027. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on Evan's LP-LC-04 row on Leave Balance.\n6. Travel (agreed first) with the Time Machine to 02-Mar-2027. Read the three figures on Evan's LP-LC-04 row on Leave Balance.\n7. Travel (agreed first) with the Time Machine to 01-Apr-2027. Read the three figures on Evan's LP-LC-04 row on Leave Balance. Open Organization → Leave Policy → Leave Ledger, choose 'Leave Type' = LP-LC-04, 'Employee' = Evan, from 01-Jan-2027 to 30-Apr-2027, click 'Generate Ledger' and read the 31-Mar-2027 reset line and the 01-Apr-2027 credit line.\n8. Travel (agreed first) with the Time Machine to 02-May-2027. Read the three figures on Evan's LP-LC-04 row on Leave Balance.\n9. Travel (agreed first) with the Time Machine to 01-Jul-2027. Read the three figures on Evan's LP-LC-04 row on Leave Balance. Generate the LP-LC-04 ledger for Evan from 01-Apr-2027 to 31-Jul-2027 and read the 30-Jun-2027 reset line and the 01-Jul-2027 credit line.",
+  "expected": "15-Jan: 1. After the leave: −3. 02-Feb: −2. 02-Mar: −1. 31-Mar reset: still −1 (a reset never wipes a negative balance). 01-Apr: 0. 02-May: 1. 30-Jun reset: the 2 held lapse → 0. 01-Jul: +1 → 1.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

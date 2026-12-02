@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-15",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks that the hours of an hours leave are fixed when the leave is applied and do not follow later roster changes. H-VAR0 (Variable, rota not published, Contract Hours 37.5) applies for Wed 09-Dec-2026, which costs 7.5 hours; then a 12-hour shift is published on that date; then the leave is approved. The leave must stay at 7.5 hours and the balance must not be changed by the roster.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-VAR0 applies Wed 09-Dec (7.5 h, no rota). Then a 12 h shift is published on that date. Then the leave is approved.\n\nRule reference: Manual 5.2 rule 8, 12 ex. 6",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-VAR0. On the 'LP-HBD-15 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance' and note them.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-VAR0 in 'Employee Name'. In 'Leave Type' choose LP-HBD-15, set 'Start Date' and 'End Date' = 09-Dec-2026, leave 'Hours off on this day' empty and read 'Hours charged'. Type 'Fixed at apply' in 'Reason' and click 'Submit'. Read the message shown.\n3. Open Leave → Leave Balance (Admin View, H-VAR0) and read 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-15 (hours)' row.\n4. Publish a 12-hour shift (08:00–20:00) for H-VAR0 on 09-Dec-2026: open Shifts → Allocation → Allocate, choose the 12-hour shift and the date 09-Dec-2026, click 'Filter', click 'Add Staff', select H-VAR0, click 'Done' and then 'Allocate'. Read the message shown (if H-VAR0 is not offered in 'Add Staff' because of the leave, note it).\n5. Open Leave → Leave Status and click 'Switch to Admin View'. Click H-VAR0's Pending LP-HBD-15 leave for 09-Dec-2026 to open 'Review Leave Request'. Click 'Approve' and confirm. Read the message shown.\n6. In Leave → Leave Status (Admin View) read the 'No of Leaves' and 'Leave Status' of the leave. Open Leave → Leave Balance (Admin View, H-VAR0) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-15 (hours)' row.",
+  "expected": "Leave stays 7.5 h; balance unchanged by the roster. If H-VAR0 is not offered for the shift because of the pending leave (ruling N242), that is correct: skip the allocation, approve the leave and check it stays 7.5 h.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HSD-11",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Same-day rules",
+  "scenario": "Checks that approving a leave on an hours policy (Unit = Hours) never counts the leave against itself in the daily cap. Test employee H-FIX8 (8-hour day) has a Pending leave of the full 8 h on Wed 09-Dec-2026. The Supervisor approves it and then HR approves it (if both are approvers); each approval must go through with no cap refusal.",
+  "preconditions": "Logins on US3: Admin, Supervisor and HR.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-FIX8: 8 h Pending on Wed 09-Dec.\n\nRule reference: Manual 6.4",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. In 'Leave Type' choose LP-HSD-11, set 'Start Date' and 'End Date' to Wed 09-Dec-2026, leave 'Hours off on this day' empty (the whole 8-hour shift), type 'Self count test' in 'Reason' and click 'Submit'. The leave is now Pending.\n2. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click H-FIX8's LP-HSD-11 leave of 09-Dec-2026 to open 'Review Leave Request', click 'Approve' and confirm. Read the message shown and the leave's 'Leave Status'.\n3. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. If H-FIX8's LP-HSD-11 leave is still waiting for HR (both are approvers), click it to open 'Review Leave Request', click 'Approve' and confirm. Read the message shown and the leave's final 'Leave Status'.",
+  "expected": "Each approval goes through; no cap refusal.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-06",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks that the Leave Ledger totals cover only the chosen dates and that lapsed leave is never counted as used (LV-LED-04, LV-BAL-04, EX-16). The leave type LP-BAL-06 credited 3 days on 05-Aug-2026, the test employee took 1 day on 22-Sep-2026 and 1 day on 24-Sep-2026, and the next reset is on 1 Jan 2027 with no carry forward. A ledger for 01-Jan-2026 to 31-Dec-2026 must total Earned 3, Used 2, Lapsed 0, Available 1, and Leave Balance must read 3 / 2 / 1; the lapse of 01-Jan-2027 lies outside the range and must not appear as used.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: 3 credited 05-Aug-2026; 1 day taken 22-Sep and 1 on 24-Sep-2026; reset 1 Jan 2027, no carry forward.\n\nRule reference: LV-LED-04, LV-BAL-04 (EX-16)",
+  "steps": "1. Open Leave → Leave Status, click 'Switch to Admin View' and check that the test employee has two approved 1-day LP-BAL-06 leaves, on 22-Sep-2026 and 24-Sep-2026. If either is missing, apply it through Leave → Apply Leave (Admin View, pick the employee in 'Employee Name', 'Leave Type' = LP-BAL-06, that date as 'Start Date' and 'End Date', Full Day, 'Submit') and approve it in Leave Status (Admin View) through 'Review Leave Request' → 'Approve'.\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-BAL-06, 'Employee' = the test employee, 'Start Date' = 01-Jan-2026 and 'End Date' = 31-Dec-2026, and click 'Generate Ledger'.\n3. Read the totals at the top of the ledger (total earned, total used, lapsed and 'Available'), and the date, type and figures of every line, including any line dated after 31-Dec-2026.\n4. Open Leave → Leave Balance (on a date before 01-Jan-2027), click 'Switch to Admin View', pick the test employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-BAL-06 row.",
+  "expected": "Ledger totals: Earned 3, Used 2, Lapsed 0, Available 1. Leave Balance: 3 / 2 / 1. The 01-Jan-2027 lapse is outside the range and is not 'used'.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Expected totals (Earned 3, Used 2, balance 3 / 2 / 1) depend on the test employee's joining date (credit on 05-Aug-2026) and approved leave on 22 and 24-Sep-2026; the Run-as employee has a different history. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:11"
+}

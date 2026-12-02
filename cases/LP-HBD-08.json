@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-08",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks 'While Applying Leave, Exceed Leave Balance' = Allow with 'Until Year End Limit' on a Fixed hours policy. The yearly entitlement is 40 hours and 32 hours are already applied; a request for 16 hours (48 in total) and then one for 8 hours (40 in total) are submitted. The 16-hour request must be refused with 'insufficient balance' because 48 is over the 40-hour yearly limit, and the 8-hour request must be accepted.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Allow / Until Year End Limit. Yearly 40, applied 32. Request 16 h; then 8 h.\n\nRule reference: Manual 6.6\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Leave Balance. On the 'LP-HBD-08 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'. 'Leaves Applied' must be 32 before going on; if it is not, apply 32 hours first (Leave → Apply Leave, 'Leave Type' = LP-HBD-08, 07-Dec-2026 to 10-Dec-2026, 'Submit').\n2. Open Leave → Apply Leave. In 'Leave Type' choose LP-HBD-08, set 'Start Date' = 16-Dec-2026 and 'End Date' = 17-Dec-2026 (16 hours). Read 'Hours charged' and 'Remaining Leave (hours)'.\n3. Type 'Year end limit 16 h' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Apply Leave again. Choose LP-HBD-08, set 'Start Date' and 'End Date' = 18-Dec-2026 and leave 'Hours off on this day' empty (8 hours). Read 'Hours charged'.\n5. Type 'Year end limit 8 h' in 'Reason' and click 'Submit'. Read the message shown.\n6. Open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-08 (hours)' row.",
+  "expected": "16 h refused (48 > 40) with \"insufficient balance\"; 8 h accepted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (Until Year End Limit must refuse the 16 h request); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

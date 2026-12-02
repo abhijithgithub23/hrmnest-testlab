@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HPS-05",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Policy set-up",
+  "scenario": "Checks the label of the amount box in the 'Accrual' row on Step 3 – Entitlement of the Advanced Leave Builder for three unsaved drafts. The label must follow the unit and the hours basis chosen on Step 1: Hours with Fixed hours shows 'No. of hours', Hours with Weeks x weekly contract hours shows 'No. of weeks', and Days shows 'No.of Leaves'. Nothing is saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Three drafts: Hours + Fixed hours; Hours + Weeks; Days.\n\nRule reference: Manual 4.2",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-HPS-05 {random}\" in the \"Leave Name\" field\n6. Enter \"HPS05{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Amount label test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click \"Hours\"\n11. Choose \"Fixed hours\" in the \"Entitlement in hours\" field\n12. Click the \"Next\" button\n13. Click the \"Next\" button\n14. Click the \"Add Entitlement Period\" button\n15. Check that \"No. of hours\" is visible\n16. Click the \"Basic Information\" text\n17. Choose \"Weeks x weekly contract hours\" in the \"Entitlement in hours\" field\n18. Click the \"Entitlement\" text\n19. Check that \"No. of weeks\" is visible\n20. Click the \"Basic Information\" text\n21. Click \"Days\"\n22. Click the \"Entitlement\" text\n23. Check that \"No.of Leaves\" is visible",
+  "expected": "Fixed hours → 'No. of hours'. Weeks → 'No. of weeks'. Days → 'No.of Leaves'.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:36"
+}

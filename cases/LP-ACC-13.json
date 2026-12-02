@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-13",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks a Bi-Monthly accrual in Step 3 – Entitlement of the Advanced Leave Builder: 2 days every two months, on day 1 of January, March, May, July, September and November, with 'Prorate Accrual' not ticked. For a test employee who joined 01-Jan-2026, the 2026 ledger must show 6 credits of 2, 12 in total, and NOT credits twice a month.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 01-Jan-2026. Bi-Monthly 2, months Jan/Mar/May/Jul/Sep/Nov, day 1. Prorate not ticked.\n\nRule reference: LV-ACC-01\n\nRemarks: The guide (LV-ACC-01, Zoho) fixes Bi-Monthly = every 2 months. Twice a month is Semi-Monthly.",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-13 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC13{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Bi-Monthly accrual test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"Bi-Monthly\" in the \"Yearly\" field\n17. Choose \"1\" in the \"Day\" field\n18. Choose \"January\" in the \"Month\" field\n19. Enter \"2\" in the \"No.of Leaves\" field\n20. Choose \"Last Day\" in the 2nd \"Day\" field\n21. Choose \"December\" in the 2nd \"Month\" field\n22. Enter \"0\" in the 2nd \"Count\" field\n23. Click the \"Save\" button\n24. Click the \"Next\" button\n25. Choose \"All\" in the \"Gender\" field\n26. Choose \"Single\" in the \"Marital Status\" field\n27. Choose \"Married\" in the \"Marital Status\" field\n28. Choose \"Divorced\" in the \"Marital Status\" field\n29. Choose \"Widowed\" in the \"Marital Status\" field\n30. Choose \"separated\" in the \"Marital Status\" field\n31. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n32. Choose \"Civil Union\" in the \"Marital Status\" field\n33. Choose \"Other\" in the \"Marital Status\" field\n34. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n35. Click the \"Next\" button\n36. Click the \"Submit\" button\n37. Check that the last message contains \"Leave Policy Added Successfully\"\n38. Open Organization → Leave Policy\n39. Click the \"Leave Ledger\" button\n40. Search for \"LP-ACC-13 {random}\" in the \"Leave Type\" field and choose it\n41. Search for \"{data:Evan}\" in the \"Employee\" field and choose it\n42. Pick the date \"01/01/2026\" in the \"Start Date\" field\n43. Pick the date \"31/12/2026\" in the \"End Date\" field\n44. Click the \"Generate Ledger\" button\n45. Wait 15 seconds\n46. Check that \"TOTAL EARNED\" is visible\n47. Check that the row with \"01 Jan 2026\" shows \"+2.0\"\n48. Check that the row with \"01 Mar 2026\" shows \"+2.0\"\n49. Check that the row with \"01 May 2026\" shows \"+2.0\"\n50. Check that the row with \"01 Jul 2026\" shows \"+2.0\"\n51. Check that the row with \"01 Sep 2026\" shows \"+2.0\"\n52. Check that the row with \"01 Nov 2026\" shows \"+2.0\"\n53. Check that \"6\" rows show \"Accrual\"\n54. Remember the number in the \"TOTAL EARNED\" card as \"earned\"\n55. Check that \"{earned}\" equals \"12\"\n56. Finally:\n57. Sign in as Admin\n58. Open Organization → Leave Policy\n59. Enter \"LP-ACC-13 {random}\" in the \"Search by Name and Press Enter\" field\n60. Press Enter\n61. Click the 2nd icon in the row with \"LP-ACC-13 {random}\"\n62. Confirm the dialog",
+  "expected": "Credits of 2 on the 1st of Jan, Mar, May, Jul, Sep, Nov 2026 (6 credits). Total 12. NOT twice a month.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:17"
+}

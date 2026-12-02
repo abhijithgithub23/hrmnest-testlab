@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-02",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the 'No.of Leaves' box in the Accrual row of Step 3 – Entitlement of the Advanced Leave Builder when a negative accrual amount is entered. With 'No.of Leaves' = −1 and every other field valid, saving the period, 'Next' or 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Accrual amount = −1.\n\nRule reference: LV-ACC-02, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-02 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL02{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"-1\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Record the \"No.of Leaves\" field as \"No.of Leaves shown after typing -1\"\n22. Click the \"Save\" button\n23. Record the last message as \"message after Save\"\n24. Record whether \"This field is required\" is visible as \"required message after Save\"\n25. Click the \"Next\" button\n26. Record the last message as \"message after Next\"\n27. Check that \"Marital Status\" is not visible\n28. Open /app/organization/leavepolicy\n29. Enter \"LP-VAL-02 {random}\" in the \"Search by Name and Press Enter\" field\n30. Press Enter\n31. Check that the name \"LP-VAL-02 {random}\" is not visible",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

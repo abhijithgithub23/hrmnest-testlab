@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-18",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that a Fixed employee who is also given a rota shift is still charged their own Working hour on an hours policy (Unit = Hours). Test employee H-FIX8 (Working hour 09:00–17:00) is also allocated a 12-hour shift on Wed 09-Dec-2026. The rota is ignored for Fixed staff, so a one-day leave on that date must show 'Hours charged' = 8.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-FIX8 also allocated a 12 h shift on Wed 09-Dec.\n\nRule reference: Manual 5.2 rule 4",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. (The Employee's own Apply Leave form gives the same figure and may be used instead.)\n2. In 'Leave Type' choose LP-HDC-18. Set 'Start Date' and 'End Date' to Wed 09-Dec-2026 and leave 'Hours off on this day' empty.\n3. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it. Do not click 'Submit'.",
+  "expected": "8 (the rota is ignored for Fixed staff)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs H-FIX8 also allocated a 12-hour rota shift on the leave date; Test Lab's test data has no 12-hour shift in H-FIX8's branch and no step can make one for that employee. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:13"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-06",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks Accrual Status = Current Accrual with 'Prorate Accrual' not ticked on a Fixed hours policy: the current period is credited in full on the day the employee becomes eligible. The policy gives 36 hours yearly; a new mid-year joiner becomes eligible today. Leave Balance must show 36.00 the same day (not 0), and the next credit must come on the next 1 January.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Prorate unticked, Accrual Status = Current Accrual, Yearly 36. A mid-year joiner who becomes eligible today.\n\nRule reference: Manual 8.3\n\nRemarks: 26-Nov fix. Balances made before the fix are not repaired; use a new policy and employee.",
+  "steps": "1. Open Employee Profile → Add Employee. On the 'Basic' tab fill the required fields for a new test employee, with the joining date = today, the branch in LP-HAC-06's 'Applicable to', 'Shift Type' = Fixed and an 8-hour 'Working hour'. Click 'Add' and read the message shown.\n2. Open Leave → Leave Balance, click 'Switch to Admin View' and pick the new employee. On the 'LP-HAC-06 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.\n3. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-06, 'Employee' = the new employee, from today to 31-Jan-2027, and click 'Generate Ledger'. Read the date and 'Earned' of each credit line, including the forecast line of the next credit.",
+  "expected": "36.00 now (not 0). Next credit on the next 1 January.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a new mid-year joiner who becomes eligible today, created through Add Employee in the run; no catalog employee joins today and the step runner does not create employees. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:14"
+}

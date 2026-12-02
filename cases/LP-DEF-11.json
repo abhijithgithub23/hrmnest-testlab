@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-11",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of Findings Register items LV-MEP-02 / LV-MEP-03: test employee Dana got +12 on 01-Jan-2027 and +18 on 05-Aug-2027, 30 days in 2027. It uses the EX-12 set-up: a leave type LP-DEF-11 with period 1 (Yearly 12 on 1 January from joining) and period 2 (Yearly 18 on 1 January from one year after joining), 'Prorate Accrual' not ticked in both, reset yearly on 31 December, no carry forward; Dana joined 05-Aug-2026. Dana must have 12 in 2027, with no period-2 credit on the tenure date 05-Aug-2027, and the first +18 on 01-Jan-2028.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-MEP-02, LV-MEP-03\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-MEP-01. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-DEF-11, 'Leave Code' = DEF11, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Two periods Dana re-test, 'Validity From' = 01-Jan-2026, leave 'Validity To' blank. Click 'Next'. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n3. On Step 3 – Entitlement click 'Add Entitlement Period' (period 1). Set 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining. 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12. 'Reset' = Yearly, 'Day' = 31, 'Month' = December. 'Carry Forward': 'Percentage/Unit' = Percentage, 'Count' = 0. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period.\n4. Click 'Add Another Entitlement Period' (period 2). Set 'Effective After' 'Count' = 1, 'Unit' = Year(s), 'Status' = Date of Joining. 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 18. 'Reset' = Yearly, 'Day' = 31, 'Month' = December. 'Carry Forward': 'Percentage/Unit' = Percentage, 'Count' = 0. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n5. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Dana's branch in 'Branch'. Click 'Next'. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n6. Note Dana's LP-DEF-11 balance on Leave → Leave Balance (Admin View, pick Dana). Travel (agreed first) with the Time Machine to 02-Jan-2027. Open Organization → Leave Policy → Leave Ledger, choose 'Leave Type' = LP-DEF-11, 'Employee' = Dana, 'Start Date' = 01-Jan-2026, 'End Date' = 31-Jan-2028, click 'Generate Ledger' and read every line up to 'Current Date'.\n7. Travel (agreed first) with the Time Machine to 06-Aug-2027. Generate the same ledger and read the lines dated 05-Aug-2027 (type and 'Earned' figure) and the balance after them.\n8. Travel (agreed first) with the Time Machine to 01-Jan-2028. Generate the same ledger and read the lines dated 31-Dec-2027 and 01-Jan-2028, and add up the 'Earned' figures dated in 2027. Record the build number shown in the app.",
+  "expected": "12 in 2027; no period-2 credit on the tenure date with Prorate unticked; first +18 on 01-Jan-2028.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

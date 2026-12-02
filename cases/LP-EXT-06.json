@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-06",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that a negative balance at exit is kept and reported for recovery. Employee 'Leaver D' (joined 01-Jan-2026) is on leave type LP-EXT-06 (Yearly 2 on 1 January, Exceed Leave Balance = Allow) and has 4 days of approved leave in December 2026, so the balance is −2; the exit date is then set to 15-Dec-2026. After the exit date the balance must stay −2: no reset wipes it and no later credit repays it.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\n\nTest data: Employee 'Leaver D' (joined 01-Jan-2026). Yearly 2 on 1 January, Exceed Leave Balance = Allow. Apply and approve 4 days in December 2026 (balance −2). Exit date 15-Dec-2026.\n\nRule reference: LV-EMP-07, LV-RST-06",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick Leaver D in 'Employee Name'. In 'Leave Type' choose LP-EXT-06, set 'Start Date' = 07-Dec-2026 and 'End Date' = 10-Dec-2026 (Monday to Thursday, 4 days, before the exit date), both Full Day, type 'Reach negative balance' in 'Reason', click 'Submit' and read the message shown.\n2. Open Leave → Leave Status and click 'Switch to Admin View'. Click Leaver D's LP-EXT-06 leave to open 'Review Leave Request', click 'Approve' and confirm. Open Leave → Leave Balance in Admin View for Leaver D and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-06 row.\n3. Open the employee profile of Leaver D, set the exit date to 15-Dec-2026 and save. Read the message shown.\n4. Note the LP-EXT-06 balance of Leaver D before travelling. Travel (agreed first) with the Time Machine to 02-Jan-2027.\n5. Open Leave → Leave Balance in Admin View for Leaver D and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-06 row.",
+  "expected": "Balance stays −2 after the exit date: no reset wipes it and no later credit repays it. It is reported for recovery.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

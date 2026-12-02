@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-05",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks, on the real date and with no Time Machine, that a new employee becomes eligible for a leave type on their real Date of Joining. Leave type LP-RDT-05 applies to everyone with Effective After 0 from the Date of Joining, Monthly 1 on the 1st, Prorate Accrual ticked with 'Start of Policy' by months; employee 'Joiner 01-Dec' has a Date of Joining of 01-Dec-2026. Before 01-Dec the leave type must not be offered on Apply Leave and nothing must be credited; on Tue 01-Dec-2026 a +1 credit dated 01-Dec-2026 must appear and the type must be offered with 'Available Leave' 1.",
+  "preconditions": "Logins on US3: Admin and Employee.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\nA second saved Employee login, as named in the steps.\n\nTest data: Create employee 'Joiner 01-Dec' today with Date of Joining 01-Dec-2026. Leave type for everyone: Effective After 0 from Date of Joining, Monthly 1 on the 1st, Prorate ticked, Start of Policy by months.\n\nRule reference: LV-EFF-02, LV-EFF-03, LV-POL-02\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Log in as Employee. Use the second Employee login, 'Joiner 01-Dec', on a day between Sat 28-Nov-2026 and Mon 30-Nov-2026; do not use the Time Machine in this case.\n2. Open Leave → Apply Leave, open the 'Leave Type' list and note whether LP-RDT-05 is offered. Do not submit anything.\n3. Open Leave → Leave Balance and note whether an LP-RDT-05 row is listed; if it is, read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on it.\n4. Log in as Employee. Use the second Employee login, 'Joiner 01-Dec', again on Tue 01-Dec-2026. Open Leave → Apply Leave, choose LP-RDT-05 in 'Leave Type' if it is offered and read 'Available Leave'. Do not submit.\n5. Open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RDT-05 row.\n6. Log in as Admin. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-05, 'Employee' = Joiner 01-Dec, the date range 01-Nov-2026 to 31-Dec-2026, and click 'Generate Ledger'. Read the date and the 'Earned' figure of the first credit line and whether it stands before the 'Current Date' line. Write the date and time of each reading in Executed On.",
+  "expected": "Before 01-Dec: the leave type is not offered on Apply Leave and nothing is credited (LV-EFF-02). On 01-Dec: +1 dated 01-Dec-2026 and the type is offered, with Available Leave 1.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

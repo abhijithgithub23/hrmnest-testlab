@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-06",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks the 'Employee Visibility' = No setting in Step 1 – Basic Information of the Advanced Leave Builder. A leave type with a yearly credit of 12 days given in full at once (Prorate Accrual ticked, No Prorate) is set to No and applies to the Employee. The Employee must not see the leave type in the 'Leave Type' list on Apply Leave, while the Admin, in Admin View with the Employee picked, must see it and must be able to submit a one-day leave of this type for the Employee.",
+  "preconditions": "Logins on US3: Admin and Employee.\n\nTest data: Employee Visibility = No. Entitlement: Yearly 12, Prorate ticked, No Prorate (so the employee has a balance). The type applies to the Employee.\n\nRule reference: LV-TYP-03",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-TYP-06 {random}\" in the \"Leave Name\" field\n6. Enter \"TYP06{random}\" in the \"Leave Code\" field\n7. Enter \"Visibility No test\" in the \"Description\" field\n8. Pick the date \"01/01/2026\" in the \"Validity From\" field\n9. Click the \"Next\" button\n10. Click the \"Next\" button\n11. Click the \"Add Entitlement Period\" button\n12. Choose \"Day(s)\" in the \"Unit\" field\n13. Choose \"Date of Joining\" in the \"Status\" field\n14. Choose \"1\" in the \"Day\" field\n15. Choose \"January\" in the \"Month\" field\n16. Enter \"12\" in the \"No.of Leaves\" field\n17. Choose \"Last Day\" in the 2nd \"Day\" field\n18. Choose \"December\" in the 2nd \"Month\" field\n19. Tick the \"Prorate Accrual\" box\n20. Choose \"No Prorate\" in the \"Start of Policy\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Click the \"Submit\" button\n35. Check that the last message contains \"Leave Policy Added Successfully\"\n36. Wait 60 seconds\n37. Sign in as Employee\n38. Open Leave → Apply Leave\n39. Click the \"Leave Type\" text\n40. Check that \"{data:Casual leave type}\" is visible\n41. Check that \"LP-TYP-06 {random}\" is not visible\n42. Click the \"Apply Leave\" text\n43. Sign in as Admin\n44. Open Leave → Apply Leave\n45. Click the \"Switch to Admin View\" button\n46. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n47. Choose \"LP-TYP-06 {random}\" in the \"Leave Type\" field\n48. Pick the date \"{monday+9}\" in the \"Start Date\" field\n49. Pick the date \"{monday+9}\" in the \"End Date\" field\n50. Enter \"Visibility No test\" in the \"Reason\" field\n51. Click the \"Submit\" button\n52. Check that the last message contains \"Leave submitted\"\n53. Finally:\n54. Sign in as Employee\n55. Open Leave → Leave Status\n56. Click \"{monday+9:text}\"\n57. Click the \"Cancel\" button\n58. Click the \"Cancel\" button\n59. Sign in as Admin\n60. Open /app/organization/leavepolicy\n61. Enter \"LP-TYP-06 {random}\" in the \"Search by Name and Press Enter\" field\n62. Press Enter\n63. Click the 2nd icon in the row with \"LP-TYP-06 {random}\"\n64. Confirm the dialog",
+  "expected": "Step 8: the leave type is NOT in the employee's list. Step 9: the admin sees it. Step 10: the application is submitted successfully for the Employee.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

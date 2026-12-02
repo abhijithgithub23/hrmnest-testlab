@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-11",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks the choices offered by 'Balance Based on' and 'Unit' in Step 1 – Basic Information of the Advanced Leave Builder. 'Balance Based on' must offer only Fixed Entitlement, already selected, and 'Unit' must offer Days (already selected) and Hours (ruling N244). Cases using Hours are on the sheet 'Hourly Leave'; here only the choices are read.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-TYP-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Check that \"Fixed Entitlement\" is visible\n6. Check that the \"Fixed Entitlement\" box is on\n7. Check that \"Days\" is visible\n8. Check that the \"Days\" box is on\n9. Check that \"Hours\" is visible",
+  "expected": "Balance Based on = Fixed Entitlement (only choice, pre-selected). Unit offers Days (pre-selected) and Hours (ruling N244). Hours cases are on the sheet 'Hourly Leave'.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:36"
+}

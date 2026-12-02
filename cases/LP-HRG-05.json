@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HRG-05",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Days regression",
+  "scenario": "A regression check of a Days policy for a Variable (roster) employee: each rostered day costs 1 day and off days cost nothing. H-VAR's published rota has shifts on Mon 07, Tue 08 and Thu 10-Dec-2026 and none on Wed 09-Dec. Applying a Days leave for Mon 07 to Thu 10-Dec must give 'Number of Leaves' = 3, Wednesday being an off day.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR, Days policy, Mon 07 – Thu 10-Dec.\n\nRule reference: Manual 13.9",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'.\n2. In 'Leave Type' choose a Days leave type that applies to H-VAR (for example LP-HRG-01 if H-VAR's branch is in its 'Applicable to'). Set 'Start Date' = 07-Dec-2026 and 'End Date' = 10-Dec-2026, both Full Day.\n3. Read 'Number of Leaves' and note the value; also note 'Available Leave' and 'Remaining Leave'. The leave does not need to be submitted.",
+  "expected": "3 (Wed is an off day).",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

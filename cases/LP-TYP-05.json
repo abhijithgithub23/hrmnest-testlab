@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-05",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks the choices and the starting value of the 'Type' field in Step 1 – Basic Information of the Advanced Leave Builder. The dropdown must offer exactly Paid, Unpaid and Optional Holiday, and Paid must already be selected when the form opens.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-TYP-02",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Check that the \"Type\" field shows \"Paid\"\n6. Choose \"Unpaid\" in the \"Type\" field\n7. Check that the \"Type\" field shows \"Unpaid\"\n8. Choose \"Optional Holiday\" in the \"Type\" field\n9. Check that the \"Type\" field shows \"Optional Holiday\"\n10. Choose \"Paid\" in the \"Type\" field\n11. Check that the \"Type\" field shows \"Paid\"",
+  "expected": "The dropdown shows exactly Paid, Unpaid and Optional Holiday. Paid is selected by default.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:36"
+}

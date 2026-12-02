@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-07",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks the approval permissions in section 6 of the Leave Reference Guide: HR can approve any leave, while a Reporting Manager can approve only their own team's leave. A pending leave is created by Admin for an employee who is outside the Supervisor's team; logged in as Supervisor that leave must not be visible or approvable, and logged in as HR it must be approvable.",
+  "preconditions": "Logins on US3: Admin, Supervisor and HR.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Log in as Admin. Open Leave → Apply Leave, click 'Switch to Admin View' and pick in 'Employee Name' an employee whose Reporting Manager is NOT the Supervisor login.\n2. In 'Leave Type' choose a leave type that employee holds (for example Casual Leave). Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Outside team approval test' in 'Reason' and click 'Submit'. Open Leave → Leave Status, click 'Switch to Admin View' and check the leave shows as pending.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Look through the list (and filter by that employee if the filter allows it) for the leave created in the previous step. Note whether it is shown, and if it is, whether it can be opened in 'Review Leave Request' and whether 'Approve' is offered.\n4. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Click the employee's leave to open 'Review Leave Request', click 'Approve' and confirm. Read the message and the 'Leave Status' of the leave in the list.",
+  "expected": "The manager cannot see or approve it. HR can approve it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

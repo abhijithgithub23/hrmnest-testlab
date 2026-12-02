@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-08",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "Checks what happens to the removed roster shifts when an approved full-shift hours leave is cancelled. The leave is LP-HAT-06's leave for H-VAR (Mon 07-Dec to Tue 08-Dec-2026), whose approval removed both shifts. Under ruling N164 (guide LV-CAN-07) cancelling a leave does not give back a shift that its approval removed, so both shifts must stay removed.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nUses the hours policy and leave made in LP-HAT-06 (run LP-HAT-06 first); no new policy is made for this case.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: LP-HAT-06's leave cancelled.\n\nRule reference: Manual 14 item 17\n\nRemarks: Manual ⚠ Check. Changed 02-Dec-2026: the Expected Result now follows ruling N164.",
+  "steps": "1. Open Leave → Leave Status and click 'Switch to Admin View'. Filter on 'Employee' = H-VAR and 'Leave Type' = LP-HAT-06 and click 'Apply Filters'. Tick only the Approved leave for 07-Dec to 08-Dec-2026, click 'Cancel' and confirm. Read the message shown.\n2. Open Shift Calendar in Admin View, go to the week of 07-Dec-2026 and read H-VAR's cells for Mon 07-Dec and Tue 08-Dec (whether the 08:00–20:00 shifts are back).",
+  "expected": "The shifts are not given back (ruling N164, guide LV-CAN-07): H-VAR's cells for Mon 07-Dec and Tue 08-Dec-2026 stay without the 08:00–20:00 shifts. If the shifts come back, record it.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

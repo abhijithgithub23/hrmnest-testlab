@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-04",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that leave credits continue up to the exit date and stop after it. Employee 'Leaver' has an exit date of 31-Dec-2026 and leave type LP-EXT-04 credits 1 day monthly on the 1st. The Leave Ledger (forecast, or after a time travel) must show a credit of +1 on 01-Dec-2026 and no credit on 01-Jan-2027 or later.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Leaver (exit 31-Dec-2026). Monthly 1 on the 1st.\n\nRule reference: LV-EMP-05",
+  "steps": "1. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-EXT-04, 'Employee' = Leaver, from 01-Nov-2026 to 28-Feb-2027, and click 'Generate Ledger'.\n2. Read the date and the 'Earned' figure of every credit line, including the forecast lines after the 'Current Date' line.\n3. Only if the ledger shows no forecast lines after 'Current Date': note Leaver's balance on LP-EXT-04 (Leave → Leave Balance, Admin View). Travel (agreed first) with the Time Machine to 02-Jan-2027, generate the same ledger again and read the credit lines dated 01-Dec-2026 and 01-Jan-2027.",
+  "expected": "+1 on 01-Dec-2026. No credit on 01-Jan-2027 or later.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

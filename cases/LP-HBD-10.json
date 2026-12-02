@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-10",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks that the 'Maximum leave that can be availed per application' restriction is counted in hours on an hours policy. The maximum is 16 and H-FIX8, logged in as Employee, requests Mon 07-Dec to Wed 09-Dec-2026, which is 24 hours. The application must be refused with the message 'leave count exceeded maximum limit of 16'.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Maximum per application 16; H-FIX8 requests Mon 07 – Wed 09-Dec (24 h).\n\nRule reference: Manual 4.3, 11.2",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HBD-10. Set 'Start Date' = 07-Dec-2026 and 'End Date' = 09-Dec-2026. Read 'Hours charged'.\n3. Type 'Maximum per application test' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Leave Status and check whether any LP-HBD-10 application was saved.",
+  "expected": "\"leave count exceeded maximum limit of 16\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (maximum per application must refuse 24 h); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

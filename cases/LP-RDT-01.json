@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-01",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks that the real overnight job, with no Time Machine, posts a Monthly credit and a Monthly last-day reset on their real dates for leave type LP-RDT-01 (Monthly 1 on the 1st, Prorate Accrual not ticked, Reset Monthly on the Last Day, Carry Forward 0 %) for employee Evan (joined 01-Jan-2026). On Sat 28-Nov-2026 the ledger must show a balance of 1 (November's credit), with the 30-Nov lapse and the 01-Dec credit still shown as forecasts after the 'Current Date' line. On Tue 01-Dec-2026 the 'Reset (Lapsed)' line of −1 dated 30-Nov and the +1 credit dated 01-Dec must have become real lines before 'Current Date', the balance must be 1, and Leave Balance must show the same 1.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\n\nTest data: Employee Evan (joined 01-Jan-2026). Validity From 01-Jan-2026. Monthly 1 on the 1st, Prorate not ticked. Reset Monthly on Last Day. Carry Forward 0 %.\n\nRule reference: LV-SYS-02, LV-RST-03, LV-ACC-03, LV-BAL-04\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Do not use the Time Machine in this case. On Sat 28-Nov-2026 open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-01, 'Employee' = Evan, the date range 01-Nov-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n2. Find the 'Current Date' line and note its date and the balance on it. Read the lines after it (the 30-Nov-2026 reset and the 01-Dec-2026 credit) and note that they are listed after 'Current Date', as forecasts.\n3. On Tue 01-Dec-2026 open Organization → Leave Policy → Leave Ledger again, choose the same 'Leave Type' (LP-RDT-01), 'Employee' (Evan) and date range (01-Nov-2026 to 31-Dec-2026), and click 'Generate Ledger'.\n4. Read the 'Reset (Lapsed)' line dated 30-Nov-2026 and the credit line dated 01-Dec-2026: note the amount on each and whether each now stands before or after the 'Current Date' line. Note the balance on the 'Current Date' line.\n5. Open Leave → Leave Balance, switch to Admin View and choose Evan as the employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RDT-01 row. Write the date and time of each reading in Executed On.",
+  "expected": "28-Nov: balance 1 (November's credit). The 30-Nov lapse and the 01-Dec credit appear after 'Current Date' as forecasts. 01-Dec: 'Reset (Lapsed)' −1 dated 30-Nov and +1 dated 01-Dec are now real lines before 'Current Date'. Balance 1. Leave Balance shows the same 1.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

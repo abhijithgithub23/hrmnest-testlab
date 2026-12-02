@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-14",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks 'Carry Forward' by count (Percentage/Unit = Unit) on an hours policy: the carried amount is in hours. The policy gives 40 hours yearly, 10 hours are used, and up to 16 hours are carried at the reset on 31 December. After the reset 16 hours must be carried, 14 hours must lapse, and the new year's balance must be 40 + 16 = 56.00.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Yearly 40; 10 h used; carry forward 16 (unit) at the 31-Dec reset.\n\nRule reference: Manual 8.5",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HAC-14 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'. 'Leaves Applied' must be 10 before going on; if it is not, apply 10 hours first (Leave → Apply Leave, Admin View, H-FIX8, 'Leave Type' = LP-HAC-14: one full day of 8 hours on Mon 21-Dec-2026, and 2 hours typed in 'Hours off on this day' on Tue 22-Dec-2026, each with 'Submit').\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-14, 'Employee' = H-FIX8, from 01-Jan-2026 to 31-Jan-2027, and click 'Generate Ledger'. Read the 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines of 31-Dec-2026 and the 01-Jan-2027 credit line, with their amounts and the balance after each.\n3. Note the balance, then travel (agreed first) with the Time Machine to 01-Jan-2027, or wait for the real date.\n4. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HAC-14 (hours)' row.",
+  "expected": "16 carried; 14 lapse; new year 40 + 16 = 56.00.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-01",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks the approver choices on Step 2 – Levels of Approval of the Advanced Leave Builder under the old approval set-up (ruling N243). Only 'HR' and 'Supervisor' may be offered as approvers. There must be no PR (Person Responsible) choice, no Auto Approval and no approval rows by number of days.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-APV-02 (N243)\n\nRemarks: Written from Nishla's description (30-Nov-2026); the vault has no notes of this screen. Write the exact labels in Actual Result on the first run. If PR, Auto Approval or day rows still appear, record them as a finding.",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-APV-01 {random}\" in the \"Leave Name\" field\n6. Enter \"APV01{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Approver choices test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Switch on the \"Levels of Approval\" switch\n12. Check that the name \"HR\" is visible\n13. Check that the name \"Supervisor\" is visible\n14. Record the row with \"Supervisor\" as \"approver choices shown\"\n15. Record whether the \"HR\" box is enabled as \"HR box\"\n16. Record whether the \"Supervisor\" box is enabled as \"Supervisor box\"\n17. Check that \"Person Responsible\" is not visible\n18. Check that the name \"PR\" is not visible\n19. Check that \"Auto Approval\" is not visible\n20. Check that \"From (Days)\" is not visible\n21. Check that \"To (Days)\" is not visible\n22. Open /app/organization/leavepolicy",
+  "expected": "Only HR and Supervisor can be chosen as approvers. There is no PR (Person Responsible), no Auto Approval and no rows by number of days.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

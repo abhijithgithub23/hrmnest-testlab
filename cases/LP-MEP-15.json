@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-MEP-15",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Several periods",
+  "scenario": "Checks a One Time first entitlement period followed by a yearly period. Period 1 is a One Time credit of 5 from joining; period 2 starts 1 year after joining with Yearly 12 on 1 January and Prorate Accrual not ticked; the reset is Yearly on 31 December with Carry Forward 0 %. For Dana (joined 05-Aug-2026) the ledger must show +5 once on 05-Aug-2026, the 5 lapsing on 31-Dec-2026, nothing from period 1 in 2027, no credit on the tenure date 05-Aug-2027 (Prorate off), and +12 on 01-Jan-2028.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Dana (joined 05-Aug-2026). Period 1: One Time 5. Period 2: 1 Year from joining, Yearly 12 on 1 Jan, Prorate not ticked. Reset Yearly 31 Dec, Carry Forward 0 %.\n\nRule reference: LV-MEP-01, LV-OTA-01",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-MEP-15, 'Leave Code' = MEP15, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = One time then yearly periods test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period' for period 1. In 'Effective After' set 'Count' = 0, 'Unit' = Year(s), 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = One Time, 'No.of Leaves' = 5 and 'Accrual Status' = Current Accrual; the form also asks for 'Day' and 'Month', which the Test Data does not give: choose 'Day' = 1 and 'Month' = January. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 31, 'Month' = December. In 'Carry Forward' set 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0. Leave 'Max Balance' at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period.\n5. Click 'Add Another Entitlement Period' for period 2. In 'Effective After' set 'Count' = 1, 'Unit' = Year(s), 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12, 'Accrual Status' = Current Accrual. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 31, 'Month' = December. In 'Carry Forward' set 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0. Leave 'Max Balance' at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Dana's branch in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-MEP-15 is in the Leave Policy list.\n8. Open Leave → Leave Balance, switch to Admin View and pick Dana. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-MEP-15 row before travelling.\n9. Travel (agreed first) with the Time Machine to 01-Jan-2028.\n10. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-MEP-15, 'Employee' = Dana, from 01-Jan-2026 to 01-Jan-2028, and click 'Generate Ledger'. Read every line in date order (date, line type, amount, balance after), and note every credit with its date, in particular any credit on 01-Jan-2027 or on 05-Aug-2027.",
+  "expected": "05-Aug-2026: +5 once. 31-Dec-2026: the 5 lapse. Nothing in 2027 from period 1. 05-Aug-2027: tenure, no credit (Prorate off). 01-Jan-2028: +12.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

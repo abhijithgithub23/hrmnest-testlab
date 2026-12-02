@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-01",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "Checks how Attendance shows a full-shift hours leave on a day with no punches. H-FIX8 has an approved full-shift leave on the case's hours policy for Wed 09-Dec-2026 and does not check in that day; an Attendance Policy with Full-Day / Half-Day thresholds applies. When read the next day, the attendance for 09-Dec must show leave, not absent and not an Unapproved leave.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\n\nTest data: H-FIX8, approved full-shift leave Wed 09-Dec, no check-in.\n\nRule reference: Manual 9",
+  "steps": "1. If the leave does not exist yet: open Leave → Apply Leave, switch to Admin View, pick H-FIX8 in 'Employee Name', choose 'Leave Type' = LP-HAT-01, set 'Start Date' and 'End Date' = 09-Dec-2026, leave 'Hours off on this day' empty and click 'Submit'. Then open Leave → Leave Status, click 'Switch to Admin View', click the leave to open 'Review Leave Request', click 'Approve' and confirm.\n2. Make sure H-FIX8 has no check-in or check-out on 09-Dec-2026.\n3. On 10-Dec-2026 (the real date, or after a travel (agreed first) with the Time Machine to 10-Dec-2026), open Attendance → Attendance Status, set From and To = 09-Dec-2026, click 'Filter' and read H-FIX8's row for 09-Dec.\n4. Open Leave → Leave Status, click 'Switch to Admin View', filter on 'Leave Status' = Unapproved and 'Employee' = H-FIX8, click 'Apply Filters' and check whether there is an Unapproved row for 09-Dec-2026.",
+  "expected": "Leave; not absent and not Unapproved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

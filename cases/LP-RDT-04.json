@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-04",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks, on the real date and with no Time Machine, that a Weekly credit set for Monday lands on the real Monday. Leave type LP-RDT-04 gives employee Evan 0.25 every Monday (Prorate Accrual not ticked, Reset Yearly on 31 December). After Mon 30-Nov-2026 has passed, the +0.25 line dated 30-Nov-2026 must have changed from a forecast to a real ledger line, and the balance on Tue 01-Dec-2026 must be 0.25 higher than on Sat 28-Nov-2026.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\n\nTest data: Evan. Weekly 0.25 on Monday, Prorate not ticked. Reset Yearly on 31 December.\n\nRule reference: LV-ACC-01, LV-SYS-02\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Do not use the Time Machine in this case. On Sat 28-Nov-2026 open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-04, 'Employee' = Evan, the date range 01-Nov-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n2. Note the balance on the 'Current Date' line. Find the credit line dated Mon 30-Nov-2026 and note that it is listed after 'Current Date', as a forecast.\n3. On Tue 01-Dec-2026 open Organization → Leave Policy → Leave Ledger again, choose the same 'Leave Type' (LP-RDT-04), 'Employee' (Evan) and date range (01-Nov-2026 to 31-Dec-2026), and click 'Generate Ledger'.\n4. Read the credit line dated Mon 30-Nov-2026: note its 'Earned' figure and whether it now stands before the 'Current Date' line. Note the balance on the 'Current Date' line and compare it with the balance noted on 28-Nov-2026. Write the date and time of each reading in Executed On.",
+  "expected": "+0.25 dated Mon 30-Nov-2026 is now a real line. Balance went up by 0.25 compared with 28-Nov.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

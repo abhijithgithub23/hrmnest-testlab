@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-POL-07",
+  "module": "Leave",
+  "feature": "Leave policy – Save, delete & expiry",
+  "scenario": "Checks how an expired leave type is shown, using the LP-POL-04 leave type after its Validity To date has passed (the server date is after 01-Jan-2027). The expired type must no longer be offered in 'Leave Type' on Apply Leave. It must still be in the Leave Policy list, marked as expired, and still appear on Leave Balance (with 0) and in the Leave Ledger as history.",
+  "preconditions": "Logins on US3: Admin and Employee.\nUses the leave type made in LP-POL-04 (run LP-POL-04 first); no new leave type is made for this case.\n\nTest data: Leave type from LP-POL-04 after 01-Jan-2027.\n\nRule reference: LV-POL-11",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave, open the 'Leave Type' list and read every leave type offered, checking whether LP-POL-04 is among them.\n2. Log in as Admin. Open Organization → Leave Policy and find LP-POL-04 in the list. Read its row, including any expired marking.\n3. As Admin, open Leave → Leave Balance, switch to Admin View, pick the Employee and read the LP-POL-04 row ('Total Leave', 'Leaves Applied', 'Leave Balance').\n4. As Admin, open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-POL-04, the Employee as 'Employee', from 01-Jan-2026 to 31-Jan-2027, click 'Generate Ledger' and read the lines shown.",
+  "expected": "Not offered on Apply Leave. Still in the Leave Policy list marked expired. Still on Leave Balance (0) and the ledger as history.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the LP-POL-04 leave type after its Validity To has passed (server date after 01-Jan-2027); there is no Time Machine step. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

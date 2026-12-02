@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-07",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks the fallback to the organisation's Contract Hours when an hours policy (Unit = Hours) works out the cost of a leave day. Test employee H-ORG has no Working hour, no branch default and an empty Contract Hours; the organisation's Contract Hours are 36 and the policy has 5 working days per week. A one-day leave on Wed 09-Dec-2026 must show 'Hours charged' = 7.2 (36 ÷ 5).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-ORG (nothing set, Contract Hours empty). Organisation Contract Hours 36. Days per week 5. Wed 09-Dec.\n\nRule reference: Manual 5.1, 5.2",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-ORG in 'Employee Name'. (The Employee's own Apply Leave form gives the same figure and may be used instead.)\n2. In 'Leave Type' choose LP-HDC-07. Set 'Start Date' and 'End Date' to Wed 09-Dec-2026 and leave 'Hours off on this day' empty.\n3. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it. Do not click 'Submit'.",
+  "expected": "7.2",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

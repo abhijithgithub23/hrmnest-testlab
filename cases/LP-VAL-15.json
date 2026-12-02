@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-15",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the per-application limits on Step 5 – Restrictions of the Advanced Leave Builder when the minimum is larger than the maximum. With the minimum leave per application set to 5 days and 'Maximum leave that can be availed per application' set to 2 days, 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Restrictions: minimum 5, maximum 2.\n\nRule reference: LV-RES-08, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-15 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL15{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Tick the \"Minimum leave that can be availed per application\" box\n35. Enter \"5\" in the \"Minimum leave that can be availed per application\" field\n36. Tick the \"Maximum leave that can be availed per application\" box\n37. Enter \"2\" in the \"Maximum leave that can be availed per application\" field\n38. Click the \"Submit\" button\n39. Record the last message as \"message after Submit\"\n40. Check that the last message does not contain \"Success\"\n41. Open /app/organization/leavepolicy\n42. Enter \"LP-VAL-15 {random}\" in the \"Search by Name and Press Enter\" field\n43. Press Enter\n44. Check that the name \"LP-VAL-15 {random}\" is not visible\n45. Finally:\n46. Open /app/organization/leavepolicy\n47. Enter \"LP-VAL-15 {random}\" in the \"Search by Name and Press Enter\" field\n48. Press Enter\n49. If the name \"LP-VAL-15 {random}\" is visible, click the 2nd icon in the row with \"LP-VAL-15 {random}\"\n50. If the name \"LP-VAL-15 {random}\" is visible, confirm the dialog",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

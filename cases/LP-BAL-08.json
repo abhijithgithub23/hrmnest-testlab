@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-08",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks the 'Current Date' line of the Leave Ledger (LV-LED-02). For the leave type LP-BAL-08, which credits 1 day every month, a ledger is generated from two months before today to two months after today. The lines must be in date order, a 'Current Date' line must mark today, and the credit lines after it must appear as forecasts.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Monthly 1 leave type, range today − 2 months to today + 2 months.\n\nRule reference: LV-LED-02",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-BAL-08 {random}\" in the \"Leave Name\" field\n6. Enter \"BAL08{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Monthly 1 ledger\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"Monthly\" in the \"Yearly\" field\n16. Choose \"1\" in the \"Day\" field\n17. Enter \"1\" in the \"No.of Leaves\" field\n18. Choose \"31\" in the 2nd \"Day\" field\n19. Choose \"December\" in the \"Month\" field\n20. Click the \"Save\" button\n21. Click the \"Next\" button\n22. Choose \"All\" in the \"Gender\" field\n23. Choose \"Single\" in the \"Marital Status\" field\n24. Choose \"Married\" in the \"Marital Status\" field\n25. Choose \"Divorced\" in the \"Marital Status\" field\n26. Choose \"Widowed\" in the \"Marital Status\" field\n27. Choose \"separated\" in the \"Marital Status\" field\n28. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n29. Choose \"Civil Union\" in the \"Marital Status\" field\n30. Choose \"Other\" in the \"Marital Status\" field\n31. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n32. Click the \"Next\" button\n33. Click the \"Submit\" button\n34. Check that the last message contains \"Leave Policy Added Successfully\"\n35. Sign in as Admin\n36. Open Organization → Leave Policy\n37. Click the \"Leave Ledger\" button\n38. Search for \"LP-BAL-08 {random}\" in the \"Leave Type\" field and choose it\n39. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n40. Pick the date \"{today-60}\" in the \"Start Date\" field\n41. Pick the date \"{today+60}\" in the \"End Date\" field\n42. Click the \"Generate Ledger\" button\n43. Wait 15 seconds\n44. Check that \"TOTAL EARNED\" is visible\n45. Check that the row with \"Current Date\" shows \"{today:dd mon yyyy}\"\n46. Check that the row with \"{next-month-start:dd mon yyyy}\" shows \"Accrual\"\n47. Record the row with \"{next-month-start:dd mon yyyy}\" as \"first forecast credit line\"\n48. Finally:\n49. Sign in as Admin\n50. Open /app/organization/leavepolicy\n51. Enter \"LP-BAL-08 {random}\" in the \"Search by Name and Press Enter\" field\n52. Press Enter\n53. Click the 2nd icon in the row with \"LP-BAL-08 {random}\"\n54. Confirm the dialog",
+  "expected": "Lines in date order; a 'Current Date' line marks today; future credit lines appear after it as forecasts.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

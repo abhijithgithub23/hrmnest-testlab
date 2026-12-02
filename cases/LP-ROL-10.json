@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-10",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks that the HR role cannot reach two Admin-only screens (section 6 of the Leave Reference Guide; LV-TM-03): the Time Machine test tool and the Roles and Permissions screen. Logged in as HR, neither may be offered in the menu, and opening either page address directly must be refused (rulings N33, N15).",
+  "preconditions": "Logins on US3: HR.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6), LV-TM-03\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Log in as HR.\n2. Open the main menu and look under 'Settings' for 'Time Machine' and under 'Organization' for 'Roles and Permissions'. Note whether either entry is shown.\n3. In the browser address bar, type the Time Machine page address (/app/timeMachine on the test server) and press Enter. Note what the screen shows: the Time Machine controls, or a refusal / redirect.\n4. In the browser address bar, type the Roles and Permissions page address (the same address the page has when Admin opens Organization → Roles and Permissions) and press Enter. Note what the screen shows: the Roles and Permissions screen, or a refusal / redirect.",
+  "expected": "Neither is offered; both URLs are refused (rulings N33, N15).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

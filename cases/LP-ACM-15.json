@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACM-15",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual month options",
+  "scenario": "Checks the 'Month' option 'Birth Month' of a Yearly accrual in Step 3 – Entitlement of the Advanced Leave Builder, where the employee is credited in the month of their date of birth. With 'Accrual' = Yearly, 'Day' = 1, 'Month' = Birth Month, 'No.of Leaves' = 12 and 'Prorate Accrual' not ticked, test employee Evan (Date of Birth 20-Jun-1990) must get nothing before June, then +12 on 01-Jun-2026 and +12 on 01-Jun-2027, with no credit in any other month.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\n\nTest data: Accrual = Yearly, No.of Leaves 12. Prorate Accrual NOT ticked. Carry Forward 0 %. Month = Birth Month, Day 1. Employee Evan with Date of Birth 20-Jun-1990. Reset Yearly on Last Day of May.\n\nRule reference: LV-ACC-07",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ACM-15, 'Leave Code' = ACM15, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Accrual month Birth Month test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval make sure only 'Supervisor' is ticked as approver and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row keep 'Yearly' and choose 'Day' = 1, 'Month' = Birth Month and 'No.of Leaves' = 12, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Yearly' and choose 'Day' = Last Day, 'Month' = May. In 'Carry Forward' keep 'Carry Forward', set 'Count' = 0, 'Percentage/Unit' = Percentage and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0.\n6. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Click 'Save' to save the entitlement period, then click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Evan's branch in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACM-15, 'Employee' = Evan, the date range 01-Jan-2026 to 31-Dec-2028, and click 'Generate Ledger'.\n10. Read the date and the 'Earned' figure of every credit line in 2026, 2027 and 2028, including the forecast lines after the 'Current Date' line. Note any month other than June that has a credit.",
+  "expected": "Nothing before June. +12 on 01-Jun-2026, then +12 on 01-Jun-2027. No credit in any other month.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs Evan with Date of Birth 20-Jun-1990 for the Birth Month credit; the catalog's Evan has no Date of Birth and no catalog employee has one. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:14"
+}

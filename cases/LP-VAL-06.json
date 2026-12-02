@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-06",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the validity dates on Step 1 – Basic Information of the Advanced Leave Builder. With 'Validity From' = 01-Mar-2027 and 'Validity To' = 01-Feb-2027 (the end before the start), 'Next' or 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Validity From 01-Mar-2027, Validity To 01-Feb-2027.\n\nRule reference: LV-TYP-07, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-06 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL06{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"01/02/2027\" in the \"Validity To\" field\n10. Pick the date \"01/03/2027\" in the \"Validity From\" field\n11. Click the \"Next\" button\n12. Record the last message as \"message after Next\"\n13. Record whether \"This field is required\" is visible as \"required message after Next\"\n14. Check that the \"Leave Code\" field shows \"VAL06{random}\"\n15. Open /app/organization/leavepolicy\n16. Enter \"LP-VAL-06 {random}\" in the \"Search by Name and Press Enter\" field\n17. Press Enter\n18. Check that the name \"LP-VAL-06 {random}\" is not visible",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

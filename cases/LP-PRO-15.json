@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-PRO-15",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Proration",
+  "scenario": "Checks that proration counted by days uses 366 days in a leap year. The leave type is valid from 01-Jan-2028 and gives 6 days a year on 1 January, prorated 'Start of Policy' by days with rounding off; the test employee joined on 05-Aug-2028. From 05-Aug-2028 to 31-Dec-2028 is 149 days of a 366-day year, so the first credit must be 6 × 149/366 = 2.44. The case needs the server date in 2028 (Time Machine) or an employee created with that joining date.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Joined 05-Aug-2028. Yearly 6 on 1 Jan. Start of Policy by days, Round Off off. Validity From 01-Jan-2028. (Needs Time Machine to 2028 or an employee created with that DOJ.)\n\nRule reference: LV-PRO-05",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-PRO-15, 'Leave Code' = PRO15, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Leap year proration by days, 'Validity From' = 01-Jan-2028, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval make sure only 'Supervisor' is ticked as approver and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row keep 'Yearly' and choose 'Day' = 1, 'Month' = January and 'No.of Leaves' = 6, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Yearly' and choose 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', set 'Count' = 0, 'Percentage/Unit' = Percentage and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0.\n6. Tick 'Prorate Accrual' and choose 'Start of Policy' as its mode. Click 'Advanced'; in 'Prorate By' choose 'No. of Effective Days'; under 'Round Off' untick 'Round to' (rounding off). Click 'Submit' to close the Advanced panel. Leave 'Deductible Holidays' unticked. Click 'Save' to save the entitlement period, then click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined 05-Aug-2028 in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-PRO-15, 'Employee' = the test employee who joined 05-Aug-2028, the date range 01-Jan-2028 to 31-Dec-2028, and click 'Generate Ledger'.\n10. Read the date and the 'Earned' figure of the first credit line. If no credit line is shown for 05-Aug-2028 (the joining date is still in the future), note the employee's LP-PRO-15 balance (Leave → Leave Balance, Admin View), Travel (agreed first) with the Time Machine to 06-Aug-2028 and generate the ledger again.",
+  "expected": "Days 05-Aug-2028 to 31-Dec-2028 = 149; year has 366 days → 6 × 149/366 = 2.44.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EFF-11",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Effective After",
+  "scenario": "Checks a waiting period that ends on a day the month does not have (ruling N211, LV-EFF-01). A leave type with Effective After 1 Month(s) from the Date of Joining, 12 days yearly on 1 January, Start of Policy proration by months and 'Round to' switched off, is given to a test employee who joined 31-Jan-2026. Because February 2026 has no 31st, the effective date must be 28-Feb-2026 (2026 is not a leap year), with one credit that day for February to December of 11.00.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee joined 31-Jan-2026.\n\nTest data: Effective After = 1 Month from Date of Joining. Yearly 12 on 1 Jan, Start of Policy by months, Round Off off.\n\nRule reference: LV-EFF-01 (ruling N211)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-EFF-11 {random}\" in the \"Leave Name\" field\n6. Enter \"EFF11{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Month end waiting period test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"1\" in the \"Count\" field\n14. Choose \"Month(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"Last Day\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Tick the \"Prorate Accrual\" box\n23. Choose \"Start of Policy\" in the \"Start of Policy\" field\n24. Click the \"Advanced\" text\n25. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n26. Untick the \"Round to\" box\n27. Click the \"Submit\" button\n28. If the exact text \"Save\" is visible, click the \"Save\" button\n29. Click the \"Next\" button\n30. Choose \"All\" in the \"Gender\" field\n31. Choose \"Single\" in the \"Marital Status\" field\n32. Choose \"Married\" in the \"Marital Status\" field\n33. Choose \"Divorced\" in the \"Marital Status\" field\n34. Choose \"Widowed\" in the \"Marital Status\" field\n35. Choose \"separated\" in the \"Marital Status\" field\n36. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n37. Choose \"Civil Union\" in the \"Marital Status\" field\n38. Choose \"Other\" in the \"Marital Status\" field\n39. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n40. Click the \"Next\" button\n41. Click the \"Submit\" button\n42. Check that the last message contains \"Leave Policy Added Successfully\"\n43. Open Organization → Leave Policy\n44. Click the \"Leave Ledger\" button\n45. Search for \"LP-EFF-11 {random}\" in the \"Leave Type\" field and choose it\n46. Search for \"{data:Joiner 31-Jan}\" in the \"Employee\" field and choose it\n47. Pick the date \"01/01/2026\" in the \"Start Date\" field\n48. Pick the date \"31/12/2026\" in the \"End Date\" field\n49. Click the \"Generate Ledger\" button\n50. Wait 15 seconds\n51. Check that \"TOTAL EARNED\" is visible\n52. Remember the sum of the \"Earned\" column of the rows with \"28 Feb 2026\" as \"credit2802\"\n53. Check that \"{credit2802}\" equals \"11\"\n54. Check that \"1\" rows show \"Accrual\"\n55. Finally:\n56. Sign in as Admin\n57. Open Organization → Leave Policy\n58. Enter \"LP-EFF-11 {random}\" in the \"Search by Name and Press Enter\" field\n59. Press Enter\n60. Click the 2nd icon in the row with \"LP-EFF-11 {random}\"\n61. Confirm the dialog",
+  "expected": "Effective date 28-Feb-2026 (2026 is not a leap year). Credit on 28-Feb-2026 = Feb–Dec 11 → 11.00. (In a leap year, 31-Jan-2028 + 1 month = 29-Feb-2028.)",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:18"
+}

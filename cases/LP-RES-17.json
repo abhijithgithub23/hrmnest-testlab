@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-17",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the 'Maximum leave that can be availed per application' limit on Step 5 – Restrictions. Leave type LP-RES-17 allows at most 5 days per application, and the test employee applies for 6 days in one application. The application must be refused with exactly \"Maximum 5 day(s) per application.\".",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Leave type with Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The type applies to the Employee. Branch weekend Sat–Sun. Maximum days = 5. Apply 6 days.\n\nRule reference: LV-RES-08, LV-APP-12 #7",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-RES-17 {random}\" in the \"Leave Name\" field\n6. Enter \"RES17{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Maximum days test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. If \"Add Entitlement Period\" is visible, click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Tick the \"Accrual\" box\n17. Choose \"1\" in the \"Day\" field\n18. Choose \"January\" in the \"Month\" field\n19. Enter \"12\" in the \"No.of Leaves\" field\n20. Tick the \"Reset\" box\n21. Choose \"31\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"No Prorate\" in the \"Start of Policy\" field\n25. If the exact text \"Save\" is visible, click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"All\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Click the \"Next\" button\n38. Tick the \"Maximum leave that can be availed per application\" box\n39. Enter \"5\" in the \"Maximum leave that can be availed per application\" field\n40. Click the \"Submit\" button\n41. Check that the last message contains \"Leave Policy Added Successfully\"\n42. Wait 60 seconds\n43. Sign in as Employee\n44. Open Leave → Apply Leave\n45. Choose \"LP-RES-17 {random}\" in the \"Leave Type\" field\n46. Pick the date \"{monday+7}\" in the \"Start Date\" field\n47. Pick the date \"{monday+14}\" in the \"End Date\" field\n48. Check that the \"Number of Leaves\" field shows \"6\"\n49. Enter \"Maximum days test\" in the \"Reason\" field\n50. Click the \"Submit\" button\n51. Check that the last message contains \"Maximum 5 day(s) per application.\"\n52. Finally:\n53. Sign in as Admin\n54. Open Leave → Leave Status\n55. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n56. If \"LP-RES-17 {random}\" is visible, click \"LP-RES-17 {random}\"\n57. If \"Review Leave Request\" is visible, click the \"Cancel\" button\n58. If \"Cancel Leave Request\" is visible, click the \"Cancel\" button\n59. Open Organization → Leave Policy\n60. Enter \"LP-RES-17 {random}\" in the \"Search by Name and Press Enter\" field\n61. Press Enter\n62. Click the 2nd icon in the row with \"LP-RES-17 {random}\"\n63. Confirm the dialog",
+  "expected": "Refused: \"Maximum 5 day(s) per application.\"",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

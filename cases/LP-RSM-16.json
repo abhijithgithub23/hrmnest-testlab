@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RSM-16",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Reset month options",
+  "scenario": "Checks an anniversary reset: 'Reset' = Yearly with 'Day' = Joining Date and 'Month' = Joining Month in Step 3 – Entitlement of the Advanced Leave Builder. Test employee Dana (joined 05-Aug-2026) is on a Yearly credit of 12 on 1 January with Prorate Accrual ticked and 'No Prorate', and Carry Forward 0 %. Dana must get the full +12 on 05-Aug-2026 and +12 on 01-Jan-2027 and 01-Jan-2028, and the reset must fall on Dana's anniversary, 05-Aug-2027, where unused leave lapses; leave can still be used on that reset day.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Dana (joined 05-Aug-2026). Accrual Yearly 12 on 1 January, Prorate ticked, No Prorate. Reset Yearly, Day = Joining Date, Month = Joining Month. Carry Forward 0 %.\n\nRule reference: LV-RST-03; Zoho\n\nRemarks: Guide defines Joining / Policy / Birth Month for accrual only (LV-ACC-05 to 07); the same meaning is used for reset.  Changed 02-Dec-2026: the ledger range now runs to 31-Jan-2028 so the 01-Jan-2028 credit in the Expected Result is shown.",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-RSM-16, 'Leave Code' = RSM16, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Anniversary reset test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = Joining Date and 'Month' = Joining Month. In 'Carry Forward' set 'Percentage/Unit' = Percentage, 'Count' = 0 and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0.\n6. Tick 'Prorate Accrual' and choose 'No Prorate'. Leave 'Deductible Holidays' unticked. Save the period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Dana's branch in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-RSM-16 is in the Leave Policy list.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RSM-16, 'Employee' = Dana, from 01-Jan-2026 to 31-Jan-2028, and click 'Generate Ledger'.\n10. If a date that has to be checked (for example the 05-Aug-2027 reset) is neither past nor shown as a forecast line, note Dana's 'Leave Balance' for LP-RSM-16 (Leave → Leave Balance, Admin View), then Travel (agreed first) with the Time Machine to the day after that date and generate the ledger again.\n11. Read every ledger line in date order, including the forecast lines after the 'Current Date' line: the date, the line type (credit or 'Reset (Lapsed)'), the 'Earned' figure, the amount taken off and the balance after the line.",
+  "expected": "05-Aug-2026: +12. 05-Aug-2027: reset on Dana's anniversary; unused leave lapses (leave can still be used that day). 01-Jan-2027 and 01-Jan-2028: +12.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

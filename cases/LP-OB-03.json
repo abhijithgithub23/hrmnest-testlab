@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-OB-03",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Opening Balance",
+  "scenario": "Checks the probation set-up of a leave type: an opening balance at joining and regular credits only from the confirmation date. The leave type has an opening balance of 3 (the box labelled 'Max Balance') and a Monthly credit of 1 day on the 1st, with 'Effective After' = 0 counted from the Confirmation Date and Start of Policy by months, for a test employee who joined 05-Aug-2026 and was confirmed 05-Feb-2027. The ledger must show +3 on 05-Aug-2026, no credits from August 2026 to January 2027, +1 on 05-Feb-2027 (February counted in full) and +1 on 01-Mar-2027; nothing may ever be added for the probation months.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Joined 05-Aug-2026, confirmed 05-Feb-2027. Opening balance 3. Monthly 1 on the 1st counted from Confirmation Date (Effective After 0 from Confirmation). Start of Policy by months.\n\nRule reference: LV-OB-02",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-OB-03, 'Leave Code' = OB03, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Opening balance and probation test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only (untick any other approver) and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' set 'Count' = 0, 'Unit' = Day(s) and 'Status' = Confirmation Date, so that credits are counted from the confirmation date. In the 'Accrual' row choose 'Accrual' = Monthly, 'Day' = 1, type 1 in 'No.of Leaves' and keep 'Accrual Status' = Current Accrual.\n5. Leave the 'Reset' row at its default 'Reset' = Yearly (Test Data sets no reset); if its 'Day' and 'Month' are empty, choose 'Day' = 31 and 'Month' = December. Leave 'Carry Forward' at no carry forward: 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0. In the 'Max Balance' box (it sets the opening balance; the label is wrong today) type 3.\n6. Tick 'Prorate Accrual' and choose 'Start of Policy'. Open 'Advanced': in 'Prorate By' choose 'No. of Effective Months' and leave 'Round Off' at its default. Click 'Submit' to close the panel. Leave 'Deductible Holidays' unticked. Save the period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined 05-Aug-2026 (confirmed 05-Feb-2027) in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Leave → Leave Balance, switch to Admin View and pick the test employee who joined 05-Aug-2026. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-OB-03 row.\n10. Travel (agreed first) with the Time Machine to 31-Mar-2027.\n11. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-OB-03, 'Employee' = the test employee who joined 05-Aug-2026, date range 05-Aug-2026 to 31-Mar-2027, and click 'Generate Ledger'.\n12. Read every line of the ledger: its date, its type and its 'Earned' figure. Note the 'Opening Balance' line, every credit line, and whether any credit falls between 05-Aug-2026 and 04-Feb-2027 or is added later for those months.",
+  "expected": "05-Aug-2026: +3. Aug 2026–Jan 2027: no credits. 05-Feb-2027: +1 (February in full). 01-Mar-2027: +1. Nothing is ever added for the probation months.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

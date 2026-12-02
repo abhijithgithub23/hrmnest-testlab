@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-07",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks the 'Policy Month' choice in the 'Month' field of the Accrual row in Step 3 – Entitlement (LV-ACC-06). A leave type crediting 12 days yearly on day 1 of the Policy Month, with 'Validity From' = 01-Mar-2026 and 'Prorate Accrual' not ticked, is given to two employees with different joining months. Both must be credited in March, the month of 'Validity From' (01-Mar-2027 for the next cycle), whatever their joining month.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nTwo employees with different joining months.\n\nTest data: Yearly 12, Month = Policy Month, day 1. Validity From = 01-Mar-2026. Prorate not ticked.\n\nRule reference: LV-ACC-06",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ACC-07, 'Leave Code' = ACC07, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Policy Month accrual test, 'Validity From' = 01-Mar-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' set 'Count' = 0, 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Yearly', 'Day' = 1, 'Month' = Policy Month, 'No.of Leaves' = 12, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Yearly', 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', 'Percentage/Unit' = Percentage and 'Count' = 0. Leave 'Max Balance' at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Click 'Save', then 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branches of both test employees (who joined in different months) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n8. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACC-07, 'Employee' = the first test employee, 'Start Date' = 01-Jan-2026, 'End Date' = 31-Dec-2027, and click 'Generate Ledger'. Read the date and the 'Earned' figure of every credit line, including the forecast lines after the 'Current Date' line.\n9. Click 'Change Criteria', change 'Employee' to the second test employee, keep the same leave type and dates, and click 'Generate Ledger'. Read the date and the 'Earned' figure of every credit line, including the forecast lines.",
+  "expected": "Both are credited in March (01-Mar-2027 for the next cycle), regardless of their joining month.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs two employees with different joining months; the expected credit dates depend on their joining dates, not in the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:09"
+}

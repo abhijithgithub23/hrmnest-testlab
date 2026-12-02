@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-19",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks what happens when the Employee's Reporting Manager changes while a leave is waiting for the Supervisor (ruling N224, LV-WF-02), on a leave type with both 'HR' and 'Supervisor' ticked as approvers. The Admin changes the Employee's Supervisor to the second Supervisor while the leave is 'Pending from Supervisor'. The old Supervisor must no longer be able to act on it; the new Supervisor must see it, be notified, and be able to approve it, after which it waits for HR.",
+  "preconditions": "Logins on US3: Admin and Supervisor.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA second saved Supervisor login, used as the new Reporting Manager.\n\nTest data: Approvers HR and Supervisor. The Employee has a leave Pending from Supervisor.\n\nRule reference: LV-WF-02 (ruling N224)",
+  "steps": "1. If the Employee does not already have a leave of type LP-APV-19 that is Pending from Supervisor, apply one for the Employee: open Leave → Apply Leave, switch to Admin View and pick the employee in 'Employee Name'. In 'Leave Type' choose LP-APV-19, set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Manager change test' in 'Reason' and click 'Submit'.\n2. Open Leave → Leave Status and click 'Switch to Admin View'. Find the Employee's LP-APV-19 leave and note its 'Leave Status'.\n3. As Admin, open Employee Profile → Active Employee and open the Employee's record with the pencil icon. On the Basic tab change 'Supervisor' to the employee of the second Supervisor login, and save the change.\n4. Log in as Supervisor. This is the first Supervisor login, the old Reporting Manager. Open Leave → Leave Status and look in the list for the Employee's LP-APV-19 leave (subordinates' requests are tagged 'Sub'); then click 'Switch to Admin View' and look there too. If the leave is shown, click it to open 'Review Leave Request' and note whether 'Approve' and 'Reject' are offered and whether either can be used.\n5. Log in as Supervisor. Use the second Supervisor login (the new Reporting Manager). Open the notification bell and read any notification about the Employee's leave. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-APV-19 leave to open 'Review Leave Request', click 'Approve' and confirm.\n6. Log in as Admin. Open Leave → Leave Status and click 'Switch to Admin View'. Find the Employee's LP-APV-19 leave, read its 'Leave Status', then click it to open 'Review Leave Request' and read the approval details.",
+  "expected": "The old Supervisor can no longer act on it. The new Supervisor sees it, is notified, and can approve; it then waits for HR.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

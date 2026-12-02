@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RST-03",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Reset",
+  "scenario": "Checks a reset placed on the day before a credit: Reset = Yearly on 30 November with a Monthly credit of 0.5 on the 1st. The leave type uses Start of Policy by months with Round Off = Maximum, Day and Carry Forward 0 %, for a test employee who joined 05-Aug-2026. The balance must go 0.5 on 05-Aug (not cut, not rounded), 1.0 on 1-Sep, 1.5 on 1-Oct and 2.0 on 1-Nov; on 30-Nov the 2.0 must lapse to 0, and the 01-Dec credit of +0.5 must survive, leaving 0.5.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Joined 05-Aug-2026. Monthly 0.5 on the 1st, Start of Policy by months, Round Off Maximum Day. Reset Yearly 30 Nov. Carry Forward 0 %.\n\nRule reference: LV-RST-04, LV-PRO-04 (EX-05)",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-RST-03, 'Leave Code' = RST03, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Reset day before credit test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only (untick any other approver) and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, with 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Monthly, 'Day' = 1, type 0.5 in 'No.of Leaves' and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly as the only reset frequency, 'Day' = 30, 'Month' = November. In 'Carry Forward' choose 'Carry Forward', 'Percentage/Unit' = Percentage, 'Count' = 0 and leave 'Max Limit' at 0 (Carry Forward 0 %). Leave the 'Max Balance' box (it sets the opening balance) at 0.\n6. Tick 'Prorate Accrual' and choose 'Start of Policy'. Open 'Advanced': in 'Prorate By' choose 'No. of Effective Months', keep 'Round Off' ticked and in 'Round to' choose 'Maximum' and 'Day'. Click 'Submit' to close the panel. Leave 'Deductible Holidays' unticked. Save the period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined 05-Aug-2026 in 'Branch'. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n9. Open Leave → Leave Balance, switch to Admin View and pick the test employee who joined 05-Aug-2026. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RST-03 row.\n10. Travel (agreed first) with the Time Machine to 01-Dec-2026, only if the server date is still before 01-Dec-2026.\n11. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RST-03, 'Employee' = the test employee who joined 05-Aug-2026, date range 05-Aug-2026 to 01-Dec-2026, and click 'Generate Ledger'.\n12. Read every line in date order from 05-Aug-2026 to 01-Dec-2026: its date, its type, its 'Earned' figure and the balance after it.",
+  "expected": "05-Aug 0.5 (not cut, not rounded) → 1-Sep 1.0 → 1-Oct 1.5 → 1-Nov 2.0 → 30-Nov reset: 2.0 lapses → 0 → 01-Dec +0.5 → 0.5.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

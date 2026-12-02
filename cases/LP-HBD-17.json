@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-17",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks that an hours leave that crosses the reset date (Reset Yearly on 31 December) is split between the two periods. H-FIX8 (8 h Working hour, weekend Saturday and Sunday, no holiday on 01-Jan for this case) applies Wed 30-Dec-2026 to Mon 04-Jan-2027. The 2026 period must carry 16 hours (30 and 31 Dec) and the 2027 period 16 hours (Fri 01 and Mon 04 Jan), 32 hours in total.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nThe branch has a Weekend Policy of Saturday and Sunday. (Tea group had none on 26-Nov: if so, add one, or treat Sat/Sun as working days and adjust the expected hours.)\n\nTest data: Reset 31 Dec. H-FIX8: Wed 30-Dec-2026 – Mon 04-Jan-2027 (no holidays set on 01-Jan for this case).\n\nRule reference: Manual 7\n\nRemarks: Reading 2027 may need the Time Machine (agreed first) or the real date of 04-Jan-2027.",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HBD-17 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance' and note them.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. In 'Leave Type' choose LP-HBD-17, set 'Start Date' = 30-Dec-2026 and 'End Date' = 04-Jan-2027, and read 'Hours charged'.\n3. Type 'Across the reset' in 'Reason' and click 'Submit'. Read the message shown.\n4. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-17 (hours)' row for the 2026 period.\n5. Note the balance, then travel (agreed first) with the Time Machine to 04-Jan-2027, or wait for the real date of 04-Jan-2027.\n6. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-17 (hours)' row for the 2027 period.",
+  "expected": "2026 period: 16 h (30, 31 Dec). 2027 period: 16 h (Fri 01, Mon 04 Jan). Total 32 h.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

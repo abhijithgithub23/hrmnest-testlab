@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAP-18",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Apply Leave screen",
+  "scenario": "Checks the refusal messages on Apply Leave for an hours policy (Unit = Hours) when a Variable (roster) employee applies only for days with nothing to charge. For H-VAR, (a) Sat 12-Dec-2026 to Sun 13-Dec-2026 is a weekend with no shifts and must be refused with \"cannot apply leave on holidays\"; (b) Tue 15-Dec-2026 (a branch holiday) to Wed 16-Dec-2026 (an off day) must be refused with \"the selected days are holidays, weekends or days without a shift, so there is nothing to take leave for\". Nothing may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\nThe branch has a Weekend Policy of Saturday and Sunday. (Tea group had none on 26-Nov: if so, add one, or treat Sat/Sun as working days and adjust the expected hours.)\n\nTest data: H-VAR: (a) Sat 12 – Sun 13-Dec (weekend, no shifts). (b) Tue 15 – Wed 16-Dec (Tue a holiday, Wed an off day).\n\nRule reference: Manual 11.2",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'.\n2. In 'Leave Type' choose LP-HAP-18. Set 'Start Date' to Sat 12-Dec-2026 and 'End Date' to Sun 13-Dec-2026 (case a). Read 'Hours charged', type 'Weekend test' in 'Reason', click 'Submit' and read the message shown word for word.\n3. On the same form (pick H-VAR and LP-HAP-18 again if they were cleared) set 'Start Date' to Tue 15-Dec-2026 and 'End Date' to Wed 16-Dec-2026 (case b). Read 'Hours charged', type 'Holiday and off day test' in 'Reason', click 'Submit' and read the message shown word for word.\n4. Open Leave → Leave Status, click 'Switch to Admin View' and check whether any LP-HAP-18 leave for H-VAR from 12 to 16 Dec 2026 was saved.",
+  "expected": "(a) Refused: \"cannot apply leave on holidays\" (if the 'no shift' message shows instead, record it). (b) Refused: \"the selected days are holidays, weekends or days without a shift, so there is nothing to take leave for\". Nothing saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

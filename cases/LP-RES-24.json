@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-24",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks a leave type with 'Type' = 'Optional Holiday' and 'This leave can be applied only on' = 'Restricted Holiday' (LP-RES-24). The test employee's branch has an optional holiday on 02-Nov-2026. A leave on 03-Nov-2026 must be refused with message 11 (\"This leave can be applied only on your {date type}.\" for the restricted holiday), and a leave on 02-Nov-2026 must be accepted.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Type = Optional Holiday, 'only on' = Restricted Holiday. Branch has an optional holiday on 02-Nov-2026. Apply (a) 03-Nov-2026; (b) 02-Nov-2026.\n\nRule reference: LV-TYP-02, LV-HOL-05, LV-RES-09",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick the test employee in 'Employee Name'.\n2. In 'Leave Type' choose LP-RES-24. Set 'Start Date' and 'End Date' = 03-Nov-2026, duration Full Day. Type 'Optional holiday (a)' in 'Reason', click 'Submit' and read the message shown, word for word.\n3. Open Leave → Apply Leave again in Admin View with the same employee. In 'Leave Type' choose LP-RES-24. Set 'Start Date' and 'End Date' = 02-Nov-2026 (the branch's optional holiday), duration Full Day. Type 'Optional holiday (b)' in 'Reason', click 'Submit' and read the message shown.",
+  "expected": "(a) refused (message 11). (b) accepted.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the branch's optional holiday of 02-Nov-2026 (past): the Employee's calendar offers no past date without Past Days, and Admin skips the restriction. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:10"
+}

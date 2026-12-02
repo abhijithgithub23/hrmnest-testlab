@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-PRO-16",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Proration",
+  "scenario": "Checks the starting state of the 'Prorate Accrual' section in Step 3 – Entitlement of the Advanced Leave Builder, on a new entitlement period before anything is changed. 'Prorate Accrual' must start unticked. Once it is ticked, the mode must read 'Start of Policy', and the 'Advanced' panel must show 'Prorate By' = 'No. of Effective Months' and 'Round to' ticked with 'Maximum' and 'Day'; nothing is saved in this case.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-RND-05, LV-PRO (defaults)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-PRO-16 {random}\" in the \"Leave Name\" field\n6. Enter \"PRO16{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Prorate defaults check\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. If \"Add Entitlement Period\" is visible, click the \"Add Entitlement Period\" button\n13. Check that the \"Prorate Accrual\" box is off\n14. Tick the \"Prorate Accrual\" box\n15. Check that the exact text \"Start of Policy\" is visible\n16. Click the \"Advanced\" text\n17. Check that the exact text \"No. of Effective Months\" is visible\n18. Check that the \"Round to\" box is on\n19. Check that the exact text \"Maximum\" is visible\n20. Check that the exact text \"Day\" is visible",
+  "expected": "Prorate Accrual starts unticked. When ticked: Proration = Start of Policy, Prorate By = months, Round Off on, Maximum, Day.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

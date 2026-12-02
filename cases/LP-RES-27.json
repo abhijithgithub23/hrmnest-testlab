@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-27",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the controls of the 'Maximum number of applications allowed within the specified period' limit on Step 5 – Restrictions of the Advanced Leave Builder. Once the box is ticked, a count box (default 1) and a 'Per' dropdown must appear, and the 'Per' dropdown must offer Week (the default), Month and Year. Accrual period and job tenure are not offered yet (deferred case LP-NB-07). Nothing is saved in this case.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-RES-08\n\nRemarks: Seen on US3 3.10.4(20261120) on 01-Dec-2026: count box + 'Per' dropdown Week / Month / Year (moved from deferred LP-NB-07).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Click the \"Restrictions\" text\n6. Tick the \"Maximum number of applications allowed within the specified period\" box\n7. Check that the \"Maximum number of applications allowed within the specified period\" field shows \"1\"\n8. Check that the exact text \"Week\" is visible\n9. Click the \"Week\" text\n10. Check that the exact text \"Month\" is visible\n11. Check that the exact text \"Year\" is visible\n12. Check that \"Accrual period\" is not visible\n13. Check that \"tenure\" is not visible",
+  "expected": "A count box (default 1) and Per = Week (default) / Month / Year. Accrual period and job tenure are not offered yet (deferred LP-NB-07).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

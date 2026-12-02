@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-03",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks that rejecting a pending leave gives the days back (LV-CAN-01, EX-15). The test employee has a pending 2-day leave of type LP-BAL-03 on a balance of 6 (6 / 2 / 4); the Supervisor rejects it with a reason. Leave Balance must then read Total Leave 6, Leaves Applied 0, Leave Balance 6.",
+  "preconditions": "Logins on US3: Admin and Supervisor.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type, with a Reporting Manager.\n\nTest data: A pending 2-day leave on a balance of 6.\n\nRule reference: LV-CAN-01, LV-STS-04 (EX-15)",
+  "steps": "1. Log in as Admin. Open Leave → Leave Status, click 'Switch to Admin View' and check that the test employee has a pending 2-day leave of type LP-BAL-03. If there is none, open Leave → Apply Leave, click 'Switch to Admin View', pick the test employee in 'Employee Name', choose 'Leave Type' = LP-BAL-03, set 'Start Date' to the next Monday and 'End Date' to the Tuesday after it (no weekend between them, neither a holiday), duration Full Day, 'Reason' = Reject test, and click 'Submit'.\n2. Open Leave → Leave Balance, click 'Switch to Admin View', pick the test employee and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-BAL-03 row.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the employee's pending LP-BAL-03 leave to open 'Review Leave Request' and click 'Reject'. Type 'Balance test rejection' in 'Enter Reason For Rejection' and confirm. Read the message and the leave's 'Leave Status'.\n4. Log in as Admin. Open Leave → Leave Balance, click 'Switch to Admin View', pick the test employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-BAL-03 row.",
+  "expected": "Total 6, Applied 0, Balance 6.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

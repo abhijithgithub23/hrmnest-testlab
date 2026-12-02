@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-15",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks a Weekly accrual in Step 3 – Entitlement of the Advanced Leave Builder: 0.25 day every week on Monday, with 'Prorate Accrual' not ticked. For a test employee who joined on Monday 05-Jan-2026, the January 2026 ledger must show credits of 0.25 on every Monday: 05, 12, 19 and 26 January 2026.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined Mon 05-Jan-2026. Weekly 0.25 on Monday. Prorate not ticked.\n\nRule reference: LV-ACC-01",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ACC-15, 'Leave Code' = ACC15, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Weekly accrual test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' set 'Count' = 0, 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Weekly', 'Day' = Monday, 'No.of Leaves' = 0.25, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Yearly', 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', 'Percentage/Unit' = Percentage and 'Count' = 0. Leave 'Max Balance' at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Click 'Save', then 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined Monday 05-Jan-2026 in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n8. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACC-15, 'Employee' = the test employee who joined 05-Jan-2026, 'Start Date' = 01-Jan-2026, 'End Date' = 31-Jan-2026, and click 'Generate Ledger'.\n9. Read the date and the 'Earned' figure of every credit line.",
+  "expected": "Credits of 0.25 on every Monday: 05, 12, 19, 26 Jan 2026.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a test employee who joined on Monday 05-Jan-2026; no catalog employee has that joining date (Evan joined 01-Jan-2026) and the expected Monday credits start from it. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:13"
+}

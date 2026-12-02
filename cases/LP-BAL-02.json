@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-02",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks that approving a leave does not change the balance a second time, and that the Leave Ledger then shows 'Leave Taken' lines on the leave dates (LV-STS-04, EX-15). It continues LP-BAL-01: the Employee's pending 2-day leave on a balance of 6 (6 / 2 / 4) is approved by the Supervisor. After approval Leave Balance must still read 6 / 2 / 4, and the ledger must show a 'Leave Taken' line on each of the two leave dates.",
+  "preconditions": "Logins on US3: Admin and Supervisor.\nUses the leave type made in LP-BAL-01 (run LP-BAL-01 first); no new leave type is made for this case.\nA test employee is on the leave type, with a Reporting Manager.\n\nTest data: Continue LP-BAL-01.\n\nRule reference: LV-STS-04 (EX-15)",
+  "steps": "1. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's pending 2-day leave of type LP-BAL-01 (applied in LP-BAL-01) to open 'Review Leave Request'. Click 'Approve' and confirm. Read the message and the leave's 'Leave Status'.\n2. Log in as Admin. Open Leave → Leave Balance, click 'Switch to Admin View' and pick the test employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the leave type's row.\n3. Open Organization → Leave Policy → Leave Ledger. Choose the leave type, 'Employee' = the test employee, 'Start Date' = 1st of the current month and 'End Date' = the last day of the month after the leave, and click 'Generate Ledger'.\n4. Read the date, type, 'Earned', 'Leave Taken' and balance of every line around the two leave dates, and note the lines shown on those two dates.",
+  "expected": "Still 6 / 2 / 4. Ledger: 'Leave Taken' lines on the two leave dates.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

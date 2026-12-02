@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-09",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks what happens when a branch change moves an employee from one leave type to another mid-year. Leave type A (Branch Kochi, Yearly 12 on 1 January, no prorate) and leave type B (Branch Chennai, Yearly 12, 'Start of Policy' by months, Round Off off) exist, and an employee in Kochi has taken 3 days of A; after travelling to 01-Aug-2027 the employee's branch is changed to Chennai. A must stop on 01-Aug-2027 with the 9 unused days lapsing on a lapse line, B must credit 12 × 5/12 = 5 on 01-Aug-2027 as for a new joiner, and Leave Balance must show B with 5 and A with 0.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\nRuling N219: branch changes cannot be back-dated, so travel first (go-ahead) to the change date.\n\nTest data: Leave type A: Branch Kochi, Yearly 12 on 1 Jan, no prorate. Leave type B: Branch Chennai, Yearly 12, Start of Policy by months, Round Off off. Employee in Kochi with 3 days taken. Travel to 01-Aug-2027 and change branch to Chennai.\n\nRule reference: LV-EMP-01, LV-EMP-02\n\nRemarks: Start-and-end cut-back of A is NOT BUILT (LV-EMP-03).",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and choose the test employee (branch Kochi). Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the rows for leave type A and, if listed, leave type B, before travelling.\n2. Travel (agreed first) with the Time Machine to 01-Aug-2027.\n3. Open the test employee's record, change 'Branch' from Kochi to Chennai with the change taking effect today (01-Aug-2027; it cannot be back-dated), and save it.\n4. Open Leave → Leave Balance, switch to Admin View and choose the test employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the rows for leave type A and leave type B.\n5. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = leave type A, 'Employee' = the test employee, the date range 01-Jan-2027 to 31-Dec-2027, and click 'Generate Ledger'. Read the lines dated 01-Aug-2027 (including any lapse line), the amount lapsed and the balance after it, and note whether any line for A appears after 01-Aug-2027.\n6. In the Leave Ledger choose 'Leave Type' = leave type B with the same employee and date range (01-Jan-2027 to 31-Dec-2027) and click 'Generate Ledger'. Read the date and the 'Earned' figure of the first credit line and the balance after it.",
+  "expected": "A: stops on 01-Aug-2027; the 9 unused lapse (lapse line). B: credit on 01-Aug-2027 = 12 × 5/12 = 5. Leave Balance shows B with 5 and A with 0.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

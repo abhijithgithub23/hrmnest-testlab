@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-02",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks, on the real dates and with no Time Machine, that leave can still be used on the day of a Monthly last-day reset and that only the unused rest lapses. Leave type LP-RDT-02 gives employee Evan 2 days on the 1st of every month (Prorate Accrual not ticked), resets Monthly on the Last Day with Carry Forward 0 %, and Evan has 1 day of approved leave on Mon 30-Nov-2026, the reset date. The 30-Nov leave must be accepted, and on Tue 01-Dec-2026 the ledger must show Leave Taken −1 on 30-Nov, 'Reset (Lapsed)' −1 on 30-Nov and +2 on 01-Dec, with a balance of 2.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\n\nTest data: Evan. Monthly 2 on the 1st, Prorate not ticked. Reset Monthly on Last Day. Carry Forward 0 %. Apply 1 day for Mon 30-Nov-2026 and approve it.\n\nRule reference: LV-RST-03, EX-11\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Do not use the Time Machine in this case. On Sat 28-Nov-2026 open Leave → Apply Leave, switch to Admin View and pick Evan in 'Employee Name'.\n2. In 'Leave Type' choose LP-RDT-02 and note 'Available Leave'. Set 'Start Date' and 'End Date' to Mon 30-Nov-2026, duration Full Day, type 'Leave on reset date' in 'Reason' and click 'Submit'. Read the message shown.\n3. Open Leave → Leave Status and click 'Switch to Admin View'. Click Evan's leave of type LP-RDT-02 dated 30-Nov-2026 to open 'Review Leave Request'. Click 'Approve' and confirm. Read the 'Leave Status' of the leave in the list.\n4. On Tue 01-Dec-2026 open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-02, 'Employee' = Evan, the date range 01-Nov-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n5. Read the 'Leave Taken' line dated 30-Nov-2026, the 'Reset (Lapsed)' line dated 30-Nov-2026 and the credit line dated 01-Dec-2026: note the amount on each and whether each stands before the 'Current Date' line. Note the balance on the 'Current Date' line.\n6. Open Leave → Leave Balance, switch to Admin View and choose Evan as the employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RDT-02 row. Write the date and time of each reading in Executed On.",
+  "expected": "The 30-Nov leave is accepted (leave can be used on the reset date). Ledger: Leave Taken −1 on 30-Nov, 'Reset (Lapsed)' −1 on 30-Nov, +2 on 01-Dec. Balance 2.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

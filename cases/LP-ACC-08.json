@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-08",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks the 'Birth Month' choice in the 'Month' field of the Accrual row in Step 3 – Entitlement (LV-ACC-07). A leave type crediting 12 days yearly on day 1 of the Birth Month, with 'Prorate Accrual' not ticked, is given to an employee whose Date of Birth falls in June. In the ledger for 2027 the credit must be dated 01-Jun-2027, and there must be no credit in any other month.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nEmployee with Date of Birth set (birth month = June).\n\nTest data: Yearly 12, Month = Birth Month, day 1. Prorate not ticked.\n\nRule reference: LV-ACC-07",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ACC-08, 'Leave Code' = ACC08, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Birth Month accrual test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' set 'Count' = 0, 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Yearly', 'Day' = 1, 'Month' = Birth Month, 'No.of Leaves' = 12, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Yearly', 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', 'Percentage/Unit' = Percentage and 'Count' = 0. Leave 'Max Balance' at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Click 'Save', then 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee whose Date of Birth is in June in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n8. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACC-08, 'Employee' = the test employee born in June, 'Start Date' = 01-Jan-2027, 'End Date' = 31-Dec-2027, and click 'Generate Ledger'.\n9. Read the date and the 'Earned' figure of every credit line, including the forecast lines after the 'Current Date' line.",
+  "expected": "Credit dated 01-Jun-2027 (the birth month). No credit in any other month.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs an employee whose Date of Birth is in June; the Run-as Employee's birth month is not in the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:09"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-13",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks a rejection on a leave type with only 'HR' ticked as approver and a yearly balance of 12 given at once. The Employee applies for one day and HR rejects it with a reason. The rejection must be final and the day must go back to the balance.",
+  "preconditions": "Logins on US3: Admin, Employee and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers: HR only. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-APV-08, LV-STS-01, LV-CAN-01",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-13. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'HR only rejection test' in 'Reason' and click 'Submit'.\n3. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Click the Employee's LP-APV-13 leave to open 'Review Leave Request' and click 'Reject'. Type 'Rejected by HR for test' in 'Enter Reason For Rejection' and click 'Reject'.\n4. As HR, in Leave → Leave Status (Admin View) open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'. Then open Leave → Leave Balance, click 'Switch to Admin View', pick the Employee in 'Employee Name' and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-APV-13 row.",
+  "expected": "Rejected and final; the day goes back.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

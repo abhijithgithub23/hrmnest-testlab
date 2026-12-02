@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-01",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the default settings of Step 5 – Restrictions of the Advanced Leave Builder when a brand-new leave type is started, before anything on that step is touched. Weekends Between Leave Period and Holidays Between Leave Period must both start at 'Count as leave', 'While Applying Leave, Exceed Leave Balance' must start at 'Allow', and Half Day, Past Days, Future Days, Enable File Upload and every per-application limit must start unticked. 'This leave can be applied only on' and 'This leave cannot be taken together with' must start empty. Nothing is saved in this case.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-RES-04 (defaults)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Click the \"Restrictions\" text\n6. Record whether the \"Count as leave\" box is on as \"Weekends: Count as leave selected\"\n7. Record whether the \"Don't Count as leave\" box is on as \"Weekends: Don't Count selected\"\n8. Record whether the \"Don't Allow\" box is on as \"Exceed Leave Balance: Don't Allow selected\"\n9. Check that the \"Half Day\" box is off\n10. Check that the \"Past Days\" box is off\n11. Check that the \"Future Days\" box is off\n12. Check that the \"Enable File Upload\" box is off\n13. Check that the \"Maximum leave that can be availed per application\" box is off\n14. Check that the \"Minimum leave that can be availed per application\" box is off\n15. Check that the \"Maximum number of consecutive days of Leave allowed\" box is off\n16. Check that the \"Minimum gap (in days) between two applications\" box is off\n17. Check that the \"Maximum number of applications allowed within the specified period\" box is off\n18. Record the \"Date Type\" field as \"This leave can be applied only on\"\n19. Record the \"Leave Type\" field as \"This leave cannot be taken together with\"",
+  "expected": "Weekends Between Leave Period = Count as leave; Holidays Between Leave Period = Count as leave; Exceed Leave Balance = Allow; Half Day off; Past Days / Future Days off; Enable File Upload off; all per-application limits off; 'only on' none; 'cannot be taken together' none.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

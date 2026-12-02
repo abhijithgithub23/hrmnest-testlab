@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-07",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "Checks that a check-in on a Variable employee's off day creates no Unapproved leave. H-VAR has no shift on Wed 09-Dec-2026 in the published rota and checks in on that day anyway; an Attendance Policy with Full-Day / Half-Day thresholds applies. When read the next day there must be no Unapproved leave and no missing punch for 09-Dec.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR checks in on Wed 09-Dec (off day).\n\nRule reference: Manual 9",
+  "steps": "1. Open Attendance → Upload Attendance and load a check-in for H-VAR on 09-Dec-2026 (for example check-in 09:00, check-out 13:00). Read the message shown.\n2. On 10-Dec-2026 (the real date, or after a travel (agreed first) with the Time Machine to 10-Dec-2026), open Attendance → Attendance Status, set From and To = 09-Dec-2026, click 'Filter' and read H-VAR's row.\n3. Open Leave → Leave Status, click 'Switch to Admin View', filter on 'Leave Status' = Unapproved and 'Employee' = H-VAR, click 'Apply Filters' and check whether there is an Unapproved row for 09-Dec-2026.",
+  "expected": "No Unapproved leave and no missing punch for 09-Dec.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

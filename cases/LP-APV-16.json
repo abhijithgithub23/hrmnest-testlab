@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-16",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks a leave type with only 'Supervisor' ticked as approver when the applying employee has no Reporting Manager (ruling N163, LV-WF-11). The leave type gives a yearly balance of 12 at once, and an employee with no Reporting Manager applies for one day. The leave must not get stuck: HR or Admin must be able to see it and approve it, and the status must become Approved.",
+  "preconditions": "Logins on US3: Admin, Employee and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA second saved Employee login whose employee has no Reporting Manager.\n\nTest data: Approvers: Supervisor only. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). An employee with NO Reporting Manager applies 1 day.\n\nRule reference: LV-WF-11 (ruling N163)",
+  "steps": "1. Log in as Employee. Use the second Employee login, whose employee has no Reporting Manager. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-16. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'No Reporting Manager test' in 'Reason' and click 'Submit'. Open Leave → Leave Status and read the 'Leave Status' of the leave.\n3. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Find the LP-APV-16 leave of the employee with no Reporting Manager and note whether it is shown.\n4. Click the leave to open 'Review Leave Request', click 'Approve' and confirm. Read the message shown.\n5. As HR, in Leave → Leave Status (Admin View) open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'.",
+  "expected": "The leave is not stuck: HR or Admin can see and approve it. Status Approved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

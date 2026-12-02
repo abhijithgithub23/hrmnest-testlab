@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-POL-06",
+  "module": "Leave",
+  "feature": "Leave policy – Save, delete & expiry",
+  "scenario": "Checks shortening the 'Validity To' date of a leave type that already has leave applied after the new date. Leave type LP-POL-06 has Validity To blank and the test employee has an approved 2-day leave from 15-Mar-2027; the leave type is then edited to Validity To 28-Feb-2027. The 15-Mar-2027 leave must become Cancelled (with a cancellation line), Leaves Applied must go down by 2 and the balance must go back up.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Validity To blank. Approved leave on 15-Mar-2027 (2 days). Edit the leave type: Validity To = 28-Feb-2027.\n\nRule reference: LV-POL-10",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View, pick the test employee and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-POL-06 row.\n2. Open Organization → Leave Policy and click the edit (pencil) icon on the LP-POL-06 row. On Step 1 – Basic Information set 'Validity To' = 28-Feb-2027 and leave every other field as it is.\n3. Click 'Next' through Step 2 – Levels of Approval, Step 3 – Entitlement and Step 4 – Applicable to without changing anything, and on Step 5 – Restrictions click 'Submit'. Read the message shown.\n4. Open Leave → Leave Status and click 'Switch to Admin View'. Find the test employee's LP-POL-06 leave of 15-Mar-2027 and read its 'Leave Status'.\n5. Open Leave → Leave Balance, switch to Admin View, pick the test employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-POL-06 row.\n6. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-POL-06, the test employee as 'Employee', from 01-Jan-2027 to 31-Mar-2027, click 'Generate Ledger' and read the lines for the 15-Mar-2027 leave, including any cancellation line.",
+  "expected": "The 15-Mar-2027 leave is Cancelled (cancellation line); Applied goes down by 2 and the balance goes back up.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs an approved 2-day leave on 15-Mar-2027 before the edit; approval needs a Supervisor/HR login, which the step runner does not have. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

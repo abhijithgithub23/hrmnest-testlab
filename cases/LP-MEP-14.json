@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-MEP-14",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Several periods",
+  "scenario": "Checks that Step 3 – Entitlement of the Advanced Leave Builder treats the same waiting period written in different units as an overlap. Period 2 is set to 12 Months from joining and period 3 to 1 Year from joining, which is the same start date. The form must refuse the overlap with a clear message.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Period 2: 12 Months from joining. Period 3: 1 Year from joining.\n\nRule reference: LV-MEP-05",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-MEP-14 {random}\" in the \"Leave Name\" field\n6. Enter \"MEP14{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Same waiting period in different units test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Year(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Add Another Entitlement Period\" button\n23. Enter \"12\" in the \"Count\" field\n24. Choose \"Month(s)\" in the \"Unit\" field\n25. Choose \"Date of Joining\" in the \"Status\" field\n26. Choose \"1\" in the \"Day\" field\n27. Choose \"January\" in the \"Month\" field\n28. Enter \"12\" in the \"No.of Leaves\" field\n29. Choose \"31\" in the 2nd \"Day\" field\n30. Choose \"December\" in the 2nd \"Month\" field\n31. Click the \"Save\" button\n32. Click the \"Add Another Entitlement Period\" button\n33. Enter \"1\" in the \"Count\" field\n34. Choose \"Year(s)\" in the \"Unit\" field\n35. Choose \"Date of Joining\" in the \"Status\" field\n36. Choose \"1\" in the \"Day\" field\n37. Choose \"January\" in the \"Month\" field\n38. Enter \"12\" in the \"No.of Leaves\" field\n39. Choose \"31\" in the 2nd \"Day\" field\n40. Choose \"December\" in the 2nd \"Month\" field\n41. Click the \"Save\" button\n42. Record the last message as \"message after saving period 3\"\n43. Check that \"Entitlement 3\" is not visible\n44. Click the \"Next\" button\n45. Record the last message as \"message after Next\"\n46. Record whether \"Marital Status\" is visible as \"builder moved on to Applicable to\"\n47. Open /app/organization/leavepolicy\n48. Enter \"LP-MEP-14 {random}\" in the \"Search by Name and Press Enter\" field\n49. Press Enter\n50. Check that the name \"LP-MEP-14 {random}\" is not visible",
+  "expected": "The form refuses the overlap with a clear message.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-17",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks the frequency lists offered in the entitlement period form on Step 3 – Entitlement of the Advanced Leave Builder. The 'Accrual' list must offer Yearly, One Time, Monthly, Half Yearly, Triannually, Quarterly, Bi-Monthly, Semi-Monthly, Bi-Weekly and Weekly; the 'Reset' list must NOT offer One Time (LV-RST-01); and the 'Month' list must offer Joining Month, Policy Month and Birth Month. Only the lists are read; nothing is saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: LV-ACC-01, LV-RST-01\n\nRemarks: Tooltips on each frequency are NOT BUILT (LV-ACC-01) (not built yet).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-17 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC17{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Frequency lists test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Search for \"One Time\" in the \"Accrual\" field and choose it\n14. Search for \"Monthly\" in the \"Accrual\" field and choose it\n15. Search for \"Half Yearly\" in the \"Accrual\" field and choose it\n16. Search for \"Triannually\" in the \"Accrual\" field and choose it\n17. Search for \"Quarterly\" in the \"Accrual\" field and choose it\n18. Search for \"Bi-Monthly\" in the \"Accrual\" field and choose it\n19. Search for \"Semi-Monthly\" in the \"Accrual\" field and choose it\n20. Search for \"Bi-Weekly\" in the \"Accrual\" field and choose it\n21. Search for \"Weekly\" in the \"Accrual\" field and choose it\n22. Search for \"Yearly\" in the \"Accrual\" field and choose it\n23. Search for \"Joining Month\" in the \"Month\" field and choose it\n24. Search for \"Policy Month\" in the \"Month\" field and choose it\n25. Search for \"Birth Month\" in the \"Month\" field and choose it\n26. Record the options of the \"Reset\" field as \"Reset frequency options (must not include One Time)\"",
+  "expected": "Accrual offers: Yearly, One Time, Monthly, Half Yearly, Triannually, Quarterly, Bi-Monthly, Semi-Monthly, Bi-Weekly, Weekly. Reset must NOT offer One Time (LV-RST-01). Month list offers Joining Month, Policy Month, Birth Month.",
+  "priority": "P3",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

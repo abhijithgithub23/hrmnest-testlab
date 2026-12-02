@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-18",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks a Monthly credit on a 'Weeks x weekly contract hours' policy. The policy credits 0.5 weeks every month and the test employee has Contract Hours 40. Each monthly credit must be +20.00 hours (0.5 × 40).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Monthly 0.5 weeks; Contract 40.\n\nRule reference: Manual 8.2",
+  "steps": "1. Open Employee Profile → Active Employee, open the test employee for this case and on the 'Shift Preferences' tab read 'Contract Hours' (it must be 40).\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-18, 'Employee' = that employee, from the policy's 'Validity From' date to a date at least two monthly credits later (forecast lines count), and click 'Generate Ledger'.\n3. Read the date, the 'Earned' figure and the balance on two credit lines in a row.",
+  "expected": "+20.00 each month.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee with Contract Hours 40 from the Test Data sheet (no Test Lab test-data value) and the Leave Ledger's forecast credit lines. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:10"
+}

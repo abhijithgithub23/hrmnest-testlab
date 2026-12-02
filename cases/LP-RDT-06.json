@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-06",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks, on the real date and with no Time Machine, that leave carried with 'Carry Forward with expiry' expires on its real expiry date. Leave type LP-RDT-06 gives employee Evan Yearly 12 on 1 January (Prorate Accrual not ticked), resets Yearly on the Last Day of August, and carries 50 % with Max Limit 0, expiring after 3 months; Evan has taken no leave. The expiry date is 31-Aug + 3 months = 30-Nov-2026 (November has no 31st, so the month's last day), and on Tue 01-Dec-2026 a 'Carry Forward Expiration' line of −6 dated 30-Nov must be a real ledger line, leaving a balance of 0.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\n\nTest data: Evan. Validity From 01-Jan-2026. Yearly 12 on 1 January, Prorate not ticked. Reset Yearly on Last Day of August. Carry Forward with expiry: 50 %, Max Limit 0, expires after 3 months. No leave taken.\n\nRule reference: LV-CF-06, LV-STS-04\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Do not use the Time Machine in this case. On Sat 28-Nov-2026 open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-06, 'Employee' = Evan, the date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n2. Check the set-up before the real date: read the credit line on 01-Jan-2026 (expected +12), the 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines on 31-Aug-2026 (expected 6 carried and 6 lapsed) and the balance on the 'Current Date' line (expected 6). Note whether a 'Carry Forward Expiration' line dated 30-Nov-2026 is listed after 'Current Date' as a forecast.\n3. On Tue 01-Dec-2026 open Organization → Leave Policy → Leave Ledger again, choose the same 'Leave Type' (LP-RDT-06), 'Employee' (Evan) and date range (01-Jan-2026 to 31-Dec-2026), and click 'Generate Ledger'.\n4. Read the 'Carry Forward Expiration' line: note its date, its amount and whether it now stands before the 'Current Date' line. Note the balance on the 'Current Date' line. Write the date and time of each reading in Executed On.",
+  "expected": "Expiry date = 31-Aug + 3 months = 30-Nov-2026 (November has no 31st, so the month's last day, as in ruling N211). On 01-Dec: 'Carry Forward Expiration' −6 dated 30-Nov is a real line; balance 0.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

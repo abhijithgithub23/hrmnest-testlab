@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-OB-02",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Opening Balance",
+  "scenario": "Checks when the opening balance (the box labelled 'Max Balance' in Step 3 – Entitlement of the Advanced Leave Builder) is given if the leave type's 'Validity From' is later than the employee's joining date. The leave type has 'Validity From' = 01-Oct-2026, an opening balance of 3 and a Yearly credit of 12 with 'Prorate Accrual' not ticked, for a test employee who joined 05-Aug-2026. The 'Opening Balance' line of +3 must be dated 01-Oct-2026, and nothing may appear on 05-Aug-2026, because no leave is ever given before 'Validity From'.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 05-Aug-2026. Validity From = 01-Oct-2026. Opening balance 3. Yearly 12, Prorate not ticked.\n\nRule reference: LV-OB-01, LV-TYP-08",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-OB-02 {random}\" in the \"Leave Name\" field\n6. Enter \"OB02{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Opening balance on Validity From test\" in the \"Description\" field\n9. Pick the date \"01/10/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Enter \"0\" in the \"Max Limit\" field\n23. Enter \"3\" in the \"Max Balance\" field\n24. Untick the \"Prorate Accrual\" box\n25. Click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"All\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Click the \"Next\" button\n38. Click the \"Submit\" button\n39. Check that the last message contains \"Leave Policy Added Successfully\"\n40. Open Organization → Leave Policy\n41. Click the \"Leave Ledger\" button\n42. Search for \"LP-OB-02 {random}\" in the \"Leave Type\" field and choose it\n43. Search for \"{data:Dana}\" in the \"Employee\" field and choose it\n44. Pick the date \"01/01/2026\" in the \"Start Date\" field\n45. Pick the date \"31/12/2026\" in the \"End Date\" field\n46. Click the \"Generate Ledger\" button\n47. Wait 15 seconds\n48. Check that \"TOTAL EARNED\" is visible\n49. Check that the row with \"Opening Balance\" shows \"01 Oct 2026\"\n50. Remember \"Earned\" of the row with \"Opening Balance\" as \"opening\"\n51. Check that \"{opening}\" equals \"3\"\n52. Check that \"05 Aug 2026\" is not visible\n53. Finally:\n54. Open Organization → Leave Policy\n55. Enter \"LP-OB-02 {random}\" in the \"Search by Name and Press Enter\" field\n56. Press Enter\n57. If the name \"LP-OB-02 {random}\" is visible, click the 2nd icon in the row with \"LP-OB-02 {random}\"\n58. If the name \"LP-OB-02 {random}\" is visible, confirm the dialog",
+  "expected": "Opening Balance +3 dated 01-Oct-2026. Nothing on 05-Aug.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:18"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-30",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks that rejected and cancelled applications do not use up the 'Maximum number of applications allowed within the specified period' limit, set to 1 'Per' Month on leave type LP-RES-30. A leave on 07-Dec-2026 is rejected by the Supervisor (the Employee's Reporting Manager), then a leave on 09-Dec-2026 is applied and cancelled by the Employee, then a leave on 11-Dec-2026 is applied. The 09-Dec leave must be accepted after the rejection and the 11-Dec leave must be accepted after the cancellation, because only a pending or approved application uses up the limit.",
+  "preconditions": "Logins on US3: Admin, Employee and Supervisor (the Employee's Reporting Manager).\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Leave type with Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The type applies to the Employee. Branch weekend Sat–Sun. Maximum number of applications = 1 Per Month. 1-day leave on 07-Dec, then 09-Dec, then 11-Dec.\n\nRule reference: LV-RES-08\n\nRemarks: Seen on US3 3.10.4(20261120) on 01-Dec-2026: count box + 'Per' dropdown Week / Month / Year (moved from deferred LP-NB-07). The guide does not say which applications count; Zoho People counts only pending and approved ones. Record what the app does.",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave. In 'Leave Type' choose LP-RES-30, set 'Start Date' and 'End Date' = 07-Dec-2026, duration Full Day, type 'Limit test 07-Dec' in 'Reason', click 'Submit' and read the message shown.\n2. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-RES-30 leave of 07-Dec-2026 to open 'Review Leave Request', click 'Reject', type 'Limit test rejection' in 'Enter Reason For Rejection' and confirm.\n3. Log in as Employee. Open Leave → Apply Leave. In 'Leave Type' choose LP-RES-30, set 'Start Date' and 'End Date' = 09-Dec-2026, duration Full Day, type 'Limit test 09-Dec' in 'Reason', click 'Submit' and read the message shown.\n4. As Employee, open Leave → Leave Status, find the LP-RES-30 leave of 09-Dec-2026, cancel it and confirm the cancellation. Read its 'Leave Status'.\n5. As Employee, open Leave → Apply Leave. In 'Leave Type' choose LP-RES-30, set 'Start Date' and 'End Date' = 11-Dec-2026, duration Full Day, type 'Limit test 11-Dec' in 'Reason', click 'Submit' and read the message shown.",
+  "expected": "09-Dec is accepted after the rejection, and 11-Dec is accepted after the cancellation. Only a pending or approved application uses up the limit.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-MEP-16",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Several periods",
+  "scenario": "Checks a leave that spans the tenure date of a two-period leave type: it must be taken from the balance that includes the period-1 leave kept after the tenure date. The leave type is the one from LP-MEP-01, on which Dana has a balance of 12 in 2027 and reaches the tenure date on 05-Aug-2027; a 3-working-day leave from Wednesday 04-Aug-2027 to Friday 06-Aug-2027 is applied and approved. The 3 days must be accepted as one leave, the balance after the tenure date must be 9 (12 kept − 3), and the ledger must show 'Leave Taken' lines on 04, 05 and 06 Aug 2027.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nUses the leave type made in LP-MEP-01 (run LP-MEP-01 first); no new leave type is made for this case.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Leave type from LP-MEP-01 (Dana, balance 12 in 2027). Apply 04-Aug-2027 to 06-Aug-2027 (3 working days, Wed–Fri).\n\nRule reference: LV-MEP-02, LV-DAY-01",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and pick Dana. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the row of the leave type from LP-MEP-01 before travelling.\n2. Travel (agreed first) with the Time Machine to 01-Aug-2027.\n3. Open Leave → Apply Leave, switch to Admin View and pick Dana in 'Employee Name'. In 'Leave Type' choose the leave type from LP-MEP-01 and read 'Available Leave'. Set 'Start Date' = 04-Aug-2027 (Wednesday) and 'End Date' = 06-Aug-2027 (Friday), both Full Day. Read 'Number of Leaves' and 'Remaining Leave', type 'Leave across tenure date' in 'Reason' and click 'Submit'. Read the message shown.\n4. Open Leave → Leave Status and click 'Switch to Admin View'. Click Dana's leave of 04-Aug-2027 to 06-Aug-2027 to open 'Review Leave Request', click 'Approve' and confirm. Read the 'Leave Status' of the leave in the list.\n5. Travel (agreed first) with the Time Machine to 07-Aug-2027.\n6. Open Leave → Leave Balance, switch to Admin View and pick Dana. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the row of the leave type from LP-MEP-01.\n7. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = the leave type from LP-MEP-01, 'Employee' = Dana, from 01-Jan-2026 to 07-Aug-2027, and click 'Generate Ledger'. Read the 'Leave Taken' lines of 04, 05 and 06 Aug 2027, the 'Entitlement Transition' line of 05-Aug-2027 and the balance after each line.",
+  "expected": "The 3 days are accepted as one leave. Balance 9 after the tenure date (12 kept − 3). Leave Taken lines on 04, 05 and 06 Aug.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

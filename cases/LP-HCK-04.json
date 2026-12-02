@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HCK-04",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Checks on Submit",
+  "scenario": "Checks the 'Minimum gap (in days) between two applications' restriction on an hours policy, which is counted in days. The case's policy requires a gap of 2 days; H-FIX8 applies 2 hours on Mon 07-Dec-2026, then 2 hours on Tue 08-Dec, then 2 hours on Thu 10-Dec. The Tuesday application must be refused because the gap is only 1 day, and the Thursday application must be accepted.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Minimum gap 2 days. H-FIX8: 2 h on Mon 07-Dec; then 2 h on Tue 08-Dec; then on Thu 10-Dec.\n\nRule reference: Manual 4.3, 6.6\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HCK-04. Set 'Start Date' and 'End Date' = 07-Dec-2026, type 2 in 'Hours off on this day', type 'Gap test Mon' in 'Reason' and click 'Submit'. Read the message shown.\n3. Open Leave → Apply Leave again. Choose LP-HCK-04, set 'Start Date' and 'End Date' = 08-Dec-2026, type 2 in 'Hours off on this day', type 'Gap test Tue' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Apply Leave again. Choose LP-HCK-04, set 'Start Date' and 'End Date' = 10-Dec-2026, type 2 in 'Hours off on this day', type 'Gap test Thu' in 'Reason' and click 'Submit'. Read the message shown.\n5. Open Leave → Leave Status, filter on 'Leave Type' = LP-HCK-04 and click 'Apply Filters'. Read which dates were saved and their 'No of Leaves' and 'Leave Status'.",
+  "expected": "Tue refused (gap 1 day); Thu accepted.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (minimum-gap restriction must refuse the Tuesday application); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

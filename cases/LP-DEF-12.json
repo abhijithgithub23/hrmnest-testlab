@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-12",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of Findings Register item LV-MEP-04: test employee Evan's reset on the entitlement transition was skipped, and 12 days were carried although carry forward was 0 %. It uses the EX-12 set-up for Evan (joined 01-Jan-2026): period 1 Yearly 12 on 1 January, period 2 Yearly 18 on 1 January from one year after joining, 'Prorate Accrual' not ticked, no carry forward; one leave type resets on 31 December (the day before the tenure date) and a second resets on 1 January (the tenure date itself). In both, the reset must happen and nothing may be carried with 0 %.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-MEP-04\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-MEP-02, LP-MEP-04. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link. On Step 1 – Basic Information enter 'Leave Name' = LP-DEF-12, 'Leave Code' = DEF12, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Two periods Evan re-test, 'Validity From' = 01-Jan-2026. Click 'Next'. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n2. On Step 3 – Entitlement click 'Add Entitlement Period' (period 1). Set 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining. 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12. 'Reset' = Yearly, 'Day' = 31, 'Month' = December. 'Carry Forward': 'Percentage/Unit' = Percentage, 'Count' = 0. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period.\n3. Click 'Add Another Entitlement Period' (period 2). Set 'Effective After' 'Count' = 1, 'Unit' = Year(s), 'Status' = Date of Joining. 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 18. 'Reset' = Yearly, 'Day' = 31, 'Month' = December. 'Carry Forward': 'Percentage/Unit' = Percentage, 'Count' = 0. Leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n4. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Evan's branch in 'Branch'. Click 'Next'. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n5. Create a second leave type the same way with 'Leave Name' = LP-DEF-12B, 'Leave Code' = DEF12B, identical in every value except that both periods use 'Reset' = Yearly, 'Day' = 1, 'Month' = January (the tenure date). Click 'Submit' and read the message.\n6. Note Evan's LP-DEF-12 and LP-DEF-12B balances on Leave → Leave Balance (Admin View, pick Evan). Travel (agreed first) with the Time Machine to 02-Jan-2027.\n7. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-DEF-12, 'Employee' = Evan, 'Start Date' = 01-Jan-2026 and 'End Date' = 31-Jan-2027, and click 'Generate Ledger'. Read every line dated 31-Dec-2026 and 01-Jan-2027 (reset, carry forward, lapse, transition and credit lines, with their figures) and the balance after them.\n8. Generate the same ledger for 'Leave Type' = LP-DEF-12B and read the lines dated 31-Dec-2026 and 01-Jan-2027 the same way. Record the build number shown in the app.",
+  "expected": "The reset happens; nothing is carried with 0 %.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

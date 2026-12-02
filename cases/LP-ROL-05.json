@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-05",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks the limit on the role permission 'Apply for someone else' (section 6 of the Leave Reference Guide): a Reporting Manager may apply leave only for their own team. Logged in as Supervisor, the employee picker on Apply Leave must not offer an employee who does not report to this Supervisor.",
+  "preconditions": "Logins on US3: Supervisor.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Log in as Supervisor. Open Leave → Apply Leave and click 'Switch to Admin View' (if it is offered).\n2. Open the 'Employee Name' list and type the name of an employee whose Reporting Manager is NOT this Supervisor (an employee outside their team).\n3. Note whether that employee is offered in the list, and note which employees the list does offer.",
+  "expected": "That employee is not offered.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

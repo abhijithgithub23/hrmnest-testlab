@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-06",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks 'While Applying Leave, Exceed Leave Balance' = Don't Allow on an hours policy when the Employee applies for more than the balance. The Employee has a balance of 10 hours and applies Mon 07-Dec to Tue 08-Dec-2026, which costs 16 hours. The application must be refused with the 'insufficient balance' message and nothing must be taken from the balance.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Balance 10, Don't Allow; Mon 07 – Tue 08-Dec (16 h).\n\nRule reference: Manual 6.6, 12 ex. 11",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-06 (hours)' row; note them.\n2. Open Leave → Apply Leave. In 'Leave Type' choose LP-HBD-06. Set 'Start Date' = 07-Dec-2026 and 'End Date' = 08-Dec-2026. Read 'Available Leave (hours)', 'Hours charged' and 'Remaining Leave (hours)'.\n3. Type 'Over the balance' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Leave Status and check whether any LP-HBD-06 application was saved for 07-Dec to 08-Dec-2026.\n5. Open Leave → Leave Balance and read 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-06 (hours)' row again.",
+  "expected": "\"insufficient balance\". Nothing taken.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (Exceed Leave Balance = Don't Allow must refuse 16 h on a 10 h balance); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

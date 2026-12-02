@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-12",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks the cost of a leave day on an hours policy (Unit = Hours) when a Variable (roster) employee has two separate shifts on the same day. Test employee H-VAR has 09:00–11:00 and 23:00–01:00 on Fri 11-Dec-2026, and a one-day leave on that date is entered. 'Hours charged' must show 4 (2 + 2): the two shifts are added and the gap between them is not counted, so 16 would be wrong.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR, Fri 11-Dec (09:00–11:00 and 23:00–01:00).\n\nRule reference: Manual 5.2 rule 2\n\nRemarks: Re-checks 26-Nov Bug 12 (the 2 h gap between two shifts was charged).",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'. (The Employee's own Apply Leave form gives the same figure and may be used instead.)\n2. In 'Leave Type' choose LP-HDC-12. Set 'Start Date' and 'End Date' to Fri 11-Dec-2026 and leave 'Hours off on this day' empty.\n3. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it. Do not click 'Submit'.",
+  "expected": "4 (2 + 2), not 16",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

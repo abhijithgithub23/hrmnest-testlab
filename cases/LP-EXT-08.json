@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-08",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that an employee's exit date cannot be back-dated. On any employee's profile the exit date is set to yesterday and saved. The save must be refused with a clear message, because only today or a later date is accepted (ruling N219).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\n\nTest data: Any employee. Try exit date = yesterday.\n\nRule reference: LV-EMP-01 (N219)",
+  "steps": "1. Open the profile of any test employee and go to the exit date field.\n2. Set the exit date to yesterday's date and save.\n3. Read the message shown and check whether the exit date was saved.",
+  "expected": "Refused with a clear message. Only today or a later date is accepted (ruling N219).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Sets an exit date on an employee profile (Separation tab, not mapped for the step runner); if the back-dated date were accepted it would exit a real employee, so it needs a chosen throw-away employee. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:11"
+}

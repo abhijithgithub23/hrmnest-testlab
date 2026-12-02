@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-02",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks that the 'Applicable to' tab of the Advanced Leave Builder leaves out an employee whose Branch does not match. Leave type LP-ELG-02 (Yearly 12, No Prorate) applies to Gender = Female, Branch = Kochi and Chennai and every Marital Status value; the test employee is a woman in the Bangalore branch. Although her gender matches, her branch does not, so the leave type must not be listed on her Leave Balance and must not be offered to her on Apply Leave.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nEmployee: Female, branch Bangalore.\n\nTest data: Applicable to: Gender = Female, Branch = Kochi and Chennai, Marital Status = all values. Yearly 12, No Prorate.\n\nRule reference: LV-ELG-01",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and choose the test employee (Female, branch Bangalore). Read the 'Leave Type' column of every row and note whether LP-ELG-02 is listed.\n2. Open Leave → Apply Leave, switch to Admin View and pick the same employee in 'Employee Name'. Open the 'Leave Type' list and note whether LP-ELG-02 is offered. Do not submit anything.",
+  "expected": "The leave type is not listed. It is not offered on Apply Leave.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a female employee in a branch outside Kochi / Chennai, checked from Admin's Leave Balance; no such employee is in the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-PRO-17",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Proration",
+  "scenario": "Checks that rounding switched off in the 'Advanced' panel of 'Prorate Accrual' stays off after the leave type is saved. Leave type LP-PRO-17 is saved with 'Prorate Accrual' ticked, mode 'Start of Policy' and 'Round to' unticked, then reopened for editing. 'Round to' must still be unticked; if it has silently returned to Maximum/Day, that is a defect.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Prorate ticked, Start of Policy, Round Off switched off.\n\nRule reference: LV-RND-04",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-PRO-17 {random}\" in the \"Leave Name\" field\n6. Enter \"PRO17{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Round Off off persists\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. If \"Add Entitlement Period\" is visible, click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Tick the \"Accrual\" box\n17. Choose \"1\" in the \"Day\" field\n18. Choose \"January\" in the \"Month\" field\n19. Enter \"12\" in the \"No.of Leaves\" field\n20. Tick the \"Reset\" box\n21. Choose \"Last Day\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Enter \"0\" in the 2nd \"Count\" field\n24. Enter \"0\" in the \"Max Limit\" field\n25. Tick the \"Prorate Accrual\" box\n26. Click the \"Advanced\" text\n27. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n28. Untick the \"Round to\" box\n29. Click the \"Submit\" button\n30. If the exact text \"Save\" is visible, click the \"Save\" button\n31. Click the \"Next\" button\n32. Choose \"All\" in the \"Gender\" field\n33. Choose \"Single\" in the \"Marital Status\" field\n34. Choose \"Married\" in the \"Marital Status\" field\n35. Choose \"Divorced\" in the \"Marital Status\" field\n36. Choose \"Widowed\" in the \"Marital Status\" field\n37. Choose \"separated\" in the \"Marital Status\" field\n38. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n39. Choose \"Civil Union\" in the \"Marital Status\" field\n40. Choose \"Other\" in the \"Marital Status\" field\n41. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n42. Click the \"Next\" button\n43. Click the \"Submit\" button\n44. Check that the last message contains \"Leave Policy Added Successfully\"\n45. Open Organization → Leave Policy\n46. Enter \"LP-PRO-17 {random}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Click the 1st icon in the row with \"LP-PRO-17 {random}\"\n49. Click the \"Entitlement\" text\n50. Click the \"Edit Entitlement 1\" text\n51. Click the \"Advanced\" text\n52. Check that the \"Round to\" box is off\n53. Finally:\n54. Sign in as Admin\n55. Open Organization → Leave Policy\n56. Enter \"LP-PRO-17 {random}\" in the \"Search by Name and Press Enter\" field\n57. Press Enter\n58. Click the 2nd icon in the row with \"LP-PRO-17 {random}\"\n59. Confirm the dialog",
+  "expected": "Round Off is still off after saving. (If it has silently returned to Maximum/Day, that is a defect.)",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

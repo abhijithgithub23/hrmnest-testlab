@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HPS-01",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Policy set-up",
+  "scenario": "Checks how the 'Unit' field on Step 1 – Basic Information of the Advanced Leave Builder looks when a brand-new leave policy is opened. A new policy must start with 'Unit' = Days, and the two fields that belong only to hours policies, 'Entitlement in hours' and 'Working days per week', must not be shown until Hours is chosen. Nothing is saved in this case.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: Manual 4.1",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Check that the \"Days\" box is on\n6. Check that \"Entitlement in hours\" is not visible\n7. Check that \"Working days per week\" is not visible",
+  "expected": "Unit = Days. 'Entitlement in hours' and 'Working days per week' are not shown.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:36"
+}

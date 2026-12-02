@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-02",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks that leave carried forward stays in the balance and that the next yearly credit is added on top of it. This case continues LP-CF-01: the test employee who joined 05-Aug-2026 holds 6 carried days after the 01-May-2027 reset of that leave type (Yearly 12 on 1 January). On 01-Jan-2028 the +12 credit must be added to the 6 carried, giving 18.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nUses the leave type made in LP-CF-01 (run LP-CF-01 first); no new leave type is made for this case.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Continue LP-CF-01.\n\nRule reference: LV-CF-04 (EX-08)",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and pick the test employee who joined 05-Aug-2026. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the row of the leave type from LP-CF-01 before travelling.\n2. Travel (agreed first) with the Time Machine to 02-Jan-2028.\n3. Open Leave → Leave Balance again, switch to Admin View and pick the same employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the row of the leave type from LP-CF-01.",
+  "expected": "01-Jan-2028: +12 added to the 6 carried → 18.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

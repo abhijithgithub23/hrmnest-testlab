@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAP-19",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Apply Leave screen",
+  "scenario": "Checks that the approver sees the leave in hours when opening an hours-policy (Unit = Hours) application. Test employee H-FIX8 has an 8-hour leave applied, and the Supervisor (H-FIX8's Reporting Manager) opens it in 'Review Leave Request'. The Projected Leave Balance card must show '8 Hours Requested', with Current Balance and After Approval shown to 2 decimals.",
+  "preconditions": "Logins on US3: Admin and Supervisor.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-FIX8 applies 8 h; the Reporting Manager opens it.\n\nRule reference: Manual 6.1",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. In 'Leave Type' choose LP-HAP-19, set 'Start Date' and 'End Date' to Wed 09-Dec-2026 and leave 'Hours off on this day' empty (the whole 8-hour shift).\n2. Type 'Approver view test' in 'Reason', click 'Submit' and read the message shown.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click H-FIX8's LP-HAP-19 leave of 09-Dec-2026 to open 'Review Leave Request'.\n4. Read the Projected Leave Balance card: the requested-hours line, 'Current Balance' and 'After Approval', and note each exactly as shown. Close the window without approving or rejecting.",
+  "expected": "Projected Leave Balance card: '8 Hours Requested', Current Balance and After Approval to 2 decimals.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-14",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that an overnight shift is charged to the date it starts on an hours policy (Unit = Hours). Test employee H-VAR has the night shift 20:00–08:00 starting Thu 10-Dec-2026, and split shifts of its own on Fri 11-Dec-2026. A leave on Thu 10-Dec must show 'Hours charged' = 12, and a leave on Fri 11-Dec alone must show 4 (its own split shifts only), with none of Thursday's night shift counted on Friday.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR: Thu 10-Dec 20:00–08:00. Apply Thu 10-Dec; then apply Fri 11-Dec alone.\n\nRule reference: Manual 5.2 rule 2",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'. (The Employee's own Apply Leave form gives the same figures and may be used instead.)\n2. In 'Leave Type' choose LP-HDC-14. Set 'Start Date' and 'End Date' to Thu 10-Dec-2026 and leave 'Hours off on this day' empty.\n3. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it as the Thursday figure.\n4. Change 'Start Date' and 'End Date' to Fri 11-Dec-2026, leave 'Hours off on this day' empty, wait for the form to recalculate and read 'Hours charged'. Note it as the Friday figure. Do not click 'Submit'.",
+  "expected": "Thu 10-Dec = 12. Fri 11-Dec = 4 (its own split shifts only; none of Thursday's night shift).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

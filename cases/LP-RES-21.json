@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-21",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the 'This leave can be applied only on' = 'Date of Birth' restriction on Step 5 – Restrictions of leave type LP-RES-21. The test employee has a Date of Birth set. A leave on any other date must be refused with exactly \"This leave can be applied only on your date of birth.\", and a leave on the employee's birthday must be accepted; the birthday repeats every year.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nEmployee with Date of Birth set.\n\nTest data: Leave type with Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The type applies to the Employee. Branch weekend Sat–Sun. This leave can be applied only on = Date of Birth. Apply (a) a non-birthday date; (b) the birthday.\n\nRule reference: LV-RES-09, LV-APP-12 #11\n\nRemarks: Date of Exit must be removed from this list (NOT BUILT) (not built yet).",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick the test employee (the one with Date of Birth set) in 'Employee Name'.\n2. In 'Leave Type' choose LP-RES-21. Set 'Start Date' and 'End Date' to the next working day that is not the employee's birthday, duration Full Day. Type 'Birthday leave (a)' in 'Reason', click 'Submit' and read the message shown, word for word.\n3. Open Leave → Apply Leave again in Admin View with the same employee. In 'Leave Type' choose LP-RES-21. Set 'Start Date' and 'End Date' to the employee's next birthday (the day and month of their Date of Birth in the coming year), duration Full Day. Type 'Birthday leave (b)' in 'Reason', click 'Submit' and read the message shown.",
+  "expected": "(a) refused: \"This leave can be applied only on your date of birth.\" (b) accepted.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the Employee's next birthday as a date; no test-data value or step gives the Date of Birth as a pickable date. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:10"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-14",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks that the Admin can convert an attendance Unapproved day into hours leave on the case's hours policy. Test employee H-FIX8 has an Unapproved full day and an Unapproved half day (from days without check-in under the Attendance Policy). Approving the full day as the hours policy must create an 8-hour leave and take 8 hours from the balance; approving the half day must create a 4-hour leave.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAttendance gives H-FIX8 an Unapproved day (no check-in on a working day).\n\nTest data: H-FIX8, Unapproved full day; and another Unapproved half day.\n\nRule reference: Manual 7",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HBD-14 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance' and note them.\n2. Open Leave → Leave Status and click 'Switch to Admin View'. Click the filter (funnel), set 'Leave Status' = Unapproved and 'Employee' = H-FIX8, and click 'Apply Filters'. Note the full-day Unapproved row ('No of Leaves' 1) and the half-day Unapproved row ('No of Leaves' 0.5) and their dates.\n3. Click the full-day Unapproved row to open 'Review Leave Request'. In the leave type picker choose LP-HBD-14, click 'Approve' and confirm. Read the message shown.\n4. In Leave → Leave Status (Admin View, filter 'Employee' = H-FIX8, 'Leave Type' = LP-HBD-14) read the 'No of Leaves' and 'Leave Status' of the leave for that date. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-14 (hours)' row.\n5. Back in Leave → Leave Status (Admin View, filter 'Leave Status' = Unapproved, 'Employee' = H-FIX8), click the half-day Unapproved row to open 'Review Leave Request'. Choose LP-HBD-14 in the leave type picker, click 'Approve' and confirm. Read the message shown.\n6. Read the 'No of Leaves' of the new LP-HBD-14 leave for the half-day date in Leave → Leave Status, then read 'Leaves Applied' and 'Leave Balance' on the 'LP-HBD-14 (hours)' row in Leave → Leave Balance.",
+  "expected": "Full day → 8 h leave, balance -8. Half day → 4 h.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs Unapproved attendance days (a full day and a half day) for H-FIX8 from the Attendance Policy; these are past attendance data the step runner cannot create. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

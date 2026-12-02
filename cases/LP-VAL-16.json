@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-16",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the 'Allow request for' day limits on Step 5 – Restrictions of the Advanced Leave Builder when a negative number is entered. First 'Past Days' is ticked with −3 days, then 'Future Days' is ticked with −3 days. Each time 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Allow request for: Past Days −3; then Future Days −3.\n\nRule reference: LV-RES-06, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-16 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL16{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Tick the \"Past Days\" box\n35. Enter \"-3\" in the \"Past\" field\n36. Click the \"Submit\" button\n37. Record the last message as \"message after Submit (Past -3)\"\n38. Check that the last message does not contain \"Success\"\n39. Untick the \"Past Days\" box\n40. Tick the \"Future Days\" box\n41. Enter \"-3\" in the \"Next\" field\n42. Click the \"Submit\" button\n43. Record the last message as \"message after Submit (Future -3)\"\n44. Check that the last message does not contain \"Success\"\n45. Open /app/organization/leavepolicy\n46. Enter \"LP-VAL-16 {random}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Check that the name \"LP-VAL-16 {random}\" is not visible\n49. Finally:\n50. Open /app/organization/leavepolicy\n51. Enter \"LP-VAL-16 {random}\" in the \"Search by Name and Press Enter\" field\n52. Press Enter\n53. If the name \"LP-VAL-16 {random}\" is visible, click the 2nd icon in the row with \"LP-VAL-16 {random}\"\n54. If the name \"LP-VAL-16 {random}\" is visible, confirm the dialog",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

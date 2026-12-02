@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-08",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks a leave type with only 'Supervisor' ticked on Step 2 – Levels of Approval of the Advanced Leave Builder, with a yearly balance of 12 given at once. The Employee applies for one day and the Supervisor (the Employee's Reporting Manager) approves it. The leave must become 'Approved' straight after the Supervisor's approval, with no HR step.",
+  "preconditions": "Logins on US3: Admin, Employee and Supervisor (the Employee's Reporting Manager).\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers: Supervisor only. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-APV-08, LV-WF-02",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-08. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Supervisor only approval test' in 'Reason' and click 'Submit'.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-APV-08 leave to open 'Review Leave Request', click 'Approve' and confirm.\n4. As Supervisor, in Leave → Leave Status open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'. Click the leave to open 'Review Leave Request' and read the approval details, noting whether any HR step is still waiting.",
+  "expected": "Approved straight after the manager approves. No HR step.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:36"
+}

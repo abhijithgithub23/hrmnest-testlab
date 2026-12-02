@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-18",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks 'Current Accrual' in the 'Accrual Status' field of Step 3 – Entitlement, which credits at the start of the current period (LV-ACC-08). A leave type crediting 12 days yearly on 1 January, with Prorate Accrual ticked (Start of Policy, by months) and 'Round to' switched off, is given to a test employee who joined 15-Mar-2026. The employee must be credited on 15-Mar-2026 for the current period: March to December, 10 months, 12 × 10/12 = 10.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 15-Mar-2026. Yearly 12 on 1 Jan, Current Accrual, Prorate ticked, Start of Policy by months, no rounding.\n\nRule reference: LV-ACC-08\n\nRemarks: 'Next Accrual' is NOT BUILT (LV-NB-03) (not built yet).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-18 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC18{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Current Accrual test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"Current Accrual\" in the \"Current Accrual\" field\n20. Choose \"Last Day\" in the 2nd \"Day\" field\n21. Choose \"December\" in the 2nd \"Month\" field\n22. Enter \"0\" in the 2nd \"Count\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"Start of Policy\" in the \"Start of Policy\" field\n25. Click the \"Advanced\" text\n26. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n27. Untick the \"Round to\" box\n28. Click the \"Submit\" button\n29. If the exact text \"Save\" is visible, click the \"Save\" button\n30. Click the \"Next\" button\n31. Choose \"All\" in the \"Gender\" field\n32. Choose \"Single\" in the \"Marital Status\" field\n33. Choose \"Married\" in the \"Marital Status\" field\n34. Choose \"Divorced\" in the \"Marital Status\" field\n35. Choose \"Widowed\" in the \"Marital Status\" field\n36. Choose \"separated\" in the \"Marital Status\" field\n37. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n38. Choose \"Civil Union\" in the \"Marital Status\" field\n39. Choose \"Other\" in the \"Marital Status\" field\n40. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n41. Click the \"Next\" button\n42. Click the \"Submit\" button\n43. Check that the last message contains \"Leave Policy Added Successfully\"\n44. Open Organization → Leave Policy\n45. Click the \"Leave Ledger\" button\n46. Search for \"LP-ACC-18 {random}\" in the \"Leave Type\" field and choose it\n47. Search for \"{data:Joiner 15-Mar}\" in the \"Employee\" field and choose it\n48. Pick the date \"01/01/2026\" in the \"Start Date\" field\n49. Pick the date \"31/12/2026\" in the \"End Date\" field\n50. Click the \"Generate Ledger\" button\n51. Wait 15 seconds\n52. Check that \"TOTAL EARNED\" is visible\n53. Remember the sum of the \"Earned\" column of the rows with \"15 Mar 2026\" as \"credit1503\"\n54. Check that \"{credit1503}\" equals \"10\"\n55. Check that \"1\" rows show \"Accrual\"\n56. Finally:\n57. Sign in as Admin\n58. Open Organization → Leave Policy\n59. Enter \"LP-ACC-18 {random}\" in the \"Search by Name and Press Enter\" field\n60. Press Enter\n61. Click the 2nd icon in the row with \"LP-ACC-18 {random}\"\n62. Confirm the dialog",
+  "expected": "Credit on 15-Mar-2026 for the current period: Mar–Dec 10 months → 12 × 10/12 = 10.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:17"
+}

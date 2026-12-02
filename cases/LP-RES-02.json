@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-02",
+  "module": "Leave",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the 'While Applying Leave, Exceed Leave Balance' = 'Allow' restriction on Apply Leave. The leave type LP-RES-02 gives a Yearly credit of 3 days with No Prorate, so the Employee holds a balance of 3, and the Employee applies for 5 working days. The application must be accepted and the balance must go negative: Leave Balance must show Total Leave 3, Leaves Applied 5 and Leave Balance −2.",
+  "preconditions": "Logins on US3: Admin and Employee.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Yearly 3, No Prorate (balance 3). Exceed = Allow. Apply 5 working days.\n\nRule reference: LV-RES-03 (EX-14)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-RES-02 {random}\" in the \"Leave Name\" field\n6. Enter \"RES02{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Exceed balance allowed test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. If \"Add Entitlement Period\" is visible, click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Tick the \"Accrual\" box\n17. Choose \"1\" in the \"Day\" field\n18. Choose \"January\" in the \"Month\" field\n19. Enter \"3\" in the \"No.of Leaves\" field\n20. Tick the \"Reset\" box\n21. Choose \"31\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"No Prorate\" in the \"Start of Policy\" field\n25. If the exact text \"Save\" is visible, click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"All\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Click the \"Next\" button\n38. Click the \"Submit\" button\n39. Check that the last message contains \"Leave Policy Added Successfully\"\n40. Wait 60 seconds\n41. Sign in as Employee\n42. Open Leave → Apply Leave\n43. Choose \"LP-RES-02 {random}\" in the \"Leave Type\" field\n44. Pick the date \"{monday+7}\" in the \"Start Date\" field\n45. Pick the date \"{monday+11}\" in the \"End Date\" field\n46. Enter \"Exceed allow test\" in the \"Reason\" field\n47. Click the \"Submit\" button\n48. Check that the last message contains \"Leave submitted\"\n49. Open Leave → Leave Balance\n50. Check that \"Total Leave\" of the row with \"LP-RES-02 {random}\" shows \"3\"\n51. Check that \"Leaves Applied\" of the row with \"LP-RES-02 {random}\" shows \"5\"\n52. Check that \"Leave Balance\" of the row with \"LP-RES-02 {random}\" shows \"-2\"\n53. Finally:\n54. Sign in as Admin\n55. Open Leave → Leave Status\n56. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n57. If \"LP-RES-02 {random}\" is visible, click \"LP-RES-02 {random}\"\n58. If \"Review Leave Request\" is visible, click the \"Cancel\" button\n59. If \"Cancel Leave Request\" is visible, click the \"Cancel\" button\n60. Open Organization → Leave Policy\n61. Enter \"LP-RES-02 {random}\" in the \"Search by Name and Press Enter\" field\n62. Press Enter\n63. Click the 2nd icon in the row with \"LP-RES-02 {random}\"\n64. Confirm the dialog",
+  "expected": "Accepted. Total 3, Applied 5, Balance −2.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

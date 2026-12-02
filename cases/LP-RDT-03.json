@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RDT-03",
+  "module": "Leave",
+  "feature": "Leave policy – Real-date checks (no Time Machine)",
+  "scenario": "Checks, on the real date and with no Time Machine, that a Yearly credit scheduled for 1 December lands on that day. Leave type LP-RDT-03 gives Yearly 12 on Day 1, Month December, with Prorate Accrual not ticked, Reset Yearly on the Last Day of November and Carry Forward 0 %, for employee Evan. On Sat 28-Nov-2026 Evan's balance must be 0 (nothing for the part-period from January); on Tue 01-Dec-2026 a +12 credit dated 01-Dec-2026 must appear as a real ledger line, and Leave Balance, the ledger and Apply Leave's 'Available Leave' must all show 12.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nDo NOT use the Time Machine for this case: the point is to see the real overnight job work on the real date. Create the leave type on or before Sat 28-Nov-2026. If these dates have passed, use the same pattern at the next month end.\n\nTest data: Evan. Yearly 12, Day 1, Month December, Prorate not ticked. Reset Yearly on Last Day of November. Carry Forward 0 %.\n\nRule reference: LV-ACC-03, LV-PRO-01, LV-BAL-04\n\nRemarks: Due on the real dates 30-Nov-2026 and 01-Dec-2026. Write the date and time you read the screen in Executed On.",
+  "steps": "1. Do not use the Time Machine in this case. On Sat 28-Nov-2026 open Leave → Leave Balance, switch to Admin View and choose Evan as the employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RDT-03 row.\n2. On Tue 01-Dec-2026 open Leave → Leave Balance again in Admin View for Evan and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RDT-03 row.\n3. Open Leave → Apply Leave, switch to Admin View and pick Evan in 'Employee Name'. In 'Leave Type' choose LP-RDT-03 and read 'Available Leave'. Do not submit; leave the form without applying.\n4. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RDT-03, 'Employee' = Evan, the date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n5. Read the credit line dated 01-Dec-2026: note its 'Earned' figure and whether it stands before the 'Current Date' line (a real line) or after it (a forecast). Note the balance on the 'Current Date' line. Write the date and time of each reading in Executed On.",
+  "expected": "28-Nov: 0 (nothing for the part-period from January). 01-Dec: +12 dated 01-Dec-2026, as a real line. Leave Balance, ledger and Available Leave all show 12.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

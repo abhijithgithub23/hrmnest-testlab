@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-01",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks the 'Applicable to' tab on Step 4 of the Advanced Leave Builder when an employee matches every filled field. Leave type LP-ELG-01 (Yearly 12, Prorate Accrual ticked with 'No Prorate') applies to Gender = Female, Branch = Kochi and Chennai, and every Marital Status value; the test employee is a woman in the Kochi branch. Because she matches all three fields, the leave type must be listed on her Leave Balance with 'Total Leave' 12.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nEmployee: Female, branch Kochi.\n\nTest data: Applicable to: Gender = Female, Branch = Kochi and Chennai, Marital Status = all values. Yearly 12, No Prorate.\n\nRule reference: LV-ELG-01",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ELG-01, 'Leave Code' = ELG01, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Applicable to match test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' type 0 in 'Count', choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, type 12 in 'No.of Leaves' and choose 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row keep 'Reset' = Yearly and choose 'Day' = 31, 'Month' = December. In the 'Carry Forward' row choose 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0 and 'Max Limit' = 0. Leave 'Max Balance' at 0.\n6. Tick 'Prorate Accrual' and choose 'No Prorate' in its mode list. Leave 'Deductible Holidays' unticked. Save the entitlement period and click 'Next'.\n7. On Step 4 – Applicable to choose 'Gender' = Female, tick every 'Marital Status' value and choose both Kochi and Chennai in 'Branch'. Leave the 'Exceptions' tab empty. Click 'Next'.\n8. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-ELG-01 appears in the Leave Policy list.\n9. Open Leave → Leave Balance, switch to Admin View and choose the test employee (Female, branch Kochi). Find the LP-ELG-01 row and read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.",
+  "expected": "The leave type is listed with Total Leave 12.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a female employee in the Kochi branch: the Run-as Employee's gender is not in the test data and Kochi / Chennai are tenant branches. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

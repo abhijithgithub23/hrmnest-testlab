@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-09",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks the permission 'See other employees' leave' in section 6 of the Leave Reference Guide for the Employee role. Logged in as Employee, Leave Status and Leave Calendar must show only the Employee's own leave, and neither screen may offer an Admin View.",
+  "preconditions": "Logins on US3: Employee.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Sign in as Employee\n2. Open Leave → Leave Status\n3. Check that \"Switch to Admin View\" is not visible\n4. Remember the number of rows with \"202\" as \"allRows\"\n5. Remember the number of rows with \"{data:Run-as employee name}\" as \"ownRows\"\n6. Check that \"{ownRows}\" equals \"{allRows}\"\n7. Open Leave → Leave Calendar\n8. Check that \"Switch to Admin View\" is not visible",
+  "expected": "Only their own leave is shown; there is no Admin View.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

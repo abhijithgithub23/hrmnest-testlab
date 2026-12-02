@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-PRO-04",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Proration",
+  "scenario": "Checks rounding up of a prorated yearly credit with 'Round to' = Maximum, Day in the 'Advanced' panel of 'Prorate Accrual'. The leave type gives 6 days a year on 1 January, prorated 'Start of Policy' by months, and the test employee joined on 05-Aug-2026: 6 × 5/12 = 2.50 exactly. That figure must be rounded up to 3, credited on 05-Aug-2026, so that 'Total Leave' on Leave Balance reads 3.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 05-Aug-2026. Yearly 6 on 1 Jan. Start of Policy by months. Round Off = Maximum, Day.\n\nRule reference: LV-PRO-03, LV-RND-02 (EX-01 Dana)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-PRO-04 {random}\" in the \"Leave Name\" field\n6. Enter \"PRO04{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Start of Policy by months round up day\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"6\" in the \"No.of Leaves\" field\n19. Choose \"Last Day\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Enter \"0\" in the \"Max Limit\" field\n23. Tick the \"Prorate Accrual\" box\n24. Click the \"Advanced\" text\n25. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n26. Tick the \"Round to\" box\n27. Check that the exact text \"Maximum\" is visible\n28. Click the \"Submit\" button\n29. Click the \"Save\" button\n30. Click the \"Next\" button\n31. Choose \"All\" in the \"Gender\" field\n32. Choose \"Single\" in the \"Marital Status\" field\n33. Choose \"Married\" in the \"Marital Status\" field\n34. Choose \"Divorced\" in the \"Marital Status\" field\n35. Choose \"Widowed\" in the \"Marital Status\" field\n36. Choose \"separated\" in the \"Marital Status\" field\n37. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n38. Choose \"Civil Union\" in the \"Marital Status\" field\n39. Choose \"Other\" in the \"Marital Status\" field\n40. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n41. Click the \"Next\" button\n42. Click the \"Submit\" button\n43. Check that the last message contains \"Leave Policy Added Successfully\"\n44. Open Organization → Leave Policy\n45. Click the \"Leave Ledger\" button\n46. Search for \"LP-PRO-04 {random}\" in the \"Leave Type\" field and choose it\n47. Search for \"{data:Dana}\" in the \"Employee\" field and choose it\n48. Pick the date \"01/01/2026\" in the \"Start Date\" field\n49. Pick the date \"31/12/2026\" in the \"End Date\" field\n50. Click the \"Generate Ledger\" button\n51. Wait 15 seconds\n52. Check that \"TOTAL EARNED\" is visible\n53. Remember the sum of the \"Earned\" column of the rows with \"05 Aug 2026\" as \"credit0508\"\n54. Check that \"{credit0508}\" equals \"3\"\n55. Wait 60 seconds\n56. Open Leave → Leave Balance\n57. Click the \"Switch to Admin View\" button\n58. Search for \"{data:Dana}\" in the \"Employee\" field and choose it\n59. Check that \"Total Leave\" of the row with \"LP-PRO-04 {random}\" shows \"3\"\n60. Finally:\n61. Open Organization → Leave Policy\n62. Enter \"LP-PRO-04 {random}\" in the \"Search by Name and Press Enter\" field\n63. Press Enter\n64. Click the 2nd icon in the row with \"LP-PRO-04 {random}\"\n65. Confirm the dialog",
+  "expected": "6 × 5/12 = 2.50 → rounded up → 3. Total Leave 3.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:29:05"
+}

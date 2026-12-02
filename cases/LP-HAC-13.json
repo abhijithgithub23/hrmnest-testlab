@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-13",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks that 'Max Balance' caps the total of an hours policy in hours. The policy credits 12 hours every month with 'Max Balance' = 50. After the 4th credit the balance must be 48.00, and after the 5th credit it must be 50.00 (capped), not 60.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Monthly 12 h, Max Balance 50.\n\nRule reference: Manual 8.5\n\nRemarks: Guide LV-OB-03: the box labelled 'Max Balance' is the Opening Balance; a separate Maximum Balance cap is NOT BUILT. The expected cap follows the developers' manual; if the box adds 50 hours as an opening balance instead of capping, record it for developers.",
+  "steps": "1. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-13, 'Employee' = the test employee (H-FIX8), from the policy's 'Validity From' date to a date at least five monthly credits later, and click 'Generate Ledger'.\n2. Find the 4th and the 5th credit lines (forecast lines after the 'Current Date' line count too) and read the date, the 'Earned' figure and the balance on each.\n3. If the 4th or 5th credit date has already passed, also open Leave → Leave Balance, click 'Switch to Admin View', pick H-FIX8 and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HAC-13 (hours)' row.",
+  "expected": "48.00, then 50.00 (capped).",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "The 4th and 5th monthly credit dates depend on H-FIX8's joining date, which the test data does not fix, and the step runner cannot pick the n-th ledger line. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

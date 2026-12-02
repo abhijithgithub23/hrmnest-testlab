@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-02",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks a Monthly accrual in Step 3 – Entitlement of the Advanced Leave Builder: 1 day on the 1st of every month, with 'Prorate Accrual' not ticked. For a test employee who joined 01-Jan-2026, the ledger for 2026 must show a credit of exactly 1 on the 1st of every month, 12 lines in all (lines after today are forecasts).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 01-Jan-2026. Monthly 1 on the 1st. Prorate not ticked.\n\nRule reference: LV-ACC-01, LV-ACC-03",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-02 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC02{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Monthly accrual test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"Monthly\" in the \"Yearly\" field\n17. Choose \"1\" in the \"Day\" field\n18. Enter \"1\" in the \"No.of Leaves\" field\n19. Choose \"Last Day\" in the 2nd \"Day\" field\n20. Choose \"December\" in the \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Click the \"Save\" button\n23. Click the \"Next\" button\n24. Choose \"All\" in the \"Gender\" field\n25. Choose \"Single\" in the \"Marital Status\" field\n26. Choose \"Married\" in the \"Marital Status\" field\n27. Choose \"Divorced\" in the \"Marital Status\" field\n28. Choose \"Widowed\" in the \"Marital Status\" field\n29. Choose \"separated\" in the \"Marital Status\" field\n30. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n31. Choose \"Civil Union\" in the \"Marital Status\" field\n32. Choose \"Other\" in the \"Marital Status\" field\n33. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n34. Click the \"Next\" button\n35. Click the \"Submit\" button\n36. Check that the last message contains \"Leave Policy Added Successfully\"\n37. Open Organization → Leave Policy\n38. Click the \"Leave Ledger\" button\n39. Search for \"LP-ACC-02 {random}\" in the \"Leave Type\" field and choose it\n40. Search for \"{data:Evan}\" in the \"Employee\" field and choose it\n41. Pick the date \"01/01/2026\" in the \"Start Date\" field\n42. Pick the date \"31/12/2026\" in the \"End Date\" field\n43. Click the \"Generate Ledger\" button\n44. Wait 15 seconds\n45. Check that \"TOTAL EARNED\" is visible\n46. Check that the row with \"01 Jan 2026\" shows \"+1.0\"\n47. Check that the row with \"01 Feb 2026\" shows \"+1.0\"\n48. Check that the row with \"01 Mar 2026\" shows \"+1.0\"\n49. Check that the row with \"01 Apr 2026\" shows \"+1.0\"\n50. Check that the row with \"01 May 2026\" shows \"+1.0\"\n51. Check that the row with \"01 Jun 2026\" shows \"+1.0\"\n52. Check that the row with \"01 Jul 2026\" shows \"+1.0\"\n53. Check that the row with \"01 Aug 2026\" shows \"+1.0\"\n54. Check that the row with \"01 Sep 2026\" shows \"+1.0\"\n55. Check that the row with \"01 Oct 2026\" shows \"+1.0\"\n56. Check that the row with \"01 Nov 2026\" shows \"+1.0\"\n57. Check that the row with \"01 Dec 2026\" shows \"+1.0\"\n58. Check that \"12\" rows show \"Accrual\"\n59. Finally:\n60. Sign in as Admin\n61. Open Organization → Leave Policy\n62. Enter \"LP-ACC-02 {random}\" in the \"Search by Name and Press Enter\" field\n63. Press Enter\n64. Click the 2nd icon in the row with \"LP-ACC-02 {random}\"\n65. Confirm the dialog",
+  "expected": "A credit of exactly 1 on the 1st of every month: 12 lines in 2026 (ledger lines after today are forecasts).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:17"
+}

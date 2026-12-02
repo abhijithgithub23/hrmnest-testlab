@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HCK-09",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Checks on Submit",
+  "scenario": "Checks the 'This leave cannot be taken together with' restriction when an hours policy is blocked from touching a Days policy. Hours policy A (LP-HCK-09) is restricted from clubbing with Days policy B; H-FIX8 has policy B leave on Mon 07-Dec-2026 and then applies policy A on Tue 08-Dec-2026. The hours application must be refused for clubbing, exactly as it would be between two Days policies.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Hours policy A restricted from clubbing with Days policy B. H-FIX8: B on Mon 07-Dec, A on Tue 08-Dec.\n\nRule reference: Manual 4.3\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Apply Leave.\n2. In 'Leave Type' choose Days policy B (the Days leave type listed in LP-HCK-09's 'This leave cannot be taken together with'). Set 'Start Date' and 'End Date' = 07-Dec-2026, full day, type 'Days leave B' in 'Reason' and click 'Submit'. Read the message shown (skip this step if H-FIX8 already has policy B leave on 07-Dec-2026).\n3. Open Leave → Apply Leave again. In 'Leave Type' choose LP-HCK-09 (policy A). Set 'Start Date' and 'End Date' = 08-Dec-2026 and leave 'Hours off on this day' empty. Read 'Hours charged'.\n4. Type 'Hours leave A' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n5. Open Leave → Leave Status and check whether an LP-HCK-09 application was saved on 08-Dec-2026.",
+  "expected": "Refused for clubbing, as on Days policies.",
+  "priority": "P3",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (clubbing restriction must refuse the hours application); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

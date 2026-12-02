@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HRG-04",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Days regression",
+  "scenario": "A regression check of the Dashboard 'Remaining Leave' card for a user who holds only Days balances. The card must look as before and show only the 'N Days' line, with no Hours line.",
+  "preconditions": "Logins on US3: Employee.\nA second saved Employee login, as named in the steps.\n\nTest data: Days balances only.\n\nRule reference: Manual 13.9\n\nRemarks: Changed 02-Dec-2026: the Dashboard card shows the logged-in user's own balances, so the case logs in as an Employee who holds them.",
+  "steps": "1. Log in as Employee (the second Employee login: an employee whose balances are all on Days policies). Open the Dashboard.\n2. Find the 'Remaining Leave' card and read every line on it exactly as shown (figures and unit words).",
+  "expected": "'N Days' only.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

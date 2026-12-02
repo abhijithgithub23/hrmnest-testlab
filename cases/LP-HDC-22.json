@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-22",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that a branch holiday inside a leave costs nothing on an hours policy (Unit = Hours) that does not count holidays as leave. Test employee H-FIX8 (8-hour Working hour) applies from Mon 14-Dec-2026 to Wed 16-Dec-2026, and Tue 15-Dec-2026 is a holiday for H-FIX8's branch. Only Monday and Wednesday are charged, so 'Hours charged' must show 16.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: H-FIX8, Mon 14 – Wed 16-Dec; Tue 15-Dec is a branch holiday.\n\nRule reference: Manual 5.1, 5.2",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. (The Employee's own Apply Leave form gives the same figure and may be used instead.)\n2. In 'Leave Type' choose LP-HDC-22. Set 'Start Date' to Mon 14-Dec-2026 and 'End Date' to Wed 16-Dec-2026.\n3. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it. Do not click 'Submit'.",
+  "expected": "16",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a branch holiday on Tue 15-Dec-2026 in H-FIX8's branch (the Run-as employee's branch); holidays are not Test Lab test data, and adding one would change the whole branch. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:13"
+}

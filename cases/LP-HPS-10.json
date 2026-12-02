@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HPS-10",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Policy set-up",
+  "scenario": "Checks that the 'Unit' of a leave policy can still be changed in Edit while no employee holds a balance on it. The hours policy LP-HPS-10 is saved with 'Applicable to' set to a branch that has no employees, then opened in Edit and its 'Unit' changed from Hours to Days. The change must be saved, and the policy must reopen as a Days policy.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Applicable To: a branch with no employees.\n\nRule reference: Manual 4.1",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-HPS-10, 'Leave Code' = HPS10, 'Type' = Paid, 'Employee Visibility' = Yes, 'Description' = Unit change with no balances, 'Validity From' = 01-Jan-2026, 'Validity To' blank. In 'Unit' choose Hours, in 'Entitlement in hours' choose Fixed hours and keep 'Working days per week' = 5. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. Leave 'Effective After' at 0 Day(s) from Date of Joining. In the 'Accrual' row choose 'Yearly', 'Day' = 1, 'Month' = January, type 40 in 'No. of hours' and keep 'Accrual Status' = Current Accrual. In the 'Reset' row choose 'Yearly', 'Day' = 31, 'Month' = December; keep 'Carry Forward' 'Count' = 0 with 'Percentage/Unit' = Percentage; tick 'Prorate Accrual' and choose 'No Prorate'; leave 'Deductible Holidays' unticked. Save the period and click 'Next'.\n5. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and in 'Branch' choose a branch that has no employees. Click 'Next'.\n6. On Step 5 – Restrictions set 'Weekends Between Leave Period' = Don't Count as leave, 'Holidays Between Leave Period' = Don't Count as leave and 'While Applying Leave, Exceed Leave Balance' = Don't Allow; leave every other restriction off. Click 'Submit' and read the message shown.\n7. On Organization → Leave Policy search for LP-HPS-10 and click the pencil (Edit) icon on its row. On Step 1 – Basic Information change 'Unit' from Hours to Days. Click 'Next' through Steps 2 to 5 (type 40 in 'No.of Leaves' on Step 3 if the amount is cleared) and click 'Submit'. Read the message shown.\n8. Open LP-HPS-10 in Edit again and read 'Unit' on Step 1 and the amount label on Step 3. Close with 'Close' without saving.",
+  "expected": "Saved as Days.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a branch with no employees for Applicable to; every branch in the test data may hold QA employees. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:09"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-12",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks that a new joiner receives the hours policy under the same rules as existing employees. The policy is 'Weeks x weekly contract hours' with 5.6 weeks and deductible holidays, and a new employee matching its 'Applicable to' is created with Contract Hours 36. The new employee's Leave Balance must be in hours, worked out as in LP-HAC-02 and LP-HAC-10, and never below 0.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Weeks 5.6 with deductible holidays. Create a new employee matching Applicable To, Contract 36.\n\nRule reference: Manual 8.6",
+  "steps": "1. Open Employee Profile → Add Employee. On the 'Basic' tab fill the required fields for a new test employee, with the branch in LP-HAC-12's 'Applicable to', 'Shift Type' = Fixed and an 8-hour 'Working hour'. Click 'Add' and read the message shown.\n2. Open the new employee in Employee Profile → Active Employee, click 'Edit', go to the 'Shift Preferences' tab, set 'Contract Hours' = 36 and save. Read the message shown.\n3. Open Leave → Leave Balance, click 'Switch to Admin View' and pick the new employee. On the 'LP-HAC-12 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.\n4. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-12, 'Employee' = the new employee, from the joining date to 31-Dec-2026, and click 'Generate Ledger'. Read the credit line and any 'Deducted Holidays from Accrual' lines.",
+  "expected": "Balance in hours as in LP-HAC-02 / 10; never below 0.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a new employee created in the run with Contract Hours 36 on a Weeks x weekly contract hours policy; Contract Hours are not set on catalog employees and the step runner does not create employees. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:14"
+}

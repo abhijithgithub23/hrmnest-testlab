@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-19",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that the hours of several leave days are added up on an hours policy (Unit = Hours). Test employee H-FIX8 (8-hour Working hour) applies from Mon 07-Dec-2026 to Wed 09-Dec-2026, three working days. 'Hours charged' must show 24 (3 × 8).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-FIX8, Mon 07 – Wed 09-Dec.\n\nRule reference: Manual 5.1, 5.2",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-HDC-19 {random}\" in the \"Leave Name\" field\n6. Enter \"HDC19{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Day cost three days\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click \"Hours\"\n11. Choose \"Fixed hours\" in the \"Entitlement in hours\" field\n12. Click the \"Next\" button\n13. Click the \"Next\" button\n14. Click the \"Add Entitlement Period\" button\n15. Enter \"0\" in the \"Count\" field\n16. Choose \"Day(s)\" in the \"Unit\" field\n17. Choose \"Date of Joining\" in the \"Status\" field\n18. Choose \"1\" in the \"Day\" field\n19. Choose \"January\" in the \"Month\" field\n20. Enter \"40\" in the \"No. of hours\" field\n21. Choose \"31\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"No Prorate\" in the \"Start of Policy\" field\n25. Click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"All\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Click the \"Next\" button\n38. Click the \"Don't Count as leave\" text\n39. Click the 2nd \"Don't Count as leave\" text\n40. Click the \"Don't Allow\" text\n41. Click the \"Submit\" button\n42. Check that the last message contains \"Leave Policy Added Successfully\"\n43. Wait 60 seconds\n44. Open Leave → Apply Leave\n45. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n46. Search for \"{data:H-FIX8}\" in the \"Employee\" field and choose it\n47. Choose \"LP-HDC-19 {random}\" in the \"Leave Type\" field\n48. Pick the date \"{monday}\" in the \"Start date\" field\n49. Pick the date \"{monday+2}\" in the \"End date\" field\n50. Check that the \"Hours charged\" field shows \"24\"\n51. Finally:\n52. Open /app/organization/leavepolicy\n53. Enter \"LP-HDC-19 {random}\" in the \"Search by Name and Press Enter\" field\n54. Press Enter\n55. If the name \"LP-HDC-19 {random}\" is visible, click the 2nd icon in the row with \"LP-HDC-19 {random}\"\n56. If the name \"LP-HDC-19 {random}\" is visible, confirm the dialog",
+  "expected": "24",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:29:10"
+}

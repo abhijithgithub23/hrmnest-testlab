@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-09",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "Checks the shift allocation screen for an employee who has leave on the date: they are not offered for a shift that day. H-VAR has an approved leave on the case's hours policy on a date, and the Admin opens Allocation → Add Staff for that same date. H-VAR must not be in the list of staff offered, which is the intended behaviour (ruling N242).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\n\nTest data: H-VAR with approved leave on a date; open Allocation → Add Staff for that date.\n\nRule reference: Ruling N242",
+  "steps": "1. If H-VAR has no approved LP-HAT-09 leave yet: open Leave → Apply Leave, switch to Admin View, pick H-VAR in 'Employee Name', choose 'Leave Type' = LP-HAT-09, set 'Start Date' and 'End Date' to a rostered working day with no other leave for H-VAR (for example Mon 14-Dec-2026), leave 'Hours off on this day' empty and click 'Submit'. Then in Leave → Leave Status (Admin View) click the leave to open 'Review Leave Request', click 'Approve' and confirm. Note the leave date.\n2. Open Shifts → Allocation → Allocate. Choose a shift and set the dates to the leave date only, click 'Filter' and then 'Add Staff'.\n3. Read the staff list offered and check whether H-VAR is in it. Close the list without allocating.",
+  "expected": "H-VAR not offered (intended, N242).",
+  "priority": "P3",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

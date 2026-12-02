@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-02",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-05 (ADO 9921): the Leave Ledger totals counted a future lapse as 'Used', showing 4.0 where 3.0 was due. It uses the EX-16 set-up of LP-BAL-06: 3 days credited on 05-Aug-2026, 1 day taken on 22-Sep-2026 and 1 on 24-Sep-2026, next reset 1 Jan 2027 with no carry forward. A ledger whose range ends before that reset must total Earned 3, Used 2, Lapsed 0, Available 1, and a lapse must never be counted as used.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-LED-04, LV-EFF-03\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-BAL-06. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Organization → Leave Policy → Leave Ledger.\n2. Choose 'Leave Type' = LP-BAL-06, 'Employee' = the test employee of LP-BAL-06 (3 credited on 05-Aug-2026, leave taken on 22-Sep-2026 and 24-Sep-2026), 'Start Date' = 01-Jan-2026 and 'End Date' = 31-Dec-2026 (before the reset of 01-Jan-2027), and click 'Generate Ledger'.\n3. Read the totals at the top of the ledger: total earned, total used, lapsed and 'Available'.\n4. Read the type and figures of every line in the range and note whether any lapse line is shown or counted inside the 'used' total. Record the build number shown in the app.",
+  "expected": "Earned 3, Used 2, Lapsed 0, Available 1. A lapse is never counted as Used.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Expected totals come from the LP-BAL-06 test employee's own history (3 credited on 05-Aug-2026 from their joining date, leave on 22 and 24-Sep-2026); that employee is not a Run-as login or catalog item. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:10"
+}

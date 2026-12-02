@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-09",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks that on a 'Weeks x weekly contract hours' policy the weeks are turned into hours before proration. The policy gives 5.6 weeks with 'Start of Policy' by months, and the joiner of 05-Aug-2026 has Contract Hours 36 (201.6 hours a year). The first credit must be 84.00 hours (201.6 × 5/12).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Weeks 5.6, Start of Policy by months. Joiner 05-Aug-2026 with Contract Hours 36.\n\nRule reference: Manual 8.2, 8.3",
+  "steps": "1. Open Employee Profile → Active Employee, open the test joiner with joining date 05-Aug-2026 (for example Dana) and on the 'Shift Preferences' tab read 'Contract Hours' (note it).\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-09, 'Employee' = that joiner, from 01-Aug-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n3. Read the date and the 'Earned' figure of the first credit line.\n4. Open Leave → Leave Balance, click 'Switch to Admin View', pick the same employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HAC-09 (hours)' row.",
+  "expected": "84.00 (201.6 × 5/12).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "The expected 84.00 hours depend on the joiner's Contract Hours (36, Weeks x weekly contract hours); Contract Hours are not set on the catalog employees. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:14"
+}

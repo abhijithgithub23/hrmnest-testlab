@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-03",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks the order of approval when a leave type has both 'HR' and 'Supervisor' ticked as approvers on Step 2 – Levels of Approval of the Advanced Leave Builder. A one-day leave applied by the Employee must go to the Supervisor (the Employee's Reporting Manager) first and reach HR only after the Supervisor approves. Between the two approvals the leave must show a plain 'Pending' status, with no part-approved status, and it becomes 'Approved' only when HR approves; the balance (12 total, 1 applied, 11 left) must not change during the approvals.",
+  "preconditions": "Logins on US3: Admin, Employee, Supervisor (the Employee's Reporting Manager) and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers HR and Supervisor. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-APV-08, LV-WF-02, LV-WF-03, LV-STS-02, LV-WF-09",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-03. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Approval order test' in 'Reason' and click 'Submit'.\n3. Open Leave → Leave Status. Find this leave and read its 'Leave Status'. Open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-APV-03 row.\n4. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-APV-03 leave to open 'Review Leave Request', click 'Approve' and confirm.\n5. Log in as Employee. Open Leave → Leave Status and read the 'Leave Status' of the leave. Open Leave → Leave Balance and read the three figures on the LP-APV-03 row again.\n6. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Click the Employee's LP-APV-03 leave to open 'Review Leave Request', click 'Approve' and confirm.\n7. Log in as Employee. Open Leave → Leave Status, read the 'Leave Status' of the leave, then click the leave to open 'Review Leave Request' and read the approval details. Open Leave → Leave Balance and read the three figures on the LP-APV-03 row.",
+  "expected": "Step 3: Pending from Supervisor. Step 5: Pending, now waiting for HR (no part-approved status). Step 7: Approved. Review Leave Request shows both approvals in order. Balance 12 / 1 / 11 throughout.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:36"
+}

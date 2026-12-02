@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DH-03",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Deductible Holidays",
+  "scenario": "Checks that 'Deductible Holidays' takes off only the holidays inside the credit period. The leave type is valid from 01-Nov-2026 and gives a Yearly credit of 10 on 1 January with Prorate Accrual ticked and 'No Prorate'; the employee joined 01-Jan-2026, and the branch has 8 holidays in 2026, only 2 of them in November–December. The ledger must show +10 on 01-Nov-2026 and a deduction of −2 (the November–December holidays only); holidays earlier in the year must not be deducted.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Leave type Validity From 01-Nov-2026, Yearly 10 on 1 Jan, Prorate ticked No Prorate. Branch has 8 holidays in 2026, only 2 of them in Nov–Dec. Employee joined 01-Jan-2026.\n\nRule reference: LV-DH-04",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-DH-03, 'Leave Code' = DH03, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Deduct holidays in period only test, 'Validity From' = 01-Nov-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 10 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 31 and 'Month' = December. In 'Carry Forward' set 'Percentage/Unit' = Percentage, 'Count' = 0 and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0. Tick 'Prorate Accrual' and choose 'No Prorate'. Tick 'Deductible Holidays' and choose 'All Holidays'. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the test employee who joined 01-Jan-2026 in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-DH-03 is in the Leave Policy list.\n8. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-DH-03, 'Employee' = the test employee who joined 01-Jan-2026, from 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'. Read the date and amount of the credit line and of every 'Deducted Holidays from Accrual' line, and the balance after each.",
+  "expected": "Credit +10 on 01-Nov-2026; deduction −2 (the Nov–Dec holidays only). Holidays earlier in the year are not deducted.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the employee's branch Holiday list to hold 8 holidays in 2026, exactly 2 of them in Nov-Dec; branch holidays are not Test Lab test data and adding them would change the whole branch. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:14"
+}

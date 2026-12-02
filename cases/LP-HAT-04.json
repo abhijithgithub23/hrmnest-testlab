@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAT-04",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Attendance and roster",
+  "scenario": "Checks an hours leave where the whole shift is typed in 'Hours off on this day' (8 on an 8-hour day) and the employee does not check in. The result should be the same as LP-HAT-01: a leave day. The developers' manual warns the code may show the day as Unapproved instead; if so, it is reported (leaving the box empty avoids it).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nAn Attendance Policy with Full-Day / Half-Day thresholds applies to the employee (ruling N59).\n\nTest data: H-FIX8: type 8 on an 8 h day; no check-in.\n\nRule reference: Manual 13.7 AT-04, 14 item 1\n\nRemarks: Manual ⚠ Check. Leaving the box empty avoids it.",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'. Choose 'Leave Type' = LP-HAT-04, set 'Start Date' and 'End Date' to one working day with no other leave (for example Mon 21-Dec-2026), type 8 in 'Hours off on this day' and click 'Submit'. Then approve it in Leave → Leave Status (Admin View → click the leave → 'Review Leave Request' → 'Approve' → confirm).\n2. Make sure H-FIX8 has no check-in or check-out on that date.\n3. On the next day, open Attendance → Attendance Status, set From and To = that date, click 'Filter' and read H-FIX8's row.\n4. Open Leave → Leave Status, click 'Switch to Admin View', filter on 'Leave Status' = Unapproved and 'Employee' = H-FIX8, click 'Apply Filters' and check whether there is an Unapproved row for that date.",
+  "expected": "Should match LP-HAT-01 (a leave day). The manual warns the code may show Unapproved: if so, report it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the day to close with no check-in for H-FIX8 under an Attendance Policy and Attendance Status / Unapproved read on the next day. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

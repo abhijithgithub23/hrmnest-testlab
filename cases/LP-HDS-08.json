@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDS-08",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Display",
+  "scenario": "Checks the singular forms on the Dashboard 'Remaining Leave' card. With balances of exactly 1 day on a Days policy and exactly 1 hour on the case's hours policy, the card must read '1 Day' and '1 Hour', not '1 Days' or '1 Hours'.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nA second saved Employee login, as named in the steps.\n\nTest data: Balances of exactly 1 day and 1 hour.\n\nRule reference: Manual 10\n\nRemarks: Changed 02-Dec-2026: the Dashboard card shows the logged-in user's own balances, so the case logs in as an Employee who holds them.",
+  "steps": "1. Log in as Employee (the second Employee login: an employee whose balances are exactly 1 day and 1 hour). Open the Dashboard.\n2. Find the 'Remaining Leave' card and read every line on it exactly as shown (figures and unit words).",
+  "expected": "'1 Day' and '1 Hour'.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

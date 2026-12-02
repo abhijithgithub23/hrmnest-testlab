@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-16",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks the carry forward 'Expires In' setting on an hours policy: it runs in calendar time. The policy is as LP-HAC-14 (40 hours yearly, 10 hours used, 16 hours carried at the 31-Dec reset) with 'Expires In' = 3 Month(s). The 16 carried hours must lapse at the end of March.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: As LP-HAC-14, Expires In 3 Month(s).\n\nRule reference: Manual 4.2",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HAC-16 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance'. 'Leaves Applied' must be 10 before going on; if it is not, apply 10 hours first (Leave → Apply Leave, Admin View, H-FIX8, 'Leave Type' = LP-HAC-16: one full day of 8 hours on Mon 21-Dec-2026, and 2 hours typed in 'Hours off on this day' on Tue 22-Dec-2026, each with 'Submit').\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-16, 'Employee' = H-FIX8, from 01-Jan-2026 to 30-Apr-2027, and click 'Generate Ledger'. Read the 'Reset (Carry Forward)' line of 31-Dec-2026 and the 'Carry Forward Expiration' line (its date and amount), and the balance after each.\n3. Note the balance, then travel (agreed first) with the Time Machine to 01-Apr-2027 (after 31-Mar-2027), or wait for the real date.\n4. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HAC-16 (hours)' row.",
+  "expected": "The 16 carried hours lapse at the end of March.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

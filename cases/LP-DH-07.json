@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DH-07",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Deductible Holidays",
+  "scenario": "Checks the default where 'Deductible Holidays' is left unticked in Step 3 – Entitlement of the Advanced Leave Builder. The leave type gives a Yearly credit of 10, and the employee's branch has holidays. The ledger must show only the +10 credit, with no 'Deducted Holidays from Accrual' line, and a balance of 10.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Yearly 10, Deductible Holidays unticked. Branch has holidays.\n\nRule reference: LV-DH-01 (default)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-DH-07 {random}\" in the \"Leave Name\" field\n6. Enter \"DH07{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"No holiday deduction test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"10\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Click the \"Save\" button\n22. Click the \"Next\" button\n23. Choose \"All\" in the \"Gender\" field\n24. Choose \"Single\" in the \"Marital Status\" field\n25. Choose \"Married\" in the \"Marital Status\" field\n26. Choose \"Divorced\" in the \"Marital Status\" field\n27. Choose \"Widowed\" in the \"Marital Status\" field\n28. Choose \"separated\" in the \"Marital Status\" field\n29. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n30. Choose \"Civil Union\" in the \"Marital Status\" field\n31. Choose \"Other\" in the \"Marital Status\" field\n32. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n33. Click the \"Next\" button\n34. Click the \"Submit\" button\n35. Check that the last message contains \"Leave Policy Added Successfully\"\n36. Open /app/organization/leavepolicy\n37. Click the \"Leave Ledger\" button\n38. Search for \"LP-DH-07 {random}\" in the \"Leave Type\" field and choose it\n39. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n40. Pick the date \"01/01/2026\" in the \"Start Date\" field\n41. Pick the date \"31/12/2026\" in the \"End Date\" field\n42. Click the \"Generate Ledger\" button\n43. Check that the row with \"Accrual\" shows \"+10\"\n44. Check that \"Deducted Holidays from Accrual\" is not visible\n45. Finally:\n46. Open /app/organization/leavepolicy\n47. Enter \"LP-DH-07 {random}\" in the \"Search by Name and Press Enter\" field\n48. Press Enter\n49. If the name \"LP-DH-07 {random}\" is visible, click the 2nd icon in the row with \"LP-DH-07 {random}\"\n50. If the name \"LP-DH-07 {random}\" is visible, confirm the dialog",
+  "expected": "Credit +10 only. No 'Deducted Holidays from Accrual' line. Balance 10.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HPS-02",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Policy set-up",
+  "scenario": "Checks what appears on Step 1 – Basic Information of the Advanced Leave Builder when 'Unit' is changed from Days to Hours. Two new fields must appear with their defaults: 'Entitlement in hours' set to Fixed hours (its other choice being Weeks x weekly contract hours) and 'Working days per week' set to 5. Nothing is saved in this case.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Unit = Hours.\n\nRule reference: Manual 4.1",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Click \"Hours\"\n6. Check that the \"Hours\" box is on\n7. Check that \"Entitlement in hours\" is visible\n8. Check that the \"Entitlement in hours\" field shows \"Fixed hours\"\n9. Check that the \"Working days per week\" field shows \"5\"\n10. Choose \"Weeks x weekly contract hours\" in the \"Entitlement in hours\" field\n11. Check that the \"Entitlement in hours\" field shows \"Weeks x weekly contract hours\"",
+  "expected": "'Entitlement in hours' = Fixed hours (other choice: Weeks x weekly contract hours). 'Working days per week' = 5.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:36"
+}

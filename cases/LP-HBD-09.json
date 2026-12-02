@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-09",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks that the 'Until Year End Limit' of a 'Weeks x weekly contract hours' policy is measured in hours, not in weeks. The policy gives 5.6 weeks; H-FIX8 has 'Contract Hours' 36, so the yearly limit is 201.6 hours; 'Exceed Leave Balance' = Allow with 'Until Year End Limit'. A request for Mon 07-Dec to Wed 16-Dec-2026 (7 working days, Tue 15-Dec being a holiday, so 56 hours) must be accepted because 56 hours is under 201.6 hours; it must not be compared with 5.6.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Weeks 5.6, H-FIX8 (Contract 36 → 201.6 h). Allow / Until Year End Limit. Request Mon 07 – Wed 16-Dec: 7 working days (Tue 15 is a holiday) = 56 h.\n\nRule reference: Manual 8.2, 6.6",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HBD-09 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance' and note them.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'.\n3. In 'Leave Type' choose LP-HBD-09. Set 'Start Date' = 07-Dec-2026 and 'End Date' = 16-Dec-2026. Read 'Available Leave (hours)', 'Hours charged' and 'Remaining Leave (hours)'.\n4. Type 'Weeks limit test' in 'Reason' and click 'Submit'. Read the message shown.\n5. Open Leave → Leave Status, click 'Switch to Admin View' and find H-FIX8's LP-HBD-09 leave; read its 'No of Leaves' and 'Leave Status'.",
+  "expected": "Accepted: 56 h is under the 201.6 h limit (the limit is not 5.6).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

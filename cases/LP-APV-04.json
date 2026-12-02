@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-04",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks a rejection by the Supervisor when a leave type has both 'HR' and 'Supervisor' ticked as approvers, with a yearly balance of 12 given at once. The Employee applies for 2 working days and the Supervisor (the Employee's Reporting Manager) rejects the leave with a reason. The rejection must be final: HR is not asked to act on the leave, its status is Rejected, and the 2 days go back so that 'Leaves Applied' is 0 and 'Leave Balance' is 12.",
+  "preconditions": "Logins on US3: Admin, Employee, Supervisor (the Employee's Reporting Manager) and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers HR and Supervisor. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 2 days.\n\nRule reference: LV-APV-08, LV-STS-01, LV-CAN-01, LV-WF-08",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-04. Set 'Start Date' to the next working day and 'End Date' to the working day after it (two working days with no weekend or holiday between them), duration Full Day for both, type 'Supervisor rejection test' in 'Reason' and click 'Submit'.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-APV-04 leave to open 'Review Leave Request' and click 'Reject'. Type 'Rejected by Supervisor for test' in 'Enter Reason For Rejection' and click 'Reject'.\n4. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Look in the Pending list for the Employee's LP-APV-04 leave and note whether it is there. Then open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'.\n5. As HR, open Leave → Leave Balance, click 'Switch to Admin View' and pick the Employee in 'Employee Name'. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-APV-04 row.",
+  "expected": "Rejected and final. HR is not asked to act on it. The 2 days go back: Applied 0, Balance 12.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:36"
+}

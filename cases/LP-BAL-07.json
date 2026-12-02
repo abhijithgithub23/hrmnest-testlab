@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-BAL-07",
+  "module": "Leave",
+  "feature": "Leave policy – Leave Balance & Ledger",
+  "scenario": "Checks that a leave type can be chosen in the Leave Ledger even before its 'Validity From' date (LV-LED-08). The leave type LP-BAL-07 has 'Validity From' two months after today. On the Leave Ledger the type must be offered for the test employee and the ledger must generate for today, with no credit lines yet.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Leave type with Validity From = today + 2 months.\n\nRule reference: LV-LED-08",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-BAL-07 {random}\" in the \"Leave Name\" field\n6. Enter \"BAL07{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Future validity ledger\" in the \"Description\" field\n9. Pick the date \"{today+60}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"1\" in the \"Day\" field\n16. Choose \"January\" in the \"Month\" field\n17. Enter \"12\" in the \"No.of Leaves\" field\n18. Choose \"31\" in the 2nd \"Day\" field\n19. Choose \"December\" in the 2nd \"Month\" field\n20. Click the \"Save\" button\n21. Click the \"Next\" button\n22. Choose \"All\" in the \"Gender\" field\n23. Choose \"Single\" in the \"Marital Status\" field\n24. Choose \"Married\" in the \"Marital Status\" field\n25. Choose \"Divorced\" in the \"Marital Status\" field\n26. Choose \"Widowed\" in the \"Marital Status\" field\n27. Choose \"separated\" in the \"Marital Status\" field\n28. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n29. Choose \"Civil Union\" in the \"Marital Status\" field\n30. Choose \"Other\" in the \"Marital Status\" field\n31. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n32. Click the \"Next\" button\n33. Click the \"Submit\" button\n34. Check that the last message contains \"Leave Policy Added Successfully\"\n35. Sign in as Admin\n36. Open Organization → Leave Policy\n37. Click the \"Leave Ledger\" button\n38. Search for \"LP-BAL-07 {random}\" in the \"Leave Type\" field and choose it\n39. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n40. Pick the date \"{today}\" in the \"Start Date\" field\n41. Pick the date \"{today}\" in the \"End Date\" field\n42. Click the \"Generate Ledger\" button\n43. Wait 15 seconds\n44. Check that \"TOTAL EARNED\" is visible\n45. Remember the number in the \"TOTAL EARNED\" card as \"earned\"\n46. Check that \"{earned}\" equals \"0\"\n47. Finally:\n48. Sign in as Admin\n49. Open /app/organization/leavepolicy\n50. Enter \"LP-BAL-07 {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Click the 2nd icon in the row with \"LP-BAL-07 {random}\"\n53. Confirm the dialog",
+  "expected": "The leave type can be chosen and the ledger generates (no credit lines yet).",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

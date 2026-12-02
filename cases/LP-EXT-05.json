@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-05",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that leave left at exit stays for final settlement and is frozen after the exit date. Employee 'Leaver C' (joined 01-Jan-2026, no leave taken) has an exit date of 15-Dec-2026 on leave type LP-EXT-05 (Monthly 1 on the 1st, Prorate not ticked, Reset Yearly 31 Dec, Carry Forward 0 %). On 16-Dec-2026 the balance must be 12 (the January–December credits), and on 02-Jan-2027 it must still be 12: the 31-Dec reset must not lapse it and no 01-Jan credit may be added (ruling N215).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\n\nTest data: Employee 'Leaver C' (joined 01-Jan-2026), exit date 15-Dec-2026. Monthly 1 on the 1st, Prorate not ticked, Reset Yearly 31 Dec, Carry Forward 0 %. No leave taken.\n\nRule reference: LV-EMP-07",
+  "steps": "1. Open the employee profile of Leaver C, set the exit date to 15-Dec-2026 and save. Read the message shown.\n2. Open Leave → Leave Balance, switch to Admin View, pick Leaver C and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-05 row before travelling.\n3. Travel (agreed first) with the Time Machine to 16-Dec-2026.\n4. Open Leave → Leave Balance in Admin View for Leaver C and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-05 row.\n5. Travel (agreed first) with the Time Machine to 02-Jan-2027.\n6. Open Leave → Leave Balance in Admin View for Leaver C and read the three figures on the LP-EXT-05 row again.\n7. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-EXT-05, 'Employee' = Leaver C, from 01-Jan-2026 to 31-Jan-2027, click 'Generate Ledger' and read every line from 15-Dec-2026 onward, including any reset (31-Dec-2026) or credit (01-Jan-2027) line.",
+  "expected": "16-Dec: balance 12 (Jan–Dec credits). 02-Jan-2027: still 12. The 31-Dec reset does not lapse it and no 01-Jan credit is added (ruling N215). It is shown for final settlement.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

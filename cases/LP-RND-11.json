@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RND-11",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Rounding",
+  "scenario": "Checks that a rounded credit shows the same figure on every screen that shows the balance: the Leave Ledger, Leave → Leave Balance and the 'Available Leave' field on Apply Leave. The leave type from LP-RND-05 (Yearly 8 on 1 January, Start of Policy by months, Round Off = Maximum to a Half-Day) has given the test employee a first credit of 3.333 rounded up to 3.5. Admin reads the ledger and Leave Balance and the Employee reads 'Available Leave'; all three must show 3.5.",
+  "preconditions": "Logins on US3: Admin and Employee.\nUses the leave type made in LP-RND-05 (run LP-RND-05 first); no new leave type is made for this case.\n\nTest data: Leave type from LP-RND-05 (credit 3.5).\n\nRule reference: LV-RND-06, LV-BAL-04",
+  "steps": "1. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-RND-05, 'Employee' = the test employee, date range 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'.\n2. Read the 'Earned' figure on the credit line dated 05-Aug-2026 and the balance shown on the 'Current Date' line.\n3. Open Leave → Leave Balance, switch to Admin View and pick the test employee. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-RND-05 row.\n4. Log in as Employee. Open Leave → Apply Leave and in 'Leave Type' choose LP-RND-05. Read 'Available Leave'. Do not submit the form.",
+  "expected": "All three show 3.5.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Uses the LP-RND-05 leave type and its 3.5 credit of 05-Aug-2026, which depend on a specific employee's joining date. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:09"
+}

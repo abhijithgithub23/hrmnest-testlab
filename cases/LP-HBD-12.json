@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-12",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks the 'Maximum number of consecutive days of Leave allowed' restriction on an hours policy: a part-shift day counts as a whole day in the run. The maximum is 2 consecutive days, and 2-hour leaves are applied for H-FIX8 on Mon 07-Dec, Tue 08-Dec and then Wed 09-Dec-2026. The Wednesday application must be refused with 'maximum consecutive leaves is 2', even though each day is only 2 hours.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Max consecutive days 2; 2 h on Mon 07, Tue 08, then Wed 09-Dec.\n\nRule reference: Manual 4.3, 14 item 7\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HBD-12. Set 'Start Date' and 'End Date' = 07-Dec-2026, type 2 in 'Hours off on this day', type 'Consecutive Mon' in 'Reason' and click 'Submit'. Read the message shown.\n3. Open Leave → Apply Leave again. Choose LP-HBD-12, set 'Start Date' and 'End Date' = 08-Dec-2026, type 2 in 'Hours off on this day', type 'Consecutive Tue' in 'Reason' and click 'Submit'. Read the message shown.\n4. Open Leave → Apply Leave again. Choose LP-HBD-12, set 'Start Date' and 'End Date' = 09-Dec-2026, type 2 in 'Hours off on this day', type 'Consecutive Wed' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n5. Open Leave → Leave Status, filter on 'Leave Type' = LP-HBD-12 and click 'Apply Filters'. Read which dates were saved.",
+  "expected": "Wed refused: \"maximum consecutive leaves is 2\".",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (maximum consecutive days must refuse the Wednesday); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

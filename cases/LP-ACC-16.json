@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-16",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks a Bi-Weekly accrual in Step 3 – Entitlement of the Advanced Leave Builder, whose fortnights count from the first chosen weekday on or after 'Validity From' (ruling N156, LV-ACC-10). With 'Validity From' = Wednesday 07-Jan-2026, 0.5 day every second Monday, 'Prorate Accrual' not ticked, and a test employee who joined 01-Jan-2026, the first credit must be on Monday 12-Jan-2026 (the first Monday on or after 07 January). Later credits must follow every second Monday: 26-Jan, 09-Feb and 23-Feb-2026.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Validity From = Wed 07-Jan-2026. Bi-Weekly 0.5 on Monday. Joined 01-Jan-2026. Prorate not ticked.\n\nRule reference: LV-ACC-10",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-16 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC16{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Bi-Weekly accrual test\" in the \"Description\" field\n9. Pick the date \"07/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"Bi-Weekly\" in the \"Yearly\" field\n17. Choose \"Monday\" in the \"Day\" field\n18. Enter \"0.5\" in the \"No.of Leaves\" field\n19. Choose \"Last Day\" in the 2nd \"Day\" field\n20. Choose \"December\" in the \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Click the \"Save\" button\n23. Click the \"Next\" button\n24. Choose \"All\" in the \"Gender\" field\n25. Choose \"Single\" in the \"Marital Status\" field\n26. Choose \"Married\" in the \"Marital Status\" field\n27. Choose \"Divorced\" in the \"Marital Status\" field\n28. Choose \"Widowed\" in the \"Marital Status\" field\n29. Choose \"separated\" in the \"Marital Status\" field\n30. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n31. Choose \"Civil Union\" in the \"Marital Status\" field\n32. Choose \"Other\" in the \"Marital Status\" field\n33. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n34. Click the \"Next\" button\n35. Click the \"Submit\" button\n36. Check that the last message contains \"Leave Policy Added Successfully\"\n37. Open Organization → Leave Policy\n38. Click the \"Leave Ledger\" button\n39. Search for \"LP-ACC-16 {random}\" in the \"Leave Type\" field and choose it\n40. Search for \"{data:Evan}\" in the \"Employee\" field and choose it\n41. Pick the date \"01/01/2026\" in the \"Start Date\" field\n42. Pick the date \"28/02/2026\" in the \"End Date\" field\n43. Click the \"Generate Ledger\" button\n44. Wait 15 seconds\n45. Check that \"TOTAL EARNED\" is visible\n46. Check that the row with \"12 Jan 2026\" shows \"+0.5\"\n47. Check that the row with \"26 Jan 2026\" shows \"+0.5\"\n48. Check that the row with \"09 Feb 2026\" shows \"+0.5\"\n49. Check that the row with \"23 Feb 2026\" shows \"+0.5\"\n50. Check that \"4\" rows show \"Accrual\"\n51. Finally:\n52. Sign in as Admin\n53. Open Organization → Leave Policy\n54. Enter \"LP-ACC-16 {random}\" in the \"Search by Name and Press Enter\" field\n55. Press Enter\n56. Click the 2nd icon in the row with \"LP-ACC-16 {random}\"\n57. Confirm the dialog",
+  "expected": "First credit Mon 12-Jan-2026 (first Monday on/after 07 Jan), then 26-Jan, 09-Feb, 23-Feb (every second Monday).",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:17"
+}

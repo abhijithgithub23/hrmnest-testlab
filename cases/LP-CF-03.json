@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-03",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks that 'Max Limit' in the 'Carry Forward' section of Step 3 – Entitlement caps the amount carried even when the percentage would give more. The leave type gives a Yearly credit of 10 on 1 January with a Yearly reset on 1 May and 'Carry Forward' 50 % with 'Max Limit' 4, and the employee takes no leave, so 10 are unused at the reset. 50 % of 10 is 5, but only 4 may be carried and the other 6 must lapse.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Unused 10 at the reset. Carry Forward 50 %, Max Limit 4. (Yearly 10 on 1 Jan, no leave taken, reset 1 May.)\n\nRule reference: LV-CF-03 (EX-09)",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-CF-03, 'Leave Code' = CF03, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Carry forward max limit test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 10 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 1 and 'Month' = May. In 'Carry Forward' choose 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 50 and 'Max Limit' = 4. Leave 'Max Balance' (the Opening Balance box) at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the test employee's branch (the employee who joined 05-Aug-2026) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-CF-03 is in the Leave Policy list.\n8. Open Leave → Leave Balance, switch to Admin View and pick the test employee. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-CF-03 row before travelling.\n9. Travel (agreed first) with the Time Machine to 02-May-2027, past the 01-May-2027 reset (no leave is taken before it).\n10. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-CF-03, 'Employee' = the test employee, from 01-Jan-2026 to 02-May-2027, and click 'Generate Ledger'.\n11. Read the balance just before the reset, then the 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines of 01-May-2027: the amount carried, the amount lapsed and the balance after them.",
+  "expected": "Carried 4, lapsed 6.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

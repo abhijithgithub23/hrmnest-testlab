@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAP-15",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Apply Leave screen",
+  "scenario": "Checks that 'Hours charged' on the admin Apply Leave form follows the employee picked in 'Employee Name' for an hours policy (Unit = Hours). On Mon 07-Dec-2026, Fixed employee H-FIX8 (8-hour Working hour) is picked first and then the employee is changed to Variable employee H-VAR (12-hour shift that day). 'Hours charged' must show 8 and then 12, with no value left over from the first employee.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: Admin form, Mon 07-Dec: employee H-FIX8, then H-VAR.\n\nRule reference: Manual 6.1",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'.\n2. In 'Leave Type' choose LP-HAP-15. Set 'Start Date' and 'End Date' to Mon 07-Dec-2026. Wait for the form to calculate and read 'Hours charged'.\n3. Change 'Employee Name' to H-VAR. If the leave type or dates are cleared, choose LP-HAP-15 and Mon 07-Dec-2026 again. Wait for the form to calculate and read 'Hours charged'. Do not click 'Submit'.",
+  "expected": "8, then 12.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

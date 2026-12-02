@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-22",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-31 (ADO 9954): a user with only the HR role could reach the Time Machine and the Roles and Permissions screen. Logged in as HR (HR role only), neither screen may be reachable, from the menu or by its page address (LV-TM-03; also covered by LP-ROL-10).",
+  "preconditions": "Logins on US3: HR.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-TM-03\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-ROL-10. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Log in as HR (a user with the HR role only).\n2. Open the main menu and look under 'Settings' for 'Time Machine' and under 'Organization' for 'Roles and Permissions'. Note whether either entry is shown.\n3. In the browser address bar, type the Time Machine page address (/app/timeMachine on the test server) and press Enter. Note what the screen shows.\n4. In the browser address bar, type the Roles and Permissions page address (the same address the page has when Admin opens Organization → Roles and Permissions) and press Enter. Note what the screen shows. Record the build number shown in the app.",
+  "expected": "Neither is reachable.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

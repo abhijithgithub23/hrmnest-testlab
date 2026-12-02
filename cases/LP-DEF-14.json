@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-14",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-12 (ADO 9946): the 'This leave cannot be taken together with' list on Step 5 – Restrictions offered only the first 10 of 39 leave types. In a tenant with more than 10 leave types, the list must offer every other leave type, reachable by search or paging (LV-RES-10).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-RES-10\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-RES-22. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-DEF-14 {random}\" in the \"Leave Name\" field\n6. Enter \"DEF14{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Taken together list re-test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"1\" in the \"Day\" field\n16. Choose \"January\" in the \"Month\" field\n17. Enter \"12\" in the \"No.of Leaves\" field\n18. Choose \"31\" in the 2nd \"Day\" field\n19. Choose \"December\" in the 2nd \"Month\" field\n20. Click the \"Save\" button\n21. Click the \"Next\" button\n22. Choose \"All\" in the \"Gender\" field\n23. Choose \"Single\" in the \"Marital Status\" field\n24. Choose \"Married\" in the \"Marital Status\" field\n25. Choose \"Divorced\" in the \"Marital Status\" field\n26. Choose \"Widowed\" in the \"Marital Status\" field\n27. Choose \"separated\" in the \"Marital Status\" field\n28. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n29. Choose \"Civil Union\" in the \"Marital Status\" field\n30. Choose \"Other\" in the \"Marital Status\" field\n31. Choose any option in the \"Branch\" field\n32. Click the \"Next\" button\n33. Tick the \"Leave Type\" box\n34. Search for \"Sick Leave\" in the \"Leave Type\" field and choose it\n35. Check that \"Sick Leave\" is visible\n36. Search for \"{data:Casual leave type}\" in the \"Leave Type\" field and choose it\n37. Check that \"{data:Casual leave type}\" is visible\n38. Finally:\n39. Open /app/organization/leavepolicy",
+  "expected": "Every other leave type is offered (searchable or paged).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

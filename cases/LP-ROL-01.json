@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-01",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks the role permission for leave-type set-up (section 6 of the Leave Reference Guide): an Employee must not be able to create, edit or delete leave types. Logged in as Employee, the menu must not offer Organization → Leave Policy, and opening the Leave Policy page address directly in the browser must be refused. So no create, edit or delete of a leave type is possible for this role.",
+  "preconditions": "Logins on US3: Employee.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Sign in as Employee\n2. If the name \"Organization\" is visible, click \"Organization\"\n3. Check that the name \"Leave Policy\" is not visible\n4. Open /app/organization/leavepolicy\n5. Wait 3 seconds\n6. Record whether the name \"Leave Policy\" is visible as \"Leave Policy title after typing the address\"\n7. Check that \"Leave Builder\" is not visible\n8. Check that \"Total No Of Leaves\" is not visible",
+  "expected": "The screen is not offered and the URL is refused. No create, edit or delete is possible.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

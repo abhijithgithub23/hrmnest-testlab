@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-08",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks that a saved leave type reaches matching employees immediately, and that a newly created employee gets it immediately, without waiting for an overnight job. Leave type LP-ELG-08 applies to Gender = All and every branch. Straight after saving it, an existing employee's Leave Balance must list it, and straight after creating a new employee with today as the Date of Joining, that employee's Leave Balance must list it too.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave type for Gender All, Branch all. Then create a new employee (DOJ today).\n\nRule reference: LV-POL-02, LV-SYS-01",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ELG-08, 'Leave Code' = ELG08, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Immediate reach test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period' and enter: 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining; 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12, 'Accrual Status' = Current Accrual; 'Reset' = Yearly, 'Day' = 31, 'Month' = December; 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0. Tick 'Prorate Accrual' and choose 'No Prorate'. Save the period and click 'Next'.\n5. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose every branch in 'Branch'. Click 'Next'.\n6. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and note the time.\n7. At once open Leave → Leave Balance, switch to Admin View and choose an existing employee. Note whether an LP-ELG-08 row is listed and read its 'Total Leave'.\n8. Create a new employee record with today's date as 'Date of Joining' (and a confirmation date), in any branch, and save it. Note the employee's name and the time.\n9. At once open Leave → Leave Balance, switch to Admin View and choose the new employee. Note whether an LP-ELG-08 row is listed and read its 'Total Leave'.",
+  "expected": "Both show the leave type straight away, without waiting for an overnight job.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Creates a new employee (DOJ today) and checks that employee's Leave Balance; the step runner never creates employees in a case. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-03",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks a leave that was applied and approved for a date after the exit date before that exit date was set. Employee 'Leaver B' (joined 01-Jan-2026, no exit date) gets an approved 1-day leave on Tuesday 05-Jan-2027 on leave type LP-EXT-03, and then the exit date is set to 31-Dec-2026. Before the exit date the leave may still show Approved; after 31-Dec-2026 it must be Cancelled, Leaves Applied must go down by 1, the day must go back, and the Leave Ledger must show a cancellation line.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\n\nTest data: Employee 'Leaver B' (joined 01-Jan-2026) with no exit date. Apply and approve 1 day for Tue 05-Jan-2027. Then set the exit date to 31-Dec-2026.\n\nRule reference: LV-EMP-06, LV-STS-04",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick Leaver B in 'Employee Name'. In 'Leave Type' choose LP-EXT-03, set 'Start Date' and 'End Date' = 05-Jan-2027, duration Full Day, type 'Leave after future exit' in 'Reason', click 'Submit' and read the message shown.\n2. Open Leave → Leave Status and click 'Switch to Admin View'. Click Leaver B's LP-EXT-03 leave of 05-Jan-2027 to open 'Review Leave Request'. Click 'Approve' and confirm.\n3. Open the employee profile of Leaver B, set the exit date to 31-Dec-2026 and save. Open Leave → Leave Status in Admin View and note the 'Leave Status' of the 05-Jan-2027 leave.\n4. Open Leave → Leave Balance, switch to Admin View, pick Leaver B and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-03 row before travelling.\n5. Travel (agreed first) with the Time Machine to 01-Jan-2027.\n6. Open Leave → Leave Status in Admin View and read the 'Leave Status' of Leaver B's 05-Jan-2027 leave. Open Leave → Leave Balance in Admin View for Leaver B and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-03 row.\n7. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-EXT-03, 'Employee' = Leaver B, from 01-Dec-2026 to 31-Jan-2027, click 'Generate Ledger' and read every line, including any cancellation line for the 05-Jan-2027 leave.",
+  "expected": "Before the exit date the leave can still show Approved. After 31-Dec-2026 it is Cancelled; Leaves Applied goes down by 1, the day goes back, and the ledger shows a cancellation line.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

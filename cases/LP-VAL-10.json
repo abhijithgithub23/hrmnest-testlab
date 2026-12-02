@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-10",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the expiry period of 'Carry Forward with expiry' on Step 3 – Entitlement of the Advanced Leave Builder when a negative number of months is entered. With carried leave set to expire after −3 months, saving the period, 'Next' or 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Carry Forward with expiry, expires after −3 months.\n\nRule reference: LV-CF-06, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-10 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL10{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"12\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Choose \"Carry Forward with expiry\" in the \"Carry Forward\" field\n22. Enter \"50\" in the 2nd \"Count\" field\n23. Enter \"-3\" in the \"Expires In\" field\n24. Record the \"Expires In\" field as \"Expires In shown after typing -3\"\n25. Click the \"Save\" button\n26. Record the last message as \"message after Save\"\n27. Record whether \"This field is required\" is visible as \"required message after Save\"\n28. Click the \"Next\" button\n29. Record the last message as \"message after Next\"\n30. Check that \"Marital Status\" is not visible\n31. Open /app/organization/leavepolicy\n32. Enter \"LP-VAL-10 {random}\" in the \"Search by Name and Press Enter\" field\n33. Press Enter\n34. Check that the name \"LP-VAL-10 {random}\" is not visible",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

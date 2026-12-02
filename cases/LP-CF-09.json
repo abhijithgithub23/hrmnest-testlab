@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-09",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks 'Carry Forward with overall limit' in Step 3 – Entitlement of the Advanced Leave Builder: the total carried leave the employee holds after a reset can never go above the limit. The leave type gives a Yearly credit of 12 on 1 January with a Yearly reset on 31 December, 100 % carried and an overall limit of 10, and no leave is taken for 2 years. At the first reset 10 must be carried and 2 lapse; at the second reset the balance of 22 must still leave only 10 carried and 12 lapse, so the carried total never exceeds 10.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Yearly 12 on 1 Jan, reset 31 Dec, Carry Forward with overall limit: 100 %, overall limit 10. No leave taken for 2 years.\n\nRule reference: LV-CF-07",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-CF-09, 'Leave Code' = CF09, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Carry forward overall limit test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 31 and 'Month' = December. In 'Carry Forward' choose 'Carry Forward' = Carry Forward with overall limit, set 'Percentage/Unit' = Percentage and 'Count' = 100, and enter 10 as the overall limit in the limit field this choice shows. Leave 'Max Balance' (the Opening Balance box) at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose Evan's branch (the test employee, joined 01-Jan-2026) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-CF-09 is in the Leave Policy list.\n8. Open Leave → Leave Balance, switch to Admin View and pick Evan. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-CF-09 row before travelling.\n9. Travel (agreed first) with the Time Machine to 01-Jan-2027, past the first reset on 31-Dec-2026.\n10. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-CF-09, 'Employee' = Evan, from 01-Jan-2026 to 31-Dec-2027, and click 'Generate Ledger'. Read the balance before the 31-Dec-2026 reset and its 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines: amount carried, amount lapsed, balance after.\n11. Travel (agreed first) with the Time Machine to 01-Jan-2028, past the second reset on 31-Dec-2027.\n12. Generate the ledger again for LP-CF-09 and Evan, from 01-Jan-2026 to 01-Jan-2028. Read the balance before the 31-Dec-2027 reset and its 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines: amount carried, amount lapsed, balance after.",
+  "expected": "First reset: 10 carried (limit), 2 lapse. Second reset: balance 22 → total carried stays 10, 12 lapse. The carried total never exceeds 10.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

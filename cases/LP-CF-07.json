@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-07",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks that with plain 'Carry Forward' (no expiry) the carried leave never expires. This case continues LP-CF-01 (50 % carried at the yearly 1 May reset) and travels 12 months past the reset, to 02-May-2028. No 'Carry Forward Expiration' line may ever appear in the ledger; the carried days may change only through use or a later reset.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nUses the leave type made in LP-CF-01 (run LP-CF-01 first); no new leave type is made for this case.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Continue LP-CF-01 (plain Carry Forward).\n\nRule reference: LV-CF-05",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and pick the test employee who joined 05-Aug-2026. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the row of the leave type from LP-CF-01 before travelling.\n2. Travel (agreed first) with the Time Machine to 02-May-2028, 12 months past the 01-May-2027 reset.\n3. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = the leave type from LP-CF-01, 'Employee' = the test employee who joined 05-Aug-2026, from 01-Jan-2026 to 02-May-2028, and click 'Generate Ledger'.\n4. Read every ledger line in date order: the date, the line type and the amount. Look for any 'Carry Forward Expiration' line, and note every line that changes the carried days.",
+  "expected": "No 'Carry Forward Expiration' line ever appears. The carried days only change through use or a later reset.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

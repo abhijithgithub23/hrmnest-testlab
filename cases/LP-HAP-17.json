@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAP-17",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Apply Leave screen",
+  "scenario": "Checks the refusal on Apply Leave for an hours policy (Unit = Hours) when a Variable (roster) employee applies only for an off day. Test employee H-VAR has no shift on Wed 09-Dec-2026, which is not a holiday. 'Hours charged' must show 0 and Submit must be refused with \"no shift on the selected day, so there is nothing to take leave for\", not with a holiday message; the on-screen 'No shift…' warning may not appear. No application may be saved and the balance must not change.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR, Wed 09-Dec only (not a holiday).\n\nRule reference: Manual 11, 14 item 12\n\nRemarks: Re-test of 26-Nov Bug 11 (refused with 'Cannot apply leave on holidays').",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View and pick H-VAR. Note 'Leaves Applied' and 'Leave Balance' on the LP-HAP-17 (hours) row.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'.\n3. In 'Leave Type' choose LP-HAP-17. Set 'Start Date' and 'End Date' to Wed 09-Dec-2026. Read 'Hours charged' and any warning text shown on the form.\n4. Type 'Off day test' in 'Reason', click 'Submit' and read the message shown word for word.\n5. Open Leave → Leave Status, click 'Switch to Admin View' and check whether any LP-HAP-17 leave for H-VAR on 09-Dec-2026 was saved. Open Leave → Leave Balance (Admin View, H-VAR) and read 'Leaves Applied' and 'Leave Balance' on the LP-HAP-17 row again.",
+  "expected": "Hours charged 0. Refused with \"no shift on the selected day, so there is nothing to take leave for\" (the on-screen 'No shift…' warning may not appear: manual 14 item 12). No application; balance unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

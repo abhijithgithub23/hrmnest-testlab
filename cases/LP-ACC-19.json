@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-19",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks a Half Yearly accrual with a different month pair, April and October, in Step 3 – Entitlement of the Advanced Leave Builder. The leave type credits 6 days on day 1 of April and October, with 'Prorate Accrual' not ticked and a yearly reset on the Last Day of December, for test employee Evan (joined 01-Jan-2026). The 2026 ledger must show credits of 6 on 01-Apr-2026 and 01-Oct-2026 only, with nothing in January, because the half-year Evan joined in runs from October 2025 to March 2026.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Evan (joined 01-Jan-2026). Half Yearly 6, months April and October, Day 1. Prorate not ticked. Reset Yearly on Last Day of December.\n\nRule reference: LV-ACC-01",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-ACC-19 {random}\" in the \"Leave Name\" field\n6. Enter \"ACC19{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Half Yearly April October test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"Half Yearly\" in the \"Yearly\" field\n17. Choose \"1\" in the \"Day\" field\n18. Choose \"April\" in the \"Month\" field\n19. Enter \"6\" in the \"No.of Leaves\" field\n20. Choose \"Last Day\" in the 2nd \"Day\" field\n21. Choose \"December\" in the 2nd \"Month\" field\n22. Enter \"0\" in the 2nd \"Count\" field\n23. Click the \"Save\" button\n24. Click the \"Next\" button\n25. Choose \"All\" in the \"Gender\" field\n26. Choose \"Single\" in the \"Marital Status\" field\n27. Choose \"Married\" in the \"Marital Status\" field\n28. Choose \"Divorced\" in the \"Marital Status\" field\n29. Choose \"Widowed\" in the \"Marital Status\" field\n30. Choose \"separated\" in the \"Marital Status\" field\n31. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n32. Choose \"Civil Union\" in the \"Marital Status\" field\n33. Choose \"Other\" in the \"Marital Status\" field\n34. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n35. Click the \"Next\" button\n36. Click the \"Submit\" button\n37. Check that the last message contains \"Leave Policy Added Successfully\"\n38. Open Organization → Leave Policy\n39. Click the \"Leave Ledger\" button\n40. Search for \"LP-ACC-19 {random}\" in the \"Leave Type\" field and choose it\n41. Search for \"{data:Evan}\" in the \"Employee\" field and choose it\n42. Pick the date \"01/01/2026\" in the \"Start Date\" field\n43. Pick the date \"31/12/2026\" in the \"End Date\" field\n44. Click the \"Generate Ledger\" button\n45. Wait 15 seconds\n46. Check that \"TOTAL EARNED\" is visible\n47. Check that the row with \"01 Apr 2026\" shows \"+6.0\"\n48. Check that the row with \"01 Oct 2026\" shows \"+6.0\"\n49. Check that \"2\" rows show \"Accrual\"\n50. Finally:\n51. Open Organization → Leave Policy\n52. Enter \"LP-ACC-19 {random}\" in the \"Search by Name and Press Enter\" field\n53. Press Enter\n54. Click the 2nd icon in the row with \"LP-ACC-19 {random}\"\n55. Confirm the dialog",
+  "expected": "Credits of 6 on 01-Apr-2026 and 01-Oct-2026 only. Nothing in January (the joining period runs from October 2025 to March 2026).",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:29:01"
+}

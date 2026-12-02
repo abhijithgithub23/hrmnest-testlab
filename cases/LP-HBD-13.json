@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HBD-13",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Balance and deduction",
+  "scenario": "Checks 'Enable File Upload' with a number of days on an hours policy: the days are the days the leave covers, not hours. The policy asks for a file only for leave longer than 2 days; H-FIX8 applies Mon 07-Dec to Wed 09-Dec-2026 (3 days, 24 hours) with no file, and then Mon 07-Dec to Tue 08-Dec (2 days) with no file. The 3-day application must ask for a file, and the 2-day application must not.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: File upload after 2 days. H-FIX8: Mon 07 – Wed 09-Dec (3 days, 24 h) with no file; then Mon 07 – Tue 08.\n\nRule reference: Manual 4.3\n\nRemarks: Changed 02-Dec-2026: applied by the Employee, not by Admin: an Admin application skips the balance and limit checks (LP-HCK-01, -02), so this restriction would never be tested.",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HBD-13. Set 'Start Date' = 07-Dec-2026 and 'End Date' = 09-Dec-2026. Read 'Hours charged' and check whether a file upload box is shown.\n3. Do not attach a file. Type 'File test 3 days' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Apply Leave again. Choose LP-HBD-13, set 'Start Date' = 07-Dec-2026 and 'End Date' = 08-Dec-2026, and check whether a file is asked for.\n5. Do not attach a file. Type 'File test 2 days' in 'Reason' and click 'Submit'. Read the message shown.\n6. Open Leave → Leave Status and read which LP-HBD-13 applications were saved.",
+  "expected": "3 days: file required. 2 days: no prompt.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employee's own login to apply (the file-upload requirement must be enforced on the employee's application); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

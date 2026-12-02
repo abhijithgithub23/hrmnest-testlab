@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HRG-03",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Days regression",
+  "scenario": "A regression check that Days accrual, proration and carry forward are unchanged, and that a deductible holiday still takes 1 day on a Days policy. The case's Days policy gives 12 days yearly with deductible holidays, and the employee's branch has 2 deductible holidays. The balance must be 10.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Days policy Yearly 12, 2 deductible holidays.\n\nRule reference: Manual 13.9",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick the test employee in the branch with the 2 holidays (for example H-FIX8). On the row of the case's Days leave type (LP-HRG-03, Yearly 12, Deductible Holidays ticked) read 'Total Leave', 'Leaves Applied' and 'Leave Balance'.\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HRG-03, 'Employee' = the same employee, from 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'. Read the credit line and each 'Deducted Holidays from Accrual' line (date and amount).",
+  "expected": "10.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the employee's branch Holiday list to hold exactly 2 deductible holidays this year; the Run-as Employee's branch holidays are not test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:12"
+}

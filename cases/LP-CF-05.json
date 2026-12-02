@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-CF-05",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Carry Forward",
+  "scenario": "Checks that a carry forward set as a number of days never carries more than the unused leave. The leave type carries 5 days with 'Max Limit' 12, but the employee has only 3 unused days at the reset because leave was taken before it. Only the 3 unused days may be carried, and 0 lapse.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Unused 3 at the reset. Carry Forward = 5 days, Max Limit 12.\n\nRule reference: LV-CF-02 (EX-09)",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-CF-05, 'Leave Code' = CF05, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Carry forward not above unused test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 5 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 1 and 'Month' = May. In 'Carry Forward' choose 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Unit, 'Count' = 5 and 'Max Limit' = 12. Leave 'Max Balance' (the Opening Balance box) at 0, and leave 'Prorate Accrual' and 'Deductible Holidays' unticked. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the test employee's branch (the employee who joined 05-Aug-2026) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-CF-05 is in the Leave Policy list.\n8. Open Leave → Leave Balance, switch to Admin View and pick the test employee. Note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-CF-05 row before travelling.\n9. Travel (agreed first) with the Time Machine to 02-Jan-2027, after the 01-Jan-2027 credit.\n10. Open Leave → Apply Leave, switch to Admin View and pick the test employee in 'Employee Name'. In 'Leave Type' choose LP-CF-05, set 'Start Date' = 04-Jan-2027 (Monday) and 'End Date' = 05-Jan-2027 (Tuesday), both Full Day and both working days (not holidays), type 'Use leave before reset' in 'Reason' and click 'Submit'.\n11. Open Leave → Leave Status and click 'Switch to Admin View'. Click the test employee's LP-CF-05 leave to open 'Review Leave Request', click 'Approve' and confirm.\n12. Open Leave → Leave Balance, switch to Admin View, pick the test employee and read 'Leave Balance' on the LP-CF-05 row (the unused balance before the reset).\n13. Travel (agreed first) with the Time Machine to 02-May-2027, past the 01-May-2027 reset.\n14. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-CF-05, 'Employee' = the test employee, from 01-Jan-2026 to 02-May-2027, and click 'Generate Ledger'.\n15. Read the balance just before the reset, then the 'Reset (Carry Forward)' and 'Reset (Lapsed)' lines of 01-May-2027: the amount carried, the amount lapsed and the balance after them.",
+  "expected": "Carried 3, lapsed 0.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:38"
+}

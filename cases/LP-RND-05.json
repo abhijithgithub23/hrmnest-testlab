@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RND-05",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Rounding",
+  "scenario": "Checks the 'Round Off' mode 'Maximum' with the unit 'Half-Day' in the 'Advanced' panel of 'Prorate Accrual' (Step 3 – Entitlement of the Advanced Leave Builder). A Yearly credit of 8 days on 1 January, prorated by Start of Policy counting effective months, gives a test employee who joined 05-Aug-2026 an exact first credit of 8 × 5/12 = 3.333 days. Maximum rounds up to the next half day, so the credit on 05-Aug-2026 must be 3.5.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Joined 05-Aug-2026. Yearly 8 on 1 Jan. Start of Policy by months (exact credit = 8 × 5/12 = 3.333). Round Off = Maximum, Half Day.\n\nRule reference: LV-RND-02 (EX-02)",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-RND-05 {random}\" in the \"Leave Name\" field\n6. Enter \"RND05{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Round Maximum Half-Day test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"0\" in the \"Count\" field\n14. Choose \"Day(s)\" in the \"Unit\" field\n15. Choose \"Date of Joining\" in the \"Status\" field\n16. Choose \"1\" in the \"Day\" field\n17. Choose \"January\" in the \"Month\" field\n18. Enter \"8\" in the \"No.of Leaves\" field\n19. Choose \"31\" in the 2nd \"Day\" field\n20. Choose \"December\" in the 2nd \"Month\" field\n21. Enter \"0\" in the 2nd \"Count\" field\n22. Enter \"0\" in the \"Max Limit\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"Start of Policy\" in the \"Start of Policy\" field\n25. Click the \"Advanced\" text\n26. Choose \"No. of Effective Months\" in the \"Prorate By\" field\n27. Tick the \"Round to\" box\n28. Choose \"Maximum\" in the \"Maximum\" field\n29. Choose \"Half-Day\" in the \"Day\" field\n30. Click the \"Submit\" button\n31. Click the \"Save\" button\n32. Click the \"Next\" button\n33. Choose \"All\" in the \"Gender\" field\n34. Choose \"Single\" in the \"Marital Status\" field\n35. Choose \"Married\" in the \"Marital Status\" field\n36. Choose \"Divorced\" in the \"Marital Status\" field\n37. Choose \"Widowed\" in the \"Marital Status\" field\n38. Choose \"separated\" in the \"Marital Status\" field\n39. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n40. Choose \"Civil Union\" in the \"Marital Status\" field\n41. Choose \"Other\" in the \"Marital Status\" field\n42. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n43. Click the \"Next\" button\n44. Click the \"Submit\" button\n45. Check that the last message contains \"Leave Policy Added Successfully\"\n46. Open Organization → Leave Policy\n47. Click the \"Leave Ledger\" button\n48. Search for \"LP-RND-05 {random}\" in the \"Leave Type\" field and choose it\n49. Search for \"{data:Dana}\" in the \"Employee\" field and choose it\n50. Pick the date \"01/01/2026\" in the \"Start Date\" field\n51. Pick the date \"31/12/2026\" in the \"End Date\" field\n52. Click the \"Generate Ledger\" button\n53. Wait 15 seconds\n54. Check that \"TOTAL EARNED\" is visible\n55. Remember the sum of the \"Earned\" column of the rows with \"05 Aug 2026\" as \"credit0508\"\n56. Check that \"{credit0508}\" equals \"3.5\"\n57. Finally:\n58. Open Organization → Leave Policy\n59. Enter \"LP-RND-05 {random}\" in the \"Search by Name and Press Enter\" field\n60. Press Enter\n61. If the name \"LP-RND-05 {random}\" is visible, click the 2nd icon in the row with \"LP-RND-05 {random}\"\n62. If the name \"LP-RND-05 {random}\" is visible, confirm the dialog",
+  "expected": "Credit = 3.5.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:19"
+}

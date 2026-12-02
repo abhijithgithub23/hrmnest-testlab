@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-23",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that an employee Contract Hours of 0 is treated as not set when an hours policy (Unit = Hours) works out the cost of a leave day. Test employee H-ORG has nothing set except Contract Hours = 0; the organisation's Contract Hours are 36 and the policy has 5 working days per week. A one-day leave on Wed 09-Dec-2026 must use the organisation's value, so 'Hours charged' must show 7.2 (36 ÷ 5).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: H-ORG with Contract Hours 0; organisation 36; days per week 5. Wed 09-Dec.\n\nRule reference: Manual 5.2 rule 5",
+  "steps": "1. Open H-ORG's Employee Profile, set 'Contract Hours' in Shift Preferences to 0 and save.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-ORG in 'Employee Name'. (The Employee's own Apply Leave form gives the same figure and may be used instead.)\n3. In 'Leave Type' choose LP-HDC-23. Set 'Start Date' and 'End Date' to Wed 09-Dec-2026 and leave 'Hours off on this day' empty.\n4. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it. Do not click 'Submit'.\n5. Open H-ORG's Employee Profile again, clear 'Contract Hours' in Shift Preferences so it is empty as before, and save.",
+  "expected": "7.2 (the organisation's value)",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

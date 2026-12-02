@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDS-07",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Display",
+  "scenario": "Checks the Dashboard 'Remaining Leave' card for an employee who has no leave balances at all. The card must show '0 Days'.",
+  "preconditions": "Logins on US3: Employee.\nA second saved Employee login, as named in the steps.\n\nTest data: An employee with no leave balances.\n\nRule reference: Manual 10\n\nRemarks: Changed 02-Dec-2026: the Dashboard card shows the logged-in user's own balances, so the case logs in as an Employee who holds them.",
+  "steps": "1. Log in as Employee (the second Employee login: an employee with no leave balances). Open the Dashboard.\n2. Find the 'Remaining Leave' card and read every line on it exactly as shown.",
+  "expected": "'0 Days'.",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

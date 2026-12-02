@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HCK-07",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Checks on Submit",
+  "scenario": "Checks the order of the checks on Submit for an hours policy: the 'nothing to charge' (no shift) check must come before the 'insufficient balance' check. Variable (roster) employee H-VAR has a balance of 0 on the case's policy, Exceed Leave Balance = Don't Allow, and applies for Wed 09-Dec-2026, a day with no shift in the published rota. The application must be refused with the 'no shift' message, not with 'insufficient balance'.",
+  "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR, balance 0, Don't Allow; apply Wed 09-Dec (off day).\n\nRule reference: Manual 6.6",
+  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-VAR. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-HCK-07 and read 'Available Leave (hours)'. Set 'Start Date' and 'End Date' = 09-Dec-2026 and leave 'Hours off on this day' empty. Read 'Hours charged' and 'Remaining Leave (hours)'.\n3. Type 'Off day test' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n4. Open Leave → Leave Status and check whether any LP-HCK-07 application was saved for 09-Dec-2026.",
+  "expected": "Refused with the 'no shift' message, not 'insufficient balance'.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

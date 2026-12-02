@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-POL-04",
+  "module": "Leave",
+  "feature": "Leave policy – Save, delete & expiry",
+  "scenario": "Checks what happens on and after the 'Validity To' date of leave type LP-POL-04 (Validity To 31-Dec-2026, Yearly 12, No Prorate, 2 days already taken). A 1-day leave dated 31-Dec-2026, the last valid day, must still be accepted. On 01-Jan-2027 the remaining 9 days must lapse with a lapse line in the Leave Ledger, and Leave Balance must show 0.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Validity To = 31-Dec-2026. Yearly 12, No Prorate. 2 days taken. Apply 1 day dated 31-Dec-2026.\n\nRule reference: LV-POL-09",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick the test employee in 'Employee Name'. In 'Leave Type' choose LP-POL-04, set 'Start Date' and 'End Date' = 31-Dec-2026, duration Full Day, type 'Last valid day' in 'Reason', click 'Submit' and read the message shown.\n2. Open Leave → Leave Status and click 'Switch to Admin View'. Click the test employee's LP-POL-04 leave of 31-Dec-2026 to open 'Review Leave Request'. Click 'Approve' and confirm.\n3. Open Leave → Leave Balance, switch to Admin View, pick the test employee and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-POL-04 row before travelling.\n4. Travel (agreed first) with the Time Machine to 01-Jan-2027.\n5. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-POL-04, the test employee as 'Employee', from 01-Jan-2026 to 31-Jan-2027, and click 'Generate Ledger'. Read every line dated 31-Dec-2026 and 01-Jan-2027, including any lapse line and its figure.\n6. Open Leave → Leave Balance, switch to Admin View, pick the test employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-POL-04 row.",
+  "expected": "The 31-Dec leave is accepted. On 01-Jan-2027 the remaining 9 lapse with a lapse line. Balance 0.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

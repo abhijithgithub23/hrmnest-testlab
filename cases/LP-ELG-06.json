@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ELG-06",
+  "module": "Leave",
+  "feature": "Leave policy – Applicable to & Exceptions",
+  "scenario": "Checks the 'Exceptions' tab on Step 4 of the Advanced Leave Builder: an employee who matches an exception is left out even though 'Applicable to' includes them. Leave type LP-ELG-06 applies to Gender = All and Branch = Kochi, with the exception Designation = Tester; employee A (Kochi, Designation Tester) and employee B (Kochi, Designation Developer) are both covered by 'Applicable to'. B must have the leave type and A must not.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nEmployees: A in Kochi (Designation Tester), B in Kochi (Designation Developer).\n\nTest data: Applicable to: Gender All, Branch Kochi. Exceptions: Designation = Tester.\n\nRule reference: LV-ELG-02\n\nRemarks: Today Exceptions also forces a Branch (LV-ELG-04, NOT BUILT). Pick the branch the screen demands and note it in Remarks.",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-ELG-06, 'Leave Code' = ELG06, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Exceptions test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period' and enter: 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining; 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12, 'Accrual Status' = Current Accrual; 'Reset' = Yearly, 'Day' = 31, 'Month' = December; 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0. Save the period and click 'Next'.\n5. On Step 4, on the 'Applicable to' tab, choose 'Gender' = All, tick every 'Marital Status' value (the field is required) and choose Kochi in 'Branch'.\n6. Click the 'Exceptions' tab and choose Tester in 'Designation'. If the screen insists on a 'Branch' on this tab, pick a branch other than Kochi (one where neither A nor B works) so that B is not left out, and write which one in Remarks. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-ELG-06 appears in the Leave Policy list.\n8. Open Leave → Leave Balance, switch to Admin View and choose employee A (Kochi, Designation Tester). Note whether an LP-ELG-06 row is listed.\n9. Still in Admin View on Leave → Leave Balance, choose employee B (Kochi, Designation Developer). Note whether an LP-ELG-06 row is listed and read its 'Total Leave'.",
+  "expected": "B has the leave type. A (Tester) does not.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs employees A (Kochi, Designation Tester) and B (Kochi, Designation Developer) checked from Admin's Leave Balance; not in the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

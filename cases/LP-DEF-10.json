@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-10",
+  "module": "Leave",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of BUG-04: the 'Reset' frequency control on Step 3 – Entitlement of the Advanced Leave Builder was a multi-select and offered 'One Time'. A reset must have exactly one frequency (LV-RST-01), so the control must allow a single choice only and must not offer One Time. The check is made on the form without saving a leave type.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-RST-01\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-RST-06, LP-RSF-09. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-DEF-10 {random}\" in the \"Leave Name\" field\n6. Enter \"DEF10{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Reset control re-test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Click the 2nd \"Yearly\" text\n14. Check that the name \"One Time\" is not visible\n15. Click the \"Effective After\" text\n16. Choose \"Triannually\" in the \"Yearly\" field\n17. Choose \"Monthly\" in the \"Yearly\" field\n18. Click the \"Effective After\" text\n19. Check that the name \"Yearly\" is not visible\n20. Check that the name \"Monthly\" is visible\n21. Finally:\n22. Open /app/organization/leavepolicy",
+  "expected": "Single choice; One Time not offered.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

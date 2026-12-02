@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-02",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that Apply Leave refuses a leave dated after the employee's exit date. Employee 'Leaver' has an exit date of 31-Dec-2026 and applies for 1 day on Tuesday 05-Jan-2027 on leave type LP-EXT-02. The application must be refused with exactly \"Leave cannot be applied after your date of exit.\" (message 15), and the balance must not change.",
+  "preconditions": "Logins on US3: Admin and Employee.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\nA second saved Employee login, as named in the steps.\n\nTest data: Leaver with exit date 31-Dec-2026. Apply 1 day for Tue 05-Jan-2027.\n\nRule reference: LV-EMP-06, LV-APP-12 #15",
+  "steps": "1. As Employee (the second Employee login, 'Leaver'), open Leave → Leave Balance and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-02 row.\n2. As Employee (the second Employee login, 'Leaver'), open Leave → Apply Leave. In 'Leave Type' choose LP-EXT-02, set 'Start Date' and 'End Date' = 05-Jan-2027, duration Full Day, type 'After exit date' in 'Reason' and click 'Submit'. Read the message shown, word for word.\n3. As Employee (the second Employee login, 'Leaver'), open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-02 row again.",
+  "expected": "Refused with exactly: \"Leave cannot be applied after your date of exit.\" (message 15). Balance unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

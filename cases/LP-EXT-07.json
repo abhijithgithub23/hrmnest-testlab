@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-07",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks what disabling and re-enabling an employee does to their leave. The employee has a pending 1-day leave and a balance of 10 on leave type LP-EXT-07. While disabled, the employee must not be offered in the employee list of Apply Leave (Admin View), and the pending leave can still be approved by the approver (ruling N225). After re-enabling, the balance and the employee's roles must be exactly as before.",
+  "preconditions": "Logins on US3: Admin and Supervisor.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Employee with a pending 1-day leave, balance 10 on a type. Disable the employee, then enable again.\n\nRule reference: LV-SYS-04, LV-EMP-08",
+  "steps": "1. Open Leave → Leave Balance, switch to Admin View, pick the employee and note 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-07 row. Open the employee's profile and note the roles shown.\n2. On the employee's profile disable the employee and save. Read the message shown.\n3. Open Leave → Apply Leave, switch to Admin View, open 'Employee Name' and search the list for the disabled employee.\n4. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the employee's pending LP-EXT-07 leave to open 'Review Leave Request', click 'Approve' and confirm. Read the message and the 'Leave Status' shown.\n5. Log in as Admin. Open the employee's profile, enable the employee again and save.\n6. Open Leave → Leave Balance, switch to Admin View, pick the employee and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-EXT-07 row. Open the employee's profile and read the roles shown.",
+  "expected": "Disabled: not offered in the employee list. The pending leave can still be approved (ruling N225). Re-enabled: balance and roles exactly as before.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

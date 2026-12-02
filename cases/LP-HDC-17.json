@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDC-17",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Day cost",
+  "scenario": "Checks that a disabled shift is not counted when an hours policy (Unit = Hours) works out the cost of a leave day for a Variable (roster) employee. The shift H-VAR works on Tue 08-Dec-2026 is disabled; since H-VAR has other shifts that week, that date becomes an off day. 'Hours charged' must show 0 and submitting must be refused with the 'no shift' message.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-VAR's rota for 07-14 Dec 2026 is published as on the Test Data sheet.\n\nTest data: H-VAR: disable the shift used on Tue 08-Dec. Apply Tue 08-Dec.\n\nRule reference: Manual 5.2 rule 3",
+  "steps": "1. Open Organization → Shifts, find the shift that H-VAR works on Tue 08-Dec-2026 (08:00–20:00) and disable it with that shift's disable control. Note the shift's name.\n2. Open Leave → Apply Leave, switch to Admin View and pick H-VAR in 'Employee Name'. (The Employee's own Apply Leave form gives the same result and may be used instead.)\n3. In 'Leave Type' choose LP-HDC-17. Set 'Start Date' and 'End Date' to Tue 08-Dec-2026 and leave 'Hours off on this day' empty.\n4. Wait for the form to finish calculating, then read the value in 'Hours charged' and note it.\n5. Type 'Disabled shift test' in 'Reason', click 'Submit' and read the message shown.",
+  "expected": "0 (an off day, since H-VAR has other shifts that week) and the 'no shift' refusal",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:39"
+}

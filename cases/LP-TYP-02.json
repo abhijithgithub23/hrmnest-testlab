@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-02",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks the required-field check on 'Leave Name' in Step 1 – Basic Information of the Advanced Leave Builder. Every other Basic Information field is filled with a valid value and only 'Leave Name' is left blank. On 'Next' the form must stay on Basic Information, mark 'Leave Name' as required with a clear message, and save nothing.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave Name = (blank); all other Basic Information fields valid.\n\nRule reference: LV-TYP-01, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"TYP02{random}\" in the \"Leave Code\" field\n6. Choose \"Yes\" in the \"Employee Visibility\" field\n7. Enter \"Leave Name required test\" in the \"Description\" field\n8. Pick the date \"01/01/2026\" in the \"Validity From\" field\n9. Click the \"Next\" button\n10. Check that \"Validity From\" is visible\n11. Check that \"This field is required\" is visible",
+  "expected": "The form stays on Basic Information. The Leave Name field is marked as required with a clear message. Nothing is saved.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:32:26"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-VAL-05",
+  "module": "Leave",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of 'Effective After' on Step 3 – Entitlement of the Advanced Leave Builder when a count is given without its unit or its base date. With 'Count' = 3 and both 'Unit' and 'Status' (the From date) left at 'Select', saving the period, 'Next' or 'Submit' must be refused with a clear message next to the field (LV-POL-06), and no leave type may be saved. Once a count is entered, both the unit and the base date are required.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Effective After = 3, unit and base left at 'Select'.\n\nRule reference: LV-EFF-01, LV-POL-06",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-VAL-05 {random}\" in the \"Leave Name\" field\n6. Enter \"VAL05{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Validation test\" in the \"Description\" field\n9. Pick the date \"{today}\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Enter \"3\" in the \"Count\" field\n14. Choose \"1\" in the \"Day\" field\n15. Choose \"January\" in the \"Month\" field\n16. Enter \"12\" in the \"No.of Leaves\" field\n17. Choose \"31\" in the 2nd \"Day\" field\n18. Choose \"December\" in the 2nd \"Month\" field\n19. Click the \"Save\" button\n20. Record the last message as \"message after Save\"\n21. Record whether \"This field is required\" is visible as \"required message after Save\"\n22. Click the \"Next\" button\n23. Record the last message as \"message after Next\"\n24. Check that \"Marital Status\" is not visible\n25. Open /app/organization/leavepolicy\n26. Enter \"LP-VAL-05 {random}\" in the \"Search by Name and Press Enter\" field\n27. Press Enter\n28. Check that the name \"LP-VAL-05 {random}\" is not visible",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved. Both the unit and the base date are required once a count is entered.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:54"
+}

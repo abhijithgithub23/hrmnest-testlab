@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-10",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks that HR can approve a leave even when 'HR' is NOT ticked as an approver (ruling N12, LV-APV-09). The leave type has only 'Supervisor' ticked and a yearly balance of 12 given at once; the Employee applies for one day. HR must be able to see the leave in Leave Status (Admin View) and approve it, the status must become Approved, and the Reporting Manager must no longer be able to act on it.",
+  "preconditions": "Logins on US3: Admin, Employee and HR.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers: Supervisor only (HR unticked). Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-APV-09, LV-WF-06 (ruling N12)\n\nRemarks: You asked for this check on 30-Nov-2026; guide rule LV-APV-09. Ruling N12 says an Admin or HR user may approve any leave, whatever approvers the leave type names. N12 only says 'approve'. Rejecting is taken to follow the same role permission, as in Zoho People.",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-10. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'HR not ticked approves test' in 'Reason' and click 'Submit'.\n3. Log in as HR. Open Leave → Leave Status and click 'Switch to Admin View'. Look for the Employee's LP-APV-10 leave in the list and note whether it is shown.\n4. Click the leave to open 'Review Leave Request', click 'Approve' and confirm. Read the message shown.\n5. As HR, in Leave → Leave Status (Admin View) open the filter (funnel icon), clear 'Pending' from 'Leave Status', click 'Apply Filters', find the leave and read its 'Leave Status'. Click it to open 'Review Leave Request' and read the approval details.",
+  "expected": "HR can see the leave and approve it; status Approved. The Reporting Manager can no longer act on it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

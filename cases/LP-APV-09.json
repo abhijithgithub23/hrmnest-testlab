@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-09",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks a rejection on a leave type with only 'Supervisor' ticked as approver and a yearly balance of 12 given at once. The Employee applies for one day and the Supervisor (the Employee's Reporting Manager) rejects it with a reason. The rejection must be final and the day must go back, leaving a 'Leave Balance' of 12.",
+  "preconditions": "Logins on US3: Admin, Employee and Supervisor (the Employee's Reporting Manager).\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Approvers: Supervisor only. Entitlement: Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The Employee applies 1 day.\n\nRule reference: LV-APV-08, LV-STS-01, LV-CAN-01",
+  "steps": "1. Log in as Employee. Open Leave → Apply Leave.\n2. In 'Leave Type' choose LP-APV-09. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Supervisor only rejection test' in 'Reason' and click 'Submit'.\n3. Log in as Supervisor. Open Leave → Leave Status in User View, where the Supervisor's team leaves are listed marked 'Sub' with 'Approve' / 'Reject' (if the leave is not listed there, click 'Switch to Admin View'). Click the Employee's LP-APV-09 leave to open 'Review Leave Request' and click 'Reject'. Type 'Rejected by Supervisor for test' in 'Enter Reason For Rejection' and click 'Reject'.\n4. Log in as Employee. Open Leave → Leave Status and read the 'Leave Status' of the leave. Open Leave → Leave Balance and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-APV-09 row.",
+  "expected": "Rejected and final; the day goes back (Balance 12).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:37"
+}

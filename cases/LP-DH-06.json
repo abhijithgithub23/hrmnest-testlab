@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DH-06",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Deductible Holidays",
+  "scenario": "Checks that optional holidays are not deducted when 'Deductible Holidays' is ticked. The leave type gives a Yearly credit of 10 with 'All Holidays', and the employee's branch has 3 holidays plus 2 optional holidays. The deduction must be −3; the 2 optional holidays must be ignored.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee is on the leave type.\nWeekend Policy and Holiday list for the employee's branch set as in Test Data.\n\nTest data: Branch: 3 holidays + 2 optional holidays. Yearly 10, All Holidays.\n\nRule reference: LV-DH-07",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-DH-06, 'Leave Code' = DH06, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Optional holidays not deducted test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' keep 'Count' = 0, choose 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 10 and 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Reset' = Yearly, 'Day' = 31 and 'Month' = December. In 'Carry Forward' set 'Percentage/Unit' = Percentage, 'Count' = 0 and 'Max Limit' = 0. Leave 'Max Balance' (the Opening Balance box) at 0 and leave 'Prorate Accrual' unticked. Tick 'Deductible Holidays' and choose 'All Holidays'. Save the period and click 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the test employee's branch (the branch with 3 holidays and 2 optional holidays) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown and check that LP-DH-06 is in the Leave Policy list.\n8. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-DH-06, 'Employee' = the test employee, from 01-Jan-2026 to 31-Dec-2026, and click 'Generate Ledger'. Read the credit line and the 'Deducted Holidays from Accrual' line, with the amount and the balance after each.",
+  "expected": "Deduction −3. The 2 optional holidays are ignored.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a branch with exactly 3 holidays and 2 optional holidays; the Run-as Employee's branch holiday list is not test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:08"
+}

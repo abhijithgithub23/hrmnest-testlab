@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HAC-04",
+  "module": "Leave",
+  "feature": "Hourly leave – Hours – Accrual and entitlement",
+  "scenario": "Checks that changing an employee's 'Contract Hours' on a 'Weeks x weekly contract hours' policy changes only later credits, not credits already given. The policy credits 0.5 weeks every month; H-FIX8 (Contract Hours 36) got 18 hours on 1 December, then the Contract Hours are changed to 20 before the next credit on 1 January. The existing 18 hours must stay unchanged and the next credit must be 10 hours (0.5 × 20).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Monthly 0.5 weeks. H-FIX8 (36) gets 18 h on 1 Dec; change Contract Hours to 20; next credit 1 Jan.\n\nRule reference: Manual 8.2",
+  "steps": "1. Open Leave → Leave Balance, click 'Switch to Admin View' and pick H-FIX8. On the 'LP-HAC-04 (hours)' row read 'Total Leave', 'Leaves Applied' and 'Leave Balance' and note them.\n2. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-HAC-04, 'Employee' = H-FIX8, from 01-Dec-2026 to 31-Jan-2027, and click 'Generate Ledger'. Read the date and 'Earned' of the 01-Dec-2026 credit line and note it.\n3. Open Employee Profile → Active Employee, open H-FIX8, click 'Edit', go to the 'Shift Preferences' tab, change 'Contract Hours' from 36 to 20 and save. Read the message shown.\n4. Open Leave → Leave Balance (Admin View, H-FIX8) and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the 'LP-HAC-04 (hours)' row.\n5. Note the balance, then travel (agreed first) with the Time Machine to 01-Jan-2027 (after the next credit).\n6. Open Organization → Leave Policy → Leave Ledger, choose 'Leave Type' = LP-HAC-04, 'Employee' = H-FIX8, from 01-Dec-2026 to 31-Jan-2027, and click 'Generate Ledger'. Read the date and 'Earned' of the 01-Dec-2026 and 01-Jan-2027 credit lines. Then open Leave → Leave Balance (Admin View, H-FIX8) and read the three figures on the 'LP-HAC-04 (hours)' row.\n7. Put H-FIX8's 'Contract Hours' back to 36 (Employee Profile → Active Employee → H-FIX8 → 'Edit' → 'Shift Preferences') so that other cases keep their test data.",
+  "expected": "Existing 18 unchanged. Next credit 10 h (0.5 × 20).",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:40"
+}

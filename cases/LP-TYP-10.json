@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-10",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks that no leave is credited for any time before 'Validity From', however long the employee has worked here (LV-TYP-08, LV-EFF-03). A leave type with 'Validity From' = 01-Jan-2027, a monthly credit of 1 day on the 1st, Prorate Accrual ticked with Start of Policy by months and Effective After 0 from the joining date is given to a long-serving employee who joined 01-Nov-2016. Today the employee's Total Leave must be 0 and the ledger must show no back-credit for 2016–2026; on 01-Jan-2027 the first credit of +1 must arrive, giving a balance of 1.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA test employee exists with the joining date given in Test Data.\nTime Machine may be needed to reach the credit / reset date. Every time travel must be agreed before it is made (LV-TM-05). Note the balance before travelling (LV-TM-04).\n\nTest data: Employee joined 01-Nov-2016 (use an existing long-serving employee or create one). Leave type: Validity From = 01-Jan-2027, Monthly 1 on the 1st, Prorate ticked, Start of Policy by months, Effective After 0 from joining.\n\nRule reference: LV-TYP-08, LV-EFF-03",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-TYP-10, 'Leave Code' = TYP10, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = No back credit test, 'Validity From' = 01-Jan-2027, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' set 'Count' = 0, 'Unit' = Day(s) and 'Status' = Date of Joining. In the 'Accrual' row choose 'Monthly', 'Day' = 1, 'No.of Leaves' = 1, and keep 'Accrual Status' = Current Accrual.\n5. In the 'Reset' row choose 'Yearly', 'Day' = Last Day, 'Month' = December. In 'Carry Forward' keep 'Carry Forward', 'Percentage/Unit' = Percentage and 'Count' = 0. Leave 'Max Balance' at 0. Tick 'Prorate Accrual' and choose 'Start of Policy'; click 'Advanced', set 'Prorate By' = 'No. of Effective Months', keep 'Round to' at its default (ticked, 'Maximum', 'Day') and click 'Submit' to close the panel. Leave 'Deductible Holidays' unticked. Click 'Save', then 'Next'.\n6. On Step 4 – Applicable to choose 'Gender' = All, tick every 'Marital Status' value and choose the branch of the long-serving test employee (joined 01-Nov-2016) in 'Branch'. Click 'Next'.\n7. On Step 5 – Restrictions keep the defaults and click 'Submit'. Read the message shown.\n8. Open Leave → Leave Balance, click 'Switch to Admin View' and pick the long-serving test employee (joined 01-Nov-2016) in 'Employee Name'. Read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-TYP-10 row and note them.\n9. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-TYP-10, 'Employee' = the long-serving test employee, 'Start Date' = 01-Jan-2016, 'End Date' = 31-Dec-2027, and click 'Generate Ledger'. Read the date and the 'Earned' figure of every credit line, including the forecast lines after the 'Current Date' line, and note the date of the first credit line.\n10. Travel (agreed first) with the Time Machine to 01-Jan-2027.\n11. Open Leave → Leave Balance in Admin View, pick the same employee in 'Employee Name' and read 'Total Leave', 'Leaves Applied' and 'Leave Balance' on the LP-TYP-10 row again.",
+  "expected": "Today: Total Leave 0. Ledger: no credit line before 01-Jan-2027 (no back-credit for 2016–2026). On 01-Jan-2027: first credit +1. Balance 1.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a Time Machine travel. The step runner has no Time Machine step, and every travel needs the tester's go-ahead (it moves the date for the whole server). Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:38:36"
+}

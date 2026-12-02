@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-APV-02",
+  "module": "Leave",
+  "feature": "Leave policy – Levels of Approval",
+  "scenario": "Checks that Step 2 – Levels of Approval of the Advanced Leave Builder needs at least one approver. With both 'HR' and 'Supervisor' unticked, 'Next' must not move on: the form must stay on the step and show 'At least one approver is required'.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: HR and Supervisor both unticked.\n\nRule reference: LV-APV-03",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-APV-02 {random}\" in the \"Leave Name\" field\n6. Enter \"APV02{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"No approver test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Switch on the \"Levels of Approval\" switch\n12. Record whether the \"HR\" box is enabled as \"HR box can be changed\"\n13. Record whether the \"Supervisor\" box is enabled as \"Supervisor box can be changed\"\n14. If the \"HR\" checkbox is enabled, untick the \"HR\" box\n15. If the \"Supervisor\" checkbox is enabled, untick the \"Supervisor\" box\n16. Record whether the \"HR\" box is on as \"HR ticked before Next\"\n17. Record whether the \"Supervisor\" box is on as \"Supervisor ticked before Next\"\n18. Click the \"Next\" button\n19. Record the last message as \"message after Next\"\n20. Record whether \"At least one approver is required\" is visible as \"At least one approver message\"\n21. Record whether \"Add Entitlement Period\" is visible as \"moved on to Entitlement\"\n22. Open /app/organization/leavepolicy",
+  "expected": "The form stays on the step with \"At least one approver is required\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

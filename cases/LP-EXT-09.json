@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-EXT-09",
+  "module": "Leave",
+  "feature": "Leave policy – Exit and notice",
+  "scenario": "Checks that a move to another branch, which moves the employee to another leave type, cannot be back-dated. An employee in Kochi is given a branch change with an effective date of yesterday. The change must be refused, or take effect from today only; the old leave type must stop and lapse from the change date, never from a past date (rulings N182, N219).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\n\nTest data: Employee in Kochi. Try to change the branch with an effective date of yesterday.\n\nRule reference: LV-EMP-01 (N219)",
+  "steps": "1. Open the profile of the test employee in branch Kochi and note the current 'Branch'.\n2. Change the employee's 'Branch' to another branch with an effective date of yesterday and save. Read the message shown.\n3. Read the employee's profile again: note the 'Branch' and the effective date of the change, if one is shown.\n4. If the change was accepted, open Organization → Leave Policy → Leave Ledger, choose the employee's Kochi leave type (LP-EXT-09) and the employee, a range from the first of last month to the end of next month, click 'Generate Ledger' and read the date of any lapse line.",
+  "expected": "Refused, or the change takes effect from today only. The old leave type stops and lapses from the change date, never a past date (rulings N182, N219).",
+  "priority": "P3",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs a specific employee in branch Kochi and a back-dated branch change with an effective date on the profile, which is not mapped for the step runner. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:11"
+}

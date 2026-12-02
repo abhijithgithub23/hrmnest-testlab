@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-TYP-01",
+  "module": "Leave",
+  "feature": "Leave policy – Basic Information",
+  "scenario": "Checks that a complete leave type can be created through all five steps of the Advanced Leave Builder (Basic Information, Levels of Approval, Entitlement, Applicable to, Restrictions). The leave type LP-TYP-01 with code T01 is set up as Paid, visible to employees, counted in Days, valid from 01-Jan-2026 with no end date, approved by the Supervisor, crediting 12 days yearly on 1 January, and applicable to all genders, all marital statuses and all branches. On 'Submit' the message 'Leave Policy Added Successfully' must appear and the new leave type must be listed in the Leave Policy list with the name and code entered.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave Name = LP-TYP-01; Leave Code = T01; Type = Paid; Employee Visibility = Yes; Unit = Days; Description = test; Validity From = 01-Jan-2026; Validity To = blank. Approvers: Supervisor. Entitlement: Yearly 12 on 1 Jan. Applicable to: Gender All, Marital Status all values, Branch all. Restrictions: defaults.\n\nRule reference: LV-TYP-01, LV-POL-01",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-TYP-01 {random}\" in the \"Leave Name\" field\n6. Enter \"TYP01{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"test\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click the \"Next\" button\n11. Click the \"Next\" button\n12. Click the \"Add Entitlement Period\" button\n13. Choose \"Day(s)\" in the \"Unit\" field\n14. Choose \"Date of Joining\" in the \"Status\" field\n15. Choose \"1\" in the \"Day\" field\n16. Choose \"January\" in the \"Month\" field\n17. Enter \"12\" in the \"No.of Leaves\" field\n18. Choose \"Last Day\" in the 2nd \"Day\" field\n19. Choose \"December\" in the 2nd \"Month\" field\n20. Click the \"Save\" button\n21. Click the \"Next\" button\n22. Choose \"All\" in the \"Gender\" field\n23. Choose \"Single\" in the \"Marital Status\" field\n24. Choose \"Married\" in the \"Marital Status\" field\n25. Choose \"Divorced\" in the \"Marital Status\" field\n26. Choose \"Widowed\" in the \"Marital Status\" field\n27. Choose \"separated\" in the \"Marital Status\" field\n28. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n29. Choose \"Civil Union\" in the \"Marital Status\" field\n30. Choose \"Other\" in the \"Marital Status\" field\n31. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n32. Click the \"Next\" button\n33. Click the \"Submit\" button\n34. Check that the last message contains \"Leave Policy Added Successfully\"\n35. Enter \"LP-TYP-01 {random}\" in the \"Search by Name and Press Enter\" field\n36. Press Enter\n37. Check that the name \"LP-TYP-01 {random}\" is visible\n38. Click \"LP-TYP-01 {random}\"\n39. Check that \"TYP01{random}\" is visible\n40. Finally:\n41. Sign in as Admin\n42. Open /app/organization/leavepolicy\n43. Enter \"LP-TYP-01 {random}\" in the \"Search by Name and Press Enter\" field\n44. Press Enter\n45. Click the 2nd icon in the row with \"LP-TYP-01 {random}\"\n46. Confirm the dialog",
+  "expected": "Message \"Leave Policy Added Successfully\" is shown. The new leave type appears in the Leave Policy list with the name and code entered.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:56"
+}

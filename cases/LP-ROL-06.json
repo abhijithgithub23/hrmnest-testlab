@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ROL-06",
+  "module": "Leave",
+  "feature": "Leave policy – Roles and permissions",
+  "scenario": "Checks the role permission 'Apply for someone else' (section 6 of the Leave Reference Guide) for the Employee role. An Employee may apply only for their own leave: Leave → Apply Leave must show no employee picker and no 'Switch to Admin View' for this role.",
+  "preconditions": "Logins on US3: Employee.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
+  "steps": "1. Sign in as Employee\n2. Open Leave → Apply Leave\n3. Check that \"Leave Type\" is visible\n4. Check that \"Switch to Admin View\" is not visible\n5. Check that \"Employee Name\" is not visible\n6. Record whether the name \"Employee\" is visible as \"an Employee picker label\"",
+  "expected": "No employee picker and no Admin View: only their own leave can be applied.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:05:55"
+}

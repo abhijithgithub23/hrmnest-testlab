@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-ACC-09",
+  "module": "Leave",
+  "feature": "Leave policy – Entitlement – Accrual",
+  "scenario": "Checks the 'Birth Month' accrual for an employee who has no Date of Birth on the profile (LV-ACC-07). The leave type LP-ACC-09 credits 12 days yearly on day 1 of the Birth Month with 'Prorate Accrual' not ticked, the same set-up as LP-ACC-08. For the employee without a Date of Birth the ledger for 2026–2027 must show no credit line at all; the system must not fall back to the joining month or to 1 January.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nEmployee with NO Date of Birth on the profile.\n\nTest data: Same leave type as LP-ACC-08.\n\nRule reference: LV-ACC-07\n\nRemarks: LV-ELG-06 is NOT BUILT: the manual records that today Birth Month credits follow the joining month when there is no Date of Birth. Expect a Fail until it is delivered; record the credit dates seen.",
+  "steps": "1. Open Organization → Leave Policy → Leave Ledger. Choose 'Leave Type' = LP-ACC-09, 'Employee' = the test employee with NO Date of Birth on the profile, 'Start Date' = 01-Jan-2026, 'End Date' = 31-Dec-2027, and click 'Generate Ledger'.\n2. Read every line of the ledger, including the forecast lines after the 'Current Date' line, and note the date, type and 'Earned' figure of any credit line, as well as the 'Total Earned' figure at the top.",
+  "expected": "No credit line at all for this leave type. The system must not fall back to the joining month or 1 Jan.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "approved",
+  "run_mode": "manual",
+  "manual_reason": "Needs an employee with no Date of Birth on the profile and the LP-ACC-09 leave type; neither is in the test data. Run by hand.",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:42:09"
+}
