@@ -4,7 +4,7 @@
 // Reference: UserManual/Manual/B01_Organization_Setup.md (line 1960 onwards). Added, not run.
 //
 // Weekend policy writes only in the QA Auto organisation ('qaAdmin'), "QA Auto …" names on the
-// QA branch (E2E_QA_BRANCH, default "QA Branch Kochi"). Leave / calendar effects in your organisation
+// QA branch (E2E_QA_BRANCH, default your QA branch). Leave / calendar effects in your organisation
 // (the Run-as employee, read-only or QA-named leave). Day-close cases (033, 042) use the
 // branch time-zone move behind the tester's yes.
 // .env keys: E2E_QA_BRANCH, E2E_QA_EMPLOYEE_A / E2E_QA_EMPLOYEE_B (two QA Auto employees on the
@@ -25,8 +25,10 @@ const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const ROUTE = '/app/organization/weekendpolicy';
 const TYPES = ['All', 'First', 'Second', 'Third', 'Fourth', 'Last'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -226,7 +228,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
   });
 
   test('E2E-ORGP-035 Leave on a weekend date refused @e2e @org-weekend-holiday @negative', async ({ page }) => {
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = process.env.E2E_LEAVE_TYPE || TENANT.leaveType;
     expected('Leave for a Sunday only is refused "Cannot apply leave on holidays" (3.10.1 wording "Cannot apply on holidays/weekends" — recorded).');
     await signIn(page, 'employee');
     let sunday = addDays(new Date(), 7); while (sunday.getDay() !== 0) sunday = addDays(sunday, 1);

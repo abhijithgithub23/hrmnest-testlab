@@ -12,6 +12,7 @@ const {
 } = require('../../utils/sanity');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { qaMaster } = require('../../utils/orgOptions');
 
 /** A value from the tester's test data for this server + organisation (by its name), else from .env; '' when neither has it. */
 function dataOr(name, envName) {
@@ -198,7 +199,7 @@ test.describe('Regression › Organization › Branches', () => {
     await openMenu(page, 'Attendance', 'Attendance Status', '/app/attendance/status');
     await page.getByRole('button', { name: /Upload/i }).first().click();
     const d = dialog(page);
-    await choose(d, /Branch/i, 'QA Branch Kochi').catch(() => choose(d, /Branch/i));
+    await choose(d, /Branch/i, qaMaster('branch', 'E2E_QA_BRANCH')).catch(() => choose(d, /Branch/i));   // the tester's QA branch, else the first
     const dl = page.waitForEvent('download', { timeout: 60_000 });
     await d.getByText(/Template|Download/i).first().click();
     const file = await dl;

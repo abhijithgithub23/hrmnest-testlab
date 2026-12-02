@@ -17,8 +17,10 @@ const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePi
 const { readState, saveState } = require('../../utils/runState');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const TYPE = 'Casual Leave';
+let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
 const S = 'regression-general';
 
 /** A free weekday ≥ 21 days ahead that this run has not used and that is not in the employee's Leave Status. */
@@ -144,7 +146,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     test.info().annotations.push({ type: 'Created data', description: `${TYPE} on ${listFormat(date)} for the employee` });
     // Add Holiday (QA Auto organisation)
     await signIn(page, 'qaAdmin');
-    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');
+    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH');
     await ensureQaMastersOn(page, { branch: qaBranch });   // created when missing
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     const name = `QA Auto Dbl ${stamp()}`;

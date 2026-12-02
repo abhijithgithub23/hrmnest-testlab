@@ -8,7 +8,7 @@
 // shifts and the Run-as employee (name / branch / department / designation from the run's test data).
 // Read-only cases sign in as the QA Auto Admin when that login exists, else as the Admin
 // (Production: read-only cases only, @prod-safe).
-// .env keys used here: E2E_QA_BRANCH (default "QA Branch Kochi"), E2E_QA_DEPARTMENT,
+// .env keys used here: E2E_QA_BRANCH (else your Test Data "QA branch", else created), E2E_QA_DEPARTMENT,
 // E2E_QA_DESIGNATION (QA Auto masters for spot rows), E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD
 // (an organisation with no shifts, for the empty state).
 // ------------------------------------------------------------------
@@ -26,9 +26,11 @@ const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { ShiftPolicyListPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
-const QA_DEPT = qaMaster('department', 'E2E_QA_DEPARTMENT', '');
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
+const QA_DEPT = qaMaster('department', 'E2E_QA_DEPARTMENT');
 const QA_DESIG = process.env.E2E_QA_DESIGNATION || '';
 const F = { get name() { return needEmployee('NAME', 'shift allocation cases allocate the Run-as employee'); }, branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -836,7 +838,7 @@ test.describe('E2E › Organization › Shifts', () => {
 
   test('E2E-ORGP-027 Leave approval removes the day\'s shift allocation; cancel does not restore @e2e @org-shifts', async ({ page }) => {
     needEmployeeFacts();
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = process.env.E2E_LEAVE_TYPE || TENANT.leaveType;
     expected('After the leave on D is approved, the Run-as employee\'s allocation on D is removed from the Shift Calendar; after the leave is cancelled it is not restored.');
     await signIn(page, 'admin');
     const data = shiftData('Leave', 'own');

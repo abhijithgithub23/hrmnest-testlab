@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
-// Each tester's organisation has its own masters (1-Dec-2026: Nishla's "peli" on US13 has no "QA Full Time" or
-// "QA Branch Kochi"). Two kinds of use, kept apart on purpose:
+// Each tester's organisation has its own masters, so no master name is fixed in the code (1-Dec / 2-Dec-2026).
+// Two kinds of use, kept apart on purpose:
 //
 //  • CHOOSING an option for something the test creates (a new QA employee's Job Type, a new shift's Branch …):
 //    any option will do → chooseOrFirst(): the preferred QA option when it exists, else the first real option.
@@ -15,12 +15,18 @@
 const { pause, waitOrGiveUp } = require('./settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
 
-/** The tester's own QA master name: test data "QA <kind>" → .env key → the old default. */
-function qaMaster(kind, envKey, fallback) {
+/**
+ * The tester's own QA master name: test data "QA <kind>" → .env key → found / created earlier in this run → the QA
+ * name Test Lab gives this tester's organisation ("QA Branch ABCD", made by ensureQaMasters when missing and saved to
+ * the tester's Test Data). No fixed name (tester, 2-Dec-2026: "do not hard code anything"); the third argument of
+ * older callers is ignored.
+ */
+function qaMaster(kind, envKey, _ignored) {
+  const { fromRun, qaNameFor } = require('./tenantData');
   const fromData = TEST_DATA[`qa ${String(kind).toLowerCase()}`];
   if (fromData) return fromData;
   const fromEnv = envKey ? String(process.env[envKey] || '').trim() : '';
-  return fromEnv || fallback;
+  return fromEnv || fromRun(`qa ${kind}`) || qaNameFor(kind);
 }
 
 /**
@@ -95,10 +101,12 @@ async function ensureQaMastersOn(page, needs) {
   for (const [kind, name] of Object.entries(needs)) {
     if (!name || !LISTS[kind]) continue;
     if (!/^QA\b/i.test(name)) continue;                  // only QA-named items are ever created
-    if (await listHas(page, kind, name)) continue;
+    const { saveToTestData } = require('./tenantData');
+    if (await listHas(page, kind, name)) { await saveToTestData(`QA ${kind}`, name, 'found in this organisation', false); continue; }
     if (kind === 'branch') {
+      // the tester's own branch's time zone, country, city and state are copied (2-Dec-2026: nothing fixed)
       const { createBranch } = require('./testDataResolver');
-      await createBranch(page, { qaName: name, zone: { offset: '+05:30', label: /UTC\+05:30/ } });
+      await createBranch(page, { qaName: name, zone: 'own' });
     } else {
       const L = LISTS[kind];
       await page.getByRole('button', { name: L.add }).first().click();
@@ -108,6 +116,7 @@ async function ensureQaMastersOn(page, needs) {
       if (!/Success/i.test(msg)) throw new Error(`Could not create the QA ${kind} "${name}": ${msg || 'no message'}`);
     }
     created.push(`${kind} "${name}"`);
+    await saveToTestData(`QA ${kind}`, name, 'created by Test Lab (missing in this organisation)', true);
     logCleanup(`Created as test data (missing in this organisation): QA ${kind} "${name}".`);
   }
   return created;
@@ -136,4 +145,36 @@ async function ensureQaMasters(browser, needs, who = 'qaAdmin') {
   } finally { await context.close().catch(() => {}); }
 }
 
-module.exports = { qaMaster, chooseOrFirst, pickQaOption, skipForMissing, ensureQaMasters, ensureQaMastersOn, TEST_DATA };
+/**
+ * Makes sure the lists a new employee needs (Job Type, Branch, Designation, Department) are not empty, on the CURRENT
+ * page's sign-in: an empty list gets one QA item (named for this tester's organisation). Once per run.
+ * Choosing then takes the tester's Test Data value, else the organisation's first option (tester, 2-Dec-2026:
+ * "use the test data in the application or if there is lack of data create them").
+ */
+async function ensureListsNotEmpty(page, kinds = ['job type', 'branch', 'designation', 'department']) {
+  const { env } = require('../config/environments');
+  if (env.isProduction) return [];
+  const { readState, saveState } = require('./runState');
+  const key = `${process.env.TESTLAB_ORGANISATION || ''}|${kinds.join(',')}`;
+  if (readState('lists-not-empty')[key]) return [];
+  const { qaNameFor } = require('./tenantData');
+  const need = {};
+  for (const kind of kinds) {
+    const L = LISTS[kind]; if (!L) continue;
+    await page.goto(L.url, { waitUntil: 'domcontentloaded' });
+    await waitOrGiveUp(page.getByRole('button', { name: L.add }).first(), 120_000);
+    await pause(page, 2500);
+    const rows = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => (r.querySelector('td')?.innerText || '').trim()).filter((t) => t && !/No data/i.test(t)));
+    if (!rows.length) need[kind] = qaNameFor(kind);
+  }
+  const created = Object.keys(need).length ? await ensureQaMastersOn(page, need) : [];
+  saveState('lists-not-empty', { [key]: new Date().toISOString() });
+  return created;
+}
+
+/** The value of a master to CHOOSE (any will do): the tester's Test Data "QA <kind>", else '' = the first option. */
+function preferredMaster(kind, envKey) {
+  return String(TEST_DATA[`qa ${String(kind).toLowerCase()}`] || (envKey ? process.env[envKey] : '') || '').trim();
+}
+
+module.exports = { qaMaster, chooseOrFirst, pickQaOption, skipForMissing, ensureQaMasters, ensureQaMastersOn, ensureListsNotEmpty, preferredMaster, TEST_DATA };

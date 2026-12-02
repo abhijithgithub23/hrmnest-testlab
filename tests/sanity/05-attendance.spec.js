@@ -14,6 +14,8 @@ const { addDays, pickDate, dayLabel, listFormat, isWeekday } = require('../../ut
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { employeeFact, needEmployee } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
@@ -87,7 +89,7 @@ test.describe('Sanity › Attendance', () => {
     expected('Check In disabled on the leave day.');
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType('Casual Leave'); await apply.chooseDates(today());
+    await apply.chooseType(TENANT.leaveType); await apply.chooseDates(today());
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
     test.info().annotations.push({ type: 'Created data', description: `Casual Leave today (${listFormat(today())}) for ${NAME()}, approved` });

@@ -16,6 +16,8 @@ const { AllocationPage } = require('../../pages/ShiftPages');
 const { envKey } = require('../../config/environments');
 const { addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const LIST = '/app/employeeprofile/activeemployee';
 
@@ -163,7 +165,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     needsYes('E2E-EMP-017', 'termination + leave in the QA Auto organisation');
     expected('Leave applies and is approved as for an enabled employee; accrual continues until the Date of Exit');
     const name = needData('E2E_NOTICE_EMPLOYEE', 'a QA Auto employee on notice period with a leave balance');
-    const type = envVal('E2E_NOTICE_LEAVE_TYPE') || 'Casual Leave';
+    const type = envVal('E2E_NOTICE_LEAVE_TYPE') || TENANT.leaveType;
     let day = addDays(new Date(), 2); while ([0, 6].includes(day.getDay())) day = addDays(day, 1);
     // 1. Sign in as the notice-period employee  2. Apply 1 day leave before the exit date
     await signInAs(page, 'E2E_NOTICE_EMPLOYEE', 'the notice-period QA Auto employee');

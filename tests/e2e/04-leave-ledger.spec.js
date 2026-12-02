@@ -19,6 +19,8 @@ const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
@@ -726,7 +728,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
     const red1 = await redFields(d);
     const tiles1 = await page.getByText(/TOTAL EARNED/i).count();
     // 2. Only Leave Type; Generate
-    await pickSearch(d, /Leave Type/i, 'Casual', 'Casual Leave');
+    await pickSearch(d, /Leave Type/i, TENANT.leaveType.split(' ')[0], TENANT.leaveType);
     await d.getByRole('button', { name: /Generate Ledger/i }).click();
     await pause(page, 2000);
     const t2 = await textOf(d);

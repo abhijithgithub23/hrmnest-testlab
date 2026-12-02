@@ -4,7 +4,7 @@
 //
 // Writes only in the QA Auto organisation ('qaAdmin'), QA-named rows. Times use the
 // hour / minute / am-pm scroller. REG-WH-003 uses the tester's branch-midnight method
-// (QA Branch Kochi moved so its midnight is minutes away; needs yes + a QA Auto employee login).
+// (your QA branch moved so its midnight is minutes away; needs yes + a QA Auto employee login).
 // ------------------------------------------------------------------
 const {
   test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows,
@@ -21,7 +21,7 @@ const { WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const WH_ROW = process.env.REG_WH_ROW || '';
 
 // ---------------- branch-midnight helpers ----------------

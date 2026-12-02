@@ -145,8 +145,8 @@ test.describe('Sanity › Organization › Masters', () => {
   });
 
   test('SAN-MST-011 Master in use is guarded @sanity @org-masters @negative', async ({ page }) => {
-    expected('Disabling "QA Department" (in use) is blocked or warned (recorded); it stays / is put back enabled.');
-    const qaDept = qaMaster('department', 'E2E_QA_DEPARTMENT', 'QA Department');   // the tester's own QA department; never a real one
+    expected('Disabling your QA department (in use) is blocked or warned (recorded); it stays / is put back enabled.');
+    const qaDept = qaMaster('department', 'E2E_QA_DEPARTMENT');   // the tester's own QA department; never a real one
     let ml = await openMaster(page, 'Department', '/app/organization/departments');
     if ((await ensureQaMastersOn(page, { department: qaDept })).length) ml = await openMaster(page, 'Department', '/app/organization/departments');
     const row = ml.row(qaDept);

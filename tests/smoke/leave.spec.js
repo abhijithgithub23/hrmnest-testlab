@@ -12,8 +12,10 @@ const { accounts, hasAccount, employeeFact } = require('../../config/environment
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { expected, actual, failureType } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const LEAVE_TYPE = 'Casual Leave';
+let LEAVE_TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { LEAVE_TYPE = t; });
 
 async function signIn(page, who) {
   const login = new LoginPage(page);

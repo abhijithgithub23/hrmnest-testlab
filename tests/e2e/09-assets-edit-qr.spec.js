@@ -4,7 +4,7 @@
 // Added, not yet run. All writes only in the QA Auto organisation ('qaAdmin'). Each write case adds
 // its own fresh QA asset (serial "QA-AUTO-SN-<stamp>") — assets cannot be deleted. Defect / Stolen /
 // Decomission have no documented way back: only on throw-away QA assets and only with the tester's yes.
-// .env: E2E_QA_AUTO_BRANCH (default "QA Branch Kochi"); E2E_QA_AUTO_EMPLOYEE_USER / _PASSWORD / _NAME
+// .env: E2E_QA_AUTO_BRANCH (else your Test Data "QA branch", else created); E2E_QA_AUTO_EMPLOYEE_USER / _PASSWORD / _NAME
 // (QA Auto Employee 1, test creds); E2E_ASSET_HOLDER_EMPLOYEE (QA employee holding a QA asset, E2E-AST-039).
 // ------------------------------------------------------------------
 const fs = require('fs');
@@ -17,7 +17,7 @@ const { ViewAssetsPage, AssetForm, AssetQrPopup, CategoryPage, CategoryDialog, V
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const VENDOR1 = 'QA Auto Vendor 1';
 const BRAND = 'QA Auto Brand';

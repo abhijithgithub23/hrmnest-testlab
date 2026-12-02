@@ -32,13 +32,15 @@ const { hasAccount, envKey, employeeFact, needEmployee, orgName } = require('../
 const { crossBranchMidnight, restoreBranchZone, waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage, WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const S = 'regression-ap';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const POLICY = process.env.REG_AP_QA_POLICY || '';
-const LEAVE_TYPE = process.env.REG_AP_LEAVE_TYPE || 'Casual Leave';
+let LEAVE_TYPE = process.env.REG_AP_LEAVE_TYPE || '';   // else the organisation's own leave type (2-Dec-2026: never a fixed name)
+useTenantLeaveTypes(test, 1, ([t]) => { if (!LEAVE_TYPE) LEAVE_TYPE = t; });
 // The employee's weekend (REG_AP_WEEKEND_DAYS, e.g. "Sat,Sun") and QA holidays on their branch (REG_AP_HOLIDAY_DATES, YYYY-MM-DD,…)
 const WEEKEND_TEXT = process.env.REG_AP_WEEKEND_DAYS || 'Sat,Sun';
 const WEEKEND = WEEKEND_TEXT.split(',').map((d) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(d.trim().slice(0, 3).toLowerCase())).filter((i) => i >= 0);

@@ -17,6 +17,8 @@ const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil } = require('../../utils/timeTravel');
 const { LeavePolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const S = 'regression-lp';
 
@@ -153,8 +155,8 @@ test.describe('Regression › Organization › Leave Policy', () => {
     expected('Single entitlement form, "No.of Leaves", Days; QA save "Updated successfully", values unchanged');
     us3Only('the QA Advanced policy is a US3 feature.');
     await openLP(page);
-    // 1. Non-QA days policy (Casual Leave): view its tabs, then Close
-    const v = await rowAction(page, 'Casual Leave', 'View|Edit');
+    // 1. A days policy of the organisation's own (2-Dec-2026: never a fixed name): view its tabs, then Close
+    const v = await rowAction(page, TENANT.leaveType, 'View|Edit');
     const viewText = (await v.innerText()).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape'); await pause(page, 1000);
     // 2. A QA Advanced policy: open and Save unchanged

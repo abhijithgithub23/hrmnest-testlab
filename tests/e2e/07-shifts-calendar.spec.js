@@ -19,6 +19,8 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate, MONTHS } = require('../../utils/datePicker');
 const { employeeFact, needEmployee } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -329,7 +331,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
 
   test('E2E-SHF-048 WF-74 Apply leave from the calendar @e2e @shift', async ({ page }) => {
     expected('"Success – Leave Applied Successfully"; leave Approved automatically; shift removed from the cell; Spots Filled e.g. 8 → 7; spot claimable. Intended: balance not below 0 under "Don\'t Allow" (currently −6 possible, OI-672) — record.');
-    const LT = process.env.E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE || 'Casual Leave';
+    const LT = process.env.E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE || TENANT.leaveType;
     const { d, panel } = await openEdit(page, 37);
     const before = await listRow(page, QA_SHIFT, d).catch(() => null);
     await adminWeek(page, d); await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click(); await pause(page, 1500);

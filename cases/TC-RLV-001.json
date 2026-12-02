@@ -3,9 +3,9 @@
   "module": "Regression – leave (days policies)",
   "feature": "Leave policy set-up",
   "scenario": "Leave Policy list unchanged for existing policies",
-  "preconditions": "Admin.\nData: Existing non-QA policies (e.g. the Casual leave type 12). QA policies also listed (the days leave type, the weekly hours leave type, the IST days leave type, the IST hours leave type, the advanced days leave type, the IST hours leave type (past days), the overnight control leave type).",
-  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Check that \"Total No Of Leaves\" is visible\n5. Enter \"{data:Casual leave type}\" in the \"Search by Name\" field\n6. Press Enter\n7. Wait 3 seconds\n8. Check that \"{data:Casual leave type}\" is visible",
-  "expected": "1. List loads with no error and no failed API call.\n2. Same names, totals and status as before the deploy (the Casual leave type 12 …); days totals are whole numbers.\nExisting policies unchanged in the list.",
+  "preconditions": "Admin.\nData: Existing non-QA policies (e.g. the organisation's leave type (\"Leave type\" in Test Data) 12). QA policies also listed (the days leave type, the weekly hours leave type, the IST days leave type, the IST hours leave type, the advanced days leave type, the IST hours leave type (past days), the overnight control leave type).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Check that \"Total No Of Leaves\" is visible\n5. Enter \"{data:Leave type}\" in the \"Search by Name\" field\n6. Press Enter\n7. Wait 3 seconds\n8. Check that \"{data:Leave type}\" is visible",
+  "expected": "1. List loads with no error and no failed API call.\n2. Same names, totals and status as before the deploy (the organisation's leave type (\"Leave type\" in Test Data) 12 …); days totals are whole numbers.\nExisting policies unchanged in the list.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
@@ -17,5 +17,5 @@
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:18:40"
+  "updated_at": "2026-12-02 12:03:03"
 }

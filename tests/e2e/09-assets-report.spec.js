@@ -2,7 +2,7 @@
 // E2E — 09. Asset Management › Asset Report + WF-50 register / assign / return (E2E-AST-055…059),
 // approved 29-Nov-2026. Source: E2E_Test_Cases_v0.1.md "# Part: Asset Management and Reports";
 // manual C09 (AST-P-04) and C10 (RPT-P-06). Added, not yet run. QA Auto organisation only ('qaAdmin').
-// .env: E2E_QA_AUTO_BRANCH (default "QA Branch Kochi"); E2E_QA_AUTO_EMPLOYEE_USER / _PASSWORD / _NAME.
+// .env: E2E_QA_AUTO_BRANCH (else your Test Data "QA branch", else created); E2E_QA_AUTO_EMPLOYEE_USER / _PASSWORD / _NAME.
 // ------------------------------------------------------------------
 const fs = require('fs');
 const { test, expect, expected, actual, signIn, tableHeaders, needsYes, dialog, choose, clickAndRead, stamp } = require('../../utils/sanity');
@@ -12,7 +12,7 @@ const { ViewAssetsPage, AssetForm, AutoIdPopup, CategoryPage, CategoryDialog, Ve
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
 const REPORT_COLUMNS = ['Asset ID', 'Category', 'Serial No.', 'Branch', 'Device Brand', 'Device Model', 'Status', 'Actions'];
 

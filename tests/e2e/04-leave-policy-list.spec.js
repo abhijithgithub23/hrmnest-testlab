@@ -19,6 +19,8 @@ const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
@@ -593,7 +595,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
   test('E2E-LP-009 Name opens the read-only view; pencil opens edit mode @e2e @org-leave-policy @prod-safe', async ({ page }) => {
     expected('Name → "View Leave Policy – <name>" read-only; ✏️ → builder in edit mode with saved values. ✏️ and 🗑️ are about 20 px apart with no label / tooltip (record, usability). Nothing saved.');
     await openLP(page);
-    const type = 'Casual Leave';
+    const type = TENANT.leaveType;
     const before = await footer(page);
     // 1. Select the type's name
     const v = await openView(page, type);

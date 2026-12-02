@@ -193,7 +193,7 @@
     "group": "e2e-org-jobtype",
     "touches": [
       "own 'QA Auto JT … <stamp>' job types in QA Auto",
-      "new QA employees on own job type, using shared masters QA Branch Kochi / QA Engineer / QA Department (052, 053, 057, needsYes)",
+      "new QA employees on own job type, using shared masters your QA branch / your QA designation / your QA department (052, 053, 057, needsYes)",
       "job type + ID of 'QA Auto IdOne' (056, needsYes)",
       "Remote switch of own JT A or E2E_JT_REMOTE_TEST and check-in of E2E_JT_EMPLOYEE logins (055)",
       "delete attempt on a used 'QA Auto JT' (058, expected refused)"
@@ -277,7 +277,7 @@
       "E2E-ORGP-084": "employee"
     },
     "touches": [
-      "own 'QA Auto … <stamp>' holidays on the QA branch (QA Branch Kochi) in QA Auto, mostly 60-120 days ahead",
+      "own 'QA Auto … <stamp>' holidays on the QA branch (your QA branch) in QA Auto, mostly 60-120 days ahead",
       "this-month QA-branch holidays + qaAdmin Dashboard 'Holidays This Month' (079, 087, 094)",
       "Optional holiday for ALL branches (088)",
       "company holidays on the Run-as employee's branch + their Deductible balance (085, needsYes)",
@@ -328,7 +328,7 @@
       "E2E-ORGP-035": "employee"
     },
     "touches": [
-      "own 'QA Auto … <stamp>' weekend policies on the QA branch (QA Branch Kochi), not ticked for anyone (039, 041, 043, 044)",
+      "own 'QA Auto … <stamp>' weekend policies on the QA branch (your QA branch), not ticked for anyone (039, 041, 043, 044)",
       "own policy ticked on QA employee E2E_QA_EMPLOYEE_A then deleted (046, needsYes)",
       "weekend policy for ALL branches (040)",
       "QA branch midnight moved + policy ticked on QA employees (033, 042, needsYes)",
@@ -346,7 +346,7 @@
     },
     "touches": [
       "fresh QA Auto organisation E2E_NEW_ORG_USER: profile + own masters (114, needsYes)",
-      "QA Branch Kochi midnight moved + holiday on its closing day (115, needsYes)",
+      "your QA branch midnight moved + holiday on its closing day (115, needsYes)",
       "ensureQaMasters QA branch (beforeAll)"
     ],
     "why": "ORGP-114 works only in its own brand-new organisation; ORGP-115 moves the shared QA branch's clock across midnight (alone)."
@@ -588,13 +588,13 @@
     "touches": [
       "Add Employee form (no save / writes blocked)",
       "QA org Active total before vs after (056, 062, 064)",
-      "QA Full Time auto-generated Employee ID series (057, 060, 064, 066, 068 create employees with the proposed ID)",
+      "your QA job type auto-generated Employee ID series (057, 060, 064, 066, 068 create employees with the proposed ID)",
       "first 'QA Auto' employee's supervisor (060 makes it the new employee's subordinate)",
       "fixed manual ID QAA901 (061 creates it, 062 reuses it)",
       "E2E_NEW_ORG own organisation working hour + employee (067)",
       "E2E_EMP1_EMPLOYEE in pickers / Structure / Employee Report, Billing seats (065, read)"
     ],
-    "why": "Most cases only fill the Add form. 056/062/064 assert the QA-org Active total before vs after; 057/060/064/066/068 create employees by accepting the proposed QA Full Time auto ID, and two creators at once can be handed the same ID ('Employee id already exists'); 060 also rewires the supervisor of the first QA Auto employee that other files edit. Those run alone. 061 (manual ID), 065 (read) and 067 (its own new org) stay parallel; 062 skips until 061's QAA901 exists, and parallel runs before alone so the order holds."
+    "why": "Most cases only fill the Add form. 056/062/064 assert the QA-org Active total before vs after; 057/060/064/066/068 create employees by accepting the proposed your QA job type auto ID, and two creators at once can be handed the same ID ('Employee id already exists'); 060 also rewires the supervisor of the first QA Auto employee that other files edit. Those run alone. 061 (manual ID), 065 (read) and 067 (its own new org) stay parallel; 062 skips until 061's QAA901 exists, and parallel runs before alone so the order holds."
   },
   "e2e/05-employee-add-id-masters.spec.js": {
     "lane": "parallel",
@@ -604,7 +604,7 @@
     },
     "touches": [
       "Add Employee form and Auto-Generate ID popup (read)",
-      "QA Full Time ID series (070 creates an employee and asserts the next proposal is code+1)",
+      "your QA job type ID series (070 creates an employee and asserts the next proposal is code+1)",
       "own stamp()-named QA Auto masters: designation, job type with series QZ, branch, department, working hour, weekend, tag (074, 075)",
       "E2E_SERIES_JOBTYPES proposals (072, read)"
     ],
@@ -667,12 +667,12 @@
     "touches": [
       "QA org Ex-Employees list (read)",
       "ex-employee login E2E_EX_EMPLOYEE (failed sign-in, 043)",
-      "QA Branch Kochi time zone moved past midnight (044, 138, crossBranchMidnight)",
+      "your QA branch time zone moved past midnight (044, 138, crossBranchMidnight)",
       "E2E_EXIT2_EMPLOYEE terminated today + QA-org leave (044, US3)",
       "own 'QA Auto Life' employee disabled / enabled / terminated, then re-hired (138)",
-      "QA Full Time auto-ID series (046, 138 create employees)"
+      "your QA job type auto-ID series (046, 138 create employees)"
     ],
-    "why": "041/042/043/045 only read. 044 and 138 move QA Branch Kochi, the QA masters branch other files use, to just before midnight and wait up to about 45 minutes; 046 creates an employee with a proposed auto ID (the same ID race as add-basic). All three run alone."
+    "why": "041/042/043/045 only read. 044 and 138 move your QA branch, the QA masters branch other files use, to just before midnight and wait up to about 45 minutes; 046 creates an employee with a proposed auto ID (the same ID race as add-basic). All three run alone."
   },
   "e2e/05-employee-separation-notes.spec.js": {
     "lane": "parallel",
@@ -689,13 +689,13 @@
     "touches": [
       "E2E_TOGGLE_EMPLOYEE disabled (121), then enabled (122)",
       "E2E_TERMINATE_NOTICE / _TODAY / _PAST_EMPLOYEE terminated, E2E_ACTIVATE_NOTICE_EMPLOYEE activated, E2E_DISABLED2_EMPLOYEE terminated",
-      "QA Branch Kochi time zone moved past midnight (118)",
+      "your QA branch time zone moved past midnight (118)",
       "QA org Active / Notice Period / Disabled lists",
       "throwaway organisation Owner disabled and re-enabled (124)",
       "note on E2E_EDIT_EMPLOYEE / first QA Auto employee (127)",
-      "QA Full Time auto-ID series (121 creates an employee)"
+      "your QA job type auto-ID series (121 creates an employee)"
     ],
-    "why": "122 only works after 121 has disabled QA Auto Toggle in the same run, so the file is chained. 117-123 terminate, disable, enable or activate QA Auto employees that other files list (qaEmployee() picks from Active; E2E_DISABLED_EMPLOYEE and Notice tab readers), and 118 moves QA Branch Kochi past midnight. The chained file therefore runs alone; 115/116/124-127 would otherwise be parallel."
+    "why": "122 only works after 121 has disabled QA Auto Toggle in the same run, so the file is chained. 117-123 terminate, disable, enable or activate QA Auto employees that other files list (qaEmployee() picks from Active; E2E_DISABLED_EMPLOYEE and Notice tab readers), and 118 moves your QA branch past midnight. The chained file therefore runs alone; 115/116/124-127 would otherwise be parallel."
   },
   "e2e/05-employee-tabs-filter-qr.spec.js": {
     "lane": "parallel",
@@ -727,12 +727,12 @@
     },
     "touches": [
       "Upload Employee Profile dialog and template download",
-      "QA Full Time auto-ID series: next free IDs read from the Add form and written into the CSV",
+      "your QA job type auto-ID series: next free IDs read from the Add form and written into the CSV",
       "QA org employees created by upload (031, 032, 036, 039, 040)",
       "QA org Active total before vs after (033, 038)",
       "E2E_SECOND_JOBTYPE series (037)"
     ],
-    "why": "031/032/036/039/040 read the next free IDs of the shared QA Full Time series and upload rows with them up to a minute later; any employee created meanwhile takes an ID and the row is refused. 033/038 assert the Active total is unchanged. Those run alone. 029/030 are read-only, and 034/035/037 expect every row refused (a taken ID only adds a reason), so they stay parallel. TEMPLATE and mastersResolved are per-worker caches, not a chain."
+    "why": "031/032/036/039/040 read the next free IDs of the shared your QA job type series and upload rows with them up to a minute later; any employee created meanwhile takes an ID and the row is refused. 033/038 assert the Active total is unchanged. Those run alone. 029/030 are read-only, and 034/035/037 expect every row refused (a taken ID only adds a reason), so they stay parallel. TEMPLATE and mastersResolved are per-worker caches, not a chain."
   },
   "e2e/05-employee-view-complete-profile.spec.js": {
     "lane": "parallel",
@@ -1218,7 +1218,7 @@
       "View Assets row count and first row",
       "Category / Vendor pages vs Add Asset dropdowns",
       "own 'QA Auto Brand <stamp>' brands",
-      "ensureQaMasters (QA Branch Kochi), QA Auto Laptops / Vendor 1 created when missing"
+      "ensureQaMasters (your QA branch), QA Auto Laptops / Vendor 1 created when missing"
     ],
     "why": "Most cases open the form without saving or add their own uniquely-serialled asset / brand → parallel. AST-012 (Laptops Total / Instock +1, new row first), AST-024 (laptop series +1), AST-014 / 020 (View Assets count unchanged) and AST-018 (dropdowns equal the Category / Vendor pages) read counts and lists other asset files change at the same time → alone."
   },
@@ -1556,10 +1556,10 @@
       "Disable / re-enable of the first QA Auto employee (014, 024); terminate of the last QA Auto employee (009, 026)",
       "Working hour of the first QA Auto employee cleared then restored (042); phone + Country changed, Country not restored (022)",
       "Marital status of REG_QA_EMP_NAME (013, that login is also used by REG-LGN-004)",
-      "QA Branch Kochi + REG_EMP_BRANCH_B time-zone moves, QA employee branch change (015, 130 min)",
+      "your QA branch + REG_EMP_BRANCH_B time-zone moves, QA employee branch change (015, 130 min)",
       "Own new QA employees / CSV import / tenant-B e-mail (004, 005, 011, 017, all need yes)"
     ],
-    "why": "Most cases read or edit the shared first QA Auto employee without touching what other tests assert, or create their own uniquely named employees. Alone: 014/024 disable and 009/026 terminate employees others pick by position, 042 clears the working hour REG-EMP-002 asserts unchanged, 022 races REG-EMP-002 on the same phone field and leaves Country changed, 013 changes the profile of a shared QA login, 015 moves QA Branch Kochi's clock, and 017 can overwrite a login in the other tenant."
+    "why": "Most cases read or edit the shared first QA Auto employee without touching what other tests assert, or create their own uniquely named employees. Alone: 014/024 disable and 009/026 terminate employees others pick by position, 042 clears the working hour REG-EMP-002 asserts unchanged, 022 races REG-EMP-002 on the same phone field and leaves Country changed, 013 changes the profile of a shared QA login, 015 moves your QA branch's clock, and 017 can overwrite a login in the other tenant."
   },
   "regression/04-leave.spec.js": {
     "lane": "employee",
@@ -1635,7 +1635,7 @@
       "Manual allocations of the Run-as employee (7-35 days ahead), Shift Calendar, Shift list (other rows must not change)",
       "Run-as employee's Casual Leave applied / approved / cancelled on allocated days (013, 027)",
       "Auto Allocate preview / confirm for ALL eligible staff, non-QA too (010, 018, need yes)",
-      "QA holiday on QA Branch Kochi in QA Auto (020)",
+      "QA holiday on your QA branch in QA Auto (020)",
       "A QA shift on a +12 branch (029), legacy shift / allocation rows (001, 006, read)"
     ],
     "why": "REG-SHF-030 needs the run's QA shift noted in runState by REG-SHF-007 (its skip text says so), and 016/033 disable that same shift while the other cases allocate on it, so the file must keep its order in one lane. The strictest case decides the lane: 010 and 018 run Auto Allocate across every eligible employee of the organisation, which is alone. Without those two (and with a per-test shift) the rest would fit the employee lane."
@@ -1667,9 +1667,9 @@
     "touches": [
       "Own QA branches 'QA Reg … <stamp>' in QA Auto: create, time zone, duplicate name, disable (002, 004, 007, 008, 009)",
       "Legacy branch of your organisation: read; re-saved only with a yes (001)",
-      "Delete attempt on a QA branch that has employees, e.g. QA Branch Kochi (003)",
+      "Delete attempt on a QA branch that has employees, e.g. your QA branch (003)",
       "Default Working Hours set to a night row on the first 'QA Reg' / 'QA Auto Branch' row, not restored (010)",
-      "Upload template download for QA Branch Kochi (006, needs yes)"
+      "Upload template download for your QA branch (006, needs yes)"
     ],
     "why": "Own uniquely named branches run in parallel. 003 tries to delete a shared in-use QA branch (deleted if the defect is back), 010 permanently changes the default working hours of a QA branch that may be e2e's shared 'QA Auto Branch A', and 001's optional yes step re-saves a real branch in your organisation, so these run alone."
   },
@@ -1703,7 +1703,7 @@
       "Own 'QA Auto Dept / JT / Desig <stamp>' masters in QA Auto (001, 002, 004, 007, 008, 010)",
       "Disable attempt on in-use QA department / designation / job type, re-enabled (003)",
       "Job type of the first QA Auto employee changed, not put back; its Employee ID may change (005)",
-      "Rename of the first QA employee's QA department (e.g. QA Department), renamed back (006)"
+      "Rename of the first QA employee's QA department (e.g. your QA department), renamed back (006)"
     ],
     "why": "Own uniquely named masters run in parallel. 003 and 006 temporarily disable / rename shared QA masters that other files choose by name (03 fillValid, e2e), and 005 permanently changes a shared QA employee's job type, so they run alone."
   },
@@ -1720,10 +1720,10 @@
       "Own 'QA Reg WH … <stamp>' working-hours rows in QA Auto (006, 007, 009, 010)",
       "Working hours of the first QA Auto employee switched to a new row and restored (002)",
       "In-use QA working-hours row: delete attempt (004), rename and rename back (005)",
-      "QA Branch Kochi time zone + REG_WH_ROW times + QA Auto employee login (003, needs yes)",
+      "your QA branch time zone + REG_WH_ROW times + QA Auto employee login (003, needs yes)",
       "Legacy / admin-org rows read (001, 008); time scroller, nothing saved (011)"
     ],
-    "why": "Own rows and reads run in parallel. 002 changes the working hour of the first QA Auto employee that REG-EMP-002 asserts unchanged, 004/005 delete-attempt / rename a shared in-use QA row, and 003 moves QA Branch Kochi's clock, so those run alone."
+    "why": "Own rows and reads run in parallel. 002 changes the working hour of the first QA Auto employee that REG-EMP-002 asserts unchanged, 004/005 delete-attempt / rename a shared in-use QA row, and 003 moves your QA branch's clock, so those run alone."
   },
   "regression/12-org-weekend-holiday.spec.js": {
     "lane": "parallel",
@@ -1735,12 +1735,12 @@
       "REG-WK-009": "alone"
     },
     "touches": [
-      "Own uniquely named QA holidays on QA Branch Kochi / another QA branch, 10-141 days ahead (001, 007, 010, 011)",
+      "Own uniquely named QA holidays on your QA branch / another QA branch, 10-141 days ahead (001, 007, 010, 011)",
       "Run-as employee's Apply Leave day count, not submitted (002)",
-      "QA Branch Kochi time zone + holiday on the closing day / weekend policies assigned to a QA Auto employee (004, 005, 009, need yes)",
+      "your QA branch time zone + holiday on the closing day / weekend policies assigned to a QA Auto employee (004, 005, 009, need yes)",
       "Holiday Policy GET calls in your organisation (012, read)"
     ],
-    "why": "Own uniquely named far-future holidays on the QA branch run in parallel (as in the rubric example). 002 reads the Run-as employee's leave form (employee). 004/005/009 move QA Branch Kochi's clock and assign weekend policies to a shared QA employee, so they run alone."
+    "why": "Own uniquely named far-future holidays on the QA branch run in parallel (as in the rubric example). 002 reads the Run-as employee's leave form (employee). 004/005/009 move your QA branch's clock and assign weekend policies to a shared QA employee, so they run alone."
   },
   "regression/13-org-attendance-policy.spec.js": {
     "lane": "alone",
@@ -1853,7 +1853,7 @@
     "touches": [
       "Attendance Report Daily / Monthly / Summary counts vs Today's Attendance (org-wide, change as people check in)",
       "Leave Report Applied / Balance / Workforce Availability / Pending Approvals vs Leave Status (org-wide leave counts)",
-      "Run-as employee's branch time zone + punches / Casual Leave (003, 004, 008, 012); QA Branch Kochi time zone + QA holiday on the closing day (007); all need yes",
+      "Run-as employee's branch time zone + punches / Casual Leave (003, 004, 008, 012); your QA branch time zone + QA holiday on the closing day (007); all need yes",
       "Employee Report / ATS Report / Role column / page text (reads that no test changes)"
     ],
     "why": "Most cases compare report figures with leave / attendance lists that the employee-lane tests change, so the file is in the employee lane. The five close-the-day cases move a shared branch's clock (alone). Pure text / column / API-status reads that do not depend on live counts run in parallel."
@@ -1913,7 +1913,7 @@
     },
     "touches": [
       "Build number in admin / employee tabs (001), login request and console (010, 011), menus (020)",
-      "Own 'QA Auto Asset <stamp>' (003), own QA holiday on QA Branch Kochi 60 days ahead (004)",
+      "Own 'QA Auto Asset <stamp>' (003), own QA holiday on your QA branch 60 days ahead (004)",
       "Run-as employee's Casual Leave applied (004, 005) / day count not submitted (006)",
       "Admin Leave Status, Attendance Status and Employees paging totals (007)",
       "Time Machine travel, server-wide (012, 013; need yes, US3 only)",
@@ -1957,7 +1957,7 @@
       "Own QA Auto employee 'QA Auto S <stamp>' shared between tests via runState 'sanity-employee' (edit phone, working hour, documents, disable/enable)",
       "Own scratch employee terminated (EMP-015, yes)",
       "Own Job Type 'QA Auto JT <stamp>' (EMP-009)",
-      "QA masters QA Full Time / QA Branch Kochi / QA Engineer / QA Department (only selected)",
+      "QA masters your QA job type / your QA branch / your QA designation / your QA department (only selected)",
       "First 'QA Auto' employee's profile tabs (read, EMP-010)"
     ],
     "why": "qaAdmin creates and edits only its own uniquely named employees in QA Auto. The run's employee passes between tests through readState/saveState, and EMP-014 disables and re-enables it while EMP-011/012/013/016 edit it, so the tests must stay in order."
@@ -2020,11 +2020,11 @@
     },
     "touches": [
       "Own branch 'QA Auto Branch <stamp>' (add, bad GST, city edit, duplicate name)",
-      "QA Branch Kochi disabled and re-enabled (BR-007, yes)",
+      "your QA branch disabled and re-enabled (BR-007, yes)",
       "First 'QA Auto' employee moved to the new branch and back (BR-008)",
       "Branch list and search (read)"
     ],
-    "why": "BR-004/005/006/008 need the branch saved by BR-002 (runState). BR-007 (yes) disables the shared QA Branch Kochi, and BR-008 changes a shared QA Auto employee's branch, so the chained file is alone. BR-008 also counts the branch's employees while moving a shared QA Auto employee."
+    "why": "BR-004/005/006/008 need the branch saved by BR-002 (runState). BR-007 (yes) disables the shared your QA branch, and BR-008 changes a shared QA Auto employee's branch, so the chained file is alone. BR-008 also counts the branch's employees while moving a shared QA Auto employee."
   },
   "sanity/09-org-structure.spec.js": {
     "lane": "parallel",
@@ -2043,10 +2043,10 @@
     },
     "touches": [
       "Own department / designation / job type with unique names (add, edit, disable/enable own department, duplicate designation, ID series)",
-      "Shared 'QA Department' disable switch clicked, never confirmed, and put back (MST-011)",
+      "Shared your QA department disable switch clicked, never confirmed, and put back (MST-011)",
       "Add Employee form options (read)"
     ],
-    "why": "MST-004/006/010 use the masters saved by MST-002/005/008 (runState). MST-011 clicks the disable switch of the shared 'QA Department' master, which other files pick, and enables it again, so the chained file is alone."
+    "why": "MST-004/006/010 use the masters saved by MST-002/005/008 (runState). MST-011 clicks the disable switch of the shared your QA department master, which other files pick, and enables it again, so the chained file is alone."
   },
   "sanity/11-org-working-hours.spec.js": {
     "lane": "parallel",
@@ -2069,12 +2069,12 @@
       "SAN-WK-010": "alone"
     },
     "touches": [
-      "Own All-Saturday weekend policy on QA Branch Kochi (WK-002), ticked on the first 'QA Auto' employee (WK-005)",
-      "Company and optional holidays 45/50 days ahead on QA Branch Kochi (WK-008/009/010)",
-      "QA Branch Kochi time zone moved to just before Saturday midnight, plus a Second-Saturday policy on REG_WK_SECOND_SAT_EMPLOYEE (WK-006, yes)",
+      "Own All-Saturday weekend policy on your QA branch (WK-002), ticked on the first 'QA Auto' employee (WK-005)",
+      "Company and optional holidays 45/50 days ahead on your QA branch (WK-008/009/010)",
+      "your QA branch time zone moved to just before Saturday midnight, plus a Second-Saturday policy on REG_WK_SECOND_SAT_EMPLOYEE (WK-006, yes)",
       "ensureQaMasters QA branch (beforeAll)"
     ],
-    "why": "WK-005/009 use the policy and holiday saved by WK-002/008 (runState). The file adds weekend and holiday policies on the shared QA Branch Kochi and changes a shared QA Auto employee's weekends. WK-006 (yes) also moves that branch's time zone and waits for its midnight, so the file is alone. Alone cases: WK-002 (weekend policy on QA Branch Kochi), WK-005 (shared employee's weekends), WK-006 (branch time zone), WK-008/010 (holidays on QA Branch Kochi), WK-009 (may add a second holiday on the WK-008 date)."
+    "why": "WK-005/009 use the policy and holiday saved by WK-002/008 (runState). The file adds weekend and holiday policies on the shared your QA branch and changes a shared QA Auto employee's weekends. WK-006 (yes) also moves that branch's time zone and waits for its midnight, so the file is alone. Alone cases: WK-002 (weekend policy on your QA branch), WK-005 (shared employee's weekends), WK-006 (branch time zone), WK-008/010 (holidays on your QA branch), WK-009 (may add a second holiday on the WK-008 date)."
   },
   "sanity/13-org-attendance-policy.spec.js": {
     "lane": "parallel",
@@ -2089,7 +2089,7 @@
       "Attendance Policy list, greyed-out branches, row count (AP-001/004/011)",
       "Add form (cancelled, nothing saved)"
     ],
-    "why": "AP-008/009 need the policy saved by AP-006 (runState). AP-006 (yes) puts a real policy, which starts nightly classification, on whichever QA Auto branch is still free. That may be the shared QA Branch Kochi, and it uses up the free branch that other policy tests look for, so the chained file is alone."
+    "why": "AP-008/009 need the policy saved by AP-006 (runState). AP-006 (yes) puts a real policy, which starts nightly classification, on whichever QA Auto branch is still free. That may be the shared your QA branch, and it uses up the free branch that other policy tests look for, so the chained file is alone."
   },
   "sanity/14-org-leave-policy.spec.js": {
     "lane": "parallel",
@@ -2200,7 +2200,7 @@
     "mutex": "qa-employee-ids",
     "touches": [
       "Own employee 'QA Auto E<stamp>' in QA Auto with a temp-mail address (EMP-01)",
-      "QA masters QA Full Time / QA Branch Kochi / QA Engineer / QA Department (only selected)",
+      "QA masters your QA job type / your QA branch / your QA designation / your QA department (only selected)",
       "Temp-mail inbox for the welcome mail (EMP-03, up to 4 min)"
     ],
     "why": "Serial describe with a module-level e1: EMP-02/03/06 need the employee added by EMP-01. Only its own uniquely named employee is created in QA Auto."

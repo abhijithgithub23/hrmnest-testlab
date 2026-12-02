@@ -96,30 +96,74 @@ async function branchZoneText(page, name) {
   if (!text) throw new Error(`the branch "${name}" is in the list, but its time zone could not be read`);
   return text;
 }
-async function verifyBranch(page, req, name) { const z = await branchZoneText(page, name); return !!z && req.zone.label.test(z); }
+/**
+ * Facts of the tester's OWN branch (the Run-as Employee's), read from its edit form: time zone, country, city,
+ * state. A QA branch Test Lab creates copies them, so nothing about a place is fixed in the code (tester,
+ * 2-Dec-2026: "do not hard code anything"). Read once per run.
+ */
+let OWN_BRANCH = null;
+async function ownBranchFacts(page) {
+  if (OWN_BRANCH) return OWN_BRANCH;
+  const data = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
+  let name = String(data['run-as employee branch'] || readRunFile()['run-as employee branch'] || '').trim();
+  if (!name && data['run-as employee name']) name = String(await READERS.runAsEmployeeBranch(page, data).catch(() => '') || '').trim();
+  const facts = { zone: '', country: '', city: '', state: '', branch: name };
+  const br = new BranchPage(page);
+  await br.open();
+  if (name) await search(page, name);
+  const row = name ? page.locator('tbody tr').filter({ has: page.locator('td').first().filter({ hasText: exact(name) }) }).first() : page.locator('tbody tr').first();
+  if (await row.count()) {
+    const edit = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)').first();
+    await ((await edit.count()) ? edit : row).click(); await pause(page, 1500);
+    const d = dialog(page);
+    facts.zone = (await br.timeZoneCombo.innerText({ timeout: 15_000 }).catch(() => '')).trim();
+    facts.country = (await d.getByRole('combobox').filter({ hasNotText: /Time Zone|Working Hours|^\s*\+\d/i }).filter({ hasText: /\S/ }).allInnerTexts().catch(() => []))
+      .map((t) => t.trim()).find((t) => t && !/^Select|UTC|GMT|\(|:\d/.test(t)) || '';
+    facts.city = await d.getByRole('textbox', { name: /^City$/i }).first().inputValue().catch(() => '');
+    facts.state = await d.getByRole('textbox', { name: /^State\/Province$/i }).first().inputValue().catch(() => '');
+    await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));
+  }
+  OWN_BRANCH = facts;
+  return facts;
+}
+/** A catalog zone of 'own' = the tester's own branch's time zone (no fixed zone). */
+async function realZone(page, req) {
+  if (req.zone && req.zone !== 'own' && req.zone.label) return req.zone;
+  const z = (await ownBranchFacts(page)).zone;
+  if (!z) throw new DataIssue(`the time zone of your own branch could not be read, so the QA branch "${req.qaName}" cannot copy it`);
+  return { label: exact(z), text: z };
+}
+async function verifyBranch(page, req, name) { const zone = await realZone(page, req); const z = await branchZoneText(page, name); return !!z && zone.label.test(z); }
 async function createBranch(page, req, data = {}) {
   const br = new BranchPage(page);
+  await br.open();
+  const zone = await realZone(page, req);
+  const own = await ownBranchFacts(page);
   await br.open();
   const name = await freeName(page, req.qaName);
   await br.openAddForm();
   const d = dialog(page);
   await fill(d, /Branch Name/i, name);
-  await fill(d, /Address/i, 'QA Test Street 1');
+  await fill(d, /Address/i, `${name} address`);
   await field(d, /Time Zone/i).click(); await page.waitForTimeout(600);
   const zones = page.locator('[cmdk-item], [role=option]');
   const all = (await zones.allInnerTexts()).map((t) => t.trim());
-  const pick = all.find((t) => req.zone.label.test(t));
-  if (!pick) throw new DataIssue(`no time zone option matches ${req.zone.label} for the branch "${name}"`);
+  const pick = all.find((t) => zone.label.test(t));
+  if (!pick) throw new DataIssue(`no time zone option matches ${zone.label} for the branch "${name}"`);
   await zones.filter({ hasText: exact(pick) }).first().click();
   // US3 trial 1-Dec: "Country*" is not linked to its list, and the phone number has its own "Country selector"
   // (+376 by default) — so both are found by what the form shows (Add Branch snapshot), never by the label alone
-  await pickInList(page, d.getByRole('combobox').filter({ hasText: /^\s*Select Country\s*$/ }).first(), 'India');
+  // country, city and state copied from the tester's own branch (2-Dec-2026: nothing fixed); without them the
+  // list's first country is taken
+  const countryBox = d.getByRole('combobox').filter({ hasText: /^\s*Select Country\s*$/ }).first();
+  if (own.country) await pickInList(page, countryBox, own.country);
+  else { await countryBox.click(); await page.locator('[cmdk-item], [role=option]').first().click(); }
   const dial = d.getByRole('combobox', { name: /Country selector/i }).first();
-  if (await dial.count()) await pickInList(page, dial, 'India').catch(() => {});
+  if (own.country && await dial.count()) await pickInList(page, dial, own.country).catch(() => {});
   const phone = dial.locator('xpath=following::input[1]');
-  await phone.fill(''); await phone.fill('9876543210');
-  await d.getByRole('textbox', { name: /^City$/i }).first().fill('Kochi');
-  await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill('Kerala');
+  await phone.fill(''); await phone.fill(`9${String(Date.now()).slice(-9)}`);
+  await d.getByRole('textbox', { name: /^City$/i }).first().fill(own.city || `${name} city`);
+  await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill(own.state || `${name} state`);
   // Default Working Hours (Add Branch form, combobox "Select Default Working Hours") when the catalog names one —
   // the hourly day-cost cases' branch fallback (LP-HDC-05: employee without a Working hour, 2-Dec-2026)
   if (req.defaultWorkingHours) {
@@ -267,7 +311,7 @@ async function createLeaveType(page, req, data) {
     const expiry = dlg.getByRole('button', { name: /Select Expiry Date|\d{2}\/\d{2}\/\d{4}/ }).first();
     if (await expiry.count()) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); await pickDate(page, expiry, d); }
     await dlg.getByLabel(/^Yes$/).first().check({ force: true }).catch(() => dlg.getByText(/^\s*Yes\s*$/).first().click());   // Visible to Employee
-    await tick(dlg, 'Allow Half Day');                       // as the existing QA days types (QA IST Days 5, QA Days 5)
+    if (!req.noHalfDay) await tick(dlg, 'Allow Half Day');   // as the existing QA days types; off for a full-days-only type
     await applicable();
     await builderSave(page, dlg, 'Add');
     return name;
@@ -562,4 +606,13 @@ async function resolveCaseData(page, names, data, opts) {
   }
 }
 
-module.exports = { resolveCaseData, DataIssue, zoneLabel, createBranch, addEmployee };
+/**
+ * A Day-based QA leave type for the spec files (utils/tenantData.js), Basic builder, `amount` days, every branch.
+ * Reused when this organisation already has one with that name (an earlier run made it). Returns its name.
+ */
+async function createLeaveTypeForTests(page, { qaName, amount = 24, noHalfDay = false }) {
+  if (await leavePolicyRow(page, qaName).then((r) => !!r).catch(() => false)) return qaName;
+  return createLeaveType(page, { qaName, amount, noHalfDay }, {});
+}
+
+module.exports = { resolveCaseData, DataIssue, zoneLabel, createBranch, createLeaveTypeForTests, ownBranchFacts, addEmployee };

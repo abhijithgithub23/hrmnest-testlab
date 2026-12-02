@@ -10,10 +10,12 @@ const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'leave rows are found by it');
-const TYPE = 'Casual Leave';
+let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
 const S = 'regression-notifications';
 
 // ---------------- helpers for this file ----------------

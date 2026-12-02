@@ -25,11 +25,13 @@ const { pickDate, addDays, isWeekday, listFormat, dayLabel } = require('../../ut
 const { crossBranchMidnight, withTravel, logCleanup } = require('../../utils/timeTravel');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
-const TYPE = 'Casual Leave';
+let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 
 // ---------------- small helpers (this file only) ----------------

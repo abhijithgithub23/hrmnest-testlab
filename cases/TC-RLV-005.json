@@ -4,8 +4,8 @@
   "feature": "Apply leave",
   "scenario": "A branch-limited leave type is not offered on another branch",
   "preconditions": "QA policies exist for the UK branch, the PST branch and the IST branch.\nData: the Admin's employee record (the Admin's branch). QA-branch types: the days leave type, the weekly hours leave type (the UK branch); the 3-day leave type (the PST branch); the IST days leave type, the IST hours leave type, the advanced days leave type, the IST hours leave type (past days), the overnight control leave type (the IST branch).",
-  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Select\" text\n5. Wait 2 seconds\n6. Check that \"{data:Casual leave type}\" is visible\n7. Check that \"{data:Days leave type}\" is not visible\n8. Check that \"{data:Hours leave type (weekly)}\" is not visible\n9. Check that \"{data:Days leave type (3)}\" is not visible\n10. Check that \"{data:Days leave type (IST)}\" is not visible\n11. Check that \"{data:Hours leave type (IST)}\" is not visible\n12. Check that \"{data:Advanced days leave type}\" is not visible\n13. Check that \"{data:Overnight control leave type}\" is not visible\n14. Press Escape",
-  "expected": "1. Form opens.\n2. None of the QA-branch types is offered; only types that include the Admin's branch (e.g. the Casual leave type).\nBranch limits respected in Apply Leave.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Select\" text\n5. Wait 2 seconds\n6. Check that \"{data:Leave type}\" is visible\n7. Check that \"{data:Days leave type}\" is not visible\n8. Check that \"{data:Hours leave type (weekly)}\" is not visible\n9. Check that \"{data:Days leave type (3)}\" is not visible\n10. Check that \"{data:Days leave type (IST)}\" is not visible\n11. Check that \"{data:Hours leave type (IST)}\" is not visible\n12. Check that \"{data:Advanced days leave type}\" is not visible\n13. Check that \"{data:Overnight control leave type}\" is not visible\n14. Press Escape",
+  "expected": "1. Form opens.\n2. None of the QA-branch types is offered; only types that include the Admin's branch (e.g. the organisation's leave type (\"Leave type\" in Test Data)).\nBranch limits respected in Apply Leave.",
   "priority": "P1",
   "test_type": "Negative",
   "automation_ref": "",
@@ -17,5 +17,5 @@
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:18:40"
+  "updated_at": "2026-12-02 12:03:03"
 }

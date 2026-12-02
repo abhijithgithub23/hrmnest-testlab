@@ -11,13 +11,16 @@ const { createInbox } = require('../../utils/tempMail');
 const { inActiveList } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { tenantMasters, noteTestData } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
-const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
+const MASTERS = { jobType: '', branch: '', designation: '', department: '' };
+// the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
+// (Organization lists; created when a list is empty) - never a fixed name (tester, 2-Dec-2026)
+test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser, 'qaAdmin'); for (const k of Object.keys(MASTERS)) if (!MASTERS[k]) MASTERS[k] = own[k]; });
 /** Notes which options were used, and which preferred QA option this organisation did not have (1-Dec-2026). */
 function noteMasters() {
-  const used = Object.entries(MASTERS).map(([k, v]) => `${k} "${v}"${PREFERRED_MASTERS[k] !== v ? ` (no "${PREFERRED_MASTERS[k]}" here)` : ''}`).join(', ');
-  require('../../utils/testCase').actual(`Options used: ${used}.`);   // shown with the result
+  // a note, not the result (the result says what happened): which of the organisation's own options were used
+  noteTestData(Object.entries(MASTERS).map(([k, v]) => `${k} "${v}"`).join(', '));
 }
 const S = 'sanity-employee';
 

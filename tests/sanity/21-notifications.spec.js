@@ -6,6 +6,8 @@ const { test, expect, expected, actual, signIn, startToasts, toastTexts } = requ
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 /** Opens the bell; returns { badge, items }. */
 async function bell(page) {
@@ -53,7 +55,7 @@ test.describe('Sanity › Notifications', () => {
     const listed = (await ls.listedStartDates()).join(' ');
     let d = addDays(new Date(), 40); while (!isWeekday(d) || listed.includes(listFormat(d))) d = addDays(d, 1);
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType('Casual Leave'); await apply.chooseDates(d); await apply.reason.fill('QA Auto notification check');
+    await apply.chooseType(TENANT.leaveType); await apply.chooseDates(d); await apply.reason.fill('QA Auto notification check');
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
     test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(d)} (notification check)` });

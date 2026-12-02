@@ -5,7 +5,7 @@
 // Weekend / holiday writes only in the QA Auto organisation ('qaAdmin'), QA-named holidays on
 // QA branches, dates far in the future. Leave counting (REG-WK-002) is read in your organisation (the
 // Run-as employee) without submitting. Cases that need the day close (WK-004/005/009) use the tester's
-// branch-midnight method: QA Branch Kochi is moved so its midnight is minutes away (needs yes);
+// branch-midnight method: your QA branch is moved so its midnight is minutes away (needs yes);
 // Saturday cases skip unless it is late Saturday evening in some time zone right now.
 // Cases that need QA Auto employee logins are skipped as test data.
 // ------------------------------------------------------------------
@@ -23,7 +23,7 @@ const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const NON_DEDUCTIBLE = process.env[`${envKey.toUpperCase()}_NON_DEDUCTIBLE_LEAVE`] || '';
 
 // ---------------- branch-midnight helpers ----------------
@@ -73,7 +73,7 @@ async function unapprovedOn(page, date, name) {
   await ls.search.fill(name); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(date)));
 }
-/** Adds a weekend policy (Type, Day) on QA Branch Kochi; returns its name ('' when not saved). */
+/** Adds a weekend policy (Type, Day) on your QA branch; returns its name ('' when not saved). */
 async function addWeekendPolicy(page, prefix, type, day = 'Saturday') {
   const wk = new WeekendPolicyPage(page);
   await wk.open();
@@ -130,7 +130,7 @@ async function holidayRows(page, text) {
   return (await tableRows(page)).filter((r) => r.includes(text));
 }
 
-/** Another QA branch than QA Branch Kochi (from the Branch list), or ''. */
+/** Another QA branch than your QA branch (from the Branch list), or ''. */
 async function otherQaBranch(page) {
   await openMenu(page, 'Organization', 'Branch', '/app/organization/branches');
   await pause(page, 2000);
@@ -271,7 +271,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || closing.getDay() !== 6 || saturdaysIn(closing) !== 5, 'Run when it is late Saturday evening in some time zone in a month with five Saturdays (e.g. Jan, May, Jul 2027).');
     const who = process.env.REG_WK_SECOND_SAT_EMPLOYEE;
-    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on QA Branch Kochi with no other Saturday weekend policy>.');
+    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on your QA branch with no other Saturday weekend policy>.');
     expected('In a month with five Saturdays on a QA second-Saturday policy, only the 2nd Saturday is weekend.');
     test.setTimeout(60 * 60_000);
     let day;

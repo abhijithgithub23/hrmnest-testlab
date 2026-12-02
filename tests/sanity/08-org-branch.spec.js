@@ -104,9 +104,9 @@ test.describe('Sanity › Organization › Branches', () => {
   });
 
   test('SAN-BR-007 Disable a branch with employees @sanity @org-branch @negative', async ({ page }) => {
-    needsYes('SAN-BR-007', 'disables "QA Branch Kochi", where the QA employees work (re-enabled at the end)');
+    needsYes('SAN-BR-007', 'disables your QA branch, where the QA employees work (re-enabled at the end)');
     expected('Behaviour recorded (warn / block / allow); the branch is enabled again afterwards.');
-    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch; never a real one
+    const qaBranch = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch; never a real one
     await openBranches(page);
     await ensureQaMastersOn(page, { branch: qaBranch });   // created when missing
     await openBranches(page);

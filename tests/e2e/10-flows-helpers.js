@@ -23,8 +23,10 @@ const { pause } = require('../../utils/settle');   // waits for the app, not the
 /** The Run-as employee's name (call inside a test: skips as a test-data issue when it is not filled in). */
 const NAME = (what = 'the flow signs in and searches for the Run-as employee') => needEmployee('NAME', what);
 const BRANCH = employeeFact('BRANCH');
-const CASUAL = 'Casual Leave';
-const SICK = 'Sick Leave';
+// the two leave types the flows apply for: the organisation's own (Test Data "Leave type" / "Second leave type", else
+// found / created by utils/tenantData.js) - never a fixed name (tester, 2-Dec-2026). Filled by useFlowLeaveTypes(test).
+const LT = { CASUAL: '', SICK: '' };
+function useFlowLeaveTypes(test) { require('../../utils/tenantData').useTenantLeaveTypes(test, 2, ([a, b]) => { LT.CASUAL = a; LT.SICK = b; }); }
 const S = 'e2e-flows';
 const FLOW_TIMEOUT = 90 * 60_000;      // long flows (midnight waits included)
 
@@ -123,7 +125,7 @@ async function freeWeekday(page, { from = 21, weekday = null } = {}) {
 }
 
 /** The signed-in person applies a leave (own, or on behalf in Admin View); returns { date, end, message }. */
-async function applyLeave(page, { type = CASUAL, date, end, half = null, reason = 'QA Auto', onBehalfOf = null, file = null } = {}) {
+async function applyLeave(page, { type = LT.CASUAL, date, end, half = null, reason = 'QA Auto', onBehalfOf = null, file = null } = {}) {
   end = end || date;
   const apply = new ApplyLeavePage(page);
   await apply.open();
@@ -354,7 +356,7 @@ async function addOnList(page, { group, item, url, button = /^\s*(\+\s*)?(Add|Cr
 }
 
 module.exports = {
-  NAME, BRANCH, CASUAL, SICK, FLOW_TIMEOUT,
+  NAME, BRANCH, get CASUAL() { return LT.CASUAL; }, get SICK() { return LT.SICK; }, useFlowLeaveTypes, FLOW_TIMEOUT,
   flowEnv, needData, us3Only, escRe, orgName, handOver, knownDefect, longFlow,
   signOut, signInWith, sidebarText, visit, mainText, bell,
   freeWeekday, applyLeave, leaveAdminView, reviewAction, ownLeaveRow, readBalances, showBalances, applyLeaveOffer,
