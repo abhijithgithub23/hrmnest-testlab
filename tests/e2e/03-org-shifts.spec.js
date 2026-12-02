@@ -25,6 +25,7 @@ const { hasAccount, employeeFact, needEmployee, orgName } = require('../../confi
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { ShiftPolicyListPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const QA_DEPT = qaMaster('department', 'E2E_QA_DEPARTMENT', '');
@@ -44,7 +45,7 @@ async function openShifts(page, who = readWho()) {
   await openMenu(page, 'Organization', 'Shifts', SHIFT_ROUTE);
   const list = new ShiftPolicyListPage(page);
   await expect(list.createButton).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return list;
 }
 
@@ -121,7 +122,7 @@ async function allocateOn(page, shiftName, date, employee = F.name) {
 /** Shift names offered by the Shift dropdown of Manual Allocation. */
 async function shiftsOfferedInAllocate(page) {
   const alloc = new AllocationPage(page); await alloc.openManual();
-  await page.getByRole('combobox').first().click(); await page.waitForTimeout(1200);
+  await page.getByRole('combobox').first().click(); await pause(page, 1200);
   const names = (await page.locator('[cmdk-item]').allInnerTexts()).map((t) => t.trim());
   await page.keyboard.press('Escape');
   return names;
@@ -148,11 +149,11 @@ test.describe('E2E › Organization › Shifts', () => {
     // 4. sort Shift Code then Shift Name
     const firstCodes = async () => list.firstColumnCells.allInnerTexts();
     const before = await firstCodes();
-    await list.header('Shift Code').click(); await page.waitForTimeout(1500);
+    await list.header('Shift Code').click(); await pause(page, 1500);
     const asc = await firstCodes();
-    await list.header('Shift Code').click(); await page.waitForTimeout(1500);
+    await list.header('Shift Code').click(); await pause(page, 1500);
     const desc = await firstCodes();
-    await list.header('Shift Name').click(); await page.waitForTimeout(1500);
+    await list.header('Shift Name').click(); await pause(page, 1500);
     // 5. row actions (trailing column)
     const row = list.rows.first();
     await row.locator('td').last().scrollIntoViewIfNeeded().catch(() => {});
@@ -183,7 +184,7 @@ test.describe('E2E › Organization › Shifts', () => {
     await toggle('Designation'); await toggle('Spots');
     const back = await tableHeaders(page);
     await toggle('Spots');
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const afterReload = await tableHeaders(page);
     await toggle('Spots').catch(() => {});
     const rows = (await tableRows(page)).length;
@@ -199,7 +200,7 @@ test.describe('E2E › Organization › Shifts', () => {
     const user = process.env.E2E_EMPTY_ORG_USER; const pass = process.env.E2E_EMPTY_ORG_PASSWORD;
     if (user && pass) {
       const login = new LoginPage(page); await login.open(); await login.login(user, pass);
-      await page.waitForTimeout(6000);
+      await pause(page, 6000);
       await openMenu(page, 'Organization', 'Shifts', SHIFT_ROUTE);
     } else {
       await openShifts(page, 'qaAdmin');
@@ -244,13 +245,13 @@ test.describe('E2E › Organization › Shifts', () => {
     const timePh = await list.timeInputs().count();
     // 3. Close (X)
     await list.closeButton().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const closedByX = !(await d.isVisible().catch(() => false));
     // 4. reopen, type a code, Cancel
     await list.openDrawer();
     await list.codeInput().fill(`QAX${stamp()}`);
     await list.cancelButton().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const closedByCancel = !(await d.isVisible().catch(() => false));
     await list.open();
     const after = await list.allRows();
@@ -445,10 +446,10 @@ test.describe('E2E › Organization › Shifts', () => {
     await list.openDrawer();
     const d = list.drawer;
     const mark = await startToasts(page);
-    await list.addButton().click(); await page.waitForTimeout(2000);
+    await list.addButton().click(); await pause(page, 2000);
     const red1 = await list.redFields(); const msgs1 = (await d.innerText()).match(/[^\n]*required[^\n]*/gi) || [];
     await list.codeInput().fill(`QAE${stamp()}`); await list.nameInput().fill(`QA Auto Empty ${stamp()}`);
-    await list.addButton().click(); await page.waitForTimeout(2000);
+    await list.addButton().click(); await pause(page, 2000);
     const red2 = await list.redFields(); const msgs2 = (await d.innerText()).match(/[^\n]*required[^\n]*/gi) || [];
     const toasts = await toastTexts(page, mark, 3000);
     const open = await d.isVisible();
@@ -721,7 +722,7 @@ test.describe('E2E › Organization › Shifts', () => {
     const spotRows = await list.spotsInputs(e).count();
     const buttons = (await e.getByRole('button').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
     await list.nameInput(e).fill(`${sh.name} Cancelled`);
-    await list.cancelButton(e).click(); await page.waitForTimeout(1000);
+    await list.cancelButton(e).click(); await pause(page, 1000);
     const afterCancel = rowOf(page, sh.code);
     const cancelText = await afterCancel.innerText();
     e = await openEdit(page, sh.code);
@@ -769,9 +770,9 @@ test.describe('E2E › Organization › Shifts', () => {
     const autoText = (await auto.panel.innerText().catch(() => '')).includes(data.name);
     const pref = process.env.E2E_PREFERRED_SHIFTS_URL;
     let inPreferred = null; let inAssign = null;
-    if (pref) { await page.goto(pref, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000); await page.getByText(/Preferred Shift/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {}); inPreferred = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(data.name)); await page.keyboard.press('Escape'); }
+    if (pref) { await page.goto(pref, { waitUntil: 'domcontentloaded' }); await pause(page, 4000); await page.getByText(/Preferred Shift/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {}); inPreferred = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(data.name)); await page.keyboard.press('Escape'); }
     const assign = process.env.E2E_ASSIGN_SHIFT_URL;
-    if (assign) { await page.goto(assign, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000); await page.getByRole('combobox').first().click().catch(() => {}); inAssign = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(data.name)); await page.keyboard.press('Escape'); }
+    if (assign) { await page.goto(assign, { waitUntil: 'domcontentloaded' }); await pause(page, 4000); await page.getByRole('combobox').first().click().catch(() => {}); inAssign = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(data.name)); await page.keyboard.press('Escape'); }
     // 4. Shift Calendar
     const cal = new ShiftCalendarPage(page); await cal.open();
     const cell = ((await cal.adminWeekOf(F.name, day)) || [])[day.getDay()] || '';
@@ -855,22 +856,22 @@ test.describe('E2E › Organization › Shifts', () => {
     // 2. Admin approves
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
     const row = ls.row(F.name, D.toDateString());
     await row.getByRole('button', { name: /Approve/i }).first().click().catch(async () => { await row.click(); await page.getByRole('button', { name: /^Approve$/i }).last().click(); });
     await page.getByRole('button', { name: /^(Yes|Confirm|Approve)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     // 3. calendar after approval
     const cal = new ShiftCalendarPage(page); await cal.open();
     const afterApprove = ((await cal.adminWeekOf(F.name, D)) || [])[D.getDay()] || '';
     // 4. cancel the leave
-    await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
     const row2 = ls.row(F.name, D.toDateString());
     await row2.getByRole('button', { name: /Cancel/i }).first().click().catch(async () => { await row2.click(); await page.getByRole('button', { name: /^Cancel Leave$|^Cancel$/i }).last().click(); });
     await page.getByRole('button', { name: /^(Yes|Confirm)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await cal.open();
     const afterCancel = ((await cal.adminWeekOf(F.name, D)) || [])[D.getDay()] || '';
     actual(`Allocation "${alloc.toasts}". Leave apply "${applied}". Calendar ${D.toDateString()} after approval "${afterApprove}", after cancel "${afterCancel}".`);

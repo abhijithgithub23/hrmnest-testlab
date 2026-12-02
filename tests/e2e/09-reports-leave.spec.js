@@ -12,6 +12,7 @@ const { needEmployee } = require('../../config/environments');
 const { LeaveStatusPage, ApplyLeavePage } = require('../../pages/LeavePages');
 const { LeaveReportPage } = require('../../pages/ReportPages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = () => needEmployee('NAME', 'report rows are read for the Run-as employee');
 const BALANCE = '/app/leave/leavebalance';
@@ -36,8 +37,8 @@ async function open(page, who = 'admin') {
 /** The Run-as employee's approved QA leave on a future weekday (applied + approved when none exists). Returns the date. */
 async function futureApprovedLeave(page) {
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
-  await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
+  await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await pause(page, 3000);
   const found = (await tableRows(page)).filter((r) => r.includes(NAME()) && /Approved/.test(r)).map((r) => (r.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/) || [])[0]).filter(Boolean).map((d) => new Date(d)).find((d) => d > new Date());
   if (found) return found;
   let day = addDays(new Date(), 7); while (!isWeekday(day)) day = addDays(day, 1);
@@ -49,12 +50,12 @@ async function futureApprovedLeave(page) {
   test.skip(!/submitted/i.test(msg), `Test data: could not apply a QA leave for ${day.toDateString()} ("${msg}").`);
   test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME()} (QA Auto E2E leave report), approved` });
   await signIn(page, 'admin');
-  await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(day)).click();
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Approve|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return day;
 }
 
@@ -87,8 +88,8 @@ test.describe('E2E › Reports › Leave Report', () => {
     const row = (await rowsAsObjects(matrix.locator('xpath=..'))).find((r) => Object.values(r).join(' ').includes(NAME()));
     test.skip(!row, `Test data: ${NAME()} not in the matrix.`);
     // 2. Leave › Leave Balance for her
-    await page.goto(BALANCE, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
-    await page.getByPlaceholder(/Search/i).first().fill(NAME()).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+    await page.goto(BALANCE, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
+    await page.getByPlaceholder(/Search/i).first().fill(NAME()).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000);
     const balanceText = await mainText(page);
     const cells = Object.entries(row).filter(([h, v]) => /\d+(\.\d+)?\s*\/\s*\d+/.test(v) && !/Name|ID/i.test(h));
     const wrong = cells.filter(([, v]) => !balanceText.includes(v.split('/')[1].trim()));
@@ -102,7 +103,7 @@ test.describe('E2E › Reports › Leave Report', () => {
     expected('Total Leaves Taken = approved days this year (currently counts pending + future, ignores year — OI-402); Pending Approvals = pending applications (currently 0 seen — OI-402); Avg Balance Left = average balance per user (derivation recorded — OI-405).');
     await signIn(page, 'admin');
     // 1. Leave Status counts
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(3000);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 3000);
     const rows = [];
     for (let guard = 0; guard < 30; guard++) {
       rows.push(...await tableRows(page));
@@ -142,7 +143,7 @@ test.describe('E2E › Reports › Leave Report', () => {
     // 4. Cancel
     const before = await mainText(page);
     await lr.popoverCancelButton.click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const afterCancel = await mainText(page);
     actual(`Nov 2026: Absenteeism "${(nov.match(/Absenteeism Rate[^%]*%[^A-Z]*/) || [''])[0]}"; Jan 2025 empty-month text ${/No leave data available for this month/.test(jan)}, empty-year text ${/No annual leave data available for this year/.test(jan)}; "abcd" kept as "${abcd}"; Cancel unchanged ${before === afterCancel}.`);
     expect(nov).toMatch(/Nov(ember)? 2026/);
@@ -159,17 +160,17 @@ test.describe('E2E › Reports › Leave Report', () => {
     await open(page, null);
     const lr = new LeaveReportPage(page);
     await lr.openSubPage('Daily Leave Status');
-    await pickDate(page, lr.datePickers.first(), day); await page.waitForTimeout(3000);
+    await pickDate(page, lr.datePickers.first(), day); await pause(page, 3000);
     const rows = await rowsAsObjects(lr.main);
     const r = rows.find((x) => Object.values(x).join(' ').includes(NAME()));
     // 3. Filter by Leave Type; 4. clear
-    await lr.filterButton.click().catch(() => {}); await page.waitForTimeout(1000);
+    await lr.filterButton.click().catch(() => {}); await pause(page, 1000);
     const filterText = (await lr.popover.innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape');
-    await lr.clearFilterButton.click().catch(() => {}); await page.waitForTimeout(2000);
+    await lr.clearFilterButton.click().catch(() => {}); await pause(page, 2000);
     // 5. A date with no leave (a far-future Sunday)
     let empty = addDays(new Date(), 200); while (empty.getDay() !== 0) empty = addDays(empty, 1);
-    await pickDate(page, lr.datePickers.first(), empty); await page.waitForTimeout(3000);
+    await pickDate(page, lr.datePickers.first(), empty); await pause(page, 3000);
     const emptyText = await mainText(page);
     actual(`D ${day.toDateString()}: ${rows.length} row(s); ${NAME()}: ${r ? Object.values(r).join(' · ') : 'not listed'}; filter fields "${filterText.slice(0, 160)}"; empty date shows "No Data Found" ${/No Data Found/i.test(emptyText)}.`);
     expect(r, `${NAME()} listed on D`).toBeTruthy();
@@ -183,8 +184,8 @@ test.describe('E2E › Reports › Leave Report', () => {
     expected(`Staff Name + one column per date; ${NAME()} "Leave" on D, "Available" otherwise; weekend days shown Available (record — OI-404); date header in Western digits (currently Arabic-Indic — OI-424).`);
     await signIn(page, 'admin');
     // The future approved leave D (from E2E-RPT-042); read-only here
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
-    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
+    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await pause(page, 3000);
     const d = (await tableRows(page)).filter((r) => r.includes(NAME()) && /Approved/.test(r)).map((r) => (r.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/) || [])[0]).filter(Boolean).map((x) => new Date(x)).find((x) => x > new Date());
     test.skip(!d, `Test data: no approved future leave for ${NAME()} (E2E-RPT-042 makes one).`);
     // 1. ↗ Workforce Availability; 2. From / To spanning D
@@ -192,7 +193,7 @@ test.describe('E2E › Reports › Leave Report', () => {
     const lr = new LeaveReportPage(page);
     await lr.openSubPage('Workforce Availability');
     await pickDate(page, lr.datePickers.nth(0), addDays(d, -2)); await pickDate(page, lr.datePickers.nth(1), addDays(d, 2));
-    await lr.filterOrApplyButton.click().catch(() => {}); await page.waitForTimeout(3000);
+    await lr.filterOrApplyButton.click().catch(() => {}); await pause(page, 3000);
     const headers = await tableHeaders(page);
     const row = (await rowsAsObjects(lr.main)).find((r) => Object.values(r).join(' ').includes(NAME()));
     const dayKey = headers.find((h) => h.includes(String(d.getDate()).padStart(2, '0')) || h.includes(String(d.getDate())));
@@ -209,15 +210,15 @@ test.describe('E2E › Reports › Leave Report', () => {
   test('E2E-RPT-044 Leave Status Detail reconciles; Customize Table; search, sort, pager @e2e @reports @prod-safe', async ({ page }) => {
     expected('Every Leave Status application listed with the same dates and per-approver statuses, incl. approved future leave; Employee Name shown (currently "user" — OI-403); no HR status column; default ticks as documented (PR Status unticked).');
     await signIn(page, 'admin');
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
-    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
+    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await pause(page, 3000);
     const statusRows = (await tableRows(page)).filter((r) => r.includes(NAME()));
     // 1. ↗ Leave Status; 2. search the Run-as employee
     await open(page, null);
     const lr = new LeaveReportPage(page);
     await lr.openSubPage('Leave Status');
     const search = lr.searchByName;
-    await search.fill(NAME().split(' ')[0]); await search.press('Enter'); await page.waitForTimeout(3000);
+    await search.fill(NAME().split(' ')[0]); await search.press('Enter'); await pause(page, 3000);
     const rows = await rowsAsObjects(lr.main);
     const headers = await tableHeaders(page);
     // 4. Customize Table: defaults and each option

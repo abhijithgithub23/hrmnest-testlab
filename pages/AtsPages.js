@@ -19,6 +19,7 @@
 // ------------------------------------------------------------------
 const { dialog, fill, choose, startToasts, toastTexts, tableRows } = require('../utils/sanity');
 const { pickDate, addDays } = require('../utils/datePicker');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Visible text of a locator, whitespace collapsed ('' when it cannot be read). */
 const textOf = async (loc) => ((await loc.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
@@ -106,7 +107,7 @@ class JobsPage {
     for (const t of JOB_TABS) {
       await this.openTab(t);
       const row = this.row(title);
-      if (await row.count()) { await this.editIcon(row).click(); await this.page.waitForTimeout(3000); return true; }
+      if (await row.count()) { await this.editIcon(row).click(); await pause(this.page, 3000); return true; }
     }
     return false;
   }
@@ -227,7 +228,7 @@ class EditJobPage {
   async openSelectionProcess() {
     await this.jobSettingsTab.click().catch(() => {});
     await this.selectionProcessTab.click().catch(() => {});
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
   }
 
   /** Whole page text (rounds list). */
@@ -331,9 +332,9 @@ class ApplicantsPage {
   /** Opens Add Applicant and picks the Upload File (or Upload Zip) option. */
   async openAdd(option = 'Upload File') {
     await this.addApplicantButton.click();
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
     await this.addOption(option).click().catch(() => {});
-    await this.page.waitForTimeout(1000);
+    await pause(this.page, 1000);
     return this.form;
   }
 
@@ -376,13 +377,13 @@ class ApplicantsPage {
   async setPhoneNumberColumn(show) {
     const page = this.page;
     await this.customizeTableButton.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const pop = dialog(page);
     const cols = (await pop.locator('label').allInnerTexts()).map((x) => x.trim()).filter(Boolean);
     const box = pop.getByLabel(/Phone Number/i).first();
     if ((await box.isChecked().catch(() => !show)) !== show) await box.click().catch(() => pop.getByText('Phone Number', { exact: true }).click());
     await pop.getByRole('button', { name: /^(Apply|Save|Update|Done|OK)$/i }).last().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     return cols;
   }
 }

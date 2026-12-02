@@ -18,6 +18,7 @@ const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { createInbox } = require('../../utils/tempMail');
 const { accounts, env } = require('../../config/environments');
 const { dayLabel, addDays } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
 const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
@@ -55,7 +56,7 @@ const exampleMail = () => `qa.auto.reg.${stamp().toLowerCase()}@example.com`;
 async function qaEmployees(page, tab = null) {
   const list = new EmployeeListPage(page);
   await list.open();
-  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(2500); }
+  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2500); }
   await list.searchFor('QA Auto');
   const text = await page.locator('main').innerText();
   return [...new Set(text.split('\n').map((l) => l.trim()).filter((l) => /^QA Auto \S+/.test(l)))];
@@ -72,22 +73,22 @@ async function qaEmployee(page, n = 0, tab = null) {
 async function openEmployee(page, name, tab = null) {
   const list = new EmployeeListPage(page);
   await list.open();
-  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(2000); }
+  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2000); }
   await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** Clicks Edit on a profile when the profile opens read-only first. */
 async function edit(page) {
   await page.getByRole('button', { name: /^Edit$/i }).first().click({ timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** Opens a profile tab by its text (Personal, Professional, Separation …). */
 async function openTab(page, name) {
   await page.getByText(name, { exact: true }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 
 /** Update / Save on a profile page; returns the toast text. */
@@ -164,12 +165,12 @@ test.describe('Regression › Employee', () => {
     for (const i of [0, 1]) {
       const list = new EmployeeListPage(page);
       await list.open();
-      await page.locator('main').getByText(/\S/).nth(10).waitFor({ timeout: 60_000 }).catch(() => {});
+      await waitOrGiveUp(page.locator('main').getByText(/\S/).nth(10), 60_000);
       const card = page.locator('main [class*="card" i], main tbody tr').nth(i);
       const name = (await card.innerText().catch(() => '')).split('\n').find((l) => /[A-Za-z]{2,} [A-Za-z]/.test(l)) || `employee ${i + 1}`;
       api.length = 0;
       await card.click();
-      await page.waitForTimeout(4000);
+      await pause(page, 4000);
       await openTab(page, 'Shift Preferences').catch(() => {});
       const screen = (await page.locator('main').innerText()).match(/Shift Type\s*\*?\s*\n?\s*(\w+)/i);
       seen.push({ name: name.trim(), screen: screen ? screen[1] : 'not read', api: apiValue(api, 'shift_type') });
@@ -197,7 +198,7 @@ test.describe('Regression › Employee', () => {
     const msg = await update(page);
     api.length = 0;
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const after = { shift: apiValue(api, 'shift_type'), wh: apiValue(api, 'working_hour(?:_id)?'), branch: apiValue(api, 'branch(?:_id)?') };
     // Put the phone back
     await edit(page); await openTab(page, 'Personal');
@@ -214,7 +215,7 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'admin');
     const list = new EmployeeListPage(page);
     await list.open();
-    await page.locator('main').getByText(/\S/).nth(10).waitFor({ timeout: 60_000 }).catch(() => {});
+    await waitOrGiveUp(page.locator('main').getByText(/\S/).nth(10), 60_000);
     // Look through the first cards for one whose Working hour is empty
     let found = null;
     for (let i = 0; i < 8 && !found; i++) {
@@ -417,7 +418,7 @@ test.describe('Regression › Employee', () => {
       const inputs = scope.locator('input[type=text]:visible');
       for (let i = 1; i < Math.min(await inputs.count(), 4); i++) if (!(await inputs.nth(i).inputValue())) await inputs.nth(i).fill('QA Auto');
       const add = await clickAndRead(scope, /^(Add|Save|Update)$/i);
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       await edit(page); await openTab(page, 'Professional');
       const kept = await page.getByText(tag).count();
       // Edit it
@@ -426,13 +427,13 @@ test.describe('Regression › Employee', () => {
       const e = page.locator('[role=dialog]').last();
       await e.locator('input:visible').first().fill(edited).catch(() => {});
       await clickAndRead(e, /^(Save|Update)$/i).catch(() => '');
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       await edit(page); await openTab(page, 'Professional');
       const editKept = await page.getByText(edited).count();
       // Delete it
       await page.getByText(edited).first().locator('xpath=ancestor::*[self::tr or self::div][1]').getByRole('button').last().click().catch(() => {});
       await page.getByRole('button', { name: /^(Yes|Confirm|Delete)$/ }).last().click().catch(() => {});
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       await edit(page); await openTab(page, 'Professional');
       const gone = !(await page.getByText(edited).count());
       results.push({ section, add, kept, editKept, gone });
@@ -486,7 +487,7 @@ test.describe('Regression › Employee', () => {
     const branch = (await form.options('Branch')).find((o) => /QA UK/i.test(o));
     test.skip(!branch, 'Test data: no "QA UK" branch in the QA organisation.');
     await form.choose('Branch', branch);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const weekend = (await (await under(page, 'Weekend Holidays', '[role="combobox"], button')).innerText()).trim();
     actual(`Branch "${branch}" → Weekend Holidays "${weekend || 'empty'}" before save. Not saved.`);
     expect(weekend).not.toMatch(/^$|^Select/i);
@@ -536,11 +537,11 @@ test.describe('Regression › Employee', () => {
       // Pickers: shift allocation and leave on behalf (Admin)
       const pickers = [];
       for (const [label, route] of [['Shift allocation', '/app/shifts/allocation/manual'], ['Leave on behalf', '/app/leave/applyleave']]) {
-        await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+        await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
         const combo = page.getByRole('combobox').filter({ hasText: /Employee|Select/i }).first();
         await combo.click().catch(() => {});
         await page.keyboard.type(name.replace(/^QA /, '')).catch(() => {});
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         const offered = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(name.replace(/^QA /, '')));
         await page.keyboard.press('Escape');
         pickers.push({ label, offered });
@@ -549,7 +550,7 @@ test.describe('Regression › Employee', () => {
       const { AttendanceStatusPage } = require('../../pages/AttendancePages');
       const st = new AttendanceStatusPage(page); await st.open();
       await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {});
-      await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+      await page.keyboard.press('Enter'); await pause(page, 3000);
       const history = (await page.locator('tbody tr').allInnerTexts()).filter((r) => r.includes(name.replace(/^QA /, ''))).length;
       actual(`${pickers.map((p) => `${p.label}: ${p.offered ? 'OFFERED' : 'not offered'}`).join('; ')}; Attendance Status rows still visible: ${history}.`);
       for (const p of pickers) expect(p.offered, p.label).toBe(false);
@@ -645,8 +646,8 @@ test.describe('Regression › Employee', () => {
       ['Dashboard', '/app/dashboard'],
     ];
     for (const [label, route] of pages) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
-      if (/allocation/.test(route)) { await page.getByRole('button', { name: /Add Staff/i }).first().click().catch(() => {}); await page.waitForTimeout(2000); }
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
+      if (/allocation/.test(route)) { await page.getByRole('button', { name: /Add Staff/i }).first().click().catch(() => {}); await pause(page, 2000); }
       const text = await page.locator('body').innerText();
       const hits = text.match(/undefined undefined|\bNaN\b|^\s*user\s*$/gim) || [];
       if (hits.length) bad.push(`${label}: ${[...new Set(hits.map((h) => h.trim()))].join(', ')}`);
@@ -731,11 +732,11 @@ test.describe('Regression › Employee', () => {
     const country = await under(page, 'Country', '[role="combobox"]');
     await country.click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: /India|United Kingdom/ }).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const kept = (await phone.inputValue()).replace(/\D/g, '').includes(value);
     const dial = ((await page.locator('main').innerText()).match(/\+\d{1,4}/) || [''])[0];
     const msg = await update(page);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     await edit(page); await openTab(page, 'Personal');
     const after = await page.getByPlaceholder(/Phone|Mobile/i).first().inputValue();
     const workEmail = await page.getByPlaceholder('Enter Official Email').inputValue().catch(() => 'n/a');
@@ -759,9 +760,9 @@ test.describe('Regression › Employee', () => {
     const results = [];
     for (const url of [...new Set([viewUrl, editUrl])]) {
       // Direct address in a fresh navigation, then F5
-      await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(8000);
+      await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 8000);
       const direct = (await page.locator('main').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(8000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 8000);
       const refresh = (await page.locator('main').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
       results.push({ path: new URL(url).pathname, direct, refresh, undef: /undefined/.test(page.url()) });
     }
@@ -887,8 +888,8 @@ test.describe('Regression › Employee', () => {
     // IDs already in use: Active, Notice Period, Disabled and Ex-Employees
     const ids = new Set();
     const grab = async () => ((await page.locator('main').innerText()).match(/\b[A-Z]{1,6}[-_/]?\d{2,}\b/g) || []).forEach((x) => ids.add(x));
-    const list = new EmployeeListPage(page); await list.open(); await page.waitForTimeout(3000); await grab();
-    for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2500); await grab(); }
+    const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000); await grab();
+    for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); await grab(); }
     await openMenu(page, 'Employee Profile', 'Ex-Employee', '/app/employeeprofile/exemployee'); await grab();
     // The proposal (popup not accepted, nothing saved)
     const form = new AddEmployeePage(page); await form.open();
@@ -945,7 +946,7 @@ test.describe('Regression › Employee', () => {
     expected('Correct date');
     await signIn(page, 'qaAdmin');
     const list = new EmployeeListPage(page); await list.open();
-    await page.getByText('Notice Period', { exact: true }).first().click(); await page.waitForTimeout(3000);
+    await page.getByText('Notice Period', { exact: true }).first().click(); await pause(page, 3000);
     const text = await page.locator('main').innerText();
     test.skip(/No data/i.test(text) || !/QA Auto/.test(text), 'Test data: no QA Auto employee on notice.');
     const years = (text.match(/\b\d{4,5}\b/g) || []).map(Number).filter((y) => y > 1900);
@@ -983,7 +984,7 @@ test.describe('Regression › Employee', () => {
     const close = await panel.getByRole('button', { name: /Close|×|✕/i }).count();
     await page.keyboard.press('Escape');
     // Names without a middle name: look for double spaces on the Active list
-    const list = new EmployeeListPage(page); await list.open(); await page.waitForTimeout(3000);
+    const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000);
     const doubles = (await page.locator('main').evaluate((m) => m.innerText.split('\n').filter((l) => /[A-Za-z] {2,}[A-Za-z]/.test(l)))).length;
     actual(`QR panel Close button: ${close ? 'present' : 'MISSING'}; list names with a double space: ${doubles}.`);
     if (!close || doubles) failureType('Known defect', 'D-59 / PRD-0006 still present');
@@ -1021,7 +1022,7 @@ test.describe('Regression › Employee', () => {
     await form.choose('Title', 'Ms.');
     await form.firstName.fill('QA');
     await form.lastName.fill('Auto Mark');
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const full = await under(page, 'Full Name', 'input');
     const value = await full.inputValue().catch(() => '');
     const red = await full.evaluate((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor));
@@ -1035,15 +1036,15 @@ test.describe('Regression › Employee', () => {
   test('REG-EMP-038 Locked employees are visible / filterable (NEW-BUG-24) @regression @employee @prod-safe', async ({ page }) => {
     expected('Locked employees visible/filterable');
     await signIn(page, 'qaAdmin');
-    const list = new EmployeeListPage(page); await list.open(); await page.waitForTimeout(3000);
+    const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000);
     const counts = {};
     const total = async () => Number((((await page.locator('main').innerText()).match(/of (\d+)/) || [])[1]) || 0);
     counts.Active = await total();
-    for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2500); counts[tab] = await total(); }
+    for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); counts[tab] = await total(); }
     // A Locked tab or a Locked option in the status filter
     const lockedTab = await page.getByText(/^Locked$/i).count();
     await page.getByRole('button', { name: /Filter/i }).first().click().catch(() => {});
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const lockedFilter = await page.getByText(/Locked/i).count();
     await page.keyboard.press('Escape');
     actual(`Counts ${JSON.stringify(counts)}; Locked tab: ${lockedTab ? 'yes' : 'no'}; Locked in filter: ${lockedFilter ? 'yes' : 'no'}.`);
@@ -1081,7 +1082,7 @@ test.describe('Regression › Employee', () => {
     const old = [await contract.inputValue(), await max.inputValue()];
     await contract.fill('-5'); await max.fill('-1');
     const msg = await update(page);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     await edit(page); await openTab(page, 'Shift Preferences');
     const after = [await (await under(page, 'Contract', 'input')).inputValue().catch(() => '?'), await (await under(page, 'Max', 'input')).inputValue().catch(() => '?')];
     const saved = /Success/i.test(msg);
@@ -1109,7 +1110,7 @@ test.describe('Regression › Employee', () => {
       await page.locator('input[type=file]').first().setInputFiles(same);
       await clickAndRead(page.locator('main'), /^(Upload|Save|Add)$/i, 20_000).catch(() => '');
       await toastTexts(page, mark, 20_000);
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       await openTab(page, 'Employee Documents');
       const href = await page.locator('a[href*="qa-auto-same"], a[href*="qa_auto_same"]').first().getAttribute('href').catch(() => null);
       links.push({ name, href });
@@ -1133,7 +1134,7 @@ test.describe('Regression › Employee', () => {
     await combo.locator('svg').last().click().catch(async () => { await combo.click(); await page.keyboard.press('Backspace'); await page.keyboard.press('Escape'); });
     const msg = await update(page);
     const saved = /Success/i.test(msg);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000); await edit(page);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000); await edit(page);
     const now = (await (await under(page, 'Working hour', '[role="combobox"]')).innerText()).trim();
     if (!now || /^Select/i.test(now)) { await new AddEmployeePage(page).choose('Working hour', old).catch(() => {}); await update(page); }
     actual(`Update with Working hour cleared: "${msg || 'none'}"; shown after reload "${now || 'empty'}" (before "${old}"); restored if emptied.`);
@@ -1147,7 +1148,7 @@ test.describe('Regression › Employee', () => {
     const form = new AddEmployeePage(page);
     await form.open();
     MASTERS.branch = await form.chooseMaster('Branch', MASTERS.branch);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const weekend = (await (await under(page, 'Weekend Holidays', '[role="combobox"], button')).innerText()).trim();
     actual(`Branch "${MASTERS.branch}" → Weekend Holidays "${weekend || 'empty'}". Not saved.`);
     if (!weekend || /^Select/i.test(weekend)) failureType('Known defect', 'US3-0013 still present');

@@ -7,6 +7,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { expected, actual, build } = require('../../utils/testCase');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 test.describe('Smoke › Login', () => {
 
@@ -75,7 +76,7 @@ test.describe('Smoke › Login', () => {
     await loginPage.loginButton.click();
 
     // The page must not move away from Login
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await expect(page).not.toHaveURL(/\/app\/dashboard/);
     await expect(loginPage.usernameInput).toBeVisible();
 

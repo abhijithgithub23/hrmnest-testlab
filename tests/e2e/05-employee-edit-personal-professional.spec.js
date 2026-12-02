@@ -12,6 +12,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const PERSONAL_REQUIRED = ['Nationality', 'Personal Email', 'Contact Number', 'Date of Birth', 'Age', 'Gender', 'Languages Spoken', 'Permanent Address', 'Present Address'];
@@ -24,9 +25,9 @@ const mainText = async (page) => (await page.locator('main').innerText().catch((
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
@@ -42,7 +43,7 @@ async function openTabOf(page, name, tab) {
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
   await page.locator('main').getByText(tab, { exact: true }).first().click();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return new AddEmployeePage(page);
 }
 async function press(page, name = /^Update$/, waitMs = 60_000) {
@@ -118,7 +119,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await openTabOf(page, name, 'Personal');
     const sent = await sentWatch(page);
     // 1. Update
-    await page.getByRole('button', { name: /^Update$/ }).last().click(); await page.waitForTimeout(2500);
+    await page.getByRole('button', { name: /^Update$/ }).last().click(); await pause(page, 2500);
     const flagged = await requiredLabels(page);
     actual(`Flagged: ${flagged.join(', ')}; requests sent ${sent.length}.`);
     for (const l of PERSONAL_REQUIRED) expect(flagged.some((f) => f.toLowerCase().startsWith(l.toLowerCase()))).toBe(true);
@@ -187,7 +188,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('Date of Birth', 'button, input')).hover();
     await page.locator('main').getByRole('button', { name: /clear/i }).first().click().catch(async () => { const d = await form.controlUnder('Date of Birth', 'input'); await d.fill('').catch(() => {}); });
     const sent = await sentWatch(page);
-    await page.getByRole('button', { name: /^Update$/ }).last().click(); await page.waitForTimeout(2500);
+    await page.getByRole('button', { name: /^Update$/ }).last().click(); await pause(page, 2500);
     const flagged = await requiredLabels(page);
     actual(`Update "${msg}"; copied "${copied}", editable after untick "${editable}"; reopened values: ${values.slice(0, 400)}; clear DOB → flagged ${flagged.join(', ') || 'none'}, requests ${sent.length}.`);
     expect(msg).toMatch(/Success[\s\S]*Employee Updated Successfully/i);
@@ -269,7 +270,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('ID Number', 'input')).fill('QA123');
     await pickDate(page, await form.controlUnder('Expiry Date', 'button, input'), addDays(new Date(), 400)).catch(() => {}); await page.keyboard.press('Escape');
     await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-id.pdf', TINY_PDF));
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
     const row = (await page.locator('main tbody tr').filter({ hasText: 'QA Passport' }).last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     test.info().annotations.push({ type: 'Created data', description: `Identity "QA Passport / QA123" on ${name}` });
@@ -288,7 +289,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     const name = needData('E2E_ELIGIBILITY_EMPLOYEE', 'QA Auto employee with Gender empty');
     const femaleType = needData('E2E_FEMALE_LEAVE_TYPE', 'QA Auto leave type eligible for Female / Married only');
     const allType = needData('E2E_ALL_LEAVE_TYPE', 'QA Auto leave type eligible for All');
-    const balance = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000); return (await page.locator('main').innerText()).replace(/\s+/g, ' '); };
+    const balance = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator('main').innerText()).replace(/\s+/g, ' '); };
     // 1. Gender empty → Leave Balance
     const b1 = await balance();
     // 2. Gender Female, Marital Married → Leave Balance
@@ -308,7 +309,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await signIn(page, 'qaAdmin');
     const name = needData('E2E_NO_DOB_EMPLOYEE', 'QA Auto employee without Date of Birth');
     const type = needData('E2E_BIRTHDAY_LEAVE_TYPE', 'QA Auto leave type anchored on Date of Birth');
-    const credit = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000); return ((await page.locator('main').innerText()).replace(/\s+/g, ' ').match(new RegExp(`${type}[^0-9]*(\\d+(?:\\.\\d+)?)`)) || [])[1] || '0'; };
+    const credit = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return ((await page.locator('main').innerText()).replace(/\s+/g, ' ').match(new RegExp(`${type}[^0-9]*(\\d+(?:\\.\\d+)?)`)) || [])[1] || '0'; };
     // 1. Without DOB → Leave Balance
     const c1 = await credit();
     // 2. Add DOB → Leave Balance
@@ -337,7 +338,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await pickDate(page, await form.controlUnder('Completion', 'button, input'), new Date(2020, 4, 15)); await page.keyboard.press('Escape');
     // 3. Upload a PDF
     await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-degree.pdf', TINY_PDF));
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const view = await page.locator('main').getByText(/^View$/).first().isVisible().catch(() => false);
     // 4. + Add
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
@@ -392,8 +393,8 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await page.getByRole('button', { name: /Add Education/i }).first().click();
     await (await form.controlUnder('Degree/Diploma', 'input')).fill('QA Auto Discard2');
     let prompt = false; page.once('dialog', async (d) => { prompt = true; await d.dismiss(); });
-    await page.locator('main').getByText('Personal', { exact: true }).first().click(); await page.waitForTimeout(1500);
-    await page.locator('main').getByText('Professional', { exact: true }).first().click(); await page.waitForTimeout(1500);
+    await page.locator('main').getByText('Personal', { exact: true }).first().click(); await pause(page, 1500);
+    await page.locator('main').getByText('Professional', { exact: true }).first().click(); await pause(page, 1500);
     const afterSwitch = await page.locator('main input').evaluateAll((els) => els.some((e) => e.value === 'QA Auto Discard2'));
     const after = await page.locator('main tbody tr').count();
     actual(`After Cancel the text is ${afterCancel ? 'still shown' : 'gone'}; tab switch: prompt ${prompt}, form value ${afterSwitch ? 'kept' : 'discarded'} (OI-482); rows ${rows} → ${after}.`);
@@ -446,7 +447,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('Designation', 'input')).fill('QA Analyst');
     await pickDate(page, await form.controlUnder('From Date', 'button, input'), new Date(2018, 0, 8)); await page.keyboard.press('Escape');
     await pickDate(page, await form.controlUnder('To Date', 'button, input'), new Date(2020, 11, 31)); await page.keyboard.press('Escape');
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-employment.pdf', TINY_PDF)); await page.waitForTimeout(2500);
+    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-employment.pdf', TINY_PDF)); await pause(page, 2500);
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
     const row = (await page.locator('main tbody tr').filter({ hasText: company }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     test.info().annotations.push({ type: 'Created data', description: `Employment "${company}" on ${name}` });

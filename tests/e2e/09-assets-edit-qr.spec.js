@@ -15,6 +15,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ViewAssetsPage, AssetForm, AssetQrPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
@@ -83,7 +84,7 @@ async function addAsset(page, { sn = serial() } = {}) {
   await form.fillAfterCategory({ sn, vendor: VENDOR1, branch: QA_BRANCH, brand: BRAND, model: 'QA Auto M1', description: 'QA Auto laptop' });
   const toast = await clickAndRead(d, /^Add$/i);
   test.info().annotations.push({ type: 'Created data', description: `Asset ${id} serial ${sn} (QA Auto org)` });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return { id: id.replace(/-/g, ''), sn, toast };
 }
 
@@ -196,7 +197,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     const fields = ['Employee Assigned To', 'Employee Id', 'Assigned Date'].filter((f) => text.includes(f));
     // 3–4. Employee; Employee Id auto-fills
     await choose(d, 'Employee Assigned To', EMP1);
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const empId = (await form.employeeIdInput.inputValue().catch(() => '')).trim();
     // 5–6. Assigned Date = today; Update
     await pickDate(page, form.dateUnder('Assigned Date'), new Date());
@@ -259,7 +260,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     expected('Employee Assigned To = all active employees (no terminated / disabled); any past or future Assigned Date can be picked.');
     await signIn(page, 'qaAdmin');
     // Active employees from the Employee list
-    const list = new EmployeeListPage(page); await list.open(); await page.waitForTimeout(3000);
+    const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000);
     const activeText = await mainText(page);
     await viewAssets(page);
     const row = (await rowsAsObjects(page)).find((r) => /In[ -]?Stock/i.test(col(r, /^Status$/i) || ''));
@@ -268,7 +269,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     const d = await openEdit(page, col(row, /Serial/i));
     await choose(d, 'Status', 'Assign');
     // 1. Employee list
-    await form.comboUnder('Employee Assigned To', 'i').click(); await page.waitForTimeout(1000);
+    await form.comboUnder('Employee Assigned To', 'i').click(); await pause(page, 1000);
     const options = (await form.options.allInnerTexts()).map((t) => t.trim()).filter(Boolean);
     await page.keyboard.press('Escape');
     const notActive = options.filter((o) => !activeText.includes(o.split(/\s+\(|\s+-\s+/)[0]));
@@ -562,12 +563,12 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     await signIn(page, 'qaAdmin');
     // 1. Start termination from Employee Management
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor(holder);
-    await list.entry(holder).click(); await page.waitForTimeout(3000);
+    await list.entry(holder).click(); await pause(page, 3000);
     await page.getByRole('button', { name: /Terminat/i }).first().click().catch(async () => {
       await page.getByRole('button', { name: /More|Actions|⋮/i }).first().click().catch(() => {});
       await page.getByRole('menuitem', { name: /Terminat/i }).first().click();
     });
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     // 2. Read the dialog before confirming (not confirmed by the automation)
     const text = (await page.locator('[role=dialog], [role=alertdialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape');
@@ -590,10 +591,10 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     const downloads = await qr.downloadAsButtons.count();
     const closeX = await qr.closeButtons.count();
     // 3. Esc
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1000);
+    await page.keyboard.press('Escape'); await pause(page, 1000);
     const afterEsc = await d.isVisible().catch(() => false);
     // 4. Click outside
-    await page.mouse.click(5, 5); await page.waitForTimeout(1000);
+    await page.mouse.click(5, 5); await pause(page, 1000);
     const afterOutside = await d.isVisible().catch(() => false);
     const pageWorks = await new ViewAssetsPage(page).addAssetButton.isEnabled().catch(() => false);
     actual(`Text "${text.slice(0, 200)}"; images ${images}; Download As ${downloads}; X buttons ${closeX}; open after Esc ${afterEsc}; open after outside click ${afterOutside}; page usable ${pageWorks}.`);

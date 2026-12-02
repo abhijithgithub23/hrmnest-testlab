@@ -82,16 +82,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -100,7 +100,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -109,7 +109,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -125,7 +125,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -160,7 +160,7 @@ const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -172,7 +172,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -214,6 +214,7 @@ async function leaveWith(page, decision, opts = {}) {
 
 const { dayLabel } = require('../../utils/datePicker');
 const { TINY_PDF, testFile } = require('../../utils/sanity');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Restriction cases: US3 only, behind a yes (leave policy change), on a QA Auto type named in .env. */
 function restriction(id, key, what) {
@@ -444,7 +445,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     // 3. Admin on behalf, 5 days back
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page); await apply.open();
-    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
     await choose(page.locator('main'), /^Employee/i, NAME());
     await page.getByRole('combobox').nth(1).click();
     await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${type}\\s*$`) }).first().click();
@@ -490,7 +491,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     await signIn(page, 'admin');
     const onBehalf = async (date) => {
       const apply = new ApplyLeavePage(page); await apply.open();
-      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
+      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
       const ok = await choose(page.locator('main'), /^Employee/i, emp).then(() => true).catch(() => false);
       if (!ok) return 'employee not offered';
       await page.getByRole('combobox').nth(1).click();
@@ -506,8 +507,8 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     let disOffered = 'not checked (E2E_DISABLED_EMPLOYEE_NAME not set)';
     if (disabled) {
       const apply = new ApplyLeavePage(page); await apply.open();
-      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
-      await page.getByRole('combobox').first().click(); await page.keyboard.type(disabled.split(' ').slice(-1)[0]); await page.waitForTimeout(1500);
+      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
+      await page.getByRole('combobox').first().click(); await page.keyboard.type(disabled.split(' ').slice(-1)[0]); await pause(page, 1500);
       disOffered = String((await page.locator('[cmdk-item], [role=option]').filter({ hasText: disabled }).count()) > 0);
     }
     actual(`${emp}: before X "${r1}"; after X "${r2}"; disabled employee offered ${disOffered}.`);
@@ -569,7 +570,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const label = await page.getByText(/Assign Person responsible in office in your absence/i).count();
     const d = await freeDay(page);
     await apply.open(); await apply.chooseType(type); await apply.chooseDates(d); await apply.reason.fill('QA Auto PR field');
-    let m = await startToasts(page); await apply.submit(); await page.waitForTimeout(1500);
+    let m = await startToasts(page); await apply.submit(); await pause(page, 1500);
     const req = await page.getByText(/This field is required|Select a Person Responsible/).count();
     const t1 = await toastTexts(page, m, 3000);
     // 3–4. PR list › colleague › Submit
@@ -624,7 +625,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     test.skip(!cells || /Off Duty/i.test(cells[D.getDay()] || ''), `Test data: ${NAME()} not rostered on ${day}.`);
     // 1. Cell › Edit Shift › Apply Leave › type › duration › Apply
     await page.locator(`[title="${NAME()}"]`).first().locator('xpath=../../following-sibling::div').nth(D.getDay()).click();
-    await page.getByText('Edit Shift').first().click(); await page.waitForTimeout(1500);
+    await page.getByText('Edit Shift').first().click(); await pause(page, 1500);
     const dlg = dialog(page);
     await dlg.getByText('Apply Leave').first().click();
     const form = await textOf(dlg);
@@ -655,7 +656,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(type); await apply.chooseDates(d);
     await apply.reason.fill('QA Auto file upload');
     // 1. Submit without a file
-    let mark = await startToasts(page); await apply.submit(); await page.waitForTimeout(2000);
+    let mark = await startToasts(page); await apply.submit(); await pause(page, 2000);
     const modal = dialog(page);
     const mtext = await textOf(modal);
     const mButtons = (await modal.getByRole('button').allInnerTexts()).map((x) => x.trim()).filter(Boolean);
@@ -666,7 +667,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const stillOpen = await modal.isVisible().catch(() => false);
     // 3. Attach a QA PDF › submit
     const pdf = testFile('qa-auto-leave.pdf', TINY_PDF);
-    if (!stillOpen) { await apply.submit(); await page.waitForTimeout(1500); }
+    if (!stillOpen) { await apply.submit(); await pause(page, 1500); }
     await page.locator('[role=dialog] input[type=file], input[type=file]').first().setInputFiles(pdf);
     mark = await startToasts(page);
     await dialog(page).getByRole('button', { name: /Submit|Upload|Save|Done/i }).last().click().catch(() => apply.submit());

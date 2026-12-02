@@ -19,6 +19,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { pickDate, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 
@@ -35,7 +36,7 @@ test.describe('E2E › Organization › Workflows (part 2)', () => {
     test.setTimeout(30 * 60_000);
     const s = stamp();
     const login = new LoginPage(page); await login.open(); await login.login(user, pass);
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     // 1. Complete Profile with "Add New" masters (weekend policy inline) — fields recorded as found
     const profile = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const onProfile = /Complete (your )?Profile/i.test(profile);
@@ -106,8 +107,8 @@ test.describe('E2E › Organization › Workflows (part 2)', () => {
       },
     });
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(emp); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(emp); await ls.search.press('Enter'); await pause(page, 2500);
     const un = (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
     actual(`${emp} ${day.toDateString()} (${kind}, ${moved.chosen}): status "${result || 'none'}"; Unapproved ${un.length}.`);
     expect(result || '').toMatch(new RegExp(kind, 'i'));

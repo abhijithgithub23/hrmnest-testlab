@@ -18,6 +18,7 @@ guard and page watcher for the moved tests, and Test Lab opening only on this co
 npm install            # once
 npm run dev            # then open http://localhost:4600 (this computer only)
 npm run validate       # after every change: checks on a copy of the database
+npm run language       # language standard (docs/LANGUAGE-STANDARD.md): vague text, cases that miss it
 ```
 
 `npm run dev` restarts Test Lab by itself when its code changes (`server/`, `config/`,

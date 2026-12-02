@@ -7,6 +7,7 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, tableHeaders, redFields, needsYes, dialog, clickAndRead, stamp } = require('../../utils/sanity');
 const { ViewAssetsPage, AssetForm, CategoryPage, CategoryDialog, VendorsPage, VendorDialog } = require('../../pages/AssetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const MONITORS = { name: 'QA Auto Monitors', prefix: 'QM', format: '010', suffix: 'X' };
@@ -112,7 +113,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     const d0 = await fillCategory(page, twin);
     await clickAndRead(d0, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Category ${twin.name} (${twin.prefix}/010/X → suffix Y), QA Auto org` });
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     // 1–2. Row edit icon; prefilled
     await categories.editIcon(categories.row(twin.name)).click();
     const d = dialog(page); await expect(d).toBeVisible();
@@ -156,7 +157,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     // 5. Add
     const toast = await clickAndRead(d, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Category ${cat.name} (${cat.prefix}/${cat.format}/${cat.suffix}), QA Auto org` });
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const row = (await rowsAsObjects(page)).find((r) => col(r, /^Category$/i) === cat.name);
     // 6. Add Asset › Category list
     await view.open(2500);
@@ -188,7 +189,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
       const d = await fillCategory(page, v);
       const toast = await clickAndRead(d, /^Add$/i, 5000);
       results.push({ leaveOut, red: await redFields(d), open: await d.isVisible(), toast });
-      await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+      await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     }
     const after = (await rowsAsObjects(page)).length;
     actual(results.map((r) => `${r.leaveOut}: red ${r.red}, open ${r.open}, toast "${r.toast}"`).join('; ') + `; rows ${before}→${after}.`);
@@ -213,7 +214,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     const d2 = await fillCategory(page, { name: `QA Auto Never Saved ${stamp()}`, prefix: 'QN', format: '001', suffix: 'N' });
     await categoryDialog.closeButton.click(); await page.waitForTimeout(800);
     const closedX = !(await d2.isVisible().catch(() => false));
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     const after = (await rowsAsObjects(page)).length;
     actual(`Lengths kept ${lengths.join(', ')}; Cancel closed ${closedCancel}; X closed ${closedX}; rows ${before}→${after}.`);
     for (const l of lengths) expect(l).toBeLessThanOrEqual(50);
@@ -252,7 +253,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     // 3. Contact Name → QA Auto Contact 2, Update
     await vendorDialog.contact.fill('QA Auto Contact 2');
     const toast = await clickAndRead(d, /^Update$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const row = (await rowsAsObjects(page)).find((r) => col(r, /^Vendor$/i) === VENDOR1);
     // 4. Add Asset Vendor list and an existing asset of this vendor
     await view.open(2500);
@@ -274,14 +275,14 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     const vendors = await open(page, VendorsPage);
     test.skip(!(await vendors.row(VENDOR2).count()) || !(await vendors.row(VENDOR1).count()), 'Test data: QA Auto Vendor 2 (unused) and QA Auto Vendor 1 (used) needed (E2E-AST-052 / 053).');
     // 1. Bin on Vendor 2; read; confirm
-    await vendors.binIcon(vendors.row(VENDOR2)).click(); await page.waitForTimeout(1000);
+    await vendors.binIcon(vendors.row(VENDOR2)).click(); await pause(page, 1000);
     const confirm2 = vendors.confirmDialog;
     const text2 = (await confirm2.innerText().catch(() => '')).replace(/\s+/g, ' ');
     const toast2 = await clickAndRead(confirm2, /^(Delete|Yes|Confirm|Remove)$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const gone = !(await vendors.row(VENDOR2).count());
     // 2. Bin on Vendor 1; read dialog (confirm only to observe the refusal)
-    await vendors.binIcon(vendors.row(VENDOR1)).click(); await page.waitForTimeout(1000);
+    await vendors.binIcon(vendors.row(VENDOR1)).click(); await pause(page, 1000);
     const confirm1 = vendors.confirmDialog;
     const text1 = (await confirm1.innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape');
@@ -316,7 +317,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     // 8. Add
     const toast = await clickAndRead(d, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Vendor ${name} (QA Auto org)` });
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const row = (await rowsAsObjects(page)).find((r) => col(r, /^Vendor$/i) === name) || {};
     await view.open(2500);
     await view.addAssetButton.click();
@@ -347,13 +348,13 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     const red = await redFields(d);
     const addressRed = /239, 68, 68|220, 38, 38|255, 0, 0/.test(await vendorDialog.address.evaluate((e) => getComputedStyle(e).borderColor).catch(() => ''));
     const open1 = await d.isVisible();
-    await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     // 2. All except Address (as QA Auto Vendor 2)
     const name = (await vendors.row(VENDOR2).count()) ? `QA Auto Vendor ${stamp()}` : VENDOR2;
     const d2 = await fillVendor(page, { name, address: null });
     const toast = await clickAndRead(d2, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Vendor ${name} without address (QA Auto org)` });
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const listed = (await vendors.row(name).count()) > 0;
     actual(`Blank: red ${red}, Address red ${addressRed}, toast "${blankToast}", open ${open1}; without Address: toast "${toast}", listed ${listed}.`);
     expect(red).toBeGreaterThanOrEqual(5);
@@ -385,7 +386,7 @@ test.describe('E2E › Asset Management › Category and Vendors', () => {
     const d2 = await fillVendor(page, { name: `QA Auto Never Saved ${stamp()}` });
     await vendorDialog.closeButton.click(); await page.waitForTimeout(800);
     const closedX = !(await d2.isVisible().catch(() => false));
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     const after = (await rowsAsObjects(page)).length;
     actual(`Lengths ${lengths.join(', ')}, e-mail ${emailLen}; phone after letters "${phone}"; Add toast "${toast}", e-mail red ${emailRed}; form text "${messages.slice(0, 200)}"; X closed ${closedX}; rows ${before}→${after}.`);
     for (const l of [...lengths, emailLen]) expect(l).toBeLessThanOrEqual(50);

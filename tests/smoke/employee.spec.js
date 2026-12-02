@@ -16,6 +16,7 @@ const { createInbox } = require('../../utils/tempMail');
 const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, failureType } = require('../../utils/testCase');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
 const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
@@ -171,7 +172,7 @@ test.describe('Smoke › Employee › Validation', () => {
     const form = new AddEmployeePage(page);
     await form.open();
     await form.save();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
 
     await expect(page).toHaveURL(/addemployee/);
     const requiredCount = await page.getByText('This field is required').count();
@@ -188,7 +189,7 @@ test.describe('Smoke › Employee › Validation', () => {
     await fillValidEmployee(form, { lastName: `Bad ${lettersStamp()}`, email: 'qa.auto.invalid' });
     await form.save();
 
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     // Must not be saved: no success toast, still on the form
     await expect(page.getByText(/Employee Added Successfully/i)).toHaveCount(0);
     await expect(page).toHaveURL(/addemployee/);

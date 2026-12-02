@@ -380,7 +380,7 @@ function openRetest(b, onDone) {
       $('#modal').close();
       openModal('Retest saved', `
         <p>${badge(result)} recorded for bug <b>${esc(b.ado_id || 'L' + b.id)}</b> on ${esc(buildLabel(build))}. ${result === 'Verified' ? 'It is now in the <b>Verified</b> tab.' : 'It stays in the retest queue.'}</p>
-        <h3>Test cases and suites</h3>${r.regression.map((o) => `<div class="row"><span class="cid">${esc(o.caseId)}</span><span>${esc(o.action)}</span></div>`).join('')}
+        <h3>Test cases and testing types</h3>${r.regression.map((o) => `<div class="row"><span class="cid">${esc(o.caseId)}</span><span>${esc(o.action)}</span></div>`).join('')}
         ${r.ado ? retestAdoResult(r.ado) : `<h3>Comment prepared for ADO (not sent)</h3><textarea readonly style="min-height:90px">${esc(r.adoComment)}</textarea>`}`, {});
       await onDone?.();
       return true;

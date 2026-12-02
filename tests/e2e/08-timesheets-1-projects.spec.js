@@ -20,6 +20,7 @@ const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-ts';
 const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
@@ -36,7 +37,7 @@ const ddmmyyyy = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getM
 async function open(page, who, item, url) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** Creates a project from the Projects page; returns the toast text. */
@@ -134,9 +135,9 @@ test.describe('E2E › Timesheets › Projects', () => {
     const results = {};
     for (const [label, re] of [['Project ID', /Project ID/i], ['Project Name', /Project Name/i]]) {
       const header = projects.columnHeader(re);
-      await header.click(); await page.waitForTimeout(1500);
+      await header.click(); await pause(page, 1500);
       const first = await col(re);
-      await header.click(); await page.waitForTimeout(1500);
+      await header.click(); await pause(page, 1500);
       const second = await col(re);
       const aria = await header.getAttribute('aria-sort').catch(() => null);
       results[label] = { asc: sorted(first, 1) || sorted(first, -1), toggled: JSON.stringify(first) !== JSON.stringify(second) || first.length < 2, both: (sorted(first, 1) && sorted(second, -1)) || (sorted(first, -1) && sorted(second, 1)), aria };
@@ -157,7 +158,7 @@ test.describe('E2E › Timesheets › Projects', () => {
     const tabs = [];
     for (const t of ['Details', 'Members', 'Tasks']) if (await page.getByText(t, { exact: true }).count()) tabs.push(t);
     // 2. Browser Back
-    await page.goBack(); await page.waitForTimeout(3000);
+    await page.goBack(); await pause(page, 3000);
     actual(`Detail URL ${url}; tabs ${tabs.join(', ')}; after Back ${page.url()}.`);
     expect(url).toMatch(/\/app\/timesheets\/projects\/[^/]+\/[^/]+/);
     expect(tabs).toEqual(['Details', 'Members', 'Tasks']);
@@ -258,7 +259,7 @@ test.describe('E2E › Timesheets › Projects', () => {
     // 3. Type a name, 4. Cancel
     await fill(modal.root, /Project Name/i, 'QA Auto cancel test');
     await modal.cancelButton.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const open = await dialog(page).isVisible().catch(() => false);
     const created = (await projects.search('QA Auto cancel test')).filter((r) => r.includes('QA Auto cancel test'));
     actual(`Modal text: ${text.slice(0, 400)}; Enable default on: ${enableOn}; modal open after Cancel: ${open}; rows "QA Auto cancel test": ${created.length}.`);

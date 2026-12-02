@@ -20,6 +20,7 @@ const { readState } = require('../../utils/runState');
 const { createInbox } = require('../../utils/tempMail');
 const { logCleanup } = require('../../utils/timeTravel');
 const { ApplicantsPage, JobsPage } = require('../../pages/AtsPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-ats';
 const JOBS = '/app/ATS/jobs';
@@ -34,7 +35,7 @@ const text = async (loc) => ((await loc.innerText().catch(() => '')) || '').repl
 async function open(page, item = 'Applicants', url = APPLICANTS, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'ATS', item, url);
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** A one-page PDF whose text holds the given lines (made-up QA résumé). */
@@ -111,7 +112,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await open(page);
     // 1. About 860 px wide
     await page.setViewportSize({ width: 860, height: 850 });
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const heads = await new ApplicantsPage(page).headerCells.evaluateAll((ths) => ths.map((th) => {
       const lines = th.innerText.split('\n').map((x) => x.trim()).filter(Boolean);
       return { text: th.innerText.replace(/\s+/g, ' ').trim(), lines: lines.length, oneLetter: lines.length > 3 && lines.every((l) => l.length <= 2), height: th.getBoundingClientRect().height };
@@ -133,7 +134,7 @@ test.describe('E2E › ATS › Applicants', () => {
     // 3. URLs
     const results = [];
     for (const route of [JOBS, '/app/ATS/atspolicy', APPLICANTS]) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const data = (await tableRows(page)).filter((r) => !/No data/i.test(r)).length;
       const controls = await page.getByRole('button', { name: /Add Job|Add Applicant|Add ATS Policy/i }).count();
       results.push({ route, url: page.url(), data, controls });
@@ -149,7 +150,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await open(page);
     // 1. All Applicants
     await ap.view('All Applicants').click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     test.skip(!rows.length, 'Test data: no applicant in the QA Auto organisation yet (E2E-ATS-033).');
     // 2. A row
@@ -159,7 +160,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await row.hover();
     const hoverControls = await row.locator('button, svg, [role=checkbox]').count();
     const before = page.url();
-    await row.locator('td').first().click(); await page.waitForTimeout(2500);
+    await row.locator('td').first().click(); await pause(page, 2500);
     const clickResult = page.url() !== before ? `opens ${page.url()}` : (await dialog(page).isVisible().catch(() => false)) ? 'opens a dialog' : 'nothing';
     actual(`${rows.length} rows; first row cells ${cells.map((c) => c.trim()).join(' | ')}; controls on hover ${hoverControls}; click on row: ${clickResult} (OI-524).`);
     expect(cells.length).toBeGreaterThanOrEqual(6);
@@ -213,9 +214,9 @@ test.describe('E2E › ATS › Applicants', () => {
     logCleanup(`E2E-ATS-030: applicant ${APPLICANT} pushed to On-Boarding in the QA Auto organisation — check / remove the employee it created.`);
     const stillShortlisted = (await tableRows(page)).some((r) => r.includes(APPLICANT));
     // 3. Employee Management search
-    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const search = page.getByPlaceholder(/Search/i).first();
-    await search.fill(APPLICANT); await search.press('Enter'); await page.waitForTimeout(3000);
+    await search.fill(APPLICANT); await search.press('Enter'); await pause(page, 3000);
     const emp = (await tableRows(page)).find((r) => r.includes(APPLICANT)) || '';
     actual(`Push to On-Boarding view: ${view.slice(0, 150)}; push "${msg || 'none'}"; still in Shortlists ${stillShortlisted}; employee row "${emp || 'not found'}" (phone ${emp.includes(PHONE)}; OI-525).`);
     expect(emp).toContain(APPLICANT);
@@ -250,7 +251,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await open(page, 'Applicants', APPLICANTS, { login: false });
     // 1–2. Add Applicant: Upload File / Upload Zip
     await ap.addApplicantButton.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const options = await text(ap.form);
     const d = await (async () => { await ap.addOption('Upload File').click().catch(() => {}); return ap.form; })();
     // 3. Applying For (two chips), Referrals, Source
@@ -309,7 +310,7 @@ test.describe('E2E › ATS › Applicants', () => {
     const before = (await tableRows(page)).length;
     // 1. Upload as in ATS-033
     const { toasts } = await new ApplicantsPage(page).uploadResume(pdf, runJob(), { waitMs: 90_000 });
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const repeats = (toasts.match(/Valid Email Not Found/gi) || []).length;
     const formOpen = await dialog(page).isVisible().catch(() => false);
     await open(page, 'Applicants', APPLICANTS, { login: false });
@@ -354,12 +355,12 @@ test.describe('E2E › ATS › Applicants', () => {
       const accept = await ap.fileInput.getAttribute('accept').catch(() => null);
       const mark = await startToasts(page);
       await ap.fileInput.setInputFiles(file).catch(() => {});
-      await page.waitForTimeout(4000);
+      await pause(page, 4000);
       const body = await text(page.locator('body'));
       const started = /Uploading file|Parsing PDF|being evaluated/.test(body);
       results[kind] = { accept, started, msg: await toastTexts(page, mark, 6000) };
       await page.keyboard.press('Escape');
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
     }
     actual(Object.entries(results).map(([k, r]) => `${k}: accept="${r.accept}", upload started ${r.started}, "${r.msg || 'no message'}"`).join('; ') + ' (OI-529).');
     for (const r of Object.values(results)) expect(r.started).toBe(false);
@@ -384,7 +385,7 @@ test.describe('E2E › ATS › Applicants', () => {
         const sel = jobs.statusSelect(row);
         if (await sel.count()) await sel.selectOption({ label: 'Paused' });
         else { await jobs.statusCombobox(row).click(); await jobs.menuOption(/^\s*Paused\s*$/).click(); }
-        await page.waitForTimeout(2500);
+        await pause(page, 2500);
         paused.push(t);
       }
       // 1. Applying For
@@ -400,7 +401,7 @@ test.describe('E2E › ATS › Applicants', () => {
         const sel = jobs.statusSelect(row);
         if (await sel.count()) await sel.selectOption({ label: 'Active' });
         else { await jobs.statusCombobox(row).click(); await jobs.menuOption(/^\s*Active\s*$/).click(); }
-        await page.waitForTimeout(2500);
+        await pause(page, 2500);
       }
       paused.length = 0;
       await open(page, 'Applicants', APPLICANTS, { login: false });
@@ -437,7 +438,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await open(page, 'Applicants', APPLICANTS, { login: false });
     const listed = (await tableRows(page)).filter((r) => addresses.some((a) => r.includes(a))).length;
     await ap.bulkUploadHistoryButton.click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const history = await text(dialog(page));
     await page.keyboard.press('Escape');
     actual(`Zip form: ${zipForm.slice(0, 150)}; messages "${msg || 'none'}"; applicants listed ${listed}/2; history: ${history.slice(0, 250)} (OI-528).`);
@@ -453,7 +454,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await open(page);
     // 1. Bulk Upload History
     await ap.bulkUploadHistoryButton.click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     // 2. Read it
     const pop = dialog(page);
     const open1 = await pop.isVisible().catch(() => false);
@@ -461,7 +462,7 @@ test.describe('E2E › ATS › Applicants', () => {
     const errors = await ap.somethingWrong.count();
     // 3. Close
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const closed = !(await pop.isVisible().catch(() => false));
     actual(`Popup open ${open1}; content ${t.slice(0, 300)} (OI-526); errors ${errors}; closed ${closed}.`);
     expect(open1).toBe(true);
@@ -481,7 +482,7 @@ test.describe('E2E › ATS › Applicants', () => {
       hidden = true;
       const afterHide = (await tableHeaders(page)).join(' | ');
       // 4. Reload
-      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const afterReload = (await tableHeaders(page)).join(' | ');
       // 5. Restore
       await toggle(true);
@@ -511,7 +512,7 @@ test.describe('E2E › ATS › Applicants', () => {
     await page.waitForTimeout(800);
     const link = nav.getByRole('link', { name: /ATS Report/i }).first();
     test.skip(!(await link.isVisible().catch(() => false)), 'N/A: this organisation\'s Reports menu has no ATS Report (reference build 3.10.3).');
-    await link.click(); await page.waitForTimeout(5000);
+    await link.click(); await pause(page, 5000);
     // 2. Compare
     const report = await text(page.locator('main'));
     const nums = (report.match(/\b\d+\b/g) || []).map(Number);

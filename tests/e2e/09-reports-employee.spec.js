@@ -15,6 +15,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { ReportsMenu, EmployeeReportPage, EmployeeDetailsModal, DetailedEmployeeReportPage } = require('../../pages/ReportPages');
 const { createInbox } = require('../../utils/tempMail');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const ACTIVE = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
@@ -40,7 +41,7 @@ const numbersIn = (t) => (t.match(/\b\d+\b/g) || []).map(Number);
 /** All employees (every status) from the Employee lists: Active (enabled / on notice / disabled) + Ex-employees. */
 async function employeeLists(page) {
   const read = async (url) => {
-    await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const m = (await mainText(page)).match(/of\s+(\d+)/i);
     const rows = await rowsAsObjects(page);
     return { total: m ? Number(m[1]) : rows.length, rows };
@@ -185,7 +186,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     await add.pickDate('Date of Joining', { day: new Date().getDate() }).catch(() => {});
     await add.tickSupervisorNotApplicable().catch(() => {});
     await add.save();
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     test.info().annotations.push({ type: 'Created data', description: `Employee QA Auto Employee ${last} (${inbox.address}), QA Auto org` });
     await inbox.dispose().catch(() => {});
     // 3. Reload the report
@@ -210,7 +211,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     // 2. Reports menu
     const reportsMenu = await new ReportsMenu(page).entryCount();
     // 3. Direct route
-    await page.goto(EmployeeReportPage.URL, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto(EmployeeReportPage.URL, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const text = await mainText(page);
     const shown = CARDS.filter((c) => text.includes(c));
     actual(`Reports entries in menu ${reportsMenu}; direct route → ${page.url()}; report cards shown: ${shown.join(', ') || 'none'}.`);
@@ -275,7 +276,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     const icons = rep.rowActionIcons(row);
     test.skip(!(await icons.count()), 'This server\'s preview has no Actions column (E2E-RPT-009).');
     // 1. Eye icon
-    await icons.nth(0).click(); await page.waitForTimeout(2000);
+    await icons.nth(0).click(); await pause(page, 2000);
     const details = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape'); await page.waitForTimeout(800);
     // 2. Second icon: hover, click, record (nothing confirmed)
@@ -283,7 +284,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     if (await icons.count() > 1) {
       await icons.nth(1).hover(); await page.waitForTimeout(500);
       const tip = (await rep.roleTooltips.allInnerTexts().catch(() => [])).join(' ');
-      await icons.nth(1).click().catch(() => {}); await page.waitForTimeout(2000);
+      await icons.nth(1).click().catch(() => {}); await pause(page, 2000);
       second = `tip "${tip}", opened "${(await rep.topDialog.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120)}", url ${page.url()}`;
       await page.keyboard.press('Escape');
     }
@@ -324,7 +325,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     test.skip(!(await row.count()), 'Test data: no QA Auto employee row in the preview.');
     const id = (await row.locator('td').nth(1).innerText()).trim();
     // 1. Eye icon; 2. sections
-    await rep.rowActionIcons(row).first().click(); await page.waitForTimeout(2500);
+    await rep.rowActionIcons(row).first().click(); await pause(page, 2500);
     const details = new EmployeeDetailsModal(page);
     const d = details.root;
     const text = (await d.innerText()).replace(/\s+/g, ' ');
@@ -354,7 +355,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     const rep = new EmployeeReportPage(page);
     const row = rep.rowWith(/QA Auto/);
     test.skip(!(await row.count()), 'Test data: no QA Auto employee row in the preview.');
-    await rep.rowActionIcons(row).first().click(); await page.waitForTimeout(2500);
+    await rep.rowActionIcons(row).first().click(); await pause(page, 2500);
     const details = new EmployeeDetailsModal(page);
     const files = [];
     for (const name of [/^\s*Download as PDF\s*$/i, /^\s*Download PDF\s*$/i]) {
@@ -371,7 +372,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     await open(page);
     // 1. Header icon beside "Employee Report Preview"
     await new EmployeeReportPage(page).previewHeaderIcon.click().catch(() => page.goto(DetailedEmployeeReportPage.URL));
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     await expect(page).toHaveURL(/employeereport\/detailedReport/);
     const detailed = new DetailedEmployeeReportPage(page);
     // 2. Header
@@ -380,9 +381,9 @@ test.describe('E2E › Reports › Employee Report', () => {
     const boxes = await detailed.rowCheckboxes.count();
     // 4. Sort by Name asc / desc
     const nameHeader = detailed.nameHeader;
-    await nameHeader.click(); await page.waitForTimeout(2000);
+    await nameHeader.click(); await pause(page, 2000);
     const asc = (await rowsAsObjects(detailed.main)).map((r) => col(r, /Name/i));
-    await nameHeader.click(); await page.waitForTimeout(2000);
+    await nameHeader.click(); await pause(page, 2000);
     const desc = (await rowsAsObjects(detailed.main)).map((r) => col(r, /Name/i));
     const cmp = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' });
     // 5. Tick row checkboxes (selection only)
@@ -451,7 +452,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     const defaults = await boxes.evaluateAll((b) => b.map((x) => x.getAttribute('aria-checked') === 'true' || x.checked));
     // 3. Tick every option, then untick each in turn (checking the column count)
     for (let i = 0; i < defaults.length; i++) if (!defaults[i]) await boxes.nth(i).click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const allCols = (await tableHeaders(page)).length;
     const wrong = [];
     for (let i = 0; i < defaults.length; i++) {
@@ -464,7 +465,7 @@ test.describe('E2E › Reports › Employee Report', () => {
     for (let i = 0; i < defaults.length; i++) if (!defaults[i]) await boxes.nth(i).click();
     await page.keyboard.press('Escape');
     const colsBeforeReload = (await tableHeaders(page)).length;
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     actual(`Title "Table Columns" ${/Table Columns/i.test(text)}; missing ${missing.join(', ') || 'none'}; defaults ticked ${defaults.filter(Boolean).length}/${defaults.length}; all columns ${allCols}; toggles not hiding exactly one column: ${wrong.join(', ') || 'none'}; Blood Group values ${blood.length} (OI-728); columns ${colsBeforeReload} → ${(await tableHeaders(page)).length} after reload (OI-727).`);
     expect(text).toMatch(/Table Columns/i);
     expect(missing).toEqual([]);

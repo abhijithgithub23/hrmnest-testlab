@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows, redFields, fill, choose, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { LeavePolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-lp';
 
@@ -12,7 +13,7 @@ async function openLP(page) {
   await signIn(page, 'qaAdmin');
   const lp = new LeavePolicyPage(page);
   await lp.open();
-  await lp.builderButton.waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(lp.builderButton, 120_000);
 }
 async function openBuilder(page) {
   return new LeavePolicyPage(page).openBuilder();
@@ -61,9 +62,9 @@ test.describe('Sanity › Organization › Leave Policy', () => {
     const f = await openBuilder(page);
     const adv = new LeavePolicyPage(page).advancedOption(f);
     test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (Leave built on US3).');
-    await adv.click(); await page.waitForTimeout(1500);
+    await adv.click(); await pause(page, 1500);
     await seeTexts(f, [/Basic Information/i, /Levels of Approval/i, /Entitlement/i, /Applicable to/i, /Restrictions/i]);
-    await f.getByText(/^Entitlement$/i).first().click(); await page.waitForTimeout(1000);
+    await f.getByText(/^Entitlement$/i).first().click(); await pause(page, 1000);
     const missing = await seeTexts(f, [/Effective After/i, /Accrual/i, /Reset/i, /Carry Forward/i, /Opening Balance/i, /Prorate/i, /Deductible Holidays/i], { soft: true });
     actual(`Entitlement items missing: ${missing.join(', ') || 'none'}. (Closed without saving.)`);
     await page.keyboard.press('Escape');

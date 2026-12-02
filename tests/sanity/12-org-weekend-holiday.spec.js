@@ -10,6 +10,7 @@ const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-weekend';
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
@@ -33,13 +34,13 @@ async function openWeekend(page) {
   await signIn(page, 'qaAdmin');
   const wk = new WeekendPolicyPage(page);
   await wk.open();
-  await wk.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(wk.addButton, 120_000);
 }
 async function openHoliday(page) {
   await signIn(page, 'qaAdmin');
   const hol = new HolidayPolicyPage(page);
   await hol.open();
-  await hol.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(hol.addButton, 120_000);
 }
 
 test.describe('Sanity › Organization › Weekend / Holiday', () => {
@@ -100,10 +101,10 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     await signIn(page, 'qaAdmin');
     const { EmployeeListPage } = require('../../pages/EmployeeListPage');
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor('QA Auto');
-    await page.getByText(/^QA Auto /).first().click(); await page.waitForTimeout(3000);
+    await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     await new WeekendHolidaysField(page).tick(weekend);
     const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const chip = await page.getByText(weekend).count();
     actual(`"${msg || 'none'}"; chip after reload: ${chip ? 'yes' : 'NO'}.`);
     expect(chip).toBeGreaterThan(0);
@@ -132,7 +133,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
         await clickAndRead(d, /^(Add|Save)$/i);
         const { EmployeeListPage } = require('../../pages/EmployeeListPage');
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(who);
-        await page.getByText(who).first().click(); await page.waitForTimeout(3000);
+        await page.getByText(who).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(name);
         await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${name}" (Second Saturday) assigned to ${who} (QA Auto).`);

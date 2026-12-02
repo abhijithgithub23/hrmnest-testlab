@@ -9,6 +9,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts,
 const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { listFormat } = require('../../utils/datePicker');
 const { employeeFact, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -74,7 +75,7 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();             // 1. open
     await page.locator('svg[class*="refresh" i], button[aria-label*="refresh" i], [class*="refresh" i]').first().click().catch(() => {});   // 2. Refresh
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const total = await t.totalCheckedIn();
     const row = ((await t.rowOf(NAME())) || []).join(' · ');
     actual(`Total Checked In ${total}; ${NAME()}: ${row || 'not found'}.`);
@@ -87,7 +88,7 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     expected('Enabled and on-notice employees listed; locked and disabled not listed. A nameless record is labelled "user".');
     await signIn(page, 'admin');
     await openMenu(page, null, 'Employee', '/app/employee');              // 1. Employee Management statuses
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const emps = [];
     for (let p = 0; p < 20; p++) {
       emps.push(...await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => r.innerText.replace(/\s+/g, ' ').trim())));
@@ -118,11 +119,11 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     const first = await ids();                                            // 2. default order
     const sorted = [...first].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     const head = (n) => page.locator('thead th, [role=columnheader]').filter({ hasText: n }).first();
-    await head('Employee ID').click(); await page.waitForTimeout(1500); const idAsc = await ids();   // 3. Employee ID twice
-    await head('Employee ID').click(); await page.waitForTimeout(1500); const idDesc = await ids();
-    await head('Employee Name').click(); await page.waitForTimeout(1500);                           // 4. Name twice
+    await head('Employee ID').click(); await pause(page, 1500); const idAsc = await ids();   // 3. Employee ID twice
+    await head('Employee ID').click(); await pause(page, 1500); const idDesc = await ids();
+    await head('Employee Name').click(); await pause(page, 1500);                           // 4. Name twice
     const names1 = await page.locator('tbody tr td:nth-child(2)').allInnerTexts();
-    await head('Employee Name').click(); await page.waitForTimeout(1500);
+    await head('Employee Name').click(); await pause(page, 1500);
     const names2 = await page.locator('tbody tr td:nth-child(2)').allInnerTexts();
     actual(`Default IDs ${first.join(', ')}; ID clicks ${idAsc.join(', ')} / ${idDesc.join(', ')}; Name clicks ${names1.join(', ')} / ${names2.join(', ')}.`);
     if (JSON.stringify(first) !== JSON.stringify(sorted)) failureType('Known defect', 'E2-ATT-01 still present (default order not by Employee ID)');
@@ -139,12 +140,12 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     const n = Number((p1.match(/of (\d+)/) || [0, 0])[1]);
     test.skip(n <= 10, `Test data: only ${n} active employees (needs > 10).`);
     const rows1 = (await tableRows(page)).length;
-    await page.getByRole('button', { name: /next/i }).first().click(); await page.waitForTimeout(1500);   // 2. next page
+    await page.getByRole('button', { name: /next/i }).first().click(); await pause(page, 1500);   // 2. next page
     const p2 = await pager(page);
     const sizeSelect = await page.locator('select, [role=combobox]').filter({ hasText: /^\s*(10|20|50)\s*$/ }).count();
     const mark = Date.now();
     await page.locator('svg[class*="refresh" i], button[aria-label*="refresh" i], [class*="refresh" i]').first().click();   // 3. Refresh
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const msg = await page.locator('.rnc__notification-item').count();
     actual(`Page 1 "${p1}" (${rows1} rows); next "${p2}"; page-size selectors ${sizeSelect} (OI-615); messages after Refresh ${msg} (${Date.now() - mark} ms).`);
     expect(rows1).toBe(10);
@@ -161,7 +162,7 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     if (!cells || !/\+\s*\d/.test(cells.join(' '))) { await selfPair(page); await selfPair(page); await signIn(page, 'admin'); await t.open(); cells = await t.rowOf(NAME()); }
     const row = page.locator('tbody tr').filter({ hasText: NAME() }).first();   // 1. her row
     await row.getByText(/\+\s*\d/).first().click();                        // 2. expand "+1"
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const shown = (await page.locator('[role=dialog], [role=tooltip], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).replace(/\s+/g, ' ')
       || (await row.innerText()).replace(/\s+/g, ' ');
     const pairs = (shown.match(/\d{1,2}:\d{2}\s*(AM|PM)/gi) || []).length;
@@ -204,7 +205,7 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     await page.waitForTimeout(800);
     const item = await nav.getByRole('link', { name: /Today.s Attendance/i }).count();
     await page.goto('/app/attendance/today', { waitUntil: 'domcontentloaded' });   // 2. direct URL
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const rows = await tableRows(page);
     const others = rows.filter((r) => r.length > 3 && !r.includes(NAME()) && /\w/.test(r) && !/No data/i.test(r));
     actual(`Menu item ${item}; URL ${page.url()}; rows ${rows.length}; other employees ${others.length}.`);

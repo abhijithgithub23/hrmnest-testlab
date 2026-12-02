@@ -61,7 +61,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'same-origin');
     if (await dispatch(req, res, url)) return;
-    if (url.pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"Not found"}'); }
+    if (url.pathname.startsWith('/api/')) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'Test Lab has no such address. The page may be out of date after an update: reload it. (HTTP 404)' })); }
     // Everything else is the single-page app (it shows the sign-in screen when needed)
     const file = url.pathname === '/' || !path.extname(url.pathname) ? 'index.html' : safeDecode(url.pathname.slice(1));
     if (file === null) { res.writeHead(400); return res.end('This address is not valid.'); }

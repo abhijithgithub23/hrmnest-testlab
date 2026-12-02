@@ -7,6 +7,7 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, startToasts, toastTexts, tableRows, dialog, stamp, fill, choose, clickAndRead } = require('../../utils/sanity');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const form = (page) => dialog(page).or(page.locator('main')).first();
 
@@ -106,7 +107,7 @@ test.describe('E2E › Business flows › Assets', () => {
     // 6. Start termination of the employee — stop before Submit
     await F.openEmployee(page, emp, 'Separation');
     await page.getByText(/Terminate/i).first().click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const warn = await F.mainText(page);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /Cancel/i }).first().click().catch(() => {});

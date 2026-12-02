@@ -9,6 +9,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'leave rows are found by it');
@@ -23,7 +24,7 @@ async function bell(page) {
     .or(page.getByText(/^\d+$/).first().locator('xpath=..'));
   const badge = (await page.locator('header').getByText(/^\d+$/).first().innerText().catch(() => '')).trim();
   await icon.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const panel = page.locator('[role=dialog], [data-radix-popper-content-wrapper], [role=menu]').last();
   const items = (await panel.innerText().catch(() => '')).split('\n').map((s) => s.trim()).filter(Boolean);
   await page.keyboard.press('Escape');
@@ -64,13 +65,13 @@ async function applyLeave(page, { onBehalfOf } = {}) {
 /** Admin opens the employee's leave on `date` in Admin View and clicks an action (Approve / Reject / Cancel). */
 async function review(page, date, action, reason) {
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(date)).click();
   const dlg = page.locator('[role=dialog]').last();
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason).catch(() => {});
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -129,7 +130,7 @@ test.describe('Regression › Notifications', () => {
     await page.locator('[aria-label*=notification i], [class*=bell i]').first().click();
     const mark = page.getByRole('button', { name: /Mark all( as)? read|Read all/i }).or(page.getByText(/Mark all( as)? read/i)).first();
     test.skip(!(await mark.count()), 'No "Mark all as read" in the bell on this build.');
-    await mark.click(); await page.waitForTimeout(2000);
+    await mark.click(); await pause(page, 2000);
     await page.keyboard.press('Escape');
     const marked = await bell(page);
     await signIn(page, 'employee');
@@ -159,10 +160,10 @@ test.describe('Regression › Notifications', () => {
     await signIn(page, 'employee');
     const icon = page.locator('[aria-label*=announcement i], [class*=megaphone i], [title*=announcement i]').first();
     let seen = false;
-    if (await icon.count()) { await icon.click(); await page.waitForTimeout(2000); seen = await page.getByText(title).count() > 0; await page.keyboard.press('Escape'); }
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    if (await icon.count()) { await icon.click(); await pause(page, 2000); seen = await page.getByText(title).count() > 0; await page.keyboard.press('Escape'); }
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     let afterReload = false;
-    if (await icon.count()) { await icon.click(); await page.waitForTimeout(2000); afterReload = await page.getByText(title).count() > 0; await page.keyboard.press('Escape'); }
+    if (await icon.count()) { await icon.click(); await pause(page, 2000); afterReload = await page.getByText(title).count() > 0; await page.keyboard.press('Escape'); }
     test.info().annotations.push({ type: 'Note', description: 'Audience-only (branch-targeted) check needs a second employee login outside the audience — not available yet.' });
     actual(`Created "${msg || 'none'}"; ${NAME()} sees it: ${seen}; after reload: ${afterReload}.`);
     expect(seen).toBe(true);
@@ -189,7 +190,7 @@ test.describe('Regression › Notifications', () => {
     const adminAfter = await bell(page);
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     await page.locator('tbody tr').filter({ hasText: NAME() }).filter({ hasText: /Pending/ }).first().click();
     const approved = await clickAndRead(dialog(page).or(page.locator('main')).first(), /^Approve$/i);
     await signIn(page, 'employee');

@@ -17,6 +17,7 @@ const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
@@ -34,13 +35,13 @@ const mainText = async (page) => (await page.locator('main').innerText().catch((
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
-  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(3000); }
+  await pause(page, 2500);
+  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 }
-async function openEx(page) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await page.waitForTimeout(4000); }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function openEx(page) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await pause(page, 4000); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 async function onTab(page, name, tab = 'Active') { await openList(page, tab === 'Active' ? null : tab); await search(page, name); return (await mainText(page)).includes(name); }
-async function onEx(page, name) { await openEx(page); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); return (await mainText(page)).includes(name); }
+async function onEx(page, name) { await openEx(page); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 2500); return (await mainText(page)).includes(name); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 
@@ -48,9 +49,9 @@ async function openSeparation(page, name, tab = null) {
   await openList(page, tab); await search(page, name);
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   await page.locator('main').getByText('Separation', { exact: true }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 async function submitSeparation(page) {
   const mark = await startToasts(page);
@@ -139,11 +140,11 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     // 1. Click the card (the named ex-employee, else the first card)
     const card = name ? page.locator('main').getByText(name, { exact: true }).first() : page.locator('main').getByText(/Separation Date/).first();
     test.skip(!(await card.isVisible({ timeout: 10_000 }).catch(() => false)), 'Test data: no ex-employee in the organisation.');
-    await card.click(); await page.waitForTimeout(5000);
+    await card.click(); await pause(page, 5000);
     const editable = await page.locator('main input:not([disabled]):not([readonly]), main textarea:not([disabled])').count();
     // 2. Open Separation tab
     await page.locator('main').getByText('Separation', { exact: true }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const activate = page.getByText('Activate Employee', { exact: true }).first();
     const shown = await activate.isVisible().catch(() => false);
     const radio = activate.locator('xpath=preceding::*[@role="radio" or self::input][1]');
@@ -199,10 +200,10 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     // 4. Admin Leave Status / Leave Balance for the employee
     const status = new LeaveStatusPage(page); await status.open();
     await status.switchToAdmin.click().catch(() => {});
-    await status.search.fill(name).catch(() => {}); await status.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+    await status.search.fill(name).catch(() => {}); await status.search.press('Enter').catch(() => {}); await pause(page, 3000);
     statusText = (await page.locator('main tbody').innerText().catch(() => '')).replace(/\s+/g, ' ');
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-    await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+    await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000);
     balance = (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Terminate "${term}"; leave after exit: "${refused}"; on Ex-Employees after midnight: ${result}; Leave Status rows: ${statusText.slice(0, 400) || 'none'}; Leave Balance: ${balance || 'not shown'}.`);
     expect(result).toBeTruthy();
@@ -224,12 +225,12 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     let searchWorks = null; let tableWorks = null;
     if (hasSearch) {
       const first = ((await mainText(page)).split('\n').map((l) => l.trim()).find((l) => /^[A-Z][a-z]+ [A-Z]/.test(l))) || '';
-      await box.fill('zzzz'); await box.press('Enter'); await page.waitForTimeout(2500);
+      await box.fill('zzzz'); await box.press('Enter'); await pause(page, 2500);
       const none = await page.getByText('No data found!').first().isVisible().catch(() => false);
-      await box.fill(first); await box.press('Enter'); await page.waitForTimeout(2500);
+      await box.fill(first); await box.press('Enter'); await pause(page, 2500);
       searchWorks = none && (!first || (await mainText(page)).includes(first));
     }
-    if (hasToggle) { await toggle.click(); await page.waitForTimeout(2500); tableWorks = (await page.locator('main thead').count()) > 0; }
+    if (hasToggle) { await toggle.click(); await pause(page, 2500); tableWorks = (await page.locator('main thead').count()) > 0; }
     actual(`Search ${hasSearch ? `present (works: ${searchWorks})` : 'absent'}; filter ${hasFilter ? 'present' : 'absent'}; table toggle ${hasToggle ? `present (table shown: ${tableWorks})` : 'absent'} (OI-462 record).`);
     if (hasSearch) expect(searchWorks).toBe(true);
     if (hasToggle) expect(tableWorks).toBe(true);

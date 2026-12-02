@@ -37,7 +37,7 @@ TL.views.failures = async (root, _rest, params) => {
       <button class="btn btn-sm" data-act="reproduce" disabled>↻ Try to reproduce</button>
       <button class="btn btn-sm" data-act="dismiss" disabled>✕ Dismiss</button></div>` : ''}
     <div class="panel" style="padding:0"><div class="table-wrap"><table class="t">
-      <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Evidence</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
+      <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Proof</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
       <tbody>${list.map((r) => `<tr>
         ${view === 'open' ? `<td><input type="checkbox" class="failSel" value="${r.id}" style="width:auto" ${r.status === 'reproducing' ? 'disabled' : ''}></td>` : ''}
         <td class="cid">${esc(r.case_id)}</td>
@@ -68,7 +68,7 @@ TL.views.failures = async (root, _rest, params) => {
     try {
       requireEvidence($('#proofFile'), 'of the failure');
       const r = await api(`/api/failures/${proofFor}/evidence`, { attachments: await readFiles($('#proofFile')) });
-      toast(`${r.added} file(s) saved as evidence.`);
+      toast(`${r.added} file(s) saved as proof.`);
       await TL.views.failures(root, _rest, params);
     } catch (err) { toast(err.message, true); }
   });

@@ -29,6 +29,7 @@ const { pickDate, dayLabel, addDays, listFormat } = require('../../utils/datePic
 const { hasAccount, needEmployee, orgName } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const ROUTE = '/app/organization/attendancepolicy';
 /** The Run-as employee (name / branch); skips the test as test data when not set. */
@@ -52,8 +53,8 @@ async function openAP(page, who = readWho()) {
   await signIn(page, who);
   const ap = new AttendancePolicyPage(page);
   await ap.open();
-  await ap.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(ap.addButton, 120_000);
+  await pause(page, 1500);
 }
 
 /** Opens the Create Attendance Policy wizard; returns the drawer. */
@@ -61,7 +62,7 @@ async function openWizard(page) {
   await new AttendancePolicyPage(page).addButton.click();
   const d = dialog(page);
   await expect(d).toBeVisible({ timeout: 60_000 });
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   return d;
 }
 
@@ -88,7 +89,7 @@ async function step1(page, d, { name, full, half, m, buffer, branch }) {
 async function next(page, d) {
   const mark = await startToasts(page);
   await new AttendancePolicyPage(page).nextButton(d).click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const toasts = await toastTexts(page, mark, 4000);
   const text = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
   return { toasts, preview: /Attendance Calculation Preview/i.test(text), text };
@@ -96,7 +97,7 @@ async function next(page, d) {
 
 async function back(page) {
   await new AttendancePolicyPage(page).backButton(dialog(page)).click().catch(() => dialog(page).locator('button').first().click());
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
 }
 
 /** Policy rows (text). */
@@ -128,8 +129,8 @@ async function uploadPairs(page, D, pairs) {
 async function unapprovedOn(page, D, who = NAME()) {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(who); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(who); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(D)));
 }
 
@@ -185,7 +186,7 @@ async function setPolicy(page, v) {
   if (v.buffer !== undefined && v.buffer !== '' && await field(d, /Buffer Period/i).isVisible().catch(() => false)) await fill(d, /Buffer Period/i, v.buffer);
   if (v.rounding && await field(d, /Rounding Type/i).isVisible().catch(() => false)) await choose(d, /Rounding Type/i, v.rounding);
   if (v.enabled !== undefined) { const sw = ap.enableSwitch(d); if (((await sw.getAttribute('aria-checked')) === 'true') !== v.enabled) await sw.click(); }
-  await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+  await ap.nextButton(d).click(); await pause(page, 1500);
   return clickAndRead(dialog(page), /^(Save Policy|Update Policy|Update|Save)$/i);
 }
 /** Runs fn with edits applied to POLICY; restores the old values in finally. */
@@ -213,9 +214,9 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     test.skip(!rows.length, 'Test data: no attendance policy in this organisation.');
     const ap = new AttendancePolicyPage(page);
     const names = async () => ap.firstColumnCells.allInnerTexts();
-    await ap.header('Policy Name').click(); await page.waitForTimeout(1200);
+    await ap.header('Policy Name').click(); await pause(page, 1200);
     const asc = await names();
-    await ap.header('Policy Name').click(); await page.waitForTimeout(1200);
+    await ap.header('Policy Name').click(); await pause(page, 1200);
     const desc = await names();
     const first = ap.rows.first();
     const actions = (await first.getByRole('button').allInnerTexts()).join(',');
@@ -223,7 +224,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const pager = await ap.pager.innerText().catch(() => '');
     await openMenu(page, 'Organization', 'Roles and Permissions', '/app/organization/rolesandpermissions');
     await page.locator('tbody tr').first().getByText(/View Permissions/i).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const permText = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`URL ${url}; columns ${headers.join(' | ')}; rows ${rows.slice(0, 3).join(' || ')}; asc ${asc.slice(0, 3)} desc ${desc.slice(0, 3)}; first-row actions "${actions}"; delete controls ${deletes}; pager "${pager}"; permissions mention Attendance Policy ${/Attendance Policy/i.test(permText)}.`);
     expect(url).toContain(ROUTE);
@@ -242,7 +243,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     expected('"No data found!" when the organisation has no attendance policies.');
     const user = process.env.E2E_EMPTY_ORG_USER; const pass = process.env.E2E_EMPTY_ORG_PASSWORD;
     const ap = new AttendancePolicyPage(page);
-    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await page.waitForTimeout(6000); await ap.open(); } else await openAP(page, 'qaAdmin');
+    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await pause(page, 6000); await ap.open(); } else await openAP(page, 'qaAdmin');
     test.skip((await policyRows(page)).length > 0, 'Test data: the organisation has attendance policies; set E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD.');
     const shown = await ap.noDataMessage.isVisible({ timeout: 30_000 }).catch(() => false);
     actual(`"No data found!" shown ${shown}.`);
@@ -266,7 +267,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     await step1(page, d, { name, m: 'Strict', full: 100, half: 50, branch: FREE_BRANCH });
     await next(page, d);
     const msg = await clickAndRead(dialog(page), /^Save Policy$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const row = (await policyRows(page)).find((r) => r.includes(name)) || '';
     if (row) logCleanup(`QA Auto attendance policy "${name}" on ${FREE_BRANCH} (E2E-ORGP-049) — re-check tomorrow with E2E_ORGP_049_POLICY="${name}", then Disable it.`);
     actual(`Saved "${msg}"; today's row "${row}". Re-check after the next 12 AM with E2E_ORGP_049_POLICY.`);
@@ -464,7 +465,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     await next(page, d);
     const msg = await clickAndRead(dialog(page), /^Save Policy$/i);
     if (/Success/i.test(msg)) logCleanup(`QA Auto attendance policy "${name}" covers ${free.join(', ')} (E2E-ORGP-057) — Disable when done.`);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await ap.viewBranches(ap.row(name)).click();
     const listed = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape');
@@ -488,7 +489,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     await step1(page, d, { name, m: 'Strict', full: 100, half: 50 });
     const r = await next(page, d);
     const msg = r.preview ? await clickAndRead(dialog(page), /^Save Policy$/i) : '';
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const row = (await policyRows(page)).find((x) => x.includes(name)) || '';
     if (row) logCleanup(`QA Auto branchless attendance policy "${name}" (E2E-ORGP-058) — Disable when done.`);
     actual(`Preview without branch ${r.preview}; save "${msg}"; row "${row}".`);
@@ -560,7 +561,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const r = await next(page, d);
     const steps = r.text.match(/Applicab\w*/i);
     const msg = await clickAndRead(dialog(page), /^Save Policy$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const closed = !(await dialog(page).isVisible().catch(() => false));
     const row = (await policyRows(page)).find((x) => x.includes(name)) || '';
     if (row) logCleanup(`QA Auto attendance policy "${name}" on ${FREE_BRANCH} (E2E-ORGP-062) — Disable when done.`);
@@ -703,8 +704,8 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const act = async (D, label, extra) => {
       await signIn(page, 'admin');
       const ls = new LeaveStatusPage(page); await ls.open();
-      await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.switchToAdmin.click(); await pause(page, 2000);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
       await ls.row(NAME(), listFormat(D), 'Unapproved').click();
       await page.getByRole('button', { name: new RegExp(`^${label}$`, 'i') }).last().click();
       if (extra) await extra();
@@ -720,8 +721,8 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const dash = Number((dashText.match(/(\d+(?:\.\d+)?)/) || [0, NaN])[1]);
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const year = String(new Date().getFullYear());
     const yearUnapproved = (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(year)).length;
     actual(`${LEAVE} balance ${b0} → ${b1}. Approve "${m1}"; LOP "${m2}". Dashboard "${dashText}" (${dash}); Leave Status Unapproved this year ${yearUnapproved}.`);
@@ -743,7 +744,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
       await signIn(page, 'admin');
       const { EmployeeListPage } = require('../../pages/EmployeeListPage');
       const list = new EmployeeListPage(page); await list.open(); await list.searchFor(NAME());
-      await page.getByText(NAME()).first().click(); await page.waitForTimeout(3000);
+      await page.getByText(NAME()).first().click(); await pause(page, 3000);
       const box = page.getByText(/^Working Hours?$/).first().locator('xpath=following::*[@role="combobox"][1]');
       const was = (await box.innerText()).trim();
       await box.click(); await page.locator('[cmdk-item], [role=option]').filter({ hasText: value }).first().click();
@@ -787,7 +788,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     if (storedDate.getMonth() !== T.getMonth() && await cal.locator('select').count() >= 2) { await cal.locator('select').nth(0).selectOption(String(storedDate.getMonth())); await cal.locator('select').nth(1).selectOption(String(storedDate.getFullYear())); }
     const sDis = await ap.calendarDay(dayLabel(storedDate)).isDisabled().catch(() => null);
     await ap.cancelFirstButton(d).click({ force: true }).catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const closed = !(await dialog(page).isVisible().catch(() => false));
     if (!closed) await cancelWizard(page);
     d = await openEdit();
@@ -795,7 +796,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const prev = await next(page, d);
     const msg = await clickAndRead(dialog(page), /^(Save Policy|Update Policy|Update|Save)$/i);
     logCleanup(`QA Auto attendance policy "${pol}" Half-Day changed ${pre.half} → 40 (E2E-ORGP-072); restored below.`);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     d = await openEdit();
     const saved = await field(d, /Half.?\s*Day/i).inputValue();
     await fill(d, /Half.?\s*Day/i, pre.half);
@@ -824,7 +825,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     };
     const msg = await toggle();
     logCleanup(`QA Auto attendance policy "${pol}" disabled (E2E-ORGP-073); re-enabled below.`);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const row = (await policyRows(page)).find((r) => r.includes(pol)) || '';
     const deletes = await page.getByRole('button', { name: /Delete|Remove/i }).count();
     const back2 = await toggle();

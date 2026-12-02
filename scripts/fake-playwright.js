@@ -3,7 +3,8 @@
 // never contacts HRMNest. It behaves like a run of the cases in --grep: prints list lines, writes live.json with a
 // failure and its screenshot, then summary.json, into RUN_DIR — the files Test Lab Runner sends to the shared Test Lab.
 //   FAKE_PW_MODE=wait, or a run label with "wait" in it → waits until it is stopped (SIGINT), then writes its
-//   summary like Playwright does
+//   summary like Playwright does — except on Windows, or with "hardstop" in the label: then Stop ends it at once,
+//   with no summary, as Windows does to real Playwright
 // It also writes env-seen.json: the NAMES (never the values) of the settings the run got, and whether a call to
 // Test Lab through TESTLAB_API reached the shared Test Lab.
 // ------------------------------------------------------------------
@@ -30,7 +31,9 @@ async function main() {
     forward = { status: res.status, error: (await res.json().catch(() => ({}))).error || '' };
   }
   const names = Object.keys(process.env).filter((k) => /^(US13|US3|PRODUCTION)_|^TESTLAB_|^RUN_|^ENV$|^PHASE$|^STEP_CASES_FILE$/.test(k)).sort();
-  fs.writeFileSync(path.join(runDir, 'env-seen.json'), JSON.stringify({ names, stepCasesFileExists: !!process.env.STEP_CASES_FILE && fs.existsSync(process.env.STEP_CASES_FILE),
+  // the run's speed settings (values: nothing secret) — speed plan, 2-Dec-2026
+  const settings = Object.fromEntries(['RUN_SPEED', 'RUN_WORKERS', 'RUN_SPEEDUPS', 'RUN_TRACE'].map((k) => [k, process.env[k] ?? null]));
+  fs.writeFileSync(path.join(runDir, 'env-seen.json'), JSON.stringify({ names, settings, stepCasesFileExists: !!process.env.STEP_CASES_FILE && fs.existsSync(process.env.STEP_CASES_FILE),
     blank: names.filter((k) => process.env[k] === ''), forward }, null, 2));
 
   const results = [];
@@ -45,6 +48,9 @@ async function main() {
   if (process.env.FAKE_PW_MODE === 'wait' || /\bwait\b/i.test(process.env.PHASE || '')) {
     console.log('  waiting until stopped …');
     const keepAlive = setInterval(() => {}, 1000);      // like Playwright: the process stays until it is stopped
+    // Windows has no real signals: Stop ends Playwright at once, before its reporters write the summary. On Windows
+    // that happens by itself; a "hardstop" label does the same on other systems, so the checks cover that path too.
+    if (process.platform !== 'win32' && /\bhardstop\b/i.test(process.env.PHASE || '')) process.on('SIGINT', () => process.exit(130));
     await new Promise((resolve) => process.on('SIGINT', resolve));
     clearInterval(keepAlive);
     console.log('  stopped: writing the summary');

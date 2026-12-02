@@ -6,6 +6,7 @@
 // ------------------------------------------------------------------
 const { expect } = require('@playwright/test');
 const { pickDate } = require('../utils/datePicker');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 class ApplyLeavePage {
   /** @param {import('@playwright/test').Page} page */
@@ -55,7 +56,7 @@ class LeaveStatusPage {
   async open() {
     await this.page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText('Leave Status').first()).toBeVisible();
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
   }
 
   /** The table row that contains all these texts. */

@@ -47,6 +47,7 @@ const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so 
 const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // the Run-as employee's working hours end (e.g. 23:00–00:30)
 const GRACE = Number(process.env.REG_ATT_AUTO_GRACE_MIN || 2);
 const { crossBranchMidnight } = require('../../utils/timeTravel');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- small helpers (dates, times, files) ----------------
 
@@ -180,7 +181,7 @@ async function statusTable(page, from, to, name) {
     await page.locator('[cmdk-item]').filter({ hasText: name }).first().click();
   }
   await s.filterButton.click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   const headers = await tableHeaders(page);
   const rows = [];
   for (let p = 0; p < 30; p++) {
@@ -311,9 +312,9 @@ async function statusFor(page, day) {
 
 /** Leave Status › Admin View for NAME() (Pending chip removed so every status shows). */
 async function openAdminView(page) {
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   return ls;
 }
 
@@ -338,7 +339,7 @@ async function act(page, action, pickType) {
   const dlg = dialog(page);
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (pickType) {
     await confirm.getByRole('combobox').first().click().catch(() => {});
@@ -368,7 +369,7 @@ async function applyAndApprove(page, day, half = null) {
 /** TYPE balance of the employee (Leave › Leave Balance). */
 async function leaveBalance(page) {
   await signIn(page, 'employee');
-  await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.waitForTimeout(2500);
+  await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await pause(page, 2500);
   const h = await tableHeaders(page); const bi = h.findIndex((x) => /^Balance/i.test(x));
   const rows = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
   const row = rows.find((c) => c[0] === TYPE);
@@ -407,7 +408,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     const bad = watchApiErrors(page);
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    await page.waitForTimeout(8000);   // re-check rule: look again after ≥ 8 s
+    await pause(page, 8000);   // re-check rule: look again after ≥ 8 s
     await seeTexts(page, [/Total Working Hours Today/i, /Check-?in Time/i, /Check-?out Time/i, "Today's Attendance History"]);
     const main = await page.locator('main').first().innerText().catch(() => '');
     const shiftWords = main.match(/[^\n]*\bshift\b[^\n]*/gi) || [];
@@ -1014,7 +1015,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     const row = page.locator('tbody tr').filter({ hasText: who }).first();
     await row.getByRole('switch').or(row.getByRole('button', { name: /disable|deactivate/i })).first().click();
     await page.getByRole('button', { name: /^(Yes|Confirm|Disable)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `Disabled QA employee ${who}` });
     const s = new AttendanceStatusPage(page); await s.open();
     await page.getByRole('combobox').first().click();
@@ -1043,11 +1044,11 @@ test.describe('Regression › Attendance › A. Functional', () => {
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
     await signIn(page, 'qaAdmin');
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
     await ls.row(listFormat(today()), leaveType).click();
     await dialog(page).getByRole('button', { name: 'Approve', exact: true }).click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Approve|Yes|Confirm)$/ }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `${leaveType} today for the QA employee, approved` });
     await signInAs(page, 'QAEMPLOYEE', 'QA-org (non-Remote) employee');
     const ci = new CheckInPage(page); await ci.open();
@@ -1357,7 +1358,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
       `${ddmmyy(day)},${NAME()},${id},17:00:00,16:00:00`,
     ], day);
     await page.getByRole('button', { name: /View Records/i }).or(page.getByText(/View Records/i)).first().click({ timeout: 30_000 }).catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const view = (await page.locator('[role=dialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Records view: ${view.slice(0, 400) || 'not opened'}`);
     const ok = /Employee ID is wrong/i.test(view) && /CheckOut is Less than CheckIn/i.test(view) && /13:00/.test(view) && /14:00/.test(view);
@@ -1479,14 +1480,14 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     const s = new AttendanceStatusPage(page); await s.open();
     const tab = page.getByRole('button', { name: /Upload Status/i }).or(page.getByRole('tab', { name: /Upload Status/i })).or(page.getByText(/Upload Status/i)).first();
     test.skip(!(await tab.isVisible().catch(() => false)), 'Test data: no "Upload Status" entry point on this build.');
-    await tab.click(); await page.waitForTimeout(3000);
+    await tab.click(); await pause(page, 3000);
     const view = page.getByRole('button', { name: /View/i }).or(page.getByText(/View Records/i)).first();
     test.skip(!(await view.isVisible().catch(() => false)), 'Test data: no earlier upload to view.');
-    await view.click(); await page.waitForTimeout(2000);
+    await view.click(); await pause(page, 2000);
     const d = dialog(page);
     const opened = await d.isVisible().catch(() => false);
     await d.getByRole('button', { name: /^(Close|Cancel|×|X)$/i }).first().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const still = await d.isVisible().catch(() => false);
     actual(`Records view opened: ${opened}; still open after Close: ${still}.`);
     if (still) failureType('Known defect', 'D-76 still present');
@@ -1543,8 +1544,8 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   test('REG-ATT-059 Attendance label re-derived after leave cancel (OUR-OBS-12) @regression @attendance', async ({ page }) => {
     expected(`After cancelling an approved past leave of ${NAME()}, the Attendance Status label for that day is no longer the leave type.`);
     await signIn(page, 'admin');
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const rows = await tableRows(page);
     const pick = rows.map((r) => ({ r, d: (r.match(/\w{3} \w{3} \d{2} \d{4}/) || [])[0] }))
       .find((x) => /Approved/i.test(x.r) && x.d && new Date(x.d) < addDays(today(), -1));
@@ -1553,7 +1554,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     await ls.row(pick.d, 'Approved').click();
     await dialog(page).getByRole('button', { name: /^Cancel( Leave)?$/i }).last().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Yes|Confirm|Cancel Leave)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `Cancelled ${type} of ${NAME()} on ${pick.d}` });
     const day = new Date(pick.d);
     const { headers, rows: st } = await statusTable(page, day, day, NAME());

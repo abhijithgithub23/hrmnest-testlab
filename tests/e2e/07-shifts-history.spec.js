@@ -14,6 +14,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
 const { envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); } };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -40,13 +41,13 @@ async function allocate(page, shift, start, end, employees) {
   await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${shift}\\s*$`) }).first().click();
   const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
   await pickDate(page, pk().nth(0), start); await pickDate(page, pk().nth(1), end);
-  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
   await page.getByRole('button', { name: /Add Staff/i }).first().click();
   const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
   for (const e of employees) {
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-    await page.waitForTimeout(1000);
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await pause(page, 1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     await page.locator('[cmdk-item]').filter({ hasText: e }).first().click();
   }
   if (employees.length) await panel.getByRole('switch').first().click().catch(() => {});
@@ -61,7 +62,7 @@ async function allocate(page, shift, start, end, employees) {
 /** Bell texts (opens the bell panel). */
 async function bell(page) {
   await page.locator('button:has(svg[class*="bell" i]), button[aria-label*="notification" i]').first().click().catch(() => {});
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const t = (await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
   await page.keyboard.press('Escape').catch(() => {});
   return t;
@@ -81,9 +82,9 @@ async function applyLeave(page, D) {
 /** Admin opens the Review Leave Request of NAME's leave on D. Returns the dialog. */
 async function openReview(page, D) {
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
-  await ls.row(listFormat(D), TYPE).click(); await page.waitForTimeout(2000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
+  await ls.row(listFormat(D), TYPE).click(); await pause(page, 2000);
   return dialog(page);
 }
 
@@ -97,7 +98,7 @@ async function sendCoverage(page, n) {
   const rv = await openReview(page, D);
   const affected = (await rv.innerText()).replace(/\s+/g, ' ');
   await rv.getByPlaceholder(/Search employees/i).fill(SECOND).catch(() => {});
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   await page.getByText(SECOND).last().click().catch(() => {});
   const m = await startToasts(page);
   await rv.getByRole('button', { name: /Send Request/ }).first().click();
@@ -110,7 +111,7 @@ async function sendCoverage(page, n) {
 async function secondHistoryRow(page, D) {
   await signInSecond(page);
   await page.goto('/app/shifts/history?type=shift_coverage_request', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(5000);
+  await pause(page, 5000);
   for (let i = 0; i < 8 && !(await page.locator('tbody tr').filter({ hasText: QA_SHIFT }).count()); i++) {
     await page.getByRole('button', { name: '>' }).or(page.locator('button:has(svg[class*="right" i])')).first().click().catch(() => {});
     await page.waitForTimeout(2000);
@@ -127,14 +128,14 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
       await signIn(page, who);
       await page.goto('/app/shifts/history', { waitUntil: 'domcontentloaded' });   // 1.
       await expect(page.getByText(/Shift History/).first()).toBeVisible({ timeout: 120_000 });
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
       await page.waitForTimeout(800);
       const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
       const headers = await tableHeaders(page);
       const range0 = (await page.getByText(/\d{1,2} \w{3} \d{4}\s*-\s*\d{1,2} \w{3} \d{4}/).first().innerText().catch(() => '')).trim();
       await page.getByRole('button', { name: '>' }).or(page.locator('button:has(svg[class*="right" i])')).first().click().catch(() => {});   // 3.
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const monthPicker = await page.locator('[role=dialog]').count();
       const range1 = (await page.getByText(/\d{1,2} \w{3} \d{4}\s*-\s*\d{1,2} \w{3} \d{4}/).first().innerText().catch(() => '')).trim();
       const typeFilter = await page.getByRole('combobox').filter({ hasText: /Request Type/ }).count();
@@ -203,7 +204,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     await row.getByRole('combobox').or(row.getByRole('button')).last().click();   // 1.
     await page.locator('[cmdk-item], [role=option], [role=menuitem]').filter({ hasText: /^Reject$/ }).first().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /Reject|Confirm|Yes/ }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rowText = (await row.innerText().catch(() => '')).replace(/\s+/g, ' ');
     await signIn(page, 'admin');                                          // 2.
     const cal = new ShiftCalendarPage(page); await cal.open();
@@ -224,7 +225,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
     await applyLeave(page, D);
     const rv = await openReview(page, D);
     await rv.getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();   // 1.
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const conf = page.locator('[role=dialog], [role=alertdialog]').last();
     const text = (await conf.innerText()).replace(/\s+/g, ' ');
     const m = await startToasts(page);

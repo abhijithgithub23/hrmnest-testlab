@@ -494,6 +494,9 @@ function freshDotEnv() {
 }
 freshDotEnv();                           // remember what .env held when Test Lab started
 
+// ---------- run speed (speed plan, user's decisions 2-Dec-2026): Automatic unless a Test Lab Admin picks one ----------
+const { resolveSpeed, SPEED_NAMES } = require('../runSpeed');
+
 /** Starts a real headed Playwright run (also used by "Try to reproduce"). Returns { runId, cases, label }. */
 function startRun(user, body, opts = {}) {
   const environment = ENVIRONMENTS.find((e) => e.key === body.env); if (!environment) throw new HttpError(400, 'Choose an environment.');
@@ -533,13 +536,18 @@ function startRun(user, body, opts = {}) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const browserTag = [].concat(body.browsers || [])[0];
   const runId = `${body.env}_${usedPhases.join('+')}_${stamp}${browserTag && browserTag !== 'chromium' && !environment.needsConfirmation ? '_' + browserTag : ''}`;
-  // Speed and parallel browsers: only a Test Lab Admin may change them (tester's rule, 29-Nov-2026)
+  // Speed and parallel browsers: only a Test Lab Admin may choose them (tester's rule, 29-Nov-2026); everyone else
+  // gets the automatic speed (speed plan, user's decisions 2-Dec-2026: server/runSpeed.js).
   // Production always runs on ONE visible browser at watch speed (the tester is present and follows it)
-  const speed = environment.needsConfirmation ? 'watch' : (['watch', 'fast', 'background'].includes(body.speed) ? body.speed : 'watch');
+  const admin = isTestLabAdmin(user.id);
+  const askedSpeed = !admin && body.speed === 'watch' ? 'auto' : body.speed;     // pages before 2-Dec-2026 sent "watch" for every tester
+  const speedups = !(body.speedups === false || body.speedups === 'off');       // off = a run the old way, to compare before / after
   let workers = environment.needsConfirmation ? 1 : Math.min(6, Math.max(1, Number(body.workers) || 1));
-  if ((speed !== 'watch' || workers > 1) && !isTestLabAdmin(user.id)) {
-    throw new HttpError(403, 'Only a Test Lab Admin can change the run speed or use more than one browser.');
+  if ((['fast', 'background'].includes(askedSpeed) || workers > 1 || !speedups) && !admin) {
+    throw new HttpError(403, 'Only a Test Lab Admin can choose the run speed, use more than one browser or run without the speed-ups.');
   }
+  const speed = resolveSpeed({ asked: askedSpeed, production: environment.needsConfirmation, phases: usedPhases, cases: selected.length, speedups });
+  const trace = !!body.trace;                       // traces only for "Try to reproduce" (server/routes/failures.js)
   // HRMNest allows one login in one browser at a time → one saved Admin login per browser
   // (a Run button on another page may carry a browser count from another server: use as many as there are logins)
   const workersAsked = workers;
@@ -558,7 +566,7 @@ function startRun(user, body, opts = {}) {
   const freshEnv = freshDotEnv();
   const childEnv = { ...process.env, ...freshEnv, ...testerLogins, ENV: body.env, PHASE: runLabel, MODULE: body.modules?.length ? body.modules.join(', ') : 'all',
     RUN_DIR: path.relative(ROOT, path.join(REPORTS_DIR, runId)), CONFIRM_PRODUCTION: environment.needsConfirmation ? 'YES' : '', FORCE_COLOR: '0',
-    RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser };
+    RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser, RUN_SPEEDUPS: speedups ? 'on' : 'off', RUN_TRACE: trace ? 'on' : 'off' };
   // who this run signs in as, per role, with the organisation (shown on the run and with each failure)
   const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
   const runLogins = runLoginsOf(user, body.env, childEnv);
@@ -603,7 +611,7 @@ function startRun(user, body, opts = {}) {
   const args = discovery
     ? ['test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
     : ['test', '--grep', selected.map((c) => c.id).join('|')];
-  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers,
+  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers, speedups, trace,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org,
     computer: runner ? runner.name : 'the Test Lab computer', runnerId: runner ? runner.id : null };
   run.addLog = (chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
@@ -615,6 +623,12 @@ function startRun(user, body, opts = {}) {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : code === null ? 'ended without a result' : 'finished with failures';
     run.finished = new Date().toISOString();
     try { importLiveResults(); } catch { /* the summary below has everything */ }
+    // no summary from Playwright: stopped on Windows (no real signals, so its reporters never reach onEnd), ended by
+    // an error, or a tester's computer that went silent — the summary is made from the results so far (live.json)
+    if (!run.runnerId || code === null) {
+      const why = run.status === 'stopped' ? 'Stopped: the summary was made from the results so far.' : 'Playwright ended without writing its summary: the summary was made from the results so far.';
+      if (writeSummaryFromLive(path.join(REPORTS_DIR, runId), why, { environment: body.env, phase: runLabel, started: run.started })) run.log.push(why);
+    }
     try { run.stored = (run.liveStored || 0) + storeRunResults(runId, user.name); }   // results stored while it ran + the rest
     catch (err) { run.stored = run.liveStored || 0; run.log.push(`Results not stored: ${err.message}`); }
     try { warnAboutCleanup(run, user); } catch (err) { console.error(`Clean-up check of run ${runId}:`, err.message); }
@@ -659,14 +673,16 @@ function startRun(user, body, opts = {}) {
   runs.set(runId, run);
   notifyRuns();
   run.log.push(`Signs in as: ${run.logins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
+  run.log.push(`Speed: ${SPEED_NAMES[speed]}${['watch', 'fast', 'background'].includes(askedSpeed) && !environment.needsConfirmation ? ' (chosen by a Test Lab Admin)' : ' (automatic)'} · ${workers} browser(s) · speed-ups ${speedups ? 'on' : 'OFF (the old way, to compare)'} · traces ${trace || !speedups ? 'on' : 'off'}`);
   if (Object.keys(extra).length) run.log.push(`Additional logins: ${Object.entries(extra).map(([k, v]) => `${k} = ${v}`).join(' · ')}`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
-  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, computer: run.computer, yes: yes.join(', ') || undefined, logins: run.logins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
-  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs, computer: run.computer, onTesterComputer: !!runner };
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, speedups: speedups ? 'on' : 'off', trace: trace ? 'on' : undefined, browserType: browser, browsers: workers, computer: run.computer, yes: yes.join(', ') || undefined, logins: run.logins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
+  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs, computer: run.computer, onTesterComputer: !!runner, speed, speedups };
 }
 
 // ---------- browser types (server/browsers.js: also used by Test Lab Runner on a tester's computer) ----------
 const { BROWSER_NAMES, browserInstalled } = require('../browsers');
+const { writeSummaryFromLive } = require('../stoppedSummary');   // a stopped run without a summary (Windows)
 
 // the browser types of the computer the tester's runs go to (their own, when Test Lab Runner is connected)
 route('GET', '/api/browsers', 'signed-in', ({ res, user }) => {
@@ -772,6 +788,65 @@ route('GET', '/api/status', 'signed-in', ({ res, query }) => {
   sendJson(res, 200, { ...r, log: r.log.slice(from), logLength: r.log.length, summary });
 });
 route('GET', '/api/reports', 'signed-in', ({ res }) => sendJson(res, 200, listReports()));
+
+// ---------- where the time went, and a before / after comparison (speed plan, Phase 0, 2-Dec-2026) ----------
+// From a run's summary.json (reporters/summary-reporter.js writes each test's time per kind of work). With
+// ?compare=<other run>: the same for that run, and the cases whose result differs between the two.
+function readSummary(runId) {
+  const id = String(runId || '');
+  if (!/^[\w.+-]+$/.test(id)) return null;                     // a folder name in reports/, nothing else
+  try { return JSON.parse(fs.readFileSync(path.join(REPORTS_DIR, id, 'summary.json'), 'utf8').replace(/^﻿/, '')); } catch { return null; }
+}
+function runTiming(runId) {
+  const s = readSummary(runId);
+  if (!s) return null;
+  const modules = new Map(readAutomatedCases().map((c) => [c.id, require('../modules').moduleName(c.module)]));
+  const tests = s.tests || [];
+  const add = (into, t) => { for (const [k, v] of Object.entries(t || {})) into[k] = Math.round(((into[k] || 0) + v) * 10) / 10; return into; };
+  const byModule = new Map();
+  for (const t of tests) {
+    const name = modules.get(t.id) || 'Other';
+    const m = byModule.get(name) || { module: name, tests: 0, sec: 0, buckets: {} };
+    m.tests++; m.sec = Math.round((m.sec + (t.durationSec || 0)) * 10) / 10; add(m.buckets, t.timing);
+    byModule.set(name, m);
+  }
+  const wall = s.timing?.wallSec ?? (s.started && s.finished ? Math.round((new Date(s.finished) - new Date(s.started)) / 1000) : 0);
+  return {
+    id: String(runId), environment: s.environment, build: s.build, phase: s.phase, started: s.started, finished: s.finished,
+    settings: s.settings || null, totals: s.totals || {}, tests: tests.length,
+    wallSec: wall, testSec: Math.round(tests.reduce((a, t) => a + (t.durationSec || 0), 0)),
+    hasTiming: tests.some((t) => t.timing),
+    buckets: tests.reduce((a, t) => add(a, t.timing), {}),
+    labels: require('../../reporters/summary-reporter').TIME_LABELS,
+    byModule: [...byModule.values()].sort((a, b) => b.sec - a.sec),
+    slowest: [...tests].sort((a, b) => (b.durationSec || 0) - (a.durationSec || 0)).slice(0, 10)
+      .map((t) => ({ id: t.id, name: t.name, status: t.status, sec: t.durationSec, timing: t.timing || {} })),
+    results: Object.fromEntries(tests.filter((t) => t.id).map((t) => [t.id, { status: t.status, sec: t.durationSec, name: t.name }])),
+  };
+}
+route('GET', '/api/run-timing', 'signed-in', ({ res, query }) => {
+  const run = runTiming(query.run);
+  if (!run) throw new HttpError(404, 'This run has no summary yet (it is still going, or it was stopped before Playwright wrote one).');
+  let compare = null; let differences = null;
+  if (query.compare) {
+    compare = runTiming(query.compare);
+    if (!compare) throw new HttpError(404, 'The run to compare with has no summary.');
+    const ids = Object.keys(run.results); const other = Object.keys(compare.results);
+    const same = ids.filter((id) => compare.results[id]);
+    differences = {
+      sameCases: same.length,
+      onlyInRun: ids.filter((id) => !compare.results[id]).length,
+      onlyInCompare: other.filter((id) => !run.results[id]).length,
+      // a result that changed between the two runs: Phase 1 must not change any pass / fail (speed plan)
+      changed: same.filter((id) => run.results[id].status !== compare.results[id].status)
+        .map((id) => ({ id, name: run.results[id].name, run: run.results[id].status, compare: compare.results[id].status })),
+      // the same cases only: seconds here and there
+      sameCasesSec: { run: Math.round(same.reduce((a, id) => a + (run.results[id].sec || 0), 0)), compare: Math.round(same.reduce((a, id) => a + (compare.results[id].sec || 0), 0)) },
+    };
+  }
+  const slim = (r) => { if (!r) return r; const { results, ...rest } = r; return rest; };
+  sendJson(res, 200, { run: slim(run), compare: slim(compare), differences });
+});
 
 // report files (HTML report, screenshots, summary, traces) — a real tester only, never a Guest who picked nobody:
 // failure traces hold what the test typed, the password included (audit 1-Dec-2026)

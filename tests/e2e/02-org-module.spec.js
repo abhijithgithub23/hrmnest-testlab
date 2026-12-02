@@ -15,6 +15,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { createInbox } = require('../../utils/tempMail');
 const { OrganizationMenu, BranchPage, StructurePage, MasterListPage, JobTypePage, RolesPage } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const ORG_ITEMS = [
   ['General Info', '/generalinfo'], ['Branch', '/branches'], ['Structure', '/structure'], ['Job Type', '/jobtypes'],
@@ -92,7 +93,7 @@ test.describe('E2E › Organization › Module, help texts and set-up chain', ()
     await roles.navigate();
     await roles.anyRow(/^\s*Admin\b/i).click().catch(() => {});
     await page.getByText(/Admin/i).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const text = (await roles.main.innerText()).replace(/\s+/g, ' ');
     // 3. Look for the groups
     const groups = ['General Info', 'Branches', 'Structure', 'Job Types', 'Designation', 'Department'];
@@ -127,7 +128,7 @@ test.describe('E2E › Organization › Module, help texts and set-up chain', ()
     await new DashboardPage(page).waitUntilLoaded();
     // 3. Branch list and pickers
     await br.navigate();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const listed = (await tableRows(page)).some((r) => r.includes(name));
     const form = new AddEmployeePage(page); await form.open();
     const offered = (await form.options('Branch').catch(() => [])).some((o) => o.includes(name));
@@ -230,7 +231,7 @@ test.describe('E2E › Organization › Module, help texts and set-up chain', ()
       const counts = {};
       for (const [item, url, n] of [['Branch', '/branches', names.branch], ['Job Type', '/jobtypes', names.jt], ['Designation', '/designation', names.desig], ['Department', '/departments', names.dept], ['Working hours', '/workinghours', names.wh]]) {
         await openMenu(page, 'Organization', item, `/app/organization${url}`);
-        await page.waitForTimeout(2500);
+        await pause(page, 2500);
         counts[item] = ((await tableRows(page)).find((r) => r.includes(n)) || '').match(/(\d+)\s*$/)?.[1] || '?';
       }
       actual(`Masters: ${msgs.join(' / ')}. WH options before: ${whOptions.length}. Save without own WH: "${without || 'none'}", still on form ${stillOnForm} (ID popup ${id || 'none'}). Save with all: "${saved}", ID ${id2}. Counts: ${JSON.stringify(counts)}.`);

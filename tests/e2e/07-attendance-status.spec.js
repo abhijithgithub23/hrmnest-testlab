@@ -19,6 +19,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -48,7 +49,7 @@ async function statusTable(page, from, to, name) {
     await page.locator('[cmdk-item]').filter({ hasText: name }).first().click();
   }
   await s.filterButton.click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   const headers = await tableHeaders(page);
   const rows = [];
   for (let p = 0; p < 40; p++) {
@@ -89,12 +90,12 @@ async function applyLeave(page, day) {
 /** Admin runs a review action (Approve / Reject / Cancel) on NAME's leave of a day. */
 async function reviewLeave(page, day, action = 'Approve') {
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(day), TYPE).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
   return toastTexts(page, m, 30_000, /Success|Approved|Rejected|Cancel|error|fail/i);
 }
@@ -102,9 +103,9 @@ async function reviewLeave(page, day, action = 'Approve') {
 /** Unapproved rows of NAME for one day (Leave Status › Admin View, all statuses). */
 async function unapprovedRows(page, day) {
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
 }
 
@@ -153,21 +154,21 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const s = new AttendanceStatusPage(page); await s.open();
     const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pk().nth(0), from); await pickDate(page, pk().nth(1), addDays(today(), -1));   // 1. range
-    await s.filterButton.click(); await page.waitForTimeout(4000);         // 2. Filter
+    await s.filterButton.click(); await pause(page, 4000);         // 2. Filter
     const headers = await tableHeaders(page);                             // 3. columns
     const first = await tableRows(page);
     const show = page.locator('select').first();
     const showDefault = await show.inputValue().catch(() => '');           // 4. Show
     const showOptions = await show.locator('option').allInnerTexts().catch(() => []);
     const footer = (await page.getByText(/\d+ to \d+ of \d+/).first().innerText().catch(() => '')).trim();
-    await page.getByRole('button', { name: /next/i }).first().click().catch(() => {}); await page.waitForTimeout(1500);   // 5. page
+    await page.getByRole('button', { name: /next/i }).first().click().catch(() => {}); await pause(page, 1500);   // 5. page
     const footer2 = (await page.getByText(/\d+ to \d+ of \d+/).first().innerText().catch(() => '')).trim();
-    await page.getByPlaceholder(/Search/i).first().fill(NAME()); await page.waitForTimeout(2500);   // 6. Search
+    await page.getByPlaceholder(/Search/i).first().fill(NAME()); await pause(page, 2500);   // 6. Search
     const searched = await tableRows(page);
-    await page.getByPlaceholder(/Search/i).first().fill(''); await page.waitForTimeout(2000);
+    await page.getByPlaceholder(/Search/i).first().fill(''); await pause(page, 2000);
     const head = page.locator('thead th').filter({ hasText: 'Employee Name' }).first();   // 7. sort
-    await head.click(); await page.waitForTimeout(1500); const a = await page.locator('tbody tr td:nth-child(3)').allInnerTexts();
-    await head.click(); await page.waitForTimeout(1500); const b = await page.locator('tbody tr td:nth-child(3)').allInnerTexts();
+    await head.click(); await pause(page, 1500); const a = await page.locator('tbody tr td:nth-child(3)').allInnerTexts();
+    await head.click(); await pause(page, 1500); const b = await page.locator('tbody tr td:nth-child(3)').allInnerTexts();
     actual(`Columns ${headers.join(' | ')}; first row ${first[0]}; Show ${showDefault} (${showOptions.join('/')}); footer ${footer} → ${footer2}; search rows ${searched.length}; sort ${a.slice(0, 2)} / ${b.slice(0, 2)}.`);
     for (const h of ['Date', 'Employee ID', 'Employee Name', 'Check in', 'Check out', 'Hours']) expect(headers.join('|').toLowerCase()).toContain(h.toLowerCase());
     expect(first[0]).toMatch(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/);
@@ -182,7 +183,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const t = new TodaysAttendancePage(page); await t.open();
     const active = await page.locator('tbody tr td:nth-child(2)').allInnerTexts();
     const s = new AttendanceStatusPage(page); await s.open();
-    await page.getByRole('combobox').first().click(); await page.waitForTimeout(1000);   // 1. dropdown
+    await page.getByRole('combobox').first().click(); await pause(page, 1000);   // 1. dropdown
     const options = (await page.locator('[cmdk-item]').allInnerTexts()).map((x) => x.trim());
     await page.keyboard.press('Escape');
     const { rows } = await statusTable(page, addDays(today(), -14), addDays(today(), -1), NAME());   // 2–3. select + Filter
@@ -389,7 +390,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     await page.waitForTimeout(800);
     const item = await nav.getByRole('link', { name: /Attendance Status/i }).count();
     await page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' });   // 2. URL
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const others = (await tableRows(page)).filter((r) => r.length > 3 && !r.includes(NAME()) && !/No data/i.test(r));
     actual(`Menu item ${item}; URL ${page.url()}; other employees' rows ${others.length}.`);
     expect(item).toBe(0);
@@ -430,7 +431,7 @@ test.describe('E2E › Attendance › Multi Check-in (ATT-P-03-M1)', () => {
     test.skip(!(await row.count()), `Test data: no "Missing punch" row on ${listFormat(day)}.`);
     await row.locator('td').nth(3).click().catch(() => {});               // 1. click cells
     await row.locator('td').nth(4).click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const opened = await page.locator('[role=dialog]').count();
     actual(`Dialogs open after clicking: ${opened}.`);
     expect(opened).toBe(0);

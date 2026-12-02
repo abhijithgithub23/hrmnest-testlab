@@ -82,16 +82,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -100,7 +100,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -109,7 +109,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -125,7 +125,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -154,12 +154,13 @@ const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePages');
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -171,7 +172,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -276,7 +277,7 @@ test.describe('E2E › Leave › Review Leave Request', () => {
     test.skip(!target, `Test data: no ${NAME()} record outside the current month.`);
     await target.click();
     await dialog(page).getByText('View Calendar').first().click();
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const url = page.url();
     const t = await mainText(page);
     const month = MONTH_NAMES[date.getMonth()];

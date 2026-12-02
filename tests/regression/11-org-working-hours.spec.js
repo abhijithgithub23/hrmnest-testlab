@@ -19,6 +19,7 @@ const { listFormat } = require('../../utils/datePicker');
 const { envKey } = require('../../config/environments');
 const { WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const WH_ROW = process.env.REG_WH_ROW || '';
@@ -60,9 +61,9 @@ async function closedRow(page, date, name) {
 async function unapprovedOn(page, date, name) {
   await signIn(page, 'qaAdmin');
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(name); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(date)));
 }
 
@@ -84,8 +85,8 @@ async function openWH(page, who = 'qaAdmin') {
   await signIn(page, who);
   const wh = new WorkingHoursPage(page);
   await wh.open();
-  await wh.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(wh.addButton, 120_000);
+  await pause(page, 1500);
 }
 
 /** Picks "HH:MM" (24 h) in the n-th "Pick a Time" scroller of the dialog. */
@@ -101,7 +102,7 @@ async function addWH(page, name, start, end) {
   await fill(d, /Name/i, name);
   await pickTime(page, d, 0, start); await pickTime(page, d, 1, end);
   const msg = await clickAndRead(d, /^(Add|Save)$/i);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   if (await d.isVisible().catch(() => false)) await wh.cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
   const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
   if (row) test.info().annotations.push({ type: 'Created data', description: `Working hour ${name} ${start}–${end} (QA Auto)` });
@@ -158,12 +159,12 @@ test.describe('Regression › Organization › Working Hours', () => {
     const { EmployeeListPage } = require('../../pages/EmployeeListPage');
     const { AddEmployeePage } = require('../../pages/AddEmployeePage');
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor('QA Auto');
-    await page.getByText(/^QA Auto /).first().click(); await page.waitForTimeout(3000);
+    await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     const form = new AddEmployeePage(page);
     const original = (await (await form.dropdown('Working Hours')).innerText().catch(() => '')).trim();
     await form.choose('Working Hours', name);
     const save = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const profile = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     // restore the employee's original working hours
     if (original) { await form.choose('Working Hours', original).catch(() => {}); await clickAndRead(page.locator('main'), /^(Update|Save)$/i).catch(() => {}); }
@@ -217,7 +218,7 @@ test.describe('Regression › Organization › Working Hours', () => {
       await wh.confirmButton(/^(Yes|Delete|Confirm)$/i).click().catch(() => {});
       msg = await toastTexts(page, mark, 20_000);
     }
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const still = (await tableRows(page)).some((r) => r.includes(row[0]));
     actual(`Row "${row[0]}" (${row[3]} employees): delete ${offered ? `→ "${msg || 'none'}"` : 'not offered'}; still listed: ${still}.`);
     expect(still).toBe(true);
@@ -238,7 +239,7 @@ test.describe('Regression › Organization › Working Hours', () => {
       return clickAndRead(d, /^(Update|Save)$/i);
     };
     const msg = await rename(name, renamed);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const after = (await rowCells(page)).find(([n]) => n === renamed) || [];
     const back = await rename(renamed, name);
     actual(`Rename "${name}" → "${renamed}": "${msg}". After reload: ${after.join(' | ') || 'not found'}. Renamed back: "${back}".`);

@@ -15,6 +15,7 @@ const { addDays, pickDate, listFormat } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
 const { envKey } = require('../../config/environments');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -22,7 +23,7 @@ const F = require('./10-flows-helpers');
 async function separate(page, name, action, exitDate = null) {
   await F.openEmployee(page, name, 'Separation');
   await page.getByText(new RegExp(`^\\s*${action}\\s*$`, 'i')).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const box = dialog(page).or(page.locator('main')).first();
   const warning = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ');
   if (exitDate) await pickDate(page, box.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).first(), exitDate);
@@ -50,7 +51,7 @@ async function tryLogin(page, prefix, what) {
   const mark = await startToasts(page);
   await login.login(user, pass);
   const message = await toastTexts(page, mark, 20_000);
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   return { url: page.url(), message };
 }
 

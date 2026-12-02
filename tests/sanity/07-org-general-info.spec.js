@@ -4,6 +4,7 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, seeTexts, field, fill, clickAndRead, stamp, testFile, TINY_PNG } = require('../../utils/sanity');
 const { GeneralInfoPage } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 async function openGeneralInfo(page) {
   await signIn(page, 'qaAdmin');
@@ -70,7 +71,7 @@ test.describe('Sanity › Organization › General Info', () => {
     const gi = new GeneralInfoPage(page);
     const input = gi.logoInput;
     await input.setInputFiles(testFile('qa-auto-logo.png', TINY_PNG));
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const png = await gi.images.count();
     const { startToasts, toastTexts } = require('../../utils/sanity');
     const mark = await startToasts(page);

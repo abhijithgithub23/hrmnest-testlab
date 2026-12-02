@@ -7,13 +7,14 @@
 const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders, tableRows, redFields, needsYes, fill, choose, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { AttendancePolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-ap';
 
 async function openAP(page) {
   await signIn(page, 'qaAdmin');
   await new AttendancePolicyPage(page).open();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 async function openAdd(page) {
   await new AttendancePolicyPage(page).addAnyButton.click();
@@ -54,10 +55,10 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
     await openAP(page);
     const ap = new AttendancePolicyPage(page);
     const d = await openAdd(page);
-    await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+    await ap.nextButton(d).click(); await pause(page, 1500);
     const red = await redFields(d);
     await fill(d, /Policy Name/i, `QA Auto AP ${stamp()}`);
-    await ap.nextButton(d).click(); await page.waitForTimeout(2000);
+    await ap.nextButton(d).click(); await pause(page, 2000);
     const step2 = !(await ap.nextButton(d).isVisible().catch(() => false)) || /step 2|Submit/i.test(await d.innerText());
     actual(`Blank: ${red} red field(s). Name only: moved on = ${step2}. (Cancelled, nothing saved.)`);
     await cancel(page);
@@ -101,7 +102,7 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
     const d = await openAdd(page);
     await fill(d, /Policy Name/i, name);
     await choose(d, /Branch/i).catch(() => {});
-    await new AttendancePolicyPage(page).nextButton(d).click(); await page.waitForTimeout(2000);
+    await new AttendancePolicyPage(page).nextButton(d).click(); await pause(page, 2000);
     const step2 = (await d.locator('label').allInnerTexts()).join(', ');
     const msg = await clickAndRead(d, /^(Submit|Save|Add)$/i);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
@@ -119,7 +120,7 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
       const d = await openAdd(page);
       await fill(d, /Policy Name/i, `QA Auto AP ${stamp()}`);
       await fill(d, /Full/i, full); await fill(d, /Half/i, half);
-      await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+      await ap.nextButton(d).click(); await pause(page, 1500);
       const moved = !(await ap.nextButton(d).isVisible().catch(() => false));
       results.push(`Full ${full} / Half ${half}: ${moved ? 'accepted' : 'refused'}`);
       await cancel(page);
@@ -139,7 +140,7 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
     await fill(d, /Full/i, '90');
     await ap.nextButton(d).click().catch(() => {});
     const msg = await clickAndRead(d, /^(Submit|Save|Update)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     await ap.editButton(name).click();
     const values = await dialog(page).locator('input').evaluateAll((i) => i.map((x) => x.value).join(','));
     await cancel(page);
@@ -156,9 +157,9 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
     const row = ap.row(name);
     const before = await row.innerText();
     await row.getByRole('switch').first().click(); await ap.confirmButton(/^(Yes|Confirm)$/).click().catch(() => {});
-    await page.waitForTimeout(2000); const mid = await row.innerText();
+    await pause(page, 2000); const mid = await row.innerText();
     await row.getByRole('switch').first().click(); await ap.confirmButton(/^(Yes|Confirm)$/).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     actual(`Status: ${before.replace(/\s+/g, ' ')} → ${mid.replace(/\s+/g, ' ')} → ${(await row.innerText()).replace(/\s+/g, ' ')}`);
     expect(mid).not.toBe(before);
   });
@@ -180,7 +181,7 @@ test.describe('Sanity › Organization › Attendance Policy', () => {
     const d = await openAdd(page);
     await fill(d, /Policy Name/i, `QA Auto AP Cancel ${stamp()}`);
     await cancel(page);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const open = await dialog(page).isVisible().catch(() => false);
     actual(`Dialog open after Cancel: ${open}; rows ${before} → ${(await tableRows(page)).length}.`);
     expect(open).toBe(false);

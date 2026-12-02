@@ -8,6 +8,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { expected, actual, build } = require('../../utils/testCase');
+const { appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // Pages that must NOT be opened by automation
 const SKIP_PAGES = /timeMachine|billing|completeprofile/i;
@@ -41,8 +42,7 @@ async function visitAllMenuPages(page, roleName) {
     const link = page.locator(`a[href="${href}"]`).first();
     if (await link.isVisible()) await link.click();
     else await page.goto(href, { waitUntil: 'domcontentloaded' });
-    await page.waitForLoadState('networkidle').catch(() => {});
-    await page.waitForTimeout(800);
+    await appReady(page, { idle: 60_000, extra: 800 });   // was networkidle (up to the 150 s navigation timeout) + 0.8 s
     page.off('response', onResponse);
 
     const errorPage = await page.getByText(/Oops|went wrong|page you're looking for doesn't exist/i).count();

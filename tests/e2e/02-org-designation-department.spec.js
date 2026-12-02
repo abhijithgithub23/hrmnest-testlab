@@ -15,6 +15,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { logCleanup } = require('../../utils/timeTravel');
 const { OrgTablePage, MasterListPage } = require('../../pages/OrganizationSetupPages');
+const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-org-desig-dept';
 const KINDS = {
@@ -30,7 +31,7 @@ const listPage = (page, k) => new MasterListPage(page, KINDS[k].item);
 async function openList(page, k) {
   await signIn(page, 'qaAdmin');
   await listPage(page, k).open(KINDS[k].url);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 
 async function openAdd(page, k) {
@@ -48,7 +49,7 @@ async function addRecord(page, k, name, code = '') {
   await fill(d, /Description/i, 'QA Auto');
   if (code) await fill(d, /^Code/i, code);
   const msg = await clickAndRead(d, /^Add$/i);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
   if (row) test.info().annotations.push({ type: 'Created data', description: `${KINDS[k].item} ${name} in QA Auto` });
   return { name, msg, row };
@@ -64,11 +65,11 @@ async function deleteRow(page, name) {
   const list = new OrgTablePage(page);
   const mark = await startToasts(page);
   await (await rowAction(page, name, 'delete')).click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
   const confirm = (await list.alertDialog.innerText().catch(() => 'none')).replace(/\s+/g, ' ');
   await list.confirmButton(/^(Yes|Delete|Confirm|OK)$/i).click().catch(() => {});
   const msg = await toastTexts(page, mark, 20_000);
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   return { msg, confirm, gone: !(await tableRows(page)).some((r) => r.includes(name)) };
 }
 
@@ -85,9 +86,9 @@ async function listLayout(page, k) {
   const list = listPage(page, k);
   const heads = await tableHeaders(page);
   const firstBefore = (await tableRows(page))[0] || '';
-  await list.header(/^\s*Name/).click(); await page.waitForTimeout(1500);
+  await list.header(/^\s*Name/).click(); await pause(page, 1500);
   const afterName = (await tableRows(page))[0] || '';
-  await list.header(/^\s*Code/).click(); await page.waitForTimeout(1500);
+  await list.header(/^\s*Code/).click(); await pause(page, 1500);
   const lastCell = list.firstRowLastCell;
   await lastCell.scrollIntoViewIfNeeded().catch(() => {});
   const icons = await list.iconsIn(lastCell).count();
@@ -98,8 +99,7 @@ async function listLayout(page, k) {
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name); await list.entry(name).click();
-  await page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {});
-  await page.waitForTimeout(2500);
+  await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
 /** Assigns a designation / department to a QA employee on the profile; returns the toast. */
@@ -129,7 +129,7 @@ test.describe('E2E › Organization › Designation', () => {
     const l = await listLayout(page, 'desig');
     // 3. Search
     const box = listPage(page, 'desig').searchBox;
-    await box.fill('QA Auto'); await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.fill('QA Auto'); await box.press('Enter'); await pause(page, 3000);
     const rows = await tableRows(page);
     actual(`Headers ${l.heads.join(' | ')}; first row before/after Name sort "${l.firstBefore.slice(0, 30)}" / "${l.afterName.slice(0, 30)}"; action icons ${l.icons}; pager ${(l.body.match(/\d+ to \d+ of \d+/) || ['none'])[0]}; search "QA Auto" → ${rows.length} rows (${rows.filter((r) => !/QA Auto/i.test(r)).length} not matching).`);
     for (const c of [/Name/, /Description/, /Code/, /No Of Employees/]) expect(l.heads.join(' | ')).toMatch(c);
@@ -156,16 +156,16 @@ test.describe('E2E › Organization › Designation', () => {
     const roleLabel = await page.getByText(/^Role\s*\*?$/).count();
     await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: /Filter/i }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     await page.getByText(/Designation/i).last().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     const onFilter = await page.locator('[cmdk-item], [role=option], label').filter({ hasText: r.name }).count() > 0;
     await page.keyboard.press('Escape');
     const offeredOn = async (item, url) => {
       await openMenu(page, 'Organization', item, url);
       await page.getByRole('button', { name: /Add|Create/i }).first().click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       await page.getByText(/Designation|Role/i).last().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-      await page.waitForTimeout(1200);
+      await pause(page, 1200);
       const ok = await page.locator('[cmdk-item], [role=option], label').filter({ hasText: r.name }).count() > 0;
       await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
       return ok;
@@ -198,7 +198,7 @@ test.describe('E2E › Organization › Designation', () => {
     // 3. Fill and Cancel
     await fill(d, /Description/i, 'QA Auto');
     await listPage(page, 'desig').dialogCancel.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rowsAfter = (await tableRows(page)).length;
     actual(`Empty: "${msg || 'none'}", red ${JSON.stringify(red)}; lengths after 51 typed ${JSON.stringify(lens)}; rows ${rowsBefore} → ${rowsAfter}.`);
     expect(msg).not.toMatch(/Success/i);
@@ -218,7 +218,7 @@ test.describe('E2E › Organization › Designation', () => {
     }
     // 1. Same name, new code
     const dup = await addRecord(page, 'desig', desigA, `QAN${stamp().slice(0, 3)}`);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const count = (await tableRows(page)).filter((r) => r.includes(desigA)).length;
     // 2. New name, same code
     const b = await addRecord(page, 'desig', `QA Auto Desig B ${stamp()}`, desigACode);
@@ -315,7 +315,7 @@ test.describe('E2E › Organization › Department', () => {
     const ph = await deptList.dialogPlaceholder('Enter Department').count();
     await fill(d, KINDS.dept.label, `QA Auto Dept Cancel ${stamp()}`); await fill(d, /Description/i, 'QA Auto');
     await deptList.dialogCancel.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rowsAfterCancel = (await tableRows(page)).length;
     // 4. Add
     const r = await addRecord(page, 'dept', `QA Auto Dept A ${stamp()}`, `QADP${stamp().slice(0, 2)}`);
@@ -346,7 +346,7 @@ test.describe('E2E › Organization › Department', () => {
     let { deptA } = readState(S);
     if (!deptA || !(await tableRows(page)).some((r) => r.includes(deptA))) { deptA = (await addRecord(page, 'dept', `QA Auto Dept A ${stamp()}`)).name; saveState(S, { deptA }); }
     const dup = await addRecord(page, 'dept', deptA);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const count = (await tableRows(page)).filter((r) => r.includes(deptA)).length;
     actual(`Empty: "${msg || 'none'}", red ${JSON.stringify(red)}, POSTs ${posts.length}. Duplicate "${deptA}": "${dup.msg}", rows ${count} (OI-133).`);
     if (count > 1) { failureType('Application defect (to confirm)', 'OI-133: duplicate department name accepted'); logCleanup(`Duplicate department "${deptA}" in QA Auto (deleting needs the tester's yes).`); }

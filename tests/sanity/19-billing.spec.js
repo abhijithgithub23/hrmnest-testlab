@@ -3,11 +3,12 @@
 // View only. Adding or changing a card is never automated.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu } = require('../../utils/sanity');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 async function open(page, item) {
   await signIn(page, 'qaAdmin');
   await openMenu(page, 'Billing', item, `/app/billing/${item.toLowerCase().replace(/\s+/g, '')}`);
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
 }
 
 test.describe('Sanity › Billing', () => {

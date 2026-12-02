@@ -9,6 +9,7 @@ const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, TimesheetListPage, TimesheetEntryForm, dialogOrMain,
 } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-ts';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
@@ -19,7 +20,7 @@ const TIMESHEETS = TimesheetListPage.URL;
 async function open(page, who, item, url) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 test.describe('Sanity › Timesheets', () => {
@@ -87,7 +88,7 @@ test.describe('Sanity › Timesheets', () => {
     await open(page, 'admin', 'Timesheets', TIMESHEETS);
     const list = new TimesheetListPage(page);
     await list.switchToAdminView.click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const row = list.row(NAME(), /Pending/);
     await row.click();
     const msg = await clickAndRead(new TimesheetEntryForm(page).root, /^Approve$/i);

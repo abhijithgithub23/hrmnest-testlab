@@ -18,6 +18,7 @@ const { envKey, employeeFact, needEmployee, orgName } = require('../../config/en
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
@@ -81,7 +82,7 @@ function created(name, what = 'leave type') {
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
-  await page.getByRole('button', { name: /Leave Builder/i }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: /Leave Builder/i }).first(), 120_000);
 }
 
 const policyRow = (page, name) => page.locator('tbody tr').filter({ hasText: name }).first();
@@ -91,7 +92,7 @@ async function searchLP(page, text) {
   const box = page.getByPlaceholder(/Search by Name/i).first();
   await box.fill(text);
   await box.press('Enter');
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return tableRows(page);
 }
 
@@ -112,14 +113,14 @@ async function rowIcon(page, name, which) {
     const n = await icons.count();
     await icons.nth(which === 'delete' ? n - 1 : Math.max(0, n - 2)).click();
   }
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
 /** Opens the read-only view by clicking the type's name. */
 async function openView(page, name) {
   await policyRow(page, name).getByText(name, { exact: true }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
@@ -155,7 +156,7 @@ async function pickSearch(f, label, text, contains = text) {
   const page = f.page();
   await ctl(f, label).click();
   await page.keyboard.type(String(text), { delay: 40 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const o = optionList(page).filter({ hasText: new RegExp(esc(contains), 'i') }).first();
   if (await o.count()) { await o.click(); return true; }
   await closeList(f, label);
@@ -192,7 +193,7 @@ const textOf = async (loc) => squash(await loc.innerText().catch(() => ''));
 /** Opens + Leave Builder (Basic form) and returns the drawer. */
 async function openBuilder(page) {
   await page.getByRole('button', { name: /Leave Builder/i }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
@@ -202,20 +203,20 @@ async function openAdvanced(page) {
   const adv = f.getByText(/^\s*Advanced Leave Builder\s*$/i).first();
   test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (E04).');
   await adv.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
 /** Opens a wizard step by its header. */
 async function step(f, name) {
   await f.getByText(new RegExp(`^\\s*${name}\\s*$`, 'i')).first().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** Next in the wizard. */
 async function next(f) {
   await f.getByRole('button', { name: /^Next$/i }).last().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** Clicks a button and returns the toast text seen afterwards. */
@@ -261,7 +262,7 @@ async function createBasic(page, o) {
 async function addPeriod(f, p = {}, i = 0) {
   const page = f.page();
   await f.getByRole('button', { name: i ? /Add Another Entitlement Period/i : /Add Entitlement Period/i }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await fill(f, /^Count/i, String(p.after ?? 0));
   await pick(f, /^Unit/i, p.afterUnit || 'Day(s)');
   await pick(f, /^(Status|From)/i, p.from || 'Date of Joining');
@@ -287,14 +288,14 @@ async function addPeriod(f, p = {}, i = 0) {
   }
   if (p.deductible) { await tick(f, /Deductible Holidays/i); await pick(f, /All Holidays|Holidays on workdays/i, p.deductible).catch(() => {}); }
   await f.getByRole('button', { name: /^Save$/i }).last().click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
 }
 
 /** Prorate Accrual › Advanced panel: Prorate By and Round to (round: false = unticked, or [mode, unit]). */
 async function prorateAdvanced(f, p) {
   const page = f.page();
   await f.getByText(/^\s*Advanced\s*$/i).last().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const panel = dialog(page);
   if (p.prorateBy) await pick(panel, /Prorate By/i, p.prorateBy).catch(() => {});
   if (p.round === false) await tick(panel, /Round to/i, false);
@@ -350,7 +351,7 @@ async function createAdvanced(page, o) {
 /** Leave Ledger criteria → Generate Ledger. Returns { text, rows, tiles }. */
 async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }) {
   await page.getByRole('button', { name: /^\s*Leave Ledger\s*$/i }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const d = dialog(page);
   await pickSearch(d, /Leave Type/i, type);
   await pickSearch(d, /^Employee/i, employee.split(/\s+/)[0], employee);
@@ -365,8 +366,8 @@ async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }
     }
   }
   await d.getByRole('button', { name: /Generate Ledger/i }).click();
-  await page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first().waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first(), 120_000);
+  await pause(page, 1500);
   const text = squash(await page.locator('main').innerText());
   const num = (label) => { const m = text.match(new RegExp(`${label}\\s*([-+]?\\d+(?:\\.\\d+)?)`, 'i')); return m ? Number(m[1]) : null; };
   return { text, rows: await tableRows(page), tiles: { earned: num('TOTAL EARNED'), used: num('TOTAL USED'), available: num('AVAILABLE BALANCE') } };
@@ -383,7 +384,7 @@ const credits = (lg, re = /Accrual|Opening/i) => lg.rows.filter((r) => re.test(r
 /** The signed-in person's Leave Balance text around a type ('' when absent). */
 async function balanceOf(page, type) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   const t = squash(await page.locator('main').innerText());
   const i = t.indexOf(type);
   return i < 0 ? '' : t.slice(i, i + type.length + 80);
@@ -394,7 +395,7 @@ async function offeredTypes(page) {
   const apply = new ApplyLeavePage(page);
   await apply.open();
   await apply.leaveType.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const types = (await optionList(page).allInnerTexts()).map(squash);
   await page.getByText(/^\s*Apply Leave\s*$/i).first().click({ force: true }).catch(() => {});
   return types;
@@ -787,7 +788,7 @@ test.describe('E2E › Organization › Leave Policy › Entitlement engine B9.4
     const zero = lg.rows.filter((r) => /Accrual/i.test(r) && /\+?\s?0\.00?\b/.test(r));
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const visible = (await tableRows(page)).some((r) => r.includes(o.name));
     actual(`Zero accrual rows ${zero.join(' / ') || 'none'}; type visible on Leave Balance ${visible}.`);
     expect(zero.length).toBeGreaterThan(0);

@@ -14,6 +14,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { logCleanup } = require('../../utils/timeTravel');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
 const { employeeFact, orgName } = require('../../config/environments');
+const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -35,8 +36,7 @@ const scaleOf = (t) => Number((String(t).match(/scale\(([\d.]+)\)/) || [])[1] ||
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name); await list.entry(name).click();
-  await page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {});
-  await page.waitForTimeout(2500);
+  await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
 test.describe('E2E › Organization › Structure', () => {
@@ -59,7 +59,7 @@ test.describe('E2E › Organization › Structure', () => {
     const heading = st.heading;
     const icons = await heading.locator('xpath=following::*[name()="svg"][position()<=2]').count();
     await heading.locator('xpath=following::*[name()="svg"][2]').click().catch(() => {});
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     actual(`Nodes ${n}; controls ${ctrls}; mini-map ${mini}; controls at ${cbox ? `${Math.round(cbox.x)},${Math.round(cbox.y)}` : 'n/a'}, mini-map at ${mbox ? `${Math.round(mbox.x)},${Math.round(mbox.y)}` : 'n/a'} in canvas ${box ? `${Math.round(box.width)}×${Math.round(box.height)}` : 'n/a'}; header icons ${icons}; Oops ×${oops}.`);
     expect(n).toBeGreaterThan(0);
     expect(ctrls).toBe(4);
@@ -87,7 +87,7 @@ test.describe('E2E › Organization › Structure', () => {
     // 3. Click the card
     const before = await nodes(page).count();
     await card.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const after = await nodes(page).count();
     // 2. Employee record
     await openEmployee(page, emp);
@@ -180,7 +180,7 @@ test.describe('E2E › Organization › Structure', () => {
     const status = new LeaveStatusPage(page); await status.open();
     const row = (await page.locator('tbody tr').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.locator('tbody tr').first().click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const detail = (await page.locator('[role=dialog], main').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     // Cancel the QA leave
     await page.getByRole('button', { name: /^Cancel( Leave)?$/i }).first().click().catch(() => {});
@@ -202,7 +202,7 @@ test.describe('E2E › Organization › Structure', () => {
     // 1. Click "⋯"
     const dots = st.nodeMenuButton(card);
     await dots.click().catch(() => card.locator('button, svg').last().click());
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     // 2. Record items
     const items = await st.nodeMenuItems.allInnerTexts();
     await test.info().attach('structure-node-menu', { body: await page.screenshot(), contentType: 'image/png' });

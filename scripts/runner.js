@@ -26,6 +26,7 @@ const { spawn, execFileSync } = require('child_process');
 const rc = require('../server/runnerCrypto');
 const { installedBrowsers } = require('../server/browsers');
 const { onlyTesterLogins } = require('../server/runLogins');
+const { writeSummaryFromLive } = require('../server/stoppedSummary');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG = process.env.TESTLAB_RUNNER_CONFIG || path.join(ROOT, 'data', 'runner.json');
@@ -173,7 +174,7 @@ function startJob(m) {
     fs.writeFileSync(f, JSON.stringify(m.stepCases, null, 2));
     env.STEP_CASES_FILE = f;
   }
-  const job = { runId: m.runId, dir, token: env.TESTLAB_RUN_TOKEN || '', lines: [], queue: Promise.resolve(), uploaded: new Map() };
+  const job = { runId: m.runId, dir, token: env.TESTLAB_RUN_TOKEN || '', lines: [], queue: Promise.resolve(), uploaded: new Map(), started: new Date().toISOString() };
   jobs.set(m.runId, job);
   if (job.token) byToken.set(job.token, job);
   say(`▶ ${m.label || m.runId}: starting here (the browser opens on this computer).`);
@@ -194,6 +195,10 @@ function startJob(m) {
     try { fs.writeFileSync(path.join(dir, '.job.json'), JSON.stringify({ runId: m.runId, label: m.label, code, ended: new Date().toISOString() })); } catch { /* kept below */ }
     say(`■ ${m.label || m.runId}: ended (${code === 0 ? 'passed' : 'with failures or stopped'}). Sending the results …`);
     await job.queue.catch(() => {});
+    // stopped on Windows (no real signals: Playwright ends before its summary) or ended by an error: the summary is
+    // made from the results so far (live.json), so the run still ends in Test Lab with what it did
+    if (writeSummaryFromLive(dir, job.stopping ? 'Stopped from Test Lab: the summary was made from the results so far.' : `Playwright ended (code ${code}) without writing its summary: the summary was made from the results so far.`,
+      { environment: m.envKey, phase: m.label, started: job.started })) say(`  ${m.label || m.runId}: no summary from Playwright — made one from the results so far.`);
     try {
       await sendAll(m.runId, dir, code, '', job.uploaded);   // screenshots / recordings sent during the run are not sent twice
       fs.rmSync(dir, { recursive: true, force: true });   // the shared Test Lab has it all (traces included)
@@ -226,6 +231,7 @@ async function sendLeftovers() {
     if (!d.isDirectory() || jobs.has(d.name)) continue;
     const dir = path.join(RUNS_DIR, d.name);
     let info = {}; try { info = JSON.parse(fs.readFileSync(path.join(dir, '.job.json'), 'utf8')); } catch { /* unknown */ }
+    writeSummaryFromLive(dir, 'This computer was closed during the run: the summary was made from the results so far.', { phase: info.label, started: info.started });
     try {
       await sendAll(d.name, dir, info.code ?? null, info.code === undefined ? 'This computer was closed during the run; it sent what it had when it came back.' : '');
       fs.rmSync(dir, { recursive: true, force: true });

@@ -13,6 +13,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, pickDate, dayLabel, listFormat, isWeekday } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { employeeFact, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
@@ -74,8 +75,8 @@ test.describe('Sanity › Attendance', () => {
     const { LoginPage } = require('../../pages/LoginPage');
     const login = new LoginPage(page); await login.open();
     await login.login(process.env.SANITY_SIGNUP_USER, process.env.SANITY_SIGNUP_PASSWORD);
-    await page.waitForTimeout(5000);
-    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await pause(page, 5000);
+    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const text = await page.locator('body').innerText();
     actual(`Address ${new URL(page.url()).pathname}; message: ${(text.match(/Unable to identify[^\n]*/) || ['none'])[0]}`);
     expect(text).toMatch(/Unable to identify employee|Complete your profile/i);
@@ -91,13 +92,13 @@ test.describe('Sanity › Attendance', () => {
     const sub = await toastTexts(page, m, 30_000);
     test.info().annotations.push({ type: 'Created data', description: `Casual Leave today (${listFormat(today())}) for ${NAME()}, approved` });
     await signIn(page, 'admin');
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     await ls.row(listFormat(today())).click();
     const dlg = page.locator('[role=dialog]').last();
     await dlg.getByRole('button', { name: 'Approve', exact: true }).click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Approve|Yes|Confirm)$/ }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
     const disabled = await ci.checkInButton.isDisabled();
@@ -118,7 +119,7 @@ test.describe('Sanity › Attendance', () => {
     expected('From*/To* required; nothing loads.');
     await signIn(page, 'admin');
     const s = new AttendanceStatusPage(page); await s.open();
-    await s.filterButton.click(); await page.waitForTimeout(2500);
+    await s.filterButton.click(); await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const red = await page.locator('main button, main input').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
     actual(`Filter without dates: ${rows.length} rows; ${red} field(s) marked.`);
@@ -151,7 +152,7 @@ test.describe('Sanity › Attendance', () => {
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), addDays(today(), -14));
     await pickDate(page, page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).nth(1), today());
-    await s.filterButton.click(); await page.waitForTimeout(4000);
+    await s.filterButton.click(); await pause(page, 4000);
     const hours = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => { const c = r.querySelectorAll('td'); return (c[c.length - 1] || {}).innerText || ''; }).map((t) => t.trim()));
     const known = /^(Updating|\d{1,2}:\d{2}|-|Missing punch|Weekend|Holiday|Unapproved leave|.*Leave.*|No data found!?)$/i;
     const unknown = [...new Set(hours.filter((h) => !known.test(h)))];
@@ -166,9 +167,9 @@ test.describe('Sanity › Attendance', () => {
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), addDays(today(), -14));
     await pickDate(page, page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).nth(1), today());
-    await s.filterButton.click(); await page.waitForTimeout(4000);
+    await s.filterButton.click(); await pause(page, 4000);
     const names = async () => page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => (r.querySelectorAll('td')[2] || {}).innerText || ''));
-    await page.locator('thead th').filter({ hasText: /Employee Name/i }).first().click(); await page.waitForTimeout(2000);
+    await page.locator('thead th').filter({ hasText: /Employee Name/i }).first().click(); await pause(page, 2000);
     const a = await names();
     const sorted = [...a].sort((x, y) => x.localeCompare(y));
     const desc = [...sorted].reverse();
@@ -214,9 +215,9 @@ test.describe('Sanity › Attendance', () => {
     let day;
     const unapproved = async () => {                                     // Leave Status › Admin View, Unapproved rows of the day
       await signIn(page, 'admin');
-      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
       return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
     };
     const { result } = await crossBranchMidnight(page, {

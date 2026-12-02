@@ -8,6 +8,7 @@ const { test, expect, expected, actual, signIn, seeTexts, needsYes } = require('
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 test.describe('Sanity › Login / Session', () => {
 
@@ -39,7 +40,7 @@ test.describe('Sanity › Login / Session', () => {
     page.on('request', (r) => { if (/\/v4\/login/.test(r.url())) sent = true; });
     await login.usernameInput.fill(''); await login.passwordInput.fill('');
     await login.loginButton.click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await expect(login.usernameInput).toBeVisible();
     actual(`Stayed on Login; login request sent: ${sent ? 'YES' : 'no'}.`);
     expect(sent, 'no login request with empty fields').toBe(false);
@@ -63,7 +64,7 @@ test.describe('Sanity › Login / Session', () => {
     const login = new LoginPage(page);
     await login.open();
     await login.forgotPasswordLink.click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const fields = await page.locator('input').evaluateAll((i) => i.map((x) => x.placeholder || x.name || x.type));
     const buttons = await page.getByRole('button').allInnerTexts();
     actual(`Address ${page.url()}; inputs: ${fields.join(', ') || 'none'}; buttons: ${buttons.map((b) => b.trim()).filter(Boolean).join(', ')}. Not submitted.`);
@@ -100,7 +101,7 @@ test.describe('Sanity › Login / Session', () => {
     await expect(page.getByText(/Complete your profile to continue/i).first()).toBeVisible({ timeout: 120_000 });
     const landed = [];
     for (const route of ['/app/dashboard', '/app/attendance/status']) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 3000);
       landed.push(`${route} → ${new URL(page.url()).pathname}`);
     }
     actual(landed.join('; '));

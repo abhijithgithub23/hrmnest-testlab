@@ -13,6 +13,7 @@ const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, CategoryPage } = require('../../pages/AssetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const VIEW = '/app/assetmanagement/viewassets';
 const CATEGORY = '/app/assetmanagement/category';
@@ -89,10 +90,10 @@ test.describe('E2E › Asset Management › View Assets', () => {
     for (let i = 0; i < await rows.count(); i++) counts.push(await view.rowIcons(rows.nth(i)).count());
     const bins = await view.deleteIcons.count();
     // 3. Each icon opens its dialog
-    await view.rowIcons(rows.first()).nth(0).click(); await page.waitForTimeout(1500);
+    await view.rowIcons(rows.first()).nth(0).click(); await pause(page, 1500);
     const qrText = (await view.dialog.innerText().catch(() => '')).replace(/\s+/g, ' ');
-    await page.mouse.click(5, 5); await page.waitForTimeout(1000);
-    await view.rowIcons(rows.first()).nth(1).click(); await page.waitForTimeout(1500);
+    await page.mouse.click(5, 5); await pause(page, 1000);
+    await view.rowIcons(rows.first()).nth(1).click(); await pause(page, 1500);
     const editText = (await view.dialog.innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Icons per row: ${counts.join(', ')}; delete icons ${bins}; first icon opened "${qrText.slice(0, 60)}"; second opened "${editText.slice(0, 60)}".`);
     for (const c of counts) expect(c).toBe(2);
@@ -110,9 +111,9 @@ test.describe('E2E › Asset Management › View Assets', () => {
     const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
     const results = [];
     for (const name of ['Asset ID', 'Category', 'Serial No.', 'Device Brand', 'Device Model']) {
-      await view.header(name).click(); await page.waitForTimeout(1500);
+      await view.header(name).click(); await pause(page, 1500);
       const asc = await columnValues(page, name.replace('.', '\\.'));
-      await view.header(name).click(); await page.waitForTimeout(1500);
+      await view.header(name).click(); await pause(page, 1500);
       const desc = await columnValues(page, name.replace('.', '\\.'));
       results.push({ name, asc: JSON.stringify(asc) === JSON.stringify([...asc].sort(cmp)), desc: JSON.stringify(desc) === JSON.stringify([...desc].sort(cmp).reverse()) });
     }
@@ -120,7 +121,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
     const unsortable = [];
     for (const name of ['Assigned Employee', 'Status']) {
       const before = await columnValues(page, 'Asset ID');
-      await view.header(name).click(); await page.waitForTimeout(1500);
+      await view.header(name).click(); await pause(page, 1500);
       unsortable.push({ name, same: JSON.stringify(before) === JSON.stringify(await columnValues(page, 'Asset ID')) });
     }
     actual(results.map((r) => `${r.name}: asc ${r.asc}, desc ${r.desc}`).concat(unsortable.map((u) => `${u.name} click changed order: ${!u.same}`)).join('; '));
@@ -131,7 +132,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
   test('E2E-AST-004 Default list order = newest first, not sorted by Asset ID @e2e @assets @prod-safe', async ({ page }) => {
     expected('With no sort clicked, the newest asset is listed first; the list is not sorted by Asset ID.');
     await openAssets(page);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const ids = (await columnValues(page, 'Asset ID')).filter((v) => v && !/No data/i.test(v));
     test.skip(ids.length < 3, 'Test data: needs QA assets added in mixed category order (E2E-AST-012 / 024).');
     // Newest = the highest number in the newest-created series; compare with the API order when shown
@@ -165,7 +166,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
     test.skip(new Set(all.map((r) => col(r, /^Category$/i))).size < 2, 'Test data: needs ≥2 QA assets in different categories / statuses.');
     // 1. Click the filter (funnel) icon
     await view.filterIcon.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const panel = view.filterPanel;
     // 2. Record every field and option
     const fields = (await panel.innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -174,12 +175,12 @@ test.describe('E2E › Asset Management › View Assets', () => {
     await view.filterFirstField.click().catch(() => {});
     await view.options.filter({ hasText: cat }).first().click().catch(() => {});
     await view.filterApplyButton.click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const filtered = await rowsAsObjects(page);
     // 4. Combine two fields: recorded only (field list unknown, OI-557)
     // 5. Clear
     await view.clearOrResetButton.click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const cleared = await rowsAsObjects(page);
     actual(`Filter fields: "${fields.slice(0, 300)}"; filter Category="${cat}": ${filtered.length} row(s) (categories ${[...new Set(filtered.map((r) => col(r, /^Category$/i)))].join(', ')}); after clear ${cleared.length} of ${all.length}.`);
     expect(fields.length, 'filter panel opened').toBeGreaterThan(0);
@@ -238,7 +239,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
     await signInWith(page, 'ASSET_MANAGER');
     const seen = [];
     for (const [group, item, url, button] of [['Asset Management', 'View Assets', VIEW, /Add Asset/i], ['Asset Management', 'Category', CATEGORY, /^\s*\+?\s*Category\s*$/i], ['Asset Management', 'Vendors', VENDORS, /^\s*\+?\s*Vendor\s*$/i], ['Reports', 'Asset Report', ASSET_REPORT, /Download Report/i]]) {
-      await openMenu(page, group, item, url); await page.waitForTimeout(3000);
+      await openMenu(page, group, item, url); await pause(page, 3000);
       seen.push({ item, url: page.url(), button: await page.getByRole('button', { name: button }).count() });
     }
     // 3. Try Reports › Employee Report
@@ -269,7 +270,7 @@ test.describe('E2E › Asset Management › View Assets', () => {
     const clear = view.clearButton;
     const clearShown = await clear.isVisible().catch(() => false);
     // 3. Clear
-    if (clearShown) { await clear.click(); await page.waitForTimeout(3000); }
+    if (clearShown) { await clear.click(); await pause(page, 3000); }
     const after = (await rowsAsObjects(page)).length;
     actual(`URL ${page.url()}; Instock ${instock}; filtered rows ${filtered.length} (${filtered.map((r) => `${col(r, /^Category$/i)}/${col(r, /^Status$/i)}`).join(', ')}); Clear shown ${clearShown}; after Clear ${after} of ${allCount}.`);
     expect(page.url()).toContain('viewassets');

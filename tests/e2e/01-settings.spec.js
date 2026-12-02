@@ -14,6 +14,7 @@ const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { envKey, env, employeeFact, orgName } = require('../../config/environments');
 const { addDays, isWeekday, pickDate } = require('../../utils/datePicker');
 const { withTravel, travelTo, stopTravel, openTimeMachine, logCleanup } = require('../../utils/timeTravel');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -48,14 +49,14 @@ async function sidebarTree(page) {
 }
 
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
   return !page.url().toLowerCase().includes(route.toLowerCase()) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
 /** Leave Balance table as "type: balance" text of the signed-in user. */
 async function balances(page) {
   await page.goto('/app/leave/leavebalance', { waitUntil: 'domcontentloaded' });
-  await page.locator('tbody tr').first().waitFor({ timeout: 60_000 }).catch(() => {});
+  await waitOrGiveUp(page.locator('tbody tr').first(), 60_000);
   return (await tableRows(page)).join(' | ');
 }
 
@@ -109,7 +110,7 @@ test.describe('E2E › Settings and Time Machine', () => {
     const popup = page.context().waitForEvent('page', { timeout: 10_000 }).catch(() => null);
     await page.getByRole('button', { name: /^Connect$/i }).click();
     const external = await popup;
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     // 2. Record each step / field / message (OI-070)
     const dlg = page.locator('[role=dialog]').last();
     const fields = await dlg.locator('label, input, button').evaluateAll((els) => els.map((e) => e.innerText || e.placeholder || e.getAttribute('aria-label') || '').map((s) => s.trim()).filter(Boolean)).catch(() => []);
@@ -209,7 +210,7 @@ test.describe('E2E › Settings and Time Machine', () => {
           reads.push({ mark, emp: await balances(page), qa: await balances(qa) });
         }
         // 4. Leave Ledger Current Date and CheckIn date line
-        await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+        await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
         const today = new Date();
         const checkInReal = (await bodyText(page)).includes(String(today.getDate())) && !(await bodyText(page)).includes(firstOfNextMonth().toDateString());
         actual(`Message "${msg || 'none'}" after ~${seconds}s; ${orgName()} balances changed at ${reads.filter((r) => r.emp !== empBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; QA Auto changed at ${reads.filter((r) => r.qa !== qaBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; CheckIn date real ${checkInReal}.`);
@@ -283,14 +284,14 @@ test.describe('E2E › Settings and Time Machine', () => {
       await apply.chooseDates(d);
       await apply.reason.fill(reason);
       await apply.submit();
-      await page.waitForTimeout(4000);
+      await pause(page, 4000);
       test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_LABEL()} applied during travel (${orgName()})` });
       await signIn(page, 'admin');
     });
     // 1. Switch OFF (done by withTravel) — 2. Leave Balance and the QA leave
     await signIn(page, 'employee');
     const after = await balances(page);
-    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const leaveRow = (await tableRows(page)).find((r) => r.includes(reason)) || '';
     actual(`Balances during travel "${during.slice(0, 120)}"; after OFF "${after.slice(0, 120)}"; QA leave row "${leaveRow.slice(0, 120)}".`);
     expect(after).toBe(during);

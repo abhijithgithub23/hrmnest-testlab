@@ -4,6 +4,7 @@
 // is available with the icon next to the filter.
 // ------------------------------------------------------------------
 const { expect } = require('@playwright/test');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 class EmployeeListPage {
   /** @param {import('@playwright/test').Page} page */
@@ -21,7 +22,7 @@ class EmployeeListPage {
   async searchFor(name) {
     await this.search.fill(name);
     await this.search.press('Enter');
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
   }
 
   /** The card (or row) that contains this text. */

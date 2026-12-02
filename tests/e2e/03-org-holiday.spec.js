@@ -24,6 +24,7 @@ const { hasAccount, employeeFact, needEmployee, envKey } = require('../../config
 const { withTravel, logCleanup } = require('../../utils/timeTravel');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const ROUTE = '/app/organization/holidaypolicy';
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
@@ -45,8 +46,8 @@ async function openHoliday(page, who = readWho()) {
   await signIn(page, who);
   const hol = new HolidayPolicyPage(page);
   await hol.open();
-  await hol.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(hol.addButton, 120_000);
+  await pause(page, 1500);
 }
 
 async function openTab(page, name) {
@@ -69,7 +70,7 @@ async function addHoliday(page, { name, date, type = 'Holiday', branches = [QA_B
   await choose(d, /Holiday Type/i, type);
   for (const b of branches) await choose(d, /^Branch/i, b).catch(() => {});
   const msg = await clickAndRead(d, /^(Add|Save)$/i);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   if (await d.isVisible().catch(() => false)) await hol.cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
   if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Holiday "${name}" ${type} on ${date.toDateString()} (${branches.join(', ')}, QA Auto)` });
   return msg;
@@ -99,7 +100,7 @@ async function rowIcon(page, name, which = 'first') {
 
 /** Dashboard "Holidays This Month" number for the signed-in user. */
 async function holidaysThisMonth(page) {
-  await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+  await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
   const t = (await page.getByText(/Holidays This Month/i).first().locator('xpath=..').innerText().catch(() => '')).replace(/\s+/g, ' ');
   return Number((t.match(/(\d+)/) || [0, NaN])[1]);
 }
@@ -129,9 +130,9 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const rows = await tableRows(page);
     test.skip(!rows.filter((r) => !/No data/i.test(r)).length, 'Test data: no company holiday in this organisation.');
     const names = async () => hol.firstColumnCells.allInnerTexts();
-    await hol.header('Name').click(); await page.waitForTimeout(1200);
+    await hol.header('Name').click(); await pause(page, 1200);
     const asc = await names();
-    await hol.header('Name').click(); await page.waitForTimeout(1200);
+    await hol.header('Name').click(); await pause(page, 1200);
     const desc = await names();
     const cell = hol.lastCell(hol.rows.first());
     await cell.scrollIntoViewIfNeeded().catch(() => {});
@@ -161,7 +162,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const panel = hol.filterPanel;
     await choose(panel, /Branch/i, QA_BRANCH).catch(() => {});
     await hol.applyButton(panel).click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const filtered = await tableRows(page);
     let branchesOfFirst = '';
     if (filtered.length && !/No data/i.test(filtered[0])) {
@@ -172,8 +173,8 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     await openTab(page, 'Optional Holidays');
     const optFiltered = (await tableRows(page)).length;
     await openTab(page, 'Company Holidays');
-    await hol.clearButton.click().catch(async () => { await page.reload(); await page.waitForTimeout(4000); });
-    await page.waitForTimeout(2500);
+    await hol.clearButton.click().catch(async () => { await page.reload(); await pause(page, 4000); });
+    await pause(page, 2500);
     const cleared = (await tableRows(page)).length;
     actual(`Rows all ${all}, filtered ${filtered.length} (first row branches "${branchesOfFirst}"), optional tab ${optFiltered}, cleared ${cleared}.`);
     expect(filtered.length).toBeLessThanOrEqual(all);
@@ -185,7 +186,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     expected('Optional Holidays tab shows "No data found!" when the organisation has no optional holidays.');
     const user = process.env.E2E_EMPTY_ORG_USER; const pass = process.env.E2E_EMPTY_ORG_PASSWORD;
     const hol = new HolidayPolicyPage(page);
-    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await page.waitForTimeout(6000); await hol.open(); } else await openHoliday(page, 'qaAdmin');
+    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await pause(page, 6000); await hol.open(); } else await openHoliday(page, 'qaAdmin');
     await openTab(page, 'Optional Holidays');
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     test.skip(rows.length > 0, 'Test data: the organisation has optional holidays; set E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD.');
@@ -227,7 +228,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const after = await holidaysThisMonth(page);
     let other = null;
     const ou = process.env.E2E_OTHER_BRANCH_USER; const op = process.env.E2E_OTHER_BRANCH_PASSWORD;
-    if (ou && op) { const l = new LoginPage(page); await page.evaluate(() => localStorage.clear()).catch(() => {}); await page.context().clearCookies(); await l.open(); await l.login(ou, op); await page.waitForTimeout(6000); other = await holidaysThisMonth(page); }
+    if (ou && op) { const l = new LoginPage(page); await page.evaluate(() => localStorage.clear()).catch(() => {}); await page.context().clearCookies(); await l.open(); await l.login(ou, op); await pause(page, 6000); other = await holidaysThisMonth(page); }
     actual(`Holidays This Month before ${before}, after adding company + optional on ${D.toDateString()} ("${added.co}" / "${added.op}") ${after}; other-branch user ${other ?? 'not checked (E2E_OTHER_BRANCH_USER)'}.`);
     if (!prod) expect(after - before, 'company +1, optional not counted').toBe(1);
     else expect(Number.isNaN(before)).toBe(false);
@@ -252,7 +253,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const D = isoDate(day);
     await signIn(page, 'admin');
     await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leavecalendar');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const title = `${D.toLocaleString('en-US', { month: 'long' })} ${D.getFullYear()}`;
     for (let i = 0; i < 12 && !(await page.getByText(title, { exact: true }).count()); i++) { await page.getByRole('button', { name: /Next/i }).first().click().catch(() => {}); await page.waitForTimeout(2000); }
     const marks = await page.getByText(/Holiday/i).count();
@@ -345,7 +346,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     await openHoliday(page, 'admin');
     await rowIcon(page, `QA Auto Deduct ${s}`, 'last');
     await new HolidayPolicyPage(page).confirmButton(/^(Remove|Yes|Delete|Confirm)$/i).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const b3 = await readBalance();
     logCleanup(`QA holidays "QA Auto Deduct ${s}" (removed) / "QA Auto DeductOpt ${s}" (kept) on ${BR} (E2E-ORGP-085) — remove the optional one.`);
     actual(`${lt} balance: start ${b0}; after company holiday ${D.toDateString()} ("${coMsg}") ${b1}; after optional ("${opMsg}") ${b2}; after removing the company holiday ${b3}.`);
@@ -438,7 +439,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const d = await openAdd(page);
     const mark = await startToasts(page);
     await hol.saveButton(d).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const red = await redFields(d);
     const msgs = (await d.innerText()).match(/[^\n]*required[^\n]*/gi) || [];
     const toasts = await toastTexts(page, mark, 3000);
@@ -491,13 +492,13 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const pre = { name: await field(d, /Holiday Policy Name/i).inputValue().catch(() => ''), branch: (await field(d, /^Branch/i).locator('xpath=ancestor::div[1]').innerText().catch(() => '')).replace(/\s+/g, ' ') };
     const hol = new HolidayPolicyPage(page);
     await fill(d, /Holiday Policy Name/i, `${name} X`);
-    await hol.cancelButton(d).click(); await page.waitForTimeout(1000);
+    await hol.cancelButton(d).click(); await pause(page, 1000);
     const cancelled = (await allRows(page)).some((r) => r.includes(`${name} X`));
     await rowIcon(page, name, 'first');
     d = dialog(page);
     await pickDate(page, hol.datePicker(d), addDays(D, 1));
     const msg = await clickAndRead(d, /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const row = (await allRows(page)).find((r) => r.includes(name)) || '';
     actual(`Prefilled ${JSON.stringify(pre)}; Cancel saved ${cancelled}. Update "${msg}"; row "${row}".`);
     expect(pre.name).toContain(name);
@@ -545,7 +546,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const mark = await startToasts(page);
     await new HolidayPolicyPage(page).confirmButton(/^(Remove|Yes|Delete|Confirm)$/i).click().catch(() => {});
     const msg = await toastTexts(page, mark, 20_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const still = (await allRows(page)).some((r) => r.includes(name));
     const dash1 = await holidaysThisMonth(page);
     actual(`Confirmation "${confirm}"; message "${msg}"; still listed ${still}; Dashboard ${dash0} → ${dash1} (date ${D.toDateString()}).`);

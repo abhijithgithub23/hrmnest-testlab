@@ -13,6 +13,7 @@ const { SignUpPage } = require('../../pages/SignUpPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount, env } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -38,7 +39,7 @@ async function signInWith(page, { user, password }) {
   await login.open();
   await login.login(user, password);
   await page.waitForURL(/dashboard|completeprofile/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** True when the Login form is on screen. */
@@ -53,7 +54,7 @@ async function loginAttempt(page, user, password) {
   const mark = await startToasts(page);
   await login.login(user, password);
   const msg = await toastTexts(page, mark, 20_000, /Login Failed|Invalid|disabled|inactive|error/i);
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return { msg, onDashboard: /dashboard/.test(page.url()), stillLogin: await login.usernameInput.isVisible().catch(() => false) };
 }
 
@@ -122,7 +123,7 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     // 1–2. Both empty, click Login
     const mark = await startToasts(page);
     await login.loginButton.click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const msg = await toastTexts(page, mark, 3000);
     const red = await redFields(page.locator('form').first().or(page.locator('body')).first());
     actual(`Red fields: ${red}; message "${msg || 'none'}"; still on login: ${await login.usernameInput.isVisible()}; successful login calls: ${okLogin.length}.`);
@@ -264,7 +265,7 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     await login.signUpLink.click();
     const su = new SignUpPage(page);
     await su.companyName.waitFor({ timeout: 30_000 });
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const placeholders = await page.locator('input').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => `${e.placeholder}|${e.type}|${e.required}`));
     const text = await mainText(page);
     const pw = placeholders.filter((p) => /\|password\|/.test(p)).length;
@@ -413,7 +414,7 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     // 4. Typed addresses
     const typed = [];
     for (const route of ['/app/dashboard', '/app/organization/branch']) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       typed.push(`${route} → ${new URL(page.url()).pathname}`);
     }
     actual(`Landed ${path}; banner ${/Complete your profile to continue/i.test(text)}; sidebar links ${navLinks}; tabs ${present.join(', ')}; responding ${responds.join(', ') || 'none read'}; ${typed.join('; ')}.`);
@@ -436,18 +437,18 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
       // 1. Open the list
       const combo = page.getByText(m, { exact: true }).first().locator('xpath=following::*[@role="combobox" or self::button][1]');
       await combo.click().catch(() => {});
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
       const empty = await page.getByText(/No data/i).filter({ visible: true }).count();
       // 2. + Add New, create "QA Auto <master>", save
       await page.getByText(/\+?\s*Add New/i).filter({ visible: true }).first().click().catch(() => {});
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const name = `QA Auto ${m}`;
       const formInput = page.locator('[role=dialog] input[type=text], [role=dialog] input:not([type])').first();
       await formInput.fill(name).catch(() => {});
       const mark = await startToasts(page);
       await page.locator('[role=dialog]').last().getByRole('button', { name: /^(Add|Save|Create|Submit)$/i }).last().click().catch(() => {});
       const msg = await toastTexts(page, mark, 30_000, /Success|Error|exists|required/i);
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const selected = (await combo.innerText().catch(() => '')).includes(name);
       results.push({ m, empty: empty > 0, msg, selected });
     }
@@ -517,12 +518,12 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     mark = await startToasts(page);
     await save().click();
     const msg3 = await toastTexts(page, mark, 60_000, /Success|Error|required/i);
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const afterSave = new URL(page.url()).pathname;
     const navLinks = await page.locator('nav a, aside a').count();
     // 4. Reload once (OI-011)
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const loggedOut = await loginShown(page, 5000);
     // 5. Three menu pages
     const opened = [];
@@ -546,13 +547,13 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
 /** Leave balances (Leave Balance table text) and roles (Basic tab chips via View Profile) of the signed-in user. */
 async function balancesAndRoles(page) {
   await page.goto('/app/leave/leavebalance', { waitUntil: 'domcontentloaded' });
-  await page.locator('tbody tr').first().waitFor({ timeout: 60_000 }).catch(() => {});
+  await waitOrGiveUp(page.locator('tbody tr').first(), 60_000);
   const balances = (await page.locator('tbody').innerText().catch(() => '')).replace(/\s+/g, ' ');
   await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
   await new DashboardPage(page).waitUntilLoaded().catch(() => {});
   await page.locator('header, [class*="topbar" i]').first().locator('svg').last().click().catch(() => {});
   await page.getByText('View Profile', { exact: true }).first().click().catch(() => {});
-  await page.waitForTimeout(5000);
+  await pause(page, 5000);
   const roles = (await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
   return { balances, roles };
 }
@@ -566,5 +567,5 @@ async function setEmployeeEnabled(page, name, enable) {
   await list.searchFor(name);
   await list.entry(name).locator('xpath=ancestor::div[3]').getByRole('switch').first().click();
   await page.getByRole('button', { name: /^(Yes|Confirm|Disable|Enable)$/ }).last().click().catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }

@@ -13,6 +13,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 
@@ -37,13 +38,13 @@ const mainText = async (page) => (await page.locator('main').innerText().catch((
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   if (tab) await selectTab(page, tab);
 }
 
 async function selectTab(page, tab) {
   await page.locator('main').getByText(tab, { exact: true }).first().click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** "1 to N of T" → { from, to, total } (nulls when no pager). */
@@ -52,7 +53,7 @@ async function pager(page) {
   return m ? { from: +m[1], to: +m[2], total: +m[3] } : { from: null, to: null, total: null };
 }
 
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 
 /** The card (a few levels above the name) of an employee on the list. */
 function cardOf(page, name) {
@@ -85,9 +86,9 @@ async function openSeparation(page, name, tab = null) {
   await openList(page, tab); await search(page, name);
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   await page.locator('main').getByText('Separation', { exact: true }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 
 /** Terminate Employee with Reason / date / Notes and Submit; returns the toast text. */
@@ -162,7 +163,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     // 3. Open the pencil and compare with the Basic tab
     await pencil(card).click();
     await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const form = new AddEmployeePage(page);
     const rec = {};
     for (const f of ['Branch', 'Designation', 'Department']) rec[f] = (await (await form.dropdown(f)).innerText().catch(() => '')).trim();
@@ -191,13 +192,13 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     await page.waitForURL(/activeemployee\/addemployee/, { timeout: 120_000 }).catch(() => {});
     const addUrl = page.url();
     const addTitle = await page.getByText('Add Employee Profile').first().isVisible({ timeout: 60_000 }).catch(() => false);
-    await page.goBack(); await page.waitForTimeout(3000);
+    await page.goBack(); await pause(page, 3000);
     // 4. + Add Employee › Upload CSV → close without uploading
     await page.getByRole('button', { name: /Add Employee/ }).first().click();
     await page.getByRole('menuitem', { name: /Upload CSV/i }).click();
     const dlg = page.locator('[role=dialog]').last();
     const dlgTitle = await dlg.getByText('Upload Employee Profile').first().isVisible({ timeout: 30_000 }).catch(() => false);
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1500);
+    await page.keyboard.press('Escape'); await pause(page, 1500);
     const after = await pager(page);
     actual(`Menu items: ${items.join(' · ')}; Add Employee → ${addUrl} (title ${addTitle ? 'shown' : 'missing'}); Upload CSV dialog title ${dlgTitle ? 'shown' : 'missing'}; list total ${before.total} → ${after.total}.`);
     expect(items).toEqual(['Add Employee', 'Upload CSV']);
@@ -236,10 +237,10 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     test.skip((full.total || 0) < 3, 'Test data: needs at least 3 employees.');
     const box = page.getByPlaceholder(/Search by Name/i);
     // 1. Type the full name, no Enter
-    await box.fill(name); await page.waitForTimeout(2500);
+    await box.fill(name); await pause(page, 2500);
     const noEnter = await pager(page);
     // 2. Press Enter
-    await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.press('Enter'); await pause(page, 3000);
     const hit = await pager(page);
     const hitText = await mainText(page);
     // 3. Partial name, upper / lower case
@@ -290,7 +291,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     let next = null;
     if (p.total > p.to) {
       await page.locator('main').getByRole('button', { name: /next|›|>/i }).last().click().catch(() => {});
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       next = await pager(page);
     }
     // 3. The +1 after an add is checked in E2E-EMP-064 (creates an employee; needs yes)
@@ -311,7 +312,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     const viewUrl = page.url();
     const viewTitle = await page.getByText('View Employee Profile').first().isVisible({ timeout: 60_000 }).catch(() => false);
     // 2. Back
-    await page.goBack(); await page.waitForTimeout(3000);
+    await page.goBack(); await pause(page, 3000);
     const backUrl = page.url();
     // 3. Click the pencil
     await search(page, name);
@@ -334,14 +335,14 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     const toggle = page.locator('main').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
       .or(page.getByRole('button', { name: /Add Employee/ }).first().locator('xpath=preceding-sibling::*[1]')).first();
     // 1. Click the list/grid icon
-    await toggle.click(); await page.waitForTimeout(2500);
+    await toggle.click(); await pause(page, 2500);
     const rows1 = await page.locator('main tbody tr').count();
     // 3. Switch tab while in table view (record)
     await selectTab(page, 'Disabled');
     const rowsOtherTab = await page.locator('main thead').count();
     await selectTab(page, 'Active');
     // 2. Click it again
-    await toggle.click(); await page.waitForTimeout(2500);
+    await toggle.click(); await pause(page, 2500);
     const rows2 = await page.locator('main tbody tr').count();
     const cards2 = await cardCount(page);
     actual(`After 1st click: ${rows1} table row(s); on Disabled tab the table ${rowsOtherTab ? 'persists' : 'is not shown'} (recorded); after 2nd click: ${rows2} row(s), ${cards2} card(s).`);
@@ -359,7 +360,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     // 2. Click it
     let panel = false;
     if (present) {
-      await icon.click(); await page.waitForTimeout(1500);
+      await icon.click(); await pause(page, 1500);
       panel = await page.getByText(/Apply Filters/i).first().isVisible({ timeout: 10_000 }).catch(() => false);
       await page.keyboard.press('Escape');
     }
@@ -399,7 +400,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     const nav = await sidebar(page);
     // 3. Type the route in the address bar
     await page.goto(LIST, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const text = await mainText(page);
     const cards = await cardCount(page);
     actual(`Sidebar: Employee Profile ${/Employee Profile|Active Employees?/.test(nav) ? 'SHOWN' : 'absent'}, Complete Profile ${/Complete Profile/.test(nav) ? 'SHOWN' : 'absent'}; direct route → URL ${page.url()}, ${cards} card(s)${/No data found|not authori|denied|Oops/i.test(text) ? ', refusal / no-data text shown' : ''}.`);

@@ -8,6 +8,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, startToasts, toastTexts, tableRows, dialog, stamp, fill, choose, clickAndRead } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 const form = (page) => dialog(page).or(page.locator('main')).first();
@@ -85,7 +86,7 @@ test.describe('E2E › Business flows › Timesheets', () => {
     // 4. The Run-as employee: week grid; a week outside the project dates
     await signIn(page, 'employee');
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const grid = await F.mainText(page);
     for (let i = 0; i < 6 && !(await page.getByText(/No active projects assigned for this period\./).count()); i++) {
       await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click().catch(() => {}); await page.waitForTimeout(2000);
@@ -98,7 +99,7 @@ test.describe('E2E › Business flows › Timesheets', () => {
 
     // 5. Log hours; Save; Submit; Recall; Submit again
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const cell = page.locator('tr').filter({ hasText: task }).first().locator('input').first();
     await cell.fill('1').catch(() => {});
     const saved = await sheetAction(page, 'Save');
@@ -116,7 +117,7 @@ test.describe('E2E › Business flows › Timesheets', () => {
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByText(/Lead View/i).first().click().catch(() => {});
     await page.getByText(/Pending Approval/i).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const pending = (await tableRows(page)).filter((r) => r.includes(NAME()));
     if (!pending.length && await page.getByText('No data found!').count()) failureType('Known defect', 'E2-E-06 Lead View shows "No data found!" still present');
     expect(pending.length).toBeGreaterThan(0);
@@ -133,7 +134,7 @@ test.describe('E2E › Business flows › Timesheets', () => {
     await signIn(page, 'admin');
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByText(/Admin View/i).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const adminRows = (await tableRows(page)).filter((r) => r.includes(NAME()));
     const today = await F.attendanceRows(page, new Date());
     F.handOver(7, `Admin View rows for the Run-as employee ${adminRows.length}; attendance today ${today.join(' / ') || 'none'} (unchanged by timesheets)`);

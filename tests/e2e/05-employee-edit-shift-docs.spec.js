@@ -17,6 +17,7 @@ const { AutoAllocationPanel, AllocationPage } = require('../../pages/ShiftPages'
 const { envKey, needEmployee, orgName } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -37,9 +38,9 @@ async function signInAs(page, key, what) {
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
@@ -54,7 +55,7 @@ async function openTabOf(page, name, tab) {
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
   await page.locator('main').getByText(tab, { exact: true }).first().click();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return new AddEmployeePage(page);
 }
 async function press(page, name = /^Submit$/, waitMs = 60_000) {
@@ -129,7 +130,7 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
       await signInAs(page, 'E2E_QA_EMPLOYEE', 'that QA Auto employee');
       await page.locator('header').getByRole('button').last().click().catch(() => {});
       await page.getByText('View Profile', { exact: true }).first().click().catch(() => {});
-      await page.getByText('Preferences', { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(3000);
+      await page.getByText('Preferences', { exact: true }).first().click().catch(() => {}); await pause(page, 3000);
       prefs = (await mainText(page)).replace(/\n+/g, ' | ').slice(0, 300);
     }
     actual(`Holidays "${picked}"; shift "${shift}"; submit "${msg}"; reopened Contract ${kept.contract} / Max ${kept.max} (before ${old.contract} / ${old.max}); Preferences: ${prefs}.`);
@@ -169,7 +170,7 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
     // 1. Contract 50, Max 40, Submit
     await setHours(form, 50, 40);
     const sent = sentWatch(page);
-    await page.getByRole('button', { name: /^Submit$/ }).last().click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: /^Submit$/ }).last().click(); await pause(page, 2000);
     const tip = await tooltip(page); const sentBad = sent.length;
     // 2. Contract 0, Max 0 (a save: not on Production, restored at once)
     let msg = 'not saved on Production'; let restore = '';
@@ -248,7 +249,7 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
     // 1. + Add Document  2. Document Type  3. upload a PDF  4. + Add
     await page.getByRole('button', { name: /Add Document/i }).first().click();
     await (await form.controlUnder('Document Type', 'input')).fill(type);
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-offer.pdf', TINY_PDF)); await page.waitForTimeout(2500);
+    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-offer.pdf', TINY_PDF)); await pause(page, 2500);
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
     const row = page.locator('main tbody tr').filter({ hasText: type }).first();
     const rowText = (await row.innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -286,7 +287,7 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
     for (const t of [`QA Same ${s}`, `QA Same2 ${s}`]) {
       await page.getByRole('button', { name: /Add Document/i }).first().click();
       await (await form.controlUnder('Document Type', 'input')).fill(t);
-      await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-same.pdf', TINY_PDF)); await page.waitForTimeout(2000);
+      await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-same.pdf', TINY_PDF)); await pause(page, 2000);
       res[t] = await press(page, /^\+?\s*Add$/, 20_000) || 'no message';
     }
     test.info().annotations.push({ type: 'Created data', description: `Documents "QA Same ${s}", "QA Same2 ${s}" (and "QA Png ${s}" if accepted) on ${name}` });

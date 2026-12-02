@@ -18,6 +18,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate, MONTHS } = require('../../utils/datePicker');
 const { employeeFact, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -45,13 +46,13 @@ async function allocate(page, shift, start, end, employees) {
   await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${shift}\\s*$`) }).first().click();
   const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
   await pickDate(page, pk().nth(0), start); await pickDate(page, pk().nth(1), end);
-  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
   await page.getByRole('button', { name: /Add Staff/i }).first().click();
   const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
   for (const e of employees) {
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-    await page.waitForTimeout(1000);
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await pause(page, 1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     await page.locator('[cmdk-item]').filter({ hasText: e }).first().click();
   }
   if (employees.length) await panel.getByRole('switch').first().click().catch(() => {});
@@ -111,13 +112,13 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     const cal = new ShiftCalendarPage(page); await cal.open();
     const r0 = await rangeText(page);
     const range = page.getByText(/\d{1,2} \w{3} \d{4} - \d{1,2} \w{3} \d{4}/).first();
-    await range.locator('xpath=following-sibling::div[1]').click(); await page.waitForTimeout(2500);   // 1. ›
+    await range.locator('xpath=following-sibling::div[1]').click(); await pause(page, 2500);   // 1. ›
     const r1 = await rangeText(page);
-    await range.locator('xpath=preceding-sibling::div[1]').click(); await page.waitForTimeout(2500);   // ‹
+    await range.locator('xpath=preceding-sibling::div[1]').click(); await pause(page, 2500);   // ‹
     const r2 = await rangeText(page);
     const target = new Date(today().getFullYear(), today().getMonth() + 1, 15);
     await pickDate(page, page.locator('button:has(svg[class*="calendar" i])').first(), target).catch(() => {});   // 2. calendar icon
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const r3 = await rangeText(page);
     await page.getByRole('combobox').filter({ hasText: /Week/ }).first().click().catch(() => {});   // 3. Week select
     const opts = await page.locator('[cmdk-item], [role=option]').allInnerTexts().catch(() => []);
@@ -136,11 +137,11 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     const toggle = page.getByText('All Employees').first().locator('xpath=following::*[@role="switch"][1]');
     const rows = async () => page.locator('[title]').filter({ hasNotText: /^$/ }).count();
     if ((await toggle.getAttribute('aria-checked')) === 'true') await toggle.click();
-    await page.waitForTimeout(2500); const off = await rows();
-    await toggle.click(); await page.waitForTimeout(3000);                // 1. ON
+    await pause(page, 2500); const off = await rows();
+    await toggle.click(); await pause(page, 3000);                // 1. ON
     const on = await rows();
     const offDuty = await page.getByText('Off Duty').count();
-    await toggle.click(); await page.waitForTimeout(2500);                // 2. OFF
+    await toggle.click(); await pause(page, 2500);                // 2. OFF
     actual(`Rows OFF ${off}, ON ${on}; "Off Duty" cells ${offDuty}.`);
     expect(on, 'ON lists every active employee').toBeGreaterThanOrEqual(off);
     expect(offDuty, 'Off Duty on unrostered days').toBeGreaterThan(0);
@@ -151,7 +152,7 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     await signIn(page, 'admin');
     const cal = new ShiftCalendarPage(page); await cal.open();
     const toggle = page.getByText('All Employees').first().locator('xpath=following::*[@role="switch"][1]');
-    if ((await toggle.getAttribute('aria-checked')) === 'true') { await toggle.click(); await page.waitForTimeout(2000); }
+    if ((await toggle.getAttribute('aria-checked')) === 'true') { await toggle.click(); await pause(page, 2000); }
     const range = page.getByText(/\d{1,2} \w{3} \d{4} - \d{1,2} \w{3} \d{4}/).first();
     let found = false;
     for (let i = 0; i < 20 && !found; i++) {                              // 1. back until an empty week
@@ -169,18 +170,18 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     const cal = new ShiftCalendarPage(page); await cal.open();
     const future = page.getByText(/\d{2}:\d{2} (AM|PM)\s*[–-]\s*\d{2}:\d{2} (AM|PM)/).last();
     test.skip(!(await future.count()), 'Test data: no rostered cell this week.');
-    await future.click(); await page.waitForTimeout(1500);                // 1. future rostered cell
+    await future.click(); await pause(page, 1500);                // 1. future rostered cell
     const edit = await page.getByText(/Edit Shift|Current Employee/).first().isVisible().catch(() => false);
     await page.keyboard.press('Escape'); await page.waitForTimeout(800);
-    await page.getByText('Off Duty').first().click().catch(() => {}); await page.waitForTimeout(1000);   // 3. Off Duty
+    await page.getByText('Off Duty').first().click().catch(() => {}); await pause(page, 1000);   // 3. Off Duty
     const offOpened = await page.locator('[role=dialog]').count();
     await page.keyboard.press('Escape');
     const more = page.getByText(/\+\d+ more/).first();                    // 4. +N more
     let moreShown = 'no crowded cell';
-    if (await more.count()) { await more.click(); await page.waitForTimeout(1000); moreShown = (await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).slice(0, 120); await page.keyboard.press('Escape'); }
+    if (await more.count()) { await more.click(); await pause(page, 1000); moreShown = (await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).slice(0, 120); await page.keyboard.press('Escape'); }
     const assign = page.getByText('Assign Shift', { exact: true }).first();   // 5. Assign Shift link
     let assignPanel = 'no Assign Shift link';
-    if (await assign.count()) { await assign.click(); await page.waitForTimeout(1500); assignPanel = (await page.getByText('AVAILABLE SHIFTS').count()) ? 'Assign Shift panel' : 'other'; await page.keyboard.press('Escape'); }
+    if (await assign.count()) { await assign.click(); await pause(page, 1500); assignPanel = (await page.getByText('AVAILABLE SHIFTS').count()) ? 'Assign Shift panel' : 'other'; await page.keyboard.press('Escape'); }
     actual(`Future cell → Edit Shift ${edit}; Off Duty opens ${offOpened}; +N more: ${moreShown}; Assign Shift: ${assignPanel}. (Past cell recorded on a week with past days.)`);
     expect(edit, 'Edit Shift panel').toBe(true);
     expect(offOpened, 'Off Duty: nothing').toBe(0);
@@ -191,10 +192,10 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     expected('Month view SHF-P-06 for the admin\'s own shifts; back to Admin View.');
     await signIn(page, 'admin');
     const cal = new ShiftCalendarPage(page); await cal.open();
-    await page.getByRole('button', { name: /Switch to User View/i }).click(); await page.waitForTimeout(3000);   // 1.
+    await page.getByRole('button', { name: /Switch to User View/i }).click(); await pause(page, 3000);   // 1.
     const month = await page.getByText(new RegExp(`(${MONTHS.join('|')}) \\d{4}`)).first().isVisible().catch(() => false);
     const today_ = await page.getByRole('button', { name: 'Today', exact: true }).isVisible().catch(() => false);
-    await page.getByRole('button', { name: /Switch to Admin View/i }).click(); await page.waitForTimeout(3000);   // 2.
+    await page.getByRole('button', { name: /Switch to Admin View/i }).click(); await pause(page, 3000);   // 2.
     const back = await page.getByRole('button', { name: /Switch to User View/i }).isVisible().catch(() => false);
     actual(`User View month title ${month}, Today button ${today_}; back to Admin ${back}.`);
     expect(month && today_, 'month view').toBe(true);
@@ -211,18 +212,18 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
     const cal = new ShiftCalendarPage(page); await cal.open();
     const rowsAll = await page.locator('[title]').count();
     const funnel = page.locator('button:has(svg[class*="filter" i]), button[aria-label*="filter" i]').first();
-    await funnel.click(); await page.waitForTimeout(1000);                // 1–2.
+    await funnel.click(); await pause(page, 1000);                // 1–2.
     const box = page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last();
     const text = (await box.innerText()).replace(/\s+/g, ' ');
     const labelled = (re) => box.locator('label, p, span').filter({ hasText: re }).first().locator('xpath=following::*[@role="combobox"][1]');
     await labelled(/By Employee/).click(); await page.waitForTimeout(800);   // 3. By Employee
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: F.name }).first().click();
     await page.keyboard.press('Escape').catch(() => {});
-    await box.getByRole('button', { name: /^Filter$/ }).click().catch(() => {}); await page.waitForTimeout(3000);
+    await box.getByRole('button', { name: /^Filter$/ }).click().catch(() => {}); await pause(page, 3000);
     const names = await page.locator('[title]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('title')))]);
     await funnel.click().catch(() => {});                                 // 5. clear
     await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().getByRole('button', { name: /Clear/ }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rowsAfter = await page.locator('[title]').count();
     actual(`Filter panel: ${text.slice(0, 200)}; By Employee → ${names.join(', ')}; rows ${rowsAll} → after clear ${rowsAfter}. (Designation / Department / Shift selectors exercised the same way by the tester.)`);
     for (const t of ['By Designation', 'By Department', 'By Employee', 'By Shift']) expect(text).toContain(t);
@@ -235,7 +236,7 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
     expected('Select All, Clear, red Delete(n) (disabled at n = 0), Cancel, cell ticks. All Employees disabled with tooltip "Clear filters and exit selection mode to toggle all employees". Counts follow ticks; Cancel leaves mode. Toolbar must not overflow (currently Cancel cut off) — record.');
     await signIn(page, 'admin');
     const cal = new ShiftCalendarPage(page); await cal.open();
-    await page.getByRole('button', { name: /^Select$/ }).click(); await page.waitForTimeout(1000);   // 1.
+    await page.getByRole('button', { name: /^Select$/ }).click(); await pause(page, 1000);   // 1.
     const del0 = await page.getByRole('button', { name: /Delete\s*\(0\)/ }).isDisabled().catch(() => null);
     await page.getByText('All Employees').first().hover(); await page.waitForTimeout(800);   // 2.
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
@@ -296,7 +297,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     let { cells } = await adminWeek(page, d);
     if (!String(cells[d.getDay()] || '').includes(QA_SHIFT)) { await allocate(page, QA_SHIFT, d, d, [F.name]); ({ cells } = await adminWeek(page, d)); }
     await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     return { d, panel: page.locator('[role=dialog]').last() };
   }
 
@@ -306,7 +307,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     const cal = new ShiftCalendarPage(page); await cal.open();
     const cell = page.locator(`[title="${F.name}"]`).first().locator('xpath=../../following-sibling::div').filter({ hasText: /\d{2}:\d{2} (AM|PM)/ }).last();
     test.skip(!(await cell.count()), `Test data: no future rostered cell of ${F.name} this week.`);
-    await cell.click(); await page.waitForTimeout(1500);                  // 1.
+    await cell.click(); await pause(page, 1500);                  // 1.
     const panel = page.locator('[role=dialog]').last();
     const head = (await panel.innerText()).replace(/\s+/g, ' ');
     await panel.getByText('Apply Leave').first().click();                 // 2.
@@ -331,7 +332,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     const LT = process.env.E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE || 'Casual Leave';
     const { d, panel } = await openEdit(page, 37);
     const before = await listRow(page, QA_SHIFT, d).catch(() => null);
-    await adminWeek(page, d); await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click(); await page.waitForTimeout(1500);
+    await adminWeek(page, d); await cellLocator(page, F.name, d).getByText(QA_SHIFT).first().click(); await pause(page, 1500);
     await panel.getByText('Apply Leave').first().click();                 // 1. type, Full Day, Apply
     await panel.locator('label').filter({ hasText: /Leave Type/ }).first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: LT }).first().click();
@@ -341,9 +342,9 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     await panel.getByRole('button', { name: /^Apply$/ }).click();
     const t = await toastTexts(page, m, 30_000, /Leave|error|balance/i);
     test.info().annotations.push({ type: 'Created data', description: `${LT} ${listFormat(d)} for ${F.name} (applied from the calendar)` });
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);   // 2. Leave Status
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);   // 2. Leave Status
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-    await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
     const leaveRow = (await tableRows(page)).find((r) => r.includes(listFormat(d))) || '';
     const { cells } = await adminWeek(page, d);                           // 3. calendar + list
     const after = await listRow(page, QA_SHIFT, d);
@@ -360,7 +361,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     const { d, panel } = await openEdit(page, 38);
     await panel.getByText(/Transfer to Another Employee/).first().click(); // 1.
     await panel.locator('label').filter({ hasText: /Select Target Employee/ }).first().locator('xpath=following::*[@role="combobox"][1]').click();   // 2.
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const targets = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((x) => x.trim());
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: SECOND }).first().click().catch(() => {});   // 3. transfer
     const m = await startToasts(page);
@@ -383,7 +384,7 @@ test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M
     const { cells } = await adminWeek(page, d);
     test.skip(String(cells[d.getDay()] || '').includes(QA_SHIFT), `Test data: ${F.name} already rostered on ${listFormat(d)}.`);
     await cellLocator(page, F.name, d).getByText('Assign Shift').first().click();   // 1.
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const panel = page.locator('[role=dialog]').last();
     const text = (await panel.innerText()).replace(/\s+/g, ' ');           // 2.
     const DIS = process.env.E2E_QA_DISABLED_SHIFT || '';
@@ -414,11 +415,11 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     const firstHead = (await page.locator('.rbc-header').first().innerText().catch(() => '')).trim();
     const todayCell = await page.locator('.rbc-today').count();
     const switchBtn = await page.getByRole('button', { name: /Switch to (Admin|User) View/ }).count();
-    await page.getByRole('button', { name: 'Next', exact: true }).click(); await page.waitForTimeout(1500);   // 3.
+    await page.getByRole('button', { name: 'Next', exact: true }).click(); await pause(page, 1500);   // 3.
     const next = `${MONTHS[(now.getMonth() + 1) % 12]} ${now.getFullYear() + (now.getMonth() === 11 ? 1 : 0)}`;
     const nextShown = await page.getByText(next, { exact: true }).count();
-    await page.getByRole('button', { name: 'Back', exact: true }).click(); await page.waitForTimeout(1000);
-    await page.getByRole('button', { name: 'Today', exact: true }).click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: 'Back', exact: true }).click(); await pause(page, 1000);
+    await page.getByRole('button', { name: 'Today', exact: true }).click(); await pause(page, 1000);
     const back = await page.getByText(title, { exact: true }).count();
     actual(`Tooltip "${tip}"; title ${title}; first weekday "${firstHead}"; today cells ${todayCell}; view switch buttons ${switchBtn}; Next → ${next} ${nextShown}; Today → ${back}.`);
     expect(tip).toMatch(/View your shift schedule and allocations/i);

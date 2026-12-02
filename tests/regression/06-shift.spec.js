@@ -21,6 +21,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
 const { employeeFact, envKey, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'regression-shift';
 const F = { name: employeeFact('NAME'), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
@@ -115,7 +116,7 @@ async function openShift(page, code) {
   await page.locator('tbody tr').filter({ hasText: code }).first().click();
   const d = dialog(page);
   await expect(d).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return d;
 }
 
@@ -169,15 +170,15 @@ async function applyLeaveOn(page, date, { half = false } = {}) {
 async function adminLeaveAction(page, date, action, status = 'Pending') {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
   if (status !== 'Pending') await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(date)).click();
   const dlg = page.locator('[role=dialog]').last();
   await expect(dlg).toBeVisible();
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   // the confirmation may name the shift(s) that will be removed — keep its text
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   const confirmText = (await confirm.innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -486,7 +487,7 @@ test.describe('Regression › Shifts', () => {
     const sh = await mainQaShift(page);
     const offeredNames = async () => {
       const alloc = new AllocationPage(page); await alloc.openManual();
-      await page.getByRole('combobox').first().click(); await page.waitForTimeout(1200);
+      await page.getByRole('combobox').first().click(); await pause(page, 1200);
       const items = await page.locator('[cmdk-item]').allInnerTexts();
       await page.keyboard.press('Escape');
       return items.map((x) => x.trim());
@@ -513,7 +514,7 @@ test.describe('Regression › Shifts', () => {
       return toastTexts(page, mark, 30_000);
     };
     const first = await claimOne(0);
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const second = await claimOne(0);
     actual(`First claim: "${first || 'none'}". Overlapping claim: "${second || 'none'}".`);
     if (/Success/i.test(first)) test.info().annotations.push({ type: 'Created data', description: `Claimed open shift for ${F.name}` });
@@ -539,7 +540,7 @@ test.describe('Regression › Shifts', () => {
     const rows = await page.locator('tbody tr').filter({ hasText: new RegExp(`${fmt(start)}|${fmt(end)}`) }).evaluateAll((x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
     await signIn(page, 'employee');
     await page.locator('[aria-label*="otification" i], button:has(svg[class*="bell" i])').first().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const notes = (await page.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Summary: ${pre.text.slice(0, 500)}. Confirm: "${r.toasts}". Rows for the week: ${rows.length}. Employee notifications: ${notes.slice(0, 300) || 'none'}. (Weekly-cap per employee: compare the summary hours with each contract.)`);
     expect(r.toasts).toMatch(/Successfully Allocated/i);
@@ -553,7 +554,7 @@ test.describe('Regression › Shifts', () => {
     const list = new ShiftListPage(page); await list.open();
     await list.openDrawer();
     await list.drawer.getByPlaceholder('Shift Name').fill('QA Reg Esc');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1000);
+    await page.keyboard.press('Escape'); await pause(page, 1000);
     const drawerOpen = await list.drawer.isVisible().catch(() => false);
     const kept = drawerOpen ? await list.drawer.getByPlaceholder('Shift Name').inputValue() : '';
     const asked = await page.getByText(/discard|unsaved/i).count();
@@ -628,7 +629,7 @@ test.describe('Regression › Shifts', () => {
       await d.getByPlaceholder(/Spots/i).first().fill('2').catch(() => {});
       edit = await clickAndRead(d, /^(Update|Save)$/i);
     }
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const rowsAfter = await alloc.listRows(sh.name);
     const cell = await calendarCell(page, newEnd);
     actual(`Allocate: "${r.toasts}". Row: ${single.replace(/\s+/g, ' ')}. Edit (end ${newEnd.toDateString()}, spots 2): "${edit}". After reload: ${rowsAfter.join(' || ')}. Calendar ${newEnd.toDateString()}: "${cell}".`);
@@ -724,8 +725,8 @@ test.describe('Regression › Shifts', () => {
     expected('Approving leave on the Variable QA employee\'s only roster day does not fall back to Fixed off-day logic (leave days re-counted with the roster).');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(VARIABLE); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(VARIABLE); await ls.search.press('Enter'); await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => /Pending/i.test(r));
     test.skip(!rows.length, `Test data: ${VARIABLE} has no pending leave on a roster day to approve.`);
     await page.locator('tbody tr').filter({ hasText: /Pending/ }).first().click();
@@ -735,8 +736,8 @@ test.describe('Regression › Shifts', () => {
     await dlg.getByRole('button', { name: /^Approve$/i }).first().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Approve|Yes|Confirm)$/i }).last().click().catch(() => {});
     const msg = await toastTexts(page, mark, 30_000);
-    await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(VARIABLE); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(VARIABLE); await ls.search.press('Enter'); await pause(page, 2500);
     const after = (await tableRows(page)).join(' || ');
     const days = (s) => Number((s.match(/(\d+(?:\.\d+)?)\s*day/i) || [0, NaN])[1]);
     actual(`Before: ${before.slice(0, 300)}. Approve: "${msg}". Rows after: ${after.slice(0, 400)}.`);

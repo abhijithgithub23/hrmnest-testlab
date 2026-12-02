@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, signIn, startToasts, toastTexts } = require('../../utils/sanity');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Opens the bell; returns { badge, items }. */
 async function bell(page) {
@@ -12,7 +13,7 @@ async function bell(page) {
     .or(page.getByText(/^\d+$/).first().locator('xpath=..'));
   const badge = (await page.locator('header').getByText(/^\d+$/).first().innerText().catch(() => '')).trim();
   await icon.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const panel = page.locator('[role=dialog], [data-radix-popper-content-wrapper], [role=menu]').last();
   const items = (await panel.innerText().catch(() => '')).split('\n').map((s) => s.trim()).filter(Boolean);
   await page.keyboard.press('Escape');
@@ -34,7 +35,7 @@ test.describe('Sanity › Notifications', () => {
     await signIn(page, 'admin');
     const icon = page.locator('[aria-label*=announcement i], [class*=megaphone i], [title*=announcement i]').first();
     test.skip(!(await icon.count()), 'No announcements icon on this build.');
-    await icon.click(); await page.waitForTimeout(2000);
+    await icon.click(); await pause(page, 2000);
     const panel = page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last();
     const text = (await panel.innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Panel: ${text.slice(0, 200) || 'empty'}`);

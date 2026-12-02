@@ -16,6 +16,7 @@ const { createInbox } = require('../../utils/tempMail');
 const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -41,10 +42,10 @@ async function signInAs(page, key, what) {
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 async function total(page) { const m = (await mainText(page)).match(/\d+\s*to\s*\d+\s*of\s*(\d+)/i); return m ? +m[1] : null; }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
@@ -57,7 +58,7 @@ async function openEdit(page, name) {
   await openList(page); await search(page, name);
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
 }
 
 async function openAdd(page) { const form = new AddEmployeePage(page); await openList(page); await form.open(); return form; }
@@ -206,7 +207,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     const form = await openAdd(page);
     // 1. Select a Branch with a weekend policy  2. Read Weekend Holidays
     MASTERS.branch = await form.chooseMaster('Branch', MASTERS.branch);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const weekend = (await (await form.dropdown('Weekend Holidays')).innerText()).trim();
     const empty = !weekend || /^Select/i.test(weekend);
     actual(`Server ${envKey}: Weekend Holidays after choosing "${MASTERS.branch}" = "${weekend || 'empty'}".`);
@@ -274,7 +275,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     // 1. Click Add with nothing filled
     const sent = await blockWrites(page);
     await page.getByRole('button', { name: 'Add', exact: true }).last().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const flagged = await requiredLabels(page);
     actual(`${flagged.length} "This field is required" message(s): ${flagged.join(', ')}; requests sent: ${sent.length}.`);
     expect(sent).toEqual([]);
@@ -290,7 +291,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     await fillValid(form, { lastName: `Auto Mail ${stamp()}`, email: 'notanemail', autoId: false });
     const sent = await blockWrites(page);
     // 1. Work Email "notanemail"  2. Add  3. Hover the red field
-    await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await pause(page, 2000);
     await form.workEmail.hover();
     const tip = await page.getByText('Invalid email format').first().isVisible({ timeout: 8000 }).catch(() => false);
     const red = await form.workEmail.evaluate((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor));
@@ -331,7 +332,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       const form = await openAdd(page);
       const supLast = `Auto Sup ${stamp()}`; await fillValid(form, { lastName: supLast, email: mail, supervisorNA: false });
       // 1. Add with Not Applicable unticked
-      await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await page.waitForTimeout(2000);
+      await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await pause(page, 2000);
       const flagged = await requiredLabels(page);
       // 2. Tick Not Applicable; Add
       await form.tickSupervisorNotApplicable();
@@ -354,7 +355,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     const shown = /Upload Document/i.test(await mainText(page));
     // 2. Add without a file
     const sent = await blockWrites(page);
-    await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await page.waitForTimeout(2500);
+    await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await pause(page, 2500);
     const msg = (await requiredLabels(page)).join(', ');
     // 3. Attach a PDF; switch to Not Required
     await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-permit.pdf', TINY_PDF)).catch(() => {});
@@ -378,7 +379,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     const input = page.locator('main input[type=file]').first();
     // 2. Valid PNG < 5 MB
     const mark = await startToasts(page);
-    await input.setInputFiles(testFile('qa-auto-photo.png', TINY_PNG)); await page.waitForTimeout(1500);
+    await input.setInputFiles(testFile('qa-auto-photo.png', TINY_PNG)); await pause(page, 1500);
     const preview = await page.locator('main img[src^="blob:"], main img[src^="data:"]').count();
     // 3. .gif, 6 MB JPEG, renamed .txt → .png
     const res = {};
@@ -519,7 +520,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       await search(page, `QA ${last}`);
       const card = (await cardOf(page, `QA ${last}`).innerText().catch(() => '')).trim();
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-      await page.getByPlaceholder(/Search/i).first().fill(`QA ${last}`).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+      await page.getByPlaceholder(/Search/i).first().fill(`QA ${last}`).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000);
       const balance = (await page.locator('main tbody tr').filter({ hasText: last }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       actual(`Toast "${msg}"; URL after save ${url}; ID ${id}; card: ${card.replace(/\n+/g, ' | ')}; total ${before} → ${after}; Leave Balance: ${balance || 'not read'}.`);
       await expectEmployeeAdded(page, { message: msg, name: `QA ${last}` });
@@ -539,15 +540,15 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     const pickerHas = async (label) => { const t = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).join('\n'); await page.keyboard.press('Escape'); seen[label] = t.includes(name); };
     // 1. Another employee's Supervisor list (Add form, nothing saved)
     const form = await openAdd(page);
-    await (await form.dropdown('Supervisor')).click(); await page.waitForTimeout(1000); await pickerHas('Supervisor list');
+    await (await form.dropdown('Supervisor')).click(); await pause(page, 1000); await pickerHas('Supervisor list');
     // 2. Timesheets project member picker
     await openMenu(page, 'Timesheets', 'Projects?', '/app/timesheets/projects');
-    await page.getByRole('button', { name: /Add|Create|New/i }).first().click().catch(() => {}); await page.waitForTimeout(1500);
-    await page.locator('[role=dialog]').last().getByRole('combobox').last().click().catch(() => {}); await page.waitForTimeout(1000); await pickerHas('Project members');
+    await page.getByRole('button', { name: /Add|Create|New/i }).first().click().catch(() => {}); await pause(page, 1500);
+    await page.locator('[role=dialog]').last().getByRole('combobox').last().click().catch(() => {}); await pause(page, 1000); await pickerHas('Project members');
     await page.keyboard.press('Escape');
     // 3. Recruitment Recruiter / Hiring Manager / Interviewer pickers
     await openMenu(page, 'ATS|Recruitment', 'Jobs?|Job Openings?', '/app/ats/jobs');
-    await page.getByRole('button', { name: /Add|Create|New/i }).first().click().catch(() => {}); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: /Add|Create|New/i }).first().click().catch(() => {}); await pause(page, 2000);
     const boxes = page.getByRole('combobox');
     for (let i = 0; i < Math.min(await boxes.count(), 8); i++) {
       await boxes.nth(i).click().catch(() => {}); await page.waitForTimeout(500);
@@ -558,11 +559,11 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     // 4. Dashboard Employees Directory
     await openMenu(page, null, 'Dashboard', '/app/dashboard'); seen['Employees Directory'] = (await mainText(page)).includes(name);
     // 5. Structure
-    await openMenu(page, 'Organization', 'Structure', '/app/organization/structure'); await page.waitForTimeout(3000);
+    await openMenu(page, 'Organization', 'Structure', '/app/organization/structure'); await pause(page, 3000);
     seen.Structure = (await mainText(page)).includes(name);
     // 6. Billing seats (recorded)  7. Employee Report
     await openMenu(page, null, 'Billing', '/app/billing'); const seats = ((await mainText(page)).match(/(?:Seats?|Licen[cs]es?)[^\d\n]{0,30}(\d+)/i) || [])[1];
-    await openMenu(page, 'Reports?', 'Employee Report', '/app/reports/employee'); await page.waitForTimeout(3000);
+    await openMenu(page, 'Reports?', 'Employee Report', '/app/reports/employee'); await pause(page, 3000);
     seen['Employee Report'] = (await mainText(page)).includes(name);
     actual(`${Object.entries(seen).map(([k, v]) => `${k}: ${v ? 'listed' : 'NOT listed'}`).join('; ')}; Billing seats ${seats ?? 'not read'} (+1 compared by hand with the count before E2E-EMP-064).`);
     for (const [, v] of Object.entries(seen)) expect(v).toBe(true);

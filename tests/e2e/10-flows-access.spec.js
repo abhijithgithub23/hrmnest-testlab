@@ -10,6 +10,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { listFormat } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 const GRANTS = [/Reports/i, /View Billing Info/i, /Asset/i, /ATS/i, /Admin View/i, /Dashboard/i];
@@ -34,7 +35,7 @@ async function openRole(page, role) {
   await openMenu(page, 'Organization', 'Roles and Permissions', '/app/organization/rolesandpermissions');
   const row = page.locator('tbody tr').filter({ hasText: role }).first();
   await row.getByText(/Edit|View Permissions/i).first().click().catch(() => row.click());
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
@@ -91,7 +92,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
       await setPermissions(page, d, GRANTS, false);
       await clickAndRead(d, /^(Update|Save)$/i);
       await F.signInWith(page, 'E2E_ROLE_EMPLOYEE', 'QA Auto role employee');
-      await page.reload(); await page.waitForTimeout(4000);
+      await page.reload(); await pause(page, 4000);
       const side3 = await F.sidebarText(page);
       F.handOver(3, `sidebar after removal ${side3.slice(0, 200)}`);
       expect(side3).not.toMatch(/Billing|ATS Report|Vendors/);
@@ -185,7 +186,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
     await F.signOut(page);
     const out = [];
     for (const r of ['/app/dashboard', '/app/leave/leavestatus', '/app/attendance/status', '/app/employeeprofile/activeemployee']) {
-      await page.goto(r, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(r, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       out.push(await page.getByPlaceholder('Username').isVisible().catch(() => false));
     }
     F.handOver(1, `login form shown for each protected address: ${out.join(', ')}`);
@@ -193,7 +194,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
 
     // 2. Reload while signed in
     await signIn(page, 'qaAdmin');
-    await page.reload(); await page.waitForTimeout(6000);
+    await page.reload(); await pause(page, 6000);
     const still = !(await page.getByPlaceholder('Username').isVisible().catch(() => false));
     F.handOver(2, `still signed in after reload ${still} (${page.url()})`);
     if (!still) failureType('Known defect', 'E2-A02 reload ends the session still present');

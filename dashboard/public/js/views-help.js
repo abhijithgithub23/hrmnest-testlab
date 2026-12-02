@@ -11,7 +11,7 @@ const HELP = [
       <li><b>Pick your name</b> on the start screen (or add yourself).</li>
       <li><b>Add your HRMNest logins</b> in <a href="#/logins">My HRMNest logins</a> — one per server (US13, US3, Production). Test Lab signs in once to check them and reads your HRMNest role. Passwords are stored encrypted.</li>
       <li><b>Choose the server</b> in the top bar: <b>US13</b>, <b>US3</b> or <b>Production</b>. Everything you see and run is for that server's <b>current build</b> (shown under its name).</li>
-      <li><b>Run tests</b> in <a href="#/runs">Runs</a>, or record results by hand in the suites (Smoke, Sanity, Regression, E2E).</li>
+      <li><b>Run tests</b> in <a href="#/runs">Runs</a>, or record results by hand on the Smoke, Sanity, Regression and E2E pages.</li>
       <li><b>Look at failures</b> in <a href="#/failures">Failed cases</a> and decide: create a bug, try to reproduce, or dismiss.</li>
       <li><b>Retest fixed bugs</b> in <a href="#/retest">Bug Retesting</a>.</li>
       <li><b>Connect your ADO</b> in <a href="#/ado">Azure DevOps</a> to push your bugs to Azure DevOps.</li>
@@ -21,9 +21,9 @@ const HELP = [
   { id: 'dashboard', screen: 'dashboard', title: 'Dashboard', body: `
     <p>A summary of the server chosen in the top bar, on its current build.</p>
     <ul>
-      <li><b>Top boxes</b> — total test cases, and the latest result of each case on this build (Passed, Failed, Blocked, Not run). A case in two suites is counted once.</li>
+      <li><b>Top boxes</b> — total test cases, and the latest result of each case on this build (Passed, Failed, Blocked, Not run). A case in two testing types is counted once.</li>
       <li><b>Pending retests / Verified bugs</b> — from Bug Retesting. Click to open.</li>
-      <li><b>Suite cards</b> — pass rate per suite on this build.</li>
+      <li><b>Testing type cards</b> — pass rate per testing type on this build.</li>
       <li><b>Time by module</b> — for each HRMNest module: the <b>estimated</b> time of a full run (per Smoke / Sanity / Regression) and the time <b>measured</b> on this build, with the slowest case. See <a href="#/help?topic=estimates">How estimates work</a>.</li>
       <li><b>Tester progress</b> and <b>Recent activity</b> — who did what.</li>
     </ul>` },
@@ -59,7 +59,7 @@ const HELP = [
       <li><b>3 · Test cases</b> — untick single cases, search by ID or name, or <b>Select all</b>.</li>
       <li><b>Run as</b> — pick which of your saved HRMNest logins to use (Admin and Employee).</li>
       <li><b>Browser type</b> (Test Lab Admins only) — tick <b>Chromium</b> (Playwright’s own, default), <b>Chrome</b> or <b>Edge</b> (the ones installed on the Test Lab computer) and/or <b>Firefox</b>. With several ticked, the same cases run in each browser <b>one after another</b> (never side by side — they would use the same logins and data), each as its own run labelled with the browser, so the time multiplies. A browser that is not installed is greyed out. Production always runs in Chromium.</li>
-      <li><b>Show browser windows</b>, <b>Speed</b> and <b>Browsers at the same time</b> (Test Lab Admins only) — switch <b>Show browser windows</b> off to run in the background with no window (fastest, good for long runs). With windows shown, <b>Watch</b> pauses briefly between steps (default) and <b>Fast</b> doesn't. Browsers: 1–6, but HRMNest allows <b>one login in one browser at a time</b>, so each browser needs its own Admin login: you can pick as many browsers as you have saved Admin logins <b>in the same organisation</b> as your Run-as Admin (add them in My HRMNest logins). Each browser borrows a free login for a test and hands it back after; a role with only one login (e.g. the QA Auto Admin) is used by one browser at a time — the others wait their turn. Cases that would clash (same employee checking in or applying leave, branch clock moves, organisation settings, sign-in/out, long flows) always run one at a time on one browser; the rest share the others. Production is always Watch · 1 browser.</li>
+      <li><b>Speed</b>, <b>Browsers at the same time</b> and <b>Speed-ups</b> (Test Lab Admins choose; everyone else gets Automatic) — <b>Automatic</b> (default): Smoke runs at <b>Watch</b> (a window, a short pause between steps, so you can follow it), Regression, E2E or more than 50 cases run in the <b>Background</b> (no window, fastest), anything else runs <b>Fast</b> (a window, no pauses). An Admin can pick Watch, Fast or Background instead. <b>Speed-ups</b> (on by default): tests wait for HRMNest instead of fixed times, sign in with one page load, and stop early when HRMNest is down; switch them off only for a run to compare with (it then goes the old way). After a run, <b>⏱ Where the time went</b> shows what the time was spent on and compares it with another run. Browsers: 1–6, but HRMNest allows <b>one login in one browser at a time</b>, so each browser needs its own Admin login: you can pick as many browsers as you have saved Admin logins <b>in the same organisation</b> as your Run-as Admin (add them in My HRMNest logins). Each browser borrows a free login for a test and hands it back after; a role with only one login (e.g. the QA Auto Admin) is used by one browser at a time — the others wait their turn. Cases that would clash (same employee checking in or applying leave, branch clock moves, organisation settings, sign-in/out, long flows) always run one at a time on one browser; the rest share the others. Production is always Watch · 1 browser.</li>
       <li>Press <b>▶ Run</b>. The button shows how many cases and the estimated time (it changes with speed and browsers). A <b>visible browser window</b> opens so you can watch: on <b>your own computer</b> when it is connected (see below), otherwise on the shared Test Lab's computer — only when you sit at it yourself.</li>
     </ol>
     <p><b>Your own computer (Test Lab Runner).</b> Everyone works in one shared Test Lab: the same cases, approvals, runs and bugs for every tester. The line above ▶ Run says where the browser opens. To run on your own computer: <b>Connect my computer</b> → <b>Get a code</b>, then in a terminal in your Test Lab folder (same code as the shared one: <span class="mono">git pull</span>) run the command shown, e.g. <span class="mono">npm run runner -- --hub http://…:4600 --code ABCD-EFGH-JK</span>. Keep that terminal open while you test; next time <span class="mono">npm run runner</span> is enough. The log, results, failures with their screenshots and the report come back to the shared Test Lab as the run goes. <b>Stop</b> stops it on your computer. <b>My computers</b> → <b>Disconnect</b> ends a computer's access at once. Temp-mail windows open on your computer too.</p>
@@ -71,9 +71,9 @@ const HELP = [
       <li>Some cases <b>skip</b> on purpose — see <a href="#/help?topic=skips">Why did a case skip?</a></li>
     </ul>` },
 
-  { id: 'suites', screen: 'suite', title: 'Suites — Smoke, Sanity, Regression, E2E', body: `
+  { id: 'suites', screen: 'suite', title: 'Testing types — Smoke, Sanity, Regression, E2E', body: `
     <ul>
-      <li>Each suite lists its test cases with module, priority and the latest result on this build. Filter by module or search.</li>
+      <li>Each testing type lists its test cases with module, priority and the latest result on this build. Filter by module or search.</li>
       <li><b>▶ Run</b> on automated cases starts them in <a href="#/runs">Runs</a>.</li>
       <li><b>Record a result by hand</b>: open a case → choose <b>Pass / Fail / Blocked / Not Run</b>. For Fail or Blocked, write the actual result (screenshots can be attached).</li>
       <li>A manual <b>Fail</b> goes to <a href="#/failures">Failed cases</a> first, like an automated one.</li>
@@ -119,7 +119,7 @@ Check that "Leave submitted" is visible</pre>
     <ul>
       <li><b>Pending</b> — bugs waiting for a retest on this build (new fixes, reopened bugs, bugs not retested yet). <b>Verified</b> — bugs that passed their retest.</li>
       <li>Bugs marked <b>Auto</b> were created from Failed cases (IDs like <span class="cid">L12</span>); others come from ADO (CSV import) or were added by hand.</li>
-      <li>Open a bug → <b>Retest</b> → choose <b>Verified / Reopened / Blocked / Unable to Test</b>. When Verified you choose the suites (Regression, E2E) for its test case; if the bug has no test case, one can be created from it. A screenshot or recording is <b>required for Reopened</b> (the bug persists) and <b>optional for Verified</b>, Blocked and Unable to Test.</li>
+      <li>Open a bug → <b>Retest</b> → choose <b>Verified / Reopened / Blocked / Unable to Test</b>. When Verified you choose the testing types (Regression, E2E) for its test case; if the bug has no test case, one can be created from it. A screenshot or recording is <b>required for Reopened</b> (the bug persists) and <b>optional for Verified</b>, Blocked and Unable to Test.</li>
       <li>Tick several bugs → <b>▶ Run selected</b> (runs their automated cases) or <b>Retest selected</b>.</li>
       <li>A bug <b>you pushed to ADO</b> stays in <b>Verified</b> after its retest passes, whatever ADO does with it later. It comes back to Pending only when ADO puts it back to <b>Ready To Work</b>. Other bugs (from the ADO CSV) come back when ADO reopens them or their fix changes.</li>
       <li><b>Sync from ADO:</b> your pushed bugs are read back from ADO every few minutes, when you press <b>↻ Sync now</b>, and when you open one of them: state, assigned to, title and fixed-in build come from ADO. Each state change is kept under <b>ADO history</b> in the bug. Only bugs with the tag <b>test-lab</b> that <b>you</b> pushed are synced; a colleague's bugs are synced by their own Test Lab. If someone removes the tag or deletes the bug in ADO, the bug shows <b>⚠ not followed</b> and why.</li>
@@ -151,7 +151,7 @@ Check that "Leave submitted" is visible</pre>
       <li>Production logins need the Production run code.</li>
     </ul>` },
 
-  { id: 'builds', screen: 'builds', title: 'Environments & builds', body: `
+  { id: 'builds', screen: 'builds', title: 'Servers & builds', body: `
     <p>Each server always works on its <b>latest build</b>. A new build is detected by the first automated run on it, or set by hand. On a new build, run <b>Smoke</b> first, then Sanity, then Regression.</p>` },
 
   { id: 'settings', screen: 'settings', title: 'Settings & Audit', body: `
@@ -195,15 +195,41 @@ Check that "Leave submitted" is visible</pre>
       <li><b>Measured</b> = the latest automated result of each case on the current build. Manual results have no duration.</li>
     </ul>` },
 
+  { id: 'writing', screen: null, title: 'Writing clear test cases and bugs', body: `
+    <p>Everything in Test Lab is written so that any tester can follow it without asking what it means. The full standard is in <span class="mono">docs/LANGUAGE-STANDARD.md</span>.</p>
+    <p><b>A test case</b></p>
+    <ul>
+      <li><b>Title</b> (Test scenario): one line that says what is tested and what should happen, e.g. "Apply Leave refuses a start date in the past". Not "Verify leave", and not a paragraph.</li>
+      <li><b>Preconditions</b>: who is signed in, on which server, and what data must exist before step 1. Write "None" when nothing is needed.</li>
+      <li><b>Steps</b>: numbered, one action per line, with the on-screen text in double quotes: <span class="mono">2. Choose "Casual Leave" in the "Leave Type" field</span>.</li>
+      <li><b>Expected result</b>: what the tester sees (the message in quotes, the value, the state). Write what happens, not what "should" happen, and never just "works as expected".</li><!-- language-ok: an example of what not to write -->
+    </ul>
+    <p>While you write a case, the form shows <b>Wording</b> suggestions under the steps. They are advice and never stop you saving.</p>
+    <p><b>A bug</b>: a summary that says what is wrong and where ("Leave Balance shows 0 after an approved leave is cancelled"), numbered steps to reproduce, then the expected result and the actual result as separate fields, and a screenshot or recording as proof.</p>
+    <p><b>Messages</b> say what happened, why, and what to do next. "Something went wrong", "not working" and "check properly" are never enough on their own.</p><!-- language-ok: examples of what not to write -->` },
+
   { id: 'glossary', screen: null, title: 'Words used in Test Lab', body: `
     <dl>
+      <dt>Server</dt><dd>US13, US3 or Production: where HRMNest runs. (The bug report template calls it "Environment".)</dd>
+      <dt>Build</dt><dd>The HRMNest version a server runs, e.g. 3.7.19. Every result and bug names its build.</dd>
+      <dt>Current build</dt><dd>The latest build of a server; results are always shown for it.</dd>
+      <dt>Testing type</dt><dd>Smoke, Sanity, Regression or E2E. Each has its own list of test cases.</dd>
       <dt>Smoke</dt><dd>Quick check that the build works at all (≈ 40 min).</dd>
-      <dt>Sanity</dt><dd>The main features of every module work as expected.</dd>
+      <dt>Sanity</dt><dd>Checks that the main features of every module still do what their test cases describe.</dd>
       <dt>Regression</dt><dd>Deeper checks and re-checks of earlier bugs, so nothing that worked breaks again.</dd>
       <dt>E2E</dt><dd>Whole business flows across modules.</dd>
-      <dt>Current build</dt><dd>The latest build of a server; results are always shown for it.</dd>
-      <dt>Retest</dt><dd>Checking a fixed bug again on a new build.</dd>
+      <dt>Module</dt><dd>An HRMNest area: Leave, Attendance, Employee …</dd>
+      <dt>Run</dt><dd>Test cases that Test Lab performs automatically in a browser. <b>Run by hand</b> (Execute) means a tester performs the case and records the result.</dd>
+      <dt>Pass / Fail / Blocked / Not Run</dt><dd>The result of a test case. <b>Blocked</b>: something outside the case stopped it from being finished; the reason is always written down.</dd>
+      <dt>Skipped</dt><dd>A run left the case out on purpose, for a stated reason (for example, it needs your yes).</dd>
+      <dt>Retest</dt><dd>Checking a bug again on a new build. Its result is Verified, Reopened, Blocked or Unable to Test.</dd>
+      <dt>Failure type</dt><dd>Why a case failed: Application defect, Automation script failure, Environment issue, Test-data issue or Known defect.</dd>
+      <dt>Proof</dt><dd>A screenshot or screen recording saved with a result or a bug.</dd>
+      <dt>Login</dt><dd>An HRMNest username and password saved in My HRMNest logins. <b>Run as</b> picks which logins a run signs in with.</dd>
+      <dt>Test data</dt><dd>Your own values for a server and organisation, used by <span class="mono">{data:…}</span> in steps.</dd>
       <dt>QA data</dt><dd>Test records whose names start with "QA" — the only data the tests create or change.</dd>
+      <dt>Clean-up</dt><dd>Putting back what a test changed. Anything that could not be put back is listed under "Clean-up" in the run.</dd>
+      <dt>ADO</dt><dd>Azure DevOps, where the team's bugs live. <b>Push</b> sends a bug there; <b>Sync</b> reads its state back.</dd>
     </dl>` },
 ];
 

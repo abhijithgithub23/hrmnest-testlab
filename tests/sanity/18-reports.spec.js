@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, seeTexts, tableHeaders, tableRows, needsYes, choose } = require('../../utils/sanity');
 const { needEmployee } = require('../../config/environments');
 const { ReportPage, AttendanceReportPage, EmployeeReportPage, LeaveReportPage } = require('../../pages/ReportPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'report rows are found by it');
@@ -30,7 +31,7 @@ test.describe('Sanity › Reports', () => {
     const rep = new EmployeeReportPage(page);
     const branch = await choose(rep.main, /Branch/i).catch(() => '');
     await rep.filterOrApplyButton.click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const wrong = branch ? rows.filter((r) => !r.includes(branch)) : [];
     actual(`Branch "${branch || 'none chosen'}": ${rows.length} rows; others ${wrong.length}.`);

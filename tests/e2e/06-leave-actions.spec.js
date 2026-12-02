@@ -94,9 +94,9 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -107,7 +107,7 @@ async function openFilter(page) {
   if (await named.count()) await named.click();
   else await page.getByRole('button', { name: /^Switch to (User|Admin) View$/ }).first()
     .locator('xpath=preceding::*[local-name()="svg" or local-name()="img"][1]').click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -116,7 +116,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -125,7 +125,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -141,7 +141,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = await confirmBox(page, action);
   if (reason) await reasonBox(page, confirm).fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -171,12 +171,13 @@ const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePages');
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -188,7 +189,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -247,7 +248,7 @@ async function confirmBox(page, action) {
 /** Clicks an action in the review and returns the confirmation (not confirmed). */
 async function openConfirm(page, dlg, action) {
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   return confirmBox(page, action);
 }
 
@@ -260,7 +261,7 @@ function reasonBox(page, confirm) {
 async function calendarBars(page, date) {
   await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leaveCalendar');
   await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   for (let i = 0; i < 24 && !(await mainText(page)).includes(`${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`); i++) {
     await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click().catch(() => {}); await page.waitForTimeout(1500);
   }
@@ -271,11 +272,11 @@ async function calendarBars(page, date) {
 async function dailyStatus(page, date) {
   await openMenu(page, 'Reports', 'Leave Report', '/app/reports/leavereport');
   await page.getByText('Daily Leave Status').first().click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   const { pickDate } = require('../../utils/datePicker');
   // the pick is no longer swallowed silently: the failure says whether the report date could be set (E2E-LV-038)
   const picked = await pickDate(page, page.getByRole('button', { name: /Pick a date|\d{2}\/\d{2}\/\d{4}/i }).first(), date).then(() => true).catch(() => false);
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   const rows = (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0]));
   rows.picked = picked;
   return rows;
@@ -327,7 +328,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const ls = await openAdminView(page);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
     // 2–3. Approve; read the dialog
-    await page.getByRole('button', { name: /^Approve$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Approve$/ }).first().click(); await pause(page, 1000);
     const confirm = await confirmBox(page, 'Approve');
     const ctext = await textOf(confirm);
     // 4. Confirm
@@ -374,7 +375,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const mark = await startToasts(page);
     const close = confirm.getByRole('button', { name: /^(Close|Cancel|No)$|close/i }).first();
     if (await close.count()) await close.click(); else await page.mouse.click(5, 5);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const toasts = await toastTexts(page, mark, 3000);
     const confirmOpen = await page.getByText(/Are you sure you want to approve/).isVisible().catch(() => false);
     await page.keyboard.press('Escape').catch(() => {});
@@ -399,11 +400,11 @@ test.describe('E2E › Leave › Review actions', () => {
     const ctext = await textOf(confirm);
     // 3. Reject with the reason empty
     let mark = await startToasts(page);
-    await confirm.getByRole('button', { name: /^Reject$/ }).last().click(); await page.waitForTimeout(1500);
+    await confirm.getByRole('button', { name: /^Reject$/ }).last().click(); await pause(page, 1500);
     const emptyMsg = await textOf(confirm);
     const emptyToast = await toastTexts(page, mark, 3000);
     // 4. Cancel
-    await confirm.getByRole('button', { name: /^Cancel$/ }).last().click(); await page.waitForTimeout(1000);
+    await confirm.getByRole('button', { name: /^Cancel$/ }).last().click(); await pause(page, 1000);
     const closed = !(await page.getByText('You are about to reject this leave request').isVisible().catch(() => false));
     // 5. Reject with a reason
     await page.keyboard.press('Escape').catch(() => {});
@@ -441,7 +442,7 @@ test.describe('E2E › Leave › Review actions', () => {
     await signIn(page, 'admin');
     const ls = await openAdminView(page);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
-    await page.getByRole('button', { name: /^Reject$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Reject$/ }).first().click(); await pause(page, 1000);
     const confirm = await confirmBox(page, 'Reject');
     await reasonBox(page, confirm).fill('QA Auto bulk reject');
     const mark = await startToasts(page);
@@ -467,7 +468,7 @@ test.describe('E2E › Leave › Review actions', () => {
     // 1–3. Cancel › read › Close
     let confirm = await openConfirm(page, await openReview(page, r.date), 'Cancel');
     const ctext = await textOf(confirm);
-    await confirm.getByRole('button', { name: /^Close$/ }).last().click(); await page.waitForTimeout(1000);
+    await confirm.getByRole('button', { name: /^Close$/ }).last().click(); await pause(page, 1000);
     await page.keyboard.press('Escape').catch(() => {});
     await openAdminView(page);
     const unchanged = await new LeaveStatusPage(page).row(listFormat(r.date)).count();
@@ -498,7 +499,7 @@ test.describe('E2E › Leave › Review actions', () => {
     await signIn(page, 'admin');
     const ls = await openAdminView(page);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
-    await page.getByRole('button', { name: /^Cancel$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Cancel$/ }).first().click(); await pause(page, 1000);
     const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
     const mark = await startToasts(page);
     await confirm.getByRole('button', { name: /^(Cancel|Yes|Confirm)$/ }).last().click();
@@ -551,7 +552,7 @@ test.describe('E2E › Leave › Review actions', () => {
     // 1–3. Loss of Pay › read › Cancel
     let confirm = await openConfirm(page, await openReview(page, r.date), 'Loss of Pay');
     const ctext = await textOf(confirm);
-    await confirm.getByRole('button', { name: /^Cancel$/ }).last().click(); await page.waitForTimeout(1000);
+    await confirm.getByRole('button', { name: /^Cancel$/ }).last().click(); await pause(page, 1000);
     await page.keyboard.press('Escape').catch(() => {});
     // 4. Loss of Pay › Loss of Pay
     confirm = await openConfirm(page, await openReview(page, r.date), 'Loss of Pay');
@@ -705,12 +706,12 @@ test.describe('E2E › Leave › Review actions', () => {
     const dlg = await ensureUnapproved(page);
     // 1–2. Approve › Close
     let popup = await openConfirm(page, dlg, 'Approve');
-    await popup.getByRole('button', { name: /^Close$/ }).last().click(); await page.waitForTimeout(1000);
+    await popup.getByRole('button', { name: /^Close$/ }).last().click(); await pause(page, 1000);
     const backInReview = await page.getByText('Review Leave Request').isVisible().catch(() => false);
     // 3. Approve without ticking a type
     popup = await openConfirm(page, dialog(page), 'Approve');
     const mark = await startToasts(page);
-    await popup.getByRole('button', { name: /^Approve$/ }).last().click(); await page.waitForTimeout(2000);
+    await popup.getByRole('button', { name: /^Approve$/ }).last().click(); await pause(page, 2000);
     const msg = await toastTexts(page, mark, 5000);
     const ptext = await textOf(popup);
     await page.keyboard.press('Escape').catch(() => {});
@@ -766,23 +767,23 @@ test.describe('E2E › Leave › Review actions', () => {
     const picker = new ShiftListPage(page);
     // 1. Empty save
     let mark = await startToasts(page);
-    await form.getByRole('button', { name: /Save Attendance/i }).click(); await page.waitForTimeout(1500);
+    await form.getByRole('button', { name: /Save Attendance/i }).click(); await pause(page, 1500);
     const redEmpty = await redFields(form); const t1 = await toastTexts(page, mark, 3000);
     // 2. 18:00 → 08:00
     await picker.pickTime(0, '18:00'); await picker.pickTime(1, '08:00');
     const totalBack = ((await textOf(form)).match(/Total Hours\s*(\S+)/) || [])[1];
     mark = await startToasts(page);
-    await form.getByRole('button', { name: /Save Attendance/i }).click(); await page.waitForTimeout(1500);
+    await form.getByRole('button', { name: /Save Attendance/i }).click(); await pause(page, 1500);
     const redBack = await redFields(form); const t2 = await toastTexts(page, mark, 3000);
     // 3. Equal times
     await picker.pickTime(0, '09:00'); await picker.pickTime(1, '09:00');
-    await form.getByRole('button', { name: /Save Attendance/i }).click(); await page.waitForTimeout(1500);
+    await form.getByRole('button', { name: /Save Attendance/i }).click(); await pause(page, 1500);
     const redEqual = await redFields(form);
     // 4. 00:01 → 23:59
     await picker.pickTime(0, '00:01'); await picker.pickTime(1, '23:59');
     const total = ((await textOf(form)).match(/Total Hours\s*(\d+h \d+m)/) || [])[1];
     // 5. Cancel
-    await form.getByRole('button', { name: /^Cancel$/ }).last().click(); await page.waitForTimeout(1000);
+    await form.getByRole('button', { name: /^Cancel$/ }).last().click(); await pause(page, 1000);
     const review = await page.getByText('Review Leave Request').isVisible().catch(() => false);
     actual(`Empty: red ${redEmpty}, toast "${t1}"; 18:00→08:00: Total ${totalBack}, red ${redBack}, toast "${t2}"; equal: red ${redEqual}; 00:01→23:59: ${total}; back in review ${review}.`);
     expect(redEmpty).toBeGreaterThanOrEqual(2);
@@ -844,7 +845,7 @@ test.describe('E2E › Leave › Review actions', () => {
       const note = page.getByText(/You have received a request to cover/).first();
       const noteText = await textOf(note);
       if (!noteText) return null;
-      await note.click(); await page.waitForTimeout(3000);
+      await note.click(); await pause(page, 3000);
       // 2. Shift History › Status › Accept / Reject › confirm
       const row = page.locator('tbody tr').filter({ hasText: /Pending/ }).first();
       await row.getByRole('combobox').first().click();

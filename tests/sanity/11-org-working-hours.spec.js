@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, fill, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-wh';
 
@@ -12,7 +13,7 @@ async function openWH(page) {
   await signIn(page, 'qaAdmin');
   const wh = new WorkingHoursPage(page);
   await wh.open();
-  await wh.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(wh.addButton, 120_000);
 }
 
 /** Picks "HH:MM" (24 h) in the n-th "Pick a Time" scroller of the dialog. */
@@ -79,7 +80,7 @@ test.describe('Sanity › Organization › Working Hours', () => {
     const d = dialog(page);
     await pickTime(page, d, 1, '18:00');
     const msg = await clickAndRead(d, /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; after reload: ${row}`);
     expect(row).toMatch(/18:00/);

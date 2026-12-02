@@ -8,13 +8,14 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, needsYes, clickAndRead, startToasts, toastTexts, stamp, testFile, TINY_PDF } = require('../../utils/sanity');
 const { addDays } = require('../../utils/datePicker');
 const { JobsPage, AddJobForm, ApplicantsPage } = require('../../pages/AtsPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
 async function open(page, item, url, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'ATS', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 const JOBS = '/app/ats/jobs';
 const APPLICANTS = '/app/ats/applicants';
@@ -56,7 +57,7 @@ async function tabOf(page, title) {
   for (const tab of ['Active', 'Paused', 'Expired', 'Pending', 'Draft', 'Closed']) {
     const t = jobs.tab(tab);
     if (!(await t.isVisible().catch(() => false))) continue;
-    await t.click(); await page.waitForTimeout(2000);
+    await t.click(); await pause(page, 2000);
     if ((await tableRows(page)).some((r) => r.includes(title))) return tab;
   }
   return 'not found';
@@ -87,7 +88,7 @@ test.describe('Regression › ATS', () => {
       steps.push(`${status}: "${msg || 'none'}", listed under ${await tabOf(page, title)}`);
     }
     const ap = new ApplicantsPage(page);
-    await page.goto(APPLICANTS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.goto(APPLICANTS, { waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     await ap.addApplicantButton.click();
     await ap.form.getByText(/^Job/).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     const offered = await page.locator('[cmdk-item], [role=option]').filter({ hasText: title }).count();
@@ -117,7 +118,7 @@ test.describe('Regression › ATS', () => {
     const ap = new ApplicantsPage(page);
     await open(page, 'Applicants', APPLICANTS, { login: false });
     await ap.row(name).click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const moved = [];
     for (let i = 0; i < 2; i++) {
       const status = ap.stageControl;
@@ -129,7 +130,7 @@ test.describe('Regression › ATS', () => {
       await clickAndRead(ap.form, /^(Update|Save|Yes|Confirm)$/i, 15_000).catch(() => '');
       moved.push(option);
     }
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const text = (await ap.main.innerText()).replace(/\s+/g, ' ');
     const order = moved.map((m) => text.indexOf(m));
     actual(`Added "${added || 'none'}"; stages chosen ${moved.join(' → ') || 'none'}; positions in history after reload ${order.join(', ')}.`);
@@ -157,8 +158,8 @@ test.describe('Regression › ATS', () => {
       await ap.rowCheckbox(ap.row(name)).click().catch(() => {});
       pushes.push(await clickAndRead(ap.main, /Push to On-?Boarding/i).catch(() => 'no push button'));
     }
-    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
-    const search = page.getByPlaceholder(/Search by Name/i); await search.fill(name); await search.press('Enter'); await page.waitForTimeout(3000);
+    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
+    const search = page.getByPlaceholder(/Search by Name/i); await search.fill(name); await search.press('Enter'); await pause(page, 3000);
     const copies = await page.locator('main').getByText(name).count();
     test.info().annotations.push({ type: 'Created data', description: `On-boarding draft from applicant ${name}` });
     actual(`Push 1 "${pushes[0] || 'none'}"; push 2 "${pushes[1] || 'none'}"; employee entries named "${name}": ${copies}.`);
@@ -199,7 +200,7 @@ test.describe('Regression › ATS', () => {
     await signIn(page, 'employee');
     const results = [];
     for (const route of [JOBS, APPLICANTS]) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       const blocked = !page.url().includes(route) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist/i).count() > 0
         || !(await page.getByRole('button', { name: /Add Job|Add Applicant/i }).count());
       results.push(`${route}: ${blocked ? 'blocked' : 'OPEN'}`);
@@ -233,10 +234,10 @@ test.describe('Regression › ATS', () => {
     await new JobsPage(page).openAddJob(2000);
     let text = await f.form.innerText().catch(() => '');
     await page.keyboard.press('Escape');
-    await page.goto('/app/ats/requisition', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/ats/requisition', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     text += ` ${await page.locator('main').innerText().catch(() => '')}`;
     await page.getByRole('button', { name: /Add|Requisition/i }).first().click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     text += ` ${await f.form.innerText().catch(() => '')}`;
     await page.keyboard.press('Escape');
     const typos = ['Employement', 'Recquisition', /Pick a Da\b/, /upload\*/].filter((t) => (typeof t === 'string' ? text.includes(t) : t.test(text))).map(String);

@@ -16,6 +16,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { addDays, isWeekday } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -47,7 +48,7 @@ async function signInWith(page, { user, password }) {
 async function openRoles(page, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'Organization', 'Roles and Permissions', '/app/organization/rolesandpermissions');
-  await page.getByRole('button', { name: /Add Role/i }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: /Add Role/i }).first(), 120_000);
 }
 
 const roleRow = (page, role) => page.locator('tbody tr').filter({ hasText: new RegExp(`^\\s*${role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`) }).first();
@@ -59,7 +60,7 @@ async function openPermissions(page, role) {
   await roleRow(page, role).getByText(/View Permissions/i).click();
   const d = dialog(page);
   await d.waitFor({ timeout: 30_000 });
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return d;
 }
 
@@ -94,7 +95,7 @@ async function toggleRole(page, name, role) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
   await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').click();
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: role }).first().click();
@@ -103,7 +104,7 @@ async function toggleRole(page, name, role) {
 }
 
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
   return !page.url().toLowerCase().includes(route.toLowerCase()) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -136,7 +137,7 @@ async function applyQaLeave(page, date, reason) {
 async function approveLeave(page, reason, { admin = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
-  if (admin) { await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500); }
+  if (admin) { await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500); }
   const row = page.locator('tr').filter({ hasText: reason }).first();
   const mark = await startToasts(page);
   // a Supervisor's "Sub" row may carry Approve; in Admin / HR View the rows have none (US13 3.7.19, E2E-RP-019):
@@ -148,7 +149,7 @@ async function approveLeave(page, reason, { admin = false } = {}) {
     const review = page.locator('[role=dialog]').last();
     await review.waitFor({ timeout: 30_000 });
     await review.getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
   }
   await page.getByRole('button', { name: /^(Yes|Confirm|Approve)$/ }).last().click().catch(() => {});
   return toastTexts(page, mark, 30_000, /Success|Error/i);
@@ -241,12 +242,12 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const members = /Members|No\.? of (Employees|Users)|Assigned/i.test(headers.join(' '));
     // 2. Active Employee: role column
     const list = new EmployeeListPage(page);
-    await list.open(); await page.waitForTimeout(3000);
+    await list.open(); await pause(page, 3000);
     const listHeaders = await tableHeaders(page);
     const roleColumn = listHeaders.some((h) => /^Roles?$/i.test(h));
     // 3. Employee Basic tab
     await list.searchFor(name);
-    await list.entry(name).click(); await page.waitForTimeout(4000);
+    await list.entry(name).click(); await pause(page, 4000);
     const chips = (await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox" or self::div][1]').innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Roles list columns ${headers.join(' | ')} (members ${members}); Active Employee columns ${listHeaders.join(' | ') || '(card view)'} (role column ${roleColumn}); ${name} Basic tab roles "${chips}".`);
     expect(members).toBe(false);
@@ -335,7 +336,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await boxes.nth(Math.min(3, total - 1)).click({ force: true }).catch(() => {});
     // 2. Close  3. Reopen
     await d.getByRole('button', { name: /^Close$/i }).first().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const after = await readPermissions(page, 'Employee');
     actual(`Disabled boxes ${disabled}/${total}; ticked before ${before.ticked}, after clicks + reopen ${after.ticked}.`);
     expect(after.ticked).toBe(before.ticked);
@@ -390,7 +391,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const buttons = (await d.getByRole('button').allInnerTexts()).map((s) => s.trim()).filter(Boolean);
     // 3. Cancel
     await d.getByRole('button', { name: /^Cancel$/i }).click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rowsAfter = (await tableRows(page)).length;
     actual(`Form "${text.slice(0, 80)}"; collapsed groups ${collapsed}; boxes ${total}, ticked ${tickedStart}, disabled ${disabled}; buttons ${buttons.join(', ')}; rows ${rowsBefore} → ${rowsAfter}.`);
     expect(text).toMatch(/Role Name\s*\*/);
@@ -416,7 +417,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
       const inline = ((await d.innerText().catch(() => '')).match(/[^\n]*(required|exists|must)[^\n]*/i) || [''])[0].trim();
       const open = await d.isVisible().catch(() => false);
       if (open) await d.getByRole('button', { name: /^Cancel$/i }).click().catch(() => page.keyboard.press('Escape'));
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
       return { msg, inline, open };
     };
     // 1. Empty name, one permission
@@ -448,7 +449,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     for (const p of [/^\s*Holiday\s*$/i, /^\s*Quick Links\s*$/i, /^\s*Apply Leave\s*$/i, /^\s*View My Leaves\s*$/i]) await tick(d, p);
     // 2. Add
     const msg = await clickAndRead(d, /^Add$/i, 30_000);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     saveState('e2e-roles', { viewerRole: role });
     test.info().annotations.push({ type: 'Created data', description: `Role ${role} (QA Auto organisation)` });
     const row = (await tableRows(page)).find((r) => r.startsWith(role)) || '';
@@ -487,7 +488,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const buttons = (await d.getByRole('button').allInnerTexts()).map((s) => s.trim()).filter((s) => s && s.length < 20);
     // 4. Close
     await d.getByRole('button', { name: /^(Cancel|Close)$/i }).first().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rowsAfter = (await tableRows(page)).length;
     actual(`Name "${name}"; ticked ${ticked} (Employee ${original.ticked}); disabled boxes ${disabled}; footer ${buttons.join(', ')} (OI-049); rows ${rowsBefore} → ${rowsAfter}.`);
     expect(name).toBe('Copy of Employee');
@@ -509,7 +510,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await tick(d, /View Leave Report/i);
     // 2. Save
     const msg = await clickAndRead(d, /^(Add|Save|Copy|Create)$/i, 30_000);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     saveState('e2e-roles', { copyRole: role });
     test.info().annotations.push({ type: 'Created data', description: `Role ${role} (QA Auto organisation)` });
     // 3. View Permissions of the new role and of Employee
@@ -587,14 +588,14 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const list = new EmployeeListPage(page);
     const rolesOf = async (name) => {
       await list.open(); await list.searchFor(name);
-      await list.entry(name).click(); await page.waitForTimeout(4000);
+      await list.entry(name).click(); await pause(page, 4000);
       return (await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').innerText().catch(() => '')).replace(/\s+/g, ' ');
     };
     // 1. A's roles
     const before = await rolesOf(a);
     // 2. A as B's reporting manager
     await list.open(); await list.searchFor(b);
-    await list.entry(b).click(); await page.waitForTimeout(4000);
+    await list.entry(b).click(); await pause(page, 4000);
     await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
     await page.getByRole('tab', { name: /Professional|Basic/i }).first().click().catch(() => {});
     await page.getByText(/Reporting Manager|Supervisor/i).first().locator('xpath=following::*[@role="combobox"][1]').click();
@@ -622,7 +623,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await signInWith(page, sup);
     const ls = new LeaveStatusPage(page);
     await ls.open();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rows = await tableRows(page);
     const sub = rows.find((r) => r.includes(reason)) || '';
     const otherPeople = rows.filter((r) => !/Sub/.test(r) && !r.includes(empName)).length;
@@ -659,7 +660,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open();
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await page.getByText(/Employee/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: EMP_NAME() }).first().click();
     await page.getByRole('combobox').filter({ hasText: /Leave Type|Select/i }).first().click().catch(() => apply.leaveType.click());
@@ -673,7 +674,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" applied on behalf of ${EMP_NAME()} (${orgName()})` });
     // 2. Bells (SYS-MSG-013 / 014)
     await (await bell(page)).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const adminBell = /applied leave on behalf of/i.test(await bodyText(page));
     await page.keyboard.press('Escape');
     // 3. A role without Assign Leave (the Run-as employee) opens Apply Leave
@@ -714,7 +715,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
       await signIn(page, 'qaAdmin');
       const list = new EmployeeListPage(page);
       await list.open(); await list.searchFor(name);
-      await list.entry(name).click(); await page.waitForTimeout(4000);
+      await list.entry(name).click(); await pause(page, 4000);
       await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
       await page.getByText(/^Job Type\s*\*?$/).first().locator('xpath=following::*[@role="combobox" or self::button][1]').click();
       await page.locator('[cmdk-item], [role=option]').filter({ hasText: jt }).first().click();
@@ -723,7 +724,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     };
     const checkInButton = async () => {
       await signInWith(page, emp);
-      await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       return page.getByRole('button', { name: /Check.?In|Check.?Out/i }).count();
     };
     // 1. Remote job type → CheckIn
@@ -747,11 +748,11 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await signInWith(page, lead);
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByRole('button', { name: /Switch to Lead View/i }).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const sees = await page.getByText(project).count();
     // 2. Add a QA task and member
     await page.getByText(project).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const taskName = `QA Auto Task ${stamp()}`;
     await page.getByRole('button', { name: /Add Task/i }).first().click().catch(() => {});
     await dialog(page).locator('input').first().fill(taskName).catch(() => {});
@@ -761,7 +762,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     // 3. The Run-as employee submits a QA timesheet; Lead approves (submission is covered in the Timesheets part)
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByRole('button', { name: /Switch to Lead View/i }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const submitted = page.locator('tbody tr').filter({ hasText: empName }).filter({ hasText: /Submitted|Pending/i }).first();
     let approve = 'no submitted timesheet of the member';
     if (await submitted.count()) {

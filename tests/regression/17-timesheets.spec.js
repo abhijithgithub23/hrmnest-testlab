@@ -23,6 +23,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, TimesheetEntryForm, dialogOrMain,
 } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'regression-ts';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
@@ -116,9 +117,9 @@ async function applyLeaveOn(page, date) {
 async function reviewLeave(page, date, action) {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(date)).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
@@ -131,7 +132,7 @@ async function reviewLeave(page, date, action) {
 async function open(page, who, item, url) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** The run's QA project with the employee as member. Created once per run (Admin), then re-used. */
@@ -185,7 +186,7 @@ async function adminOpen(page, status = /Pending/) {
   await open(page, 'admin', 'Timesheets', TIMESHEETS);
   const list = new TimesheetListPage(page);
   await list.switchToAdminView.click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return list.openRow(list.row(NAME(), status));
 }
 
@@ -215,7 +216,7 @@ async function setProjectEnabled(page, project, on) {
   if (((await sw.getAttribute('aria-checked').catch(() => '')) === 'true') === on) return 'already';
   await sw.click();
   await projects.switchConfirmButton.click().catch(() => {});
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return 'switched';
 }
 
@@ -223,7 +224,7 @@ async function setProjectEnabled(page, project, on) {
 async function offeredProjects(page) {
   const form = await newTimesheet(page);
   await form.projectPicker.click().catch(() => {});
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
   const items = (await form.options.allInnerTexts()).map((x) => x.trim());
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -374,7 +375,7 @@ test.describe('Regression › Timesheets', () => {
     const adminButton = await list.switchToAdminView.count();
     await open(page, 'admin', 'Timesheets', TIMESHEETS);
     await list.switchToAdminView.click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const all = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const people = [...new Set(all.map((r) => r.split(' ').slice(0, 2).join(' ')))];
     actual(`Employee: ${mine.length} rows, Admin View button ×${adminButton}. Admin View: ${all.length} rows, people: ${people.join(', ')}.`);
@@ -450,7 +451,7 @@ test.describe('Regression › Timesheets', () => {
     await detail.membersTabLoose.click().catch(() => {});
     await detail.removeMemberButton(NAME()).click();
     await detail.removeConfirmButton.click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const offered = await offeredProjects(page);
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
     const after = (await tableRows(page)).filter((r) => /Approved/i.test(r));
@@ -469,7 +470,7 @@ test.describe('Regression › Timesheets', () => {
     const sub = await submitWeek(page, project, '05:00', 4);
     await open(page, 'admin', 'Timesheets', TIMESHEETS);
     await new TimesheetListPage(page).switchToAdminView.click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => r.includes(NAME()) && /Pending/i.test(r));
     actual(`Submit "${sub}". Pending rows for ${NAME()} in Admin View: ${rows.join(' || ') || 'none'}.`);
     if (/Success|Submitted/i.test(sub) && !rows.length) failureType('Known defect', 'VX-14 still present (submitted but not listed)');
@@ -503,7 +504,7 @@ test.describe('Regression › Timesheets', () => {
     const range = form.weekRange;
     const before = await range.innerText().catch(() => '');
     await form.previousWeekButton.click().catch(async () => form.previousWeekChevron.click());
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = await range.innerText().catch(() => '');
     await page.keyboard.press('Escape');
     actual(`Week before "${before}", after "‹" "${after}". Cancelled.`);

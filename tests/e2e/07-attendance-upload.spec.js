@@ -22,6 +22,7 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, bulkAttendanceCsv } = require('../../utils/timeTravel');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -78,7 +79,7 @@ async function upload(page, file, date, branch = BRANCH) {
 /** Opens a result list from the Upload Status panel ("View Records" …) and returns { headers, rows, text }. */
 async function viewList(page, button) {
   await page.getByRole('button', { name: new RegExp(`^\\s*${button}\\s*$`, 'i') }).last().click();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const box = page.locator('[role=dialog]').last();
   const headers = await box.locator('thead th, [role=columnheader]').allInnerTexts().catch(() => []);
   const rows = await box.locator('tbody tr').evaluateAll((rs) => rs.map((r) => r.innerText.replace(/\s+/g, ' ').trim())).catch(() => []);
@@ -108,7 +109,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     await signIn(page, 'admin');
     const d = await openUploadDialog(page);                               // 1. open
     const text = (await d.innerText()).replace(/\s+/g, ' ');              // 2. fields + instructions
-    await d.getByRole('combobox').first().click(); await page.waitForTimeout(1000);   // 3. Branch*
+    await d.getByRole('combobox').first().click(); await pause(page, 1000);   // 3. Branch*
     const branches = await page.locator('[cmdk-item], [role=option]').allInnerTexts();
     await page.keyboard.press('Escape');
     await d.getByRole('button', { name: /Pick a Date/ }).first().click();   // 4. date pickers
@@ -334,8 +335,8 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
       await upload(page, csv(`att063-${k}.csv`, [HEADER, `${ddmmyy(d)},${NAME()},${id},09:00:00,11:00:00`]), d);
       out.push(`${k} ${listFormat(d)}: ${await statusOf(page, d)}`);      // 2. filter
     }
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);   // 3. leave data
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);   // 3. leave data
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const leaveRow = (await tableRows(page)).find((r) => r.includes(listFormat(leaveDay))) || '';
     actual(`${out.join(' || ')}; leave row: ${leaveRow || 'not found'}.`);
     expect(leaveRow, 'leave unchanged (still approved)').toMatch(/Approved/i);
@@ -349,9 +350,9 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     test.setTimeout(60 * 60_000);
     const day = isoDay(dataValue('E2E_UNAPPROVED_DATE', `a past day with an Unapproved record for ${NAME()} (YYYY-MM-DD)`));
     const unapproved = async () => {
-      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
       return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
     };
     const { result } = await crossBranchMidnight(page, {
@@ -449,7 +450,7 @@ test.describe('E2E › Attendance › Upload result windows (ATT-P-03-M3 … M6)
       await page.keyboard.press('Escape'); await page.waitForTimeout(800);
     }
     await page.getByRole('button', { name: /^\s*Close\s*$/ }).last().click({ timeout: 10_000 }).catch(() => {});   // 4. Close
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const closed = !(await page.locator('[role=dialog]').filter({ hasText: 'Upload Status' }).isVisible().catch(() => false));
     actual(`Toast "${r.toast}"; panel ${panel.slice(0, 250)}; lists ${opened.join(', ')}; closed ${closed}.`);
     expect(r.toast).toMatch(/File Uploaded Successfully/i);

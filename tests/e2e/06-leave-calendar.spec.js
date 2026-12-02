@@ -82,16 +82,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -100,7 +100,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -109,7 +109,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -125,7 +125,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -155,12 +155,13 @@ const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePages');
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -172,7 +173,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -215,7 +216,7 @@ async function leaveWith(page, decision, opts = {}) {
 /** Opens Leave Calendar (optionally Admin View) and moves to the month of `date`. */
 async function openCalendar(page, { admin = false, date = null } = {}) {
   await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leaveCalendar');
-  if (admin) { await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(2500); }
+  if (admin) { await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 2500); }
   if (date) await toMonth(page, date);
 }
 
@@ -243,7 +244,7 @@ async function setBox(page, label, on) {
   const box = page.locator('main').getByRole('checkbox', { name: new RegExp(`^\\s*${label}\\s*$`, 'i') }).first()
     .or(page.locator('main label').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, 'i') }).locator('xpath=preceding-sibling::*[1] | descendant::*[@role="checkbox"]').first());
   const checked = (await box.getAttribute('aria-checked').catch(() => null)) === 'true' || (await box.getAttribute('data-state').catch(() => null)) === 'checked' || await box.isChecked().catch(() => false);
-  if (checked !== on) { await box.click(); await page.waitForTimeout(1500); }
+  if (checked !== on) { await box.click(); await pause(page, 1500); }
   return checked;
 }
 
@@ -268,13 +269,13 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     const now = await heading(page);
     // 4. › from December, then ‹
     await toMonth(page, new Date(2026, 11, 1));
-    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await pause(page, 1500);
     const jan = await heading(page);
-    await page.getByRole('button', { name: /^(Back|Previous|‹|<)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Back|Previous|‹|<)$/ }).first().click(); await pause(page, 1500);
     const dec = await heading(page);
     // 5. Calendar icon → current month
     await page.getByRole('button', { name: /today|calendar/i }).first().click().catch(() => page.locator('main button:has(svg)').first().click());
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const back = await heading(page);
     const own = new Set((await bars(page)).map((b) => b.t));
     actual(`URL ${url}; ticks ${JSON.stringify(ticks)}; headers ${days.join(', ')}; today cells ${today}; heading ${now}; Dec › ${jan}; ‹ ${dec}; icon → ${back}; bars ${[...own].slice(0, 5).join(' | ')}.`);
@@ -319,9 +320,9 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     await openCalendar(page);                                        // User View: bars labelled with type
     const panel = async () => (await textOf(page.getByText('Leave Types').first().locator('xpath=ancestor::div[2]'))).replace('Leave Types', '').trim();
     const list1 = await panel();
-    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await pause(page, 1500);
     const list2 = await panel();
-    await page.getByRole('button', { name: /^(Back|Previous|‹|<)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Back|Previous|‹|<)$/ }).first().click(); await pause(page, 1500);
     const all = await bars(page);
     const first = all[0]?.t.split(/\s+-\s+|\s{2,}/)[0];
     test.skip(!first, 'Test data: no own leave in the current month.');
@@ -352,7 +353,7 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     const segA = (await bars(page)).filter((x) => x.t.includes(TYPE)).length;
     await openCalendar(page, { date: ms });
     const inM1 = (await bars(page)).filter((x) => x.t.includes(TYPE)).length;
-    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await pause(page, 1500);
     const inM2 = (await bars(page)).filter((x) => x.t.includes(TYPE)).length;
     actual(`"${a.message}" / "${b.message}"; bars in ${MONTH_NAMES[thu.getMonth()]}: ${segA}; cross-month bars ${inM1} / ${inM2}.`);
     expect(segA).toBeGreaterThan(0);
@@ -434,14 +435,14 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     await openCalendar(page, { admin: true });
     const all = await bars(page);
     // 3. Individual
-    await page.getByText('Individual', { exact: true }).first().click(); await page.waitForTimeout(2000);
+    await page.getByText('Individual', { exact: true }).first().click(); await pause(page, 2000);
     const picker = await page.getByText('Select Employee').count();
     const blank = await bars(page);
     // 5. Choose the Run-as employee
     if (picker) {
       await page.getByText('Select Employee').first().locator('xpath=following::*[@role="combobox"][1]').click();
-      await page.keyboard.type(NAME().split(' ')[0]); await page.waitForTimeout(1500);
-      await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click(); await page.waitForTimeout(2500);
+      await page.keyboard.type(NAME().split(' ')[0]); await pause(page, 1500);
+      await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click(); await pause(page, 2500);
     }
     const mine = await bars(page);
     actual(`All Employees bars ${all.length} (${all.slice(0, 4).map((b) => b.t).join(' | ')}); Select Employee ${picker} (OI-398); before choosing ${blank.length}; ${NAME()} bars ${mine.map((b) => b.t).join(' | ')}.`);
@@ -462,14 +463,14 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     test.skip(!(await more.count()), 'Test data: no day with "+N more" in the next months.');
     const label = (await more.innerText()).trim();
     // 1. +N more
-    await more.click(); await page.waitForTimeout(1000);
+    await more.click(); await pause(page, 1000);
     const overlay = await page.locator('.rbc-overlay').count();
     const items = await page.locator('.rbc-overlay .rbc-event').count();
     // 2. Close
     await page.keyboard.press('Escape'); await page.mouse.click(5, 5);
     // 3. A bar
     const url = page.url();
-    await page.locator('.rbc-event').first().click(); await page.waitForTimeout(1500);
+    await page.locator('.rbc-event').first().click(); await pause(page, 1500);
     const detail = await page.locator('[role=dialog], .rbc-overlay, [data-radix-popper-content-wrapper]').count();
     actual(`"${label}": overlay ${overlay} with ${items} item(s); bar click detail ${detail}; URL unchanged ${page.url() === url}.`);
     expect(page.url()).toBe(url);

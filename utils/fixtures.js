@@ -7,6 +7,12 @@
 // The first test downloads each file once and keeps it in .cache/assets;
 // every later test and run loads it from disk. This only speeds up loading —
 // every action and check still goes to the real HRMNest server.
+//
+// Speed plan, Phase 1 (2-Dec-2026):
+//   • every page counts its open requests from the start (utils/settle.js: wait for the app, not the clock)
+//   • preflight: before the first test of each browser, does HRMNest answer at all? (utils/envHealth.js)
+//   • stop early: while HRMNest is down, tests are skipped as "Not run – environment down" instead of each one
+//     waiting minutes to fail. RUN_SPEEDUPS=off switches both off (a before/after comparison run).
 // ------------------------------------------------------------------
 const base = require('@playwright/test');
 const fs = require('fs');
@@ -16,12 +22,59 @@ const CACHE_DIR = path.resolve(__dirname, '../.cache/assets');
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
 const { releaseLogins } = require('./loginPool');
+const { track, speedupsOn } = require('./settle');
+const health = require('./envHealth');
+const { readState, saveState } = require('./runState');
+
+const PREFLIGHT_FRESH_MS = 5 * 60_000;     // one look per run is enough; another browser starting later looks again after 5 min
 
 const test = base.test.extend({
   // With several browsers: hand back the HRMNest logins this browser borrowed, after every test
   // (one HRMNest login may be in only one browser at a time — utils/loginPool.js)
   _loginPool: [async ({}, use) => { await use(); releaseLogins(); }, { auto: true }],
+
+  // Every page a test opens counts its requests from its very first one (utils/settle.js): also a second tab, or a
+  // page in a browser window of its own (browser.newContext(), e.g. a second user), not only the test's own page
+  _trackPages: [async ({ browser }, use) => {
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (...args) => { const context = await newContext(...args); context.on('page', track); return context; };
+    await use();
+    browser.newContext = newContext;
+  }, { scope: 'worker', auto: true }],
+
+  // Preflight (once per run): does HRMNest answer? Only the address is opened, not the app (no sign-in).
+  _preflight: [async ({ browser }, use) => {
+    if (speedupsOn() && !(Date.now() - (readState('environment').preflightAt || 0) < PREFLIGHT_FRESH_MS)) {
+      saveState('environment', { preflightAt: Date.now() });
+      const { env } = require('../config/environments');
+      const context = await browser.newContext();
+      try {
+        const res = await context.newPage().then((p) => p.goto(`${env.baseUrl.replace(/\/$/, '')}/app/`, { waitUntil: 'commit', timeout: 60_000 }));
+        if (res && res.status() >= 500) health.markDown(`HRMNest answered ${res.status()} before the run started`);
+      } catch (err) {
+        health.markDown(`HRMNest did not answer before the run started (${String(err.message || err).split('\n')[0].slice(0, 120)})`);
+      } finally { await context.close().catch(() => {}); }
+    }
+    await use();
+  }, { scope: 'worker', auto: true }],
+
+  // Stop early while HRMNest is down; count environment failures after each test
+  _environment: [async ({}, use, testInfo) => {
+    if (!speedupsOn()) return use();
+    const reason = health.skipReason();
+    if (reason) {
+      testInfo.annotations.push({ type: 'Failure type', description: `Environment issue: ${reason}` });
+      testInfo.skip(true, reason);
+    }
+    await use();
+    const errorText = (testInfo.errors || []).map((e) => e.message || '').join('\n');
+    const failureType = testInfo.annotations.filter((a) => a.type === 'Failure type').map((a) => a.description).join(' ');
+    health.recordResult({ status: testInfo.status, errorText, failureType });
+  }, { auto: true }],
+
   page: async ({ page }, use) => {
+    track(page);                       // counts open requests from the first one (utils/settle.js)
+    page.context().on('page', track);  // and a tab the test opens next to it (context.newPage(), a popup)
     await page.route(/\/app\/assets\/[^?]+\.(js|css|woff2?|png|svg|jpg)(\?.*)?$/, async (route) => {
       const url = new URL(route.request().url());
       const file = path.join(CACHE_DIR, url.host + '_' + path.basename(url.pathname));

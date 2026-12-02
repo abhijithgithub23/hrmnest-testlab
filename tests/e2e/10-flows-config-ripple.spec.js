@@ -13,6 +13,7 @@ const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePi
 const { logCleanup } = require('../../utils/timeTravel');
 const { employeeFact } = require('../../config/environments');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 const form = (page) => dialog(page).or(page.locator('main')).first();
@@ -77,7 +78,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     const start = await F.applyLeave(page, { date: hDay });
     const apply = new ApplyLeavePage(page);
     await apply.open(); await apply.chooseType(F.CASUAL); await apply.chooseDates(addDays(hDay, -1), addDays(hDay, 1));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const count = await apply.numberOfLeaves.inputValue().catch(() => '');
     F.handOver(3, `start on holiday "${start.message}"; range of 3 days counts "${count}" (deductible holidays Unverified)`);
     expect(start.message).toMatch(/Cannot apply leave on holidays/i);

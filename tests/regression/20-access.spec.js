@@ -9,6 +9,7 @@ const { test, expect, expected, actual, signIn, startToasts, toastTexts } = requ
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { orgName } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -16,7 +17,7 @@ const ROLES = '/app/organization/rolesandpermissions';
 
 /** Visits a route; true when it is blocked (redirected, denied or 404). */
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   return !page.url().includes(route) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -73,7 +74,7 @@ test.describe('Regression › Role-based access', () => {
       await page.context().clearCookies();
       const login = new LoginPage(page); await login.open();
       await login.login(process.env.QA_ROLE_USER, process.env.QA_ROLE_PASSWORD);
-      await page.waitForTimeout(6000);
+      await pause(page, 6000);
       return sidebar(page);
     };
     const before = await loginAsRoleUser();

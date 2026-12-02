@@ -31,6 +31,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { AllocationPage, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -62,8 +63,8 @@ function stillPresent(isPresent, id) { if (isPresent) failureType('Known defect'
 /** Opens an app address and waits for an element that shows the page is ready (never networkidle). */
 async function go(page, path, ready) {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
-  if (ready) await ready.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(2000);
+  if (ready) await waitOrGiveUp(ready, 120_000);
+  await pause(page, 2000);
 }
 
 /** Text of a locator, whitespace squashed. */
@@ -84,7 +85,7 @@ async function searchLP(page, text) {
   const box = page.getByPlaceholder(/Search by Name/i).first();
   await box.fill(text);
   await box.press('Enter');
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return page.locator('tbody tr').evaluateAll((rows) => rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
 }
 
@@ -97,7 +98,7 @@ async function deleteIcon(page, name) {
     const icons = row.locator('td').last().locator('button, [role=button], svg');
     await icons.nth((await icons.count()) - 1).click();
   }
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** Removes a "QA Auto" leave type: search → 🗑️ → Remove → search again. Returns what happened. */
@@ -166,25 +167,25 @@ async function pickIn(f, label, date, n = 0) {
 /** + Leave Builder › "Advanced Leave Builder" link; skips when this build has none. Returns the builder sheet. */
 async function openAdvanced(page) {
   await page.getByRole('button', { name: /Leave Builder/i }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const adv = dialog(page).getByText(/^\s*Advanced Leave Builder\s*$/i).first();
   test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (E04).');
   await adv.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
 /** Next in the wizard. */
 async function next(f) {
   await f.getByRole('button', { name: /^Next$/i }).last().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** One Entitlement Period: Effective After, Accrual, Reset, Carry Forward, Max Balance, Prorate; Save. */
 async function addPeriod(f, p) {
   const page = f.page();
   await f.getByRole('button', { name: /Add Entitlement Period/i }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await fill(f, /^Count/i, String(p.after ?? 0));
   await pick(f, /^Unit/i, p.afterUnit || 'Day(s)');
   await pick(f, /^(Status|From)/i, p.from || 'Date of Joining');
@@ -203,7 +204,7 @@ async function addPeriod(f, p) {
     await pick(f, /Prorate|Start of Policy|No Prorate/i, p.prorate, 1).catch(() => {});
   }
   await f.getByRole('button', { name: /^Save$/i }).last().click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
 }
 
 /** The cases' entitlement: Yearly n on 1 January, Reset Yearly 31 December, Carry Forward 0 %, Prorate "No Prorate" (balance n at once). */
@@ -262,12 +263,12 @@ async function ownBalances(page) {
 async function balancesFor(page) {
   await go(page, '/app/leave/leavebalance', page.getByRole('button', { name: 'Switch to Admin View' }));
   await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   await page.getByRole('combobox').first().click();
   await page.keyboard.type(NAME().split(' ')[0]);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   await optionList(page).filter({ hasText: NAME() }).first().click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return readRowsHere(page);
 }
 
@@ -300,11 +301,11 @@ async function applyAsEmployee(page, type, start, end, reason) {
 /** Removes the preset Pending chip in the Leave Status filter and applies (Admin View). */
 async function removePendingChip(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const panel = dialog(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin: Leave Status › Switch to Admin View (all statuses) › search the Run-as employee. */
@@ -312,11 +313,11 @@ async function leaveStatusAdmin(page) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   await removePendingChip(page);
   await ls.search.fill(NAME());
   await ls.search.press('Enter');
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return ls;
 }
 
@@ -338,7 +339,7 @@ async function cancelLeaves(page, type) {
     const what = await textOf(row);
     await row.click();
     const review = dialog(page);
-    await review.waitFor({ timeout: 30_000 }).catch(() => {});
+    await waitOrGiveUp(review, 30_000);
     const cancel = review.getByRole('button', { name: /^\s*Cancel\s*$/i }).first();
     if (!(await cancel.count())) { left.push(`${what} (no Cancel button)`); break; }
     await cancel.click();
@@ -438,13 +439,13 @@ async function allocate(page, start, end) {
   await pickDate(page, pk().nth(0), start);
   await pickDate(page, pk().nth(1), end);
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   await page.getByRole('button', { name: /Add Staff/i }).first().click();
   const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
   await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await panel.getByRole('combobox').last().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await page.locator('[cmdk-item]').filter({ hasText: NAME() }).first().click();
   await panel.getByRole('switch').first().click().catch(() => {});
   await panel.getByRole('button', { name: 'Done' }).click();
@@ -518,11 +519,11 @@ async function openApplyPanel(page, day) {
   const cell = cellAt(page, col(day));
   const shift = cell.getByText(SHIFT_TIME).first();
   if (await shift.count()) await shift.click(); else await cell.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   let panel = page.locator('[role=dialog]').last();
   if (!(await panel.getByText('Apply Leave').count())) {                       // some builds show an "Edit Shift" choice first
     await page.getByRole('button', { name: /^\s*Edit Shift\s*$/i }).or(page.getByText(/^\s*Edit Shift\s*$/)).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     panel = page.locator('[role=dialog]').last();
   }
   await panel.getByText('Apply Leave').first().click();                        // ticks Apply Leave
@@ -597,12 +598,12 @@ async function weekendDaysOf(page, name) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor(name);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const card = page.locator('main').locator('div').filter({ hasText: new RegExp(esc(name), 'i') }).filter({ hasText: /Branch/ }).last();
   const pencil = card.locator('svg.lucide-pencil, svg[class*="pen" i]').first();
   if (!(await pencil.count())) return { days: [], policies: [], types: [] };
   await (await pencil.evaluateHandle((s) => s.closest('button, a, [class*="cursor"]') || s)).asElement().click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   const combo = page.locator('label').filter({ hasText: /Weekend Holidays/i }).first().locator('xpath=following::*[@role="combobox"][1]');
   // chips of the multi-select, one per line (or comma / × separated)
   const policies = String(await combo.innerText().catch(() => '')).split(/\s*[,×\n]+\s*/).map(squash).filter((p) => p && !/^select/i.test(p));
@@ -706,7 +707,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Test Cases v4 flo
       let mark = await startToasts(page);
       await apply.submit();
       const t1 = await toastTexts(page, mark, 20_000, MSG);
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const modal = page.locator('[role=dialog]').filter({ has: page.locator('input[type=file]') }).last();
       const modalOpen = await modal.isVisible().catch(() => false);
       const m1 = modalOpen ? await textOf(modal) : '';
@@ -730,7 +731,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Test Cases v4 flo
       if (await row.count()) {
         await row.click();
         const dlg = dialog(page);
-        await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+        await waitOrGiveUp(dlg, 30_000);
         review = await textOf(dlg);
         fileShown = /qa-auto-lp-res-14|\.pdf\b/i.test(review)
           || (await dlg.locator('a[href], iframe, embed, object').count()) > 0
@@ -873,10 +874,10 @@ test.describe('E2E › Organization › Leave Policy › Leave Test Cases v4 flo
     // 2. Leave › Leave Calendar › Switch to Admin View
     await go(page, '/app/leave/leaveCalendar', page.getByRole('button', { name: 'Switch to Admin View' }));
     await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     // 3. Move to the holiday's month
     const atMonth = await toMonth(page, hol.date);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     // 4. Read the holiday cell and every weekend cell of the month
     const cells = (await monthCells(page)).filter((c) => !c.off && c.day > 0);
     const y = hol.date.getFullYear(); const mo = hol.date.getMonth();

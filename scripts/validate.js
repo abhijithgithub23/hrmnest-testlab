@@ -123,6 +123,12 @@ async function runnerChecks({ call, base, dir, reportsDir }) {
       const last = (await call('GET', '/api/reports')).body.find((r) => r.summary?.phase === 'Validation runner');
       const seen = JSON.parse(fs.readFileSync(path.join(reportsDir, last.id, 'env-seen.json'), 'utf8'));
       for (const k of ['ENV', 'PHASE', 'RUN_DIR', 'TESTLAB_API', 'TESTLAB_RUN_TOKEN', 'TESTLAB_LOGINS', 'RUN_SPEED']) assert.ok(seen.names.includes(k), `${k} given to the run`);
+      // speed plan (2-Dec-2026): the automatic speed for these cases, speed-ups on, no traces (traces: "Try to reproduce" only)
+      const chosen = (await call('GET', '/api/options')).body.cases.filter((c) => ids.includes(c.id));
+      const { resolveSpeed } = require('../server/runSpeed');
+      const expectedSpeed = resolveSpeed({ asked: 'auto', production: false, phases: [...new Set(chosen.map((c) => c.phase))], cases: chosen.length, speedups: true });
+      assert.equal(seen.settings?.RUN_SPEED, expectedSpeed, 'the automatic speed');
+      assert.equal(seen.settings?.RUN_SPEEDUPS, 'on'); assert.equal(seen.settings?.RUN_TRACE, 'off');
       // the run-data call went: computer → sealed → shared Test Lab, which knew the run by its key: saved (200), or
       // refused only because the validation tester's logins have no organisation — never "Not a run that is going now"
       assert.ok(seen.forward?.status === 200 || (seen.forward?.status === 400 && /organisation/.test(seen.forward.error)), JSON.stringify(seen.forward));
@@ -135,6 +141,35 @@ async function runnerChecks({ call, base, dir, reportsDir }) {
       const done = await wait('the stopped run to end', async () => (await call('GET', '/api/runs')).body.find((x) => x.runId === r.body.runId && x.closed && x.summary));
       assert.equal(done.status, 'stopped');
       assert.ok(fs.existsSync(path.join(reportsDir, r.body.runId, 'summary.json')));
+    });
+    // Windows (report 2-Dec-2026): Stop ends Playwright at once and no summary is written; "hardstop" does the same here
+    await check('Test Lab Runner: Stop on a computer without real signals (Windows) — the run still ends, with a summary made from the results so far', async () => {
+      const r = await call('POST', '/api/run', { env: 'us13', caseIds: ids.slice(0, 1), label: 'Validation wait hardstop' });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      await wait('the run to wait', async () => (await call('GET', `/api/status?run=${r.body.runId}`)).body.log?.some((l) => /waiting until stopped/.test(l)));
+      assert.equal((await call('POST', '/api/stop', { runId: r.body.runId })).status, 200);
+      const done = await wait('the stopped run to end', async () => (await call('GET', '/api/runs')).body.find((x) => x.runId === r.body.runId && x.closed && x.summary));
+      assert.equal(done.status, 'stopped');
+      assert.equal(done.summary.overall, 'interrupted'); assert.match(done.summary.endedEarly, /results so far/);
+      assert.equal(done.summary.totals.failed, 1, 'the result before Stop is in the summary');
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(r.body.runId).n, 1, 'its result is stored'); } finally { copy.close(); }
+    });
+    await check('stopped run without a summary (Stop on Windows, on any computer): the summary is made from live.json once; a real summary is never replaced', () => {
+      const { writeSummaryFromLive } = require('../server/stoppedSummary');
+      const folder = fs.mkdtempSync(path.join(dir, 'stopped-'));
+      fs.writeFileSync(path.join(folder, 'live.json'), JSON.stringify({ environment: 'US13', phase: 'Smoke', started: '2026-12-02T10:00:00.000Z', live: true, updated: 'x',
+        tests: [{ id: 'SMK-X-1', status: 'Passed' }, { id: 'SMK-X-2', status: 'Failed' }] }));
+      assert.equal(writeSummaryFromLive(folder, 'Stopped.'), true);
+      const s = JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8'));
+      assert.deepEqual([s.environment, s.overall, s.totals.passed, s.totals.failed, s.tests.length, 'live' in s], ['US13', 'interrupted', 1, 1, 2, false]);
+      assert.equal(writeSummaryFromLive(folder, 'Again.'), false, 'an existing summary is kept');
+      // stopped before the first test ended: an empty summary, so the run still ends
+      const empty = fs.mkdtempSync(path.join(dir, 'stopped-'));
+      assert.equal(writeSummaryFromLive(empty, 'Stopped.', { environment: 'us3', phase: 'Sanity' }), true);
+      const e = JSON.parse(fs.readFileSync(path.join(empty, 'summary.json'), 'utf8'));
+      assert.deepEqual([e.environment, e.phase, e.tests.length, e.totals.failed], ['US3', 'Sanity', 0, 0]);
     });
     await check('Test Lab Runner: Disconnect — the computer\'s key stops working at once and it stops asking', async () => {
       const id = (await call('GET', '/api/runners')).body.runners[0].id;
@@ -1809,6 +1844,90 @@ async function ruleChecks() {
       } finally {
         for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
       }
+    });
+    // ---------- speed plan, Phase 0 + 1 (2-Dec-2026) ----------
+    await check('Run speed: Automatic = Smoke watch, Regression / E2E or over 50 cases background, others fast; Production always watch; speed-ups off = watch; an Admin\'s choice wins', () => {
+      const { resolveSpeed } = require('../server/runSpeed');
+      const r = (o) => resolveSpeed({ asked: 'auto', production: false, phases: ['sanity'], cases: 10, speedups: true, ...o });
+      assert.equal(r({ phases: ['smoke'] }), 'watch');
+      assert.equal(r({ phases: ['smoke', 'regression'] }), 'background');
+      assert.equal(r({ phases: ['e2e'], cases: 3 }), 'background');
+      assert.equal(r({ phases: ['sanity'], cases: 51 }), 'background');
+      assert.equal(r({}), 'fast');
+      assert.equal(r({ production: true, asked: 'background' }), 'watch');
+      assert.equal(r({ speedups: false }), 'watch');
+      assert.equal(r({ asked: 'fast', phases: ['smoke'] }), 'fast');
+      const cfg = require('child_process').spawnSync(process.execPath, ['-e', `process.argv = ['node', 'playwright', 'test', '--grep', process.env.G]; const c = require(${JSON.stringify(path.join(ROOT, 'playwright.config.js'))}); console.log(JSON.stringify({ speed: process.env.RUN_SPEED, slowMo: c.use.launchOptions.slowMo, headless: c.use.headless, trace: c.use.trace }))`],
+        { cwd: ROOT, encoding: 'utf8', env: { ...process.env, G: 'E2E-X-001', RUN_DIR: path.join(dir, 'cfg-run'), RUN_SPEED: 'background', RUN_SPEEDUPS: '', RUN_TRACE: '' } });
+      const seen = JSON.parse(cfg.stdout.trim().split('\n').pop());
+      assert.deepEqual(seen, { speed: 'background', slowMo: 0, headless: true, trace: 'off' }, 'background: no window, no pauses, no traces');
+    });
+    await check('Timing report: each test\'s time is split by what it was spent on and adds up to its duration; speed-up waits never become steps to reproduce', () => {
+      const Reporter = require('../reporters/summary-reporter');
+      const S = (category, title, duration, steps = [], error) => ({ category, title, duration, steps, error });
+      const result = { status: 'failed', duration: 20_000, errors: [{ message: 'expect(locator).toBeVisible() failed' }], attachments: [], annotations: [], steps: [
+        S('hook', 'Before Hooks', 3000, [S('fixture', 'browser', 2000), S('hook', 'beforeAll hook', 900, [S('test.step', 'Sign in as qaAdmin', 600), S('pw:api', 'Click', 100)])]),
+        S('test.step', 'Sign in as admin', 4000, [S('pw:api', 'Navigate to "/app/dashboard"', 3000)]),
+        S('pw:api', 'Wait for timeout', 1500), S('test.step', 'Wait for the app (at most 1.5 s)', 900),
+        S('pw:api', 'Wait for load state "networkidle"', 2000), S('pw:api', 'Wait for', 3000, [], { message: 'locator.waitFor: Timeout 3000ms exceeded.' }),
+        S('pw:api', 'Click getByRole(\'button\', { name: \'Save\' })', 300), S('expect', 'Expect "toBeVisible"', 400, [], { message: 'Timed out 400ms waiting for expect(locator).toBeVisible()' }),
+      ] };
+      const t = Reporter.timeBreakdown(result);
+      assert.deepEqual(t, { hiddenTimeouts: 3, signIn: 4.6, appWaits: 0.9, setup: 0.3, fixedSleeps: 1.5, idleWaits: 2, checks: 0.4, actions: 0.3, browser: 2.1, other: 4.9 });
+      assert.equal(Math.round(Object.values(t).reduce((a, b) => a + b, 0) * 10) / 10, 20, 'the parts add up to the test\'s time');
+      const before = { RUN_DIR: process.env.RUN_DIR, TESTLAB_OWN_RUN_DIR: process.env.TESTLAB_OWN_RUN_DIR };
+      try {
+        process.env.RUN_DIR = path.join(dir, 'timing-run'); process.env.TESTLAB_OWN_RUN_DIR = '';
+        const rep = new Reporter(); rep.onBegin();
+        rep.onTestEnd({ title: 'E2E-ORGP-075 Holiday page @e2e', annotations: [], location: { file: 'holiday.spec.js' } }, result);
+        rep.onEnd({ status: 'failed' });
+        const s = JSON.parse(fs.readFileSync(path.join(process.env.RUN_DIR, 'summary.json'), 'utf8'));
+        assert.ok(s.settings && s.timing && s.timing.totals.signIn === 4.6, 'summary.json has the run\'s settings and timing');
+        assert.ok(!s.tests[0].steps.some((x) => /^Wait for the app/.test(x)), `a speed-up wait became a step to reproduce: ${s.tests[0].steps.join(' / ')}`);
+        assert.ok(s.tests[0].steps.includes('Sign in as admin'), 'signing in is one step');
+        assert.match(fs.readFileSync(path.join(process.env.RUN_DIR, 'summary.md'), 'utf8'), /## Where the time went/);
+      } finally {
+        for (const [k, v] of Object.entries(before)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+      }
+    });
+    await check('Stop early: 3 failures in a row that could not reach HRMNest → the rest are not run (with the reason); one test looks again every 2 min; other failures never count', () => {
+      const before = process.env.RUN_DIR;
+      process.env.RUN_DIR = path.join(dir, 'health-run');
+      try {
+        const h = require('../utils/envHealth');
+        for (let i = 0; i < 2; i++) h.recordResult({ status: 'failed', errorText: 'page.goto: net::ERR_CONNECTION_REFUSED at https://x' });
+        assert.equal(h.skipReason(), null, 'down after only 2');
+        h.recordResult({ status: 'failed', errorText: 'page.goto: Timeout 150000ms exceeded.' });
+        assert.match(h.skipReason() || '', /^Not run – environment down: 3 tests in a row/);
+        const later = Date.now() + h.RETRY_MS + 1000;
+        assert.equal(h.skipReason(later), null, 'one test looks again after 2 min');
+        assert.ok(h.skipReason(later + 10), 'the others keep waiting');
+        h.recordResult({ status: 'passed' });
+        assert.equal(h.skipReason(), null, 'a test that got through clears it');
+        for (const e of ['expect(received).toBe(expected)', 'page.goto: net::ERR_ABORTED', 'locator.click: Timeout 20000ms exceeded', 'x', 'y']) h.recordResult({ status: 'failed', errorText: e });
+        assert.equal(h.skipReason(), null, 'ordinary failures counted as HRMNest down');
+      } finally { if (before === undefined) delete process.env.RUN_DIR; else process.env.RUN_DIR = before; }
+    });
+    await check('Speed-up waits in a real browser (no window), against a stand-in app on this computer — never HRMNest: return when the app is quiet, never later than the old wait; give up early; one-load sign-in; HRMNest down → not run', async () => {
+      const pw = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
+      const cfg = path.join(ROOT, 'scripts', 'speed-check', 'playwright.config.js');
+      const port = await freePort();
+      const run = (spec, extra = {}) => {
+        const runDir = path.join(dir, `speed-${spec}`);
+        const out = require('child_process').spawnSync(process.execPath, [pw, 'test', '-c', cfg], { cwd: ROOT, encoding: 'utf8', timeout: 240_000,
+          env: { ...process.env, RUN_DIR: runDir, SELFCHECK_SPEC: spec, SELFCHECK_PORT: String(port), RUN_SPEEDUPS: '', RUN_TRACE: '', ...extra } });
+        let summary = null; try { summary = JSON.parse(fs.readFileSync(path.join(runDir, 'summary.json'), 'utf8')); } catch { /* none */ }
+        return { out: `${out.stdout || ''}${out.stderr || ''}`, status: out.status, summary };
+      };
+      const ok = run('settle.check.js');
+      assert.equal(ok.status, 0, ok.out.split('\n').filter((l) => /✘|Error|expect/.test(l)).slice(0, 6).join(' | ') || `exit ${ok.status}`);
+      assert.ok(ok.summary.timing.totals.appWaits > 0 && ok.summary.timing.totals.fixedSleeps > 0, 'the timing report sees speed-up waits and fixed sleeps');
+      const closed = await freePort();
+      const down = run('down.check.js', { SELFCHECK_URL: `http://127.0.0.1:${closed}` });
+      assert.equal(down.summary.totals.skipped, 4, down.out.slice(-400));
+      assert.match(down.summary.tests[0].failureType, /^Environment issue: Not run – environment down: HRMNest did not answer before the run started/);
+      const mid = run('midrun.check.js', { SELFCHECK_CLOSED_PORT: String(closed) });
+      assert.deepEqual([mid.summary.totals.failed, mid.summary.totals.skipped], [3, 3], mid.out.slice(-400));
     });
     await check('ADO sync never runs by itself on a database copy, unless a check asks for it', () => {
       const { syncIntervalSeconds } = require('../server/adoSync');

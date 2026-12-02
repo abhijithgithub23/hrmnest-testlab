@@ -7,13 +7,14 @@ const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders
 const { addDays } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { JobsPage, AddJobForm, AtsPolicyPage, ApplicantsPage } = require('../../pages/AtsPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-ats';
 
 async function open(page, item, url) {
   await signIn(page, 'qaAdmin');
   await openMenu(page, 'ATS', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 test.describe('Sanity › ATS', () => {

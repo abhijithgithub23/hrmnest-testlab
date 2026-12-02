@@ -10,6 +10,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, tableHead
 const { needEmployee, envKey, env } = require('../../config/environments');
 const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = () => needEmployee('NAME', 'report rows are read for the Run-as employee');
 const ATS = '/app/reports/atsreport';
@@ -47,7 +48,7 @@ const reportMenu = async (page) => {
 };
 const card = (page, title) => page.locator('main').getByText(title, { exact: true }).first().locator('xpath=ancestor::div[.//*[name()="svg"]][2]');
 async function expanded(page, title) {
-  await card(page, title).locator('button, svg').last().click().catch(() => {}); await page.waitForTimeout(3000);
+  await card(page, title).locator('button, svg').last().click().catch(() => {}); await pause(page, 3000);
   const d = dialog(page);
   const rows = await rowsAsObjects((await d.isVisible().catch(() => false)) ? d : card(page, title));
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
@@ -64,7 +65,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     // 1. Reports menu
     const menu = await reportMenu(page);
     // 2. Direct route
-    await page.goto(ATS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto(ATS, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const text = await mainText(page);
     actual(`Reports menu ${menu.join(' · ')}; ${ATS} → ${page.url()}; page shows ATS figures ${/Total Jobs|Total Applicants/i.test(text)} (OI-742: record).`);
     expect(menu).not.toContain('ATS Report');
@@ -75,9 +76,9 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     expected('ⓘ "View applicant tracking analytics including recruitment pipeline and job performance"; tiles Total Jobs, Total Applicants, Hire, Success Rate; with no jobs / applicants / hires every figure is 0 (currently 3.2 %, +0.4 %, 2.1k — OI-736); each tab opens its view (recorded).');
     await signIn(page, 'qaAdmin');
     // Recruitment data (jobs) for the comparison
-    await page.goto('/app/ats/jobs', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/ats/jobs', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const jobs = (await tableRows(page)).filter((r) => r && !/No data/i.test(r)).length;
-    await page.goto(ATS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto(ATS, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     test.skip(!/Total Jobs/i.test(await mainText(page)), 'The ATS Report route does not open on this org (E2E-RPT-046).');
     // 1. ⓘ; 2. tiles and text
     const help = await helpText(page);
@@ -85,7 +86,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     // 3. Tabs
     const tabs = {};
     for (const t of ['Overview', 'Job Analytics', 'Candidate Analytics', 'Pipeline Report', 'Application Trends']) {
-      await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t })).first().click().catch(() => {}); await page.waitForTimeout(2000);
+      await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t })).first().click().catch(() => {}); await pause(page, 2000);
       tabs[t] = (await mainText(page)).length;
     }
     const nonZero = (text.match(/\b\d+(\.\d+)?\s*(%|k)?/g) || []).filter((x) => num(x) !== 0 && !/20\d\d/.test(x));
@@ -107,7 +108,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     await nav.getByRole('button', { name: /^\s*Asset Management\s*$/i }).first().click().catch(() => {}); await page.waitForTimeout(800);
     const assetMenu = (await nav.getByRole('link').allInnerTexts()).map((t) => t.trim()).filter((t) => /^(View Assets|Category|Vendors|Asset Report|Assets)$/.test(t));
     // 2–3. Asset Report
-    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
     const help = await helpText(page);
     const text = await mainText(page);
     const headers = await tableHeaders(page);
@@ -124,12 +125,12 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     expected('Same assets and count as View Assets; per-status counts equal the Category columns; after assigning a QA asset its report row Status changes to In Use.');
     await signIn(page, 'qaAdmin');
     // 1. Report rows per status
-    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
     const report = await rowsAsObjects(page.locator('main'));
     // 2. View Assets and Category page
-    await openMenu(page, 'Asset Management', 'View Assets', VIEW); await page.waitForTimeout(3000);
+    await openMenu(page, 'Asset Management', 'View Assets', VIEW); await pause(page, 3000);
     const assets = await rowsAsObjects(page);
-    await openMenu(page, 'Asset Management', 'Category', CATEGORY); await page.waitForTimeout(3000);
+    await openMenu(page, 'Asset Management', 'Category', CATEGORY); await pause(page, 3000);
     const cats = await rowsAsObjects(page);
     test.skip(!assets.length, 'Test data: no asset in the QA Auto organisation (E2E-AST-012).');
     const map = { Instock: /In[ -]?Stock/i, Assigned: /In[ -]?Use/i, Defect: /Defect/i, Repair: /Repair/i, Decomissioned: /Decomission/i, Stolen: /Stolen/i };
@@ -139,15 +140,15 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     if (!env.isProduction) {
       const free = assets.find((a) => /QA-AUTO-SN-/.test(col(a, /Serial/i) || '') && /In[ -]?Stock/i.test(col(a, /^Status$/i) || ''));
       test.skip(!free, 'Test data: no in-stock QA asset to assign (E2E-AST-012).');
-      await openMenu(page, 'Asset Management', 'View Assets', VIEW); await page.waitForTimeout(3000);
+      await openMenu(page, 'Asset Management', 'View Assets', VIEW); await pause(page, 3000);
       await page.locator('tbody tr').filter({ hasText: col(free, /Serial/i) }).first().locator('td').last().locator('button, svg').nth(1).click();
-      const d = dialog(page); await page.waitForTimeout(1500);
+      const d = dialog(page); await pause(page, 1500);
       await choose(d, 'Status', 'Assign');
       await choose(d, 'Employee Assigned To', EMP1);
       await pickDate(page, d.getByText(/^\s*Assigned Date\s*\*?\s*$/i).first().locator('xpath=following::button[1]'), new Date());
       await clickAndRead(d, /^Update$/i);
       test.info().annotations.push({ type: 'Changed data', description: `Asset ${col(free, /Asset ID/i)} assigned to ${EMP1} (QA Auto org)` });
-      await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await page.waitForTimeout(5000);
+      await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
       after = col((await rowsAsObjects(page.locator('main'))).find((r) => col(r, /Asset ID/i) === col(free, /Asset ID/i)), /^Status$/i);
     }
     actual(`Report ${report.length}, View Assets ${assets.length}; status count differences (report vs Category): ${diffs.map((x) => x.join(' ')).join('; ') || 'none'}; after assign: "${after}".`);
@@ -161,10 +162,10 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     needsYes('E2E-RPT-050', 'file downloads (asset QR image and asset report)');
     expected('Columns follow the Customize Table choice; actions recorded; QR image and report file match the table (format recorded — OI-738).');
     await signIn(page, 'qaAdmin');
-    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
     // 1. Customize Table: untick / tick each column
     const before = await tableHeaders(page);
-    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await pause(page, 1000);
     const boxes = page.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').last().getByRole('checkbox');
     const wrong = [];
     for (let i = 0; i < await boxes.count(); i++) {
@@ -194,25 +195,25 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     expected('Present = punched days (short day included); Absent = no-punch working days + leave days (+ today if unpunched); Hours = sum of punches; Days on Leave = approved leave days; % = Present ÷ Working Days; the leave day appears in all leave views and Leave Balance; Attendance Status keeps its policy verdicts.');
     await signIn(page, 'admin');
     // 1. The QA events this month (the Run-as employee): attendance records and approved leave
-    await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const pick = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pick.nth(0), monthStart()); await pickDate(page, pick.nth(1), new Date());
     await page.getByRole('combobox').first().click(); await page.locator('[cmdk-item]').filter({ hasText: NAME() }).first().click();
-    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);
+    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
     const recs = await rowsAsObjects(page.locator('main'));
     const punched = recs.filter((r) => toMin(col(r, /Hours/i)) > 0);
     const hours = punched.reduce((s, r) => s + toMin(col(r, /Hours/i)), 0);
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
-    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
+    await ls.search.fill(NAME()).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await pause(page, 3000);
     const leaveRows = (await tableRows(page)).filter((r) => r.includes(NAME()) && /Approved/.test(r));
     const leaveDates = leaveRows.map((r) => (r.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/) || [])[0]).filter(Boolean).map((d) => new Date(d)).filter((d) => d >= monthStart() && d <= new Date());
     test.skip(punched.length < 3 || !leaveDates.length, `Test data: ${NAME()} needs ≥3 punched days and 1 approved QA leave day this month (made by E2E-RPT-028 / 032 and Attendance cases).`);
     // 2. Attendance Report Monthly + Summary
-    await openMenu(page, 'Reports', 'Attendance Report', ATTENDANCE); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Attendance Report', ATTENDANCE); await pause(page, 5000);
     const m = (await expanded(page, 'Monthly Attendance')).find((r) => Object.values(r).join(' ').includes(NAME()));
     const s = (await expanded(page, 'Attendance Summary')).find((r) => Object.values(r).join(' ').includes(NAME()));
     // 3. Leave Report: matrix and Daily Leave Status on the leave day
-    await openMenu(page, 'Reports', 'Leave Report', LEAVE); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Leave Report', LEAVE); await pause(page, 5000);
     const matrixHasName = (await mainText(page)).includes(NAME());
     actual(`Status: punched ${punched.length}, hours ${Math.floor(hours / 60)}:${String(hours % 60).padStart(2, '0')}; leave days ${leaveDates.map((d) => d.toDateString()).join(', ')}; Monthly ${m ? Object.values(m).join(' · ') : 'none'}; Summary ${s ? Object.values(s).join(' · ') : 'none'}; Leave Report matrix lists ${NAME()} ${matrixHasName}.`);
     expect(num(col(s, /Days Present/i))).toBe(punched.length);
@@ -228,11 +229,11 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     expected('All employees, 10 per page, chosen columns (Date of Joining, Job Type) shown; 10 sampled rows equal the profiles.');
     await signIn(page, 'qaAdmin');
     // 1. Employee Report; 2. header icon
-    await openMenu(page, 'Reports', 'Employee Report', EMPLOYEE); await page.waitForTimeout(5000);
+    await openMenu(page, 'Reports', 'Employee Report', EMPLOYEE); await pause(page, 5000);
     await page.locator('main').getByText('Employee Report Preview').first().locator('xpath=following::*[self::button or name()="svg"][1]').click().catch(() => page.goto(DETAILED));
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     // 3. Customize Table: add Date of Joining, Job Type
-    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await pause(page, 1000);
     const panel = page.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').last();
     const added = [];
     for (const o of ['Date of Joining', 'Job Type']) {
@@ -252,7 +253,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
       await next.click(); await page.waitForTimeout(2000);
     }
     const lists = [];
-    for (const url of ['/app/employeeprofile/activeemployee', '/app/employeeprofile/exemployee']) { await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000); lists.push(...(await rowsAsObjects(page)).map((r) => Object.values(r).join(' '))); }
+    for (const url of ['/app/employeeprofile/activeemployee', '/app/employeeprofile/exemployee']) { await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 5000); lists.push(...(await rowsAsObjects(page)).map((r) => Object.values(r).join(' '))); }
     const sample = rows.slice(0, 10);
     const mismatched = sample.filter((r) => !lists.some((l) => l.includes(col(r, /^ID$|Employee ID/i)) && l.includes(col(r, /Name/i))));
     actual(`Added columns ${added.join(', ') || 'already shown'}; headers ${headers.join(' | ')}; ${rows.length} rows over ${pages} page(s); sampled rows not matching the Employee lists: ${mismatched.length}.`);

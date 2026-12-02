@@ -15,6 +15,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { AllocationPage } = require('../../pages/ShiftPages');
 const { envKey } = require('../../config/environments');
 const { addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 
@@ -36,15 +37,15 @@ const mainText = async (page) => (await page.locator('main').innerText().catch((
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   if (tab) await selectTab(page, tab);
 }
-async function selectTab(page, tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(3000); }
+async function selectTab(page, tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 async function pager(page) {
   const m = (await mainText(page)).match(/(\d+)\s*to\s*(\d+)\s*of\s*(\d+)/i);
   return m ? { from: +m[1], to: +m[2], total: +m[3] } : { from: null, to: null, total: null };
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 const listed = async (page, name) => (await mainText(page)).includes(name);
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
@@ -62,7 +63,7 @@ function viewToggle(page) {
   return page.locator('main').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
     .or(page.getByRole('button', { name: /Add Employee/ }).first().locator('xpath=preceding-sibling::*[1]')).first();
 }
-async function tableView(page) { if (!(await page.locator('main thead').count())) { await viewToggle(page).click(); await page.waitForTimeout(2500); } }
+async function tableView(page) { if (!(await page.locator('main thead').count())) { await viewToggle(page).click(); await pause(page, 2500); } }
 /** Value of a column in the table row of an employee. */
 async function cellOf(page, name, column) {
   const heads = await tableHeaders(page); const i = heads.findIndex((h) => new RegExp(`^${column}`, 'i').test(h));
@@ -75,9 +76,9 @@ async function openSeparation(page, name, tab = null) {
   await openList(page, tab); await search(page, name);
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   await page.locator('main').getByText('Separation', { exact: true }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 /** Separation › option (Disable Employee / Enable / Activate Employee …) › Notes › Submit; returns the toast. */
 async function separationAction(page, name, option, { notes = 'QA disable', tab = null } = {}) {
@@ -176,7 +177,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     const status = new LeaveStatusPage(page); await status.open();
     await status.switchToAdmin.click().catch(() => {});
     await status.search.fill(name).catch(() => {}); await status.search.press('Enter').catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await status.row(name).click();
     const mark2 = await startToasts(page);
     await page.getByRole('button', { name: /^Approve$/ }).last().click();
@@ -184,7 +185,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 4. Leave Balance (the next accrual is checked on its date — recorded)
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {});
-    await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+    await page.keyboard.press('Enter'); await pause(page, 3000);
     const balance = (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Apply "${applied || 'none'}"; approve "${approved || 'none'}"; Leave Balance row: ${balance || 'not read'} (accrual to Date of Exit re-checked after the next accrual date).`);
     expect(applied).toMatch(/Success|applied/i);
@@ -205,16 +206,16 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 2. Leave › Apply Leave (Admin) employee list
     const apply = new ApplyLeavePage(page); await apply.open();
     const empBox = page.getByRole('combobox').filter({ hasText: /Employee|Select/i }).first();
-    await empBox.click().catch(() => {}); await page.waitForTimeout(1500);
+    await empBox.click().catch(() => {}); await pause(page, 1500);
     const leaveList = await page.locator('[cmdk-item], [role=option]').allInnerTexts();
     await page.keyboard.press('Escape');
     // 3. Timesheets › project member picker (opened, nothing saved)
     await openMenu(page, 'Timesheets', 'Projects?', '/app/timesheets/projects');
     await page.getByRole('button', { name: /Add|Create|New/i }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const dlg = page.locator('[role=dialog]').last();
     await dlg.getByRole('combobox').filter({ hasText: /Member|Select/i }).last().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const members = await page.locator('[cmdk-item], [role=option]').allInnerTexts();
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     const inShift = offered.some((t) => t.includes(name)); const inLeave = leaveList.some((t) => t.includes(name)); const inMembers = members.some((t) => t.includes(name));
@@ -232,7 +233,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     for (const t of ['Active', 'Notice Period', 'Disabled']) { await selectTab(page, t); count[t] = (await pager(page)).total || 0; }
     // 1. Open Billing seats / licences  2. Compare
     await openMenu(page, null, 'Billing', '/app/billing');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const text = await mainText(page);
     const seat = (text.match(/(?:Seats?|Licen[cs]es?|Users?|Employees?)[^\d\n]{0,30}(\d+)/i) || [])[1];
     actual(`E ${count.Active}, P ${count['Notice Period']}, D ${count.Disabled}; Billing shows ${seat ?? 'no seat count found'} (record).`);
@@ -266,7 +267,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     await openList(page);
     for (const t of ['Active', 'Notice Period', 'Disabled']) { await selectTab(page, t); await search(page, name); found[t] = await listed(page, name); }
     await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', '/app/employeeprofile/exemployee');
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     found['Ex-Employee'] = await listed(page, name);
     actual(Object.entries(found).map(([t, v]) => `${t}: ${v ? 'listed' : 'not listed'}`).join('; '));
     if (!Object.values(found).some(Boolean)) failureType('Known defect', 'E2-E-01 still present (locked employee appears in no list)');
@@ -281,9 +282,9 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 1. Shifts › Create/Assign › Select Employee list
     await openMenu(page, 'Shifts?', 'Shifts?', '/app/shifts/shift');
     await page.getByRole('button', { name: /Create|Assign|Add/i }).first().click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await page.locator('[role=dialog]').last().getByRole('combobox').filter({ hasText: /Employee|Select/i }).last().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const shiftList = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).join('\n');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     // 2. Attendance upload template (download)
@@ -298,7 +299,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 4. Leave Balance employee picker
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {});
-    await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+    await page.keyboard.press('Enter'); await pause(page, 3000);
     const balance = await listed(page, name);
     actual(`Shift Select Employee: ${shiftList.includes(name) ? 'OFFERED' : 'excluded'}; attendance template ${dl ? (tpl.includes(name) ? 'CONTAINS the employee' : 'excludes the employee') : 'not downloaded'}; Dashboard Employees Directory: ${dash.includes(name) ? 'listed' : 'not listed'}; Leave Balance picker: ${balance ? 'listed' : 'not listed'} (OI-479).`);
     expect(shiftList.includes(name)).toBe(false);
@@ -313,7 +314,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     const icon = page.locator('main').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
     test.skip(!(await icon.isVisible({ timeout: 5000 }).catch(() => false)), 'Filter icon absent on this server (environment difference OI-452, see E2E-EMP-011).');
     const total = (await pager(page)).total;
-    await icon.click(); await page.waitForTimeout(1500);
+    await icon.click(); await pause(page, 1500);
     const panel = page.getByText(/Apply Filters/i).first().locator('xpath=ancestor::*[.//*[@role="combobox"]][1]');
     const text = await panel.innerText();
     // 2. Open Branch, Department, Designation lists
@@ -326,7 +327,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     }
     // 3. One Branch → Apply Filters
     await boxes.nth(0).click(); await page.locator('[cmdk-item], [role=option]').first().click(); await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: /Apply Filters/i }).click(); await page.waitForTimeout(3000);
+    await page.getByRole('button', { name: /Apply Filters/i }).click(); await pause(page, 3000);
     const oneFilter = (await pager(page)).total;
     actual(`Panel: ${text.replace(/\n+/g, ' | ')}; options: ${Object.values(opts).map((o) => o.length).join(' / ')}; total ${total} → ${oneFilter} with one Branch.`);
     expect(text).toMatch(/Branch/);
@@ -344,7 +345,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     test.skip(!(await icon.isVisible({ timeout: 5000 }).catch(() => false)), 'Filter icon absent on this server (environment difference OI-452).');
     const total = (await pager(page)).total;
     // 1. Branch + Department with no employees (last options of each list)
-    await icon.click(); await page.waitForTimeout(1500);
+    await icon.click(); await pause(page, 1500);
     const boxes = page.getByText(/Apply Filters/i).first().locator('xpath=ancestor::*[.//*[@role="combobox"]][1]').getByRole('combobox');
     let none = false;
     for (let b = 0; b < 4 && !none; b++) {
@@ -356,9 +357,9 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     }
     test.skip(!none, 'Test data: no Branch + Department combination without employees found.');
     // 2. Clear the filters and apply
-    await icon.click().catch(() => {}); await page.waitForTimeout(1000);
+    await icon.click().catch(() => {}); await pause(page, 1000);
     await page.getByRole('button', { name: /Clear|Reset/i }).first().click().catch(() => {});
-    await page.getByRole('button', { name: /Apply Filters/i }).click().catch(() => {}); await page.waitForTimeout(3000);
+    await page.getByRole('button', { name: /Apply Filters/i }).click().catch(() => {}); await pause(page, 3000);
     const back = (await pager(page)).total;
     actual(`No-match combination → "No data found!" shown; after clearing: total ${back} (was ${total}).`);
     expect(none).toBe(true);
@@ -393,9 +394,9 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
       const i = heads.findIndex((x) => x.startsWith(h)); if (i < 0) { result[h] = 'missing'; continue; }
       const header = page.locator('main thead th').nth(i);
       const before = await col(i);
-      await header.click(); await page.waitForTimeout(2500); const asc = await col(i);
+      await header.click(); await pause(page, 2500); const asc = await col(i);
       const orange = await header.locator('svg').evaluateAll((s) => s.some((e) => /249, 115, 22|234, 88, 12|251, 146, 60|orange/i.test(getComputedStyle(e).color + getComputedStyle(e).stroke))).catch(() => false);
-      await header.click(); await page.waitForTimeout(2500); const desc = await col(i);
+      await header.click(); await pause(page, 2500); const desc = await col(i);
       const sortedAsc = asc.join('|') === [...asc].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join('|');
       const sortedDesc = desc.join('|') === [...desc].sort((a, b) => b.localeCompare(a, undefined, { numeric: true })).join('|');
       result[h] = { changed: before.join('|') !== asc.join('|') || asc.join('|') !== desc.join('|'), sortedAsc, sortedDesc, orange };
@@ -418,7 +419,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 3. Look for Close/✕
     const close = await panel.getByRole('button', { name: /Close|×|✕/i }).count();
     // 4. Click the dimmed background
-    await page.mouse.click(5, 5); await page.waitForTimeout(1500);
+    await page.mouse.click(5, 5); await pause(page, 1500);
     const closed = !(await panel.isVisible().catch(() => false));
     actual(`Panel: ${text.replace(/\n+/g, ' | ')}; graphic sizes ${size.join(', ')}; Close button ${close ? 'present' : 'absent'}; backdrop click ${closed ? 'closed it' : 'did NOT close it'}.`);
     expect(text).toMatch(/Employee QR/);

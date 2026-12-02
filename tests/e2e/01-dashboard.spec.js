@@ -13,6 +13,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { env, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { addDays, isWeekday } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -53,8 +54,8 @@ async function openWidget(page, title) {
   const w = await widget(page, title);
   await w.box.getByRole('button').last().click().catch(() => w.box.locator('svg').last().click());
   const d = dialog(page);
-  await d.waitFor({ timeout: 30_000 }).catch(() => {});
-  await page.waitForTimeout(2000);
+  await waitOrGiveUp(d, 30_000);
+  await pause(page, 2000);
   return d;
 }
 
@@ -70,7 +71,7 @@ async function helpText(page) {
 /** Sum of the Balance column on Leave › Leave Balance. */
 async function balanceSum(page) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-  await page.locator('tbody tr').first().waitFor({ timeout: 60_000 }).catch(() => {});
+  await waitOrGiveUp(page.locator('tbody tr').first(), 60_000);
   const headers = (await page.locator('thead th').allInnerTexts()).map((h) => h.trim());
   const i = headers.findIndex((h) => /^Balance$/i.test(h));
   const values = await page.locator('tbody tr').evaluateAll((rs, i) => rs.map((r) => Number(((r.querySelectorAll('td')[i] || {}).innerText || '').replace(/[^\d.]/g, '')) || 0), i);
@@ -101,7 +102,7 @@ async function applyQaLeave(page, date, reason, { half = false } = {}) {
 async function leaveRowAction(page, reason, action, { admin = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
-  if (admin) { await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500); }
+  if (admin) { await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500); }
   const row = page.locator('tr').filter({ hasText: reason }).first();
   await row.getByRole('button', { name: action }).first().click().catch(async () => {
     await row.locator('button').last().click();
@@ -187,7 +188,7 @@ test.describe('E2E › Dashboard', () => {
     // 1. Admin: both views
     const dash = await signIn(page, 'admin');
     const adminUser = await read();
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const adminAdmin = await read();
     await toUserView(page).click().catch(() => {});
     // The Run-as employee
@@ -294,7 +295,7 @@ test.describe('E2E › Dashboard', () => {
     const dash = await signIn(page, 'qaAdmin');
     // 1. Note Birthdays (both views)
     const userBefore = (await widget(page, /Birthdays/i)).number;
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const adminBefore = (await widget(page, /Birthdays/i)).number;
     await toUserView(page).click();
     // 2. Set the QA Auto employee's date of birth to today's day/month
@@ -304,7 +305,7 @@ test.describe('E2E › Dashboard', () => {
       // 3. Reload Dashboard (User and Admin View)
       await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await new DashboardPage(page).waitUntilLoaded();
       const userAfter = (await widget(page, /Birthdays/i)).number;
-      await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+      await dash.switchToAdminView.click(); await pause(page, 2000);
       const adminAfter = (await widget(page, /Birthdays/i)).number;
       await toUserView(page).click();
       // 4. Restore the date
@@ -370,7 +371,7 @@ test.describe('E2E › Dashboard', () => {
     const mark = await startToasts(page);
     await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::button[1]').click();
     const msg = await toastTexts(page, mark, 10_000);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = await widget(page, /Quick Links/i);
     test.info().annotations.push({ type: 'Created data', description: `Quick link ${name} on the ${orgName()} admin dashboard` });
     // 4. ↗ Quick Links
@@ -419,7 +420,7 @@ test.describe('E2E › Dashboard', () => {
     // 4. Paging / search / sorting (OI-040)
     const tools = { search: await dir.getByPlaceholder(/Search/i).count(), pager: /\d+ to \d+ of \d+/.test(text), sort: await dir.locator('thead [aria-sort], thead svg').count() };
     const list = new EmployeeListPage(page);
-    await list.open(); await page.waitForTimeout(3000);
+    await list.open(); await pause(page, 3000);
     const active = Number(((await bodyText(page)).match(/\d+ to \d+ of (\d+)/) || [])[1]);
     // 3. Employee view (your organisation, the Run-as employee)
     await signIn(page, 'employee');
@@ -438,7 +439,7 @@ test.describe('E2E › Dashboard', () => {
     expected('Employees on leave n "Today", Birthdays n "Today", Unapproved Leaves n "This Year", Quick Links, Employees Directory; help "Admin view — manage employees on leave, unapproved leaves, birthdays, and employee directory"; Switch to User View restores the User View.');
     const dash = await signIn(page, 'admin');
     // 1. Switch to Admin View
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     // 2. Cards, table, ⓘ
     const e = await widget(page, /Employees on leave/i);
     const b = await widget(page, /Birthdays/i);
@@ -463,7 +464,7 @@ test.describe('E2E › Dashboard', () => {
     expected('Intended: widget = Unapproved count this year (DSH-BR-003, DEP-012). Currently counts Pending or shows 0 (E2-A04) — record both counts.');
     const dash = await signIn(page, 'admin');
     // 1. Unapproved Leaves widget
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const w = await widget(page, /Unapproved Leaves/i);
     // 2–3. Leave Status (Admin view): Unapproved and Pending this year
     const rows = await adminLeaveRowsAllStatuses(page);
@@ -479,7 +480,7 @@ test.describe('E2E › Dashboard', () => {
     expected('Intended: U+1 (DSH-BR-003). Record actual.');
     const dash = await signIn(page, 'admin');
     // 1. Widget U
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const u = (await widget(page, /Unapproved Leaves/i)).number || 0;
     // The Run-as employee's pending past QA leave
     const rows = await adminLeaveRowsAllStatuses(page, EMP_NAME());
@@ -492,7 +493,7 @@ test.describe('E2E › Dashboard', () => {
     // 3. Reload Admin View
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await new DashboardPage(page).waitUntilLoaded();
     if (await dash.switchToAdminView.isVisible().catch(() => false)) await dash.switchToAdminView.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = (await widget(page, /Unapproved Leaves/i)).number || 0;
     actual(`Mark Unapproved "${msg || 'none'}"; widget ${u} → ${after}.`);
     expect(msg).toMatch(/Success/i);
@@ -502,7 +503,7 @@ test.describe('E2E › Dashboard', () => {
   test('E2E-DSH-017 Employees on leave today @e2e @dashboard', async ({ page }) => {
     expected('Count E+1 after approval (DSH-BR-010, DEP-013, Unverified); detail view recorded; half-day / LOP counting recorded (OI-033).');
     const dash = await signIn(page, 'admin');
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const e = (await widget(page, /Employees on leave/i)).number || 0;
     test.skip(!isWeekday(new Date()), 'Today is a weekend: a leave for today is not possible.');
     // 1. The Run-as employee applies a QA Auto leave for today
@@ -516,7 +517,7 @@ test.describe('E2E › Dashboard', () => {
     // 3. Reload Admin View
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await new DashboardPage(page).waitUntilLoaded();
     if (await dash.switchToAdminView.isVisible().catch(() => false)) await dash.switchToAdminView.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = (await widget(page, /Employees on leave/i)).number || 0;
     // 4. ↗ Employees on leave (OI-034)
     const d = await openWidget(page, /Employees on leave/i);
@@ -551,7 +552,7 @@ test.describe('E2E › Dashboard', () => {
   test('E2E-DSH-019 Unapproved Leaves modal content @e2e @dashboard @prod-safe', async ({ page }) => {
     expected('Intended: only the unapproved leave records / dates of this year, matching Leave Status (OI-039). Currently one row per calendar date from 01-01-<year> (~365 rows) — record.');
     const dash = await signIn(page, 'admin');
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     // 1. ↗ Unapproved Leaves  2. Scroll the list
     const d = await openWidget(page, /Unapproved Leaves/i);
     const rows = await d.locator('tbody tr, li').count();
@@ -576,7 +577,7 @@ test.describe('E2E › Dashboard', () => {
     await page.getByPlaceholder('Enter Name').fill(name);
     await page.getByPlaceholder('Enter Quick Links').fill('https://example.com/qa-auto');
     await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::button[1]').click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `Quick link ${name} for the E2E_NO_LINKS user` });
     d = await openWidget(page, /Quick Links/i);
     const listed = (await d.innerText()).includes(name);
@@ -593,7 +594,7 @@ test.describe('E2E › Dashboard', () => {
     // 1. Log in → Dashboard
     const dash = await signIn(page, 'admin');
     // 2. Switch to Admin View
-    await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
+    await dash.switchToAdminView.click(); await pause(page, 2000);
     const u = (await widget(page, /Unapproved Leaves/i)).number || 0;
     // 3. ↗ Unapproved Leaves; go to Leave Status
     const d = await openWidget(page, /Unapproved Leaves/i);
@@ -619,10 +620,10 @@ async function adminLeaveRowsAllStatuses(page, search = '') {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); }
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return (await tableRows(page)).filter((r) => !/No data/i.test(r));
 }
 
@@ -644,12 +645,12 @@ async function setDateOfBirth(page, name, value) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
   for (const tab of ['Basic', 'Personal']) {
     if (await page.getByText(/Date of Birth/i).first().isVisible().catch(() => false)) break;
     await page.getByRole('tab', { name: new RegExp(tab, 'i') }).click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
   }
   const opener = page.getByText(/Date of Birth/i).first().locator('xpath=following::button[1]');
   const original = (await opener.innerText().catch(() => '')).trim();

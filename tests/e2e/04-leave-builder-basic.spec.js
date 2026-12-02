@@ -18,6 +18,7 @@ const { envKey, employeeFact, needEmployee, orgName } = require('../../config/en
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
@@ -81,7 +82,7 @@ function created(name, what = 'leave type') {
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
-  await page.getByRole('button', { name: /Leave Builder/i }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: /Leave Builder/i }).first(), 120_000);
 }
 
 const policyRow = (page, name) => page.locator('tbody tr').filter({ hasText: name }).first();
@@ -91,7 +92,7 @@ async function searchLP(page, text) {
   const box = page.getByPlaceholder(/Search by Name/i).first();
   await box.fill(text);
   await box.press('Enter');
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return tableRows(page);
 }
 
@@ -112,14 +113,14 @@ async function rowIcon(page, name, which) {
     const n = await icons.count();
     await icons.nth(which === 'delete' ? n - 1 : Math.max(0, n - 2)).click();
   }
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
 /** Opens the read-only view by clicking the type's name. */
 async function openView(page, name) {
   await policyRow(page, name).getByText(name, { exact: true }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
@@ -155,7 +156,7 @@ async function pickSearch(f, label, text, contains = text) {
   const page = f.page();
   await ctl(f, label).click();
   await page.keyboard.type(String(text), { delay: 40 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const o = optionList(page).filter({ hasText: new RegExp(esc(contains), 'i') }).first();
   if (await o.count()) { await o.click(); return true; }
   await closeList(f, label);
@@ -192,7 +193,7 @@ const textOf = async (loc) => squash(await loc.innerText().catch(() => ''));
 /** Opens + Leave Builder (Basic form) and returns the drawer. */
 async function openBuilder(page) {
   await page.getByRole('button', { name: /Leave Builder/i }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return dialog(page);
 }
 
@@ -202,20 +203,20 @@ async function openAdvanced(page) {
   const adv = f.getByText(/^\s*Advanced Leave Builder\s*$/i).first();
   test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (E04).');
   await adv.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
 /** Opens a wizard step by its header. */
 async function step(f, name) {
   await f.getByText(new RegExp(`^\\s*${name}\\s*$`, 'i')).first().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** Next in the wizard. */
 async function next(f) {
   await f.getByRole('button', { name: /^Next$/i }).last().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** Clicks a button and returns the toast text seen afterwards. */
@@ -261,7 +262,7 @@ async function createBasic(page, o) {
 async function addPeriod(f, p = {}, i = 0) {
   const page = f.page();
   await f.getByRole('button', { name: i ? /Add Another Entitlement Period/i : /Add Entitlement Period/i }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await fill(f, /^Count/i, String(p.after ?? 0));
   await pick(f, /^Unit/i, p.afterUnit || 'Day(s)');
   await pick(f, /^(Status|From)/i, p.from || 'Date of Joining');
@@ -287,14 +288,14 @@ async function addPeriod(f, p = {}, i = 0) {
   }
   if (p.deductible) { await tick(f, /Deductible Holidays/i); await pick(f, /All Holidays|Holidays on workdays/i, p.deductible).catch(() => {}); }
   await f.getByRole('button', { name: /^Save$/i }).last().click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
 }
 
 /** Prorate Accrual › Advanced panel: Prorate By and Round to (round: false = unticked, or [mode, unit]). */
 async function prorateAdvanced(f, p) {
   const page = f.page();
   await f.getByText(/^\s*Advanced\s*$/i).last().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const panel = dialog(page);
   if (p.prorateBy) await pick(panel, /Prorate By/i, p.prorateBy).catch(() => {});
   if (p.round === false) await tick(panel, /Round to/i, false);
@@ -350,7 +351,7 @@ async function createAdvanced(page, o) {
 /** Leave Ledger criteria → Generate Ledger. Returns { text, rows, tiles }. */
 async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }) {
   await page.getByRole('button', { name: /^\s*Leave Ledger\s*$/i }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const d = dialog(page);
   await pickSearch(d, /Leave Type/i, type);
   await pickSearch(d, /^Employee/i, employee.split(/\s+/)[0], employee);
@@ -365,8 +366,8 @@ async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }
     }
   }
   await d.getByRole('button', { name: /Generate Ledger/i }).click();
-  await page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first().waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first(), 120_000);
+  await pause(page, 1500);
   const text = squash(await page.locator('main').innerText());
   const num = (label) => { const m = text.match(new RegExp(`${label}\\s*([-+]?\\d+(?:\\.\\d+)?)`, 'i')); return m ? Number(m[1]) : null; };
   return { text, rows: await tableRows(page), tiles: { earned: num('TOTAL EARNED'), used: num('TOTAL USED'), available: num('AVAILABLE BALANCE') } };
@@ -383,7 +384,7 @@ const credits = (lg, re = /Accrual|Opening/i) => lg.rows.filter((r) => re.test(r
 /** The signed-in person's Leave Balance text around a type ('' when absent). */
 async function balanceOf(page, type) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   const t = squash(await page.locator('main').innerText());
   const i = t.indexOf(type);
   return i < 0 ? '' : t.slice(i, i + type.length + 80);
@@ -394,7 +395,7 @@ async function offeredTypes(page) {
   const apply = new ApplyLeavePage(page);
   await apply.open();
   await apply.leaveType.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const types = (await optionList(page).allInnerTexts()).map(squash);
   await page.getByText(/^\s*Apply Leave\s*$/i).first().click({ force: true }).catch(() => {});
   return types;
@@ -438,15 +439,15 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const besides = await textOf(dialog(page));
     // 2. Advanced Leave Builder link
     await link.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const adv = await textOf(dialog(page));
     // 3. Basic Leave Builder
     await dialog(page).getByText(/^\s*Basic Leave Builder\s*$/i).first().click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const back = await textOf(dialog(page));
     // 4. Cancel
     await dialog(page).getByRole('button', { name: /^Cancel$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const after = await footer(page);
     actual(`Basic "${basic.slice(0, 100)}"; after click beside link same form: ${besides === basic}; Advanced "${adv.slice(0, 160)}"; back "${back.slice(0, 80)}"; footer ${before.text} → ${after.text}.${envKey === 'us13' ? ' US13 Advanced builder: record differences (Opening Balance optional, Reset no default).' : ''}`);
     expect(basic).toMatch(/Leave Expiry Date/i);
@@ -466,7 +467,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const f = await openBuilder(page);
     await fill(f, /^Leave Name/i, name);
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const open1 = await dialog(page).isVisible().catch(() => false);
     // 2. Advanced › Entitlement › + Add Entitlement Period › Accrual list › Esc
     const a = await openAdvanced(page);
@@ -475,7 +476,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     await page.waitForTimeout(800);
     await ctl(a, /^Accrual/i).click();
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const open2 = await dialog(page).isVisible().catch(() => false);
     // 3. Search the name
     const rows = (await searchLP(page, name)).filter((r) => r.includes(name));
@@ -524,13 +525,13 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const f = await openBuilder(page);
     // 1. Add with nothing filled
     await f.getByRole('button', { name: /^Add$/i }).last().click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const req = await requiredCount(f);
     const t = await textOf(f);
     const visible = (t.match(/Visible to Employee\s*\*?\s*(Yes|No)/i) || [])[1];
     const open = await f.isVisible();
     await f.getByRole('button', { name: /^Cancel$/i }).last().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const after = await footer(page);
     actual(`"This field is required" ×${req}; Visible to Employee "${visible}"; drawer open ${open}; footer ${before.text} → ${after.text}.`);
     expect(req).toBe(8);
@@ -563,7 +564,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
       await signIn(page, 'admin');
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
       await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       otherRow = String((await tableRows(page)).filter((r) => r.includes(other) && r.includes(o.name)).length);
     }
     actual(`Toast "${o.msg}"; drawer open ${open}; top row "${top}"; footer ${before.text} → ${after.text}; Run-as employee balance "${bal}", offered ${offered.includes(o.name)}; other-branch rows with the type: ${otherRow}.`);
@@ -589,7 +590,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
       if (how === 'Cancel') await f.getByRole('button', { name: /^Cancel$/i }).last().click();
       else if (how === '✕') await f.getByRole('button', { name: /close|✕/i }).first().click();
       else await page.mouse.click(10, 300);
-      await page.waitForTimeout(1200);
+      await pause(page, 1200);
       closed.push(`${how}: ${!(await dialog(page).isVisible().catch(() => false))}`);
       if (await dialog(page).isVisible().catch(() => false)) await dialog(page).getByRole('button', { name: /^Cancel$/i }).last().click();
     }
@@ -599,7 +600,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     await ctl(f, /^Gender/i).click();
     await page.waitForTimeout(600);
     await f.getByText(/^\s*Add Leave Policy\s*$/i).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const stillOpen = await dialog(page).isVisible().catch(() => false);
     const kept = stillOpen ? await field(dialog(page), /^Leave Name/i).inputValue().catch(() => '') : '';
     if (stillOpen) await dialog(page).getByRole('button', { name: /^Cancel$/i }).last().click();
@@ -758,7 +759,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     await apply.open();
     await pickSearch(page.locator('main'), /Employee/i, FIRST(), EMP_NAME()).catch(() => {});
     await apply.leaveType.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const adminOffered = (await optionList(page).allInnerTexts()).map(squash);
     actual(`Run-as employee: offered ${offered.includes(o.name)}, balance "${bal || 'absent'}"; Admin for employee: offered ${adminOffered.includes(o.name)} (OI-228).`);
     expect(offered).not.toContain(o.name);
@@ -776,7 +777,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
       await apply.open();
       await apply.chooseType(t);
       await apply.chooseDates(day, day);
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       return { first: await page.getByText(/^\s*First Half\s*$/i).count(), second: await page.getByText(/^\s*Second Half\s*$/i).count() };
     };
     // 1. LP-042 duration — 2. Casual Leave (half day off); nothing submitted
@@ -854,7 +855,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const t = await textOf(f);
     // 3. Add empty
     await f.getByRole('button', { name: /^Add$/i }).last().click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const req = await requiredCount(f);
     await f.getByRole('button', { name: /^Cancel$/i }).last().click();
     const after = await footer(page);

@@ -10,6 +10,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const TABS = ['Basic', 'Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation'];
@@ -30,10 +31,10 @@ async function signInAs(page, key, what) {
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
-  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(3000); }
+  await pause(page, 2500);
+  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
@@ -48,10 +49,10 @@ async function openEdit(page, name, tab = null) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return new AddEmployeePage(page);
 }
-async function openTab(page, name) { await page.locator('main').getByText(name, { exact: true }).first().click(); await page.waitForTimeout(2000); }
+async function openTab(page, name) { await page.locator('main').getByText(name, { exact: true }).first().click(); await pause(page, 2000); }
 async function press(page, name = /^Update$/, waitMs = 60_000) {
   const mark = await startToasts(page);
   await page.getByRole('button', { name }).last().click();
@@ -85,7 +86,7 @@ test.describe('E2E › Employee Profile › Edit Employee Profile (Basic)', () =
       if (!(await tab.isVisible().catch(() => false))) await page.locator('main').getByRole('button', { name: /›|next|scroll/i }).first().click().catch(() => {});
       const before = await mainText(page);
       await tab.click({ timeout: 5000 }).catch(() => failed.push(t));
-      await page.waitForTimeout(1200);
+      await pause(page, 1200);
       if (t !== 'Basic' && (await mainText(page)) === before) failed.push(`${t} (no change)`);
     }
     actual(`Title ${/Edit Employee Profile/.test(text) ? 'shown' : 'missing'}; Notes ${notes ? 'present' : 'absent'} (server ${envKey}); tabs not usable: ${failed.join(', ') || 'none'}.`);
@@ -216,7 +217,7 @@ test.describe('E2E › Employee Profile › Edit Employee Profile (Basic)', () =
       return route.continue();
     });
     // 2. Update
-    await page.getByRole('button', { name: /^Update$/ }).last().click(); await page.waitForTimeout(2500);
+    await page.getByRole('button', { name: /^Update$/ }).last().click(); await pause(page, 2500);
     const flagged = await requiredLabels(page);
     actual(`Flagged: ${flagged.join(', ') || 'none'}; requests sent ${sent.length} (left without saving).`);
     expect(flagged.some((f) => /^First Name/i.test(f))).toBe(true);
@@ -252,14 +253,14 @@ test.describe('E2E › Employee Profile › Edit Employee Profile (Basic)', () =
     const f2 = await openEdit(page, mgr);
     const roles = (await (await f2.controlUnder('Roles', 'div, button, [role="combobox"]')).innerText().catch(() => '')).trim();
     // Structure shows the line
-    await openMenu(page, 'Organization', 'Structure', '/app/organization/structure'); await page.waitForTimeout(3000);
+    await openMenu(page, 'Organization', 'Structure', '/app/organization/structure'); await pause(page, 3000);
     const structure = await mainText(page);
     // 4. Sign in as Mgr → View Profile
     let profile = 'not checked (no E2E_MGR login)';
     if (envVal('E2E_MGR_USER')) {
       await signInAs(page, 'E2E_MGR', '"QA Auto Mgr"');
       await page.locator('header').getByRole('button').last().click().catch(() => {});
-      await page.getByText('View Profile', { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(4000);
+      await page.getByText('View Profile', { exact: true }).first().click().catch(() => {}); await pause(page, 4000);
       profile = (await mainText(page)).match(/Subordinates\s*:?[^\n]*/i)?.[0] || 'no Subordinates line';
     }
     // 5. Emp1 applies leave (US3) — routing checked in the Leave part; recorded here
@@ -294,7 +295,7 @@ test.describe('E2E › Employee Profile › Edit Employee Profile (Basic)', () =
     const oldId = ((await cardOf(page, name).innerText()).trim().split('\n')[0] || '').trim();
     // 1. Change Job Type → backdrop → Update
     let form = await openEdit(page, name);
-    await form.choose('Job Type', other); await page.waitForTimeout(1000); await page.mouse.click(5, 5);
+    await form.choose('Job Type', other); await pause(page, 1000); await page.mouse.click(5, 5);
     const m1 = await press(page, /^Update$/, 90_000);
     await openList(page); await search(page, name);
     const id1 = ((await cardOf(page, name).innerText()).trim().split('\n')[0] || '').trim();

@@ -16,6 +16,7 @@ const { accounts, hasAccount, env } = require('../../config/environments');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const TYPE = 'Casual Leave';
 const S = 'regression-general';
@@ -137,7 +138,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     await apply.chooseType(TYPE); await apply.chooseDates(date);
     await apply.reason.fill('QA Auto regression double click');
     await apply.submitButton.dblclick();
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const leaves = (await rowsOn(page, date)).length;
     results.push(`Apply Leave: ${leaves} row(s)`);
     test.info().annotations.push({ type: 'Created data', description: `${TYPE} on ${listFormat(date)} for the employee` });
@@ -153,7 +154,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), addDays(new Date(), 60));
     await choose(d, /Branch/i, qaBranch);   // never another (real) branch
     await d.getByRole('button', { name: /^(Add|Save)$/i }).last().dblclick();
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const holidays = (await tableRows(page)).filter((r) => r.includes(name)).length;
     results.push(`Add Holiday: ${holidays} row(s)`);
     test.info().annotations.push({ type: 'Created data', description: `Holiday ${name} in QA Auto` });
@@ -174,8 +175,8 @@ test.describe('Regression › General / Cross-cutting', () => {
     const msg = await toastTexts(page, mark, 30_000, /submitted|error|already/i);
     test.info().annotations.push({ type: 'Created data', description: `${TYPE} on ${listFormat(date)} for the employee` });
     // Back, then Forward
-    await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(3000);
-    await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(3000);
+    await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pause(page, 3000);
+    await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); await pause(page, 3000);
     const rows = (await rowsOn(page, date)).length;
     actual(`Submit "${msg || 'none'}"; after Back + Forward, rows on ${listFormat(date)}: ${rows}.`);
     expect(rows).toBe(1);
@@ -195,7 +196,7 @@ test.describe('Regression › General / Cross-cutting', () => {
       await apply.open();
       await apply.chooseType(TYPE);
       await apply.chooseDates(r.start, r.end);
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const n = await apply.numberOfLeaves.inputValue().catch(() => '');
       // Working days in the range (holidays may lower it; recorded)
       let wd = 0; for (let d = new Date(r.start); d <= r.end; d = addDays(d, 1)) if (isWeekday(d)) wd++;
@@ -215,8 +216,8 @@ test.describe('Regression › General / Cross-cutting', () => {
     const lists = [['Leave Status', '/app/leave/leavestatus'], ['Attendance Status', '/app/attendance/status'], ['Employees', '/app/employeeprofile/activeemployee']];
     const results = [];
     for (const [label, route] of lists) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
-      if (/leavestatus/.test(route)) { await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {}); await page.waitForTimeout(3000); }
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
+      if (/leavestatus/.test(route)) { await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {}); await pause(page, 3000); }
       const total = async () => Number((((await page.locator('main').innerText()).match(/of (\d+)/) || [])[1]) || 0);
       const walk = async () => {
         const seen = [];
@@ -233,7 +234,7 @@ test.describe('Regression › General / Cross-cutting', () => {
       const sizer = page.getByRole('combobox').filter({ hasText: /^\s*\d+\s*$/ }).last();
       await sizer.click().catch(() => {});
       await page.locator('[role=option], [cmdk-item]').filter({ hasText: /^\s*(20|25|50)\s*$/ }).first().click().catch(() => {});
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       const sizeB = await walk(); const totalB = await total();
       const dups = sizeB.length - new Set(sizeB).size;
       results.push({ label, a: sizeA.length, b: sizeB.length, totalA, totalB, dups });
@@ -315,7 +316,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     let userLogged = false; let passwordLogged = false;
     page.on('console', (m) => { const t = m.text(); if (t.includes(user)) userLogged = true; if (t.includes(password)) passwordLogged = true; });
     await signIn(page, 'admin');
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     actual(`Username in console: ${userLogged ? 'YES' : 'no'}; password in console: ${passwordLogged ? 'YES' : 'no'}. (Values never recorded.)`);
     if (userLogged || passwordLogged) failureType('Known defect', 'MON-0072 still present');
     expect(passwordLogged).toBe(false);
@@ -343,7 +344,7 @@ test.describe('Regression › General / Cross-cutting', () => {
       page._tlTravelAs = 'qaAdmin';
       logCleanup(`Time Machine travel to ${target.toDateString()} started by REG-GEN-012.`);
       await page.getByText(/Click to Time Travel/i).first().click();
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       progress = await page.locator('[role=progressbar], [aria-busy=true], .animate-spin, [class*=spinner i], [class*=loading i]').count()
         + await page.getByRole('button', { name: /Click to Time Travel/i }).isDisabled().then((d) => (d ? 1 : 0)).catch(() => 0);
       onMsgs = await toastsSince(page, mark, 90_000, /Suc+ess|error/i);
@@ -407,7 +408,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     }
     test.skip(new Date() < new Date(saved.creditDate), `Phase 2 waits for the real date ${new Date(saved.creditDate).toDateString()}.`);
     await openMenu(page, 'Leave', 'Leave Ledger'); await page.getByText(saved.policy, { exact: true }).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const monthTag = new Date(saved.creditDate).toLocaleString('en-GB', { month: 'short' });
     const credits = (await tableRows(page)).filter((r) => /credit|accru/i.test(r) && r.includes(monthTag));
     actual(`${saved.policy}: credit rows for ${monthTag}: ${credits.length} (${credits.slice(0, 3).join(' | ')}).`);
@@ -436,7 +437,7 @@ test.describe('Regression › General / Cross-cutting', () => {
         await page.getByRole('button', { name: btn }).first().click();
         mark = await startToasts(page);
         await dialog(page).getByRole('button', { name: /^(Add|Save)$/i }).last().click().catch(() => {});
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         results.push({ form: label, red: await redFields(dialog(page)), text: await dialog(page).getByText(/required/i).count(), toast: await toastTexts(page, mark, 5000) });
         await page.keyboard.press('Escape');
       }
@@ -461,7 +462,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     }
     // Laptop width: icons of the last column inside the window
     await page.setViewportSize({ width: 731, height: 850 });
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const off = await page.locator('tbody tr').first().locator('button, svg').evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.right > window.innerWidth || r.width === 0; }).length);
     const icons = await page.locator('tbody tr').first().locator('button, svg').count();
     await page.setViewportSize({ width: 1440, height: 850 });
@@ -500,7 +501,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     test.skip(!(await asset.isVisible({ timeout: 30_000 }).catch(() => false)), 'Test data: no "QA Auto Asset" in the QA organisation (REG-GEN-003 creates one).');
     await asset.click();
     await page.getByRole('button', { name: /History/i }).first().click().catch(() => page.getByText(/History/i).first().click());
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const hist = await page.locator('body').innerText();
     const undef = (hist.match(/undefined/g) || []).length; const invalid = (hist.match(/Invalid date/g) || []).length;
     // To date before From date in any history row
@@ -524,7 +525,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     await page.evaluate((s) => navigator.clipboard.writeText(s), sentinel);
     // Click review rows on Leave Status (Admin View) and close them
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(3000);
+    await ls.switchToAdmin.click(); await pause(page, 3000);
     const rows = page.locator('tbody tr');
     for (let i = 0; i < Math.min(await rows.count(), 2); i++) { await rows.nth(i).click(); await page.waitForTimeout(1500); await page.keyboard.press('Escape'); }
     const afterRows = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '?');
@@ -565,7 +566,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     const redirected = [];
     for (const [group, item, url] of [['Leave', 'Leave Status', '/app/leave/leavestatus'], ['Attendance', 'Attendance Status', '/app/attendance/status'], ['Organization', 'Branch', '/app/organization/branches'], ['Employee Profile', 'Active Employee', '/app/employeeprofile/activeemployee'], ['Shifts', 'Calendar', '/app/shifts/calendar']]) {
       await openMenu(page, group, item, url).catch(() => page.goto(url, { waitUntil: 'domcontentloaded' }));
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       if (/completeprofile/.test(page.url())) redirected.push(`${item} → ${new URL(page.url()).pathname}`);
     }
     actual(redirected.length ? `Redirected: ${redirected.join('; ')}` : 'No menu redirected to /completeprofile/addemployee.');

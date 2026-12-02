@@ -166,8 +166,13 @@ The user's decision: **test cases must be shared, the same for every tester**, a
 - Checks: `npm run validate` 117/117 (6 new runner checks with a stand-in for Playwright, `scripts/fake-playwright.js`;
   HRMNest never contacted). UI check in headless Chromium on a database copy: Runs line, code dialog, a computer
   connecting live, run card "💻 <computer>"; no page errors.
-- **Not verified yet:** a real run from a second computer over the network (needs the user), Windows testers'
-  computers (the runner uses only Node and Playwright; SIGINT on Windows ends Playwright at once, as on the hub).
+- **Not verified yet:** a real run from a second computer over the network (needs the user).
+- **Stop on Windows (tester's report, 2-Dec-2026):** Windows has no real signals, so Stop ends Playwright before its
+  reporters write `summary.json`; the stopped run never ended (validate's Stop check failed on Windows). Now a run
+  without a summary gets one made from `live.json` (`server/stoppedSummary.js`: `overall: interrupted`, `endedEarly`),
+  by the runner before sending and by `run.finish()` for runs on the hub's own computer. `scripts/fake-playwright.js`
+  ends at once on Stop on Windows, or with "hardstop" in the label, so `npm run validate` checks that path everywhere.
+  Not done: a gentler stop (a STOP file a fixture checks between tests) — the test that is running is still cut off.
 
 **Waiting for the user (shared Test Lab):**
 1. Choose the host computer (recommended: an always-on machine; otherwise the one whose database has the most
@@ -179,6 +184,52 @@ The user's decision: **test cases must be shared, the same for every tester**, a
    network that lets anyone start runs, connect a computer under another tester's name and so receive that tester's
    HRMNest logins in a job. Switching to the Test Lab sign-in (`access.mode = login`, "kept for later") is the
    user's decision; until then share the address only inside the team's network.
+
+## Language standard (2-Dec-2026)
+
+The user asked for one human-friendly language standard across Test Lab (bug reports, test cases, screen text,
+run reports, US3 and US13 alike). Done in this session, uncommitted:
+- `docs/LANGUAGE-STANDARD.md`: ten rules, the glossary (server, build, testing type, test case, run, proof, login …),
+  and the standard per area. Help has a new topic "Writing clear test cases and bugs" and a longer glossary.
+- `dashboard/public/js/language.js`: the rules as checks, shared by the case form (live **Wording** hints, advice
+  only), `npm run language` (`scripts/check-language.js`) and `npm run validate` (runs `--code-only` first: a vague
+  phrase in screen or server text fails validation; `language-ok` on a line opts out for HRMNest's own wording).
+- Unexpected server faults are no longer shown raw (`messageFor` in `server/http.js`); the page explains a request
+  with no reason or no answer (`core.js`); failed tests get a plain "Actual result" from `utils/plainError.js`
+  (timeouts, network, a value that differed, a covered button …); unclassified failures say what to do.
+- "Create bug": no vague fill-ins ("works as described …", "(not recorded)"); the description says what was tested,
+  where, and what went wrong. The `[Auto]` / `[Manual]` title stays (tester's decision, 30-Nov-2026).
+- Wording: "server" instead of "environment" (page "Servers & Builds"), "testing type" instead of "suite",
+  "proof" instead of "evidence" on screen.
+- **Not done, waiting for the user:** rewording the existing cases. `npm run language` found 759 of 3,096 cases
+  with something to look at (572 titles written as paragraphs, mostly the LP leave cases; 12 cases without steps or
+  expected result). Rule 4 needs the reviewer for that. The 3,656 `expected()` / `actual()` texts in the specs are not
+  reworded either. The "Regression Suite" menu label (the others say "… Testing") was left as it is.
+
+## Run speed, Phases 0 + 1 (2-Dec-2026)
+
+The user asked for much shorter runs (all testing types). Plan approved with six decisions (yes to all): fast by
+default, background for big runs, one Admin login may be shared by several browsers (after the user's own check),
+traces off by default, per-browser QA data, API shortcuts for preconditions case by case. Order: Phase 0 (measure) +
+Phase 1 (stop waiting for nothing) now; Phase 2 (parallel by what a test touches, data per browser), 3 and 4 later.
+Done in this session (a second session did the language standard at the same time), uncommitted:
+- **Phase 0, measuring:** `reporters/summary-reporter.js` splits each test's time (signing in, page loads, fixed
+  sleeps, networkidle, hidden timeouts, waiting for the app, set-up hooks …) into `summary.json` / `summary.md`, with
+  the run's settings (speed, browsers, speed-ups, traces). Runs › **⏱ Where the time went** (`/api/run-timing`) shows it
+  per module and slowest case, and compares two runs: time per kind, the same cases' time, and every case whose result
+  differs. Speed-ups **off** (Runs, Test Lab Admin) runs the old way, for the baseline.
+- **Phase 1:** `utils/settle.js`: `pause(page, ms)` replaced 1,623 fixed sleeps (1–10 s, not in loops: returns when the
+  app has had no request open for 0.8 s, never later than before), `appReady()` the networkidle waits (openMenu was
+  networkidle 60 s + 1.5 s), `waitOrGiveUp()` 62 swallowed 30–120 s waits (gives up once the sidebar shows and nothing
+  loads for 5 s). `signIn()` puts a saved session back on a blank page at the app address (one app load, not two) and
+  is one "Sign in as …" step. `utils/envHealth.js` + `utils/fixtures.js`: preflight, and after 3 environment failures
+  in a row the rest are "Not run – environment down" (one test looks again every 2 min). QA masters checked once per
+  run. Speed: `server/runSpeed.js` (Automatic: Smoke watch, Regression / E2E or > 50 cases background, others fast).
+  Traces only for "Try to reproduce". Checks: `npm run validate` (121), incl. `scripts/speed-check/` (a stand-in app,
+  never HRMNest). **Not measured on HRMNest yet:** the user runs the baseline (Speed-ups off) and the same cases with
+  speed-ups, then compares them in ⏱; any case whose result changed must be looked at before Phase 2.
+- Not done in Phase 1 (needs test rewrites, Phase 2): a second signed-in tab per role instead of signing in again when a
+  test switches user (now one app load per switch instead of two).
 
 ## Waiting for the user
 

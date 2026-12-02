@@ -18,6 +18,7 @@ const { addDays, isWeekday, listFormat, MONTHS } = require('../../utils/datePick
 const { employeeFact, needEmployee, orgName, envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name (call inside a test: skips as a test-data issue when it is not filled in). */
 const NAME = (what = 'the flow signs in and searches for the Run-as employee') => needEmployee('NAME', what);
@@ -73,7 +74,7 @@ async function signInWith(page, prefix, what) {
   await login.open();
   await login.login(user, pass);
   await page.waitForURL(/\/app\/(?!$)/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(5000);
+  await pause(page, 5000);
   return page.url();
 }
 
@@ -85,7 +86,7 @@ async function sidebarText(page) {
 /** Types an address; returns { url, blocked, text }. blocked = redirected away, Not Found or refused. */
 async function visit(page, route) {
   await page.goto(route, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(5000);
+  await pause(page, 5000);
   const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
   const blocked = !page.url().includes(route) || /Oops|Not Found|404|denied|not authori|permission|doesn't exist/i.test(text);
   return { url: page.url(), blocked, text };
@@ -100,7 +101,7 @@ async function mainText(page) {
 async function bell(page) {
   const icon = page.locator('[aria-label*=notification i], [class*=bell i], svg[class*=bell i]').first();
   await icon.click().catch(() => {});
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const panel = page.locator('[role=dialog], [data-radix-popper-content-wrapper], [role=menu]').last();
   const text = (await panel.innerText().catch(() => '')).replace(/\s+/g, ' ');
   await page.keyboard.press('Escape');
@@ -128,7 +129,7 @@ async function applyLeave(page, { type = CASUAL, date, end, half = null, reason 
   await apply.open();
   if (onBehalfOf) {
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await page.getByText(/^Employee/).first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: onBehalfOf }).first().click();
   }
@@ -149,9 +150,9 @@ async function leaveAdminView(page, who = NAME(), { allStatuses = false } = {}) 
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click().catch(() => {});
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(who); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(who); await ls.search.press('Enter'); await pause(page, 2500);
   return ls;
 }
 
@@ -163,7 +164,7 @@ async function reviewAction(page, { who = NAME(), date, action, reason, pickType
   await expect(dlg).toBeVisible();
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (pickType) {
     await confirm.getByRole('combobox').first().click().catch(() => {});
@@ -208,7 +209,7 @@ async function applyLeaveOffer(page, type) {
   await page.keyboard.press('Escape');
   let available = NaN;
   if (type && types.includes(type)) {
-    await apply.chooseType(type); await page.waitForTimeout(1500);
+    await apply.chooseType(type); await pause(page, 1500);
     available = Number(((await mainText(page)).match(/Available[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
   }
   return { types, available };
@@ -228,13 +229,13 @@ async function calendarEvents(page, date) {
 async function leaveRowsByStatus(page, status, who = NAME()) {
   await leaveAdminView(page, who, { allStatuses: true });
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => {});
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const panel = dialog(page);
   await panel.getByRole('combobox').first().click().catch(() => {});
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: new RegExp(`^\\s*${status}\\s*$`, 'i') }).first().click().catch(() => {});
   await page.keyboard.press('Escape');
   await panel.getByRole('button', { name: /^(Apply|Filter|Search|Submit)$/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return (await tableRows(page)).filter((r) => !/No data/i.test(r));
 }
 
@@ -244,11 +245,11 @@ async function ledgerText(page, who = NAME(), type = null) {
   await page.getByText('Leave Ledger', { exact: true }).first().click().catch(() => {});
   const box = page.getByPlaceholder(/Search|Employee/i).first();
   if (await box.isVisible().catch(() => false)) {
-    await box.fill(who); await page.waitForTimeout(2000);
+    await box.fill(who); await pause(page, 2000);
     await page.locator('[cmdk-item], [role=option], li').filter({ hasText: who }).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
   }
-  if (type) { await page.getByText(type, { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2000); }
+  if (type) { await page.getByText(type, { exact: true }).first().click().catch(() => {}); await pause(page, 2000); }
   return mainText(page);
 }
 const ledgerBalance = (text) => Number((text.match(/Balance[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
@@ -288,7 +289,7 @@ async function branchMidnight(page, { branch = BRANCH, who = 'admin', before, ch
 async function employeeNames(page, search, tab = null) {
   const list = new EmployeeListPage(page);
   await list.open();
-  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(2500); }
+  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2500); }
   await list.searchFor(search);
   const text = await page.locator('main').innerText();
   return [...new Set(text.split('\n').map((l) => l.trim()).filter((l) => l.toLowerCase().includes(search.toLowerCase())))];
@@ -300,9 +301,9 @@ async function openEmployee(page, name, tab = null) {
   await list.open();
   await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click({ timeout: 5000 }).catch(() => {});
-  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(1500); }
+  if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 1500); }
 }
 
 /** Update / Save on the current page; returns the toast text. */
@@ -334,7 +335,7 @@ async function billingOverview(page) {
 /** Opens a report from Reports and returns its main text. */
 async function reportText(page, item, url) {
   await openMenu(page, 'Reports', item, url);
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return mainText(page);
 }
 
@@ -342,7 +343,7 @@ async function reportText(page, item, url) {
 async function addOnList(page, { group, item, url, button = /^\s*(\+\s*)?(Add|Create)\b/i, fill = {}, pick = {}, save = /^(Add|Save|Create|Submit)$/i }) {
   await openMenu(page, group, item, url);
   await page.getByRole('button', { name: button }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const d = dialog(page).or(page.locator('main')).first();
   const { fill: fillField, choose } = require('../../utils/sanity');
   for (const [label, value] of Object.entries(fill)) await fillField(d, label, value).catch(() => {});

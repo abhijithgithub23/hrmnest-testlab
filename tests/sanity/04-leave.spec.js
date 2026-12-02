@@ -10,6 +10,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
 const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const TYPE = 'Casual Leave';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
@@ -49,10 +50,10 @@ async function openReview(page, date, status = null) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   // Admin View is pre-filtered to Pending; remove the chip when another status is needed
   if (status && status !== 'Pending') await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   const row = ls.row(listFormat(date));
   await row.click();
   const dlg = page.locator('[role=dialog]').last();
@@ -64,7 +65,7 @@ async function openReview(page, date, status = null) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -121,7 +122,7 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page);
     await apply.open();
-    await apply.submit(); await page.waitForTimeout(2000);
+    await apply.submit(); await pause(page, 2000);
     const red = await redFields(page.locator('main'));
     await apply.chooseType(TYPE);
     const start = addDays(new Date(), 20);
@@ -160,7 +161,7 @@ test.describe('Sanity › Leave', () => {
     await apply.open(); await apply.chooseType(TYPE);
     await apply.reason.fill('QA Auto reset check');
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const reason = await apply.reason.inputValue();
     const type = await apply.leaveType.innerText();
     actual(`After Reset: reason "${reason}", type "${type.trim()}".`);
@@ -213,9 +214,9 @@ test.describe('Sanity › Leave', () => {
     expected('Filter: Leave Type, Leave Status (8 statuses), Branch, Employee, dates; tick boxes and bulk Cancel / Reject / Approve.');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2500);
     await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const missing = await seeTexts(page, ['Leave Type', 'Leave Status', 'Branch', 'Employee'], { soft: true });
     const boxes = await page.locator('tbody [role=checkbox], tbody input[type=checkbox]').count();
     actual(`Filter fields missing: ${missing.join(', ') || 'none'}; row tick boxes: ${boxes}.`);
@@ -226,7 +227,7 @@ test.describe('Sanity › Leave', () => {
     expected('Only Pending + Casual rows; clearing restores.');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2500);
     const rows = await tableRows(page);
     const wrong = rows.filter((r) => !/Pending/.test(r) && !/No data/i.test(r));
     actual(`Admin View default (Pending): ${rows.length} rows; non-Pending rows: ${wrong.length}.`);
@@ -280,9 +281,9 @@ test.describe('Sanity › Leave', () => {
   /** Opens the QA employee's first Unapproved record, or returns null. */
   async function openUnapproved(page) {
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const row = page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME() }).first();
     if (!(await row.count())) return null;
     await row.click();
@@ -334,7 +335,7 @@ test.describe('Sanity › Leave', () => {
     expected('7-day strip with No Leave / coloured days; View Calendar link.');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2500);
     const first = page.locator('tbody tr').first();
     test.skip(!(await first.count()) || /No data/i.test(await first.innerText()), 'Test data: no pending row to open.');
     await first.click();
@@ -351,8 +352,8 @@ test.describe('Sanity › Leave', () => {
     const a = await applyLeave(page); const b = await applyLeave(page);
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2000);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
     const mark = await startToasts(page);
     await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
@@ -380,7 +381,7 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'employee');
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.locator('tbody tr').filter({ hasText: TYPE }).getByText(/View/i).first().click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const other = rows.filter((r) => !r.includes(TYPE));
     actual(`${rows.length} rows; rows of another type: ${other.length}.`);
@@ -394,9 +395,9 @@ test.describe('Sanity › Leave', () => {
     await seeTexts(page, ['Approved', 'Rejected', 'Pending', 'Cancelled']);
     const title = async () => (await page.locator('.rbc-toolbar-label, h2, h3').first().innerText().catch(() => '')).trim();
     const t0 = await title();
-    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await pause(page, 1500);
     const t1 = await title();
-    await page.getByRole('button', { name: /^(Back|Prev|‹|<)$/ }).first().click(); await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: /^(Back|Prev|‹|<)$/ }).first().click(); await pause(page, 1500);
     actual(`Month "${t0}" → next "${t1}" → back "${await title()}".`);
     expect(t1).not.toBe(t0);
   });
@@ -408,10 +409,10 @@ test.describe('Sanity › Leave', () => {
     const events = () => page.locator('.rbc-event').count();
     const before = await events();
     for (const l of ['Approved', 'Rejected', 'Pending', 'Cancelled']) await page.getByText(l, { exact: true }).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const none = await events();
     for (const l of ['Approved', 'Rejected', 'Pending', 'Cancelled']) await page.getByText(l, { exact: true }).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     actual(`Events: ${before} → all unticked ${none} → re-ticked ${await events()}.`);
     expect(none).toBe(0);
   });

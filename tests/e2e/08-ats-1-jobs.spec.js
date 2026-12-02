@@ -18,6 +18,7 @@ const {
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { JobsPage, AddJobForm, EditJobPage, ApplicantsPage } = require('../../pages/AtsPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-ats';
 const JOBS = '/app/ATS/jobs';
@@ -35,7 +36,7 @@ const ddmmyyyy = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getM
 async function open(page, item = 'Jobs', url = JOBS, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'ATS', item, url);
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Opens a dropdown found by its label and returns its option texts (closes it again). */
@@ -51,9 +52,9 @@ async function optionsOf(page, container, label) {
 /** Add Applicant › Upload File › Applying For options (nothing uploaded). */
 async function applyingFor(page) {
   const ap = new ApplicantsPage(page);
-  await page.goto(APPLICANTS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.goto(APPLICANTS, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   await ap.addApplicantButton.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   await ap.addOption('Upload File').click().catch(() => {});
   const opts = await optionsOf(page, ap.form, /Applying For/i);
   await page.keyboard.press('Escape');
@@ -127,7 +128,7 @@ test.describe('E2E › ATS › Jobs', () => {
     // 2. Click the title
     const url = page.url();
     await row.getByText(/QA Auto/).first().click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const titleOpens = page.url() !== url || await dialog(page).isVisible().catch(() => false);
     if (titleOpens) await page.goto(url);
     // 3. Status dropdown, close without choosing
@@ -183,7 +184,7 @@ test.describe('E2E › ATS › Jobs', () => {
     // 3. Job Title, 4. Cancel
     await fill(d, /Job Title/i, 'QA Auto cancel job');
     await f.cancelButton.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const created = [];
     for (const tab of TABS) { await jobs.openTab(tab); created.push(...(await tableRows(page)).filter((r) => r.includes('QA Auto cancel job'))); }
     const labels = ['Job Title', 'Employement Type', 'ATS Job Type', 'Auto-Generate Job ID', 'Prefix', 'Format', 'Suffix', 'Location', 'No of Vacancies', 'Job Description', 'Job Details', 'Key Skills', 'Work Experience in Year(s) From', 'To', 'Fresher', 'Annual Salary Range From', 'Hide salary From Candidate', 'Industry', 'Sub Industry', 'Department', 'Sub Department', 'Qualification', 'Sub Qualification', 'Opening Date', 'Closing Date', 'Company Details', 'Company Location', 'Job Priority', 'Recruiter', 'Hiring Manager', 'Cancel', 'Add'];
@@ -320,7 +321,7 @@ test.describe('E2E › ATS › Jobs', () => {
     let rounds = '';
     if (row && await jobs.openEdit(title)) {
       await edit.settingsOrProcessTab.click().catch(() => {});
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       rounds = await edit.mainText();
       await page.keyboard.press('Escape');
     }
@@ -403,7 +404,7 @@ test.describe('E2E › ATS › Jobs', () => {
     const errors = await jobs.errorTexts.count();
     // 3. Cancel
     await form.cancelButton.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = [];
     for (const t of TABS) { await jobs.openTab(t); after.push(...(await tableRows(page))); }
     actual(`Manual ID fields after untick: ${JSON.stringify(typed)} (recorded; uniqueness not tried); error texts ${errors}; rows ${before.length} → ${after.length}.`);
@@ -504,7 +505,7 @@ test.describe('E2E › ATS › Jobs', () => {
     expect(await new JobsPage(page).openEdit(job)).toBe(true);
     // 2. Job Description
     await edit.openJobDescription();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const jd = await text(edit.form);
     const update = await edit.updateButtons.count();
     const titleValue = await edit.jobTitle.inputValue().catch(() => '');
@@ -516,7 +517,7 @@ test.describe('E2E › ATS › Jobs', () => {
     // 4. Try to drag a round
     const items = page.getByText(/^0?2\b|Shortlist/).first();
     await items.dragTo(page.getByText(/Applicants/).first()).catch(() => {});
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const after = await edit.mainText();
     const orderAfter = ['Applicants', 'Shortlist', 'Push to On'].map((r) => after.indexOf(r));
     actual(`Job Title prefilled "${titleValue}"; Update ${update}; rounds text order ${order.join(',')} → after drag ${orderAfter.join(',')}; Recruiter shown ${recruiterShown ?? 'not checked (no E2E_ATS_RECRUITER_NAME)'}× ; JD excerpt ${jd.slice(0, 120)}.`);
@@ -579,7 +580,7 @@ test.describe('E2E › ATS › Jobs', () => {
     await choose(d, /Interviewer/i, other);
     // 3. Save
     const msg = await clickAndRead(d, /^(Save|Update|Add)$/i, 20_000);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const shortlist = await text(edit.round('Shortlist'));
     const after = await edit.mainText();
     const nums = (t) => ['Applicants', 'Shortlist', 'Push to On'].map((r) => t.indexOf(r));
@@ -616,7 +617,7 @@ test.describe('E2E › ATS › Jobs', () => {
     await choose(d, /Selection Process/i, 'Push to On-Boarding');
     await chooseOr(d, /Interviewer/i, RECRUITER);
     const m2 = await clickAndRead(d, /^(Save|Add|Submit)$/i, 20_000);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rounds = await edit.mainText();
     const tech = rounds.indexOf('Technical Interview');
     const firstPush = rounds.indexOf('Push to On');
@@ -649,7 +650,7 @@ test.describe('E2E › ATS › Jobs', () => {
     const mark = await startToasts(page);
     await edit.confirmDeleteButton.click({ timeout: 5000 }).catch(() => {});
     const msg = await toastTexts(page, mark, 20_000);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rounds = await edit.mainText();
     const order = ['Applicants', 'Shortlist', 'Push to On'].map((r) => rounds.indexOf(r));
     actual(`Confirmation "${confirmText}"; message "${msg || 'none'}" (OI-534); "${addedRound}" still shown ${rounds.includes(addedRound)}; order ${order.join(',')}.`);

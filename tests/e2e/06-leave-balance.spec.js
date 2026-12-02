@@ -85,16 +85,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -103,7 +103,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -112,7 +112,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -128,7 +128,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -158,12 +158,13 @@ const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePages');
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -175,7 +176,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -219,13 +220,13 @@ async function leaveWith(page, decision, opts = {}) {
 async function balanceFor(page, who = NAME()) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
   await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const picker = page.getByRole('combobox').first();
   await picker.click();
   await page.keyboard.type(who.split(' ')[0]);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: who }).first().click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** The "x to y of n" caption on the page, or ''. */
@@ -288,14 +289,14 @@ test.describe('E2E › Leave › Leave Balance', () => {
     const prev = await page.getByRole('button', { name: /previous page/i }).isVisible().catch(() => false);
     // 2. Next page (where there are >10 types)
     let c2 = 'only one page';
-    if (n > 10) { await page.getByRole('button', { name: /Go to next page|next page/i }).first().click(); await page.waitForTimeout(2000); c2 = await caption(page); }
+    if (n > 10) { await page.getByRole('button', { name: /Go to next page|next page/i }).first().click(); await pause(page, 2000); c2 = await caption(page); }
     // 3. Show options; 20 then 30
     await page.getByRole('combobox').last().click();
     const options = (await page.locator('[role=option], [cmdk-item]').allInnerTexts()).map((x) => x.trim());
     await page.locator('[role=option], [cmdk-item]').filter({ hasText: /^30$/ }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     // 4. Reload; Show back to 10
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     await balanceFor(page);
     const showAfter = (await page.getByRole('combobox').last().innerText().catch(() => '')).trim();
     actual(`Caption ${c1}; previous on page 1 ${prev}; page 2 ${c2}; options ${options.join(', ')}; Show after reload ${showAfter}.`);
@@ -326,15 +327,15 @@ test.describe('E2E › Leave › Leave Balance', () => {
     await signIn(page, 'admin');
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     // 1–2. Switch; before choosing
-    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 2000);
     const label = await mainText(page);
     const tableBefore = await page.locator('tbody tr').count();
     // 3. "neer"
     const picker = page.getByRole('combobox').first();
-    await picker.click(); await page.keyboard.type('neer'); await page.waitForTimeout(1500);
+    await picker.click(); await page.keyboard.type('neer'); await pause(page, 1500);
     const hits = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((x) => x.trim());
     // 4. No match
-    await page.keyboard.press('Control+A'); await page.keyboard.type('QA Auto zzz'); await page.waitForTimeout(1500);
+    await page.keyboard.press('Control+A'); await page.keyboard.type('QA Auto zzz'); await pause(page, 1500);
     const none = await textOf(page.locator('[cmdk-list], [role=listbox]').first());
     await page.keyboard.press('Escape');
     // 5. Choose the Run-as employee
@@ -342,8 +343,8 @@ test.describe('E2E › Leave › Leave Balance', () => {
     const rows = await readRowsHere(page);
     const viewLeave = await page.getByText('View Leave').count();
     // 6. Switch and back
-    await page.getByRole('button', { name: 'Switch to User View' }).click(); await page.waitForTimeout(1500);
-    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Switch to User View' }).click(); await pause(page, 1500);
+    await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 2000);
     const kept = await page.locator('tbody tr').filter({ hasText: /Leave/ }).count();
     actual(`Picker label: ${envKey === 'us13' ? 'Employee' : 'Employee Name'} present ${/Employee/.test(label)}; table rows before ${tableBefore}; "neer" → ${hits.join(', ')}; no match "${none}"; rows ${JSON.stringify(rows)}; View Leave ${viewLeave}; rows after switching back ${kept}.`);
     expect(label).toMatch(envKey === 'us13' ? /Employee/ : /Employee Name/);
@@ -360,7 +361,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     await signIn(page, 'admin');
     await balanceFor(page);
     // 1. Sort Leave Type
-    await page.locator('thead th').filter({ hasText: 'Leave Type' }).first().click(); await page.waitForTimeout(1500);
+    await page.locator('thead th').filter({ hasText: 'Leave Type' }).first().click(); await pause(page, 1500);
     const names = Object.keys(await readRowsHere(page));
     const sorted = [...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     // 2. Page 2 under sort (where > 10 types)
@@ -368,7 +369,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     let p2 = 'one page only';
     if (n > 10) {
       const before = (await tableRows(page)).join('|');
-      await page.getByRole('button', { name: /next page/i }).first().click(); await page.waitForTimeout(2000);
+      await page.getByRole('button', { name: /next page/i }).first().click(); await pause(page, 2000);
       p2 = `${await caption(page)}; rows changed ${(await tableRows(page)).join('|') !== before}`;
     }
     actual(`Sorted names ${names.join(', ')}; page 2 under sort: ${p2} (OI-374 recorded).`);
@@ -417,15 +418,15 @@ test.describe('E2E › Leave › Leave Balance', () => {
     test.skip(envKey !== 'us3', 'US3 only: Leave Ledger.');
     await signIn(page, 'employee');
     const bal = (await readBalances(page))[TYPE].balance;
-    const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(TYPE); await page.waitForTimeout(1500);
+    const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(TYPE); await pause(page, 1500);
     const avail = Number(((await mainText(page)).match(/Available Leave[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
     await signIn(page, 'admin');
     await openMenu(page, 'Organization', 'Leave Policy');
-    await page.getByText('Leave Ledger').first().click().catch(() => {}); await page.waitForTimeout(3000);
+    await page.getByText('Leave Ledger').first().click().catch(() => {}); await pause(page, 3000);
     const box = page.getByRole('combobox').first();
-    await box.click().catch(() => {}); await page.keyboard.type(NAME().split(' ')[0]); await page.waitForTimeout(1500);
+    await box.click().catch(() => {}); await page.keyboard.type(NAME().split(' ')[0]); await pause(page, 1500);
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const ledgerText = await mainText(page);
     const ledger = Number((ledgerText.match(new RegExp(`${TYPE}[^]*?Balance[^\\d-]*(-?\\d+(\\.\\d+)?)`, 'i')) || [])[1] ?? NaN);
     actual(`Leave Balance ${bal}; Available Leave ${avail}; Ledger ${ledger}.`);

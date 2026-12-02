@@ -22,6 +22,7 @@
 // ------------------------------------------------------------------
 const { pickDate } = require('../utils/datePicker');
 const { tableRows, fill, choose, clickAndRead, dialog, startToasts, toastTexts } = require('../utils/sanity');
+const { pause, appReady } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const text = async (loc) => ((await loc.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
@@ -59,7 +60,7 @@ class TimesheetProjectsPage {
   async filter(value) {
     await this.searchBox.fill(value);
     await this.searchBox.press('Enter').catch(() => {});
-    await this.page.waitForTimeout(2500);
+    await pause(this.page, 2500);
   }
 
   /** Searches and returns the row texts. */
@@ -93,8 +94,7 @@ class TimesheetProjectsPage {
   async openProject(name) {
     const row = await this.projectRow(name);
     await this.nameLink(row, name).click();
-    await this.page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {});
-    await this.page.waitForTimeout(2500);
+    await appReady(this.page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
   }
 
   /** Sortable column header. */
@@ -205,7 +205,7 @@ class ProjectDetailPage {
 
   async tab(name) {
     await this.tabLink(name).click();
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
   }
 
   /** The top-right context button (Project / Members / Tasks); `label` is a pattern piece, e.g. 'Members?'. */
@@ -380,7 +380,7 @@ class TimesheetListPage {
   /** Switch to Admin View and wait. */
   async switchToAdmin() {
     await this.switchToAdminView.click();
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
   }
 
   /** Pending Approval tab and wait. */
@@ -399,27 +399,27 @@ class TimesheetListPage {
   async startNew({ waitForGrid = false } = {}) {
     await this.addTimesheetButton.click();
     if (waitForGrid) await this.page.waitForURL(/addtimesheet|edittimesheet/, { timeout: 60_000 }).catch(() => {});
-    await this.page.waitForTimeout(4000);
+    await pause(this.page, 4000);
   }
 
   /** Pencil on a User View row › /edittimesheet/… */
   async openWithPencil(row) {
     await this.rowActions(row).first().click();
     await this.page.waitForURL(/edittimesheet/, { timeout: 60_000 }).catch(() => {});
-    await this.page.waitForTimeout(4000);
+    await pause(this.page, 4000);
   }
 
   /** 👁 on an Admin View row › /edittimesheet/… */
   async openWithEye(row) {
     await this.eyeIcon(row).click();
     await this.page.waitForURL(/edittimesheet/, { timeout: 60_000 }).catch(() => {});
-    await this.page.waitForTimeout(4000);
+    await pause(this.page, 4000);
   }
 
   /** Sanity / regression: clicks a row and returns the opened form. */
   async openRow(row) {
     await row.click();
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
     return new TimesheetEntryForm(this.page);
   }
 }
@@ -516,7 +516,7 @@ class WeeklyTimesheetPage {
   /** Clicks Add Task (⊕) on the project row and chooses the task; returns the new task row and the offered options. */
   async addTaskRow(project, task) {
     await this.addTaskButtons(project).first().click();
-    await this.page.waitForTimeout(1000);
+    await pause(this.page, 1000);
     const row = this.taskRow(/Select Task/i);
     await row.getByText(/Select Task/i).first().click();
     await this.page.waitForTimeout(800);
@@ -538,7 +538,7 @@ class WeeklyTimesheetPage {
     const mark = await startToasts(this.page);
     await box.getByRole('button', { name: new RegExp(`^\\s*${answer}\\s*$`, 'i') }).click();
     const toast = answer === 'Yes' ? await toastTexts(this.page, mark, 30_000) : '';
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
     return { dialogText, toast };
   }
 }

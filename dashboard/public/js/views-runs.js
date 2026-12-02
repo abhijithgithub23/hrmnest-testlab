@@ -43,16 +43,18 @@ TL.views.runs = async (root) => {
         <div class="table-wrap" style="max-height:330px;margin-top:8px"><table class="t"><tbody id="caseRows"></tbody></table></div></div>
       <div class="grid-2" id="runAs"></div>
       ${TL.me.isAdmin && TL.env !== 'PRODUCTION' ? `<div class="row" id="spTypes" title="Test Lab Admin only"><b>Browser type</b> <small class="muted">· Admin · several run one after another</small></div>
-      <div class="row" title="Test Lab Admin only">
-        <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spVisible" role="switch" style="width:auto">
-          <b>Show browser windows</b> <small class="muted" id="spVisibleNote"></small></label></div>
       <div class="grid-2" id="runSpeed" title="Test Lab Admin only">
         <label>Speed <small class="muted">· Admin</small><select id="spSpeed">
-          <option value="watch">Watch — short pause between steps</option>
-          <option value="fast">Fast — no pauses</option></select></label>
+          <option value="auto">Automatic — Smoke: Watch · Regression, E2E or over 50 cases: Background · others: Fast</option>
+          <option value="watch">Watch — a window, short pause between steps</option>
+          <option value="fast">Fast — a window, no pauses</option>
+          <option value="background">Background — no window (fastest)</option></select></label>
         <label>Browsers at the same time <small class="muted">· Admin</small><select id="spWorkers">
           ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — one at a time' : ''}</option>`).join('')}</select></label>
-      </div>` : ''}
+      </div>
+      <div class="row" title="Test Lab Admin only">
+        <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spSpeedups" role="switch" style="width:auto">
+          <b>Speed-ups</b> <small class="muted" id="spSpeedupsNote"></small></label></div>` : ''}
       <div class="row" id="runWhere" style="font-size:13px"></div>
       <div class="row"><button class="btn btn-primary" id="runGo" style="min-width:220px">▶ Run</button><small class="muted" id="runHint"></small></div>
     </section>
@@ -86,7 +88,7 @@ TL.views.runs = async (root) => {
       <div style="max-height:180px;overflow:auto;margin-top:6px">${waiting.slice(0, 200).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${c.problems} fix(es)</small></div>`).join('')}</div></details>` : '';
     // "Run by hand" cases of these types: never in a run — listed so they are tested by hand (1-Dec-2026)
     const byHand = TL.env === 'PRODUCTION' ? [] : (TL.byHand || []).filter((c) => c.phases.some((p) => picked().includes(p)));
-    if (byHand.length) $('#needsDetails').innerHTML += `<details class="banner" style="margin-top:10px"><summary>✍ <b>${byHand.length} test case(s)</b> in these testing types are <b>run by hand</b> (the step runner cannot do them). They are not in this run — test them in the suite with Execute.</summary>
+    if (byHand.length) $('#needsDetails').innerHTML += `<details class="banner" style="margin-top:10px"><summary>✍ <b>${byHand.length} test case(s)</b> in these testing types are <b>run by hand</b> (the step runner cannot do them). They are not in this run: test them by hand with Execute on their testing type's page (Smoke, Sanity, Regression or E2E).</summary>
       <div style="max-height:180px;overflow:auto;margin-top:6px">${byHand.slice(0, 500).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${esc(c.reason)}</small></div>`).join('')}</div></details>`;
     $$('#needsDetails [data-open]').forEach((a) => a.addEventListener('click', () => openCase(a.dataset.open, () => {})));
     updateHint();
@@ -102,8 +104,10 @@ TL.views.runs = async (root) => {
     const solo = chosenCases().filter((c) => c.oneAtATime).length;
     const NAMES_B = { chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };
     const kinds = sp.browsers.map((b) => NAMES_B[b] || b);
-    const how = (sp.speed === 'background' ? 'runs in the background (no window)'
-      : `${sp.workers > 1 ? `${sp.workers} ${kinds[0]} windows will open` : `a ${kinds[0]} window will open`}${sp.speed === 'fast' ? ' · fast' : ''}`)
+    const speed = resolveRunSpeed(sp, chosenCases());          // Automatic decided here, as the server will
+    const how = (speed === 'background' ? `runs in the background (no window)${sp.workers > 1 ? ` on ${sp.workers} browsers` : ''}`
+      : `${sp.workers > 1 ? `${sp.workers} ${kinds[0]} windows will open` : `a ${kinds[0]} window will open`}${speed === 'fast' ? ' · fast' : ' · watch speed (short pauses)'}`)
+      + (sp.speed === 'auto' && TL.env !== 'PRODUCTION' ? ' (automatic)' : '') + (sp.speedups === false ? ' · speed-ups OFF (the old way, to compare)' : '')
       + (kinds.length > 1 ? ` · in ${kinds.join(', then ')} (one after another)` : '');
     $('#runHint').textContent = n ? `${picked().map(typeName).join(' + ')} · ${mods.join(', ')} · estimated ≈ ${fmtDur(est)} (cases waiting for a yes or test data skip in seconds)`
       + `${sp.workers > 1 && solo ? ` · ${solo} case(s) that would clash run one at a time` : ''} · ${how}` : 'Tick at least one testing type, module and case';
@@ -111,22 +115,21 @@ TL.views.runs = async (root) => {
   };
 
   if ($('#runSpeed')) {   // Admin: speed + browsers, remembered per Admin
-    // "Show browser windows" off = background (no window; pauses make no sense then, so Speed is greyed out)
+    // Speed (speed plan, 2-Dec-2026): Automatic by default; Speed-ups off only for a before / after comparison run
     const cur = runSpeed();
-    $('#spVisible').checked = cur.speed !== 'background';
-    $('#spSpeed').value = cur.speed === 'background' ? 'fast' : cur.speed;
+    $('#spSpeed').value = cur.speed;
     $('#spWorkers').value = String(cur.workers);
-    const syncVisible = () => {
-      const on = $('#spVisible').checked;
-      $('#spSpeed').disabled = !on;
-      $('#spVisibleNote').textContent = on ? '— you can watch the tests' : '— runs in the background, no window (fastest)';
+    $('#spSpeedups').checked = cur.speedups !== false;
+    const syncSpeedups = () => {
+      $('#spSpeedupsNote').textContent = $('#spSpeedups').checked
+        ? '— on: tests wait for the app instead of fixed times, sign in with one page load, stop early when HRMNest is down; no traces'
+        : '— OFF: this run goes the old way (fixed waits, traces), only to compare its time with a run with speed-ups';
     };
     const save = () => {
-      syncVisible();
-      const speed = $('#spVisible').checked ? $('#spSpeed').value : 'background';
+      syncSpeedups();
       let browsers = $$('#spTypes input:checked').map((i) => i.value);
       if (!browsers.length) { browsers = ['chromium']; const c = $('#spTypes input[value="chromium"]'); if (c) c.checked = true; }   // at least one
-      try { localStorage.setItem(`tl.runSpeed.${TL.me.id}`, JSON.stringify({ speed, workers: Number($('#spWorkers').value), browsers })); } catch { /* storage blocked */ }
+      try { localStorage.setItem(`tl.runSpeed.${TL.me.id}`, JSON.stringify({ v: 2, speed: $('#spSpeed').value, workers: Number($('#spWorkers').value), browsers, speedups: $('#spSpeedups').checked })); } catch { /* storage blocked */ }
       updateHint();
     };
     // Browser type tick boxes (Chromium / Chrome / Edge / Firefox); one not installed is shown greyed out
@@ -135,8 +138,8 @@ TL.views.runs = async (root) => {
       <input type="checkbox" value="${b.key}" style="width:auto;margin-right:6px" ${b.installed && cur.browsers.includes(b.key) ? 'checked' : ''} ${b.installed ? '' : 'disabled'}>${esc(b.name)}${b.installed ? '' : ' <small class="muted">not installed</small>'}</label>`).join(''));
     $$('#spTypes input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); save(); }));
     if (cur.browsers.some((b) => !types.find((t) => t.key === b)?.installed)) save();   // drop a remembered type that is no longer installed
-    syncVisible();
-    $('#spVisible').addEventListener('change', save); $('#spSpeed').addEventListener('change', save); $('#spWorkers').addEventListener('change', save);
+    syncSpeedups();
+    $('#spSpeedups').addEventListener('change', save); $('#spSpeed').addEventListener('change', save); $('#spWorkers').addEventListener('change', save);
   }
   // Verification run (Approvals): also offer cases not yet Active — update the type counts and redraw
   $('#verify')?.addEventListener('change', (e) => {
@@ -318,11 +321,12 @@ TL.views.runs = async (root) => {
         ${r.logins?.length ? `<div><small class="muted">Signed in as:</small>${loginTags(r.logins)}</div>` : ''}
         <div class="meter" style="margin:6px 0"><div style="width:${running ? pct : 100}%"></div></div>
         <small>${p.done} of ${p.total} done · ✓ ${p.passed} · ✕ ${p.failed}${p.current ? ` · now: <span class="cid">${esc(p.current)}</span>` : ''}</small>
-        ${t ? `<small>Build <b class="mono">${esc(r.summary.build)}</b> — ${t.passed} passed, ${t.failed} failed, ${t.skipped} skipped · ${r.stored ?? 0} result(s) saved · <a href="/reports/${esc(r.runId)}/html/index.html" target="_blank">Full report ↗</a></small>` : ''}
+        ${t ? `<small>Build <b class="mono">${esc(r.summary.build)}</b> — ${t.passed} passed, ${t.failed} failed, ${t.skipped} skipped · ${r.stored ?? 0} result(s) saved · <a href="/reports/${esc(r.runId)}/html/index.html" target="_blank">Full report ↗</a> · <a href="javascript:void 0" data-timing="${esc(r.runId)}">⏱ Where the time went</a></small>` : ''}
         ${t && t.failed ? `<div class="history" style="margin-top:4px">${r.summary.tests.filter((x) => x.status === 'Failed').map((x) => `<small>✕ <span class="cid">${esc(x.id)}</span> ${esc(x.name)} — <span class="muted">${esc(x.failureType || '')}</span> ${x.screenshot ? `<a href="/reports/${esc(r.runId)}/${esc(x.screenshot)}" target="_blank">screenshot</a>` : ''}</small>`).join('')}</div>` : ''}
       </div>`;
     }).join('');
     $$('[data-stop]').forEach((b) => b.addEventListener('click', () => api('/api/stop', { runId: b.dataset.stop }).catch((e) => toast(e.message, true))));
+    $$('#runCards [data-timing]').forEach((a) => a.addEventListener('click', () => openRunTiming(a.dataset.timing)));
   };
   // The server sends the run list when the connection opens and whenever a run starts, moves on or ends: no
   // asking every few seconds, nothing at all while nothing runs. EventSource reconnects by itself (e.g. a restart).
@@ -333,8 +337,59 @@ TL.views.runs = async (root) => {
   const reports = await api('/api/reports');
   $('#runHistory').innerHTML = reports.slice(0, 40).map((r) => { const s = r.summary; return `<div class="h"><div class="row"><b>${esc(s?.environment || '?')}</b><span class="mono">${esc(s?.build || '')}</span><span class="tag">${esc(s?.phase || '')}</span><span class="spacer"></span>
     ${s?.totals ? `<span class="tag ${s.totals.failed ? 'warn' : 'brand'}">${s.totals.passed ?? 0}✓ ${s.totals.failed ?? 0}✕ ${s.totals.skipped ?? 0}–</span>` : ''}</div>
-    <small class="muted">${s ? fmtDate(s.started) : esc(r.id)} ${r.hasHtml ? `· <a href="/reports/${r.id}/html/index.html" target="_blank">report</a>` : ''}</small></div>`; }).join('') || '<p class="muted">No runs yet.</p>';
+    <small class="muted">${s ? fmtDate(s.started) : esc(r.id)} ${r.hasHtml ? `· <a href="/reports/${r.id}/html/index.html" target="_blank">report</a>` : ''}${s ? ` · <a href="javascript:void 0" data-timing="${esc(r.id)}">⏱ time</a>` : ''}</small></div>`; }).join('') || '<p class="muted">No runs yet.</p>';
+  $$('#runHistory [data-timing]').forEach((a) => a.addEventListener('click', () => openRunTiming(a.dataset.timing)));
 };
+
+/**
+ * ⏱ Where the time went (speed plan, Phase 0, 2-Dec-2026): one run's time per kind of work, per module, its slowest
+ * cases — and, compared with another run (e.g. the same cases with Speed-ups off), the change in time and every case
+ * whose result is different (the speed-ups must not change any result).
+ */
+const TIME_ORDER = ['hiddenTimeouts', 'fixedSleeps', 'idleWaits', 'signIn', 'pageLoads', 'appWaits', 'setup', 'elementWaits', 'checks', 'actions', 'browser', 'other'];
+const TIME_COLORS = { hiddenTimeouts: '#c0392b', fixedSleeps: '#e67e22', idleWaits: '#d35400', signIn: '#2e6fb7', pageLoads: '#16a3a3', appWaits: '#27ae60',
+  setup: '#8e44ad', elementWaits: '#5d6d7e', checks: '#0f6e5e', actions: '#138a75', browser: '#95a5a6', other: '#cfd8dc' };
+async function openRunTiming(runId, compareId = '') {
+  let d;
+  try { d = await api(`/api/run-timing?run=${encodeURIComponent(runId)}${compareId ? `&compare=${encodeURIComponent(compareId)}` : ''}`); } catch (e) { return toast(e.message, true); }
+  const reports = await api('/api/reports').catch(() => []);
+  const { run, compare, differences: diff } = d;
+  const L = run.labels || {};
+  const dur = (s) => fmtDur(Math.round(s || 0));
+  const pct = (v, of) => (of ? `${Math.round((v / of) * 100)}%` : '');
+  const how = (r) => (r.settings ? `speed ${r.settings.speed} · ${r.settings.browsers} browser(s) · speed-ups ${r.settings.speedups} · traces ${r.settings.trace}` : 'run before 2-Dec-2026 (speed, speed-ups not recorded)');
+  const bar = (r) => `<div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef1f3;margin:6px 0">${TIME_ORDER.filter((k) => r.buckets[k])
+    .map((k) => `<div title="${esc(L[k] || k)}: ${dur(r.buckets[k])}" style="width:${(r.buckets[k] / Math.max(1, r.testSec)) * 100}%;background:${TIME_COLORS[k]}"></div>`).join('')}</div>`;
+  const head = (r, label) => `<div><b>${esc(label)}</b> · ${esc(r.environment || '')} build <span class="mono">${esc(r.build || '?')}</span> · ${esc(r.phase || '')} · ${r.started ? fmtDate(r.started) : ''}
+      <div class="muted" style="font-size:12.5px">Took <b>${dur(r.wallSec)}</b> from start to end · the ${r.tests} test(s) added up to ${dur(r.testSec)} · ${esc(how(r))}</div>${r.hasTiming ? bar(r) : ''}</div>`;
+  const others = reports.filter((x) => x.id !== runId && x.summary && String(x.summary.environment || '').toUpperCase() === String(run.environment || '').toUpperCase());
+  const rows = TIME_ORDER.filter((k) => run.buckets[k] || compare?.buckets?.[k]);
+  const change = (a, b) => { if (!b) return ''; const c = Math.round(((a - b) / b) * 100); return `<span style="color:${c <= 0 ? 'var(--pass)' : 'var(--fail)'}">${c > 0 ? '+' : ''}${c}%</span>`; };
+  const body = `
+    ${head(run, 'This run')}
+    ${compare ? head(compare, 'Compared with') : ''}
+    ${!run.hasTiming ? '<p class="banner">This run is from before the timing report (2-Dec-2026): only its total time is known. Runs from now on show what the time was spent on.</p>' : `
+    <table class="t" style="margin-top:8px"><thead><tr><th>Spent on</th><th>This run</th><th></th>${compare ? '<th>Compared run</th><th></th><th>Change</th>' : ''}</tr></thead><tbody>
+      ${rows.map((k) => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${TIME_COLORS[k]};margin-right:6px"></span>${esc(L[k] || k)}</td>
+        <td>${dur(run.buckets[k])}</td><td class="muted">${pct(run.buckets[k] || 0, run.testSec)}</td>
+        ${compare ? `<td>${dur(compare.buckets[k])}</td><td class="muted">${pct(compare.buckets[k] || 0, compare.testSec)}</td><td>${change(run.buckets[k] || 0, compare.buckets[k] || 0)}</td>` : ''}</tr>`).join('')}
+    </tbody></table>`}
+    ${diff ? `<h3>Before / after</h3>
+      <p style="margin:0 0 6px">${diff.sameCases} case(s) in both runs: <b>${dur(diff.sameCasesSec.run)}</b> here, ${dur(diff.sameCasesSec.compare)} there${diff.sameCasesSec.compare ? ` (${change(diff.sameCasesSec.run, diff.sameCasesSec.compare)})` : ''}.
+        ${diff.onlyInRun || diff.onlyInCompare ? `<span class="muted">${diff.onlyInRun} case(s) only in this run, ${diff.onlyInCompare} only in the other.</span>` : ''}</p>
+      ${diff.changed.length ? `<div class="banner warn">⚠ ${diff.changed.length} case(s) have a different result. Speed-ups must not change a result: look at each one before relying on the faster run.</div>
+        <table class="t"><tbody>${diff.changed.map((c) => `<tr><td class="cid">${esc(c.id)}</td><td>${esc(c.name || '')}</td><td>${esc(c.run)} here</td><td class="muted">${esc(c.compare)} there</td></tr>`).join('')}</tbody></table>`
+        : diff.sameCases ? '<p>✓ Every case in both runs has the same result.</p>' : ''}` : ''}
+    ${run.hasTiming && run.byModule.length ? `<h3>By module</h3><table class="t"><thead><tr><th>Module</th><th>Tests</th><th>Time</th><th>Biggest part</th></tr></thead><tbody>
+      ${run.byModule.slice(0, 15).map((m) => { const top = Object.entries(m.buckets).sort((a, b) => b[1] - a[1])[0]; return `<tr><td>${esc(m.module)}</td><td>${m.tests}</td><td>${dur(m.sec)}</td><td class="muted">${top ? `${esc(L[top[0]] || top[0])} (${pct(top[1], m.sec)})` : ''}</td></tr>`; }).join('')}
+    </tbody></table>` : ''}
+    ${run.slowest.length ? `<h3>Slowest cases</h3><table class="t"><tbody>${run.slowest.map((t) => { const top = Object.entries(t.timing || {}).sort((a, b) => b[1] - a[1])[0];
+      return `<tr><td class="cid">${esc(t.id || '')}</td><td>${esc(t.name || '')}</td><td>${dur(t.sec)}</td><td class="muted">${top ? `${esc(L[top[0]] || top[0])} ${dur(top[1])}` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
+    <label style="margin-top:12px">Compare with another run on ${esc(run.environment || 'this server')}<select id="timingCompare"><option value="">— none —</option>
+      ${others.slice(0, 60).map((x) => `<option value="${esc(x.id)}" ${x.id === compareId ? 'selected' : ''}>${esc(fmtDate(x.summary.started))} · ${esc(x.summary.phase || '')} · ${x.summary.tests?.length ?? '?'} case(s)${x.summary.settings ? ` · speed-ups ${esc(x.summary.settings.speedups)}` : ''}</option>`).join('')}</select></label>`;
+  openModal('⏱ Where the time went', body, { wide: true });
+  $('#timingCompare')?.addEventListener('change', (e) => openRunTiming(runId, e.target.value));
+}
 
 /**
  * "Connect my computer" (2-Dec-2026): the tester's computers that run their runs (Test Lab Runner), a one-time code
