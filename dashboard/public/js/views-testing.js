@@ -81,6 +81,7 @@ async function caseTable(root, { suite, title, intro }) {
         <td>${can('executions.record') ? '<button class="btn btn-sm exec">Execute</button>' : ''}</td>
       </tr>`).join('') || '<tr><td colspan="12" class="empty">No test cases match these filters.</td></tr>';
     $('#caseCount').textContent = `${list.length} shown${list.length > 500 ? ' (first 500 listed — narrow the filters)' : ''}`;
+    updateRunBtn(list);
     $$('#caseRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
       if (e.target.closest('input')) return updateAssignBtn();
       if (e.target.closest('.exec')) return openExecute(tr.dataset.id, suite, load);
@@ -97,16 +98,28 @@ async function caseTable(root, { suite, title, intro }) {
   $('#fTester')?.addEventListener('change', (e) => { st.tester = e.target.value; draw(); });
   $('#selAll')?.addEventListener('change', (e) => { $$('.sel').forEach((c) => (c.checked = e.target.checked)); updateAssignBtn(); });
   $('#newCase')?.addEventListener('click', () => openCaseForm(null, suite, load));
-  if ($('#runSuite')) {
-    const phase = suite.kind.toLowerCase();
-    // Only Active cases run (Approvals); cases not yet approved run only from the Runs page, as a verification run
-    const n = (await automatedCases()).filter((c) => (c.phases || [c.phase]).includes(phase) && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe)).length;
-    const btn = $('#runSuite');
-    btn.textContent = n ? `▶ Run ${suite.name} on ${envName()} (${n} automated)` : `No automated ${suite.name} cases yet`;
+  // ▶ Run: counts and runs the automated cases of the rows the filters show (module, search, status, priority,
+  // tester) — not always the whole testing type (tester, 2-Dec-2026: the count did not follow the module filter).
+  // Only Active cases run (Approvals); cases not yet approved run only from the Runs page, as a verification run.
+  const phase = suite ? suite.kind.toLowerCase() : '';
+  const runnable = $('#runSuite')
+    ? (await automatedCases()).filter((c) => (c.phases || [c.phase]).includes(phase) && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe))
+    : [];
+  let runIds = null;                                   // null = no filter: the whole testing type
+  function updateRunBtn(list) {
+    const btn = $('#runSuite'); if (!btn) return;
+    const filtered = !!(st.q || st.module || st.status || st.priority || st.tester);
+    const shown = filtered ? new Set(list.map((r) => r.case_id)) : null;
+    const chosen = shown ? runnable.filter((c) => shown.has(c.id)) : runnable;
+    runIds = shown ? chosen.map((c) => c.id) : null;
+    const n = chosen.length;
+    const what = st.module ? `${suite.name} · ${st.module}` : filtered ? `${suite.name} (filtered)` : suite.name;
+    btn.textContent = n ? `▶ Run ${what} on ${envName()} (${n} automated)` : `No automated ${what} cases yet`;
     btn.disabled = !n;
-    btn.title = n ? 'Starts a real run in a visible Chromium window' : 'Automate approved cases and make them Active first — you can still execute cases by hand below';
-    btn.addEventListener('click', () => startRun({ phases: [phase] }));
+    btn.title = n ? `Starts a real run in a visible Chromium window${filtered ? ' — only the automated cases of the rows shown' : ''}`
+      : 'Automate approved cases and make them Active first — you can still execute cases by hand below';
   }
+  $('#runSuite')?.addEventListener('click', () => startRun(runIds ? { phases: [phase], caseIds: runIds } : { phases: [phase] }));
   $('#addToSuite')?.addEventListener('click', () => openAddToSuite(suite, load));
   $('#assignSel')?.addEventListener('click', () => {
     const ids = $$('.sel:checked').map((c) => c.value);
