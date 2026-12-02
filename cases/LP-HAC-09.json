@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "The expected 84.00 hours depend on the joiner's Contract Hours (36, Weeks x weekly contract hours); Contract Hours are not set on the catalog employees. Run by hand.",
+  "manual_reason": "The expected 84.00 hours depend on the joiner's Contract Hours (36) on a Weeks x weekly contract hours policy; Contract Hours are not set on Dana or any catalog employee. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:14"
+  "updated_at": "2026-12-02 10:22:23"
 }

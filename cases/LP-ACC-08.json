@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs an employee whose Date of Birth is in June; the Run-as Employee's birth month is not in the test data. Run by hand.",
+  "manual_reason": "Needs an employee whose Date of Birth is in June (credit expected 01-Jun-2027); the catalog's Evan has no Date of Birth and no catalog employee has one. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:09"
+  "updated_at": "2026-12-02 10:22:06"
 }

@@ -1,21 +1,21 @@
 {
   "case_id": "LP-VAL-03",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Letters in No.of Leaves are refused",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks input validation of the 'No.of Leaves' box in the Accrual row of Step 3 – Entitlement of the Advanced Leave Builder when letters are entered. Typing 'abc' as the accrual amount must either be impossible (the letters cannot be typed) or be refused on 'Next' with a clear message next to the field (LV-POL-06), and no leave type may be saved.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Accrual amount = abc.\n\nRule reference: LV-ACC-02, LV-POL-06",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-VAL-03, 'Leave Code' = VAL03, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Validation test, 'Validity From' = today. Click 'Next'. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n3. On Step 3 – Entitlement click 'Add Entitlement Period'. In 'Effective After' enter 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining. In the Accrual row choose 'Accrual' = Yearly, 'Day' = 1, 'Month' = January and type abc in 'No.of Leaves'. In the Reset row choose 'Reset' = Yearly, 'Day' = 31, 'Month' = December. Leave Carry Forward at 'Percentage' 0.\n4. Read what is now shown in 'No.of Leaves' (whether the letters were taken). Click 'Save' on the entitlement period, then 'Next'. Read whether 'No.of Leaves' is marked and the message shown next to it.\n5. If the builder moves on, complete Step 4 – Applicable to ('Gender' = All, every 'Marital Status' value, any one branch in 'Branch'), click 'Next', keep the defaults on Step 5 – Restrictions, click 'Submit' and read the message shown.\n6. Close the builder. In the Organization → Leave Policy list check whether a leave type LP-VAL-03 was saved.",
+  "expected": "Refused with a clear message next to the field (LV-POL-06). Nothing is saved. Letters cannot be typed, or are refused on Next.",
+  "priority": "P2",
   "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

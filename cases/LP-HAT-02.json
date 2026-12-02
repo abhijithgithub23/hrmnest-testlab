@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs an attendance upload of H-FIX8's punches (no employee ID in the test data) and Attendance Status read on the next day under an Attendance Policy. Run by hand.",
+  "manual_reason": "Needs H-FIX8's 09:00–17:00 day, an attendance upload with H-FIX8's employee ID (not in the test data), an Attendance Policy with Full-Day / Half-Day thresholds (history) and a next-day read. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:12"
+  "updated_at": "2026-12-02 10:22:18"
 }

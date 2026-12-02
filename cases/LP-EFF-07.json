@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the Employee login to be an employee who joined 3 days ago (DOJ = today - 3); the Run-as Employee did not, and no catalog employee has a joining date relative to the run day. Run by hand.",
+  "manual_reason": "Needs the signed-in Employee to have joined 3 days ago (DOJ = today - 3); the Run-as and additional logins have fixed joining dates and no catalog employee's date moves with the run day. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:14"
+  "updated_at": "2026-12-02 10:22:23"
 }

@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the Employee's next birthday as a date; no test-data value or step gives the Date of Birth as a pickable date. Run by hand.",
+  "manual_reason": "Needs the employee's next birthday as a date; no Test Lab employee has a Date of Birth in the test data and no step gives it as a pickable date. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:10"
+  "updated_at": "2026-12-02 10:22:09"
 }

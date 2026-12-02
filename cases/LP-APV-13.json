@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "manual_reason": "Needs a leave type with 'HR' as the only approver; on US13 switching on Levels of Approval ticks HR and Supervisor together and both boxes are locked (E2E-LP-073), so this approver set-up cannot be built. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:37"
+  "updated_at": "2026-12-02 10:22:26"
 }

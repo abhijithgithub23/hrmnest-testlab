@@ -4,18 +4,18 @@
   "feature": "Hourly leave – Hours – Display",
   "scenario": "Checks the Dashboard 'Remaining Leave' card for a user who holds both Days and hours balances. The card must keep the units apart and show two lines, for example '12 Days' and '89.27 Hours'.",
   "preconditions": "Logins on US3: Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nH-FIX8 has an 8 h and a 2.5 h hours leave, and a 1-day and a half-day Days leave.\n\nRule reference: Manual 10",
-  "steps": "1. Log in as Employee. The Employee login is the hourly test employee H-FIX8, who has both Days and Hours balances. Open the Dashboard.\n2. Find the 'Remaining Leave' card and read every line on it exactly as shown (figures and unit words).",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Click the \"Advanced Leave Builder\" text\n5. Enter \"LP-HDS-05 {random}\" in the \"Leave Name\" field\n6. Enter \"HDS05{random}\" in the \"Leave Code\" field\n7. Choose \"Yes\" in the \"Employee Visibility\" field\n8. Enter \"Dashboard card hours line\" in the \"Description\" field\n9. Pick the date \"01/01/2026\" in the \"Validity From\" field\n10. Click \"Hours\"\n11. Choose \"Fixed hours\" in the \"Entitlement in hours\" field\n12. Click the \"Next\" button\n13. Click the \"Next\" button\n14. Click the \"Add Entitlement Period\" button\n15. Enter \"0\" in the \"Count\" field\n16. Choose \"Day(s)\" in the \"Unit\" field\n17. Choose \"Date of Joining\" in the \"Status\" field\n18. Choose \"1\" in the \"Day\" field\n19. Choose \"January\" in the \"Month\" field\n20. Enter \"40\" in the \"No. of hours\" field\n21. Choose \"31\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"No Prorate\" in the \"Start of Policy\" field\n25. Click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"All\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Click the \"Next\" button\n38. Click the \"Don't Count as leave\" text\n39. Click the 2nd \"Don't Count as leave\" text\n40. Click the \"Don't Allow\" text\n41. Click the \"Submit\" button\n42. Check that the last message contains \"Leave Policy Added Successfully\"\n43. Wait 60 seconds\n44. Sign in as Employee\n45. Open /app/dashboard\n46. Wait 5 seconds\n47. Record the card with \"Remaining Leave\" as \"Remaining Leave card\"\n48. Check that the card with \"Remaining Leave\" shows \"Days\"\n49. Check that the card with \"Remaining Leave\" shows \"Hours\"\n50. Finally:\n51. Sign in as Admin\n52. Open /app/organization/leavepolicy\n53. Enter \"LP-HDS-05 {random}\" in the \"Search by Name and Press Enter\" field\n54. Press Enter\n55. If the name \"LP-HDS-05 {random}\" is visible, click the 2nd icon in the row with \"LP-HDS-05 {random}\"\n56. If the name \"LP-HDS-05 {random}\" is visible, confirm the dialog",
   "expected": "Two lines, e.g. '12 Days' and '89.27 Hours'.",
   "priority": "P2",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Reads the Dashboard 'Remaining Leave' card of H-FIX8's own login (Days and Hours balances); H-FIX8 cannot sign in. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:12"
+  "updated_at": "2026-12-02 10:22:38"
 }

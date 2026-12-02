@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "manual_reason": "Checks the HR ROLE's own permission to approve any leave; in Test Lab HR = Admin, so the HR role itself cannot be signed in as (Owner = HR = Admin for now). Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:39"
+  "updated_at": "2026-12-02 10:22:25"
 }

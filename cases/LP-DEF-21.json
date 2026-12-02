@@ -1,21 +1,21 @@
 {
   "case_id": "LP-DEF-21",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "D-30 re-test: Leave Calendar marks holidays and weekends",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-30 (ADO 9953): the Leave Calendar marked no company holidays and no weekends. The calendar is opened on a month in which the test employee's branch has a company holiday, and both the holiday and the weekend days must be marked (LV-CAL-01).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-CAL-01\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: —. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Find a month in which the test employee's branch has a company holiday by reading the branch's holiday list, and note the holiday's date. Read the branch's weekend days in Organization → Weekend Policy.\n2. Open Leave → Leave Calendar and click 'Switch to Admin View'.\n3. Move the calendar to the month noted in the first step.\n4. Read the holiday's date cell and every weekend cell of the month, and note whether each is marked (and how). Record the build number shown in the app.",
+  "expected": "Holidays and weekends are marked.",
   "priority": "P1",
   "test_type": "Positive",
-  "automation_ref": "tests/e2e/04-leave-lp-flows.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs every branch chosen and three employees of different branches and genders; neither can be expressed with the test data. Run by hand.",
+  "manual_reason": "Needs every branch ticked (the full branch list is not test data and no 'all branches' option is mapped) and three employees in different branches and of different genders; the workbook employees share one branch. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:08"
+  "updated_at": "2026-12-02 10:22:04"
 }

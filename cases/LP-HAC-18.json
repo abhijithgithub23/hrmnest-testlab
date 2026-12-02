@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the hourly test employee with Contract Hours 40 from the Test Data sheet (no Test Lab test-data value) and the Leave Ledger's forecast credit lines. Run by hand.",
+  "manual_reason": "The +20.00 monthly credit depends on Contract Hours 40 on a Weeks x weekly contract hours policy; Contract Hours are not set on any catalog employee or additional login. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:10"
+  "updated_at": "2026-12-02 10:22:10"
 }

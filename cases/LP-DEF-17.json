@@ -1,21 +1,21 @@
 {
   "case_id": "LP-DEF-17",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Entitlement step marks each empty required field with a message",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of defect D-16: Step 3 – Entitlement of the Advanced Leave Builder gave no feedback on a missing field, and some Submits failed silently. Each required Entitlement field is left empty in turn and the period is saved / the form submitted. Each time the blocking field must be marked and a message must explain it (LV-POL-06).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-POL-06\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-POL-01. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link. On Step 1 – Basic Information enter 'Leave Name' = LP-DEF-17, 'Leave Code' = DEF17, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Entitlement validation re-test, 'Validity From' = 01-Jan-2026. Click 'Next'. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n2. On Step 3 – Entitlement click 'Add Entitlement Period' and fill every field: 'Effective After' 'Count' = 0, 'Unit' = Day(s), 'Status' = Date of Joining; 'Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12, 'Accrual Status' = Current Accrual; 'Reset' = Yearly, 'Day' = 31, 'Month' = December; 'Carry Forward' = Carry Forward, 'Percentage/Unit' = Percentage, 'Count' = 0, 'Max Limit' = 0.\n3. Clear one required field (start with 'Effective After' 'Unit'), try to save the period, and if it saves click 'Next' and continue to Step 5 – Restrictions and click 'Submit'. Read which field is marked and the message shown, and note whether anything fails without a message.\n4. Refill that field and repeat the previous step for each other required Entitlement field in turn: 'Effective After' 'Count' and 'Status'; 'Accrual', 'Day', 'Month', 'No.of Leaves' and 'Accrual Status'; 'Reset', 'Day' and 'Month'; 'Carry Forward', 'Count', 'Percentage/Unit' and 'Max Limit'. Also try clicking 'Next' on Step 3 with no entitlement period added at all.\n5. Close the builder with ✕ without saving (or delete LP-DEF-17 from the Leave Policy list if a Submit succeeded). Record the build number shown in the app.",
+  "expected": "Each time the blocking field is marked and a message explains it.",
   "priority": "P1",
-  "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "test_type": "Positive",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "manual_reason": "The expected 24.00 (40 − N × 8) depends on the number of holidays on workdays in the branch Holiday list, which is not in Test Lab's test data. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:40"
+  "updated_at": "2026-12-02 10:22:24"
 }

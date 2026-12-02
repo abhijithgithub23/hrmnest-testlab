@@ -1,21 +1,21 @@
 {
   "case_id": "LP-HAP-01",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Apply Leave hours labels and placeholders",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Hourly leave – Hours – Apply Leave screen",
+  "scenario": "Checks the wording of the Apply Leave form when an hours policy (Unit = Hours) is chosen, on both the employee's own form and the admin form. With test employee H-FIX8 and a working day picked, the three figure boxes must be labelled 'Available Leave (hours)', 'Hours charged' and 'Remaining Leave (hours)', and the placeholder text inside each box must match its label.",
+  "preconditions": "Logins on US3: Admin and Employee.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\nRun each case on the employee form and on the admin form (Apply Leave for another employee).\n\nTest data: H-FIX8, any working day.\n\nRule reference: Manual 6.1\n\nRemarks: Re-test of 26-Nov Bug 6 (the 'Hours charged' box showed the hint 'Number of Leaves').",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick H-FIX8 in 'Employee Name'.\n2. In 'Leave Type' choose LP-HAP-01. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday).\n3. Read the labels of the three figure boxes (the available balance, the amount charged and the remaining balance) and the placeholder text inside each box, and note them exactly.\n4. Log in as Employee. (The Employee for this case is H-FIX8.) Repeat steps 1–3 on the Employee's own Leave → Apply Leave form, which has no Admin View and no 'Employee Name' to pick.",
+  "expected": "'Available Leave (hours)', 'Hours charged', 'Remaining Leave (hours)'. Placeholders match the labels.",
+  "priority": "P2",
   "test_type": "Positive",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

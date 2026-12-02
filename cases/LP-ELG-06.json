@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs employees A (Kochi, Designation Tester) and B (Kochi, Designation Developer) checked from Admin's Leave Balance; not in the test data. Run by hand.",
+  "manual_reason": "Needs employees with Designation Tester and Developer in one branch, checked against a Designation exception; designations and such employees are not in the test data. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:08"
+  "updated_at": "2026-12-02 10:22:04"
 }

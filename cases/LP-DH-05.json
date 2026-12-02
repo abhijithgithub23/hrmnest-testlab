@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs an employee whose branch has exactly 5 holidays in the year; the Run-as Employee's branch holiday list is not test data. Run by hand.",
+  "manual_reason": "Needs the employee's branch to hold exactly 5 holidays in the year; branch holidays are not Test Lab test data and adding them would change a whole branch. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:08"
+  "updated_at": "2026-12-02 10:22:05"
 }

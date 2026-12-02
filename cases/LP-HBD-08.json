@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the hourly test employee's own login to apply (Until Year End Limit must refuse the 16 h request); H-FIX8 / H-FIX9 cannot sign in and an Admin application skips this check. Run by hand.",
+  "manual_reason": "The 32 h already applied, the 16 h request and the 8 h whole day are whole days of H-FIX8's 8-hour Working hour; with the Run-as Employee's own day length the totals against 40 h would differ. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:12"
+  "updated_at": "2026-12-02 10:22:17"
 }

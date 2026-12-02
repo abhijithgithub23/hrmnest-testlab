@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs two specific test employees (one with a Date of Birth in June, one with no Date of Birth) whose ledgers are read; neither is a Run-as login or in the test-data catalog. Run by hand.",
+  "manual_reason": "Needs an employee with a Date of Birth in June next to one with none; no catalog employee has a Date of Birth (Evan's absence covers only the second half). Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:10"
+  "updated_at": "2026-12-02 10:22:10"
 }

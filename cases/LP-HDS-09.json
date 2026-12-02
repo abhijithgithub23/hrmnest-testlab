@@ -1,21 +1,21 @@
 {
   "case_id": "LP-HDS-09",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Dashboard Remaining Leave stays inside its card at phone width",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Hourly leave – Hours – Display",
+  "scenario": "Checks the layout of the Dashboard 'Remaining Leave' card at phone width with a long hours value. With a balance of 123.75 hours, narrowing the browser window to phone width must keep the value inside the card, not cut off or spilling over its edge.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\n\nTest data: Balance 123.75 hours.\n\nRule reference: Manual 13.8 DS-08",
+  "steps": "1. Open Dashboard and find the 'Remaining Leave' card showing the 123.75 hours balance; read it at the normal window width.\n2. Narrow the browser window to phone width (about 375 pixels wide).\n3. Look at the 'Remaining Leave' card and check whether the whole value 123.75 and its unit stay inside the card.",
+  "expected": "The value stays inside the card.",
+  "priority": "P3",
   "test_type": "Positive",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

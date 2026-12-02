@@ -4,18 +4,18 @@
   "feature": "Leave policy – Applicable to & Exceptions",
   "scenario": "Checks that the 'Applicable to' tab of the Advanced Leave Builder leaves out an employee whose Gender does not match. Leave type LP-ELG-03 (Yearly 12, No Prorate) applies to Gender = Female, Branch = Kochi and Chennai and every Marital Status value; the test employee is a man in the Kochi branch. Although his branch matches, his gender does not, so the leave type must not be listed on his Leave Balance.",
   "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nEmployee: Male, branch Kochi.\n\nTest data: Applicable to: Gender = Female, Branch = Kochi and Chennai, Marital Status = all values. Yearly 12, No Prorate.\n\nRule reference: LV-ELG-01",
-  "steps": "1. Open Leave → Leave Balance, switch to Admin View and choose the test employee (Male, branch Kochi). Read the 'Leave Type' column of every row and note whether LP-ELG-03 is listed.",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:IST branch}\" does not equal \"{data:Run-as employee branch}\"\n3. Sign in as Admin\n4. Open Organization → Leave Policy\n5. Click the \"Leave Builder\" button\n6. Click the \"Advanced Leave Builder\" text\n7. Enter \"LP-ELG-03 {random}\" in the \"Leave Name\" field\n8. Enter \"ELG03{random}\" in the \"Leave Code\" field\n9. Choose \"Yes\" in the \"Employee Visibility\" field\n10. Enter \"Applicable to gender mismatch test\" in the \"Description\" field\n11. Pick the date \"01/01/2026\" in the \"Validity From\" field\n12. Click the \"Next\" button\n13. Click the \"Next\" button\n14. Click the \"Add Entitlement Period\" button\n15. Enter \"0\" in the \"Count\" field\n16. Choose \"Day(s)\" in the \"Unit\" field\n17. Choose \"Date of Joining\" in the \"Status\" field\n18. Choose \"1\" in the \"Day\" field\n19. Choose \"January\" in the \"Month\" field\n20. Enter \"12\" in the \"No.of Leaves\" field\n21. Choose \"31\" in the 2nd \"Day\" field\n22. Choose \"December\" in the 2nd \"Month\" field\n23. Tick the \"Prorate Accrual\" box\n24. Choose \"No Prorate\" in the \"Start of Policy\" field\n25. Click the \"Save\" button\n26. Click the \"Next\" button\n27. Choose \"Female\" in the \"Gender\" field\n28. Choose \"Single\" in the \"Marital Status\" field\n29. Choose \"Married\" in the \"Marital Status\" field\n30. Choose \"Divorced\" in the \"Marital Status\" field\n31. Choose \"Widowed\" in the \"Marital Status\" field\n32. Choose \"separated\" in the \"Marital Status\" field\n33. Choose \"Domestic Partnership\" in the \"Marital Status\" field\n34. Choose \"Civil Union\" in the \"Marital Status\" field\n35. Choose \"Other\" in the \"Marital Status\" field\n36. Choose \"{data:Run-as employee branch}\" in the \"Branch\" field\n37. Choose \"{data:IST branch}\" in the \"Branch\" field\n38. Click the \"Next\" button\n39. Click the \"Submit\" button\n40. Check that the last message contains \"Leave Policy Added Successfully\"\n41. Wait 60 seconds\n42. Open Leave → Leave Balance\n43. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n44. Search for \"{data:Chris}\" in the \"Employee\" field and choose it\n45. Wait 5 seconds\n46. Check that \"Total Leave\" is visible\n47. Check that the name \"LP-ELG-03 {random}\" is not visible\n48. Finally:\n49. Sign in as Admin\n50. Open /app/organization/leavepolicy\n51. Enter \"LP-ELG-03 {random}\" in the \"Search by Name and Press Enter\" field\n52. Press Enter\n53. If the name \"LP-ELG-03 {random}\" is visible, click the 2nd icon in the row with \"LP-ELG-03 {random}\"\n54. If the name \"LP-ELG-03 {random}\" is visible, confirm the dialog",
   "expected": "The leave type is not listed.",
   "priority": "P1",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs a male employee in the Kochi branch, checked from Admin's Leave Balance; no such employee is in the test data. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:08"
+  "updated_at": "2026-12-02 10:22:27"
 }

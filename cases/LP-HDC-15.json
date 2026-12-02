@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the hourly test employees (H-FIX8, H-VAR, H-BR …) with their exact working hours. They are not in Test Lab's test data, and the expected hours depend on them. Run by hand.",
+  "manual_reason": "Needs H-VAR0, a Variable employee with no rota, no Working hour, no branch default and Contract Hours 37.5; Contract Hours are not set on any Test Lab employee. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:39"
+  "updated_at": "2026-12-02 10:22:25"
 }

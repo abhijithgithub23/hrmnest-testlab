@@ -1,21 +1,21 @@
 {
   "case_id": "LP-DEF-20",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Leave Balance Admin View page 2 under sort shows the next rows",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
+  "feature": "Leave policy – Open defect re-tests",
+  "scenario": "Re-test of the Findings Register item on Admin View paging of the Leave Balance screen: while a column sort was active, page 2 repeated the rows of page 1. With the Admin View list sorted by a column, moving to page 2 must show the next rows, not page 1 again (LV-BAL-05).",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-BAL-05\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: —. Pass = fixed; Fail = still there (add the build number).",
+  "steps": "1. Open Leave → Leave Balance and click 'Switch to Admin View'.\n2. Click a sortable column heading of the list (for example 'Leave Type' or the employee column) to sort it. Note the first and last rows of page 1.\n3. Go to page 2 with the list's paging control. Read the first and last rows of page 2.\n4. Compare page 2 with page 1 and note whether any row repeats. Record the build number shown in the app.",
+  "expected": "Page 2 shows the next rows, not page 1 again.",
   "priority": "P1",
   "test_type": "Positive",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

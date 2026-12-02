@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a test employee who joined on Monday 05-Jan-2026; no catalog employee has that joining date (Evan joined 01-Jan-2026) and the expected Monday credits start from it. Run by hand.",
+  "manual_reason": "Needs a test employee who joined on Monday 05-Jan-2026 (the expected Monday credits start from it); no catalog employee has that joining date (Evan joined 01-Jan-2026). Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:13"
+  "updated_at": "2026-12-02 10:22:22"
 }
