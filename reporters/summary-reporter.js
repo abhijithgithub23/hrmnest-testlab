@@ -180,7 +180,7 @@ class SummaryReporter {
       .filter((a) => a.type === type).map((a) => a.description))].join(' | ');
     const title = test.title;
     // a case run by the step runner (tests/manual/step-cases.spec.js) names its ID in a "Case ID" note
-    const id = note('Case ID') || (title.match(/SMK-[A-Z]+-\d+|SAN-[A-Z]+-\d+|REG-[A-Z]+-\d+|E2E-[A-Z]+-\d+/) || [''])[0];
+    const id = note('Case ID') || (title.match(/SMK-[A-Z]+-\d+|SAN-[A-Z]+-\d+|REG-[A-Z]+-\d+|E2E-[A-Z]+-\d+|LP-[A-Z]+-\d+/) || [''])[0];
     // secrets from .env and e-mail addresses are masked in the stored error too
     const error = maskEmails(SECRET_VALUES.reduce((t, s) => t.split(s).join('•••'),
       result.errors.map((e) => (e.message || '').replace(/\u001b\[[0-9;]*m/g, '')).join('\n'))).slice(0, 1500);

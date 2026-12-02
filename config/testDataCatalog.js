@@ -138,6 +138,13 @@ const CATALOG = {
   'H-FIX9': { kind: 'employee', qaName: 'QA LP HFIX9', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX9 working hours' },
   'H-FIX37': { kind: 'employee', qaName: 'QA LP HFIX37', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX37 working hours' },
   'H-PT': { kind: 'employee', qaName: 'QA LP HPT', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-PT working hours' },
+  // day-cost cases LP-HDC-03 / -04 / -25: a Fixed employee with these exact working hours
+  'H-FIX 0730-1515 working hours': { kind: 'workingHours', qaName: 'QA LP 0730-1515', start: '07:30', end: '15:15' },
+  'H-FIX 2200-0600 working hours': { kind: 'workingHours', qaName: 'QA LP 2200-0600', start: '22:00', end: '06:00' },
+  'H-FIX 0900-1620 working hours': { kind: 'workingHours', qaName: 'QA LP 0900-1620', start: '09:00', end: '16:20' },
+  'H-FIX 0730-1515': { kind: 'employee', qaName: 'QA LP H0730', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 0730-1515 working hours' },
+  'H-FIX 2200-0600': { kind: 'employee', qaName: 'QA LP H2200', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 2200-0600 working hours' },
+  'H-FIX 0900-1620': { kind: 'employee', qaName: 'QA LP H0900', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 0900-1620 working hours' },
 
   // ---- read from the organisation (never changed) ----
   'Org early check-in minutes': { kind: 'read', read: 'generalInfoEarlyMinutes' },

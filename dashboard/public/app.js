@@ -139,7 +139,7 @@ function setMessage(text, isError = false) { $('runMessage').textContent = text;
 
 // Playwright list-reporter lines look like:  "  ok 3 tests\smoke\login.spec.js:52:3 › … › SMK-LGN-03 … (7.2s)"
 function parseLine(line) {
-  const m = line.match(/^\s*(ok|x|✓|✘|-)\s+\d+\s+.*?((?:SMK|SAN|REG|E2E)-[A-Z]+-\d+)\s+(.*?)(?:\s+@\S+)*\s*(?:\((\d+(?:\.\d+)?m?s)\))?\s*$/);
+  const m = line.match(/^\s*(ok|x|✓|✘|-)\s+\d+\s+.*?((?:SMK|SAN|REG|E2E|LP)-[A-Z]+-\d+)\s+(.*?)(?:\s+@\S+)*\s*(?:\((\d+(?:\.\d+)?m?s)\))?\s*$/);
   if (!m) return null;
   const status = m[1] === 'ok' || m[1] === '✓' ? 'pass' : m[1] === '-' ? 'skip' : 'fail';
   return { status, id: m[2], name: m[3].replace(/@\S+/g, '').trim(), time: m[4] || '' };

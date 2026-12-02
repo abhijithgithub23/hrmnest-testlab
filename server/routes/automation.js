@@ -59,7 +59,7 @@ function parseAutomatedCases() {
     // cases that run only with the tester's yes for that run: needsYes('ID', 'why') in the spec (2-Dec-2026)
     const yesWhy = new Map([...text.matchAll(/needsYes\(\s*'([A-Z0-9]+-[A-Z0-9]+-\d+)'\s*,\s*(['`"])((?:\\.|(?!\2).)*)\2/g)].map((y) => [y[1], y[3].replace(/\\'/g, "'")]));
     while ((m = regex.exec(text))) {
-      const title = m[1].replace(/\\'/g, "'"); const id = (title.match(/^(SMK|SAN|REG|E2E)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
+      const title = m[1].replace(/\\'/g, "'"); const id = (title.match(/^(SMK|SAN|REG|E2E|LP)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
       const tags = (title.match(/@[\w-]+/g) || []).map((t) => t.slice(1));
       const module = tags.find((t) => !PHASES.some((p) => p.key === t) && !['negative', 'prod-safe', 'once-per-build'].includes(t)) || 'other';
       cases.push({ id, name: title.replace(id, '').replace(/@[\w-]+/g, '').trim(), tags,
