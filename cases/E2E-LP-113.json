@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-113",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Exceed Leave Balance: Don't Allow and Allow",
+  "preconditions": "Balance 2 on \"QA Auto LP-113\"\nData: needs yes: new leave type + Shift Calendar leave\nServers: US3",
+  "steps": "1. Don't Allow: the Run-as employee applies 3 days.\n2. Admin applies 3 days for self on a QA type.\n3. Shift Calendar › Edit Shift › Apply Leave 3 days.\n4. Switch to Allow; apply 3 days.",
+  "expected": "Don't Allow: refused \"Insufficient leave balance. Available: 2 day(s).\" in all three paths (currently not enforced, OI-269). Allow: accepted silently, balance −1, no warning.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-092",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12-M2 Edit Holiday Policy",
+  "scenario": "Edit holiday; date change keeps old date in name",
+  "preconditions": "QA Auto Hol on 2 branches\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Scroll right, click pencil.\n2. Check prefilled (Branch shows both).\n3. Cancel.\n4. Edit, change Date to D+1, Update.",
+  "expected": "Fields prefilled; Cancel saves nothing; Update saves (message to record — OI-173); Date column D+1 but Name still carries the old date; Deductible Holidays recalculated (US3)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

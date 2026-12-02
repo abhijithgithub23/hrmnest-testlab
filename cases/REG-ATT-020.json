@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-020",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Times agree when IST date differs from branch date",
+  "preconditions": "Data: needs yes: midnight engine run (late evening + next day)\nSource: REG-ATT-24",
+  "steps": "1. Check in 23:50 IST, out 00:10 IST\n2. Read Today's, Status D and D+1",
+  "expected": "19:20/19:40 GMT+1 on D only; nothing on D+1",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

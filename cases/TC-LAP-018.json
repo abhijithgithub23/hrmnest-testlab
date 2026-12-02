@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-018",
+  "module": "Approved leave – status and effects",
+  "feature": "Cancel after approval",
+  "scenario": "Re-roster after a cancel: “Allocation for this date already exists” → Edit the existing allocation",
+  "preconditions": "A full-day leave on the two-shift day was approved (both shifts removed) and then cancelled (LM-07 / TC-LAP-005 pattern).\nData: the Variable employee; the two-shift day; the IST morning shift 09:00–11:00 and the IST night shift 23:00–01:00.",
+  "steps": "1. Admin: Shifts › Allocation › Allocate: the IST morning shift, the two-shift day, staff the Variable employee; save.\n2. Open the existing the two-shift day the IST morning shift allocation › Edit › Add Staff › the Variable employee › Update.\n3. Do the same for the two-shift day the IST night shift allocation.\n4. Employee previews Apply Leave, the IST hours leave type, the two-shift day, Hours empty; close without submitting.",
+  "expected": "1. Refused: “Allocation for this date already exists” (the emptied record stays with 0 staff). UX: the message does not tell HR to edit the existing row.\n2. “Allocation Updated Successfully”.\n3. “Allocation Updated Successfully”.\n4. Same whole-day cost as before the leave (both shifts back; an earlier run showed 16, the MON-0043 span; correct value 4 h); not 0.\nShifts restored through Edit; the day costs the same as before the leave.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Controls the new map still does not show: the existing allocation's Edit form on Shifts › Allocation (1st row icon) — its \"Add Staff\" picker, staff selection and \"Update\" button — is not in any map, and re-rostering through it is the point of the case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

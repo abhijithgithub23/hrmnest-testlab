@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-075",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Date pickers",
+  "preconditions": "Leave type chosen\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Start Date\\*.\n2. Use month and year dropdowns.\n3. Pick a date.\n4. Open End Date\\* and try a date before the start.\n5. Look at weekends, holidays, rostered days.",
+  "expected": "DD/MM/YYYY (e.g. 25/11/2026); today highlighted; dates before the start disabled in End Date; weekends and holidays not marked; no warning for a rostered shift",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

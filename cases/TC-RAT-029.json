@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-029",
+  "module": "Regression – attendance",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Forgotten check-out of a rostered Variable on an overnight shift",
+  "preconditions": "Check out automatically OFF, block early OFF, Night shifts ON as in an earlier run (tester's yes). The Variable employee allocated the IST night shift on D.\nData: the Variable employee, the IST night shift 23:00–01:00 (break 15) on D. Check-in 23:06 IST (6 min late), no check-out. Read after 06:00 IST D+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Check out automatically at shift end after the grace period (marked for HR)\" box is off\n5. Record whether the \"Enable night shifts (count an overnight shift on its start date)\" box is on as \"night shifts\"\n6. Allocate the \"{data:IST night shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n7. Set the \"{data:IST branch}\" branch time to \"22:40\"\n8. Wait until the \"{data:IST branch}\" branch time is \"23:06\"\n9. Sign in as \"{data:Variable employee}\"\n10. Open /app/attendance/checkin\n11. Wait 8 seconds\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Wait until the \"{data:IST branch}\" branch time is \"01:30\"\n15. Sign in as Admin\n16. Open /app/attendance/status\n17. Wait 8 seconds\n18. Pick the date \"{today}\" in the \"From\" field\n19. Pick the date \"{today}\" in the \"To\" field\n20. Click the \"Select\" text\n21. Click the \"{data:Variable employee}\" option\n22. Click the \"Filter\" button\n23. Wait 5 seconds\n24. Check that \"{data:Variable employee}\" is visible\n25. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"status\" as \"status (missing_punch expected)\"\n26. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"hours\" as \"hours (ruling CL-19; 23:06-01:00 of the shift)\"\n27. Sign in as Admin\n28. Open /app/leave/leavestatus\n29. Wait 8 seconds\n30. Click the \"Switch to Admin View\" button\n31. Wait 3 seconds\n32. Show the \"Unapproved\" leaves in Leave Status\n33. Wait 3 seconds\n34. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n35. Press Enter\n36. Wait 5 seconds\n37. Check that \"{today:text}\" is visible\n38. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"1\"\n39. Open /app/timesheets/timesheets\n40. Wait 8 seconds\n41. Record whether \"Missing Punch\" is visible as \"timesheet Missing Punch\"",
+  "expected": "1. Allocation listed.\n2. 'You have successfully checked in'.\n3. Row on D; timesheet 'Missing Punch'; In Office hours recorded (ruling CL-19; the session covered 23:06–01:00 = 1 h 54 min of the shift).\n4. One full-day Unapproved leave on D.\nRostered overnight forgotten check-out gives missing_punch and one Unapproved leave on the start date.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

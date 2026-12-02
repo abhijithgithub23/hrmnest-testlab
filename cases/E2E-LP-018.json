@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-018",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M3 Filter panel",
+  "scenario": "Filter the list by Branch",
+  "preconditions": "Organisation with ≥ 2 branches (Organization › Branches, ORG-P-02)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select the funnel icon.\n2. Open Branch and compare options with Organization › Branches.\n3. Choose the Run-as employee's branch.\n4. Apply Filters.\n5. Remove the filter.",
+  "expected": "Panel with Branch select and Apply Filters. Options = organisation branches. After Apply Filters only types applicable to that branch are listed (matching rule, single / multi select and clearing to be completed, OI-204: record). Removing the filter restores the full list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

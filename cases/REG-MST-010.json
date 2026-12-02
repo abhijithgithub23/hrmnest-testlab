@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-MST-010",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Org – Departments / Designations / Job Types › Defect / finding retests",
+  "scenario": "Job Type Result value is stored (D-21)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-21\nStatus when written: On hold (API-only evidence)",
+  "steps": "1. Set Result on QA Job Type, save, reopen",
+  "expected": "Value kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/10-org-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

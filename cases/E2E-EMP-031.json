@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-031",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Upload a valid file (2 rows) — happy path and defaults",
+  "preconditions": "QA Auto org; masters exist with exact names; Job Type series known; template filled with \"QA Auto Upload1/2\", temp-mail emails, IDs in the Job Type series, DD/MM/YYYY dates\nData: needs yes: creating employees (welcome mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Select the csv.\n2. Read toast and result.\n3. View Records.\n4. Open Active.\n5. Open each new employee (pencil) Basic / Personal / Shift Preferences.\n6. Leave Balance for them.\n7. Documents area",
+  "expected": "Toast \"File Uploaded Successfully\"; donut Records Added 2 · Error Records 0; no error list; View Added Records lists both; both on Active; defaults: Confirmation Date = Date of Joining, Roles = Employee, Weekend Holidays = Saturday, Sunday, Supervisor = Not Applicable, Work Permit = Not Required, Marital Status = Single, DOB/Age from file, Working hour empty, Probation blank (OI-456); Contract Hours = organisation default, Max Contract Hours empty; system leave types at once (Casual 12, Sick 12); uploaded file stored as <organisation>_Employee_File_…",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

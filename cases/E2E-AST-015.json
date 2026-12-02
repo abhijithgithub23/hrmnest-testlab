@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-015",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Each required field blank, one at a time",
+  "preconditions": "Add Asset filled with valid data\nData: Read-only (never saved)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Clear one required field.\n2. Add.\n3. Refill; repeat for all 10 required fields.",
+  "expected": "Each time only the cleared field is outlined red with \"!\"; nothing saved",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

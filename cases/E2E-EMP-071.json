@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-071",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M1 Auto-Generate Employee ID",
+  "scenario": "Backdrop click; change Job Type after assignment",
+  "preconditions": "Add form\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Choose Job Type, click backdrop.\n2. Choose again, click ID.\n3. Change Job Type",
+  "expected": "Backdrop closes without assigning (boxes empty); after assignment, changing Job Type clears Prefix/Format/Suffix and unticks Auto-Generate, new popup for the new type",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-044",
+  "module": "Asset Management",
+  "feature": "AST-P-02 Category",
+  "scenario": "Category counts reconcile with View Assets",
+  "preconditions": "Assets of E2E-AST-012…036\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. After each status change read the QA Auto Laptops row.\n2. Click each non-zero count.\n3. Compare with View Assets filtered list.",
+  "expected": "Total = number of assets in the category; each status count = number of its assets in that status; sum of status counts = Total; each count link opens View Assets with exactly those assets",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-010",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Education and employment sections persist",
+  "preconditions": "Data: QA writes\nSource: CL §1 Employee",
+  "steps": "1. Add, edit, delete one education and one employment row\n2. Reload",
+  "expected": "Each change saved and shown after reload; delete removes only that row",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

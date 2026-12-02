@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-008",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Restrictions → apply-time refusals → approval unaffected by later tightening; weekend / holiday counting",
+  "preconditions": "US3; your organisation; QA Auto Restricted type for the Run-as employee with balance 2, Min 1, Max 5, Max consecutive 2, gap 5, 2 per month, Exceed = Don't Allow, attachment required, weekend Count / holiday Don't Count\nData: needs yes: leave policy change on a shared branch\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 6 days; 3 consecutive; 3 days against balance 2; a second application within 5 days; a third in the month; no attachment; a holiday start date; a date already applied.\n2. Apply a valid 2-day leave spanning a weekend; approve.\n3. Tighten Max consecutive to 1.\n4. Shift Calendar › Edit Shift › Apply Leave (on an allocated day) over the balance.",
+  "expected": "H1: each refused with a toast at apply time — intended texts \"Maximum {n} day(s) per application.\", \"Maximum {n} consecutive day(s) allowed.\", \"Insufficient leave balance. Available: {n} day(s).\", \"At least {n} day(s) are required between two applications.\", \"Only {n} application(s) allowed per {period}.\", \"Please attach a file.\", \"Cannot apply leave on holidays\", \"Leave already applied on this date.\" (currently lower-case server texts, E2-C4-16…25; over-balance currently accepted, E2-C4-11).\nH2: weekend counted, holiday not; balance correct.\nH3: approved leave unchanged.\nH4: same restrictions apply on the Edit Shift route (currently not enforced, E2-C28).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

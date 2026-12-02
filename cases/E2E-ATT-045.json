@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-045",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Status-text precedence",
+  "preconditions": "The Run-as employee: leave on a weekend day; punches on a holiday\nData: QA writes + needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Approve a leave covering a weekend day.\n2. Upload punches on a holiday.\n3. Filter after the nightly run.",
+  "expected": "Precedence Holiday/Weekend > leave name > punches > Missing punch, but a leave can override Weekend (Unverified OI-620) — record actual.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

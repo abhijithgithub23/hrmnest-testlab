@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-047",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03 Add Employee",
+  "scenario": "Add Employee page: title, tab strip, only Basic usable",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Add Employee › Add Employee.\n2. Read title / breadcrumb.\n3. Click each other tab.\n4. Use the › scroll arrow",
+  "expected": "Title Add Employee Profile (ⓘ); breadcrumb Employee › Active Employee › Add Employee; Basic active; Personal, Professional, Shift Preferences, Employee Documents, Dependents, Emergency Contacts, Separation, Notes greyed and not clickable; arrow reveals hidden tabs; Basic form shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

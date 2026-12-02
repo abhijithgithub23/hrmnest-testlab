@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-009",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Same-second check-in / check-out is accepted",
+  "preconditions": "Remote ON employee, no open session\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Click Check In.\n2. Immediately click Check Out (same second).",
+  "expected": "Both toasts; new row Completed with DURATION 00:00:00; total unchanged. No error.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

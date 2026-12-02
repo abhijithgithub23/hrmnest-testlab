@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-035",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Unapproved records",
+  "scenario": "Punches added after an Unapproved leave clear it",
+  "preconditions": "TC-RAP-016 Unapproved for D (a past working day) exists.\nData: On D+1 upload the row for D: the Admin's employee record, the Admin's employee ID, 13:12:00, 14:29:00 (4620 s), the Admin's branch.",
+  "steps": "1. Move the Employee to the \"{data:IST branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Check that \"No attendance records found for today\" is visible\n6. Set the \"{data:IST branch}\" branch time to \"23:40\"\n7. Remember the \"{data:IST branch}\" branch date as \"D\"\n8. Wait until the \"{data:IST branch}\" branch time is \"00:05\"\n9. Wait 5 minutes\n10. Sign in as Admin\n11. Open /app/leave/leavestatus\n12. Wait 8 seconds\n13. Click the \"Switch to Admin View\" button\n14. Wait 3 seconds\n15. Show the \"Unapproved\" leaves in Leave Status\n16. Wait 3 seconds\n17. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n18. Press Enter\n19. Wait 5 seconds\n20. Check that \"1\" rows show \"{D:text}\"\n21. Check that the row with \"{D:text}\" shows \"Unapproved\"\n22. Sign in as Admin\n23. Upload attendance for \"{data:Run-as employee name}\" with ID \"{data:Run-as employee ID}\" on \"{D}\" from \"09:00\" to \"17:00\" in the \"{data:IST branch}\" branch\n24. Wait 5 seconds\n25. Record the last message as \"upload result (accepted expected)\"\n26. Sign in as Admin\n27. Open /app/leave/leavestatus\n28. Wait 8 seconds\n29. Click the \"Switch to Admin View\" button\n30. Wait 3 seconds\n31. Show the \"Unapproved\" leaves in Leave Status\n32. Wait 3 seconds\n33. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n34. Press Enter\n35. Wait 5 seconds\n36. Record whether \"{D:text}\" is visible as \"Unapproved of D still listed right after the upload\"\n37. Move the Employee to the \"{data:BKK branch}\" branch\n38. Set the \"{data:BKK branch}\" branch time to \"23:40\"\n39. Wait until the \"{data:BKK branch}\" branch time is \"00:05\"\n40. Wait 5 minutes\n41. Sign in as Admin\n42. Open /app/leave/leavestatus\n43. Wait 8 seconds\n44. Click the \"Switch to Admin View\" button\n45. Wait 3 seconds\n46. Show the \"Unapproved\" leaves in Leave Status\n47. Wait 3 seconds\n48. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n49. Press Enter\n50. Wait 5 seconds\n51. Check that \"{D:text}\" is not visible\n52. Sign in as Admin\n53. Open /app/attendance/status\n54. Wait 8 seconds\n55. Pick the date \"{D}\" in the \"Pick a Date\" field\n56. Pick the date \"{D}\" in the 2nd \"Pick a Date\" field\n57. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n58. Click the \"Filter\" button\n59. Wait 8 seconds\n60. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"status\" as \"D status after the upload and the next close\"",
+  "expected": "1. Upload accepted.\n2. Record whether the Unapproved of D is already cleared.\n3. Cleared (SAN-AT-017). Still there after the next close = question to the tester.\nA late full-day upload clears the Unapproved leave.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

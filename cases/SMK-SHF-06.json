@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-06",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "Create Shift with required fields empty is refused",
+  "preconditions": "Admin in the Add Shift drawer",
+  "steps": "1. Click Add with nothing filled.",
+  "expected": "Not saved; the required fields are marked. *Message not documented (OI-139); the actual text is recorded.*",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

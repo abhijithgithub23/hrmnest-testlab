@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-039",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T3 Lead View",
+  "scenario": "Lead View layout, filters and empty state",
+  "preconditions": "The Run-as employee is Project Lead of Project A; no pending timesheets for their projects\nData: Read-only\nServers: US13, US3",
+  "steps": "1. As the Run-as employee, click Switch to Lead View.\n2. Open Timesheets, then Pending Approval.\n3. Set the Start and End date filters to a week with no timesheets.\n4. Clear the filters.",
+  "expected": "Tabs Timesheets and Pending Approval. The only filters are a Start date and an End date. With no timesheets, \"No data found!\" is shown. Clearing the filters restores the full list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

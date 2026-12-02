@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-048",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Editing overnight hours shows the update toast and the overnight info again",
+  "preconditions": "The UK night working hours (22:00–06:00) exist.\nData: 22:00–05:30 (05:30 − 22:00 + 24 h = 7 h 30 min), then 22:00–06:00 (8 h).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Enter \"{data:UK night working hours}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 5 seconds\n7. Click the \"pencil\" icon in the row with \"{data:UK night working hours}\"\n8. Wait 3 seconds\n9. Pick the time \"05:30\" in the 2nd \"Pick a Time\" field\n10. Click the \"Submit\" button\n11. Wait 1 seconds\n12. Check that \"Working Hour Updated Successfully\" is visible\n13. Check that \"These working hours end on the next day (overnight shift).\" is visible\n14. Wait 5 seconds\n15. Open /app/organization/workinghours\n16. Wait 8 seconds\n17. Enter \"{data:UK night working hours}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 5 seconds\n20. Check that the row with \"{data:UK night working hours}\" shows \"22:00\"\n21. Check that the row with \"{data:UK night working hours}\" shows \"05:30\"\n22. Open /app/organization/workinghours\n23. Wait 8 seconds\n24. Enter \"{data:UK night working hours}\" in the \"Search by Name and Press Enter\" field\n25. Press Enter\n26. Wait 5 seconds\n27. Click the \"pencil\" icon in the row with \"{data:UK night working hours}\"\n28. Wait 3 seconds\n29. Pick the time \"06:00\" in the 2nd \"Pick a Time\" field\n30. Click the \"Submit\" button\n31. Wait 1 seconds\n32. Check that \"Working Hour Updated Successfully\" is visible\n33. Check that \"These working hours end on the next day (overnight shift).\" is visible\n34. Wait 5 seconds\n35. Open /app/organization/workinghours\n36. Wait 8 seconds\n37. Enter \"{data:UK night working hours}\" in the \"Search by Name and Press Enter\" field\n38. Press Enter\n39. Wait 5 seconds\n40. Check that the row with \"{data:UK night working hours}\" shows \"22:00\"\n41. Check that the row with \"{data:UK night working hours}\" shows \"06:00\"\nFinally:\n43. Sign in as Admin\n44. Open /app/organization/workinghours\n45. Wait 8 seconds\n46. Enter \"{data:UK night working hours}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Wait 5 seconds\n49. Click the \"pencil\" icon in the row with \"{data:UK night working hours}\"\n50. Wait 3 seconds\n51. Pick the time \"22:00\" in the 1st \"Pick a Time\" field\n52. Pick the time \"06:00\" in the 2nd \"Pick a Time\" field\n53. Click the \"Submit\" button\n54. Wait 1 seconds\n55. Check that \"Working Hour Updated Successfully\" is visible",
+  "expected": "1. “Working Hour Updated Successfully” plus the overnight info.\n2. 22:00–05:30.\n3. Both toasts again; 22:00–06:00.\nEvery overnight edit shows both toasts.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

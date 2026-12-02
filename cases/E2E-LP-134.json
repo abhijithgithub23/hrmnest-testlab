@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-134",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Credits per year by frequency",
+  "preconditions": "Employee joined on or before 01-Jan-2026; Validity From 01-Jan-2026; Prorate off\nData: needs yes: 10 new leave types\nServers: US3",
+  "steps": "1. Create amount-1 types for all 10 frequencies (Quarterly 3, Semi-Monthly 1 & 16, Weekly Thursday, Bi-Weekly Monday as in the manual).\n2. Ledger 2026.",
+  "expected": "Credits: Yearly 1, Half Yearly 2, Triannually 3, Quarterly 4 (Quarterly 3 → 12), Bi-Monthly 6, Monthly 12, Semi-Monthly 24, Bi-Weekly 26/27 (Monday 2026: 27), Weekly 52/53 (every Thursday), One Time once ever. Each credit = No.of Leaves; all credits equal. For a 1 Apr joiner: Quarterly 9, Semi-Monthly 18, Bi-Weekly 21, Weekly 41.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

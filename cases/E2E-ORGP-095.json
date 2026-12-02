@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-095",
+  "module": "Organization › Tags",
+  "feature": "ORG-P-14 Tags",
+  "scenario": "Tags page, route and 404",
+  "preconditions": "≥1 tag\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › Tags.\n2. Hover ⓘ; click the pencil next to the title.\n3. Check columns.\n4. Type /app/organization/tags.\n5. Check Roles & Permissions for a Tags group.",
+  "expected": "Route /app/organization/module; help \"Create and manage tags for organizing and categorizing employee records\"; pencil action recorded (OI-187); Add Tag; columns Name, Description, Code; /tags shows the 404 page; no Tags permission group",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

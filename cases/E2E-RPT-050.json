@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-050",
+  "module": "Reports",
+  "feature": "RPT-P-06 Asset Report",
+  "scenario": "Customize Table, Actions, Asset QR download, Download Report",
+  "preconditions": "Asset Report open\nData: needs yes: file downloads\nServers: US13, US3",
+  "steps": "1. Customize Table: tick / untick each column.\n2. Actions icons (hover; do not confirm destructive).\n3. Asset QR download.\n4. Download Report; open file.",
+  "expected": "Columns follow the choice; actions recorded; QR image and report file match the table (record format — OI-738)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

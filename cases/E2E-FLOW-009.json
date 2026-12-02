@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-009",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Reject and cancel: balance restored, attendance label re-derived, freed shift not restored",
+  "preconditions": "Your organisation; the Run-as employee allocated to a QA shift on two days; two Casual applications on those days\nData: QA writes; midnight: needs yes: branch time-zone move (midnight)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Admin rejects application 1 (Review › Reject).\n2. Approve application 2; check Shift Calendar; then Cancel it.\n3. Check Leave Balance, Leave Status, Calendar, Shift Calendar, Attendance Status after midnight, Leave Report, bell.",
+  "expected": "H1: \"Leave Rejected Successfully\"; balance restored.\nH2: approval removes the day's allocation and opens a claimable spot; \"Leave Cancelled Successfully\"; allocation NOT restored.\nH3: balance restored once; status Cancelled (own colour — currently no swatch); bell \"<Run-as employee name> has cancelled a leave\"; attendance label re-derived from punches (currently a stale \"Unapproved leave\" label can persist — known defect); report figures follow.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

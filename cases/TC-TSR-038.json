@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-038",
+  "module": "Timesheets and attendance reports",
+  "feature": "In Office hours",
+  "scenario": "In Office Hours equals attendance hours on a normal worked day",
+  "preconditions": "All switches OFF. The PST employee has no other punch on D.\nData: the PST employee, D = run day (PST branch clock, set by the case): check-in 22:30, check-out 22:50 = 1200 s = 00:20. Branch midnight closes D.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:05\"\n8. Sign in as \"{data:PST employee}\"\n9. Wait until the \"{data:PST branch}\" branch time is \"22:30\"\n10. Open /app/attendance/checkin\n11. Wait 8 seconds\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"Currently Active\" is visible\n15. Wait until the \"{data:PST branch}\" branch time is \"22:50\"\n16. Open /app/attendance/checkin\n17. Wait 8 seconds\n18. Click the \"Check Out\" button\n19. Check that \"You have successfully checked out\" is visible\n20. Wait until the \"{data:PST branch}\" branch time is \"00:05\"\n21. Sign in as \"{data:PST employee}\"\n22. Open /app/timesheets/timesheets\n23. Wait 8 seconds\n24. Click the \"+ Timesheet\" button\n25. Wait 8 seconds\n26. Check that the row with \"In Office\" shows \"00:20\"\n27. Sign in as Admin\n28. Open /app/attendance/status\n29. Wait 8 seconds\n30. Pick the date \"{today}\" in the \"Pick a Date\" field\n31. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n32. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n33. Click the \"Filter\" button\n34. Wait 8 seconds\n35. Check that the row with \"{data:PST employee}\" shows \"00:20\"\n36. Check that the row with \"{data:PST employee}\" shows \"10:30 PM\"\n37. Check that the row with \"{data:PST employee}\" shows \"10:50 PM\"",
+  "expected": "1. Session 00:20:00.\n2. In Office 00:20; working-day styling.\n3. Hours 00:20 = timesheet value; times 10:30 PM / 10:50 PM with the branch zone label (e.g. GMT-8).\nTimesheet In Office 00:20 equals Attendance Status hours.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

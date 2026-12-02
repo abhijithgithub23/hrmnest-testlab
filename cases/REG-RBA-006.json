@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-006",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access",
+  "scenario": "Supervisor sees subordinate data only, by URL too",
+  "preconditions": "Data: Read-only; supervisor login\nSource: Proposed P-RBA-02",
+  "steps": "1. As supervisor, open a non-subordinate's leave/attendance by URL",
+  "expected": "Denied; own team only",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

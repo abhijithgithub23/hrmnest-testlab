@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-064",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Add a valid employee end to end (WF-30)",
+  "preconditions": "QA Auto org; masters present\nData: needs yes: creating employee (welcome mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Fill all fields (\"QA Auto Emp1\", temp-mail email, auto ID).\n2. Add",
+  "expected": "Toast \"Success — Employee Added Successfully\"; redirect to Active; new card with ID without hyphens (e.g. CT002X); pager +1; Leave Balance shows system leave types (Casual 12, Sick 12)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

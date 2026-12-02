@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-001",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – page",
+  "scenario": "Rotation Patterns page opens with three tabs",
+  "preconditions": "Logged in as the Admin (Admin = HR = Owner) in your organisation. Build 3.7.16 + backend :236.\nData: No data needed. An existing rotation pattern should be listed (e.g. 'QA Test rota' from TC-SHR-002).",
+  "steps": "1. Sign in as Admin\n2. Open /app/shifts/rotation\n3. Wait 8 seconds\n4. Check that the page address contains \"/shifts/rotation\"\n5. Check that \"Something went wrong\" is not visible\n6. Click the \"Patterns\" tab\n7. Wait 3 seconds\n8. Check that \"{data:Rotation pattern}\" is visible\n9. Click the \"Employees\" tab\n10. Wait 3 seconds\n11. Check that \"Something went wrong\" is not visible\n12. Click the \"Generate Rota\" tab\n13. Wait 3 seconds\n14. Check that \"All patterns\" is visible\n15. Check that \"Preview\" is visible",
+  "expected": "1. The page loads with no error toast and no 'Oops / Something went wrong' text.\n2. Three tabs: 'Patterns' / 'Employees' / 'Generate Rota'.\n3. Patterns shows the pattern list (the rotation pattern's row); Employees shows the assignment list; Generate Rota shows Pattern (All patterns), From, To, Preview and a disabled Generate button.\nRotation Patterns loads with the three tabs Patterns / Employees / Generate Rota and each tab opens.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

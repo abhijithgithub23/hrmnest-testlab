@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-142",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Start of Policy, yearly, by months; only the first credit cut",
+  "preconditions": "Employees DOJ 05-Aug, 01-Sep, 15-Sep\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Yearly 6, Start of Policy, Effective Months, Maximum / Day.\n2. Ledger to next year.",
+  "expected": "First credit 3.0 / 2.0 / 2.0 (joining month counts whole); 1 Jan next year full +6 (later cycles not cut).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

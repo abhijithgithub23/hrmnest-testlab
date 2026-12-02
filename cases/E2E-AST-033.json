@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-033",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Repair with blank fields",
+  "preconditions": "Edit, Status Repair\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Update with all repair fields blank.",
+  "expected": "Repair Assigned To, Repair Date and Repair Expected Return Date all flagged (all three are marked *; currently only the first two are flagged — AST-VR-004); nothing saved",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

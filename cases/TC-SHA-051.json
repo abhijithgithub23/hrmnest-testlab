@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-051",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Edit an existing allocation: add and remove staff",
+  "preconditions": "The IST morning shift on a day A allocated to the Variable employee (as in TC-SHA-039).",
+  "steps": "1. Allocate: the IST morning shift, A, Filter; tick the Fixed employee; Allocate.\n2. Allocation list: the IST morning shift A row › Edit.\n3. Add Staff → the Fixed employee (if not already added in step 1) → Update.\n4. Shift Calendar, the week of A.\n5. Edit the same row: remove the Fixed employee; Update.\n6. Shift Calendar and Allocation list spots.",
+  "expected": "1. Record: either 'Allocation Added Successfully' + warning naming the Fixed employee's ID, or 'Allocation for this date already exists' (the error does not say to use Edit: UX).\n2. Edit dialog shows the IST morning shift, A, staff the Variable employee.\n3. 'Allocation Updated Successfully'; record whether the Fixed-staff warning (Fixed employee's ID) appears on Edit.\n4. A: the IST morning shift for both.\n5. 'Allocation Updated Successfully'.\n6. Only the Variable employee on A; filled 1 of 2.\nEdit adds and removes staff correctly.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The allocation Edit dialog (Shifts › Allocation › row icon › Edit) and its add-staff / remove-staff controls are still not on the new map (the Allocation list shows only Allocate, Auto Allocate and a \"triangle-alert\" row icon), so the staff cannot be removed by a step.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

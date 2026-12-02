@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-009",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Tenant session lists only its own organisation (D-08, ADO 9941)",
+  "preconditions": "Data: needs yes: security probe\nServers: US3\nSource: D-08 (ADO 9941)\nStatus when written: Raised 9941",
+  "steps": "1. Call org list with a QA tenant session",
+  "expected": "Own org only",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

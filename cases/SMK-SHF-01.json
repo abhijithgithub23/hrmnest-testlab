@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-01",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "Admin creates a shift",
+  "preconditions": "Admin signed in. QA Branch, Department and Designation exist",
+  "steps": "1. Organization › Shifts › Create Shift.\n2. Shift Code \"QAS<letters>\", Shift Name \"QA Auto Shift <letters>\".\n3. Start Date = tomorrow; tick Non-Expiring.\n4. Start Time 09:00, End Time 17:00, Break Duration 1 hr; Compensation = Paid; Branch = QA Branch.\n5. Add Spots: for Monday–Friday, one row Department = QA dept, Role = E1's designation, Spots = 1.\n6. Click Add.",
+  "expected": "Toast \"Shift Added Successfully\". The new shift is listed. The existing shifts are unchanged (US13 caution: Create Shift once overwrote another shift).",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

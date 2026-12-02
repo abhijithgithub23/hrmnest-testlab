@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-014",
+  "module": "Re-checks of open findings",
+  "feature": "Branch time zone change",
+  "scenario": "Re-check MON-0050: moving a branch zone back leaves open rows on the wrong date",
+  "preconditions": "Tester yes for a forward and then a backward zone move on the BKK branch (the plan otherwise avoids backward moves). The Night employee (BKK) has no open session. Side effect: the forward jump closes the Night employee (BKK)'s day D early (an Unapproved for D is expected).\nData: the BKK branch (+07:00, fixed offset). At 21:00 IST D (= 22:30 BKK D, 15:30 UTC) move to “(UTC+14:00) Kiritimati Island” → local 05:30 D+1. The Night employee (BKK) checks in at 21:03 IST (05:33 D+1 local). Then move back to “(UTC+07:00) Bangkok, Hanoi, Jakarta” (local 22:3x D).",
+  "steps": "1. Admin: read the BKK branch (API): time_zone +07:00, time_zone_name empty.\n2. Organization › Branches › the BKK branch › Time zone (UTC+14:00) Kiritimati Island; Save at 21:00 IST.\n3. Employee after ≥ 70 s: Attendance › Check-In; read the header; Check In at 21:03 IST.\n4. Admin: attendance_report API; note the session row's start_date.\n5. Admin: the BKK branch time zone back to (UTC+07:00) Bangkok, Hanoi, Jakarta; Save.\n6. Admin: Today's Attendance; Attendance Status D and D+1; API rows.\n7. Employee: reload Check-In; read header and session; Check Out.\n8. Admin: read where the closed pair is filed.",
+  "expected": "1. +07:00, time_zone_name empty.\n2. “Branch Updated Successfully”; the BKK branch staff roll to D+1 within about 70 s.\n3. Header shows D+1; “You have successfully checked in”.\n4. start_date = D+1.\n5. Proposed (no rule): a warning before saving a zone change for a branch with open sessions, or the open row re-dated to the new local date. Record actual; ruling MON-0050.\n6. Record whether the session shows on D+1 (a future date in the branch clock) or D. Must not happen: lost session, duplicated pair, negative hours.\n7. Record; check-out accepted.\n8. One pair, duration = check-out − check-in, on one row only.\nThe effect of a backward zone change on an open session is recorded with no data loss; a warning or re-dating is proposed for the ruling.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a forward then BACKWARD zone move on the BKK branch's fixed bare +07:00 with an open session (MON-0050): the zone steps refuse to take a branch back into a closed day by design, and the original +07:00 with no zone name cannot be put back from the zone list. Needs the tester's yes; outcomes are records.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

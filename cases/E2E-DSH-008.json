@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-008",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Birthdays counts today's dates of birth",
+  "preconditions": "QA Auto organisation; QA Auto employee\nData: QA writes (QA Auto employee, restored)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Note Birthdays.\n2. Set the QA Auto employee's date of birth to today's day/month.\n3. Reload Dashboard (User and Admin View).\n4. Restore the date.",
+  "expected": "Birthdays +1 \"Today\" in both views (DSH-BR-007, DEP-010); back to previous after restore.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-059",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Submit after moving by step headers",
+  "preconditions": "Wizard open\nData: needs yes: may create a type\nServers: US3",
+  "steps": "1. Fill every step as E2E-LP-057 (name \"QA Auto LP-059\") but move between steps only by their headers.\n2. Submit.\n3. Wait 30 s; search the name.",
+  "expected": "Intended: either the type is created, or a message names the uncommitted step / field. Currently Submit fails silently (about 28 s, dialog open, nothing created) (OI-225): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

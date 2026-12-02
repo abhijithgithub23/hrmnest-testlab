@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-028",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – assign (QA IST)",
+  "scenario": "Assign QA IST rota to the Variable employee from the Variable two-shift day (a Monday)",
+  "preconditions": "TC-SHR-027 done. The Variable employee has no rotation assignment (TC-SHR-013 removed its QA Cycle56 one). Existing allocations for the Variable employee: the IST morning + IST night shifts on the Variable two-shift day (V, a Monday), the IST night shift on the Variable overnight day (V+2), the IST evening shift on the Variable one-shift day (V+7).\nData: QA IST rota → the Variable employee; start V; Day 1; no end date.",
+  "steps": "1. Employees › Assign; Pattern 'QA IST rota'; the Variable employee; Start V; Day 1; no end; Assign.\n2. Read the Employees row.\n3. Shifts › Shift Calendar, the week containing V; read the Variable employee's row.",
+  "expected": "1. '1 employee assigned'.\n2. Row '<Variable employee name> · <employee ID> · QA IST rota · <V> · Day 1 · —'.\n3. Unchanged: V 'the IST night shift 11:00 PM – 01:00 AM +1 more' (Morning under '+1 more'); V+2 the IST night shift; no other shifts yet (assigning does not generate).\nAssignment saved; roster unchanged until Generate.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the rota Assign dialog or its Pattern, employee, Start date and Start day pickers, nor the Employees tab row; the start date Mon 30-Nov-2026 is now in the past.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-142",
+  "module": "Leave",
+  "feature": "C4.5.2 WF-02 Unapproved leave generation",
+  "scenario": "Two meanings of \"Unapproved\"",
+  "preconditions": "The Run-as employee pending applied leave on D6; engine record on D7\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Attendance Status D6 / D7.\n2. Leave Status filter Unapproved.",
+  "expected": "D6 \"Unapproved leave\"; D7 \"Missing punch\"; filter returns only the engine record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

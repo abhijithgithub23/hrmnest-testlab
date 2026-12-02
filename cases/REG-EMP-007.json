@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-007",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Age is read-only and follows DOB",
+  "preconditions": "Data: Read-only (cancel)\nSource: CL §1 Employee",
+  "steps": "1. Change DOB on a QA employee form\n2. Read Age\n3. Try typing in Age",
+  "expected": "Age recomputes; field not editable",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

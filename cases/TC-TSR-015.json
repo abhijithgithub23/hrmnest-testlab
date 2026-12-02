@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-015",
+  "module": "Timesheets and attendance reports",
+  "feature": "Employee timesheet",
+  "scenario": "Timesheet shows a Variable off day as “Off Day” with 0 hours",
+  "preconditions": "The Variable employee has no allocation on the Variable unrostered day (U); rows on U−1 (the Variable two-shift day) and U+1 (±7 days). The U close has run. If a night pair of the two-shift day ends after midnight (e.g. 00:30 on U), it belongs to U−1.\nData: the Variable employee, the week (Sun–Sat) containing U; off day U.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QT15{random}\" in the \"Shift Code\" field\n7. Enter \"QA TSR015 {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+7}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Allocate the \"QA TSR015 {random}\" shift to \"{data:Variable employee}\" on \"{today+1}\"\n22. Check that the last message contains \"Allocation Added Successfully\"\n23. Set the \"{data:IST branch}\" branch time to \"23:40\"\n24. Wait until the \"{data:IST branch}\" branch time is \"00:05\"\n25. Sign in as \"{data:Variable employee}\"\n26. Open /app/timesheets/timesheets\n27. Wait 8 seconds\n28. Click the \"+ Timesheet\" button\n29. Wait 8 seconds\n30. Check that \"Off Day\" is visible\n31. Record the row with \"TASK\" as \"day headers (today's column should read Off Day)\"\n32. Record the row with \"In Office\" as \"In Office hours (today's column 00:00 expected)\"\nFinally:\n33. Sign in as Admin\n34. Open /app/shifts/allocation\n35. Wait 8 seconds\n36. If \"QA TSR015 {random}\" is visible, click the 2nd icon in the row with \"QA TSR015 {random}\"\n37. Wait 2 seconds\n38. If \"QA TSR015 {random}\" is visible, confirm the dialog\n39. Wait 3 seconds\n40. Open /app/organization/shiftpolicy\n41. Wait 8 seconds\n42. Enter \"QA TSR015 {random}\" in the \"Search by Name and Press Enter\" field\n43. Press Enter\n44. Wait 3 seconds\n45. Click the 2nd icon in the row with \"QA TSR015 {random}\"\n46. Wait 2 seconds\n47. Confirm the dialog\n48. Wait 3 seconds\n49. Check that the name \"QA TSR015 {random}\" is not visible",
+  "expected": "1. Week grid opens.\n2. Header “Off Day”, leave-column styling (ts-leave-col), In Office 0; no hours from the two-shift day's night pair.\nU is shown as “Off Day” with 0 hours.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

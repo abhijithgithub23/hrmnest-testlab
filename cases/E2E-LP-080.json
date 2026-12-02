@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-080",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Section ⓘ tooltips",
+  "preconditions": "Period form open\nData: Read-only\nServers: US3",
+  "steps": "1. Hover ⓘ of Accrual, Reset, Carry Forward, Opening Balance, Prorate Accrual, Deductible Holidays.",
+  "expected": "Exact texts: \"The set interval (monthly, yearly, etc.) at which leave is credited…\"; \"A feature that defines whether the leave balance should be reset…\"; \"A feature that allows unused leave to be carried forward…\"; \"A one-time leave entitlement given during specific circumstances…\"; \"Allows leave to be credited proportionally within the same year…\"; \"An option to deduct bank or public holidays…\" (full texts in the manual).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

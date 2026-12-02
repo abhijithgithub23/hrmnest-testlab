@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WH-006",
+  "module": "Organization › Working hours",
+  "feature": "Org – Working Hours",
+  "scenario": "Window boundaries: 1 minute, 00:00 start, 23:59 end",
+  "preconditions": "Data: QA writes\nSource: Proposed P-WH-03",
+  "steps": "1. Create QA rows 10:00–10:01, 00:00–08:00, 16:00–23:59",
+  "expected": "All save; durations 1 min, 8 h, 7 h 59 min",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/11-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

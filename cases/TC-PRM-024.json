@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-024",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Roles and Permissions",
+  "scenario": "Role with no “Shifts” permission: Shifts menu and routes blocked, check-in still works",
+  "preconditions": "Admin creates role “QA No Shifts” in Organization › Roles and Permissions with Shifts unticked (tester yes) and assigns it to the PST employee. Restore the role afterwards.\nData: the PST employee (Fixed, the PST day working hours 22:30–23:15 = 12:00–12:45 IST next day). Routes /shifts/calendar, /shifts/allocation, /shifts/rotation, /shifts/history.",
+  "steps": "1. Admin: Organization › Roles and Permissions › add role “QA No Shifts” without Shifts; save.\n2. Admin: assign the role to the PST employee.\n3. The PST employee: open the side menu.\n4. Open /shifts/calendar and /shifts/history directly.\n5. Attendance › Check-In inside the shift (22:32 PST = 12:02 IST).\n6. Admin: restore the PST employee's previous role and delete “QA No Shifts”.",
+  "expected": "1. Role saved (record the exact toast).\n2. Saved.\n3. No Shifts menu.\n4. Refused (e.g. “You do not have permission to access this page”). Not covered by the handover: record actual; ruling needed.\n5. “You have successfully checked in” (attendance not tied to the Shifts permission).\n6. Previous role back; role deleted.\nShifts screens blocked for the role while attendance works, or actual recorded for a ruling.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The Add Role form (Organization › Roles and Permissions › Add Role) still shows its 21 permission tick boxes without names on the new screen map, so \"Shifts\" cannot be unticked by name; giving the role to the PST employee and putting the old role back uses the \"Roles\" field of Edit Employee, which the new map does not show. (The page refusal itself would be a Record step.)",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

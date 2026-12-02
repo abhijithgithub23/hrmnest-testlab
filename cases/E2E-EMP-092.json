@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-092",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T2 Personal",
+  "scenario": "Save valid personal details; DOB cannot be emptied",
+  "preconditions": "Personal open\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Fill all required fields (test data), Contact Number with country India.\n2. Tick Same as Permanent Address; untick.\n3. Fill Insurance Provider / Policy No.\n4. Update.\n5. Reopen; clear DOB; Update",
+  "expected": "\"Success — Employee Updated Successfully\"; Present Address copied then editable after untick; all values kept incl. optional; contact stored with its dial code; clearing DOB → \"This field is required\" on DOB and Age, nothing sent",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

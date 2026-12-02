@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-04",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "Company Name that is too short is refused",
+  "preconditions": "Sign Up form open",
+  "steps": "1. Company Name = \"Q\" (1 character); other fields valid.\n2. Click Sign Up.",
+  "expected": "Toast \"Error — Company name must be between 2 and 100 characters\". No account is created. *(2 characters gives a different text, OI-006; not used here.)*",
+  "priority": "P1",
+  "test_type": "Negative / Boundary",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-04",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

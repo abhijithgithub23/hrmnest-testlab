@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-053",
+  "module": "Asset Management",
+  "feature": "AST-P-03-M1 Add Vendor",
+  "scenario": "Vendor required fields and Address optional",
+  "preconditions": "Add Vendor open\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add blank.\n2. Fill all except Address, Add (as QA Auto Vendor 2).",
+  "expected": "Blank: Vendor, Contact Name, Contact Number, Email, Website red + \"!\", Address not marked, no message text, form open; without Address the vendor saves",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-038",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Upload Zip of résumés",
+  "preconditions": "A ZIP containing 2 QA résumé PDFs (temp-mail addresses)\nData: needs yes: may e-mail the applicant addresses (temp-mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Applicant › Upload Zip.\n2. Attach the ZIP.\n3. Wait, then open Bulk Upload History.",
+  "expected": "Record the Zip form, its progress and the result (OI-528). Intended: one applicant per valid PDF, and a history entry with the file name, date, counts and status.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

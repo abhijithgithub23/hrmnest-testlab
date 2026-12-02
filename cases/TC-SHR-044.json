@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-044",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Non-Expiring disables End Date; End Date before Start not pickable",
+  "preconditions": "None.\nData: Any new shift draft; not saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 3 seconds\n6. Check that \"Add Shift\" is visible\n7. Check that the \"End Date\" button is enabled\n8. Click the \"Non-Expiring\" checkbox\n9. Wait 2 seconds\n10. Check that the \"End Date\" button is disabled\n11. Click the \"Non-Expiring\" checkbox\n12. Wait 2 seconds\n13. Check that the \"End Date\" button is enabled\n14. Click the \"Cancel\" button\n15. Wait 3 seconds\n16. Check that \"Shift Added Successfully\" is not visible",
+  "expected": "1. End Date disabled and not required.\n2. Days ≤ Start Date are disabled (3.7.9 behaviour).\n3. Nothing saved.\nNon-Expiring disables End Date and earlier End Dates cannot be picked.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:44:02"
+}

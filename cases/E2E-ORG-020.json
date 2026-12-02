@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-020",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Shift and check-in settings: toggle, enter minutes, save, persist",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US3 (US13 only where present), PROD-SKIP",
+  "steps": "1. Turn Enable night shifts (count an overnight shift on its start date) on.\n2. Turn Don't allow check-in earlier than the early check-in window before a shift on.\n3. Turn Check out automatically at shift end after the grace period (marked for HR) on.\n4. Enter 60 in Check-out grace after shift end (minutes) and 30 in Early check-in before shift start (minutes).\n5. Update, reload.\n6. Turn all three off, Update, reload.",
+  "expected": "Each switch changes state; \"Successfully updated\"; after reload the switches and the minutes 60 / 30 are kept; switching off is kept too. Record the default state of the three switches before step 1 (OI-179).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

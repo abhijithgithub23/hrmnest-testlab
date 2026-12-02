@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-148",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Reset at End of Day; credit on reset date survives (EX-05)",
+  "preconditions": "DOJ 05-Aug\nData: needs yes: new leave type + branch time-zone move (midnight)\nServers: US3",
+  "steps": "1. \"QA Auto LP-148\": Monthly 0.5 on 1st, Start of Policy, Maximum / Day, Reset Yearly 1 Dec, CF\n2. \n3. Ledger to 31 Dec.\n4. Verify the live reset at midnight of 1 Dec.",
+  "expected": "0.5 (5 Aug), 1.0, 1.5, 2.0, 2.5 during 1 Dec; at End of Day 1 Dec the 2.0 earned before lapses → 0.5. Ledger: \"Reset (Lapsed: 2.0)\" before \"Monthly Accrual +0.5\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

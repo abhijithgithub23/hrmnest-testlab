@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-030",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Remote-attendance leave type enables check-in",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §6.1 #8 (vault REG-AT-020; N104)",
+  "steps": "1. Approve a Remote-attendance QA leave for a non-Remote QA employee\n2. Open Check-In that day",
+  "expected": "Check In enabled on that day only",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

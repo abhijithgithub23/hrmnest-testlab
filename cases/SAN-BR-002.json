@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-BR-002",
+  "module": "Organization › Branch",
+  "feature": "Add",
+  "scenario": "Create a branch with valid data",
+  "preconditions": "Admin\nData: Name 'Goa Test', address, pincode 403001, Time Zone IST (search 'Kolkata'), Country India, phone digits after choosing flag, City Panaji, State Goa",
+  "steps": "1. Add Branch\n2. Fill\n3. Add",
+  "expected": "Toast 'Branch Added Successfully'; row appears; No Of Employees 0; dial code +91 stored",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

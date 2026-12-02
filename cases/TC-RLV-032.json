@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-032",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave status",
+  "scenario": "MON-0029 re-check: review panel of a pending days leave",
+  "preconditions": "A pending days leave (e.g. TC-RLV-016).\nData: the Fixed employee, the IST days leave type, W3 (TC-RLV-016), Pending.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Pick the date \"{workday+14}\" in the 1st \"Pick a Date\" field\n11. Pick the date \"{workday+14}\" in the 2nd \"Pick a Date\" field\n12. Wait 2 seconds\n13. Click the \"Full Day\" text\n14. Wait 2 seconds\n15. Enter \"QA reg review panel\" in the \"Reason\" field\n16. Click the \"Submit\" button\n17. Check that \"Leave submitted\" is visible\n18. Wait 5 seconds\n19. Open /app/leave/leavestatus\n20. Wait 8 seconds\n21. Click the \"Switch to Admin View\" button\n22. Wait 3 seconds\n23. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n24. Press Enter\n25. Wait 5 seconds\n26. Click the \"{workday+14:text}\" text\n27. Wait 3 seconds\n28. Check that \"Review Leave Request\" is visible\n29. Check that \"{workday+14}\" is visible\n30. Check that \"QA reg review panel\" is visible\nFinally:\n31. Sign in as Admin\n32. Open /app/leave/leavestatus\n33. Wait 8 seconds\n34. Click the \"Switch to Admin View\" button\n35. Wait 3 seconds\n36. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n37. Press Enter\n38. Wait 5 seconds\n39. Click the \"{workday+14:text}\" text\n40. Wait 3 seconds\n41. Click the \"Cancel\" button\n42. Wait 2 seconds\n43. Click the \"Cancel\" button\n44. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Panel opens with dates and reason.\n2. Record whether the amount (1) is shown and what the footer offers; unchanged = MON-0029 still open.\nReview panel content recorded.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

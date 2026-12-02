@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-061",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Admin View: choose an employee",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Switch to Admin View.\n2. Observe before choosing.\n3. Type the first few letters of the Run-as employee's name in lower case in Employee Name.\n4. Type QA Auto zzz.\n5. Choose the Run-as employee.\n6. Switch to User View and back.",
+  "expected": "Only the Employee Name picker, no table, until an employee is chosen; search is case-insensitive substring; no match → \"No data\"; after choosing, the Run-as employee's types with balances and View Leave. Selection not kept after switching views. US13: picker labelled Employee; US13 / Production list disabled employees too (E4)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

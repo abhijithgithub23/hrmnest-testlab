@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-035",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "New leave type is offered in the ledger at once",
+  "preconditions": "A QA Advanced type just submitted (E2E-LP-057)\nData: Read-only\nServers: US3",
+  "steps": "1. Without reloading, open Leave Ledger.\n2. Search the new type.\n3. If absent, reload and retry (note time).",
+  "expected": "Intended: listed immediately. Currently may be missing until a page reload or until it reaches Leave Balance (> 20 min, OI-210): record which.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

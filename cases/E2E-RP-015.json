@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-015",
+  "module": "Employee Profile",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Roles field on Add Employee",
+  "preconditions": "QA Auto organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. + Add Employee; open Roles.\n2. Cancel.",
+  "expected": "Roles* multi-select chips; Employee pre-selected; options = the roles list incl. QA Auto roles (ORG-BR-901).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

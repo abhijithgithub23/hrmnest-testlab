@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-001",
+  "module": "Organization › General Info",
+  "feature": "C5.2 Prerequisites — Attendance App and Passcode",
+  "scenario": "Enable Attendance App shows an auto-generated, locked Passcode",
+  "preconditions": "Admin logged in; Organization › General Info open\nData: Read-only (no Save)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › General Info.\n2. Note the state of ☑ Enable Attendance App.\n3. Tick it (if unticked).\n4. Look at Passcode*.\n5. Click into Passcode* and try to type.\n6. Leave the page without saving (or untick).",
+  "expected": "Ticking shows Passcode* with a 4-character auto value (e.g. \"8mc4\"); field is disabled, typing has no effect. Nothing saved when leaving without Save.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

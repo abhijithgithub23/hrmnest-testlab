@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-023",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Tile figures cover the chosen dates; lapses are not \"used\"",
+  "preconditions": "QA type with a lapse inside the range and one approved leave\nData: Read-only\nServers: US3",
+  "steps": "1. Generate for a range containing a reset with lapse.\n2. Compare tiles with rows.",
+  "expected": "Intended: TOTAL EARNED / TOTAL USED only for the chosen dates; lapsed days not counted in TOTAL USED; AVAILABLE BALANCE = balance at End Date. Currently TOTAL USED includes lapses, lapses show in LEAVE TAKEN with a minus sign (OI-212).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

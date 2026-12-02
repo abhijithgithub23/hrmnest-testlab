@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-040",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-04 Session and sign-out",
+  "scenario": "Page reload keeps the session",
+  "preconditions": "QA admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Reload Dashboard, Leave Status and Active Employee (F5), twice each.",
+  "expected": "Intended: still logged in on every reload, same page shown (SYS-BR-017). Currently some reloads end the session (E2-A02) — record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

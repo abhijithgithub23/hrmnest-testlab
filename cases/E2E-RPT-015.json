@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-015",
+  "module": "Reports",
+  "feature": "RPT-P-02 Detailed Employee Report",
+  "scenario": "Detailed Employee Report: open, layout, pager, sort",
+  "preconditions": "Org with >10 employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Header icon beside \"Employee Report Preview\" (route /app/reports/employeereport/detailedReport).\n2. Read header.\n3. Page through.\n4. Sort by Name, ID, Status asc / desc.\n5. Tick row checkboxes.",
+  "expected": "Title \"Detailed Employee Report\"; Customize Table, Download All; row checkboxes; 10 rows per page; sorting reorders all rows; Status readable (currently raw code e.g. on_notice_period — OI-729)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

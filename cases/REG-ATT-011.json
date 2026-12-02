@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-011",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Status vocabulary for past days unchanged",
+  "preconditions": "Data: Read-only\nSource: REG-ATT-14",
+  "steps": "1. Status 1–22 Nov\n2. Read labels of no-session days\n3. API status for two employees",
+  "expected": "Only 3.7.14 labels; no off_day/auto_checkout on Fixed staff",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

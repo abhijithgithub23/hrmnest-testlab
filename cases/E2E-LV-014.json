@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-014",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "Sort by Employee ID / Employee Name",
+  "preconditions": "Admin View with ≥3 rows (widen the filter)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Employee ID ⌄ twice.\n2. Click Employee Name ⌄ twice.",
+  "expected": "Rows sort ascending, then descending, on each column; other columns unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

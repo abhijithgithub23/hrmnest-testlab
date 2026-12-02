@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-109",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T5 Employee Documents",
+  "scenario": "Add a PDF document",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add Document.\n2. Document Type* \"QA Offer Letter\".\n3. upload* a PDF.\n4. + Add.\n5. View Document",
+  "expected": "Row with Document Type and View Document; file stored under its original name; record message (OI-491)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

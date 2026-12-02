@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RBA-004",
+  "module": "Access by role (all modules)",
+  "feature": "Admin",
+  "scenario": "Admin without employee record",
+  "preconditions": "Admin-only user (firescue case)\nData: -",
+  "steps": "1. Open Check-In",
+  "expected": "'Unable to identify employee' (by design)",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

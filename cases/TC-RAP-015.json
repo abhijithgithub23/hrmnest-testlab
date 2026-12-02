@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-015",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Strict thresholds (Rig A)",
+  "scenario": "Strict: one second below Half is absent",
+  "preconditions": "As TC-RAP-010, another day D (plan: Sun 29 Nov).\nData: Upload D, revuu reva, 13:12:00, 13:50:29 = 2309 s.",
+  "steps": "1. Upload the row on D.\n2. After 04:30 IST D+1 read the API row and the Unapproved list.",
+  "expected": "1. Upload accepted.\n2. Unapproved 1 day; policy_result full_day_absent; shortfall 4620 − 2309 = 2311 s.\n2309 s = absent, shortfall 2311 s.",
+  "priority": "P0",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its boundary is one second below Half (13:50:29 = 2309 s); the upload step writes whole minutes only (HH:MM) and a self punch is not exact to the second, so the 1-second step cannot be made.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

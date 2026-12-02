@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-022",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T3 Disabled",
+  "scenario": "Disabled employee in other modules' lists",
+  "preconditions": "\"QA Auto Toggle\" disabled\nData: needs yes: file download (attendance template)\nServers: US13, US3",
+  "steps": "1. Shifts › Create/Assign › Select Employee list.\n2. Attendance upload template (needs download).\n3. Dashboard › Employees Directory.\n4. Leave Balance employee picker",
+  "expected": "Excluded from shift Select Employee and attendance template; still listed in Dashboard Employees Directory and Leave Balance picker (current, OI-479 open)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

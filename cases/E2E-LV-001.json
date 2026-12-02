@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-001",
+  "module": "Leave",
+  "feature": "LEV-P-01 Leave Status",
+  "scenario": "Leave menu, route and Leave Status header",
+  "preconditions": "Admin logged in\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Expand the Leave group in the sidebar.\n2. Read the item order.\n3. Click Leave Status.\n4. Check the URL, breadcrumb and heading.\n5. Hover the ⓘ icon.\n6. Try to reach ⓘ with Tab.",
+  "expected": "Items in order Leave Status, Leave Balance, Apply Leave, Leave Calendar (same for the Employee role); route /app/leave/leavestatus; breadcrumb Leave › Leave Status; heading Leave Status ⓘ; tooltip \"Track the status of your leave requests\"; tooltip is not reachable by keyboard (note it, not a failure); leave table shown; page opens in User View",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

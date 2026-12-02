@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-014",
+  "module": "ATS",
+  "feature": "ATS-P-01-M2 Auto-Generate Job ID",
+  "scenario": "Untick Auto-Generate Job ID",
+  "preconditions": "Add Job open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Untick Auto-Generate Job ID.\n2. Try to type Prefix / Format / Suffix.\n3. Cancel.",
+  "expected": "Record whether a manual Job ID can be entered and whether it is checked for uniqueness (not documented). There must be no crash and no job created on Cancel.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

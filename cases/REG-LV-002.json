@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-002",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "A pending leave already counts",
+  "preconditions": "Data: QA writes\nSource: REG-LV-14",
+  "steps": "1. Apply 1 day\n2. Do not approve\n3. Read Leave Balance",
+  "expected": "Applied +1, Balance B−1 while Pending",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

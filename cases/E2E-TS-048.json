@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-048",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Resubmit a rejected timesheet",
+  "preconditions": "Rejected timesheet from TS-047\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. As the Run-as employee, pencil › change one day to 01:00 › Submit.",
+  "expected": "\"Timesheet Submitted Successfully!\". The status returns to \"Pending Admin Approval\" with the new hours, and the row is listed again in Admin View › Pending Approval.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

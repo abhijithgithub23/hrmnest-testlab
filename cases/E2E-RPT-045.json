@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-045",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Leave Report CSV exports",
+  "preconditions": "Sub-pages open\nData: needs yes: file downloads (3 CSV, QA data)\nServers: US3, US13",
+  "steps": "1. Daily Leave Status Download As CSV.\n2. Workforce Availability Download As CSV.\n3. Leave Status Detail Download CSV.\n4. Open files.",
+  "expected": "Each CSV equals the on-screen rows / columns for the current filters",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

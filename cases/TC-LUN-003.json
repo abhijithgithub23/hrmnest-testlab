@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-003",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Forgotten check-out (Auto OFF)",
+  "scenario": "Variable employee forgets to check out after a rostered day shift",
+  "preconditions": "Auto check-out OFF, Night OFF, Block early OFF. The IST morning shift 09:00–11:00 allocated to the Variable employee on run day D (Shifts › Allocation › Allocate; no other shift that day). The QA night attendance policy (IST branch) active.\nData: the Variable employee; run day D; check-in 09:05 IST (= branch time); no check-out; close 00:00 IST on D+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n8. Check that the last message contains \"Allocation\"\n9. Set the \"{data:IST branch}\" branch time to \"09:05\"\n10. Sign in as \"{data:Variable employee}\"\n11. Open /app/attendance/checkin\n12. Wait 8 seconds\n13. Click the \"Check In\" button\n14. Check that \"You have successfully checked in\" is visible\n15. Check that \"Currently Active\" is visible\n16. Set the \"{data:IST branch}\" branch time to \"23:45\"\n17. Sign in as \"{data:Variable employee}\"\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Check that \"Currently Active\" is visible\n21. Wait 30 minutes\n22. Check that \"was closed without a check-out. HR will review it.\" is visible\n23. Check that the \"Check In\" button is enabled\n24. Sign in as Admin\n25. Open /app/attendance/status\n26. Wait 8 seconds\n27. Pick the date \"{today}\" in the \"From\" field\n28. Pick the date \"{today}\" in the \"To\" field\n29. Click the \"Select\" text\n30. Click the \"{data:Variable employee}\" option\n31. Click the \"Filter\" button\n32. Wait 5 seconds\n33. Check that the row with \"{data:Variable employee}\" does not show \"Auto\"\n34. Sign in as Admin\n35. Open /app/leave/leavestatus\n36. Wait 8 seconds\n37. Click the \"Switch to Admin View\" button\n38. Wait 3 seconds\n39. Show the \"Unapproved\" leaves in Leave Status\n40. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n41. Press Enter\n42. Wait 5 seconds\n43. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. “You have successfully checked in”.\n2. “Your shift that started <D as “DD Mon”>, 09:05 AM was closed without a check-out. HR will review it.”; header rolls to D+1 (format “Weekday, Month Dth”); button Check In.\n3. status = missing_punch; hours 0 (open session, CL-19); auto_checkout false; no overtime.\n4. 09:05 AM → “-”; no “· Auto”.\n5. Exactly one Unapproved: the Variable employee, D, 1; no extra policy leave (0 of 7200 s would also be Full Day Absence).\nD closes as missing_punch with exactly one full-day Unapproved.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

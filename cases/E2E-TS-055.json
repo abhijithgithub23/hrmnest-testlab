@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-055",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Refresh keeps the user signed in",
+  "preconditions": "Any grid open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Press F5 on /addtimesheet/… and on /edittimesheet/….",
+  "expected": "Intended: the page reloads with the same week and data, and the user stays signed in. Currently: the reload signed the user out (E2-E-05, OI-547). Record it.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

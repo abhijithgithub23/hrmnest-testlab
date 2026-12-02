@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-002",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Company-name validation on sign-up",
+  "preconditions": "Data: Read-only (refused)\nSource: CL §1 Sign-up",
+  "steps": "1. Enter blank, 1-char, over-length and special-character company names\n2. Try to continue each time",
+  "expected": "Each refused with a specific message; nothing created",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

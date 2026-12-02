@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-002",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Search the project list",
+  "preconditions": "Several projects, including \"QA Auto TS Project A\"\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type \"QA Auto\" in Search.\n2. Type \"qa auto ts project a\" (lower case).\n3. Type \"zzzz-no-match\".\n4. Clear the box.",
+  "expected": "1: only projects whose name contains \"QA Auto\" are listed. 2: same result regardless of case. 3: empty table / empty state, no error. 4: the full list returns.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

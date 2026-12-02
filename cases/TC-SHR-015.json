@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-015",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – assign",
+  "scenario": "Assignment end date stops generation",
+  "preconditions": "TC-SHR-014 done (QA RotaJoiner on QA Test rota from S+14, Day 3, no end).\nData: End date S+17 (a Thursday) on QA RotaJoiner's assignment.",
+  "steps": "1. Employees tab › edit QA RotaJoiner's assignment; set End date S+17; save. (If there is no edit: remove it and re-assign with start S+14, Day 3, end S+17.)\n2. Read the Employees row.\n3. Generate Rota; Pattern QA Test rota; S+14 to S+20; Preview (do not Generate).\n4. Read the totals.",
+  "expected": "1. Saved with a success toast (record exact text). If neither edit nor remove/re-assign exists: record and stop (Blocked).\n2. Row shows end S+17.\n3. RotaJoiner gets only S+15 and S+16 (Days 4 and 5); S+17 and S+18 are Off; nothing on S+19 and S+20 (after the end date). The Run-as employee unchanged: S+14 (Already has a shift), S+15, S+17, S+18.\n4. To add 2 + 3 = 5, Skipped 1, Over spots 0.\nNo shifts are previewed for the joiner after the S+17 end date; To add 5.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show an edit or remove control for a rota assignment, or the Generate Rota preview lines and totals; the totals depend on QA RotaJoiner's assignment from TC-SHR-014 (a temp-mail employee).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

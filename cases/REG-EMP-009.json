@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-009",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Terminate then reactivate a QA employee",
+  "preconditions": "Data: QA writes\nSource: CL §1 Employee / §2 #13 (VX-04, 9942)",
+  "steps": "1. Terminate QA employee\n2. Read Ex-Employees date\n3. Reactivate\n4. Read Active list",
+  "expected": "Date renders normally (no year 58433); reactivated employee back in Active with old data",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

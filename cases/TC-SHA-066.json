@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-066",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift Calendar",
+  "scenario": "Overnight allocation shown on its start day only (admin and employee)",
+  "preconditions": "The Variable employee has the IST night shift on the Variable overnight day (O) and nothing on O+1 (run before any shift is added on O+1).\nData: the IST night shift on O, 23:00–01:00 (+1).",
+  "steps": "1. Shifts › Shift Calendar (admin), the week containing O.\n2. Read O+1 for the Variable employee.\n3. As the Variable employee: Shifts › Shift Calendar (own), the month of O.",
+  "expected": "1. O: the IST night shift 11:00 PM–01:00 AM.\n2. Nothing for the Variable employee on O+1.\n3. Night on O only.\nOvernight shift on its start day only.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is which day cell holds the overnight shift: the admin Shift Calendar week grid (Admin view) is still not on the new map (no week arrows, rows or cells listed), and the employee month view lists day buttons only by number with one row per week, so no step can read one day's cell.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

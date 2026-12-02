@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-010",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info › Defect / finding retests",
+  "scenario": "Employee contract hours capped by org Contract / Max hours (MON-0020, MON-0031)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0020, MON-0031\nStatus when written: Awaiting rule",
+  "steps": "1. Compare GI values with QA employee\n2. Try saving above",
+  "expected": "Consistent cap (ruling)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

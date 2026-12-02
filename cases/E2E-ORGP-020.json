@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-020",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M1a Add Spots rows",
+  "scenario": "Spots field default 0, minimum 0",
+  "preconditions": "Spot row added\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read default.\n2. Type -1, then use the down arrow at\n3. \n4. Type 3.",
+  "expected": "Default 0; negative not accepted (minimum 0, no message); 3 accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-014",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Approval chain: PR to HR, PR rejection final, Supervisor to HR, HR override",
+  "preconditions": "Data: QA writes; emp/supervisor login\nSource: CL §1 Apply / §6.1 #2 (vault REG-LV-027..031; N55–N57)",
+  "steps": "1. Run each chain on QA leaves with PR and supervisor logins",
+  "expected": "Each moves to the next approver as ruled; PR rejection cannot be re-approved; HR override works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

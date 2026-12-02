@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-012",
+  "module": "Timesheets and attendance reports",
+  "feature": "Employee timesheet",
+  "scenario": "Timesheet for a forgotten check-out day with an earlier closed pair (Fixed, day)",
+  "preconditions": "TC-TSR-003 run and closed (the PST employee on D: pair 600 s + open session).\nData: the PST employee, the week containing D; D closed pair 22:30–22:40 branch time (600 s) + open session from 22:45.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:05\"\n8. Sign in as \"{data:PST employee}\"\n9. Wait until the \"{data:PST branch}\" branch time is \"22:30\"\n10. Open /app/attendance/checkin\n11. Wait 8 seconds\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"Currently Active\" is visible\n15. Wait until the \"{data:PST branch}\" branch time is \"22:40\"\n16. Open /app/attendance/checkin\n17. Wait 8 seconds\n18. Click the \"Check Out\" button\n19. Check that \"You have successfully checked out\" is visible\n20. Wait until the \"{data:PST branch}\" branch time is \"22:45\"\n21. Open /app/attendance/checkin\n22. Wait 8 seconds\n23. Click the \"Check In\" button\n24. Check that \"You have successfully checked in\" is visible\n25. Check that \"Currently Active\" is visible\n26. Wait until the \"{data:PST branch}\" branch time is \"00:05\"\n27. Sign in as \"{data:PST employee}\"\n28. Open /app/timesheets/timesheets\n29. Wait 8 seconds\n30. Click the \"+ Timesheet\" button\n31. Wait 8 seconds\n32. Check that \"Missing Punch\" is visible\n33. Record the row with \"In Office\" as \"in office hours (00:10 expected; 0 or – awaits CL-19)\"\n34. Sign in as Admin\n35. Open /app/attendance/status\n36. Wait 8 seconds\n37. Pick the date \"{today}\" in the \"Pick a Date\" field\n38. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n39. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n40. Click the \"Filter\" button\n41. Wait 8 seconds\n42. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"hours\" \"600\"",
+  "expected": "1. Week grid opens.\n2. “Missing Punch”, In Office 00:10 (closed pair; the open session adds 0). If 0 or “–”: record; ruling CL-19.\n3. Timesheet value = API hours (600 s).\nThe forgotten check-out day reads “Missing Punch” with the closed pair's 00:10, matching the API (or the CL-19 outcome is recorded).",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

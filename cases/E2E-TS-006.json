@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-006",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Edit a project from the row edit icon",
+  "preconditions": "QA Auto TS Project B exists\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click ✏️ on the QA Auto TS Project B row.\n2. Change the Description to \"qa auto edited description\" and move the End Date one week later.\n3. Save.\n4. Check the list and Details.",
+  "expected": "An edit form opens prefilled. The change is saved with a success message (record the text, OI-544). The list shows the new End Date and Details shows the description in Title Case.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

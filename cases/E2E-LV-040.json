@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-040",
+  "module": "Leave",
+  "feature": "LEV-P-01-M3 Approve confirmation",
+  "scenario": "Approve with an uncovered affected shift",
+  "preconditions": "US13; the Run-as employee rostered on the leave day, no cover accepted\nData: QA writes: roster + leave for QA employee\nServers: US13, PROD-SKIP",
+  "steps": "1. Open the review › Approve.\n2. Read the dialog.\n3. Confirm.",
+  "expected": "Extra line \"1 affected shift(s) are still not covered. Proceeding may leave those shifts unattended.\"; approval proceeds",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

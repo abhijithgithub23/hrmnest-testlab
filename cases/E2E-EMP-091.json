@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-091",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T2 Personal",
+  "scenario": "Date of Birth picker and Age",
+  "preconditions": "Personal open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open DOB picker: check year range, future days, today.\n2. Pick a DOB 30 years ago.\n3. Try to type in Age",
+  "expected": "Years 1925–2026; future days disabled; today selectable; Age = 30 (calculated); Age overtypable on US3 3.9.4 admin edit / read-only on US13 (OI-480) — record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

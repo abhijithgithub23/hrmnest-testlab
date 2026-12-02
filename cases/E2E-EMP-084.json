@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-084",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Adding a subordinate grants Reporting Manager",
+  "preconditions": "\"QA Auto Mgr\" with no subordinates\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Select subordinate \"QA Auto Emp1\".\n2. Update.\n3. Check Roles chips.\n4. Sign in as Mgr → View Profile.\n5. Emp1 applies leave (US3)",
+  "expected": "Roles gain \"Reporting Manager\"; My Profile \"Subordinates: QA Auto Emp1\"; leave request routed to Mgr for approval; Structure shows the line",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

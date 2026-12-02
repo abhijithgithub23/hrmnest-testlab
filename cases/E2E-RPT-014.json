@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-014",
+  "module": "Reports",
+  "feature": "RPT-P-01-M1 Employee Details",
+  "scenario": "Download as PDF / Download PDF",
+  "preconditions": "Employee Details open (QA employee)\nData: needs yes: file downloads (QA employee only)\nServers: US13, US3",
+  "steps": "1. Download as PDF.\n2. Download PDF.\n3. Open files.",
+  "expected": "Each gives a PDF of that employee with the same values as the modal (record output — OI-726)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

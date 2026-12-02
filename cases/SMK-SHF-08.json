@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-08",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "A duplicate Shift Code is refused",
+  "preconditions": "SHF-01 passed",
+  "steps": "1. Create Shift with the same Shift Code as SHF-01 and a new name; other fields valid.\n2. Click Add.",
+  "expected": "Refused with a duplicate-code error; no second shift. *Text not yet observed (OI-142); the actual text is recorded.*",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

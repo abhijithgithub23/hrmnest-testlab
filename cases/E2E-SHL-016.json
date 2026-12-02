@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-016",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-02 Complete Profile guard",
+  "scenario": "Guard holds a user without an employee record",
+  "preconditions": "New QA Auto organisation from SHL-014, first login\nData: needs yes: depends on the new organisation (SHL-014)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Log in.\n2. Read the page.\n3. Click each tab.\n4. Type /app/dashboard, then /app/organization/branch.",
+  "expected": "Opens /app/completeprofile/addemployee; banner \"Complete your profile to continue — Please complete your profile before accessing other HRMNest modules.\"; sidebar shows only the Employee icon; top bar shows announcement, notification and profile controls; tabs Basic, Personal, Professional, Shift Preferences, Employee Documents, Dependents, Emergency Contacts, Separation — only Basic responds; typed addresses return to the guard (SYS-BR-005).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

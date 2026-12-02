@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-016",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Unapproved filter paginates without repeats",
+  "preconditions": "Data: Read-only\nSource: CL §1 Apply (7)",
+  "steps": "1. Admin View › Unapproved\n2. Walk all pages at two page sizes",
+  "expected": "Each record once; totals equal across page sizes",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

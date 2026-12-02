@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-017",
+  "module": "Approved leave – status and effects",
+  "feature": "Leave Calendar",
+  "scenario": "Leave Calendar shows an approved leave on a two-shift day once",
+  "preconditions": "The two-shift day: 16 h leave Cancelled, 1 h leave Approved (TC-LAP-014 before its clean-up step).\nData: the Variable employee; Leave › Leave Calendar, the month of the two-shift day.",
+  "steps": "1. Employee opens Leave › Leave Calendar, the month of the two-shift day.",
+  "expected": "1. The two-shift day shows the IST hours leave type once, in the Approved colour; the cancelled leave is not shown.\nOne entry for the approved leave only.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Controls the new map still does not show: Leave › Leave Calendar has no month controls (User View lists no Back / Next / Today; Admin View only an unnamed button), and the two-shift day is often in a later month than the run day, so its cell cannot be reached.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

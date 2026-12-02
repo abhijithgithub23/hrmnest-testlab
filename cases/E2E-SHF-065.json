@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-065",
+  "module": "Shifts",
+  "feature": "SHF-P-08-M1 Add Rotation Pattern",
+  "scenario": "Cycle length and working-days counter; validations",
+  "preconditions": "Drawer open\nData: Read-only\nServers: US3",
+  "steps": "1. Set Cycle Length\n2. \n3. Day 1 and Day 2 = QA Day shift.\n4. Try 0, −1, blank, 32 as cycle length.\n5. Leave Pattern Name empty and click Add.",
+  "expected": "Day 1 … Day 4; counter \"2 / 4\"; preview chips reflect shifts. Invalid cycle lengths and empty name refused with a message (record text, OI-745).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rotation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

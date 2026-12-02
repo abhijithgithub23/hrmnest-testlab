@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-060",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-05 Designations",
+  "scenario": "Add Designation and see it everywhere",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add Designation.\n2. Check fields.\n3. Enter \"QA Auto Desig A\", Description, Code \"QAD1\"; Add.\n4. Check Employee form, shift spot, Leave Policy applicability, Active Employee filter, Structure card after assigning.",
+  "expected": "Form: Designation* (\"Enter Designation\"), Description*, Code, Cancel, Add. \"Success — Designation Added Successfully\"; row with 0 employees; offered in every picker; record whether any picker still labels it \"Role\" (OI-132).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

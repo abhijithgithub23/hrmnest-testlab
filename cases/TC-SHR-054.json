@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-054",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "An existing (non-QA) 12:00–00:00 shift never shows a negative or zero duration",
+  "preconditions": "An existing (non-QA) shift running 12:00–00:00 present (if none, Not Applicable).\nData: that shift, 12:00–00:00, break 60.",
+  "steps": "1. Shifts list: read that shift's times and hours.\n2. Allocate form: pick that shift; read the duration.\n3. Shift Calendar: find an allocation of that shift (if any); read the times.\n4. Rotation Patterns › Add: read that shift in a day select; Cancel.",
+  "expected": "1. 12:00 PM–12:00 AM; 12 h gross, 11 h net.\n2. Never −12, 0 or 24.\n3. Shown on its start day, 12:00 PM–12:00 AM.\n4. '<its code> 12:00–00:00'.\nThe 12:00–00:00 shift is always 12 h gross / 11 h net; never negative or zero.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "History data + Rotation Patterns: it reads one organisation's legacy (non-QA) 12:00-00:00 shift (if none, Not Applicable), and step 4 is the Rotation Patterns day select (deferred by the tester, US3 only).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

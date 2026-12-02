@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-053",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Upload time conversion uses the branch offset, not the zone code (MON-0019)",
+  "preconditions": "Data: needs yes: branch zone\nServers: US13\nSource: MON-0019 (ADO 10726)\nStatus when written: Open (PARTIAL)",
+  "steps": "1. Upload on a +06:00 QA branch",
+  "expected": "Branch offset applied",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

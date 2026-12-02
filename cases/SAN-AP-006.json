@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-006",
+  "module": "Organization › Attendance Policy",
+  "feature": "Create",
+  "scenario": "Create a policy on a free branch and complete the wizard",
+  "preconditions": "Free branch (mthuz Kochi Test)\nData: Name 'Kochi Policy', Strict, 100/50, Effective tomorrow",
+  "steps": "1. Fill step 1\n2. Next\n3. record step 2+ fields\n4. Submit",
+  "expected": "Policy listed Enabled; step 2+ fields documented (G13)",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

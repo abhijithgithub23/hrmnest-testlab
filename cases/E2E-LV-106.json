@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-106",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Second route: Shift Calendar › Edit Shift › Apply Leave",
+  "preconditions": "The Run-as employee rostered on D\nData: QA writes: shift + leave for the Run-as employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Shift Calendar (Admin View) › D › Edit Shift › tick Apply Leave › type › duration › Apply.\n2. Check Leave Status and Shift Calendar.\n3. Repeat on a refused date (restriction).",
+  "expected": "\"Success – Leave Applied Successfully\"; one day only, no Reason / figures; status Approved immediately; shift removed; restrictions still refuse",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

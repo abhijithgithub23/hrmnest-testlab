@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-020",
+  "module": "Leave",
+  "feature": "LEV-P-01-M1 Filter panel",
+  "scenario": "Several statuses return their union; each status on its own",
+  "preconditions": "QA records Pending, Approved, Rejected, Cancelled\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Remove Pending and add Approved + Rejected › Apply.\n2. Choose each of the 8 statuses one at a time.",
+  "expected": "Union of Approved and Rejected rows. Each status returns only its records. Without attendance data (US3), Absconding, Unapproved, Loss of pay (from attendance) and Pending from Supervisor return none",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

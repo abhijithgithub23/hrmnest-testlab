@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-054",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W1 Step 1: Policy Information",
+  "scenario": "Half-Day must be below Full-Day",
+  "preconditions": "Name filled\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Full 80, Half 80, Next.\n2. Half 90, Next.\n3. Half 79, Next.",
+  "expected": "Half ≥ Full refused: toast \"Full Day Threshold must be greater than Half Day Threshold\" (older build inline pair incl. \"Half Day Threshold must be less than Full Day Threshold\"); 79 accepted",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

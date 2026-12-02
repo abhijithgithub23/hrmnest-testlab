@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-070",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Add Working Hour form and the time scroller",
+  "preconditions": "Admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Add Working hour.\n2. Check fields.\n3. Open Start Time; note columns and initial value.\n4. Type \"0900\" into the field.\n5. Pick hour 09; read minutes.\n6. Pick minutes 00, am.\n7. Click Cancel; reopen, Close (X).",
+  "expected": "Dialog Add Working Hour: Close (X), Name* (\"Name\"), Start Time*, End Time* (\"Pick a Time\", clock icon), Cancel, Submit. Scroller opens at the current time with hours 12, 01–11, minutes 00–59, am / pm; typed text ignored; picking hour 09 resets minutes to 50 (ORG-BR-086); minutes picked after the hour stick. Cancel / Close save nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

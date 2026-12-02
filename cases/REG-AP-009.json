@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-009",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Over Full: no Unapproved, no overtime",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-AP-16",
+  "steps": "1. Self punch 5400 s\n2. Read after close",
+  "expected": "Not listed; hours 5400; no overtime field",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

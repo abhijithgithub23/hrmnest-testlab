@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-019",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Duplicate shift name refused, unique name saved without false error",
+  "preconditions": "The IST morning shift exists.\nData: 1) Name = the IST morning shift's name, code QADN. 2) Name 'QA Unique 01', code QAU1. Both 10:00–11:00, the IST branch, 1 spot Mon.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QD{random}\" in the \"Shift Code\" field\n7. Enter \"{data:IST morning shift}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\"\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"already exists\"\n18. Check that the last message does not contain \"Success\"\n19. Press Escape\n20. Wait 2 seconds\n21. Click the \"Create Shift\" button\n22. Wait 2 seconds\n23. Enter \"QU{random}\" in the \"Shift Code\" field\n24. Enter \"QA Unique {random}\" in the \"Shift Name\" field\n25. Pick the date \"{today}\" in the \"Start Date\" field\n26. Pick the date \"{today+1}\" in the \"End Date\" field\n27. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n28. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n29. Choose \"{data:IST branch}\" in the \"Branch\" field\n30. Choose \"Paid\" in the \"Select Compensation\" field\n31. Add \"1\" spot on \"Monday\"\n32. Click the \"Add\" button\n33. Wait 3 seconds\n34. Check that the last message contains \"Shift Added Successfully\"\n35. Check that the last message does not contain \"Already Exists\"\n36. Enter \"QA Unique {random}\" in the \"Search by Name and Press Enter\" field\n37. Press Enter\n38. Wait 3 seconds\n39. Check that \"QA Unique {random}\" is visible",
+  "expected": "1. Refused (name exists); nothing saved.\n2. 'Shift Added Successfully'; no false 'Name/Code Already Exists'. Add QAU1 to the clean-up list.\nName uniqueness enforced without false positives.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

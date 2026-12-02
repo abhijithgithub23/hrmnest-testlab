@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-002",
+  "module": "Regression – attendance",
+  "feature": "Check-in rules (switches OFF)",
+  "scenario": "Early check-in is still allowed when 'block early' is OFF (Fixed day staff)",
+  "preconditions": "G-1 (all three switches OFF; early 120 saved but inactive). revuu reva not checked in. Run at least 3 h before fkdnk starts.\nData: revuu reva, bjkbjk (fixed +01:00; branch time = IST − 4:30), fkdnk 13:12–14:29 branch = 17:42–18:59 IST. Check-in at 13:00 IST = 08:30 branch, 4 h 42 min before 13:12 branch (far outside the 120-min window).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts\" is visible\n5. Check that \"Check out automatically at shift end\" is visible\n6. Move the Employee to the \"{data:UK branch}\" branch\n7. Set the \"{data:UK branch}\" branch time to \"06:00\"\n8. Sign in as Employee\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Check that \"Not Checked In\" is visible\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"You can check in from\" is not visible\n15. Check that \"Your shift starts at\" is not visible\n16. Check that \"Currently Active\" is visible\n17. Wait 1 minute\nFinally:\n18. Sign in as Employee\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. All three OFF (G-1).\n2. Check-in accepted (POST /v4/attendance 200).\n3. 'You have successfully checked in'; timer running; no refusal and no message naming a shift time.\n4. 'You have successfully checked out'; one new pair of about 00:01:00 in the history.\nA check-in 4 h 42 min before working hours is accepted with 'block early' OFF, as on 3.7.14.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

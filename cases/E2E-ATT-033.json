@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-033",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Non-admin role sees only own attendance; Employee has no menu item",
+  "preconditions": "Employee login\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. As Employee check the Attendance menu.\n2. Open /app/attendance/today directly.",
+  "expected": "No menu item. Direct URL: only own row (intended, OI-612) or access refused — must never show other employees.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

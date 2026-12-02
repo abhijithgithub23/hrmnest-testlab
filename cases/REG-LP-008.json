@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-008",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Switching mode/unit keeps Count and Max Limit",
+  "preconditions": "Data: Read-only (no save)\nSource: CL §1 Builder (3) (D-36)",
+  "steps": "1. Enter values\n2. Switch carry mode and unit back and forth\n3. Read fields",
+  "expected": "Values kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

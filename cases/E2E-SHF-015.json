@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-015",
+  "module": "Shifts",
+  "feature": "SHF-P-02 Allocation",
+  "scenario": "Approving a leave removes the day's allocation (also half day); cancel does not restore",
+  "preconditions": "The Run-as employee allocated on day D\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Employee applies First Half leave on D.\n2. Check allocation (still there).\n3. Admin approves.\n4. Allocation list, Admin calendar, User View of another employee.\n5. Cancel the leave.",
+  "expected": "At apply: unchanged. At approval: the employee's whole shift on D removed (Employees Allocated 1 → 0), spot open and claimable by others. After cancel: not restored.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

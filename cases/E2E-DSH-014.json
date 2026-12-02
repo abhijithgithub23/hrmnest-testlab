@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-014",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T2 Admin View",
+  "scenario": "Admin View widgets, help and switch back",
+  "preconditions": "QA admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Switch to Admin View.\n2. Read cards, table, ⓘ.\n3. Switch to User View.",
+  "expected": "Employees on leave n \"Today\", Birthdays n \"Today\", Unapproved Leaves n \"This Year\", Quick Links (as User View), Employees Directory (all employees); help \"Admin view — manage employees on leave, unapproved leaves, birthdays, and employee directory\"; Switch to User View restores the User View.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

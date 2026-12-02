@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-020",
+  "module": "Regression – attendance",
+  "feature": "Check-in page",
+  "scenario": "A check-out cannot exist without a check-in",
+  "preconditions": "The PST employee not checked in today.\nData: the PST employee, any time.",
+  "steps": "1. Sign in as Employee\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"Not Checked In\" is visible\n5. Check that the \"Check In\" button is enabled\n6. Check that \"Check Out\" is not visible\n7. Open /app/attendance/checkin\n8. Wait 8 seconds\n9. Check that \"Check Out\" is not visible\n10. Open /app/attendance/checkin\n11. Wait 8 seconds\n12. Check that \"Check Out\" is not visible\n13. Check that \"No attendance records found for today\" is visible",
+  "expected": "1. Only Check In offered.\n2. No Check Out control.\n3. No orphan check-out row in the history.\nNo check-out without a check-in.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

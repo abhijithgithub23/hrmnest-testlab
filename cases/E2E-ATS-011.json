@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-011",
+  "module": "ATS",
+  "feature": "ATS-P-01-M1 Add Job",
+  "scenario": "Empty form, date rules and rich inputs",
+  "preconditions": "Add Job open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add with an empty form.\n2. Try Closing Date before setting Opening Date.\n3. Set Opening Date to a past date; open Closing Date.\n4. In Key Skills type \"Selenium\" + Enter, then \"API\" + Enter, and remove one chip.\n5. In Job Description make an ordered list and a bullet list.\n6. Untick and re-tick Fresher and Hide salary From Candidate.\n7. Cancel.",
+  "expected": "1: no job is created and no message or toast appears. Red borders on Location, No of Vacancies, Job Description, Industry, Department, Qualification, Opening Date, Closing Date, Company Location, Job Priority, Recruiter and Hiring Manager (ATS-VR-001). Intended: every * field (also Job Title, Employement Type, ATS Job Type, Job Details, Key Skills, Experience, Salary, Company Details) blocks saving — record those that are not outlined. 2: Closing Date is disabled. 3: a past Opening Date is accepted, and days before it are disabled in Closing Date (ATS-VR-002). 4: Enter adds a chip and the remove works. 5: the lists are formatted. 6: record whether Experience stays required with Fresher ticked, and what Hide salary changes (OI-523).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

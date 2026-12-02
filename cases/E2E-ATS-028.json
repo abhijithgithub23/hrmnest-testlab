@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-028",
+  "module": "ATS",
+  "feature": "ATS-P-03-T1 All Applicants",
+  "scenario": "All Applicants list and row actions",
+  "preconditions": "At least one applicant\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click All Applicants.\n2. Read a row.\n3. Hover over a row or click it, and record the row actions.",
+  "expected": "Every applicant is listed with Name, Experience (e.g. 0), Email-Id, Phone Number, Date of Application and Profile Status. Record the available row actions (view / edit / change round / delete, OI-524).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

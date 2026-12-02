@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-102",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Contradictory restriction values",
+  "preconditions": "US3; QA Auto type min 3 per application with max consecutive 2\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Save the type.\n2. Apply 1, 2, 3 days.",
+  "expected": "Saved without a warning; every application refused (record message)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-016",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Serial No./MAC ID and Model length 50 / 51",
+  "preconditions": "Add Asset open, other fields valid\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Type 50 chars in Serial No./MAC ID (QA-AUTO-…).\n2. Type a 51st.\n3. Same for Model.\n4. Add with 50-char values.",
+  "expected": "Input stops at 50 (or an error appears for 51 — record exact text, OI-504); 50-char values save and show in full in the list",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

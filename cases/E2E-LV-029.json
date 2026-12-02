@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-029",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Balance block arithmetic",
+  "preconditions": "The Run-as employee's Casual total 10; one other pending 1-day leave; review a 1-day pending, then a 0.5-day pending\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Note Leave Balance figures.\n2. Open the 1-day review.\n3. Open the 0.5-day review.",
+  "expected": "Current Balance excludes the request under review but includes the other pending one (e.g. 8 / 10); After Approval = Current − requested (7 / 10); for 0.5 day e.g. 10.5 / 12 → 10 / 12",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

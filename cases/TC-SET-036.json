@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-036",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Moving a branch zone forward past its midnight closes the day at once (forward-only rule)",
+  "preconditions": "All switches OFF. The Night employee (BKK) on the BKK branch (+07:00). The restore (+09:00 → +07:00) is a backward move: do it only after 22:30 IST, when +07:00 is also on the new date.\nData: Day D: check-in 23:00 BKK = 21:30 IST. At 21:40 IST (23:10 BKK) the BKK branch → “(UTC+09:00) Osaka, Sapporo, Tokyo” = 01:10 on D+1. In the new zone the 16:00 UTC check-in reads 01:00 AM GMT+9.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:BKK branch}\" branch time to \"23:00\"\n8. Remember the \"{data:BKK branch}\" branch date as \"D\"\n9. Sign in as \"{data:Night employee (BKK)}\"\n10. Open /app/attendance/checkin\n11. Wait 8 seconds\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"Currently Active\" is visible\n15. Wait 2 minutes\n16. Set the \"{data:BKK branch}\" branch time to \"01:10\"\n17. Wait 2 minutes\n18. Sign in as \"{data:Night employee (BKK)}\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Check that \"Not Checked In\" is visible\n22. Check that \"Currently Active\" is not visible\n23. Sign in as Admin\n24. Open /app/attendance/today\n25. Wait 8 seconds\n26. Record whether the name \"{data:Night employee (BKK)}\" is visible as \"Night employee on Today's Attendance after the move (BKK staff on D+1)\"\n27. Wait 5 minutes\n28. Sign in as Admin\n29. Open /app/attendance/status\n30. Wait 8 seconds\n31. Pick the date \"{D}\" in the \"Pick a Date\" field\n32. Pick the date \"{D}\" in the 2nd \"Pick a Date\" field\n33. Search for \"{data:Night employee (BKK)}\" in the \"Employee\" field and choose it\n34. Click the \"Filter\" button\n35. Wait 8 seconds\n36. Check that the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" has \"status\" \"missing_punch\"\n37. Record the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" field \"hours\" as \"hours of the open session on D (0 expected, CL-19)\"\n38. Record the row with \"{data:Night employee (BKK)}\" as \"D row (times in the new zone)\"\n39. Sign in as Admin\n40. Open /app/leave/leavestatus\n41. Wait 8 seconds\n42. Click the \"Switch to Admin View\" button\n43. Wait 3 seconds\n44. Show the \"Unapproved\" leaves in Leave Status\n45. Wait 3 seconds\n46. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n47. Press Enter\n48. Wait 5 seconds\n49. Check that \"1\" rows show \"{D:text}\"\n50. Check that the row with \"{D:text}\" shows \"Unapproved\"",
+  "expected": "1. All OFF.\n2. “You have successfully checked in”.\n3. “Branch Updated Successfully”; branch time 01:10 on D+1.\n4. Within ~70 s the widget shows D+1 and “Not Checked In”.\n5. BKK branch staff on D+1 (other branches unchanged). D row: missing punch, no check-out, hours 0 for the open session (CL-19); times shown in the new zone.\n6. One full-day Unapproved leave for the Night employee (BKK) on D.\n7. “Branch Updated Successfully”; no row changes date (both zones already on D+1).\nA forward zone move closes the old day at once and starts the new day cleanly.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

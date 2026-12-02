@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-018",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Fixed overnight employee with a Morning allocation: nothing added to the 2.00 h",
+  "preconditions": "The IST morning shift allocated to the Fixed employee on the Fixed employee's allocated day (MS-18; an IST night shift allocation on that day, if any, was deleted in MS-19); the IST hours leave type 40 available. Preview only.\nData: the Fixed employee; own hours the IST night working hours 23:00–01:00 IST; allocation the IST morning shift 09:00–11:00 IST on that day; Hours empty, then 3.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Fixed employee allocated day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Fixed employee allocated day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that the \"Number of Leaves\" field shows \"2\"\n10. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n11. Enter \"3\" in the \"Leave empty for the whole shift\" field\n12. Press Tab\n13. Wait 2 seconds\n14. Check that the \"Number of Leaves\" field shows \"2\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. Listed (the allocation stayed after MS-19).\n2. 2.00 (own hours, 01:00 − 23:00 + 24 h); remaining 38.00. Not 4.00 (own + the IST morning shift) and not 16.00 (span 09:00 → 01:00).\n3. Capped silently at 2.00.\nThe allocation adds nothing; the allocated day costs 2.00 h from own working hours.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

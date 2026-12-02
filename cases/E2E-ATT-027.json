@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-027",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Total Checked In counts employees who already checked out",
+  "preconditions": "E2E-ATT-007 (the Run-as employee checked in and out)\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Open Today's Attendance.\n2. Click Refresh.",
+  "expected": "Counter = 1 (includes the checked-out employee); their row shows first check-in, last check-out and Hours HH:MM.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

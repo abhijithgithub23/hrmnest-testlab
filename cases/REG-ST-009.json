@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ST-009",
+  "module": "Organization › Structure",
+  "feature": "Org – Structure › Defect / finding retests",
+  "scenario": "Structure does not show 404 right after login (ADO-10042, PRD-0001)",
+  "preconditions": "Data: Read-only\nServers: US13, Prod\nSource: ADO-10042, PRD-0001\nStatus when written: ADO 10042 Ready To Release; Prod intermittent",
+  "steps": "1. Right after login click Structure in sidebar\n2. Repeat 3×",
+  "expected": "Tree renders",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/09-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

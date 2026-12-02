@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-020",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Calendar marks holidays/weekends and draws each status",
+  "preconditions": "Data: QA writes (uses existing leaves)\nSource: CL §1 Leave Calendar (N14, D-30, D-55, LV-CAL-04)",
+  "steps": "1. Month with QA holiday, weekend, pending over weekend, rejected and cancelled leaves",
+  "expected": "Holiday/weekend marked; pending bar spans weekend; Rejected/Cancelled have own swatch (US3)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

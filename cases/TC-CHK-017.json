@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-017",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Rostered Variable employee on a weekend can check in",
+  "preconditions": "Weekend policy “QA Weekend” (Sat, Sun) applied to the IST branch only (create; QA data; note it changes the IST branch leave and day-close results on weekends). The IST morning shift allocated to the Variable employee on a coming Saturday S.\nData: the Variable employee, Saturday S, the IST morning shift 09:00–11:00 IST.",
+  "steps": "1. Admin: Organization › Weekend Policy: check whether any policy covers the IST branch; if none, add “QA Weekend” Sat/Sun for the IST branch › Save.\n2. Admin: Shifts › Allocation › allocate the IST morning shift to the Variable employee on Saturday S.\n3. Employee at 08:55 IST on Saturday S: open Attendance › Check In and press Check In.",
+  "expected": "1. Policy saved and listed for the IST branch.\n2. “Allocation Added Successfully”.\n3. Check In enabled; “You have successfully checked in”.\nA rostered weekend can be worked.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The run day can now be named ({today:weekday} for the Weekend Policy \"Day\" list), but the weekend reaches an employee only through Edit Employee › \"Weekend Holidays\" (/app/employeeprofile/activeemployee/editemployee/<id>), a control the new screen map does not show; its earlier value would have to be read and put back exactly, and a wrong put-back would change the Variable employee for every later case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-BIL-001",
+  "module": "Billing",
+  "feature": "Overview",
+  "scenario": "Billing Overview loads",
+  "preconditions": "firescue admin\nData: -",
+  "steps": "1. Open Billing > Overview",
+  "expected": "Plan, seats (15), interval annual, upcoming invoice $150 shown",
+  "priority": "P1",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

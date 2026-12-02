@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-021",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Supervisor: team roster",
+  "scenario": "Supervisor sees subordinates' roster, not other teams'",
+  "preconditions": "The Fixed employee supervises the Variable employee. The Run-as employee (not their subordinate) has day shifts (09:00–17:00) on several days of these weeks.\nData: Shifts › Shift Calendar, the week of the overnight missing-punch day (week 1) and the week(s) of the Variable two-shift day and the Variable overnight day (week 2).",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the \"pencil\" icon in the row with \"{data:Variable employee}\"\n8. Wait 8 seconds\n9. Check that the page address contains \"editemployee\"\n10. Record the \"Supervisor\" field as \"Variable employee's supervisor (must not be the Supervisor login)\"\n11. Sign in as \"{data:Supervisor}\"\n12. Open /app/shifts/calendar\n13. Wait 8 seconds\n14. Record whether \"Switch to Admin View\" is visible as \"team calendar view offered to the supervisor\"\n15. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n16. Wait 3 seconds\n17. Record whether the name \"{data:Run-as employee name}\" is visible as \"this week: subordinate (Run-as Employee) listed\"\n18. Record whether \"{data:UK early shift}\" is visible as \"this week: subordinate's shift shown\"\n19. Check that the name \"{data:Variable employee}\" is not visible\n20. Record whether \"{data:IST night shift}\" is visible as \"this week: a Variable-roster night shift shown (must not be, unless it is the supervisor's own)\"\n21. If \"Next\" is visible, click the \"Next\" button\n22. If \"Next\" is not visible, click the \"chevron-right\" icon\n23. Wait 3 seconds\n24. Record whether the name \"{data:Run-as employee name}\" is visible as \"next week: subordinate (Run-as Employee) listed\"\n25. Record whether \"{data:UK early shift}\" is visible as \"next week: subordinate's shift shown\"\n26. Check that the name \"{data:Variable employee}\" is not visible\n27. Record whether \"{data:IST night shift}\" is visible as \"next week: a Variable-roster night shift shown (must not be, unless it is the supervisor's own)\"",
+  "expected": "1. Own entries; the Variable employee's Night on the overnight missing-punch day and Night + Morning on the day after it (if team view exists). Record actual; ruling needed.\n2. The Variable employee's Night + Morning on the Variable two-shift day and Night on the Variable overnight day; own IST morning shift on the Fixed employee's allocated day.\n3. Not shown.\nSupervisor sees own and subordinates' roster only (or actual recorded for a ruling).",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

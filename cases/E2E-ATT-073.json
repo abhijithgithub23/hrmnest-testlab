@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-073",
+  "module": "Attendance",
+  "feature": "C5.3.10 Midnight processing and automatic check-out",
+  "scenario": "Classification runs at 12:00 AM; today not final; no manual recalculation",
+  "preconditions": "QA branch, the Run-as employee with a session today\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Look for any recalculate control on Attendance pages.\n2. Move branch zone so midnight is minutes away.\n3. Check Attendance Status before and after midnight.",
+  "expected": "No manual recalculation control. Before midnight Updating; after 12:00 AM branch time the day is final (HH:MM).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-midnight.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-057",
+  "module": "Timesheets",
+  "feature": "TMS-P-04-M1 Recall Timesheet",
+  "scenario": "Recall a submitted timesheet (Cancel, then Confirm)",
+  "preconditions": "A timesheet whose row shows Recall (Admin's own Pending Admin Approval row, or the Run-as employee's Pending Lead Approval row)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Recall.\n2. Read the dialog; click Cancel.\n3. Click Recall again › Confirm.\n4. Click the pencil.",
+  "expected": "Dialog title Recall Timesheet, text \"Are you sure you want to recall this timesheet?\", buttons Cancel and Confirm. Cancel closes it with the status unchanged. Confirm shows \"Timesheet Recalled Successfully!\". The status is \"Pending Submission\" and the pencil is back. The grid is editable and can be submitted again. The row is removed from Admin View Pending Approval (count −1). Record any difference on the reference build (OI-556).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-035",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Mark Defect / Decomission (in-stock throw-away assets)",
+  "preconditions": "Two extra in-stock QA assets QA-AUTO-SN-0090/0091\nData: needs yes: irreversible asset status (no way back documented)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit first › Status › Defect › Update.\n2. Edit second › Decomission › Update.\n3. Reopen each; open Status.\n4. Check list, Category, Asset Report.",
+  "expected": "Statuses Defect and Decomission saved; list Status matches; Category Defect / Decomissioned +1, Instock −2; record remaining Status options and message (OI-504)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

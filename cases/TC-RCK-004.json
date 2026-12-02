@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-004",
+  "module": "Re-checks of open findings",
+  "feature": "Check-In widget clock",
+  "scenario": "Re-check MON-0028: Check-In widget shows the browser clock instead of the branch clock",
+  "preconditions": "All switches OFF. Employee browser in IST. The PST employee has no open session.\nData: the PST employee (the PST branch UTC−08:00). Check-in 22:30 PST = 12:00 IST next day; check-out 22:35 PST = 12:05 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:00\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Wait until the \"{data:PST branch}\" branch time is \"22:30\"\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Wait 8 seconds\n15. Check that \"10:30 PM\" is visible\n16. Record the row with \"10:30 PM\" as \"widget check-in row (time and zone label)\"\n17. Wait until the \"{data:PST branch}\" branch time is \"22:35\"\n18. Click the \"Check Out\" button\n19. Check that \"You have successfully checked out\" is visible\n20. Wait 8 seconds\n21. Check that the row with \"10:30 PM\" shows \"10:35 PM\"\n22. Record the row with \"10:30 PM\" as \"widget session row after check-out\"\n23. Sign in as Admin\n24. Open /app/attendance/status\n25. Wait 8 seconds\n26. Pick the date \"{today-1}\" in the \"From\" field\n27. Pick the date \"{today}\" in the \"To\" field\n28. Click the \"Select\" text\n29. Click the \"{data:PST employee}\" option\n30. Click the \"Filter\" button\n31. Wait 5 seconds\n32. Check that the row with \"10:30 PM\" shows \"10:35 PM\"\n33. Check that the row with \"10:30 PM\" shows \"{data:PST employee}\"\n34. Record the row with \"10:30 PM\" as \"admin Attendance Status row (time and zone label)\"",
+  "expected": "1. “You have successfully checked in”.\n2. “10:30 PM” with a zone label (GMT-8), not “12:00 PM” without a label.\n3. “10:30 PM → 10:35 PM”, 00:05:00, branch clock with label.\n4. “10:30 PM GMT-8 → 10:35 PM GMT-8”; widget and admin show the same times.\nWidget and admin screens show the same branch-clock times with a label.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

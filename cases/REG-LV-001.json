@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-001",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Approve updates balance and calendar, other balances untouched",
+  "preconditions": "Data: QA writes\nSource: REG-LV-11",
+  "steps": "1. Approve a pending 1-day QA days leave\n2. Read Leave Balance and Leave Calendar",
+  "expected": "Toast; that type B−1; other types unchanged; date on calendar",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

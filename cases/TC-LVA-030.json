@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-030",
+  "module": "Hours leave – applying",
+  "feature": "Multi-day ranges",
+  "scenario": "Multi-day range across a weekend (Fixed day employee)",
+  "preconditions": "Read Organization › Weekend Policy for the UK branch (Sat/Sun assumed) and the weekly hours leave type weekend setting; the weekly hours leave type 56 available. Preview only.\nData: the Hours-policy employee (0.33 h a day); the weekly hours leave type; a future Friday to the following Monday.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{today+14}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{today+20}\" in the 2nd \"Pick a Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is not visible\n11. Record the \"Number of Leaves\" field as \"cost for one week\"\n12. Record the \"Remaining Leave (hours)\" field as \"remaining after one week\"\n13. Calculate \"{data:Hours-policy employee day hours} * 5\" as \"fivedays\"\n14. Calculate \"{data:Hours-policy employee day hours} * 7\" as \"sevendays\"\n15. Record the \"Number of Leaves\" field as \"compare with fivedays and sevendays\"\n16. Click the \"Reset\" button\n17. Wait 2 seconds\n18. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Hours field hidden.\n2. Weekdays (the Friday and the Monday) = 2 × 0.33 = 0.66 (remaining 55.34) if weekends are excluded; 4 × 0.33 = 1.32 (remaining 54.68) if not. Undefined for hours policies: record; ref CL-25.\nThe weekend handling is recorded; 0.66 h expected if weekends are excluded.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

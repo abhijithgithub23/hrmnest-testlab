@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-129",
+  "module": "Employee Profile",
+  "feature": "EMP-P-05 View Employee Profile",
+  "scenario": "View page refresh / direct URL",
+  "preconditions": "View page open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Refresh.\n2. Open the URL directly",
+  "expected": "Intended: form shown. Observed: only breadcrumb and title (OI-476) — record",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-004",
+  "module": "Organization › Branch",
+  "feature": "B1.1 / B1.2 Organization module: menu, help texts and set-up chain",
+  "scenario": "Configuration is per organisation",
+  "preconditions": "Tester has a second test organisation (or the Structure page shows a second organisation)\nData: QA writes (QA Auto org branch)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. In the QA Auto organisation create branch \"QA Auto Branch PerOrg\".\n2. Switch to the other test organisation.\n3. Open Branch list and every branch picker (Employee, Weekend Policy).\n4. Open Structure.",
+  "expected": "\"QA Auto Branch PerOrg\" is not listed or offered in the other organisation; each organisation keeps its own branches, job types, designations, departments and working hours; a second organisation shown on Structure has its own independent configuration (ORG-BR-085).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-module.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

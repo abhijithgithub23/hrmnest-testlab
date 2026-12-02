@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-005",
+  "module": "Leave",
+  "feature": "Apply",
+  "scenario": "Live recalculation on date/duration change",
+  "preconditions": "Employee\nData: Range then shrink then half",
+  "steps": "1. Change dates\n2. change to First Half",
+  "expected": "Number of Leaves and Remaining recalc live (3 > 2 > 1.5)",
+  "priority": "P2",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

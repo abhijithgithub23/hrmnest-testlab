@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-012",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T1 Sign Up form view",
+  "scenario": "Company Name length validation (1 and 2 characters)",
+  "preconditions": "Sign Up view open; temp-mail inbox\nData: needs yes: 2 characters may be accepted and create an organisation (OI-006)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Company Name \"Q\", other fields valid.\n2. Click Sign Up.\n3. Company Name \"QA\".\n4. Click Sign Up.",
+  "expected": "Step 2: toast \"Error — Company name must be between 2 and 100 characters\". Step 4: toast \"Error — Company name must have at least 3 characters\" (the two messages state different minimums — OI-006; record whether 2 characters are accepted).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-009",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – edit",
+  "scenario": "Cycle length is locked once the pattern is assigned",
+  "preconditions": "QA Test rota is assigned to the Run-as employee (Variable, the UK branch) from the pattern start S (a Monday), Day 1.\nData: Pattern 'QA Test rota'.",
+  "steps": "1. Patterns › open Edit on 'QA Test rota'.\n2. Try to change Cycle Length.\n3. Read the day selects.\n4. Close with Cancel (do not save).",
+  "expected": "1. The edit dialog opens with the saved values (7 days: UK early, UK early, Off, UK early, UK early, Off, Off).\n2. Cycle Length is disabled, with a note explaining it cannot change while the pattern is assigned.\n3. Record whether the day selects can still be edited (no rule; note for CL).\n4. Nothing saved; the row is unchanged.\nCycle Length is disabled with a note for an assigned pattern.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Edit control of a Patterns row, the Cycle Length (days) field or its lock note; it also needs a pattern already assigned to a Variable employee, and whether the day selects stay editable is \"record (no rule)\".",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

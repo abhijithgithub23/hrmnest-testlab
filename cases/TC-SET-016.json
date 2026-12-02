@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-016",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Saved minutes 240 / 120 stay stored while all switches are OFF",
+  "preconditions": "All OFF with grace 240 / early 120 saved (in an earlier run).\nData: No values are saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Check that the loaded \"organization?name\" data contains \"\"overnight_shift_feature\":false\"\n10. Check that the loaded \"organization?name\" data contains \"\"block_early_checkin\":false\"\n11. Check that the loaded \"organization?name\" data contains \"\"auto_checkout\":false\"\n12. Tick the \"Check out automatically at shift end\" box\n13. Wait 1 seconds\n14. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n15. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n16. Click the \"Branch\" link\n17. Wait 5 seconds\n18. Click the \"General Info\" link\n19. Wait 8 seconds\n20. Check that the \"Check out automatically at shift end\" box is unticked",
+  "expected": "1. All OFF; minute fields hidden.\n2. Switches false; grace 240 and early 120 present.\n3. 240 and 120 shown.\n4. Nothing saved.\nThe saved minutes survive while the switches are OFF.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

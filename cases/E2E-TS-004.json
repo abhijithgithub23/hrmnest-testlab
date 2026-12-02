@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-004",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Open a project from the list",
+  "preconditions": "QA Auto TS Project A exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the name QA Auto TS Project A.\n2. Use browser Back.",
+  "expected": "Project detail opens at /app/timesheets/projects/<name>/<id> with the header card and the tabs Details / Members / Tasks. Back returns to the list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

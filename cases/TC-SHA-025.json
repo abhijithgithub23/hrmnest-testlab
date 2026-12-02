@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-025",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Break equal to or longer than the shift",
+  "preconditions": "None.\nData: 'QA Short' 10:00–11:00 break 1 h (net 0); break 2 h (net −1 h); 10:00–10:20 with default 1 h (net 20 − 60 = −40 min). The IST branch, 1 spot Mon.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QSA{random}\" in the \"Shift Code\" field\n7. Enter \"QA Short A {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"1 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\"\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message does not contain \"Success\"\n19. Check that \"Add Shift\" is visible\n20. Press Escape\n21. Wait 2 seconds\n22. Click the \"Create Shift\" button\n23. Wait 2 seconds\n24. Enter \"QSB{random}\" in the \"Shift Code\" field\n25. Enter \"QA Short B {random}\" in the \"Shift Name\" field\n26. Pick the date \"{today}\" in the \"Start Date\" field\n27. Pick the date \"{today+1}\" in the \"End Date\" field\n28. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n29. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n30. Choose \"2 hr\" in the 1st \"Break Duration\" field\n31. Choose \"{data:IST branch}\" in the \"Branch\" field\n32. Choose \"Paid\" in the \"Select Compensation\" field\n33. Add \"1\" spot on \"Monday\"\n34. Click the \"Add\" button\n35. Wait 3 seconds\n36. Check that the last message does not contain \"Success\"\n37. Check that \"Add Shift\" is visible\n38. Press Escape\n39. Wait 2 seconds\n40. Click the \"Create Shift\" button\n41. Wait 2 seconds\n42. Enter \"QSC{random}\" in the \"Shift Code\" field\n43. Enter \"QA Short C {random}\" in the \"Shift Name\" field\n44. Pick the date \"{today}\" in the \"Start Date\" field\n45. Pick the date \"{today+1}\" in the \"End Date\" field\n46. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n47. Pick the time \"10:20\" in the 2nd \"Pick a Time\" field\n48. Choose \"1 hr\" in the 1st \"Break Duration\" field\n49. Choose \"{data:IST branch}\" in the \"Branch\" field\n50. Choose \"Paid\" in the \"Select Compensation\" field\n51. Add \"1\" spot on \"Monday\"\n52. Click the \"Add\" button\n53. Wait 3 seconds\n54. Check that the last message does not contain \"Success\"\n55. Check that \"Add Shift\" is visible\n56. Press Escape\n57. Wait 2 seconds\n58. Enter \"QA Short\" in the \"Search by Name and Press Enter\" field\n59. Press Enter\n60. Wait 3 seconds\n61. Check that \"QA Short A {random}\" is not visible\n62. Check that \"QA Short B {random}\" is not visible\n63. Check that \"QA Short C {random}\" is not visible",
+  "expected": "1. Refused (net 0: break = shift).\n2. Refused (net −1 h).\n3. Refused (net −40 min).\nNo QA Short row is saved. Tester ruling CL-02: the break must be shorter than the shift.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

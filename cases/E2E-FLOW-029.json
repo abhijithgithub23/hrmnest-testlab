@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-029",
+  "module": "Business flows across modules",
+  "feature": "Timesheets",
+  "scenario": "Timesheet chain: project → members → tasks → weekly grid with attendance/leave labels → save / submit / recall → Lead approval → Admin View",
+  "preconditions": "Your organisation; the Run-as employee (attendance and an approved leave in the week); QA lead; a QA notice-period employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Timesheets › Projects › Add Project \"QA Auto Project\" (dates this month); \"Project Added Successfully\".\n2. Add Members: list; add the Run-as employee (Member), QA lead (Project Lead), add the Run-as employee again; add the notice-period employee.\n3. Add Task.\n4. The Run-as employee: Timesheets › week grid; a week outside project dates.\n5. Log hours; Save; Submit; Recall; Submit again.\n6. QA lead: Lead View › Pending Approval › Approve.\n7. Admin: Admin View; role without permission.",
+  "expected": "H1: project saved.\nH2: member list = active + notice employees; \"Project Member Added Successfully\"; duplicate \"Error — Already Exist in Project\".\nH3: \"Task Added Successfully\".\nH4: rows = project tasks; day labels (Weekend / Missing Punch / leave), In Office Hours and Overtime from attendance and leave; outside dates \"No active projects assigned for this period.\"\nH5: \"Timesheet Saved Successfully!\", \"Timesheet Submitted Successfully!\", recall confirm → \"Timesheet Recalled Successfully!\".\nH6: lead sees the pending timesheet (currently \"No data found!\", E2-E-06); \"Are you sure you want to approve this Timesheet?\" → \"Timesheet status updated successfully\".\nH7: Admin View lists by author; attendance records unchanged; no access without permission.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

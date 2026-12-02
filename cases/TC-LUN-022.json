@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-022",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Holiday and weekend",
+  "scenario": "Rostered Variable employee can check in on a company holiday",
+  "preconditions": "Company holiday “QA IST Holiday R” on a future working day H for the IST branch; the IST morning shift 09:00–11:00 allocated to the Variable employee on H. Test after 05:30 IST (before that the UTC date is still H − 1, MON-0039).\nData: the Variable employee; day H; check-in 10:00 IST (UTC 04:30 H).",
+  "steps": "1. This case needs the tester's yes: it adds a company holiday for the IST branch on the run day (removed at the end); every IST-branch case run that day is affected\n2. Sign in as Admin\n3. Open /app/organization/holidaypolicy\n4. Wait 8 seconds\n5. Click the \"Add Holiday\" button\n6. Wait 2 seconds\n7. Enter \"QA IST Holiday {random}\" in the \"Holiday Policy Name\" field\n8. Pick the date \"{today}\" in the \"Pick a Date\" field\n9. Choose \"Company\" in the \"Holiday Type\" field\n10. Choose \"{data:IST branch}\" in the \"Branch\" field\n11. Click the \"Add\" button\n12. Check that \"Holiday Policy Added Successfully\" is visible\n13. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n14. Check that the last message contains \"Allocation\"\n15. Set the \"{data:IST branch}\" branch time to \"08:30\"\n16. Sign in as \"{data:Variable employee}\"\n17. Open /app/attendance/checkin\n18. Wait 8 seconds\n19. Wait until the \"{data:IST branch}\" branch time is \"08:55\"\n20. Sign in as \"{data:Variable employee}\"\n21. Open /app/attendance/checkin\n22. Wait 8 seconds\n23. Check that the \"Check In\" button is enabled\n24. Wait until the \"{data:IST branch}\" branch time is \"10:00\"\n25. Click the \"Check In\" button\n26. Check that \"You have successfully checked in\" is visible\n27. Check that \"Currently Active\" is visible\nFinally:\n28. Sign in as \"{data:Variable employee}\"\n29. Open /app/attendance/checkin\n30. Wait 8 seconds\n31. Click the \"Check Out\" button\n32. Check that \"You have successfully checked out\" is visible\n33. Sign in as Admin\n34. Open /app/organization/holidaypolicy\n35. Wait 8 seconds\n36. Enter \"QA IST Holiday {random}\" in the \"Search by Name and Press Enter\" field\n37. Press Enter\n38. Wait 3 seconds\n39. Click the 2nd icon in the row with \"QA IST Holiday {random}\"\n40. Wait 2 seconds\n41. Click \"Remove\"\n42. Wait 3 seconds\n43. Enter \"QA IST Holiday {random}\" in the \"Search by Name and Press Enter\" field\n44. Press Enter\n45. Wait 3 seconds\n46. Check that the name \"QA IST Holiday {random}\" is not visible",
+  "expected": "1. “Holiday Policy Added Successfully”; “Allocation Added Successfully”.\n2. Check In enabled (us3 bug: disabled on any holiday, roster ignored).\n3. “You have successfully checked in”.\nRostered staff can check in on the holiday.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

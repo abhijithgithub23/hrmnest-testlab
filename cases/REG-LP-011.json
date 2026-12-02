@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-011",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Cannot be taken together lists every type; search beyond 10",
+  "preconditions": "Data: Read-only\nSource: CL §1 Builder (6) (D-29)",
+  "steps": "1. Open the list with > 10 types\n2. Search a type past 10",
+  "expected": "All listed; search finds it",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

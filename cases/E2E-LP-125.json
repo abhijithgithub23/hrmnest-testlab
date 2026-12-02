@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-125",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M3 Edit mode",
+  "scenario": "Read the full configuration without saving",
+  "preconditions": "LP-057 exists\nData: Read-only\nServers: US3",
+  "steps": "1. ✏️ on its row.\n2. Visit the five steps.\n3. Entitlement › ✏️ Edit Entitlement 1; Advanced.\n4. Cancel, then ✕.\n5. Check list and the Run-as employee's balance.",
+  "expected": "All steps pre-filled with saved values; period form shows every saved value incl. prorate / rounding. Leaving with Cancel and ✕ changes nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

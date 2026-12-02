@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-005",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Project IDs are sequential; names need not be unique; an ended project stays Enabled",
+  "preconditions": "Admin; note the highest Project ID\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Project: \"QA Auto TS Dup\", dates in the past (start 60 days ago, end 30 days ago), Add.\n2. Add a second \"QA Auto TS Dup\" with the same dates.\n3. Read both rows.",
+  "expected": "Both projects are created. Each gets the next ID in sequence (P + 4 digits, e.g. P0007, P0008, with no gap). Both rows show Status \"Enabled\" although the End Date has passed (currently observed; intended rule unclear, OI-552, so record the result).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-011",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Schedule resolver",
+  "scenario": "Fixed with an allocation: own hours beat the roster",
+  "preconditions": "The Fixed employee is Fixed, own working hours = the IST night working hours (23:00–01:00); the IST morning shift allocated on the run day (D) 09:00–11:00 (MS-18). Block early ON, early 15 (tester yes).\nData: the Fixed employee, the IST branch. D at 08:50 IST (= 03:20 UTC).",
+  "steps": "1. Sign in as Admin\n2. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{today}\"\n3. Check that the last message contains \"Allocation Added Successfully\"\n4. Check that the last message contains \"on Fixed working hours\"\n5. Open /app/organization/generalinfo\n6. Wait 8 seconds\n7. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Wait 3 seconds\n14. Sign in as \"{data:Fixed employee}\"\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"Your shift starts at {data:Fixed employee working hours start}\" is visible\n19. Check that \"You can check in from {data:Fixed employee 15-minute window start}\" is visible\n20. Check that \"Your shift starts at {data:IST morning shift start}\" is not visible\n21. Check that \"You have successfully checked in\" is not visible\nFinally:\n22. Sign in as Admin\n23. Open /app/organization/generalinfo\n24. Wait 8 seconds\n25. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n26. Wait 1 seconds\n27. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n28. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n29. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n30. Click the \"Update\" button\n31. Check that \"Successfully updated\" is visible\n32. Wait 3 seconds\n33. Open /app/organization/generalinfo\n34. Wait 8 seconds\n35. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked",
+  "expected": "1. 'Successfully updated'.\n2. Refused.\n3. 'Your shift starts at 23:00. You can check in from 22:45.' (own hours; the 09:00 allocation ignored as the Fixed-staff warning says). Not 'starts at 09:00'.\n4. Restored.\nFixed employee's window follows own hours despite the allocation.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-018",
+  "module": "Leave",
+  "feature": "Review - Not a Leave",
+  "scenario": "Add attendance record from review",
+  "preconditions": "Unapproved day\nData: 09:30 / 18:30",
+  "steps": "1. Not a Leave\n2. enter times\n3. Save Attendance",
+  "expected": "Toast 'Attendance Saved Successfully'; Unapproved cleared; both times required; check-out < check-in gives '--'",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

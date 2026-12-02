@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-108",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Past Days window",
+  "preconditions": "\"QA Auto LP-108\": Past Days 2\nData: needs yes: new leave type (applications on the Run-as employee are QA writes)\nServers: US3",
+  "steps": "1. As the Run-as employee open Apply Leave date picker.\n2. Apply for today −\n3. \n4. Try today −\n5. \n6. Repeat with Past Days unticked.",
+  "expected": "Ticked: today − 2 selectable and accepted (\"Success\" / \"Leave submitted\"); today − 3 not selectable. Unticked: no past limit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

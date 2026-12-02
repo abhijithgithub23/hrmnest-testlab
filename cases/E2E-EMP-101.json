@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-101",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T3 Professional",
+  "scenario": "Several uploads keep last file",
+  "preconditions": "Education form\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload 4 PDFs one after another.\n2. + Add.\n3. View Document",
+  "expected": "All uploads succeed; row keeps the last file",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

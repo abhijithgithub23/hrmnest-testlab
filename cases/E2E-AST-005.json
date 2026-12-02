@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-005",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Row display of an unassigned vs an assigned asset",
+  "preconditions": "One in-stock and one assigned QA asset\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open View Assets.\n2. Read both rows.",
+  "expected": "Asset ID shown without hyphens (QA-002-L → QA002L); unassigned row: Assigned Employee \"-\", Status In Stock; assigned row: employee name in Assigned Employee, Status \"In Use\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

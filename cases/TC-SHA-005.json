@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-005",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Employee cannot change their own Shift Type",
+  "preconditions": "Tester logs in as the Variable employee in the app's built-in pane (Chrome stays admin).\nData: the Variable employee.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Open the profile menu\n5. Click \"My Profile\"\n6. Wait 8 seconds\n7. Check that \"{data:Variable employee}\" is visible\n8. Check that \"Select Shift Type\" is not visible\n9. Check that \"Employee Updated Successfully\" is not visible\n10. Record whether \"Shift Type\" is visible as \"Shift Type shown read-only on own profile (hidden is also a pass)\"",
+  "expected": "1. Own profile opens.\n2. Shift Type is read-only or hidden; no way to save a change.\nThe employee cannot change their own Shift Type.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

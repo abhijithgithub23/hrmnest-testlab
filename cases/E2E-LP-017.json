@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-017",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M2 Delete confirmation",
+  "scenario": "Deleted type kept as history, no longer offered",
+  "preconditions": "QA Auto Basic type with one approved leave of the Run-as employee\nData: needs yes: delete + leave application on the Run-as employee\nServers: US3",
+  "steps": "1. Delete the type (Remove).\n2. As the Run-as employee open Leave Balance, Apply Leave, Leave Status.",
+  "expected": "Leave Balance keeps the type as history (like an expired type); Apply Leave no longer offers it; the approved application stays on Leave Status. Not yet observed (OI-207).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-ATS-004",
+  "module": "ATS",
+  "feature": "ATS Policy",
+  "scenario": "ATS Policy page loads",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. ATS > ATS Policy",
+  "expected": "'Enable Email for auto upload of applicants from mail' toggle; columns Job Type, Series Format; Add ATS Policy",
+  "priority": "P1",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-036",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Non-PDF file is refused",
+  "preconditions": "QA .docx and .jpg files\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. In Upload Resume try the .docx.\n2. Then the .jpg.",
+  "expected": "Both are refused, because only PDF is accepted (record the message, OI-529; ATS-VR-003). No upload or parsing starts.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

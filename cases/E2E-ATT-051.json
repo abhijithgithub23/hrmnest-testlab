@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-051",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Upload dialog layout, instructions and file types",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Attendance Status → Upload Attendance.\n2. Read fields and instructions.\n3. Open Branch*.\n4. Open the date pickers.\n5. Click Upload File and look at the file filter; cancel the picker.",
+  "expected": "Branch* (\"Select\"; all branches — a duplicate name shows twice), Start Date*, End Date* (dates after today disabled), Download Attendance Template, Instructions (\".xls/.xlsx/.csv only\", case-sensitive headers Date · Employee Name · Employee ID · Check-In · Check-Out, DD/MM/YY, \"The Employee Name and Employee ID should be valid\", HH:MM:SS 24-hour), Upload File offering only .csv, .xlsx, .xls.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

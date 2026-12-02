@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-032",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10 Weekend Policy",
+  "scenario": "Empty state",
+  "preconditions": "QA Auto org without weekend policies\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Open the page.",
+  "expected": "\"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

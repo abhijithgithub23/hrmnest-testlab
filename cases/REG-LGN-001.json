@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-001",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "New tenant sign-up completes end to end",
+  "preconditions": "Data: needs yes: login/e-mail (creates tenant + mail)\nSource: CL §1 Sign-up (ADO 9704, 10302, 10303)",
+  "steps": "1. Sign up a QA test company with a fresh test inbox\n2. Complete every step\n3. Read the result",
+  "expected": "Tenant created; credentials mail received; first login reaches Complete Profile",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

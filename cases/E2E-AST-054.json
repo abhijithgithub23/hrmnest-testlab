@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-054",
+  "module": "Asset Management",
+  "feature": "AST-P-03-M1 Add Vendor",
+  "scenario": "Vendor limits and format checks",
+  "preconditions": "Add Vendor open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. 51 chars in Vendor, Contact Name, Email, Website.\n2. Email \"qa-auto-not-an-email\".\n3. Contact Number letters.\n4. Cancel / X.",
+  "expected": "Inputs stop at 50; invalid e-mail and non-numeric phone are rejected (record message); Cancel / X close without saving",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

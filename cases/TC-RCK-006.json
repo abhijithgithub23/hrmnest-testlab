@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-006",
+  "module": "Re-checks of open findings",
+  "feature": "Block early check-in",
+  "scenario": "Re-check MON-0037: block-early window is checked against UTC on a fixed-offset branch",
+  "preconditions": "General Info: Block early check-in ON, early 10; Night shifts ON; Auto OFF – tester yes (restore OFF, early 120 after). The Night employee (BKK) has no open session.\nData: the Night employee (BKK) (the BKK branch +07:00, the BKK night working hours 23:50–00:20). Window opens 23:40 BKK = 22:10 IST = 16:40 UTC. Tries: 23:35 BKK (22:05 IST) and 23:41 BKK (22:11 IST); check-out 23:45 BKK (22:15 IST).",
+  "steps": "1. Admin: read the BKK branch (API, read only): time_zone_name, time_zone.\n2. Employee: Attendance › Check-In; Check In at 23:35 BKK (22:05 IST).\n3. Check In at 23:41 BKK (22:11 IST).\n4. Admin: Attendance › Today's Attendance.\n5. Employee: Check Out at 23:45 BKK (22:15 IST).",
+  "expected": "1. time_zone_name empty (fixed offset), time_zone “+07:00”.\n2. Refused: “Your shift starts at 23:50. You can check in from 23:40.”\n3. Accepted: “You have successfully checked in” (23:41 is inside 23:40–23:50 in the branch clock). A refusal means “now” is still taken as UTC (16:41).\n4. “11:41 PM GMT+7”.\n5. “You have successfully checked out”.\nCheck-in inside the branch-clock window is accepted on a fixed-offset branch.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the BKK branch's fixed +07:00 with no zone name and a 10-minute block-early window (MON-0037: \"now\" taken as UTC). The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

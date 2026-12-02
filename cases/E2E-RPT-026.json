@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-026",
+  "module": "Reports",
+  "feature": "RPT-P-03-T1 Daily Attendance",
+  "scenario": "Date picker + Filter (US13)",
+  "preconditions": "US13 build showing the controls\nData: Read-only\nServers: US13",
+  "steps": "1. Date = a past day with punches (e.g. 14/10/2026).\n2. Filter.\n3. Date = day without data.",
+  "expected": "Donut shows that day's figures matching that day's attendance records; empty day shows an empty state (currently nothing and no message — record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

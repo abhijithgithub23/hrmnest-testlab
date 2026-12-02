@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-002",
+  "module": "Billing",
+  "feature": "BIL-P-01 Overview",
+  "scenario": "Overview content",
+  "preconditions": "QA Auto organisation subscription\nData: Read-only\nServers: US3",
+  "steps": "1. Open Overview.\n2. Read each row; hover ⓘ.",
+  "expected": "Overview with ⓘ; plan (e.g. Business) with Change Plan; \"Staff currently in contract: n\"; \"Licenses: n/n\"; Subscription Effective Date (date text), Status (e.g. \"Trialing\"; other values OI-083), Billing Cycle (e.g. \"Year\"), Next Renewal Date, Next Invoice Amount (\"$…\"), Preferred Payment Method (e.g. \"Invoice\"), Billing Email with Change Email. No \"undefined\" or \"Invalid Date\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

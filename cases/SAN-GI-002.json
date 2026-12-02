@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-GI-002",
+  "module": "Organization › General Info",
+  "feature": "Edit",
+  "scenario": "Update address and persist",
+  "preconditions": "Admin\nData: New address text",
+  "steps": "1. Edit Company Address\n2. Click Update\n3. Refresh",
+  "expected": "Toast success; new value persists after refresh",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

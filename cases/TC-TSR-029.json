@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-029",
+  "module": "Timesheets and attendance reports",
+  "feature": "Projects",
+  "scenario": "Create a QA project and add a member",
+  "preconditions": "Admin logged in. No project named “QA Reg Project”.\nData: Project “QA Reg Project”, Start = the Monday of a recent week W (Sun–Sat), End = about five weeks later (E), member the PST employee. The Hours-policy employee only with the tester's OK.",
+  "steps": "1. Admin: Timesheets › Projects › Add Project.\n2. Name “QA Reg Project”; Start = W's Monday; End = E.\n3. Add member the PST employee; Save.\n4. Read the project row.",
+  "expected": "1. Add Project form opens.\n2. Values accepted.\n3. Success toast; dialog closes.\n4. Row: ID auto (project ID prefix + number), “QA Reg Project”, Employee Count 1, start – end as entered, Enabled.\nQA Reg Project exists, enabled, with the PST employee as its only member.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Control not on the new map: Timesheets › Projects › a project's Members tab and its add-member controls (Member Name, Member Role); the new map shows only the Add Project form (Project Name, Description, Start/End Date, Add). Without the member the case's point is lost.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

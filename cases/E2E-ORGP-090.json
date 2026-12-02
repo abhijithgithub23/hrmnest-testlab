@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-090",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12-M1 Add Holiday Policy",
+  "scenario": "Second holiday same date and branch",
+  "preconditions": "QA Auto Hol on D for QA Auto branch\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add \"QA Auto Hol2\" on D, same branch.",
+  "expected": "Intended: refused \"A holiday already exists on this date for this branch.\"; currently accepted with \"Holiday Policy Added Successfully\" and both listed (differs from intended)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

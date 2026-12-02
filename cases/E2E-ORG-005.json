@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-005",
+  "module": "Organization › Working hours",
+  "feature": "B1.1 / B1.2 Organization module: menu, help texts and set-up chain",
+  "scenario": "Recommended set-up chain from Branch to first employee",
+  "preconditions": "QA Auto organisation; no QA Auto WH yet\nData: needs yes: creating an employee (welcome mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add branch \"QA Auto Branch Chain\" (ORG-P-02-M1).\n2. Add job type \"QA Auto JT Chain\" Prefix QC, Format 001.\n3. Add designation and department \"QA Auto Chain\".\n4. Open Add Employee and try to save with every field except Working hour (none exists).\n5. Add working hour \"QA Auto WH Chain\" 09:00–17:00.\n6. Add the employee \"QA Auto Chain One\" (temp-mail address) with all four records.",
+  "expected": "Step 4: the employee cannot be saved because Working hour is mandatory and none exists (ORG-BR-033). Step 6: employee saved; ID offered QC-002-X style (code + 1); Branch, Job Type, Designation, Department and Working hour lists each show No Of Employees 1.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-module.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

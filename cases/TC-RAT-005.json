@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-005",
+  "module": "Regression – attendance",
+  "feature": "Check-in page",
+  "scenario": "Several check-in/out pairs on one day add up everywhere",
+  "preconditions": "G-1. The Admin's employee record on a day with no engine case.\nData: the Admin's employee record, the Admin's branch, branch midnight 00:00 branch = 04:30 IST. Three pairs of about 60 s, 120 s and 30 s (sum 210 s).",
+  "steps": "1. Open Attendance › Check-In; note the total T0.\n2. Make 3 short pairs (about 60 s, 120 s, 30 s).\n3. Read the widget total; open Attendance › Today's Attendance and read the Admin's row.\n4. After 04:30 IST next day open Attendance › Attendance Status for that day, employee = the Admin's employee record.",
+  "expected": "1. T0 recorded.\n2. A check-in and a check-out toast for each pair.\n3. Widget total = T0 + 210 s (00:03:30). Today's shows the first check-in with a '+N' badge, N = sessions − 1 (not a next-day mark).\n4. Hours = Σ of all pairs of the day; every pair kept. Reference: 11+8+8+44+2+10+227 s = 310 s = 00:05:10 (seen in an earlier run).\nWidget, Today's Attendance and Attendance Status all show the sum of the pairs.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It adds the hh:mm:ss durations of several short pairs to the second and compares that sum on the widget, Today's Attendance and Attendance Status; steps cannot add clock times to the second.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-020",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Admin shell frame and full menu tree",
+  "preconditions": "QA admin logged in (QA Auto organisation)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Expand the sidebar.\n2. Expand every group in order and list the items.\n3. Read the sidebar foot.\n4. Click Organization › Tags, then Organization › Shifts.",
+  "expected": "Logo \"HRM NEST\"; menu in order Dashboard, Organization (General Info, Branch, Structure, Job Type, Designation, Department, Working hours, Shifts, Leave Policy, Weekend Policy, Attendance Policy, Holiday Policy, Roles and Permissions, Tags), Complete Profile, Employee Profile (Active Employee, Ex-Employee), Leave (4), Attendance (3), Asset Management (3), ATS (3), Shifts (Allocation, Rotation Patterns, Shift Calendar, Shift History), Timesheets (2), Reports (4), Time Machine. \"Build Number: <version>(<date>)\" at the foot (record value; production labels differ — OI-028). Tags opens /organization/module; Organization › Shifts opens /organization/shiftpolicy titled \"Shift\". US13 / PROD: compare with the C1.1 trees (no Time Machine; record Billing / Settings).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

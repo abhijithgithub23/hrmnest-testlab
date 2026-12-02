@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-02",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "The new account receives its password and can sign in for the first time",
+  "preconditions": "SMK-SGN-01 passed",
+  "steps": "1. In the temp-mail inbox, open only the HRMNest welcome mail (no links clicked) and read the username and password.\n2. Save them to the local accounts file.\n3. Sign in with them on `/app/login`.",
+  "expected": "Mail arrives within a few minutes. First sign-in opens the Complete Profile page with the banner \"Complete your profile to continue — Please complete your profile before accessing other HRMNest modules.\"",
+  "priority": "P0",
+  "test_type": "Positive / Integration",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-02",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

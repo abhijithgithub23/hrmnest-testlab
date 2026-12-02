@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-041",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Branch zone change: warning; past punches keep original zone (MON-0050, MON-0053)",
+  "preconditions": "Data: needs yes: branch zone change\nServers: US13\nSource: MON-0050, MON-0053\nStatus when written: Awaiting rule",
+  "steps": "1. Move QA branch zone\n2. View yesterday's rows",
+  "expected": "Warning; past punches keep original zone",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

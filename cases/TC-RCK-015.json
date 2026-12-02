@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-015",
+  "module": "Re-checks of open findings",
+  "feature": "Stored shift times",
+  "scenario": "Re-check MON-0051: overnight shift end stored 12 h off on a fixed-offset branch",
+  "preconditions": "Read-only API use (GET /v4/allocation). A new QA shift may be created on the BKK branch (QA data).\nData: the IST night shift 23:00–01:00 on the IST branch (+05:30): expected start 17:30 UTC D, end 19:30 UTC D (7200 s). The IST morning shift 09:00–11:00: 03:30–05:30 UTC. New “QA BKK Edge” 23:45–00:15 on the BKK branch (+07:00), break 0, 1 spot: expected 16:45–17:15 UTC D (1800 s). An existing (non-QA) shift 12:00–00:00 on the Admin's branch (+01:00): expected end = start + 12 h (RISK-01). Second organisation's “night shift” 23:45–00:15 at +12 on a past day P: expected end 12:15 UTC P.",
+  "steps": "1. Admin: Shifts › Allocation; read the /v4/allocation response; find the IST night shift; note start_time and end_time.\n2. Same for the IST morning shift and the existing (non-QA) shift.\n3. Shifts › Add Shift “QA BKK Edge” 23:45–00:15, the BKK branch, 1 spot; Save; read its stored times.\n4. Read-only, tester's login to the second organisation: /v4/allocation, “night shift” times.",
+  "expected": "1. The IST night shift end − start = 7200 s; end after start (19:30 UTC vs 17:30 UTC).\n2. The IST morning shift 7200 s; the existing (non-QA) shift 43200 s; end after start for both.\n3. “Shift Added Successfully”; start 16:45 UTC, end 17:15 UTC (+1800 s), overnight info shown if applicable.\n4. end_time P 12:15 UTC (00:15 P+1 at +12); P 00:15 UTC = MON-0051 still open.\nEvery overnight shift stores end = start + its length, with the end after the start.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Every check compares stored start / end times of shifts in the /v4/allocation data (end − start in seconds, end after start); the steps can only check whole field values per employee name and calculate with plain numbers, not times or a shift's fields. Part 2 reads a non-QA shift and part 4 reads a second organisation (another tenant).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

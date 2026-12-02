@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-044",
+  "module": "Employee Profile",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Required-field feedback and phone default",
+  "preconditions": "QA Auto organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. + Add Employee; click save with all fields empty.\n2. Read a phone field before choosing a country.\n3. Cancel.",
+  "expected": "\"This field is required\" under each required field (14 on Add Employee); phone country code +376 until a country is chosen (SYS-BR-022). Nothing saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

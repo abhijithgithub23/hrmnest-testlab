@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-021",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M1 Add Member",
+  "scenario": "Add the Run-as employee as Employee",
+  "preconditions": "Project A with 0 members\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Members › Member Name = the Run-as employee, Member Role = Employee.\n2. Save.\n3. Check Members, Details and the Projects list.",
+  "expected": "Toast \"Project Member Added Successfully\". The row shows the Run-as employee / Employee and \"1 Total\". Employee Count is 1 on Details and on the Projects list. The Run-as employee can now log time on Project A (checked in TS-042 / TS-043).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

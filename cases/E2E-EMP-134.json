@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-134",
+  "module": "Employee Profile",
+  "feature": "EMP-P-06 Complete Profile",
+  "scenario": "Employee role has no Complete Profile item",
+  "preconditions": "QA Auto employee login\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Read sidebar",
+  "expected": "No Complete Profile item (US13 3.7.8: once missing for a user — environment)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

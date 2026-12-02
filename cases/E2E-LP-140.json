@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-140",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Prorate Accrual not ticked",
+  "preconditions": "DOJ 05-Aug-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Yearly 5 on 1 Jan, Prorate unticked.\n2. Ledger.",
+  "expected": "Intended: nothing in 2026; +5 on 1 Jan 2027. Currently +5 (full) on 5 Aug (OI-246).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

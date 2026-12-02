@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-006",
+  "module": "Leave",
+  "feature": "LEV-P-01 Leave Status",
+  "scenario": "A pending application cannot be edited",
+  "preconditions": "QA pending leave for the Run-as employee\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open the pending row (Review Leave Request).\n2. Look for an edit control on type, dates or halves.\n3. Click Cancel › confirm Cancel.\n4. Apply again with the corrected dates.",
+  "expected": "No edit control anywhere; the change is only possible as \"Leave Cancelled Successfully\" followed by a new application with \"Leave submitted\"",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

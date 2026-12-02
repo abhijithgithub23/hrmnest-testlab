@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-100",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T3 Professional",
+  "scenario": "Cancel and tab switch discard",
+  "preconditions": "Form filled, not added\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Cancel.\n2. Fill again, switch to Personal and back",
+  "expected": "Cancel discards; tab switch discards without prompt (intended handling unclear OI-482)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

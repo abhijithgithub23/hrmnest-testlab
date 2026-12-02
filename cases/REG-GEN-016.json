@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-016",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Delete confirmation names the record (D-33, ADO 9956)",
+  "preconditions": "Data: Read-only (cancel)\nServers: US3\nSource: D-33 (ADO 9956)\nStatus when written: Raised 9956",
+  "steps": "1. Click delete on a QA row\n2. Read dialog\n3. Cancel",
+  "expected": "Names the record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

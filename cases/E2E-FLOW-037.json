@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-037",
+  "module": "Business flows across modules",
+  "feature": "Roles & access",
+  "scenario": "Role / permission change → menus, pages, widgets, typed addresses",
+  "preconditions": "QA Auto organisation; a QA employee holding a copied QA role \"QA Auto Role\"\nData: needs yes: role change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Roles and Permissions: copy Employee into \"QA Auto Role\"; grant Reports, View Billing Info, Asset, ATS, Timesheets Admin View, a Dashboard widget; assign to the QA employee.\n2. QA employee: sidebar, Dashboard widgets, Reports, Billing, Asset, ATS, Timesheets Admin View.\n3. Remove the permissions; reload.\n4. Type addresses of removed pages.\n5. Sign in as an HR-only role: Structure, General Info, Branches, Roles and Permissions, Time Machine.",
+  "expected": "H1: role offered in Employee › Roles.\nH2: each granted item appears.\nH3: each item disappears.\nH4: Not Found / refused.\nH5: HR has no Structure, view-only General Info and Branches (effect Unverified); Roles and Permissions and Time Machine not available (intended — currently HR could open them, E2-A06/A08).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-016",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – delete",
+  "scenario": "Delete a pattern that is in use is refused",
+  "preconditions": "QA Test rota is assigned (the Run-as employee). Tester has said yes to trying the delete.\nData: Pattern QA Test rota.",
+  "steps": "1. Patterns › delete icon on 'QA Test rota'.\n2. Confirm the delete in the dialog.\n3. Read the toast, the Patterns list and the Employees tab.",
+  "expected": "1. A confirmation dialog appears.\n2. The delete is refused with a message that the pattern is assigned to employees.\n3. 'QA Test rota' and the Run-as employee's assignment are still listed; generated roster rows unchanged.\nAn assigned pattern cannot be deleted; pattern and assignment stay.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the delete icon of a Patterns row or its confirmation dialog, and the refusal text is unknown; the pattern in use belongs to one organisation's history.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

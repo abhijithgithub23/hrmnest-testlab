@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-04",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "The employee sees the assigned shift",
+  "preconditions": "SHF-02 passed; E1 signed in",
+  "steps": "1. Shifts › Shift Calendar (E1's own view).\n2. Go to the allocated Monday.",
+  "expected": "The Monday shows \"QA Auto Shift …\" with 09:00–17:00.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-013",
+  "module": "ATS",
+  "feature": "ATS-P-01-M2 Auto-Generate Job ID",
+  "scenario": "The Job ID popup proposes the next ID in the series",
+  "preconditions": "Series \"-00-\" with N jobs already numbered\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Job › choose ATS Job Type Full Time.\n2. Read the popup.\n3. Click the proposed ID.\n4. Complete and Add.\n5. Start another Add Job and choose the same job type.",
+  "expected": "A popup titled Auto-Generate Job ID shows \"Auto-Generated ID:\" with the next number (e.g. \"-02-\" when 01 exists, ATS-BR-001, DEP-390). Clicking it fills Format (e.g. 02), and Prefix / Suffix stay empty and disabled. The Jobs list shows that Job ID. The next Add Job proposes the following number (-03-).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-016",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M2 Delete confirmation",
+  "scenario": "Remove a QA Auto Basic type",
+  "preconditions": "QA Auto Basic type no employee has used\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. 🗑️ on its row.\n2. Check name / code.\n3. Select Remove.\n4. Search its name.",
+  "expected": "Dialog closes; row gone; count −1; name search returns no match. No success message has been observed (OI-208): record any message. No undo.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

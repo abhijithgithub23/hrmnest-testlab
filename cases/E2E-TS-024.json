@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-024",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M2 Update Member",
+  "scenario": "Promote a member to Project Lead",
+  "preconditions": "The Run-as employee is an Employee member of Project A\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Members › edit icon on the Run-as employee's row.\n2. Read the modal.\n3. Set Member Role = Project Lead.\n4. Update.\n5. As the Run-as employee, open Timesheets › Timesheets.",
+  "expected": "The Update Member modal opens with Member Role* prefilled \"Employee\" (record any other fields, OI-545). Toast \"Project Member Updated Successfully\". The row shows Project Lead. The Run-as employee now sees Switch to Lead View (DEP-403).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

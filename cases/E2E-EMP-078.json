@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-078",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04 Edit Employee Profile",
+  "scenario": "Each tab saves independently",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Change a Basic field, do not click Update.\n2. Go to Shift Preferences, Submit a change.\n3. Return to Basic.\n4. Reopen from the list",
+  "expected": "Only the submitted tab is saved; unsaved Basic change lost; Basic / Personal saves show \"Employee Updated Successfully\" (may take ~18 s)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

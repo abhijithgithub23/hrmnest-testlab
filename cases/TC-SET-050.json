@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-050",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Overnight working hours can be saved while “Enable night shifts” is OFF",
+  "preconditions": "All switches OFF.\nData: “QA WH Ovn 2300-0100” 23:00–01:00 (2 h).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Open /app/organization/workinghours\n6. Wait 8 seconds\n7. Click the \"Add Working hour\" button\n8. Wait 2 seconds\n9. Enter \"QA WH Ovn {random}\" in the \"Name\" field\n10. Pick the time \"23:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"01:00\" in the 2nd \"Pick a Time\" field\n12. Click the \"Submit\" button\n13. Wait 1 seconds\n14. Check that \"Working Hour Added Successfully\" is visible\n15. Check that \"These working hours end on the next day (overnight shift).\" is visible\n16. Record the last message as \"messages on save (any prompt about the night switch)\"\n17. Wait 3 seconds\n18. Open /app/organization/generalinfo\n19. Wait 8 seconds\n20. Check that the \"Enable night shifts\" box is unticked\nFinally:\n21. Sign in as Admin\n22. Open /app/organization/workinghours\n23. Wait 8 seconds\n24. Enter \"QA WH Ovn {random}\" in the \"Search by Name and Press Enter\" field\n25. Press Enter\n26. Wait 5 seconds\n27. Click the 2nd icon in the row with \"QA WH Ovn {random}\"\n28. Wait 2 seconds\n29. Click the \"Yes\" button\n30. Wait 3 seconds",
+  "expected": "1. Night OFF.\n2. “Working Hour Added Successfully” + overnight info; record any prompt about the night switch.\n3. Still OFF (no automatic change).\n4. Deleted.\nOvernight hours save with the switch OFF and the switch is untouched; effect: ruling CL-29.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

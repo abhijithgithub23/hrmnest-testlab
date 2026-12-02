@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-054",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Week navigation",
+  "preconditions": "The Run-as employee's grid for the current week\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click ‹.\n2. Click ›.\n3. Go back to the current week and click ›.\n4. Move from an Approved week to a draft week.",
+  "expected": "Intended: ‹ opens the previous week and › the next one; › is greyed on the current week. Currently: ‹ did nothing (OI-546), so open the week by URL to continue. The status badge of the new week is its own (it must not carry the previous week's \"Approved\", observed on 3.7.8).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

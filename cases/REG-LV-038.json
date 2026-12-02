@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-038",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest MON-0043: whole-day hours leave on a two-shift day costs the span",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0043\nStatus when written: Open, High, ADO not raised",
+  "steps": "1. Variable QA employee, 2 shifts on one day\n2. Apply whole-day hours leave",
+  "expected": "Cost = scheduled hours (4 h / 3.75 h)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

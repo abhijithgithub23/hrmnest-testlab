@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-027",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M3 Employee QR",
+  "scenario": "QR panel content and closing",
+  "preconditions": "QA Auto employee card\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the QR icon.\n2. Read panel.\n3. Look for Close/✕.\n4. Click the dimmed background",
+  "expected": "Panel Employee QR with a 120×120 QR code, \"Employee Name- <name>\", \"Employee ID- <id>\", Download As button; no Close/✕; clicking the backdrop closes it",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

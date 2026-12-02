@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-017",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: other profiles",
+  "scenario": "Employee cannot open or edit another employee's profile by URL",
+  "preconditions": "The Variable employee logged in. Admin copies the Night employee (BKK)'s view/edit URLs from Chrome (Employee list › view / pencil).\nData: /viewemployee/<uuid of the Night employee (BKK)>, /editemployee/<id of the Night employee (BKK)>.",
+  "steps": "1. Employee: look for the Employee list in the menu.\n2. Open /viewemployee/<uuid> of the Night employee (BKK).\n3. Open /editemployee/<id> of the Night employee (BKK).",
+  "expected": "1. No employee list.\n2. Refused; no personal data (an empty page is also shown to admins by URL: MON-0048, record which).\n3. Refused; nothing editable (MON-0034 blank form for admins by URL).\nNo other profile is viewable or editable by the employee.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It opens the Night employee (BKK)'s /viewemployee/<uuid> and /editemployee/<id> as the employee: those values are not in the test-data catalog, and no step can remember a page address in the Admin's session and open it in the employee's.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

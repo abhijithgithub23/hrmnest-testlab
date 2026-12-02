@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-049",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M1 Multi Check-in",
+  "scenario": "Click a Check in / Check out cell opens the read-only Multi Check-in window",
+  "preconditions": "A day with uploaded 09:30 AM–07:00 PM + self 04:42–04:43 PM pairs\nData: QA writes (setup)\nServers: US13, US3",
+  "steps": "1. Filter the day.\n2. Click the Check in cell.\n3. Close.\n4. Click the Check out cell.",
+  "expected": "Window shows Employee name, Employee ID and one row per pair (09:30 AM–07:00 PM, 04:42 PM–04:43 PM) incl. uploaded and self pairs; nothing editable; close control recorded (OI-616).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

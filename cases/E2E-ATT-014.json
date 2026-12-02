@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-014",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Approved half-day leave today → Check In stays enabled",
+  "preconditions": "The Run-as employee, Remote ON\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Apply + approve First Half leave today.\n2. Employee checks in and out in the afternoon.\n3. Check Leave balance.",
+  "expected": "Check In enabled; the worked half is recorded on Today's Attendance; 0.5 day consumed from the leave balance (intended; Unverified OI-603).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

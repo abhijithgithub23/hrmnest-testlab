@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-019",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-02 Complete Profile guard",
+  "scenario": "Working hour mandatory, then save lifts the guard",
+  "preconditions": "As SHL-016 with masters created\nData: needs yes: new organisation (SHL-014)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Clear Working hour; click Save.\n2. Clear a required name field; click Save.\n3. Fill all required Basic fields incl. Working hour; click Save.\n4. Reload once (OI-011).\n5. Open three menu pages.",
+  "expected": "Steps 1–2: save refused; missing field marked as on Add Employee (C3) (SYS-BR-008). Step 3: toast \"Employee Added Successfully\"; Active Employees opens with the user's record; full sidebar appears. Step 4: session should remain (record OI-011). Step 5: every page opens (guard lifted, SYS-BR-005).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

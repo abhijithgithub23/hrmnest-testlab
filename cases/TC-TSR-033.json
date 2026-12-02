@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-033",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet approval",
+  "scenario": "Admin approves a submitted timesheet",
+  "preconditions": "TC-TSR-032 done.\nData: the PST employee, week W, 01:30.",
+  "steps": "1. Admin: Timesheets › Timesheets › Switch to Admin View; open the PST employee's week-W timesheet.\n2. Click Approve.\n3. Read the row.",
+  "expected": "1. Timesheet opens with 01:30.\n2. Success toast.\n3. Status “Approved”; Weekly Hours unchanged 01:30.\nTimesheet Approved with 01:30.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It approves the timesheet submitted in TC-TSR-032 (cannot be created by the steps), and the Admin View controls to open one employee's timesheet (eye icon › Edit Timesheet) and the \"Select\" with Approve / Reject are not on the new map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

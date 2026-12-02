@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-051",
+  "module": "Asset Management",
+  "feature": "AST-P-03 Vendors",
+  "scenario": "Vendor bin icon — unused vendor and vendor in use",
+  "preconditions": "QA Auto Vendor 2 (unused); QA Auto Vendor 1 (used by assets)\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click bin on Vendor 2; read dialog; confirm.\n2. Click bin on Vendor 1; read dialog.",
+  "expected": "Unused vendor removed from list and Add Asset; vendor in use is refused or warned (record behaviour, OI-509)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

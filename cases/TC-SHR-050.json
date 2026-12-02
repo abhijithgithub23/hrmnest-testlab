@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-050",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – allocation",
+  "scenario": "Two overlapping shifts on the same day (Fixed vs Variable)",
+  "preconditions": "The Fixed employee has the IST morning shift 09:00–11:00 on the Fixed employee allocated day (a Thursday, MS-18). QARS exists (TC-SHR-049; valid on that day). Run before REG-SH-17 (TC-SHR-056).\nData: QARS 10:00–11:00 on the allocated day for the Fixed employee (overlap 1 h with the morning shift). Variable control: the Variable employee already shown hidden for gaps < 8 h (MS-01, MS-03).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QARS{random}\" in the \"Shift Code\" field\n7. Enter \"QA Reg One-Spot {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+30}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. If \"{data:Fixed employee}\" is offered for the \"QA Reg One-Spot {random}\" shift on \"{data:Fixed employee allocated day}\", try to allocate the \"QA Reg One-Spot {random}\" shift to \"{data:Fixed employee}\" on \"{data:Fixed employee allocated day}\"\n22. Record the last message as \"Fixed employee on an overlapping shift: saved or refused message (no message = not offered; ruling CL-15)\"\n23. Open /app/shifts/allocation\n24. Wait 8 seconds\n25. Check that \"{data:IST morning shift}\" is visible\n26. Record whether \"QA Reg One-Spot {random}\" is visible as \"overlapping QA allocation saved\"\nFinally:\n27. Sign in as Admin\n28. Open /app/shifts/allocation\n29. Wait 8 seconds\n30. If \"QA Reg One-Spot {random}\" is visible, click the 2nd icon in the row with \"QA Reg One-Spot {random}\"\n31. Wait 2 seconds\n32. If \"QA Reg One-Spot {random}\" is visible, confirm the dialog\n33. Wait 3 seconds\n34. Open /app/organization/shiftpolicy\n35. Wait 8 seconds\n36. Enter \"QA Reg One-Spot {random}\" in the \"Search by Name and Press Enter\" field\n37. Press Enter\n38. Wait 3 seconds\n39. Click the 2nd icon in the row with \"QA Reg One-Spot {random}\"\n40. Wait 2 seconds\n41. Confirm the dialog\n42. Wait 3 seconds\n43. Check that the name \"QA Reg One-Spot {random}\" is not visible",
+  "expected": "1. Record whether the Fixed employee is offered (Variable staff with a gap < 8 h are hidden with no message).\n2. No 3.7.14 rule; handover §3 says several shifts per day are out of scope, ticket 6698 allows them with an 8 h gap. Record refused or saved and the message. Ruling CL-15.\n3. The morning shift unchanged; QA row removed if it was saved.\nOverlap behaviour for a Fixed employee recorded; Variable behaviour consistent with the 8 h rule.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

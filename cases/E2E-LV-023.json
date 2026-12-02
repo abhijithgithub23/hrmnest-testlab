@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-023",
+  "module": "Leave",
+  "feature": "LEV-P-01-M1 Filter panel",
+  "scenario": "Engine Unapproved records are hidden by default",
+  "preconditions": "US13 branch with an attendance policy; engine Unapproved records exist (WF-02)\nData: Read-only\nServers: US13, PROD-RO",
+  "steps": "1. Open Admin View (default).\n2. Open the filter, remove Pending, add Unapproved, Apply Filters.\n3. Compare the count with Dashboard Unapproved Leaves (This Year).",
+  "expected": "Default view shows none of them and gives no hint they exist; the filter lists them with type -; count equals the dashboard widget (DEP-262; Production 3.7.10 showed 0 vs 23, E2-C4-15)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

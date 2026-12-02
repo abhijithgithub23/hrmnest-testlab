@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-004",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13 Roles and Permissions",
+  "scenario": "Only Admin reaches Roles and Permissions",
+  "preconditions": "QA Auto employee given HR (+ Employee), later HR + Reporting Manager\nData: needs yes: role change on a QA Auto employee; tester's Owner = HR = Admin rule\nServers: US3, US13",
+  "steps": "1. Log in as the HR user; look for the menu item.\n2. Type /app/organization/rolesandpermissions.\n3. Repeat with HR + Reporting Manager; try + Add Role.",
+  "expected": "Intended: HR does not reach the page, typed address refused (ORG-BR-906). Currently HR / HR+RM reached it and could add roles (E2-A06) — record. Owner = HR = Admin for now: run when the tester confirms the roles are split; no finding on their sameness.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

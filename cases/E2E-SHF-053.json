@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-053",
+  "module": "Shifts",
+  "feature": "SHF-P-06-M1 Claim Shift",
+  "scenario": "WF-72 claim an open shift",
+  "preconditions": "Open spot on a future day; the Run-as employee not on that shift\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Click the marker.\n2. Read window.\n3. Claim Shift.\n4. Admin calendar and Allocation list.",
+  "expected": "Header \"Claim Shift · <Weekday> · <date> · Open Shift\"; SHIFT TYPE shows the employee's own shift that day; open shift rows \"<shift> HH:MM-HH:MM\" with Claim Shift; Close. Claim: \"Shift claimed successfully!\" at once (no confirmation, no approval); allocation count rises; Admin calendar shows the employee; marker gone for the employee.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

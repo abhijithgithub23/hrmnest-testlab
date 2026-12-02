@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-046",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Filter panel",
+  "preconditions": "QA Auto organisation with QA holidays in two branches\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Organization › Holiday Policy › funnel icon.\n2. Choose a QA Auto branch.\n3. Apply Filters.\n4. Clear the filter.",
+  "expected": "Panel offers Branch only; list shows only that branch's policies; clearing restores all.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

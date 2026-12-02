@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-DASH-003",
+  "module": "Dashboard",
+  "feature": "Remaining Leave",
+  "scenario": "Remaining Leave equals sum of Leave Balance",
+  "preconditions": "Known balances (e.g. Sick 12 + Casual 12)\nData: -",
+  "steps": "1. Note Remaining Leave\n2. Open Leave > Leave Balance\n3. Sum Leave Balance column",
+  "expected": "Values match (24 on mthuz)",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

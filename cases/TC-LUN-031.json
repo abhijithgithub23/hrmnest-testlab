@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-031",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Branch time zone change",
+  "scenario": "Open session when the branch zone is moved back: rows left on the wrong date",
+  "preconditions": "Tester yes: backward zone moves are avoided in your organisation (MON-0050); use only the BKK branch and the BKK night employee. The BKK branch at +07:00 (original). Switches OFF.\nData: the BKK night employee (the BKK branch, 23:50–00:20). D = run day. Example: at 21:00 IST D (22:30 BKK D) move the BKK branch forward to “(UTC+12:00) Fiji” (= 03:30 D+1), check in, then move it back to +07:00 (D).",
+  "steps": "1. Admin moves the BKK branch forward to +12:00 (branch already on D+1).\n2. Employee checks in (row created for D+1).\n3. Admin moves the BKK branch back to “(UTC+07:00) Bangkok, Hanoi, Jakarta” (D).\n4. Admin: Today's Attendance, Attendance Status D and D+1, API for both dates.\n5. After the next two BKK closes: Unapproved filter for D and D+1.",
+  "expected": "1. “Branch Updated Successfully”.\n2. “You have successfully checked in”.\n3. Expected: a warning before changing the zone of a branch with open sessions. Known (a second organisation): saved with no warning.\n4. Expected: the open row re-dated to D (or kept consistently). Known: row stays on D+1 and Today's on D+1 shows D's check-in (MON-0050). Record.\n5. At most one Unapproved, on the date the session belongs to; no lost session or double close. Record.\nBackward move either warned or handled without misdated rows; else MON-0050 re-confirmed.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a BACKWARD zone move across a closed midnight on the BKK branch's fixed bare +07:00 (MON-0050): the zone steps refuse to take a branch back into a closed day by design, and the original +07:00 with no zone name cannot be put back from the zone list. Needs the tester's yes and two further BKK closes; outcomes are records.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

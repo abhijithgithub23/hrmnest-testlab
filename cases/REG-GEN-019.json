@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-019",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Cold load reaches the login page in a few seconds (PRD-0016)",
+  "preconditions": "Data: Read-only\nServers: Prod\nSource: PRD-0016\nStatus when written: Open (intermittent)",
+  "steps": "1. Hard reload from another network\n2. Time to login page",
+  "expected": "Loads in a few seconds",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

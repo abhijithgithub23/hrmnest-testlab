@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-007",
+  "module": "Leave",
+  "feature": "LEV-P-01-T1 User View",
+  "scenario": "User View columns, rows and formats",
+  "preconditions": "Admin has their own applications in several statuses, including a half day\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave Status (User View).\n2. Read the column order.\n3. Read the rows and dates.\n4. Switch to Admin View and compare the column order.",
+  "expected": "Columns in order: Employee Name, Leave Type, No of Leaves, Leave Start Date, Leave End Date, Leave Status. Only the user's own rows, with their own name, including Cancelled and Rejected. Dates look like \"Ddd Mmm DD YYYY\" (weekday, month, day, year); a half day shows only as 0.5 in No of Leaves. No filter, search or bulk bar. Leave Type and No of Leaves come before the dates here and after them in Admin View",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

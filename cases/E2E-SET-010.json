@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-010",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Regular run posts its own credit on the real date",
+  "preconditions": "Travel to an accrual date 1–2 days ahead, then OFF; balance B noted\nData: needs yes: Time Machine; wait for real date (midnight)\nServers: US3",
+  "steps": "1. Wait until the real date reaches the travelled-to date (after midnight).\n2. Read Leave Balance.",
+  "expected": "Regular run posts its credit again (SET-BR-005) — record resulting balance vs B.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

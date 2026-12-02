@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-017",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T2 Notice Period",
+  "scenario": "Notice-period employee applies leave as normal; accrual continues to Date of Exit",
+  "preconditions": "QA Auto org on US3 with Leave; \"QA Auto Notice\" on notice period with a leave balance\nData: needs yes: termination + leave in QA Auto org\nServers: US3",
+  "steps": "1. Sign in as \"QA Auto Notice\" (test creds).\n2. Apply 1 day leave before the exit date.\n3. Admin approves.\n4. Check Leave Balance on the next accrual",
+  "expected": "Leave applies and is approved as for an enabled employee; accrual continues until the Date of Exit",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

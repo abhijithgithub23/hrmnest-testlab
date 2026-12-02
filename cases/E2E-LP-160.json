@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-160",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Re-hire in the same year",
+  "preconditions": "QA Auto employee on a type with opening balance\nData: needs yes: termination + re-hire\nServers: US3",
+  "steps": "1. Terminate; re-hire in the same year.\n2. Ledger, Leave Balance.",
+  "expected": "Opening balance (or One Time credit) granted again. Not observed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-069",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M1 Auto-Generate Employee ID",
+  "scenario": "Popup opens on choosing Job Type",
+  "preconditions": "Job Type series CT / 001 / X\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Choose Job Type",
+  "expected": "Popup Auto-Generate Employee ID opens at once with \"Click the generated ID to assign it as the Employee ID\" and \"Auto-Generated ID: CT-002-X\" (first employee); no Close / Cancel button (US3 3.10.0/3.10.3: only after ticking the checkbox)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

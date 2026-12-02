@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-048",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Attendance Policy",
+  "scenario": "Empty list",
+  "preconditions": "QA Auto org without policies\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Open the page.",
+  "expected": "\"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-039",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest MON-0036: over-cap hours silently clamped with no message",
+  "preconditions": "Data: Read-only (no submit)\nServers: US13\nSource: MON-0036, MON-0045\nStatus when written: Open (improvement)",
+  "steps": "1. Apply hours leave\n2. Type hours above the day's hours",
+  "expected": "Inline message (cap itself is by design)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

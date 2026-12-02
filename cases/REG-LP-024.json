@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-024",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest D-06: Applicable-to mandatory fields not enforced",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-06, BUG-12 (ADO 9930/6880)\nStatus when written: Raised 9930",
+  "steps": "1. Leave Applicable To blank, switch tabs, Save",
+  "expected": "Refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

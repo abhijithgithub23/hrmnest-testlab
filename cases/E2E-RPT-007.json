@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-007",
+  "module": "Reports",
+  "feature": "RPT-P-01 Employee Report",
+  "scenario": "Employee (non-admin) has no Reports menu",
+  "preconditions": "QA employee login\nData: Read-only (employee login)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Sign in as QA Auto Employee\n2. \n3. Look for Reports.\n4. Type /app/reports/employeereport in the address bar.",
+  "expected": "No Reports menu; direct route refused or redirected (no data shown)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

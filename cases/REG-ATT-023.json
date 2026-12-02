@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-023",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Web Check-In only for Remote job types",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 Attendance / §1.1 Job Type (N38, N42, N58; §2 #9)",
+  "steps": "1. Toggle Remote off/on on a QA job type\n2. QA employee opens Check-In each time",
+  "expected": "Disabled when Remote off; enabled and records in/out when on",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

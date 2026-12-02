@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-019",
+  "module": "ATS",
+  "feature": "ATS-P-01-M4 Add Round",
+  "scenario": "Add rounds, including a second Push to On-Boarding",
+  "preconditions": "Edit Job open on the QA Auto job\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click the add-round control.\n2. Open Selection Process and Interviewer.\n3. Choose Technical Interview and a QA Auto employee; Save.\n4. Add another round: Push to On-Boarding.",
+  "expected": "Selection Process* offers exactly \"Offline Interview\", \"Push to On-Boarding\", \"Screening\", \"Technical Interview\", \"Telephonic Round\" and \"Video Interview\". Interviewer* lists all employees (DEP-394). Each save shows \"New Round Added Successfully\". Technical Interview is appended as Round 04 after Push to On-Boarding, and the second Push to On-Boarding becomes Round 05 (allowed, ATS-BR-006).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

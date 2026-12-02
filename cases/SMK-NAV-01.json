@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-NAV-01",
+  "module": "All menu pages",
+  "feature": "Added: Menu navigation",
+  "scenario": "Every Admin menu page opens without an error",
+  "preconditions": "Admin signed in",
+  "steps": "1. Click each sidebar item in turn: Dashboard, Organization pages, Employee Profile, Leave, Attendance, Asset Management, ATS, Shifts, Timesheets, Reports. Time Machine and Billing are not clicked.",
+  "expected": "Each page shows its heading. No \"404\" / \"Oops\" / \"went wrong\" page. No failed (4xx / 5xx) server call. Known US13 failures (MON-0068 Workforce Availability, MON-0070 holiday policy) are reported as known defects, not new ones.",
+  "priority": "P0",
+  "test_type": "Positive / UI",
+  "automation_ref": "tests/smoke/navigation.spec.js › SMK-NAV-01",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

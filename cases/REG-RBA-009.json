@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-009",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access › Defect / finding retests",
+  "scenario": "Reporting Manager can approve a subordinate's leave (X2-HELD-09)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: X2-HELD-09\nStatus when written: Awaiting rule",
+  "steps": "1. QA RM opens subordinate's pending leave",
+  "expected": "Can approve (ruling)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

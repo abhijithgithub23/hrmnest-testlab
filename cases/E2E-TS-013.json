@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-013",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Attachment type and size limits",
+  "preconditions": "QA files: a PNG, a JPEG and an SVG (each under 5 MB), a PDF, a GIF and a 6 MB PNG\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. In Add Project drop each file in turn into Attachment.\n2. Cancel at the end.",
+  "expected": "PNG, JPEG and SVG under 5 MB are accepted. PDF, GIF and the 6 MB PNG are refused (record the message, OI-553; TMS-VR-004).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

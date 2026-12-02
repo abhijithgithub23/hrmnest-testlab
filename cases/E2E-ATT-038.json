@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-038",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Filter returns no rows; no rows before the first processing day",
+  "preconditions": "Know the org's first processing day\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Pick a range before that day.\n2. Filter.",
+  "expected": "\"No data found!\". Rows exist only from the first processing day; absent days are not listed before generation.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

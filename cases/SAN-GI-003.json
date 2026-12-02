@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-GI-003",
+  "module": "Organization › General Info",
+  "feature": "Validation",
+  "scenario": "Blank Company Name blocked",
+  "preconditions": "Admin\nData: Clear Company Name",
+  "steps": "1. Clear field\n2. Click Update",
+  "expected": "Blocked with required error (KD-03)",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

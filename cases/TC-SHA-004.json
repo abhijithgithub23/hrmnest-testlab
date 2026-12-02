@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-004",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Add Employee preselects Shift Type Fixed",
+  "preconditions": "None. Nothing is saved.\nData: No data entered.",
+  "steps": "1. Sign in as Admin\n2. Open /app/completeprofile/addemployee\n3. Wait 8 seconds\n4. Check that the page address contains \"/addemployee\"\n5. Check that \"First Name\" is visible\n6. Check that \"Shift Type\" is visible\n7. Check that \"Fixed\" is visible\n8. Check that \"Variable (roster)\" is not visible\n9. Check that \"Employee Added Successfully\" is not visible",
+  "expected": "1. Add Employee form opens.\n2. 'Fixed' is preselected (H §8 rule 6). If blank: record actual; ruling CL-33.\n3. No employee created.\nNew employee form defaults to Fixed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

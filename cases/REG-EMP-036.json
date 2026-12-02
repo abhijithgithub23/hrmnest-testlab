@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-036",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Note attachments accept documents (D-66)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-66\nStatus when written: Ready",
+  "steps": "1. Employee → Notes → attach a PDF",
+  "expected": "Documents accepted, correct hint",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

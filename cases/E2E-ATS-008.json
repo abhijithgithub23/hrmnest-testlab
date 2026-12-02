@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-008",
+  "module": "ATS",
+  "feature": "ATS-P-01-M1 Add Job",
+  "scenario": "Add Job form: all fields, defaults and Cancel",
+  "preconditions": "An ATS Policy row exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add Job.\n2. Read every field.\n3. Type \"QA Auto cancel job\" in Job Title.\n4. Click Cancel.",
+  "expected": "The form shows Job Title*, Employement Type*, ATS Job Type*, Auto-Generate Job ID (ticked) with Prefix / Format / Suffix (Prefix and Suffix disabled), Location*, No of Vacancies*, Job Description* (rich text with ordered / bullet list), Job Details*, Key Skills* (chips), Work Experience in Year(s) From* / To*, Fresher (ticked), Annual Salary Range From* / To*, Hide salary From Candidate (ticked), Industry* / Sub Industry, Department* / Sub Department, Qualification* / Sub Qualification, Opening Date* / Closing Date* (Closing disabled), Company Details*, Company Location*, Job Priority*, Recruiter*, Hiring Manager*, Cancel and Add. Cancel closes the form and no job is created.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

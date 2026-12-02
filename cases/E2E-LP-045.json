@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-045",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1-T1 Bulk mode",
+  "scenario": "Bulk form: field order, defaults and option lists",
+  "preconditions": "Drawer open, Bulk\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read fields top to bottom.\n2. Open each select.\n3. Compare Branch, Job Type, Designation, Department, Role options with Organization › Branches, Job Types, Designations, Departments, Roles and Permissions.\n4. Cancel.",
+  "expected": "Order: Leave Name*, No of Leaves*, Leave Expiry Date* (\"Select Expiry Date\"), Leave Code*, Description*, Visible to Employee* (Yes / No, default No), Allow Half Day (off), Remote Attendance (off), Gender* (Male, Female, Other, All), Marital Status* (Single, Married, Divorced, Widowed, separated, Domestic Partnership, Civil Union, Other — 8, no All, shown as chips), Branch* (multi), Job Type, Designation, Department, Role (multi, optional). Options equal the source pages.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

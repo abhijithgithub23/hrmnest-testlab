@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-128",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M3 Edit mode",
+  "scenario": "Date of Joining corrected after credits",
+  "preconditions": "QA Auto employee with credits on a monthly type\nData: needs yes: employee record change\nServers: US3",
+  "steps": "1. Change the employee's DOJ by one month.\n2. Ledger and Leave Balance.",
+  "expected": "Past credits kept; only future credits follow the new date.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-126",
+  "module": "Reports",
+  "feature": "LEV-P-05-S2 Workforce Availability",
+  "scenario": "Availability grid",
+  "preconditions": "The Run-as employee approved leave on D (weekday); weekend in range\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Workforce Availability ↗.\n2. Read defaults.\n3. Set From/To around D and the weekend.\n4. Filter; clear icon.",
+  "expected": "From / To default today; Staff Name (avatar + name) and one column per date; the Run-as employee Leave on D, Available elsewhere; weekend shows Available (OI-404); filter / clear work; header digits (OI-424) recorded",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

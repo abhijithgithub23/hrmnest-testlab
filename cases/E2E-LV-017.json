@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-017",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "Admin / HR approves outside the configured chain",
+  "preconditions": "The Run-as employee's leave waiting for the Supervisor step (E2E-LV-010 precondition)\nData: needs yes: supervisor link on the QA employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. As Admin (= HR = Owner today), open the row in Admin View.\n2. Approve and confirm.\n3. Ask the supervisor to open their list.",
+  "expected": "Approved without a warning; the chain is overridden and final; the supervisor can no longer act. An HR-only user would get the same Admin View and toolbar (once roles split)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

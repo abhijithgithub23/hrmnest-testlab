@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-022",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Accept / reject a cover request",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §6.1 #14 (N65)",
+  "steps": "1. Request cover\n2. Colleague accepts one, rejects another",
+  "expected": "Statuses update for both employees and admin",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

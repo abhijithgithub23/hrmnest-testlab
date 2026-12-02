@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-137",
+  "module": "Employee Profile",
+  "feature": "EMP-P-07-T1 Preferences",
+  "scenario": "Preferences fields, valid save, invalid value",
+  "preconditions": "QA Auto employee login; org max 72\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. View Profile › Preferences.\n2. Read Contract Hours, Max Contract Hours, Preferred Holiday.\n3. Max 80 → save.\n4. Contract 30, Max 40, Preferred Holiday Monday → save.\n5. Admin opens the record's Shift Preferences",
+  "expected": "Values equal Shift Preferences; Max 80 → \"Value must be at most 72\", nothing sent; valid save \"Preference Updated Successfully\" (save label recorded, OI-489); Admin sees 30 / 40 / Monday",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

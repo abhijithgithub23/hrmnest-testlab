@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-005",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Unworked weekend/holiday for Fixed staff: no \"Off Day\"",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-TS-14",
+  "steps": "1. Read weekend and holiday columns",
+  "expected": "0 hours; weekday header, not \"Off Day\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

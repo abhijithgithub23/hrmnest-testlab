@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-034",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03-M2 Compose Announcement",
+  "scenario": "Compose Announcement form (not published)",
+  "preconditions": "QA admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click the megaphone.\n2. Read fields.\n3. Open Target Audience and list all options.\n4. Close without publishing.",
+  "expected": "Modal with Title*, Message*, Target Audience* (\"Select Audience\"), Publish. Audience options recorded (OI-019). Closing publishes nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

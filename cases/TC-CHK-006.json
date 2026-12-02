@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-006",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Fixed employee with a shift allocation: window and auto check-out follow own working hours",
+  "preconditions": "The Fixed employee has the IST morning shift allocated on the Fixed employee's allocated day (MS-18; the Fixed-staff warning is shown when allocating). Night shifts ON; Block early ON, early 15; Auto check-out ON, grace 5 (MON-0038: turning Auto ON closes every open session already past its end, org-wide – check Today's Attendance first).\nData: the Fixed employee, the IST branch (+05:30 = IST), own hours the IST night working hours 23:00–01:00; allocation the IST morning shift 09:00–11:00 on that day. Own window 22:45 IST; own end + grace 01:05 IST on the next day.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Tick the \"Enable night shifts\" box\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{today}\"\n14. Check that the last message contains \"Allocation Added Successfully\"\n15. Set the \"{data:IST branch}\" branch time to \"09:30\"\n16. Sign in as \"{data:Fixed employee}\"\n17. Open /app/attendance/checkin\n18. Wait 8 seconds\n19. Click the \"Check In\" button\n20. Check that \"Your shift starts at 23:00. You can check in from 22:45.\" is visible\n21. Wait 8 seconds\n22. Check that \"Currently Active\" is not visible\n23. Set the \"{data:IST branch}\" branch time to \"23:10\"\n24. Sign in as \"{data:Fixed employee}\"\n25. Open /app/attendance/checkin\n26. Wait 8 seconds\n27. Click the \"Check In\" button\n28. Check that \"You have successfully checked in\" is visible\n29. Check that \"Currently Active\" is visible\nFinally:\n30. Sign in as \"{data:Fixed employee}\"\n31. Open /app/attendance/checkin\n32. Wait 8 seconds\n33. Click the \"Check Out\" button\n34. Check that \"You have successfully checked out\" is visible\n35. Sign in as Admin\n36. Open /app/organization/generalinfo\n37. Wait 8 seconds\n38. Tick the \"Enable night shifts\" box\n39. Wait 1 seconds\n40. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n41. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n42. Untick the \"Enable night shifts\" box\n43. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n44. Untick the \"Check out automatically at shift end\" box\n45. Click the \"Update\" button\n46. Check that \"Successfully updated\" is visible",
+  "expected": "1. Listed (warning “These staff are on Fixed working hours, so this shift won't change their attendance…” was shown when allocating).\n2. Refused: “Your shift starts at 23:00. You can check in from 22:45.” (own hours; the 09:00 allocation is ignored). Accepted as a 09:00 shift = Fail.\n3. Refused with the same text (before 22:45).\n4. Accepted: “You have successfully checked in”. MON-0037 (fixed +05:30) may refuse it – record.\n5. At 11:10 nothing was closed for her. After 01:07: session closed at 01:00 (own end) with “· Auto”, row on the allocated day, hours 22:46 → 01:00 = 2 h 14 min = 8040 s.\nFor a Fixed employee the allocation is ignored: window and auto close use own working hours.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

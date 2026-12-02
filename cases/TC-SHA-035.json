@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-035",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Delete a shift that is in use is refused",
+  "preconditions": "A QA shift in use: the case creates its own QA test shift (09:00–11:00, the IST branch) and allocates it to the Fixed employee on D+5. If the guard fails only that test shift is lost.\nData: that QA test shift.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QIU{random}\" in the \"Shift Code\" field\n7. Enter \"QA InUse {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"2\" spots on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Allocate the \"QA InUse {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n21. Check that the last message contains \"Allocation Added Successfully\"\n22. Check that the last message contains \"on Fixed working hours\"\n23. Open /app/organization/shiftpolicy\n24. Wait 8 seconds\n25. Enter \"QA InUse {random}\" in the \"Search by Name and Press Enter\" field\n26. Press Enter\n27. Wait 3 seconds\n28. Click the 2nd icon in the row with \"QA InUse {random}\"\n29. Wait 2 seconds\n30. Click the \"Yes\" button\n31. Wait 3 seconds\n32. Check that the last message does not contain \"deleted successfully\"\n33. Check that the last message does not contain \"Deleted Successfully\"\n34. Record the last message as \"refusal message\"\n35. Open /app/organization/shiftpolicy\n36. Wait 8 seconds\n37. Enter \"QA InUse {random}\" in the \"Search by Name and Press Enter\" field\n38. Press Enter\n39. Wait 3 seconds\n40. Check that \"QA InUse {random}\" is visible\n41. Open /app/shifts/allocation\n42. Wait 8 seconds\n43. Check that \"QA InUse {random}\" is visible\nFinally:\n44. Open /app/shifts/allocation\n45. Wait 8 seconds\n46. Click the last icon in the row with \"QA InUse {random}\"\n47. Wait 2 seconds\n48. Click the \"Yes\" button\n49. Wait 3 seconds\n50. Open /app/organization/shiftpolicy\n51. Wait 8 seconds\n52. Enter \"QA InUse {random}\" in the \"Search by Name and Press Enter\" field\n53. Press Enter\n54. Wait 3 seconds\n55. Click the 2nd icon in the row with \"QA InUse {random}\"\n56. Wait 2 seconds\n57. Click the \"Yes\" button\n58. Wait 3 seconds",
+  "expected": "1. Confirmation dialog.\n2. Refused with a message (in use).\n3. The test shift still listed; its D+5 allocation intact.\nIn-use shift cannot be deleted.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-112",
+  "module": "Leave",
+  "feature": "LEV-P-04 Leave Calendar",
+  "scenario": "Leave Types filter",
+  "preconditions": "Month with leave in two types\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the Leave Types list.\n2. Move to a month with other types.\n3. Tick one type.\n4. Combine with a label.",
+  "expected": "List = types with leave in the month shown; ticking shows only that type; type and status filters combine (AND) (3.9.4: no visible effect, OI-416)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

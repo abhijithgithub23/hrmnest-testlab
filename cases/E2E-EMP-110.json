@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-110",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T5 Employee Documents",
+  "scenario": "Non-PDF, blanks, Cancel, same file name",
+  "preconditions": "Form open\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload a .png; + Add.\n2. Blank type; + Add.\n3. Cancel.\n4. Add a second PDF with the same name",
+  "expected": "Non-PDF refused (intended, unverified OI-484); blanks refused; Cancel closes without a row; same-name behaviour recorded (OI-484)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

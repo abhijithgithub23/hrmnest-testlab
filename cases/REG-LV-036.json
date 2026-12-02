@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-036",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest D-13: one approval role named RM / Supervisor / PR / Admin Status",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-13, NEW-BUG-23, BUG-10 (ADO 9947)\nStatus when written: Raised 9947",
+  "steps": "1. Compare labels in Leave, Employee, Roles",
+  "expected": "One consistent term",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

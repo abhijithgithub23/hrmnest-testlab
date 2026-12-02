@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-018",
+  "module": "ATS",
+  "feature": "ATS-P-01-M3 Edit Job",
+  "scenario": "Delete a round",
+  "preconditions": "A QA-added round (from ATS-019)\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Delete icon on the added round.\n2. Confirm if asked.",
+  "expected": "The round is removed (record any confirmation and message, OI-534). The remaining rounds keep their order.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

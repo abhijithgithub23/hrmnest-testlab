@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-009",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info › Defect / finding retests",
+  "scenario": "Photo upload refuses .gif and 6 MB (MON-0016)",
+  "preconditions": "Data: QA writes (logo: needs yes: org-wide)\nServers: US13\nSource: MON-0016\nStatus when written: Open (3.7.12)",
+  "steps": "1. Upload .gif and 6 MB image as QA employee photo",
+  "expected": "Refused per hint",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

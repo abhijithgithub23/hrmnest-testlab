@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AT-011",
+  "module": "Attendance",
+  "feature": "Upload",
+  "scenario": "Upload Attendance UI and template",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Attendance Status > Upload Attendance\n2. Download template",
+  "expected": "Fields Branch*, Start*, End*, template download, file upload; template headers Date, Employee Name, Employee ID, Check-In, Check-Out",
+  "priority": "P1",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

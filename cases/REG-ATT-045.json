@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-045",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Check-In widget shows the branch clock with a zone label (MON-0028)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: MON-0028\nStatus when written: Awaiting rule",
+  "steps": "1. Compare widget vs Today's Attendance on non-IST branch",
+  "expected": "Branch clock with label",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

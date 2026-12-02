@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-051",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Export an approved timesheet (report)",
+  "preconditions": "Approved timesheet; Admin via 👁\nData: needs yes: file download\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin › Admin View › 👁 on the approved row.\n2. Click Export.\n3. Open the file.",
+  "expected": "A file downloads (record the name and format, OI-542). It contains the employee, the week, hours per task per day and totals that match the grid (Weekly Hours as on the list).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

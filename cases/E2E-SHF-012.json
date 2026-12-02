@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-012",
+  "module": "Shifts",
+  "feature": "SHF-P-02 Allocation",
+  "scenario": "Allocation list layout, counts and sorting",
+  "preconditions": "≥ 1 allocation (e.g. 4 days × 2 spots, one employee)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Allocation.\n2. Hover ⓘ.\n3. Read row.\n4. Sort by each sortable column.",
+  "expected": "ⓘ \"Manage shift allocations and assign employees to shifts\"; Allocate, Auto Allocate and funnel visible. Columns Shift Name, Date of Allocation (\"29 Sep 2026\"), Allocated Duration (\"18 Nov 2026 - 18 Nov 2026\"), Total Spots = days × spots (4 × 2 = 8), Employees Allocated (distinct), Spots Filled with ⚠ when not full (e.g. \"4 ⚠\"), Assigned (\"<employee> +1\"); ✏️ and 🗑 per row. Sorting works on Shift Name, Date of Allocation, Allocated Duration.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

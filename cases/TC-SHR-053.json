@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-053",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – Shift Calendar",
+  "scenario": "Shift Calendar shows allocations on the right days and navigates",
+  "preconditions": "None.\nData: the week S−1 to S+5; the Run-as employee's UK early shift 09:00–17:00 on S+1, S+3, S+4.",
+  "steps": "1. Sign in as Employee\n2. Open /app/shifts/calendar\n3. Wait 8 seconds\n4. Check that \"{data:UK early shift}\" is visible\n5. Check that \"{today:month yyyy}\" is visible\n6. Click the \"Next\" button\n7. Wait 3 seconds\n8. Check that \"{next-month-start:month yyyy}\" is visible\n9. Check that \"Something went wrong\" is not visible\n10. Click the \"Back\" button\n11. Wait 3 seconds\n12. Click the \"Back\" button\n13. Wait 3 seconds\n14. Check that \"{last-month-start:month yyyy}\" is visible\n15. Check that \"Something went wrong\" is not visible\n16. Click the \"Today\" button\n17. Wait 3 seconds\n18. Check that \"{today:month yyyy}\" is visible\n19. Check that \"{data:UK early shift}\" is visible\n20. Record the row with \"Sunday\" as \"weekday header row: first day of the week (CL-12, record only)\"",
+  "expected": "1. The Run-as employee: the UK early shift 09:00 AM–05:00 PM on S+1, S+3, S+4; Off Duty elsewhere.\n2. Navigation works with no error.\n3. Week starts Sunday (3.7.9 started Saturday: CL-12, record only).\nCalendar shows allocations correctly and navigates.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

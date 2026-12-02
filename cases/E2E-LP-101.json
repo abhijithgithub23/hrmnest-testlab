@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-101",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4 Applicable to",
+  "scenario": "Missing employee date → type does not apply",
+  "preconditions": "QA employee with empty Date of Birth\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-101\": Yearly 5, Day Birth Date, Month Birth Month.\n2. Ledger and Leave Balance for that employee.",
+  "expected": "Intended: not offered, nothing credited until DOB is filled; no fallback. Currently the joining month is used (OI-256): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

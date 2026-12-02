@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-019",
+  "module": "Leave",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Admin / HR approve outside the chain; HR approval final",
+  "preconditions": "Your organisation; the Run-as employee leave pending at supervisor step\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13",
+  "steps": "1. Admin (not in chain) approves.\n2. New QA leave: HR-role user approves while supervisor step pending.",
+  "expected": "\"Leaves Approved Successfully\"; status Approved overriding the chain; HR approval final (ORG-BR-905). HR run as Admin for now (tester's rule).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

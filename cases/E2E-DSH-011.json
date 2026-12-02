@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-011",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Add a quick link (any text accepted)",
+  "preconditions": "QA admin; Quick Links count Q\nData: QA writes (own quick link)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. \"Enter Name\" = \"QA Auto Link\".\n2. \"Enter Quick Links\" = \"not a url qa auto\".\n3. Click save icon.\n4. ↗ Quick Links.\n5. Log in as the Run-as employee / another QA user; read Quick Links.",
+  "expected": "Saved without address check (DSH-BR-006); count Q+1 \"Links Added\"; modal lists \"QA Auto Link\"; record message (OI-035) and whether other users see it (scope user / organisation, OI-035).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

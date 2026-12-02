@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-071",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M5 View Error Records",
+  "scenario": "View Error Records lists every rejected row with its reason; fix and re-upload",
+  "preconditions": "E2E-ATT-056/057 file\nData: QA writes\nServers: US13, US3",
+  "steps": "1. View Error Records.\n2. Fix rows in the file.\n3. Upload again.",
+  "expected": "Columns Date, Employee Name, Employee ID, Check In, Check Out, Reason; one row per rejected row with ATT-MSG-011…018 text. After fixing, rows are added (not errors).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

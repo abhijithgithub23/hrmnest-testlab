@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-031",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Return an assigned asset",
+  "preconditions": "QA003L In-Use\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Status › Return.\n2. Check \"Pick a Date\" appears.\n3. Update without date.\n4. Pick today; Update.",
+  "expected": "Unlabelled \"Pick a Date\" appears, no dates disabled; blank → red border and \"This field is required\" (white text — currently hard to see); with date → status In Stock, list \"-\" / In Stock, Category Instock +1 / Assigned −1, asset gone from employee's View Assets, history row closed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

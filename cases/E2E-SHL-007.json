@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-007",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Disabled employee cannot log in; enabling restores balances and roles",
+  "preconditions": "QA Auto employee with leave balances and roles noted (Leave Balance, Basic tab)\nData: needs yes: disables / enables a QA Auto employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Admin disables the QA Auto employee (C3).\n2. Log in as that employee.\n3. Admin enables the employee again.\n4. Log in as the employee; open Leave Balance and the Basic tab.",
+  "expected": "Step 2: login refused with an error (exact text OI-003 — record; SYS-VR-005). Step 4: login works; leave balances and roles are the same as before disabling.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

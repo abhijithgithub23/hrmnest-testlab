@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-089",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Minimum per application (and half day)",
+  "preconditions": "US3; QA Auto type min 1, Half Day allowed\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 0.5 day.\n2. Apply 1 day.",
+  "expected": "0.5 refused \"minimum leave count is 1\" (intended \"Minimum 1 day(s) per application.\"; half day not exempt, OI-420); 1 accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

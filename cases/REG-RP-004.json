@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-004",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Permission edit takes effect on next login",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-RP-01",
+  "steps": "1. Edit QA role while its user is logged in\n2. Refresh\n3. Re-login",
+  "expected": "Record when the change applies; never broader access than granted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

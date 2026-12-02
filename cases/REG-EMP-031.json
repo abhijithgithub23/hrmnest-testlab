@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-031",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Auto-ID popup closed without a click still allows Add (D-38, KD-06)",
+  "preconditions": "Data: QA writes\nServers: US3, US13\nSource: D-38, KD-06 (ADO 9964)\nStatus when written: Raised 9964 (US3); guard: fixed on US13 3.7.9 (N111)",
+  "steps": "1. Tick Auto-Generate, close popup without clicking, Add",
+  "expected": "ID assigned or clear message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-052",
+  "module": "Asset Management",
+  "feature": "AST-P-03-M1 Add Vendor",
+  "scenario": "Add a vendor, every field",
+  "preconditions": "Vendors page\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Vendor; heading Add Vendor, X, Cancel, Add.\n2. Vendor* = QA Auto Vendor\n3. \n4. Contact Name* = QA Auto Contact.\n5. Contact Number*: check default Andorra +376, open list (starts \"Afghanistan +93\"), keep +376, number 312345.\n6. Email* = qa.auto.vendor@example.com.\n7. Website* = www.qa-auto-vendor.example.\n8. Address = QA Auto Street.\n9. Add.",
+  "expected": "Placeholders \"Enter Vendor Name\", \"Enter Contact Name\", \"Enter Email\", \"Enter Website\", \"Enter Address\"; toast \"Vendor Added Successfully\"; row: QA Auto Vendor 1, QA Auto Contact, \"+376312345\", e-mail, address (Website not shown); offered in Add Asset Vendor",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

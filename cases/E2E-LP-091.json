@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-091",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Yearly accrual with a Monthly reset",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-091\": Yearly 12 on 1 January, Reset Monthly Day 1, CF\n2. \n3. Save / Submit (note warnings).\n4. Ledger to 31 Dec.",
+  "expected": "Saved without a warning. Ledger: +12 on 1 Jan; \"Reset (Lapsed: 12.0)\" on 01 Feb; then plain \"Reset\" rows monthly (usable for one month only).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

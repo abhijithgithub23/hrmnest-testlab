@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-EMP-01",
+  "module": "Employee Profile",
+  "feature": "Employee Management",
+  "scenario": "Admin adds a new employee",
+  "preconditions": "Admin signed in (LGN-01). QA masters exist: Job Type with Remote ON, QA Branch, Department, Designation, Working hour. Fresh temp-mail address",
+  "steps": "1. Employee Profile › Active Employee › + Add Employee › Add Employee.\n2. Choose Job Type, then click the ID after \"Auto-Generated ID:\".\n3. Fill Title \"Ms.\", First Name \"QA\", Last Name \"Auto E1 <letters>\", Work Email = temp-mail, Branch, Designation, Department, Date of Join = today, Confirmation Date = today + 3 months, Supervisor = Not Applicable, Working hour, Work Permit = Not Required, Shift Type = Fixed (US13). Roles stays Employee.\n4. Click Add.",
+  "expected": "Toast \"Success — Employee Added Successfully\". The page returns to the Active list.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "tests/smoke/employee.spec.js › SMK-EMP-01",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

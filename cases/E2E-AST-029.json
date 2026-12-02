@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-029",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Assign dropdown lists all active employees only; any date accepted",
+  "preconditions": "Edit, Status Assign\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Employee Assigned To; compare with Employee list (active).\n2. Open Assigned Date; try past and future.",
+  "expected": "List = all active employees (no terminated / disabled); any date can be picked",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

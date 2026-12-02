@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-125",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Terminate permission",
+  "preconditions": "Role without Terminate Employee permission (B14) assigned to a QA Auto user\nData: needs yes: role permission change\nServers: US13, US3",
+  "steps": "1. Sign in as that user.\n2. Open an employee › Separation",
+  "expected": "Separation submit not available / refused; restore role afterwards",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

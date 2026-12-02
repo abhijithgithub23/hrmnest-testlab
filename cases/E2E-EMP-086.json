@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-086",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Change Job Type on edit",
+  "preconditions": "QA Auto employee with ID CT002X; second Job Type series\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Change Job Type → click backdrop → Update.\n2. Change again → click proposed ID → Update",
+  "expected": "Backdrop keeps old ID; clicking assigns new series ID; card shows the new ID",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

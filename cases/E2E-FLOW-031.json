@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-031",
+  "module": "Business flows across modules",
+  "feature": "Separation",
+  "scenario": "Disable / enable: list membership, login, attendance, leave, shifts, dashboard",
+  "preconditions": "QA Auto organisation employee \"QA Auto Disabled\"\nData: needs yes: disabling an employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Separation › Disable.\n2. Check Active, Disabled tab, Directory, Today's Attendance, Apply Leave (Admin), Shift staff pickers; sign in as the employee.\n3. Enable; re-check.",
+  "expected": "H1: \"Employee moved to Disabled\".\nH2: in Disabled tab; Directory still lists (intent unclear); out of attendance, leave and allocation lists; login refused.\nH3: back in every list; login works.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-separation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

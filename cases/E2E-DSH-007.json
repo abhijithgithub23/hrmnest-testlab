@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-007",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Holidays This Month counts only own-branch company holidays",
+  "preconditions": "QA Auto organisation; QA Auto employee in branch A; holiday count noted\nData: QA writes (QA Auto organisation Holiday Policy)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Holiday Policy: add for this month \"QA Auto Company Hol\" (company, branch A), \"QA Auto Optional Hol\" (optional, branch A), \"QA Auto Other Branch Hol\" (company, branch B).\n2. Employee opens Dashboard.\n3. Click ↗ on Holidays This Month.",
+  "expected": "Count +1 only (optional and other-branch holidays excluded, DSH-BR-002, DEP-009); Holidays modal shows \"QA Auto Company Hol\" on its date.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

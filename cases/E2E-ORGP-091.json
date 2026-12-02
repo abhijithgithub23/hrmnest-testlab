@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-091",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12-M1 Add Holiday Policy",
+  "scenario": "No recurrence; multi-day festival",
+  "preconditions": "—\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add a 3-day QA festival.\n2. Check next year's same date.",
+  "expected": "Date takes one day only, 3 records needed; nothing created for next year",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

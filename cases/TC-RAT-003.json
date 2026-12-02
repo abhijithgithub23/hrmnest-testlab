@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-003",
+  "module": "Regression – attendance",
+  "feature": "Check-in rules (switches OFF)",
+  "scenario": "Night staff can check in minutes before an overnight start when 'block early' is OFF",
+  "preconditions": "Block early check-in OFF and Check out automatically OFF. Night shifts: record its state (it was ON in an earlier run; any change needs the tester's yes). The Fixed employee not checked in.\nData: the Fixed employee (Fixed, the IST branch +05:30, so branch time = IST), working hours the IST night working hours (23:00–01:00, 2 h). Check-in at 22:55 IST = 22:55 branch, 5 min before the start.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Set the \"{data:IST branch}\" branch time to \"22:40\"\n8. Sign in as \"{data:Fixed employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Check that the \"Check In\" button is enabled\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"You can check in from\" is not visible\n15. Check that \"Currently Active\" is visible\n16. Sign in as Admin\n17. Open /app/attendance/today\n18. Wait 8 seconds\n19. Check that \"{data:Fixed employee}\" is visible\n20. Check that the row with \"{data:Fixed employee}\" shows \"PM\"\nFinally:\n21. Sign in as \"{data:Fixed employee}\"\n22. Open /app/attendance/checkin\n23. Wait 8 seconds\n24. Click the \"Check Out\" button\n25. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Block early OFF, auto check-out OFF; Night state recorded.\n2. Check In enabled.\n3. 'You have successfully checked in'; timer running; no 'You can check in from…' message.\n4. The Fixed employee listed with check-in 10:55 PM (branch clock = IST).\nA Fixed night employee can check in early when 'block early' is OFF.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

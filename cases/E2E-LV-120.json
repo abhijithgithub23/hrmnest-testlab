@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-120",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Matrix = Leave Balance",
+  "preconditions": "The Run-as employee's balances known\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Find the Run-as employee's row.\n2. Compare every type cell with Leave Balance.",
+  "expected": "Each cell applied / balance equal (e.g. 1 / 10); - where the type does not apply",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

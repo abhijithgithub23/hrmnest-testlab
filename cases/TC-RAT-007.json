@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-007",
+  "module": "Regression – attendance",
+  "feature": "Day close",
+  "scenario": "After branch midnight the widget starts the new day; the old open session is not carried over",
+  "preconditions": "TC-RAT-006 session still open; G-1.\nData: revuu reva, bjkbjk; branch midnight 00:00 branch = 04:30 IST on D+1 (plan: Sat 5 Dec).",
+  "steps": "1. Move the Employee to the \"{data:IST branch}\" branch\n2. Set the \"{data:IST branch}\" branch time to \"23:45\"\n3. Sign in as Employee\n4. Open /app/attendance/checkin\n5. Wait 8 seconds\n6. Click the \"Check In\" button\n7. Check that \"You have successfully checked in\" is visible\n8. Check that \"Currently Active\" is visible\n9. Wait 30 minutes\n10. Check that \"Something went wrong\" is not visible\n11. Check that \"Currently Active\" is not visible\n12. Check that the \"Check In\" button is enabled\n13. Check that \"00:00:00\" is visible\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Check that \"Currently Active\" is not visible\n17. Check that the \"Check In\" button is enabled\n18. Check that \"00:00:00\" is visible",
+  "expected": "1. No error while the close runs.\n2. New branch date in the header, Total 00:00:00, button Check In enabled, no Active session. A message 'Your shift that started … was closed without a check-out. HR will review it.' (checklist 3.5) is new text: record it (no 3.7.14 baseline).\n3. Same state after the reload.\nThe new day starts without a reload and the old session is not carried over.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

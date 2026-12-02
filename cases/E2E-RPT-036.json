@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-036",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "% of Present Days formula",
+  "preconditions": "Rows with known Present and Working Days\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. For 3 employees compute Present ÷ Total Working Days ×100.\n2. Compare with % of Present Days.",
+  "expected": "Equal to two decimals (e.g. 4 ÷ 7 = 57.14 %, 1 ÷ 5 = 20 %); record any mismatch (unverified — OI-734)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

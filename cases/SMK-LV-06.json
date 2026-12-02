@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-06",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "Leave starting on a holiday or weekend is refused",
+  "preconditions": "E1 on Apply Leave. A weekend day (or holiday) in the near future",
+  "steps": "1. Start Date = End Date = that weekend day / holiday.\n2. Click Submit.",
+  "expected": "\"Cannot apply leave on holidays\". Not submitted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

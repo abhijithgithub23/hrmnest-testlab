@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-112",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Holidays counting and a day that is weekend and holiday",
+  "preconditions": "Branch Holiday Policy (ORG-P-12) holiday on a weekday and one on a Saturday\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-112\": Holidays Count after 1, Weekends Don't Count.\n2. Apply a 3-day leave over the weekday holiday.\n3. Apply over the Saturday holiday.",
+  "expected": "Weekday holiday charged (leave > 1). Saturday that is also a holiday counts because one setting says Count (intended); currently not counted (OI-268): record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

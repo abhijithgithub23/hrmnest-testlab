@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-096",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Cannot be taken together with",
+  "preconditions": "US3; QA Auto type A \"cannot be taken together with\" type B\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply B Mon.\n2. Apply A Tue (touching).\n3. Apply A next Mon after B on Fri (weekend gap).\n4. Apply A, then B adjacent.",
+  "expected": "2 and 3 refused \"Cannot apply alongside some leaves\" (intended \"This leave cannot be taken together with B.\"). 4 accepted: rule is one-way (3.9.3 differed, E2-C4-10)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

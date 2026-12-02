@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-076",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Working hour is the expected-hours base; edit re-bases cutoffs from next midnight",
+  "preconditions": "Your organisation; QA WH \"QA Auto WH LRN 2h\" 12:00–14:00 assigned only to the Run-as employee; Attendance Policy 100 / 50\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. The Run-as employee works 1 h 10 m.\n2. Run midnight evaluation (time-zone move).\n3. Edit the WH to 12:00–16:00 the same day; next day the employee works 2 h 10 m; run midnight.",
+  "expected": "Day 1: Full ≥ 2 h, Half ≥ 1 h → Half Day (ORG-BR-031, ORG-BR-058). After the edit the cutoffs become Full ≥ 4 h / Half ≥ 2 h from the next midnight evaluation, including the day of the edit → day 2 Half Day (ORG-BR-032). Absence goes to Leave › Unapproved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

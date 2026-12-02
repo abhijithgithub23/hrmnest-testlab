@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-065",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Large files finish with a result",
+  "preconditions": "CSV of ~2,400 and ~5,900 rows\nData: needs yes: bulk rows touching non-QA employees\nServers: US13, US3",
+  "steps": "1. Upload each.\n2. Wait up to 5 min.",
+  "expected": "Each returns a result (toast + panel); no hang; no \"Something went wrong\". Currently never returns (E2-ATT-06) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

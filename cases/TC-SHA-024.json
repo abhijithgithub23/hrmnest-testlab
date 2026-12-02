@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-024",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Shift ending exactly at 00:00 has length 12 h",
+  "preconditions": "None.\nData: QA Noon-Mid (QANM) 12:00–00:00, break 0, the IST branch, 1 spot each day. 12:00 IST = 06:30 UTC; 00:00 IST (+1) = 18:30 UTC. Length = 00:00 − 12:00 + 24 h = 12 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QNM{random}\" in the \"Shift Code\" field\n7. Enter \"QA Noon Mid {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"12:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"00:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Enter \"QA Noon Mid {random}\" in the \"Search by Name and Press Enter\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Check that the row with \"QA Noon Mid {random}\" shows \"12:00\"\n25. Check that the row with \"QA Noon Mid {random}\" shows \"00:00\"\n26. Record the row with \"QA Noon Mid {random}\" as \"list display (same day or +1)\"\n27. Record the loaded \"shift\" data for \"QA Noon Mid {random}\" field \"start_time\" as \"stored start\"\n28. Record the loaded \"shift\" data for \"QA Noon Mid {random}\" field \"end_time\" as \"stored end\"\nFinally:\n29. Open /app/organization/shiftpolicy\n30. Wait 8 seconds\n31. Enter \"QA Noon Mid {random}\" in the \"Search by Name and Press Enter\" field\n32. Press Enter\n33. Wait 3 seconds\n34. Click the 2nd icon in the row with \"QA Noon Mid {random}\"\n35. Wait 2 seconds\n36. Click the \"Yes\" button\n37. Wait 3 seconds",
+  "expected": "1. 'Shift Added Successfully'.\n2. end − start = +12 h (end 18:30 UTC, start 06:30 UTC on the reference date). If end < start: record (RISK-01 / MON-0051 pattern).\n3. 12:00 PM–12:00 AM; same-day or '(+1)' display undefined: record; ruling CL-04.\nLength 12 h everywhere it is derived; never −12 h.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

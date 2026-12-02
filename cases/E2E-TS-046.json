@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-046",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Submit the timesheet",
+  "preconditions": "Saved draft from TS-045 (Project A has no Lead at this time)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Pencil › Submit.\n2. Open the list.\n3. Admin: Admin View › Pending Approval.",
+  "expected": "Toast \"Timesheet Submitted Successfully!\". The status is \"Pending Admin Approval\". The row is listed for the Admin with the count raised by 1. Also check that the timesheet does appear in the lists (OI-548: once reported submitted but listed nowhere). Record whether the Run-as employee's row shows Recall (TMS-BR-031).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

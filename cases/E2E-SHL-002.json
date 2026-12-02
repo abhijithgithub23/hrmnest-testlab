@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-002",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Successful login lands on the Dashboard",
+  "preconditions": "QA admin test credentials from the local test-credential file (test servers); on Production the tester types them\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Enter Username and Password.\n2. Click Login.\n3. Read the address and the page.",
+  "expected": "Session starts; Dashboard (/app/dashboard) opens with the full shell (sidebar, top bar, build number). No message.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

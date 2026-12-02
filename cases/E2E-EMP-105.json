@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-105",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T4 Shift Preferences",
+  "scenario": "Employee maximum above organisation maximum",
+  "preconditions": "Org max 72\nData: Read-only (refused)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Max\n2. \n3. Submit",
+  "expected": "Field tooltip \"Value must be at most 72\" (Production: \"Value must be less than or equal to 72.\") and nothing sent; if sent: toast \"Error — Maximum contract hours cannot exceed organization maximum contract hours\", not stored",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

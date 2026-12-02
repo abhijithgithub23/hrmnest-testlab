@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AT-006",
+  "module": "Attendance",
+  "feature": "Today",
+  "scenario": "Today's Attendance lists today's punches",
+  "preconditions": "Someone checked in\nData: -",
+  "steps": "1. Attendance > Today's Attendance",
+  "expected": "'Total Checked In : N'; columns Employee ID, Name, Check in, Check out, Hours",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

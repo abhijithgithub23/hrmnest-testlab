@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-028",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest D-35: Carry Forward ignores %, Count, Max; carries whole balance",
+  "preconditions": "Data: needs yes: time travel to reset\nServers: US3\nSource: D-35, OUR-BR-109 (ADO 9959)\nStatus when written: Raised 9959",
+  "steps": "1. CF 50 % / Count 5 on QA policy\n2. Reach reset",
+  "expected": "Only configured portion carried",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

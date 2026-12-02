@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-003",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Empty state when no shifts",
+  "preconditions": "QA Auto org with no shifts (fresh org)\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Open Organization › Shifts.",
+  "expected": "Table area shows \"No shifts added yet. How about we create a new one?\"; Create Shift still enabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

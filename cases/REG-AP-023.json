@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-023",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Unapproved records show policy fields in Leave Status",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-AP-30",
+  "steps": "1. Admin View › Unapproved\n2. Open one of each kind",
+  "expected": "0.5 for half, 1 for absent/no punch; counts match API",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

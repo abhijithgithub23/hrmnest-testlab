@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-008",
+  "module": "Re-checks of open findings",
+  "feature": "Holiday check-in rule",
+  "scenario": "Re-check MON-0039: holiday check-in rule uses the UTC date on a fixed-offset branch",
+  "preconditions": "The PST employee is Fixed and not rostered. Between 16:00 and 24:00 PST the UTC date is the next day. All switches OFF.\nData: the PST employee, D = a working day (PST). Read at 22:00 PST D = 11:30 IST D+1 = 06:00 UTC D+1. Holiday H1 “QA PST Holiday Today” on D; holiday H2 “QA PST Holiday UTC” on D+1; both the PST branch.",
+  "steps": "1. Admin: Organization › Holiday Policy › Company › Add H1 (D, the PST branch).\n2. Employee at 22:00 PST: Attendance › Check-In; wait ≥ 8 s; read the header and the Check In button.\n3. Admin: delete H1; add H2 (D+1, the PST branch).\n4. Employee: reload Check-In; wait ≥ 8 s; read the button.\n5. Admin: delete H2.",
+  "expected": "1. “Holiday Policy Added Successfully”.\n2. Header “Thursday, December 3rd”; Check In disabled (Fixed unrostered on a holiday, checklist 5.7).\n3. Deleted / added successfully.\n4. Check In enabled (D+1 is tomorrow in the branch clock).\n5. “Holiday Policy Deleted Successfully”.\nThe holiday rule follows the branch date, not the UTC date.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the PST branch's fixed −08:00 late in the branch evening, when the UTC date is already the next day (MON-0039). The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

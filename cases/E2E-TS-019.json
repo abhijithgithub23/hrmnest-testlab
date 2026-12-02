@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-019",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-T2 Members",
+  "scenario": "Delete a member",
+  "preconditions": "Project B with the Run-as employee as its only member; no timesheets on Project B\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Project B › Members › delete icon on the Run-as employee's row.\n2. Read the confirmation and confirm.\n3. Check Details and the Projects list.\n4. As the Run-as employee, open + Timesheet for a week covered only by Project B.",
+  "expected": "A confirmation appears (record the text and message, OI-545). The row is removed, \"0 Total\" is shown, and Employee Count drops by 1 on Details and the list. The Project B row is no longer offered to the Run-as employee; if they have no other project in that week, \"No active projects assigned for this period.\" is shown.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

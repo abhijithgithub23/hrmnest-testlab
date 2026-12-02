@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-024",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Probation Transition Alert",
+  "preconditions": "QA employee whose Confirmation Date is in the current year\nData: Read-only\nServers: US3",
+  "steps": "1. Ledger for that employee, current year.\n2. Generate.",
+  "expected": "Banner \"Probation Transition Alert\": \"This employee's confirmation date falls within the selected period (on <date>). Leave accruals and restrictions before this date may differ.\" Table still shown.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

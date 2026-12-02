@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-001",
+  "module": "ATS",
+  "feature": "ATS-P-01 Jobs",
+  "scenario": "Jobs page layout, help text and empty state",
+  "preconditions": "Admin in the QA Auto organisation\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open ATS › Jobs (/app/ATS/jobs).\n2. Point at ⓘ.\n3. Open a tab with no jobs.",
+  "expected": "Title Jobs with ⓘ \"Create, manage, and track job postings and openings\". Add Job button. Tabs Active, Paused, Expired, Pending. Columns Job ID, Title, Priority, Opening Date, Closing Date, Status. An empty tab shows \"No data found!\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

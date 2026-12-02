@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-013",
+  "module": "Login",
+  "feature": "Login / Session › Defect / finding retests",
+  "scenario": "After switching tenant every call uses the new tenant (MON-0047)",
+  "preconditions": "Data: Read-only (two QA tenant logins)\nServers: US13\nSource: MON-0047\nStatus when written: Open (3.7.16)",
+  "steps": "1. Log in QA tenant A, log out, log in QA tenant B in same browser\n2. Watch network",
+  "expected": "Every call uses tenant B from the first request",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

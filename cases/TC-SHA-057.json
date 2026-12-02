@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-057",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Two shifts 3 h apart on one day are prevented",
+  "preconditions": "The Variable employee has the IST evening shift 14:00–16:00 on the Variable one-shift day.\nData: the IST morning shift 09:00–11:00 + the IST evening shift 14:00–16:00 on the one-shift day. Gap = 14:00 − 11:00 = 3 h.",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:Fixed employee}\" is offered for the \"{data:IST morning shift}\" shift on \"{data:Variable one-shift day}\"\n3. Check that \"{data:Variable employee}\" is not offered for the \"{data:IST morning shift}\" shift on \"{data:Variable one-shift day}\"",
+  "expected": "1. 'Allocation Added Successfully'.\n2. List loads.\n3. The Variable employee not offered (or refused with a message). Record any message; ruling CL-15.\n3 h gap prevented.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

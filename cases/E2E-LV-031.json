@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-031",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Action set by status and date; Rejected/Cancelled final",
+  "preconditions": "QA records: Approved future, Approved past, LOP future, Rejected, Cancelled\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open each record (change the filter).\n2. Note the buttons.\n3. On Rejected, read the details.",
+  "expected": "Approved / LOP future: Cancel only. Approved past: no Cancel, only close and View Calendar (intended Cancel — E2E-LV-032). Rejected: Reason for Rejection shown, read-only. Cancelled: read-only. Loss of Pay never offered on Approved / Rejected / Cancelled. No transition out of Rejected or Cancelled (finality Unverified, OI-417)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

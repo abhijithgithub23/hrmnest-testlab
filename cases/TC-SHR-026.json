@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-026",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – new joiner",
+  "scenario": "New joiner's generated shifts and own Shift Calendar",
+  "preconditions": "TC-SHR-014, TC-SHR-015 done (QA RotaJoiner from S+14 Day 3, end S+17). TC-SHR-020 and TC-SHR-022 already run. The UK early shift's Thursday spots back to 2 and RotaJoiner's S+17 manual allocation deleted (TC-SHR-021). The Run-as employee has a UK early row on S+14 only in S+14 to S+20. Run before S+14.\nData: Pattern QA Test rota; From S+14 To S+20. QA RotaJoiner login (temp-mail inbox; tester types it). The UK early shift 09:00–17:00 on the UK branch = 14:30–22:30 IST.",
+  "steps": "1. Generate Rota; Pattern QA Test rota; S+14 to S+20; Preview.\n2. Click Generate.\n3. Shifts › Shift Calendar (admin); the weeks containing S+14 to S+20; read the RotaJoiner and Run-as employee rows.\n4. In the second browser the tester logs in as QA RotaJoiner; Shifts › Shift Calendar (own view), that month.\n5. In the same view, look for other employees' shifts.",
+  "expected": "1. RotaJoiner S+15, S+16 UK early; the Run-as employee S+14 'Already has a shift', S+15, S+17, S+18 UK early. 'To add: 5, Skipped: 1, Over spots: 0' (S+15 2 of 2).\n2. '5 shifts added to the roster'.\n3. RotaJoiner: the UK early shift 09:00 AM–05:00 PM on S+15 and S+16 only; Off Duty on S+14, S+17, S+18, S+19, S+20. The Run-as employee: UK early on S+14, S+15, S+17, S+18.\n4. Own calendar shows the UK early shift 09:00 AM–05:00 PM on S+15 and S+16; no shifts on S+17 to S+20.\n5. Only the joiner's own shifts are shown (no other staff).\n5 shifts added; the new joiner sees exactly S+15 and S+16 in their own calendar.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or preview lines; it generates assignments set up by TC-SHR-014/015/021 for QA RotaJoiner (temp-mail employee with no saved login), with dates that had to be before 7-Dec, and reads named days in the week grid (unnamed week arrow",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-117",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Terminate with a future date (WF-32)",
+  "preconditions": "\"QA Auto Notice\" enabled\nData: needs yes: termination\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Terminate, Reason \"Resigned – Self\", Termination Date +10 days, Notes \"QA Auto Leaving Note\".\n2. Submit.\n3. Reopen Separation.\n4. Check lists",
+  "expected": "\"Success – Employee moved to On Notice Period\"; status on_notice_period; tab shows saved values and third option Activate Employee; Notes saved as \"qa auto leaving note\" (lower case); Notice Period card with Separation Date; removed from Active; record any assigned-asset warning (DEP-386)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

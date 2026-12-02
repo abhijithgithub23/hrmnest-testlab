@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-059",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W2 Step 2: Preview",
+  "scenario": "Preview with Strict 100 / 50; Back keeps values; Cancel",
+  "preconditions": "Step 1: name, Strict, 100/50\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Next.\n2. Read every value.\n3. Click Back, check values, Next.\n4. Click Cancel; check list.",
+  "expected": "Back arrow + title Preview; \"Attendance Calculation Preview\"; Expected Working Hours \"Based on Schedule\"; Full-Day 100 %, Half-Day 50 %; Calculation Method Strict; \"Grace Period: None\"; rule table ≥ 100 % Full Day Present · 50 % – < 100 % Half Day · < 50 % Full Day Absence; Example Expected 09:00:00, Actual 08:30:00, Shortfall 00:30:00, Result Half Day with sentence \"Under the strict calculation method (with no buffer or grace period applied), the employee worked 08:30:00 out of 09:00:00 expected hours (94.4%). This falls in the 50% - < 100% range, resulting in Half Day.\"; Back keeps all values; Cancel closes, nothing saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

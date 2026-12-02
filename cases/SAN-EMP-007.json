@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-007",
+  "module": "Employee Profile",
+  "feature": "Add - dates",
+  "scenario": "Confirmation before Join; probation derived",
+  "preconditions": "Admin\nData: Join 15/10, Confirmation 01/10",
+  "steps": "1. Pick dates",
+  "expected": "Expected reject or picker blocks; Probation shows Confirmation-Join days (read-only, '14 days' observed)",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

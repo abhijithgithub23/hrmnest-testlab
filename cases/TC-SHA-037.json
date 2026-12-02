@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-037",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Legacy shifts unchanged after the deploy",
+  "preconditions": "Read only; never edit legacy shifts.\nData: the existing (non-QA) shifts created before the deploy, with their times and Spots noted before the deploy.",
+  "steps": "1. Organization › Shifts: read times and Spots of each existing (non-QA) shift.",
+  "expected": "1. Each existing (non-QA) shift shows the same times and Spots as noted before the deploy.\nLegacy shifts identical to before.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It compares the legacy shifts (Hshift, Mshift, Pshift, V shift) with their times and Spots noted before the deploy; they exist only in one organisation (history), so it cannot run for other testers.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

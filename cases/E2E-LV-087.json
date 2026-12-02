@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-087",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Exceed Leave Balance = Allow",
+  "preconditions": "Type at default (Allow); balance 6\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Apply 8 days.\n2. Read Remaining Leave and Leave Balance.",
+  "expected": "Accepted silently; balance −2",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

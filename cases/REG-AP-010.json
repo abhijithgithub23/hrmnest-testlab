@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-010",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Pairs are summed before comparing",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-AP-17",
+  "steps": "1. Upload two 2400 s pairs on D\n2. Read after close",
+  "expected": "4800 ≥ 4620 → Full; both pairs kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

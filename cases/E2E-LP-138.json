@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-138",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Birth Month credits",
+  "preconditions": "Employee with DOB in October, joined in August; employee without DOB\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Yearly Day 1 Month Birth Month, prorated by months.\n2. Ledgers.",
+  "expected": "Credit in October; proration counts to the next birth month; no DOB → nothing, no fallback. Currently joining month used (OI-256): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-076",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M2 + Add New",
+  "scenario": "Inline master validation",
+  "preconditions": "Add New form open\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Save empty.\n2. Save a duplicate name",
+  "expected": "Same validations and messages as the B1 form; employee form values not lost",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

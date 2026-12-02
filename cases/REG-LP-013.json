@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-013",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Validation message on every step",
+  "preconditions": "Data: Read-only (no save)\nSource: CL §1 Builder (8) (D-33, BUG-06)",
+  "steps": "1. Leave a required field blank on each step\n2. Click Next",
+  "expected": "A visible message every time; no silent block",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

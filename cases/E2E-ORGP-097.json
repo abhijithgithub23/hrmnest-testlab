@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-097",
+  "module": "Organization › Tags",
+  "feature": "ORG-P-14-M1 Add Tag",
+  "scenario": "Add Tag form; empty Add; Cancel",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add Tag.\n2. Check fields.\n3. Click Add empty.\n4. Cancel.",
+  "expected": "Name *, Description * with counter \"0/20\", Code *; empty Add outlines all three red, nothing saved; Cancel closes",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-007",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – cycle length",
+  "scenario": "Maximum cycle of 56 days",
+  "preconditions": "None. This pattern is reused by TC-SHR-013.\nData: Name 'QA Cycle56'; Cycle Length 56; Day 1 = QAE; Days 2–56 = Off.",
+  "steps": "1. Patterns › Add; Name 'QA Cycle56'; Cycle Length 56.\n2. Count the day selects (scroll the dialog).\n3. Set Day 1 = QAE; leave Days 2–56 Off.\n4. Click Save; read the list row.",
+  "expected": "1. Value stays 56.\n2. 56 day selects (Day 1 … Day 56).\n3. Counter 'Working days in the cycle: 1 / 56'.\n4. 'Rotation pattern added'; row shows 56 days and 0 employees.\nA 56-day cycle saves and shows 56 days, '1 / 56'.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener, the Cycle Length (days) field, the Day 1…Day 56 selects (which the run would also have to count), the save button or a pattern delete control.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:50:26"
+}

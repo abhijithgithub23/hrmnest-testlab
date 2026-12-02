@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-030",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M3 Add Tasks",
+  "scenario": "A Project Lead manages members and tasks",
+  "preconditions": "The Run-as employee is Project Lead of Project A\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. As the Run-as employee, open Timesheets › Projects (menu or URL).\n2. Open Project A.\n3. Tasks › add \"QA Auto Lead Task\".\n4. Open Members › Members (do not save).",
+  "expected": "Intended: the Lead can view projects, add tasks (\"Task Added Successfully\") and open Add Member (TMS-BR-007, permissions View Projects / Add Task / Add Member). Record any access refusal as a finding candidate (roles OI-540).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

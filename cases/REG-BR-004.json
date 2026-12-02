@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-004",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "New branch appears in dependent lists",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Branch",
+  "steps": "1. Create QA branch\n2. Open Attendance Policy branch list and Upload branch list",
+  "expected": "Listed and selectable (not greyed) in both",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

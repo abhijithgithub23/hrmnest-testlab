@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-087",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12-M1 Add Holiday Policy",
+  "scenario": "Add company holiday end to end",
+  "preconditions": "QA Auto branch\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Name \"QA Auto Hol\", Date D, Type Holiday, Branch QA Auto branch.\n2. Add.\n3. Check list, Dashboard, Attendance.",
+  "expected": "Toast \"Success\" \"Holiday Policy Added Successfully\"; on Company Holidays as \"QA Auto Hol (Day Mon DD YYYY)\"; Dashboard count +1 if this month; Attendance \"Holiday\" on D; leave refused on D; Attendance Policy skips D",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

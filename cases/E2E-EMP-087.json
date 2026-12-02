@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-087",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Edit Employee ID Format box",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Change the Format box.\n2. Update.\n3. Reopen and check card",
+  "expected": "Record whether the change is saved (OI-477)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

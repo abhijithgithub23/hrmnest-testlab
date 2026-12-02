@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-010",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – assign",
+  "scenario": "Assign list shows only Variable staff (the Hours-policy employee vs the Run-as employee)",
+  "preconditions": "The Hours-policy employee is Fixed on the UK branch; the Run-as employee is Variable on the UK branch (before Clean-up B).\nData: the Hours-policy employee (Fixed), the Run-as employee (Variable).",
+  "steps": "1. Rotation Patterns › Employees › Assign.\n2. Open the employee list and read every name.\n3. Close without assigning.",
+  "expected": "1. The Assign dialog opens with Pattern, Employees, Start date, Start day and End date fields.\n2. The Run-as employee is listed; the Hours-policy employee and every other Fixed employee are not listed.\n3. Nothing is assigned.\nOnly Variable staff are offered in the rota Assign list.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the rota Assign dialog (\"Assign\" in the case, \"Assign Employees\" in the senior's guide) or its Pattern, Employees, Start date, Start day and End date pickers; the case is also written for two named non-QA employees (one no longer Variable).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

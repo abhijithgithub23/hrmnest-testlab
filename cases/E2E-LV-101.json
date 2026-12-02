@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-101",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Restrictions act at application time",
+  "preconditions": "US3; the Run-as employee pending leave of 3 days; QA Auto type max 5\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Change max to\n2. \n3. Approve the pending 3-day leave.\n4. Apply a new 3-day leave.",
+  "expected": "Old pending leave approved normally; new one refused",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

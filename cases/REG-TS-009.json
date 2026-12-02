@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-009",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Recall a submitted timesheet",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 Timesheets (recall)",
+  "steps": "1. Submit\n2. Recall\n3. Edit\n4. Resubmit\n5. Approve",
+  "expected": "Back to Draft on recall; editable; final Approved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

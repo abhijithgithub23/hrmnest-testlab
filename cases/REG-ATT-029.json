@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-029",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Attendance App on a tablet records punches",
+  "preconditions": "Data: needs yes: org-wide setting (if passcode changes); device\nSource: CL §6.1 #8 (vault REG-AT-019; N93, N110)",
+  "steps": "1. Enable Attendance App\n2. Tablet check-in/out for a QA employee\n3. Read Today's",
+  "expected": "Session recorded with correct branch time",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-138",
+  "module": "Employee Profile",
+  "feature": "C3.4 / C3.5 Lifecycle end to end",
+  "scenario": "Full employee lifecycle",
+  "preconditions": "QA Auto org; temp-mail inbox\nData: needs yes: creating employee, termination, branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add \"QA Auto Life\" (auto ID).\n2. Complete Personal (DOB).\n3. Disable → check lists.\n4. Enable → check balance/roles.\n5. Terminate with today's date.\n6. Branch time-zone move past midnight.\n7. Sign in as the employee.\n8. Re-hire as new record",
+  "expected": "Add: \"Employee Added Successfully\", Active, system leave types. Disable: \"Employee moved to Disabled\", Disabled tab. Enable: Active, balance and roles unchanged. Terminate: \"Success – Employee moved to On Notice Period\", Notice Period. After midnight: Ex-Employees, Activate Employee disabled, \"Login Failed — Invalid User Credentials\". Re-hire creates a new record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-039",
+  "module": "Hours leave – applying",
+  "feature": "Days policy regression (full day)",
+  "scenario": "Days policy full-day leave still works in days next to hours policies",
+  "preconditions": "Days policy assigned to the employee with balance 5 (the IST days leave type for the Fixed employee, or the days leave type for the Hours-policy employee). No other leave on the date.\nData: the Fixed employee, the IST days leave type, Full Day on a future working day. SAN-06/07 run the same check with the Hours-policy employee on the days leave type.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Check that the \"Available Leave\" field shows \"5\"\n11. Check that \"Available Leave (hours)\" is not visible\n12. Check that \"Hours (part of the shift)\" is not visible\n13. Pick the date \"{workday+11}\" in the 1st \"Pick a Date\" field\n14. Pick the date \"{workday+11}\" in the 2nd \"Pick a Date\" field\n15. Wait 3 seconds\n16. Check that \"Full Day\" is visible\n17. Check that \"First Half\" is visible\n18. Check that \"Second Half\" is visible\n19. Click the \"Full Day\" text\n20. Wait 2 seconds\n21. Check that the \"Number of Leaves\" field shows \"1\"\n22. Check that the \"Remaining Leave\" field shows \"4\"\n23. Enter \"QA LVA-039 days {random}\" in the \"Reason\" field\n24. Click the \"Submit\" button\n25. Check that \"Leave submitted\" is visible\n26. Check that \"on behalf of {data:Fixed employee}\" is visible\n27. Wait 5 seconds\n28. Open /app/leave/leavestatus\n29. Wait 8 seconds\n30. Click the \"Switch to Admin View\" button\n31. Wait 3 seconds\n32. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n33. Press Enter\n34. Wait 5 seconds\n35. Check that the row with \"{workday+11:text}\" shows \"Pending\"\n36. Click the \"{workday+11:text}\" text\n37. Wait 3 seconds\n38. Click the \"Approve\" button\n39. Wait 2 seconds\n40. Check that \"Approve Leave Request\" is visible\n41. Click the \"Approve\" button\n42. Check that \"Approved Successfully\" is visible\n43. Wait 5 seconds\n44. Open /app/leave/leavebalance\n45. Wait 8 seconds\n46. Click the \"Switch to Admin View\" button\n47. Wait 3 seconds\n48. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n49. Wait 5 seconds\n50. Check that the \"Total Leave\" of the row with \"{data:Days leave type (IST)}\" shows \"5\"\n51. Check that the \"Leaves Applied\" of the row with \"{data:Days leave type (IST)}\" shows \"1\"\n52. Check that the \"Leave Balance\" of the row with \"{data:Days leave type (IST)}\" shows \"4\"\n53. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\nFinally:\n55. Sign in as Admin\n56. Open /app/leave/leavestatus\n57. Wait 8 seconds\n58. Click the \"Switch to Admin View\" button\n59. Wait 3 seconds\n60. Show the \"Approved\" leaves in Leave Status\n61. Wait 3 seconds\n62. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n63. Press Enter\n64. Wait 5 seconds\n65. Click the \"{workday+11:text}\" text\n66. Wait 3 seconds\n67. Click the \"Cancel\" button\n68. Wait 2 seconds\n69. Click the \"Cancel\" button\n70. Check that \"Leave Cancelled Successfully\" is visible\n71. Wait 5 seconds",
+  "expected": "1. \"Available Leave\" shows 5 with no \"(hours)\"; no Hours field.\n2. Leave Duration offers Full Day / First Half / Second Half; Number of Leaves 1; Remaining Leave 4.\n3. Toast \"Leave submitted\" (and \"applied leave on behalf of …\").\n4. Row shows \"1\" Pending, then \"Leaves Approved Successfully\".\n5. The IST days leave type = 5 / 1 / 4; hours policies (the IST hours leave type 40) unchanged.\nDays leave costs 1 day and the balance goes 5 → 4; hours policies untouched.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA_extra.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

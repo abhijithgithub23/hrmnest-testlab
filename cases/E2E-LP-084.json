@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-084",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Save with required selects empty",
+  "preconditions": "Period form, defaults\nData: Read-only\nServers: US3",
+  "steps": "1. Save.",
+  "expected": "\"This field is required\" under Effective After Unit, Status, Accrual Day and Month, Reset Day and Month; no card added.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-054",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Template content matches the instructions",
+  "preconditions": "Template from E2E-ATT-053 for a range including a QA employee's pre-joining dates\nData: needs yes: file download\nServers: US13, US3",
+  "steps": "1. Open the file.\n2. Check headers, date format, Employee ID and Name values, rows.",
+  "expected": "Rows = every branch employee × every date, Check-In/Check-Out blank; pre-joining dates and disabled employees excluded. Intended: headers \"Check-In / Check-Out\", DD/MM/YY, plain IDs, single-spaced names. Currently: \"Check In / Check Out\", DD/MM/YYYY, \"Id:020\", double spaces (E2-ATT-03) — record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

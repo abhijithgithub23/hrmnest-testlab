@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-020",
+  "module": "Hours leave – applying",
+  "feature": "Part-day hours",
+  "scenario": "Part day equal to the working-hours length (0.33)",
+  "preconditions": "The weekly hours leave type 56 available. Preview only.\nData: the Hours-policy employee (14:30–14:50 the UK branch = 20:00–20:20 IST, 0.33 h); the weekly hours leave type; a future working day of the Hours-policy employee; Hours 0.33, then empty.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"01/12/2026\" in the \"Start Date\" field\n7. Pick the date \"01/12/2026\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Hours (part of the shift)\" is visible\n10. Enter \"{data:Hours-policy employee day hours}\" in the \"Leave empty for the whole shift\" field\n11. Press Tab\n12. Wait 2 seconds\n13. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n14. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"\n15. Enter \"\" in the \"Leave empty for the whole shift\" field\n16. Press Tab\n17. Wait 2 seconds\n18. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n19. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"",
+  "expected": "1. Hours field visible.\n2. 0.33; remaining 55.67 (same as Hours empty).\n3. Whole shift again: 0.33 / 55.67.\nHours = shift length gives the whole-shift cost, 0.33 h.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

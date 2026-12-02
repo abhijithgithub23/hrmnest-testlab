@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-040",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Weekend text — working days fixed per branch",
+  "preconditions": "Two employees of the QA branch, one with a personal weekend assignment different from the branch\nData: Read-only (existing assignments) / needs yes: weekend policy change\nServers: US13, US3",
+  "steps": "1. Filter a week covering both weekend patterns.",
+  "expected": "Intended (ATT-BR-023): weekend follows the branch for both employees. Currently (ATT-BR-022, E2-ATT-10): Weekend follows each employee's own assignment — record. No Unapproved for Weekend days.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

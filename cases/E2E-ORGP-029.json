@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-029",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M3 Delete Shift",
+  "scenario": "Delete an allocated QA shift — effect on allocations",
+  "preconditions": "QA shift allocated to the Run-as employee on a future date\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Trash the shift.\n2. Confirm.\n3. Open Shift Calendar / Shift History.",
+  "expected": "Either refused with a message or deleted with allocations handled consistently (record; OI-141); no orphan calendar entries",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

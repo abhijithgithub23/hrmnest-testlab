@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-026",
+  "module": "Regression – attendance",
+  "feature": "Day close",
+  "scenario": "Variable employee on an unrostered working day: 'Off day', no Unapproved leave",
+  "preconditions": "G-1. The Variable employee has roster rows within ±7 days of D but none on D; no punch and no leave on D. Shares the day with TC-RAP-025.\nData: the Variable employee (Variable, the IST branch +05:30). D = a working day (allocations exist on other days within ±7 days of D). Close at 00:00 IST on D+1.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"No attendance records found for today\" is visible\n5. Set the \"{data:IST branch}\" branch time to \"23:30\"\n6. Wait until the \"{data:IST branch}\" branch time is \"00:15\"\n7. Wait 3 minutes\n8. Sign in as Admin\n9. Open /app/attendance/status\n10. Wait 8 seconds\n11. Pick the date \"{today}\" in the \"From\" field\n12. Pick the date \"{today}\" in the \"To\" field\n13. Click the \"Select\" text\n14. Click the \"{data:Variable employee}\" option\n15. Click the \"Filter\" button\n16. Wait 5 seconds\n17. Check that the row with \"{data:Variable employee}\" shows \"Off day\"\n18. Check that the loaded \"attendance_report\" data for \"{data:Variable employee}\" does not have \"status\" \"missing_punch\"\n19. Sign in as Admin\n20. Open /app/leave/leavestatus\n21. Wait 8 seconds\n22. Click the \"Switch to Admin View\" button\n23. Wait 3 seconds\n24. Show the \"Unapproved\" leaves in Leave Status\n25. Wait 3 seconds\n26. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n27. Press Enter\n28. Wait 5 seconds\n29. Check that \"{today:text}\" is not visible",
+  "expected": "1. D shows Off Duty.\n2. No session.\n3. Label 'Off day'.\n4. No Unapproved leave for the Variable employee on D.\nUnrostered day = 'Off day' with no Unapproved leave.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

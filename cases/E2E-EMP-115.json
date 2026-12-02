@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-115",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Separation tab for an enabled employee (no submit)",
+  "preconditions": "QA Auto enabled employee\nData: Read-only (no submit)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Separation.\n2. Select Terminate Employee; open Reason; open Termination Date.\n3. Select Disable Employee",
+  "expected": "Radios Terminate Employee, Disable Employee; Terminate shows Reason*, Termination Date*, Notes*, Submit; Reason \"Contract Not Renewed\" · \"Deceased\" · \"Dismissed\" · \"Resigned – Company Requested\" · \"Resigned – Self\" · \"Retired\" · \"Laid Off\" (US13 hyphen \"-\"); picker allows past and pre-DOJ dates (current); Disable shows only Notes* and Submit",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-132",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "No supervisor: PR → HR; PR rejection final",
+  "preconditions": "QA Auto type with PR band; the Run-as employee no supervisor; QA colleague as PR\nData: needs yes: approval-level change + second QA employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Apply naming PR; PR approves; HR approves.\n2. Apply again; PR rejects with reason.\n3. Admin opens the rejected record.",
+  "expected": "1: Approved after HR. 2: Rejected, final, read-only; days returned; HR cannot approve it",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

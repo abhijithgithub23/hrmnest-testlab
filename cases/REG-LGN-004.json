@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-004",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Disabled employee cannot log in, without a hang",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 / §2 #2 (5155, 5156, 8213)",
+  "steps": "1. Disable a QA employee\n2. Tester tries that login in the second browser\n3. Time the response",
+  "expected": "Refused with a message within a few seconds; no spinner hang; re-enable restores login",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

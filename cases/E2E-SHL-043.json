@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-043",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Success and error toast patterns",
+  "preconditions": "QA Auto organisation\nData: QA writes (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. + Add Designation \"QA Auto Designation\"; save.\n2. Add \"QA Auto Designation\" again; save.",
+  "expected": "1: toast \"Success — Designation Added Successfully\" (3–10 s). 2: toast \"Error — <message>\" (currently \"Error — Name already_exists\", a raw key — intended readable text).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

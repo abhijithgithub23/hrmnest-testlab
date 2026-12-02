@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-059",
+  "module": "Asset Management",
+  "feature": "WF-50 Register, assign and return",
+  "scenario": "WF-50: Category → Vendor → Asset → Assign → Employee view → Return → counts / history / report",
+  "preconditions": "Empty QA Auto org asset masters; QA Auto Employee 1\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Category QA Auto Phones (QP/001/P).\n2. Add Vendor QA Auto Vendor\n3. \n4. Add Asset (QP-002-P).\n5. Assign to QA Auto Employee\n6. \n7. Sign in as employee, View Assets.\n8. Admin: Return with date.\n9. Check Category, Asset History, Asset Report.",
+  "expected": "Each step's toast as above; employee sees QP002P only while assigned; after return Category Total 1 / Instock 1; history: Unassigned → QA Auto Employee 1 → back in stock; Asset Report row \"In stock\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

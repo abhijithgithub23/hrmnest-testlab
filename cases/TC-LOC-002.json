@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-002",
+  "module": "Localisation and time display",
+  "feature": "Translations: Leave Report",
+  "scenario": "Arabic: hours policy column titled “(ساعات)” in the Leave Report",
+  "preconditions": "The Admin logged in. Hours and days policies as in TC-LOC-001. Restore English (en-GB) at the end.\nData: Reports › Leave Report, a month that has leave data; the weekly hours leave type, the IST hours leave type (hours); the days leave type, Casual Leave (days).",
+  "steps": "1. Sign in as Admin\n2. Switch the language to \"العربية\"\n3. Open /app/reports/leavereport\n4. Wait 8 seconds\n5. Check that \"{data:Hours leave type (weekly)} (ساعات)\" is visible\n6. Check that \"{data:Hours leave type (IST)} (ساعات)\" is visible\n7. Check that \"{data:Days leave type} (ساعات)\" is not visible\n8. Check that \"NaN\" is not visible\nFinally:\n10. Switch the language to \"English\"\n11. Open /app/reports/leavereport\n12. Wait 8 seconds\n13. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible",
+  "expected": "1. UI switches to Arabic; layout stays LTR (pre-existing, H §9, not a finding).\n2. Report loads; no error toast.\n3. “<weekly hours leave type name> (ساعات)” and “<IST hours leave type name> (ساعات)”.\n4. Days policies without a suffix; amounts readable (record whether digits are Arabic-Indic or Western), no “NaN”.\n5. English titles and digits restored.\nHours columns show “(ساعات)” in Arabic, days columns no suffix, English restored.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

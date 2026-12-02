@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-044",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Leave Status Detail reconciles; Customize Table; search, sort, pager",
+  "preconditions": "QA applications in several states incl. HR-approved future leave\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. ↗ Leave Status.\n2. Search by Name and Press Enter = the Run-as employee's name.\n3. Sort / filter each column.\n4. Customize Table: tick / untick each of Employee ID, Employee Name, Leave Type, Leave From, Leave To, Admin Status, Supervisor Status, PR Status, Department, Job Type, Branch.\n5. Page with Show.",
+  "expected": "Every application in Leave Status listed with the same dates and per-approver statuses, incl. approved future-dated leave; Employee Name shown (currently user — OI-403); Person Responsible correct; no HR status column (intended); default ticks as documented (PR Status unticked)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

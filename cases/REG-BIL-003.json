@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BIL-003",
+  "module": "Billing",
+  "feature": "Billing",
+  "scenario": "Invoice view/download opens the same invoice",
+  "preconditions": "Data: needs yes: download\nSource: Proposed P-BIL-03",
+  "steps": "1. Open one invoice\n2. Download it",
+  "expected": "Same number, date and amount",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/19-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

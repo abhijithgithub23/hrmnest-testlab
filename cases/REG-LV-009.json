@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-009",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Unapproved review actions; Not a Leave keeps attendance",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-LV-28",
+  "steps": "1. Open an engine Unapproved\n2. Read actions\n3. Take Not a Leave\n4. Read the attendance row",
+  "expected": "Four actions; record removed; attendance hours stay; Absconding toast \"Leave Approved!\" intended",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

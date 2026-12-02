@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-045",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Delete confirmation names the record",
+  "preconditions": "\"QA Auto Designation\" from SHL-043\nData: needs yes: delete (QA Auto record)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click the row delete icon.\n2. Read the dialog.\n3. Cancel.\n4. Delete again and confirm.",
+  "expected": "Dialog names the record (name / code) (SYS-BR-019); Cancel keeps the row; confirm removes it with a success toast.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

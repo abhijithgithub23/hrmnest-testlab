@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-043",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest GAP-08: one input serves Opening Balance and Max Balance",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: GAP-08\nStatus when written: Ready (usability)",
+  "steps": "1. Open entitlement fields",
+  "expected": "Separate, correctly labelled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

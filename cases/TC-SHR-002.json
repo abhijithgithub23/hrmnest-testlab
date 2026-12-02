@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-002",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – create pattern",
+  "scenario": "Create a 7-day pattern and read its preview",
+  "preconditions": "The UK early shift 09:00–17:00 (the UK branch, valid from before the pattern start S until its end date E) exists. If 'QA Test rota' already exists from an earlier run, use the name 'QA Test rota R2' and remove it afterwards (delete needs the tester's yes).\nData: Name 'QA Test rota' (or 'QA Test rota R2'); Cycle Length 7; Day 1 UK early, Day 2 UK early, Day 3 Off, Day 4 UK early, Day 5 UK early, Day 6 Off, Day 7 Off.",
+  "steps": "1. Shifts › Rotation Patterns › Patterns › Add.\n2. Type the Pattern Name and leave Cycle Length (days) at 7.\n3. Set the seven day selects to UK early, UK early, Off, UK early, UK early, Off, Off.\n4. Read the preview chips and the counter.\n5. Click Save; read the toast and the Patterns list.",
+  "expected": "1. Dialog 'Add Rotation Pattern' with Pattern Name*, Cycle Length (days)* (default 7, min 1, max 56) and one select per day.\n2. Seven day selects are drawn; each offers 'Off' plus every shift shown as code + times (e.g. the UK early shift's code + '09:00–17:00').\n3. Each select keeps the chosen value.\n4. Chips show the UK early code twice, Off, the UK early code twice, Off, Off; counter 'Working days in the cycle: 4 / 7' (4 UK early days out of 7).\n5. Toast 'Rotation pattern added'; new row with 7 days and 0 employees.\nPattern saved with preview 'Working days in the cycle: 4 / 7' and a row showing 7 days, 0 employees.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the button that opens \"Add Rotation Pattern\" (\"Add\" in the case, \"Create Pattern\" in the senior's guide), its Cycle Length (days) field, the Day 1…Day 7 selects, the save button (\"Save\" or \"Add\") or a pattern delete control to remove the QA pattern afterwards.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

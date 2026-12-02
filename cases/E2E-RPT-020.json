@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-020",
+  "module": "Reports",
+  "feature": "RPT-P-03 Attendance Report",
+  "scenario": "5 rows, no pager; ↗ lists all",
+  "preconditions": "Org with >5 employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Count rows in Monthly Attendance and Attendance Summary.\n2. Look for a pager.\n3. Click ↗.",
+  "expected": "Each table shows 5 employees, no pager; expanded view lists every employee (count = active employees)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

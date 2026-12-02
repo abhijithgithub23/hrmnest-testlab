@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-123",
+  "module": "Reports",
+  "feature": "LEV-P-05-M1 Select Month and Year",
+  "scenario": "Report period filter",
+  "preconditions": "Report open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Filter.\n2. Read defaults.\n3. Choose a month with leave › Apply.\n4. Choose an empty month and an empty year › Apply.\n5. Type abcd in Select Year; then 9999.\n6. Cancel.",
+  "expected": "Defaults current month / year; 12 months; charts and Absenteeism Rate (month label) refresh; Annual chart follows the year; empty → \"No leave data available for this month\" and \"No annual leave data available for this year\"; abcd not accepted (value unchanged); 9999 accepted; Cancel closes without change",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

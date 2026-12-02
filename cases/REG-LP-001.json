@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-001",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Leave Builder opens an existing policy and re-saves unchanged",
+  "preconditions": "Data: Read-only; needs yes: non-QA data (only if non-QA saved)\nSource: REG-LV-02",
+  "steps": "1. Open a non-QA days policy, read tabs, Close\n2. Open QA advanced policy, Save unchanged",
+  "expected": "Single entitlement form, \"No.of Leaves\", Days; QA save \"Updated successfully\", values unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

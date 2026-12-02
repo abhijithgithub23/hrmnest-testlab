@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-040",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M4 Asset QR",
+  "scenario": "QR popup content, close behaviour",
+  "preconditions": "QA003L exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. QR icon on QA003L.\n2. Read popup.\n3. Press Esc.\n4. Click outside.",
+  "expected": "Title QR Code; large QR left; right a label with small QR, \"Property of\", company logo (or text \"Company Logo\" when the org has none) and QA003L on a green strip; two Download As buttons; Esc leaves it open; click outside closes it (no X); page works without reload",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

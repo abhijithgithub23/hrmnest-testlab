@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-RES-26",
+  "module": "Organization › Leave Policy",
+  "feature": "",
+  "scenario": "Shift Calendar leave approved at once, Restrictions still apply",
+  "preconditions": "",
+  "steps": "",
+  "expected": "",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-lp-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:22:31"
+}

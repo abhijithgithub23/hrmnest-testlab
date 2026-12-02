@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-072",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift History",
+  "scenario": "Shift History for an employee with two shifts on a day",
+  "preconditions": "The Variable employee's login.\nData: a past week W in which the Variable employee had two shifts on one day (e.g. Night on two days and Morning on the second of them).",
+  "steps": "1. As the Variable employee: Shifts › Shift History, week W.\n2. Admin: own Shift History, same week.",
+  "expected": "1. Per checklist: both allocations listed. KB conflict (requests vs allocations): record; ruling needed.\n2. Record.\nBehaviour recorded for the ruling.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It reads a fixed past week of the Variable employee's two-shift day (history of one organisation) on Shift History, whose week arrows are still not on the new map; the result is \"record; ruling needed\".",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

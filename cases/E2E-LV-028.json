@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-028",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Adjacent Leave Pattern content",
+  "preconditions": "The Run-as employee has QA leaves around a target date: Approved, Pending, Rejected, Cancelled, LOP, a half day; target near a month end\nData: QA writes: your organisation / the Run-as employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Open the target's review.\n2. Read the strip day by day.",
+  "expected": "Seven consecutive days crossing the month boundary (e.g. Sun 30, Mon 31, Tue 1 … Sat 5). Reviewed day carries a short type code. Approved neighbours green, Pending orange, Rejected / Cancelled shown as No Leave, LOP green. Half day shown as a whole-day badge. All leaves of the week shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

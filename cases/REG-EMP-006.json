@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-006",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Working age min/max enforced at boundaries",
+  "preconditions": "Data: QA writes (no save at refused values)\nSource: CL §1 Employee / §6.1 #11 (vault REG-EMP-018; D-34)",
+  "steps": "1. Enter DOB giving age min−1, min, max, max+1 days around org limits",
+  "expected": "Min and max accepted; min−1 and max+1 refused with message",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

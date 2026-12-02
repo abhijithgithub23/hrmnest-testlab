@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-105",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4-T2 Exceptions",
+  "scenario": "Exceptions fields disabled when used in Applicable to",
+  "preconditions": "Step 4\nData: Read-only\nServers: US3",
+  "steps": "1. Leave Applicable to › Branch empty; open Exceptions.\n2. Fill Applicable to › Branch and Job Type; open Exceptions.\n3. Fill Exceptions › Department only; Next.",
+  "expected": "Step 1: Exceptions Branch* required and enabled. Step 2: Exceptions Branch without asterisk and disabled; Job Type disabled; no Gender / Marital Status in Exceptions; no message. Step 3: Exceptions does not make Branch required; Next proceeds.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

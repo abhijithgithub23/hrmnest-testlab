@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-038",
+  "module": "Hours leave – applying",
+  "feature": "HR applies on behalf / past dates",
+  "scenario": "HR applies on behalf for a past date (Past Days unticked)",
+  "preconditions": "The IST hours leave type: Past Days unticked; 40 available for the Fixed employee. D_p = a past the IST branch working day after its DOJ with no leave row for the Fixed employee. The Fixed employee may have day-close Unapproved leaves (e.g. from TC-LUN-002), probably on every past working day without a check-in: if no free past day exists, ask the tester whether to mark one \"Not a Leave\" first, otherwise record the overlap message.\nData: the Admin; employee (the Fixed employee) (23:00–01:00 IST); the IST hours leave type; D_p (past, after the DOJ); Hours empty.",
+  "steps": "1. Admin: Leave › Leave Status › Admin View, filter the Fixed employee; list past days that already have a leave row.\n2. Admin: Leave › Apply Leave (Admin View), Employee (the Fixed employee), the IST hours leave type; open the From date picker.\n3. Choose D_p as a single day, Hours empty; read.\n4. Submit.\n5. Admin: Leave Status › Admin View; read the row; then Cancel it (confirm).",
+  "expected": "1. Existing rows listed (e.g. a day-close Unapproved); a free D_p is identified.\n2. Past dates after the DOJ are selectable for HR (LV-RES-06).\n3. 2.00 (own hours 23:00–01:00); remaining 38.00.\n4. \"Leave submitted\" and \"applied leave on behalf of …\" (as SAN-06).\n5. Row \"<employee ID> · the IST hours leave type · 2 h · Pending\" dated D_p; after \"Leave Cancelled Successfully\" the balance is 40.\nHR can book a past date on behalf; it costs 2.00 h and is listed as \"2 h\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs a past IST working day after the Fixed employee's joining date with no leave row of hers; day-close Unapproved rows may fill past days, so the day must be found by reading her list (no placeholder names it), and freeing one needs Not a Leave on her history with the tester's say. The new day-number / month-name placeholders do not help here.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:21:05"
+}

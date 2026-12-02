@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-130",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Effective After month-end and day-count rules",
+  "preconditions": "Employees DOJ 31-Jan and DOJ D\nData: needs yes: new leave types (+ creating employee)\nServers: US3",
+  "steps": "1. Type 1 Month(s) from DOJ; employee DOJ 31 Jan.\n2. Type 90 Day(s) from DOJ.\n3. Ledger.",
+  "expected": "31 Jan + 1 month = 28 Feb (29 Feb in a leap year); DOJ + 90 days with DOJ counted as day 0; months keep the day number (5 Aug + 3 months = 5 Nov).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

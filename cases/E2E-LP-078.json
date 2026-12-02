@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-078",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3 Entitlement",
+  "scenario": "Periods may not overlap in Effective After",
+  "preconditions": "Period 1 = 0 Day(s) from Date of Joining\nData: Read-only\nServers: US3",
+  "steps": "1. Add Another: 0 Day(s) from Date of Joining; Save.\n2. Change to 6 Month(s); Save.\n3. ✕.",
+  "expected": "Same Effective After refused (message unknown, OI-237); different value (6 Month(s)) accepted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

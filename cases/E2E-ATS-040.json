@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-040",
+  "module": "ATS",
+  "feature": "ATS-P-03-M3 Customize Table",
+  "scenario": "Hide and restore a column",
+  "preconditions": "Applicants list\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Customize Table.\n2. Record the columns offered.\n3. Hide Phone Number; apply.\n4. Reload the page.\n5. Restore Phone Number.",
+  "expected": "The popup lists the selectable columns (OI-527). After applying, Phone Number is hidden. Record whether it stays hidden after the reload. After restoring, the column is back.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

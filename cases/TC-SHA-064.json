@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-064",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Fixed employee given two shifts on one day",
+  "preconditions": "The Fixed employee free on D+24.\nData: the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 on D+24 (gap 12 h), the Fixed employee.",
+  "steps": "1. Sign in as Admin\n2. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{today+24}\"\n3. Check that the last message contains \"Allocation Added Successfully\"\n4. Check that the last message contains \"on Fixed working hours\"\n5. Check that the last message contains \"{data:Fixed employee ID}\"\n6. Allocate the \"{data:IST night shift}\" shift to \"{data:Fixed employee}\" on \"{today+24}\"\n7. Check that the last message contains \"Allocation Added Successfully\"\n8. Check that the last message contains \"on Fixed working hours\"\n9. Check that the last message contains \"{data:Fixed employee ID}\"",
+  "expected": "1. 'Allocation Added Successfully' + 'Warning: These staff are on Fixed working hours, so this shift won't change their attendance. Set Shift Type to Variable to use the roster: <the Fixed employee's ID>'.\n2. Same success + warning.\n3. Both shifts on D+24 for the Fixed employee.\nBoth allocations saved with the warning each time.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

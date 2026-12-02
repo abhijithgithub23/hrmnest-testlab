@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-028",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Add Branch (all fields) and see it everywhere",
+  "preconditions": "QA Auto organisation; WH \"QA Auto WH 9-5\" exists\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Branch: Branch Name \"QA Auto Branch A\", Address, Pincode \"600001\", Time Zone \"(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi\", Country India, Contact 9000000001, City, State, all seven statutory numbers, Default Working Hours \"QA Auto WH 9-5\".\n2. Click Add.\n3. Check the list.\n4. Open the Branch picker on Add Employee, Weekend Policy, Holiday Policy, Attendance Policy, Upload Attendance, Leave Policy audience and Shift.",
+  "expected": "Toast \"Success — Branch Added Successfully\"; modal closes; new row first, No Of Employees 0 (ORG-BR-019), Contact \"+91…\"; branch offered in every picker of step 4.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

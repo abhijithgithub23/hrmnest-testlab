@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-096",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Rounding modes × units matrix",
+  "preconditions": "Employee DOJ 05-Aug-2026\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Create Yearly 8, Start of Policy, Effective Months types for the 9 mode / unit pairs (\"QA Auto LP-096-…\").\n2. Ledger first credit of each.\n3. Extra: Yearly 6 Nearest/Day; Yearly 5 Maximum/Quarter-Day; Yearly 11 Minimum/Half-Day.",
+  "expected": "Raw 3.3333 → Maximum: Day 4.0, Half 3.5, Quarter 3.5; Minimum: 3.0, 3.0, 3.25; Nearest: 3.0, 3.5, 3.25. Ties round up: Yearly 6 → 2.5 → 3.0; Yearly 5 → 2.0833 → 2.25; Yearly 11 → 4.5833 → 4.5. An employee present the whole year gets the full amount unrounded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

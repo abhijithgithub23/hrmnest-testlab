@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-010",
+  "module": "Leave",
+  "feature": "Status - admin",
+  "scenario": "Admin view, filter panel and bulk bar",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Switch to Admin View\n2. open filter",
+  "expected": "Filters: Leave Type, Leave Status (Pending, Pending from Supervisor, Approved, Rejected, Cancelled, Absconding, Unapproved, Loss of pay), Branch, Employee, dates; checkboxes + bulk Cancel/Reject/Approve. Note stuck 'Pending' chip on load",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

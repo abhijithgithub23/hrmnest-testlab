@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-057",
+  "module": "Shifts",
+  "feature": "SHF-P-07 Shift History",
+  "scenario": "WF-73 send coverage request from a leave review",
+  "preconditions": "The Run-as employee rostered on D; second QA employee eligible; the Run-as employee applies leave on D\nData: QA writes\nServers: US13",
+  "steps": "1. Admin opens Review Leave Request (Leave Status).\n2. Affected Shifts: shift · date · time; Search employees → QA employee → Send Request.\n3. QA employee: bell.\n4. Open notification.",
+  "expected": "\"Coverage request sent successfully\" → \"Request Sent · View (Request History) · Send Request Again\". Bell \"You have received a request to cover <shift> shift on <date>. Review and respond.\"; opens Shift History (?type=shift_coverage_request) on that week; row Request Type \"Admin\", Status Pending.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-history.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

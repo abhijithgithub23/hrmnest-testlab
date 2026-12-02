@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-001",
+  "module": "Reports",
+  "feature": "RPT-P-01 Employee Report",
+  "scenario": "Reports menu order and Employee Report layout",
+  "preconditions": "Admin / Owner signed in\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open sidebar Reports.\n2. Employee Report (route /app/reports/employeereport).\n3. Hover ⓘ.\n4. Read every card.",
+  "expected": "Menu: Employee Report, Asset Report, Attendance Report, Leave Report (ATS Report absent on reference org); ⓘ \"View employee analytics including headcount, distribution, diversity, and attrition\"; cards Employee Diversity, Employee Distribution, Employee Addition (month axis e.g. \"January 2025\"), Employee Headcount, Employee Attrition, Employee QR, table Employee Report Preview; each card has ↗; header icon beside the preview",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

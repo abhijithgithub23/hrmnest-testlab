@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-060",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Opening Entitlement keeps Applicable to choices",
+  "preconditions": "Wizard open\nData: Read-only\nServers: US3",
+  "steps": "1. Fill Applicable to (Gender All, marital, Branch).\n2. Open Entitlement, then Applicable to.\n3. Open Restrictions, then Applicable to.\n4. ✕.",
+  "expected": "Intended: choices kept in both round trips. Currently the Entitlement round trip clears every Applicable to selection without warning; the Restrictions round trip keeps them (OI-227).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

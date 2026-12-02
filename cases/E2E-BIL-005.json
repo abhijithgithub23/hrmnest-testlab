@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-005",
+  "module": "Billing",
+  "feature": "BIL-P-01 Overview",
+  "scenario": "Billing is per organisation",
+  "preconditions": "Admin access in QA Auto organisation and the SHL-014 organisation\nData: Read-only\nServers: US3",
+  "steps": "1. Read Overview in each.",
+  "expected": "Different subscriptions matching each organisation's headcount (BIL-BR-004, Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

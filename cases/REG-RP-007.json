@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-007",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Duplicate tag refused; rename propagates",
+  "preconditions": "Data: QA writes\nSource: Proposed P-TAG-01",
+  "steps": "1. Create duplicate QA tag\n2. Rename a used QA tag\n3. Read employee",
+  "expected": "Duplicate refused; employee shows new tag name",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

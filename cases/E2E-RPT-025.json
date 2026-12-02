@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-025",
+  "module": "Reports",
+  "feature": "RPT-P-03-T1 Daily Attendance",
+  "scenario": "Daily donut and legend reconcile with Today's Attendance and Leave",
+  "preconditions": "Today: the Run-as employee checked in; one QA employee on approved leave today; others no punch\nData: QA writes (your organisation, the Run-as employee check-in; QA leave approval)\nServers: US13, US3",
+  "steps": "1. Read Daily Attendance donut and legend (hover segments).\n2. Compare with Attendance › Today's Attendance / Attendance Status and Leave Report › Daily Leave Status for today.",
+  "expected": "Legend Unavailable / On Leave / Logged in (3.10.1+: also Off / Holiday); Logged in = employees with a check-in today; On Leave = employees on approved leave today (= Daily Leave Status count); Unavailable = the rest; total = active employees (currently chart can be empty even with a check-in — OI-731)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

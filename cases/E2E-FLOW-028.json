@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-028",
+  "module": "Business flows across modules",
+  "feature": "Assets",
+  "scenario": "Asset lifecycle: category + vendor + branch → asset → assign → employee sees it → counts → Asset report → exit warning",
+  "preconditions": "QA Auto organisation; QA employee; Asset Manager role holder\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Asset › Category: add \"QA Auto Laptop\"; Vendors: add \"QA Auto Vendor\".\n2. View Assets › Add Asset: Category, Vendor, Branch options, Asset ID series; save.\n3. Assign to the QA employee.\n4. Employee: My Assets; bell.\n5. Category list counts; Reports › Asset Report (menu placement).\n6. Start termination of the employee (stop before Submit).\n7. Sign in as Asset Manager and as Employee.",
+  "expected": "H1: \"Asset Added Successfully\" (category, same text) / \"Vendor Added Successfully\".\nH2: options from Category, Vendors, Organization branches; Asset ID from category series; \"Asset Added Successfully\".\nH3: status In-Use; Employee Id filled automatically.\nH4: employee sees own asset; no bell on assignment (intended).\nH5: category In-Use count +1; report lists the asset under Reports.\nH6: warning about assigned assets (Unverified — record).\nH7: Asset Manager reaches asset pages; Employee only own assets.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-assets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

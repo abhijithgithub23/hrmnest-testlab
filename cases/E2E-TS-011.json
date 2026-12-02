@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-011",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Project Name length boundary (50 characters)",
+  "preconditions": "Admin\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Project: Project Name = \"QA Auto \" + 42 characters (50 in total), valid other fields, Add.\n2. Repeat with 51 characters.",
+  "expected": "50 characters: the project is created (\"Project Added Successfully\"). 51 characters: typing stops at 50, or Add is refused (record the message, OI-553). No project with a 51-character name exists (TMS-VR-002).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

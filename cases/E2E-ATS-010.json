@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-010",
+  "module": "ATS",
+  "feature": "ATS-P-01-M1 Add Job",
+  "scenario": "Sub lists before and after choosing the parent",
+  "preconditions": "Add Job open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Sub Industry, Sub Department and Sub Qualification with no parent chosen.\n2. Choose Industry \"AI/ML\", Department \"IT\" and Qualification \"Graduation\".\n3. Reopen each sub list.",
+  "expected": "Before a parent is chosen, each sub list shows the parent list's values (ATS-BR-007, observed). After choosing a parent, the sub list shows that parent's sub-values (record the content).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

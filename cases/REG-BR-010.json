@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-010",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches › Defect / finding retests",
+  "scenario": "Overnight Default Working Hours on a branch warns (US3-0010)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: US3-0010\nStatus when written: Open",
+  "steps": "1. Branch → Default Working Hours = night WH\n2. Update",
+  "expected": "Warning (3.10.1 note)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

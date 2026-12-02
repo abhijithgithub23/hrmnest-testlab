@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-027",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Half-day leave approval keeps the shift for the other half (D-44, MON-0044)",
+  "preconditions": "Data: QA writes\nServers: US3, US13\nSource: D-44, MON-0044 (ADO ~6850)\nStatus when written: Open on US3; US13 PASS per dev",
+  "steps": "1. Approve half-day on a rostered QA day",
+  "expected": "Shift kept for other half (cancel-restore: N164 intended on US3; CL-21 open on US13)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

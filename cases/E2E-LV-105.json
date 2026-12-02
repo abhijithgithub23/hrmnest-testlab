@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-105",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Apply on a date with an engine Unapproved half",
+  "preconditions": "US13; engine 0.5 Unapproved (Second Half) for the Run-as employee on D\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Apply First Half / full day on D.\n2. Check Leave Status.",
+  "expected": "Accepted; the Unapproved record is replaced",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

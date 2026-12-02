@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-005",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M1 View Permissions",
+  "scenario": "View Permissions popup and catalogue",
+  "preconditions": "As RP-001\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. View Permissions on Owner.\n2. Record presentation (drawer / dialog, OI-047).\n3. Expand / collapse each group; list groups and permissions.\n4. Click Close.",
+  "expected": "Title \"Permissions\"; collapsible groups with group check box; permission check boxes ticked for held permissions; groups compared with the US3 3.9.4 catalogue (27 groups: Shift Policy … Branchwise Permissions) — record the reference-build catalogue and count (OI-045); Close closes.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

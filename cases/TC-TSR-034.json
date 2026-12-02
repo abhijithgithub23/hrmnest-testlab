@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-034",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet approval",
+  "scenario": "Reject with comment, edit and resubmit",
+  "preconditions": "The PST employee has a submitted timesheet for week W+1 (the week after W; Monday 01:00).\nData: Reject comment “QA reject test”; corrected Monday 00:45.",
+  "steps": "1. Admin (Admin View): open the week W+1 timesheet; Reject with comment “QA reject test”.\n2. Employee: open the rejected timesheet; read the comment.\n3. Change Mon to 00:45; Submit.",
+  "expected": "1. Status “Rejected”.\n2. Comment “QA reject test” visible.\n3. Status “Pending Admin Approval”; Weekly Hours 00:45.\nRejected with the comment, then Pending again with 00:45.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs a submitted timesheet with hours (per-day hour boxes not on the new map), and the Admin Reject-with-comment control (Edit Timesheet › Select › Reject + comment) is not on the new map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

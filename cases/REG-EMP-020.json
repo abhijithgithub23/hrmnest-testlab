@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-020",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Age is derived and today is not a valid DOB (D-48, D-53)",
+  "preconditions": "Data: Read-only (don't save)\nServers: US3\nSource: D-48, D-53\nStatus when written: Ready (not raised)",
+  "steps": "1. Edit QA employee: type a different Age\n2. Open DOB picker on today",
+  "expected": "Age derived/read-only; today not selectable",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

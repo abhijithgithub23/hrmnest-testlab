@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-025",
+  "module": "Regression – attendance",
+  "feature": "Day close",
+  "scenario": "Working day with no check-in gives a full-day Unapproved leave (Fixed)",
+  "preconditions": "G-1. Subject has no punch and no leave on D (plan: a working day; shares the run with TC-RAP-016).\nData: the Admin's employee record (or another Fixed employee of the Admin's branch with the tester's OK), the Admin's branch, close 04:30 IST D+1.",
+  "steps": "1. Move the Employee to the \"{data:IST branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Check that \"No attendance records found for today\" is visible\n6. Set the \"{data:IST branch}\" branch time to \"23:30\"\n7. Wait until the \"{data:IST branch}\" branch time is \"00:15\"\n8. Wait 3 minutes\n9. Sign in as Admin\n10. Open /app/attendance/status\n11. Wait 8 seconds\n12. Pick the date \"{today}\" in the \"From\" field\n13. Pick the date \"{today}\" in the \"To\" field\n14. Click the \"Select\" text\n15. Click the \"{data:Run-as employee name}\" option\n16. Click the \"Filter\" button\n17. Wait 5 seconds\n18. Record the row with \"{data:Run-as employee name}\" as \"no-punch label (3.7.14: Missing punch)\"\n19. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"policy_result\" as \"policy_result (null expected)\"\n20. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"overtime\" as \"overtime (none expected)\"\n21. Sign in as Admin\n22. Open /app/leave/leavestatus\n23. Wait 8 seconds\n24. Click the \"Switch to Admin View\" button\n25. Wait 3 seconds\n26. Show the \"Unapproved\" leaves in Leave Status\n27. Wait 3 seconds\n28. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n29. Press Enter\n30. Wait 5 seconds\n31. Check that \"{today:text}\" is visible\n32. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"1\"",
+  "expected": "1. No session on D.\n2. Label as on 3.7.14 for a no-punch day ('Missing punch' was shown for such days in earlier runs on both the old and the new backend); any other label: record.\n3. One full-day Unapproved leave for the subject on D (1 day).\n4. policy_result null (no punches); no overtime.\nOne full-day Unapproved leave for the no-show day, as on 3.7.14.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

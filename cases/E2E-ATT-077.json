@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-077",
+  "module": "Attendance",
+  "feature": "Attendance workflows",
+  "scenario": "WF-60 full self check-in day end to end",
+  "preconditions": "The Run-as employee Remote ON\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Check In / Check Out twice.\n2. Admin: Today's Attendance.\n3. Attendance Status today.\n4. After midnight: Attendance Status, Attendance Report, Timesheets.",
+  "expected": "Toasts ATT-MSG-001/002; Today's Attendance counter + HH:MM; status Updating then HH:MM = sum of sessions; report and timesheet consistent.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-midnight.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

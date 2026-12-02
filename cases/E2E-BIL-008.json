@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-008",
+  "module": "Billing",
+  "feature": "BIL-P-01-M1 Change Plan",
+  "scenario": "Licence counter, Select Basic and Contact Us",
+  "preconditions": "QA Auto organisation, Business plan\nData: needs yes: subscription change / message to vendor (QA Auto organisation)\nServers: US3",
+  "steps": "1. Click + once; read the effect; close X.\n2. Select on Basic; stop at any payment form.\n3. Contact Us.\n4. Restore the plan.",
+  "expected": "Record results (OI-092). Intended: plan / licences change reflected on Overview; Business features (Roles and Permissions, Asset Management, Advanced Leave Builder) unavailable on Basic (BIL-BR-007, Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

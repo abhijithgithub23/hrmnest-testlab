@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-011",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Attendance policy shortfall",
+  "scenario": "Ordinary working day with short hours still gets the shortfall leave",
+  "preconditions": "Auto OFF. The QA night attendance policy (IST branch) active (Strict 100/50). The IST morning shift 09:00–11:00 allocated to the Variable employee on run day D.\nData: the Variable employee; run day D; check-in 09:00, check-out 09:30 IST; 1800 of 7200 s = 25 %.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Check that \"{data:Attendance policy}\" is visible\n5. Sign in as Admin\n6. Open /app/organization/generalinfo\n7. Wait 8 seconds\n8. Check that the \"Enable night shifts\" box is unticked\n9. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n10. Check that the \"Check out automatically at shift end\" box is unticked\n11. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n12. Check that the last message contains \"Allocation\"\n13. Set the \"{data:IST branch}\" branch time to \"09:05\"\n14. Sign in as \"{data:Variable employee}\"\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"You have successfully checked in\" is visible\n19. Check that \"Currently Active\" is visible\n20. Wait 1 minutes\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible\n23. Set the \"{data:IST branch}\" branch time to \"23:45\"\n24. Wait 30 minutes\n25. Sign in as Admin\n26. Open /app/leave/leavestatus\n27. Wait 8 seconds\n28. Click the \"Switch to Admin View\" button\n29. Wait 3 seconds\n30. Show the \"Unapproved\" leaves in Leave Status\n31. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n32. Press Enter\n33. Wait 5 seconds\n34. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. Both toasts; session 00:30:00.\n2. One Unapproved for D from the policy (25 % < 50 % → Full Day Absence).\n3. status checked_in; hours 1800 s; policy_result full_day_absent; shortfall_time 7200 − 1800 = 5400 s. The worked-day-off skip must not apply.\nShortfall leave raised as before the release.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

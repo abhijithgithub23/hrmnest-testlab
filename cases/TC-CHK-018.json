@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-018",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Unrostered Fixed employee on a weekend is blocked",
+  "preconditions": "“QA Weekend” (Sat, Sun) on the IST branch. The Fixed employee Fixed, no allocation on a coming Saturday S. Night OFF, no open session.\nData: the Fixed employee, Saturday S, 22:50 IST (10 min before her own 23:00 start).",
+  "steps": "1. Employee at 22:50 IST on Saturday S: open Attendance › Check In.",
+  "expected": "1. Check In disabled.\nUnrostered Fixed staff cannot check in on a weekend.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Same as TC-CHK-017: today can be made the weekend day of a new IST-branch policy with {today:weekday}, but the policy reaches the Fixed employee only through Edit Employee › \"Weekend Holidays\", which the new screen map does not show (set and put back of that field is not mapped).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

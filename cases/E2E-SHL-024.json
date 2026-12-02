@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-024",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Top-bar controls open their popups",
+  "preconditions": "QA admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click the megaphone.\n2. Close.\n3. Click the bell.\n4. Close.\n5. Click avatar / name / e-mail.",
+  "expected": "Megaphone opens Compose Announcement; bell (with unread badge) opens Notifications; avatar trigger (initial, name, e-mail, chevron) opens the Profile menu.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

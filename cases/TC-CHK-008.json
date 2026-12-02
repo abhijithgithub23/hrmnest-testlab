@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-008",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Early check-in minutes = 0: check-in only from the shift start",
+  "preconditions": "NF-A-08 run: General Info accepted early minutes 0 with Block early ON. The IST morning shift on D for the Variable employee.\nData: the Variable employee, the IST morning shift 09:00 IST (branch = IST). Tries 08:59 IST and 09:00 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n8. Wait 1 seconds\n9. Check that \"Early check-in before shift start (minutes)\" is visible\n10. Enter \"0\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Set the \"{data:UK branch}\" branch time to \"22:30\"\n14. Sign in as Employee\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"Your shift starts at 23:00. You can check in from 23:00.\" is visible\n19. Wait 8 seconds\n20. Check that \"Currently Active\" is not visible\n21. Set the \"{data:UK branch}\" branch time to \"23:20\"\n22. Sign in as Employee\n23. Open /app/attendance/checkin\n24. Wait 8 seconds\n25. Click the \"Check In\" button\n26. Check that \"You have successfully checked in\" is visible\n27. Check that \"Currently Active\" is visible\n28. Sign in as Admin\n29. Open /app/organization/generalinfo\n30. Wait 8 seconds\n31. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n32. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n33. Wait 1 seconds\n34. Check that \"Early check-in before shift start (minutes)\" is not visible\n35. Click the \"Update\" button\n36. Check that \"Successfully updated\" is visible\nFinally:\n37. Sign in as Employee\n38. Open /app/attendance/checkin\n39. Wait 8 seconds\n40. Click the \"Check Out\" button\n41. Check that \"You have successfully checked out\" is visible\n42. Sign in as Admin\n43. Open /app/organization/generalinfo\n44. Wait 8 seconds\n45. Check that \"Early check-in before shift start (minutes)\" is not visible\n46. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. 0 is saved and shown after reload. If 0 is refused, mark this case Not Applicable and record the message (CL-09).\n2. Refused: “Your shift starts at 09:00. You can check in from 09:00.”\n3. Accepted: “You have successfully checked in” (MON-0037 may refuse on +05:30 – record).\nWith 0 early minutes, check-in opens exactly at shift start.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

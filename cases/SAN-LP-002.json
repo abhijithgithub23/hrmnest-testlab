@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LP-002",
+  "module": "Organization › Leave Policy",
+  "feature": "Builder (Basic)",
+  "scenario": "Create a basic leave type",
+  "preconditions": "Admin\nData: Name 'Comp Off', No of Leaves 3, Expiry 31/12/2026, Code CO, Description, Visible Yes, Allow Half Day on, Gender All, Marital All, Branch All",
+  "steps": "1. Leave Builder\n2. fill Basic\n3. Add",
+  "expected": "Type listed with 3; appears in Leave Balance for matching employees",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-043",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Add Task, Select Task options, and only past days are open",
+  "preconditions": "Grid of TS-042 open\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Click Add Task.\n2. Open Select Task.\n3. Choose \"QA Auto Task 1\".\n4. Try every day box.",
+  "expected": "A task row with Select Task appears. It lists the Project A tasks (TA001 QA Auto Task 1, TA002, TA003 …). After choosing a task, 7 day boxes appear. Boxes for past days, including a past Saturday or Sunday, are enabled; today and future days are disabled (TMS-BR-009, TMS-VR-008).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

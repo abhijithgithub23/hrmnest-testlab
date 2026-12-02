@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-045",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Employee view",
+  "scenario": "Employee sees the Unapproved leave and HR's decision, with no review actions",
+  "preconditions": "The Variable employee's Unapproved from TC-LUN-004 exists (before TC-LUN-037); the Fixed employee's Unapproved from TC-LUN-002 exists (before TC-LUN-035). Employee logins by the tester.\nData: the Variable employee and the Fixed employee; the days of those Unapproved leaves.",
+  "steps": "1. The Variable employee opens Leave › Leave Status (own) and the Unapproved row.\n2. She looks for “Switch to Admin View” and any review buttons.\n3. After HR approves with the IST hours leave type (TC-LUN-037): she re-opens Leave Status, Leave Balance and the Dashboard.\n4. The Fixed employee opens own Leave Status after HR's Not a Leave (TC-LUN-035).",
+  "expected": "1. Row <its date> · 1 · Unapproved; the review panel is read-only (close only).\n2. No admin toggle (Ruling Q-29); no Not a Leave, Approve, LOP or Absconding (RTM-LV REQ-070, BR-6).\n3. Row Approved · “2 h”; “<IST hours leave type name> (hours)” Balance 38; dashboard Remaining Leave “<days> · 38 h” (days shown separately, not summed).\n4. Record what she sees (row gone, or a Not a Leave / cancelled label); no balance change.\nEmployee can see but not act on her Unapproved leave, and sees HR's outcome.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Step 4 reads the Fixed employee's own Leave Status after HR's Not a Leave (TC-LUN-035), which stays manual (ruling and times needed). Steps 1–3 also depend on the employee's own Leave Status (no status filter, 10 rows per page, sort order not mapped), so the day's row cannot be targeted reliably among her many day-close Unapproved rows.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

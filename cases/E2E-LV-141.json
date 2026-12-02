@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-141",
+  "module": "Leave",
+  "feature": "C4.5.2 WF-02 Unapproved leave generation",
+  "scenario": "Engine skips days with any leave record; weekends",
+  "preconditions": "The Run-as employee cancelled leave on D5 with no punches; weekend days; QA employee without weekend policy\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Run midnight over D5 and a weekend.",
+  "expected": "No Unapproved for D5 (even cancelled leave); none on weekend for weekend-policy holders; Sundays flagged for an employee without a weekend policy (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

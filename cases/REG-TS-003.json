@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-003",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "In Office hours = attendance hours",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-TS-12",
+  "steps": "1. After close open week\n2. Compare Fri In Office with Status",
+  "expected": "Equal (00:20)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

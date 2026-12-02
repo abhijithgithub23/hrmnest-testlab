@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-032",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "HR review – queue",
+  "scenario": "Forgotten check-out leaves appear in HR's Unapproved list",
+  "preconditions": "The day closes of TC-LUN-002 and TC-LUN-004 ran (the Fixed employee and the Variable employee forgotten overnight check-outs on day D).\nData: Date D; the Fixed employee, the Variable employee; rows of other employees on D (e.g. non-QA staff) are read only.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavestatus\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Show the \"Unapproved\" leaves in Leave Status\n7. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n8. Press Enter\n9. Wait 5 seconds\n10. Check that the row with \"{data:Overnight missing-punch day (row)}\" shows \"Unapproved\"\n11. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n12. Press Enter\n13. Wait 5 seconds\n14. Check that the row with \"{data:Overnight missing-punch day (row)}\" shows \"Unapproved\"\n15. Enter \"{data:Legacy employee}\" in the \"Search by Name\" field\n16. Press Enter\n17. Wait 5 seconds\n18. Check that the row with \"{data:Overnight missing-punch day (row)}\" shows \"Unapproved\"\n19. Enter \"{data:Hours-policy employee}\" in the \"Search by Name\" field\n20. Press Enter\n21. Wait 5 seconds\n22. Check that the row with \"{data:Overnight missing-punch day (row)}\" shows \"Unapproved\"",
+  "expected": "1. The Fixed employee · <D as the row shows it: weekday, day, month> · 1 · Unapproved; the Variable employee · <D> · 1 · Unapproved (plus any other employee with a forgotten check-out on D, 1 each); one row per employee for the day.\nEach missing-punch day appears once as a 1-day Unapproved for HR.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

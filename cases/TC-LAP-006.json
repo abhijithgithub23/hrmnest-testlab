@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-006",
+  "module": "Approved leave – status and effects",
+  "feature": "Leave on an off day",
+  "scenario": "Leave on a Variable off day counts 0 and cannot be booked",
+  "preconditions": "The Variable employee has no allocation on the Variable unrostered day; roster rows on the day before and the day after (within ±7 days). Balances the IST hours leave type 40, the IST days leave type = 5.\nData: the Variable employee; the IST hours leave type and the IST days leave type; the Variable unrostered day.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable off day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable off day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Number of Leaves (hours)\" is visible\n10. Check that the \"Number of Leaves\" field shows \"0\"\n11. Click the \"Reset\" button\n12. Open /app/leave/applyleave\n13. Wait 8 seconds\n14. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n15. Wait 3 seconds\n16. Pick the date \"{data:Variable off day}\" in the \"Start Date\" field\n17. Pick the date \"{data:Variable off day}\" in the \"End Date\" field\n18. Click the \"Full Day\" text\n19. Wait 3 seconds\n20. Check that \"Available Leave\" is visible\n21. Check that the \"Number of Leaves\" field shows \"0\"\n22. Click the \"Reset\" button",
+  "expected": "1. Number of Leaves (hours) 0 (off day, H §9); remaining 40.\n2. Number of Leaves 0; remaining 5.\n3. Refused; record the message (us3: “Cannot apply on holidays/weekends”, which does not mention off days, US3-0011). If a 0-day leave is saved, record it.\nOff day costs 0 in both units and no leave is created.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

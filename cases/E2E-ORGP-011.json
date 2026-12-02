@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-011",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Overnight shift accepted and shown on Shift Calendar",
+  "preconditions": "QA shift creation allowed; your organisation for allocation\nData: QA writes (your organisation, the Run-as employee)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Create \"QA Auto Night\" 10:00 PM → 06:00 AM, Non-Expiring.\n2. Add.\n3. In Shifts, allocate the Run-as employee for tomorrow.\n4. Open Shift Calendar.",
+  "expected": "Shift created with End Time earlier than Start Time; calendar shows \"QA Auto Night 10:00 PM – 06:00 AM\" on the start day; non-expiring shift can be allocated from its start date onward",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

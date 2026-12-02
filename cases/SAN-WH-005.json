@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WH-005",
+  "module": "Organization › Working hours",
+  "feature": "Edit",
+  "scenario": "Edit End time persists and re-bases thresholds",
+  "preconditions": "Schedule assigned to employees\nData: End 17:30",
+  "steps": "1. Edit\n2. Save\n3. Refresh",
+  "expected": "New End shown; next midnight run uses the new window (see E2E-007)",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-NTF-003",
+  "module": "Notifications",
+  "feature": "Notifications / Announcements",
+  "scenario": "Reject and cancel notify the employee",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-NTF-01",
+  "steps": "1. Reject one QA leave with reason\n2. Cancel another",
+  "expected": "Employee gets both, reason included",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/21-notifications.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

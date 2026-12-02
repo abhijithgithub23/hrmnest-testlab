@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-006",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Strict: exactly Half (2310 s)",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-AP-13",
+  "steps": "1. Upload 13:12:00–13:50:30\n2. Read after close",
+  "expected": "half_day_present (≥, N118); record if absent",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

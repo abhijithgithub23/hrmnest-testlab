@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-035",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Page layout, empty state and date-picker rules before Filter",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Attendance › Attendance Status.\n2. Hover ⓘ.\n3. Check table.\n4. Open To* without From.\n5. Open From* (check future days).\n6. Pick From, open To (check days before From).\n7. Check Filter with only From.",
+  "expected": "ⓘ \"Review and upload attendance records for employees over a selected date range\". Table \"No data found!\" before Filter. From*/To* placeholder \"Pick a Date\"; To* disabled until From is set; future dates disabled; To days before From disabled. Employee placeholder \"Select\". Filter disabled until both dates set — no red mark, no warning, no request. Upload Attendance button visible.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

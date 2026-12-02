@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-075",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3 Entitlement",
+  "scenario": "Empty Entitlement step and Next without a period",
+  "preconditions": "Wizard step 3\nData: Read-only\nServers: US3",
+  "steps": "1. Read the step.\n2. Next.",
+  "expected": "Only + Add Entitlement Period shown. Next does not advance; intended: a message says a period is required; currently nothing shown (OI-235).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

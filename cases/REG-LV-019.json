@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-019",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Leave from Shift Calendar is auto-approved but restrictions apply",
+  "preconditions": "Data: QA writes\nSource: CL §1 Leave↔Shifts (N37, LV-APP-10)",
+  "steps": "1. Apply from Shift Calendar within and breaching a restriction (e.g. notice period)",
+  "expected": "Valid one auto-approved; breaching one refused with the restriction message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

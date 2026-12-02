@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-017",
+  "module": "Timesheets",
+  "feature": "Timesheets › Defect / finding retests",
+  "scenario": "Week \"‹\" chevron shows the previous week (VX-22, ADO 10639)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: VX-22 (ADO 10639)\nStatus when written: Raised 10639",
+  "steps": "1. Click '‹' on timesheet week",
+  "expected": "Previous week shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

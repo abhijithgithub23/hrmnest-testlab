@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-094",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Prorate panel defaults, options and Submit",
+  "preconditions": "Prorate Accrual ticked\nData: Read-only\nServers: US3",
+  "steps": "1. Advanced.\n2. Read Prorate By and Round to.\n3. Open mode and unit.\n4. Untick Round to; re-tick.\n5. Set Nearest / Half-Day; Submit.\n6. Reopen Advanced.",
+  "expected": "Prorate By: No. of Effective Months (default), No. of Effective Days. Round to ticked, Maximum, Day by default; modes Nearest, Minimum, Maximum; units Day, Half-Day, Quarter-Day. Untick hides and clears both selects; re-tick restores Maximum / Day. Submit only closes the panel; reopening shows Nearest / Half-Day.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

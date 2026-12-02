@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-052",
+  "module": "Shifts",
+  "feature": "SHF-P-06 Shift Calendar",
+  "scenario": "Claim Shift marker rules",
+  "preconditions": "Manual allocation with an open spot on D; auto allocation vacancy on E\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Employee views D and E.\n2. Second QA employee claims the last spot of D.\n3. Re-view as first employee and as claimant.",
+  "expected": "Marker on D and E (manual and auto vacancies). After the last spot is claimed: grey for others, gone for the claimant. Offer scope by branch/department/designation recorded (OI-675).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

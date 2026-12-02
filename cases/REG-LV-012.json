@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-012",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Submit without a PR is not silent",
+  "preconditions": "Data: Read-only (refused)\nSource: CL §6.1 #3 (VX-19, DB-03)",
+  "steps": "1. Leave PR empty on a PR type\n2. Submit",
+  "expected": "Clear validation message; no silent failure, no record",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

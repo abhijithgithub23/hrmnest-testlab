@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-041",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-04 Session and sign-out",
+  "scenario": "Two users in one browser profile",
+  "preconditions": "Admin logged in in tab A\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Open tab B; log in as the Run-as employee.\n2. In tab A click a menu item.\n3. Reload tab A.",
+  "expected": "Tab A works until reloaded; after reload tab A shows the Run-as employee's session (second login replaced the first, SYS-BR-018).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

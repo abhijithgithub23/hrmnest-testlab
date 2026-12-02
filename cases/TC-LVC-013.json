@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-013",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy assignment",
+  "scenario": "Employee with empty gender / marital status: which empty field blocks assignment (MON-0024 vs MON-0041)",
+  "preconditions": "The IST days leave type (Basic) and the IST hours leave type (Advanced) exist: Gender All, Marital Single, the IST branch. Fresh temp-mail inbox checked against all tenants (MON-0046). Tester's yes to create the employee.\nData: New employee \"QA IST NoGender\": the IST branch, Gender empty, Marital Status empty, DOJ today, Fixed, working hours the IST night working hours (23:00–01:00).",
+  "steps": "1. Employee › Add Employee with the test data (gender and marital empty); Save.\n2. Within 1 min: Leave › Leave Balance (Admin view) for QA IST NoGender.\n3. Edit Employee › Update with no change (both still empty); read Leave Balance within 1 min.\n4. Set Marital Status = Single (gender still empty); Update; read Leave Balance within 1 min.\n5. Set Gender = Other; Update; read Leave Balance within 1 min.",
+  "expected": "1. Employee saved with empty gender and marital status (record the toast).\n2. The IST days leave type / the IST hours leave type not listed: marital is empty and the audience is Single only (audience mismatch, correct). Record any other policy listed.\n3. Still not listed (marital still empty).\n4. Marital Single + Gender All should match any gender, so the IST days leave type (5) and the IST hours leave type appear. Missing → MON-0024 confirmed (\"All\" excludes empty gender); present → the result seen in an earlier run came from the save trigger (MON-0041). Record; ruling MON-0024.\n5. \"Employee Updated Successfully\"; all the IST branch policies listed with the One Time amounts of TC-LVC-012.\nIt is recorded which empty field blocks assignment; with marital set, Gender All includes an empty gender (or MON-0024 is confirmed).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an additional login the catalog does not have: a new employee \"QA IST NoGender\" with empty gender / marital status and a fresh temp-mail inbox — people are never created by a case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

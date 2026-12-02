@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-07",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "The password is hidden and the eye icon reveals it",
+  "preconditions": "Signed out",
+  "steps": "1. Type a test value in Password.\n2. Click the eye icon.\n3. Click it again.",
+  "expected": "Masked by default, shown after step 2, masked again after step 3. *(OI-005: display defects reported on earlier builds.)*",
+  "priority": "P1",
+  "test_type": "UI",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-07",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:57"
+}

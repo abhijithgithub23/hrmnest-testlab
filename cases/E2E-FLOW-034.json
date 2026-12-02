@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-034",
+  "module": "Business flows across modules",
+  "feature": "Configuration changes ripple",
+  "scenario": "Weekend Policy per employee → attendance \"Weekend\", engine skip, leave counting, report Working Days",
+  "preconditions": "Your organisation; QA branch weekend Sunday; the Run-as employee assigned Saturday as well; QA colleague not\nData: needs yes: weekend policy on a shared branch; branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Weekend Policy: add \"QA Auto Saturday\" (branch QA); assign to the Run-as employee's Weekend Holidays.\n2. New QA employee on the branch: default Weekend Holidays.\n3. Saturday: no punches for either; midnight.\n4. Attendance Status, Unapproved list; leave across Saturday; Attendance Summary / Employee Report.",
+  "expected": "H1: \"Weekend Policy Added Successfully\".\nH2: branch policies default.\nH4: The Run-as employee \"Weekend\", no Unapproved; colleague Unapproved (per-employee effect — intended: per branch, E2-ATT-10); leave counting follows the weekend Count setting; Working Days excludes weekend (currently included, E2-RPT-01), per-employee weekend under No. of Holidays; Employee Report weekend column purpose recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-config-ripple.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

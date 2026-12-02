@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ST-001",
+  "module": "Organization › Structure",
+  "feature": "Org – Structure",
+  "scenario": "Supervisor change moves the node",
+  "preconditions": "Data: QA writes\nSource: Proposed P-ST-01",
+  "steps": "1. Change a QA employee's supervisor\n2. Reload Structure",
+  "expected": "Node under the new supervisor only; counts updated",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/09-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

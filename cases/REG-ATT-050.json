@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-050",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Upload rejects invalid times and another branch's employee (MON-0060, VX-11)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0060, VX-11\nStatus when written: Open",
+  "steps": "1. Upload 25:00/26:00 row and other-branch QA employee",
+  "expected": "Both rejected with error",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

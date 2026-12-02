@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-046",
+  "module": "Asset Management",
+  "feature": "AST-P-02-M1 Add Category",
+  "scenario": "Add a category with its series",
+  "preconditions": "Category page\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Category.\n2. Check heading Add Category, X, Cancel, Add, placeholders.\n3. Category* = QA Auto Laptops, Prefix* = QA, Format* = 001, Suffix* = L.\n4. Read Result.\n5. Add.\n6. Open Add Asset › Category.",
+  "expected": "Placeholders \"Enter Category\" / \"Enter Code\" ×3; Result previews the series and is read-only; toast \"Asset Added Successfully\" (same text as for an asset); row listed with all counts 0; QA Auto Laptops offered in Add Asset Category",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-041",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "New +01:00 branch: zone code, then switch to London",
+  "preconditions": "QA data allowed; no employees on the new branch.\nData: New branch “QA Legacy”, “(UTC+01:00) Amsterdam, Berlin…”.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 5 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"QA Legacy {random}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna\" in the \"Time Zone\" field\n10. Enter \"QA City\" in the \"City\" field\n11. Enter \"QA State\" in the \"State/Province\" field\n12. Click the \"Add\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Branch Added Successfully\"\n15. Open /app/organization/branches\n16. Wait 5 seconds\n17. Enter \"QA Legacy {random}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 3 seconds\n20. Check that the loaded \"branch\" data for \"QA Legacy {random}\" has \"time_zone\" \"+01:00\"\n21. Check that the loaded \"branch\" data for \"QA Legacy {random}\" has \"time_zone_code\" \"CET\"\n22. Record the loaded \"branch\" data for \"QA Legacy {random}\" field \"time_zone_name\" as \"zone name at +01:00\"\n23. Click the \"QA Legacy {random}\" text\n24. Wait 3 seconds\n25. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n26. Click the \"Update\" button\n27. Wait 2 seconds\n28. Check that the last message contains \"Branch Updated Successfully\"\n29. Open /app/organization/branches\n30. Wait 5 seconds\n31. Enter \"QA Legacy {random}\" in the \"Search by Name and Press Enter\" field\n32. Press Enter\n33. Wait 3 seconds\n34. Check that the loaded \"branch\" data for \"QA Legacy {random}\" has \"time_zone_name\" \"Europe/London\"\n35. Check that the loaded \"branch\" data for \"QA Legacy {random}\" has \"time_zone\" \"+00:00\"\n36. Check that the loaded \"branch\" data for \"QA Legacy {random}\" has \"time_zone_code\" \"GMT\"\n37. Click the 2nd icon in the row with \"QA Legacy {random}\"\n38. Wait 2 seconds\n39. Confirm the dialog\n40. Wait 3 seconds\n41. Open /app/organization/branches\n42. Wait 5 seconds\n43. Enter \"QA Legacy {random}\" in the \"Search by Name and Press Enter\" field\n44. Press Enter\n45. Wait 3 seconds\n46. Check that the name \"QA Legacy {random}\" is not visible\nFinally:\n47. Sign in as Admin\n48. Open /app/organization/branches\n49. Wait 5 seconds\n50. Enter \"QA Legacy {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Wait 3 seconds\n53. If the name \"QA Legacy {random}\" is visible, click the 2nd icon in the row with \"QA Legacy {random}\"\n54. Wait 2 seconds\n55. If the name \"QA Legacy {random}\" is visible, confirm the dialog\n56. Wait 3 seconds",
+  "expected": "1. “Branch Added Successfully”.\n2. +01:00; code CET expected (“WET” repeats MON-0032); record the name.\n3. “Branch Updated Successfully”.\n4. Europe/London, +00:00, GMT.\n5. Deleted after confirmation.\nThe +01:00 code matches the offset and the London switch stores Europe/London.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

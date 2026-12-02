@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-014",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Add with empty required fields",
+  "preconditions": "Add Shift open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add with all fields empty.\n2. Fill only Code and Name, Add.",
+  "expected": "No shift created; each empty required field flagged (message text to be recorded — OI-139)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

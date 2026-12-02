@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-047",
+  "module": "Reports",
+  "feature": "RPT-P-05 ATS Report",
+  "scenario": "ATS Report layout, tiles reconcile with ATS data, tabs",
+  "preconditions": "Route reachable; ATS on hold, no jobs / applicants / hires\nData: Read-only\nServers: US3, PROD-RO",
+  "steps": "1. Hover ⓘ.\n2. Read tiles and text.\n3. Click Overview, Job Analytics, Candidate Analytics, Pipeline Report, Application Trends.\n4. Compare tiles with Recruitment job / applicant lists.",
+  "expected": "ⓘ \"View applicant tracking analytics including recruitment pipeline and job performance\"; tiles Total Jobs, Total Applicants, Hire, Success Rate; with 0 jobs / applicants / hires every figure is 0 (currently 3.2 %, +0.4 %, 2.1k shown — OI-736); \"This Month … Last 90 Days\" line and Department Hiring card consistent with data; each tab opens its view (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

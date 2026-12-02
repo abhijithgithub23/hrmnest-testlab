@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-043",
+  "module": "Employee Profile",
+  "feature": "EMP-P-02 Ex-Employees",
+  "scenario": "Ex-employee cannot sign in",
+  "preconditions": "\"QA Auto Exit\" ex-employee with test password set earlier\nData: needs yes: termination (setup)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Sign out.\n2. Sign in with the ex-employee's test credentials",
+  "expected": "\"Login Failed — Invalid User Credentials\"; sign-in does not hang",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-012",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Company Logo upload, formats, size and sidebar display",
+  "preconditions": "QA Auto organisation; test images QA_Auto_logo.png (1200x300, <5 MB), .jpg, .svg, a 6 MB PNG, a .gif\nData: needs yes: organisation-wide branding\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Drag QA_Auto_logo.png onto Company Logo.\n2. Check the zone and the sidebar header at desktop width.\n3. Replace with the JPEG, then the SVG (browse).\n4. Try the 6 MB PNG and the GIF.",
+  "expected": "PNG, JPEG and SVG upload; the current file is shown with its size; the logo appears in the sidebar header at desktop width; a new image replaces the old. Over 5 MB and non-listed formats are refused (intended from the hint; record the exact message).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-NAV-02",
+  "module": "All menu pages",
+  "feature": "Added: Menu navigation",
+  "scenario": "Every Employee menu page opens without an error",
+  "preconditions": "E1 signed in",
+  "steps": "1. Click each item in the Employee sidebar.",
+  "expected": "As above, for the Employee menu. No Organization pages are reachable.",
+  "priority": "P1",
+  "test_type": "Positive / Permission",
+  "automation_ref": "tests/smoke/navigation.spec.js › SMK-NAV-02",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

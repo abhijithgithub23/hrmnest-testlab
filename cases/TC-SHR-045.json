@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-045",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Break equal to the shift length",
+  "preconditions": "None.\nData: Name 'QA Reg Brk'; Code 'QARBRK'; 10:00–11:00; break 1 h; Branch = the IST branch; 1 spot Monday.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QRB{random}\" in the \"Shift Code\" field\n7. Enter \"QA Reg Brk {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"1 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\"\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message does not contain \"Success\"\n19. Check that \"Add Shift\" is visible\n20. Press Escape\n21. Wait 2 seconds\n22. Enter \"QA Reg Brk {random}\" in the \"Search by Name and Press Enter\" field\n23. Press Enter\n24. Wait 3 seconds\n25. Check that \"QA Reg Brk {random}\" is not visible",
+  "expected": "1. Fields accepted.\n2. Refused: a break equal to the shift length is not allowed.\n3. No 'QA Reg Brk' row.\nTester ruling CL-02: the break must be shorter than the shift.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

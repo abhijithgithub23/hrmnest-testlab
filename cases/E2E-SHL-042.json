@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-042",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Master list pattern, pager and page size",
+  "preconditions": "QA Auto organisation with >10 designations (or any list >10 rows)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Designation.\n2. Read header, row icons, footer.\n3. Change Show 10 to\n4. \n5. Open another page and come back.\n6. Use the pager next page.",
+  "expected": "+ Add <Thing> top-right; trailing row-action icons (scroll horizontally if hidden on a laptop width); \"No Of Employees\" column; pager \"1 to 10 of N\" then \"11 to N of N\"; page size 25 shows more rows; after navigation it is back to 10 (SYS-BR-021).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-016",
+  "module": "Organization › Roles and Permissions",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Role changes the user's menu",
+  "preconditions": "QA Auto employee with Employee only; RP-012 / RP-014 roles\nData: QA writes (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Log in as the employee; list menu.\n2. Admin adds \"QA Auto Copy of Employee\" (View Leave Report).\n3. Employee logs in again.\n4. Admin removes the role.",
+  "expected": "Step 3: Reports › Leave Report appears (DEP-001, DEP-026); step 4 removes it (SYS-BR-009). No Billing menu without View Billing Info (DEP-023).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

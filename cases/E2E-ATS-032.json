@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-032",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Add Applicant modal: options and sources",
+  "preconditions": "One Active and one Paused QA Auto job\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Add Applicant.\n2. Read the Upload File and Upload Zip options.\n3. Under Upload File, open Applying For, add two chips, then open Referrals and Source.\n4. Close without attaching.",
+  "expected": "Upload File shows Applying For (Active jobs only, so the Paused job is absent, ATS-BR-010; the box keeps showing \"Select\" after chips are added), Referrals (all employees, DEP-394), Source (\"Linkedln\" as spelled, and \"Naukri\") and Upload Resume. There is no submit button. Nothing is created.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

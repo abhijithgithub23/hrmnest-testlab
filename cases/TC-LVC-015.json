@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-015",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy assignment",
+  "scenario": "A no-change profile save assigns every pending Advanced policy at once",
+  "preconditions": "Advanced policies saved but not yet on the employees (the IST hours leave type, the advanced days leave type, the IST hours leave type (past days)). For a re-run, create a fresh Advanced control (e.g. \"QA IST Save Ctrl\", days, One Time 1 on the run date, the IST branch) and run only after TC-LVC-014 is read.\nData: the Fixed employee saved first; the Variable employee as the unsaved control, then saved.",
+  "steps": "1. Leave › Leave Balance (Admin view), the Fixed employee: list the policies shown.\n2. Employee › the Fixed employee › Edit Employee › Update with no change.\n3. Within 20 s–1 min: Leave Balance for the Fixed employee.\n4. Control: Leave Balance for the Variable employee (not saved).\n5. Edit Employee › Update with no change for the Variable employee; Leave Balance within 1 min.",
+  "expected": "1. Only Casual 12 and the IST days leave type.\n2. \"Employee Updated Successfully\".\n3. \"<IST hours leave type> (hours)\" 40, \"<advanced days leave type>\" 6, \"<IST hours leave type (past days)> (hours)\" (amount: TC-LVC-017), plus Casual 12 and the IST days leave type.\n4. Still only Casual 12 and the IST days leave type.\n5. \"Employee Updated Successfully\"; the same three Advanced policies appear.\nA profile save assigns all matching Advanced policies within 1 min; the unsaved employee does not change.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It saves both IST QA employees' profiles; each save gives them the Advanced leave policies (MON-0041), which cannot be taken back and would change balances other cases rely on.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

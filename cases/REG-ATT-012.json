@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-012",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Full-day approved leave disables Check In (through the close)",
+  "preconditions": "Data: needs yes: midnight engine run (+T); emp login\nSource: REG-ATT-16",
+  "steps": "1. Apply + approve full day for Rig B subject\n2. Open Check-In that day",
+  "expected": "Check In disabled; balance B−1; label = leave type next day",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

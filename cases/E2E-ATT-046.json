@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-046",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Branch time zone conversion of displayed punch times",
+  "preconditions": "QA branch zone ≠ viewer zone\nData: needs yes: branch time-zone move\nServers: US13, US3",
+  "steps": "1. Note a pair's times.\n2. Move QA branch zone by +2 h.\n3. Re-filter.\n4. Restore zone.",
+  "expected": "Displayed times shift with the conversion; Hours (duration) unchanged. A zone code that disagrees with its offset (e.g. \"BST\" +06:00) must use the offset (OI-623).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

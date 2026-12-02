@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-013",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Schedule resolver",
+  "scenario": "Variable with no roster rows within ±7 days falls back to own hours",
+  "preconditions": "The Variable employee has NO roster row in the two weeks after the Variable one-shift day (keep it so; the Variable day past roster is more than 7 days after the nearest row). The IST hours leave type assigned (40 h). Read his own Working hour on View Employee first.\nData: the Variable employee, the IST hours leave type, the Variable day past roster, Hours empty, admin on behalf. If own hours = the IST night working hours 23:00–01:00: 01:00 − 23:00 + 24 h = 2 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n5. Press Enter\n6. Wait 4 seconds\n7. Click the \"{data:Variable employee}\" text\n8. Wait 8 seconds\n9. Check that the page address contains \"/viewemployee/\"\n10. Record the row with \"Working hour\" as \"own working hours\"\n11. Sign in as \"{data:Variable employee}\"\n12. Open /app/leave/applyleave\n13. Wait 8 seconds\n14. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n15. Wait 3 seconds\n16. Check that \"Available Leave (hours)\" is visible\n17. Pick the date \"{data:Variable day past roster}\" in the \"Start Date\" field\n18. Pick the date \"{data:Variable day past roster}\" in the \"End Date\" field\n19. Wait 3 seconds\n20. Check that \"Number of Leaves (hours)\" is visible\n21. Record the \"Number of Leaves\" field as \"day cost beyond the 7-day window\"\n22. Click the \"Reset\" button",
+  "expected": "1. No rows in those two weeks.\n2. 'Available Leave (hours)' 40.\n3. Hours field shown (single day).\n4. Not an off day (> 7 days from a roster row): own hours apply, e.g. 2 h for the IST night working hours. If 0: record; ref H §9 vs H §3 (contradiction 3). If no own hours: record (branch default / calendar day, CL-19).\n5. Nothing submitted.\nDay cost equals own hours (not 0) beyond the ±7-day window.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

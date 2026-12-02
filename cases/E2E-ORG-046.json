@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-046",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Job Type list: columns, Code format, pager, row actions",
+  "preconditions": "Job types exist\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Job Type.\n2. Sort by Job Type.\n3. Read the Code column.\n4. Scroll right at laptop width.",
+  "expected": "Title Job Type with ⓘ; search; Add Job Type; columns Job Type (sortable), Description, Code (\"Prefix-Format-Suffix\", e.g. CT-001-X, -678-, LR-000-), No Of Employees; pencil / trash in the trailing column; pager \"1 to N of N\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

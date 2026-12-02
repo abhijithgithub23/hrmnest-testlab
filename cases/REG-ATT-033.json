@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-033",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Fixed employee refused before window right after branch zone moved forward (MON-0058)",
+  "preconditions": "Data: needs yes: branch zone change\nServers: US13\nSource: MON-0058\nStatus when written: Re-check (seen once)",
+  "steps": "1. Move QA branch forward\n2. Within 30 min try check-in 7 min early",
+  "expected": "Refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

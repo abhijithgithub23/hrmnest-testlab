@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-027",
+  "module": "Regression – attendance",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Forgotten check-out with auto check-out OFF (Fixed day staff)",
+  "preconditions": "TC-RAT-006 session left open (auto check-out OFF all day).\nData: the Admin's employee record, the Admin's branch; check-in 17:30 IST D (13:00 branch), no check-out; close 04:30 IST D+1 (plan: D = a working day).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Check out automatically at shift end after the grace period (marked for HR)\" box is off\n5. Move the Employee to the \"{data:UK branch}\" branch\n6. Sign in as Employee\n7. Open /app/attendance/checkin\n8. Wait 8 seconds\n9. Check that \"No attendance records found for today\" is visible\n10. Set the \"{data:UK branch}\" branch time to \"23:20\"\n11. Sign in as Employee\n12. Open /app/attendance/checkin\n13. Wait 8 seconds\n14. Click the \"Check In\" button\n15. Check that \"You have successfully checked in\" is visible\n16. Wait until the \"{data:UK branch}\" branch time is \"00:15\"\n17. Wait 3 minutes\n18. Sign in as Admin\n19. Open /app/attendance/status\n20. Wait 8 seconds\n21. Pick the date \"{today}\" in the \"From\" field\n22. Pick the date \"{today}\" in the \"To\" field\n23. Click the \"Select\" text\n24. Click the \"{data:Run-as employee name}\" option\n25. Click the \"Filter\" button\n26. Wait 5 seconds\n27. Check that the row with \"{data:Run-as employee name}\" shows \"Missing punch\"\n28. Check that the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" does not have \"auto_checkout\" \"true\"\n29. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"status\" as \"status (3.7.16: missing_punch)\"\n30. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"hours\" as \"hours (ruling CL-19)\"\n31. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"overtime\" as \"overtime (none expected)\"\n32. Sign in as Admin\n33. Open /app/leave/leavestatus\n34. Wait 8 seconds\n35. Click the \"Switch to Admin View\" button\n36. Wait 3 seconds\n37. Show the \"Unapproved\" leaves in Leave Status\n38. Wait 3 seconds\n39. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n40. Press Enter\n41. Wait 5 seconds\n42. Check that \"{today:text}\" is visible\n43. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"1\"\n44. Open /app/timesheets/timesheets\n45. Wait 8 seconds\n46. Record whether \"Missing Punch\" is visible as \"timesheet Missing Punch\"\nFinally:\n47. Sign in as Employee\n48. Open /app/attendance/checkin\n49. Wait 8 seconds\n50. Record whether \"Currently Active\" is visible as \"session still open after the close\"",
+  "expected": "1. auto_checkout not true; no overtime value. status: 3.7.14 showed '-' with the hours not counted (ATT-RTM TC-052); 3.7.16 design writes missing_punch with hours kept. Record hours: an open session with no check-out gave 0 in an earlier run (ruling CL-19).\n2. Check-in 13:00 GMT+1, no check-out, label 'Missing punch'. Changed by design: confirm for day-based customers.\n3. One full-day Unapproved leave for D.\n4. D shows 'Missing Punch'.\nForgotten check-out gives missing_punch, one full-day Unapproved leave, no auto flag, no overtime; hours recorded for CL-19.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

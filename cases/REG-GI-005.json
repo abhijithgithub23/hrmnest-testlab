@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-005",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info",
+  "scenario": "Attendance App passcode change takes effect",
+  "preconditions": "Data: needs yes: org-wide setting\nSource: CL §1.1 GI",
+  "steps": "1. Change passcode\n2. Tablet uses old then new passcode\n3. Restore",
+  "expected": "Old refused, new accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

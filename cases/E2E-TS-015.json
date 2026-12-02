@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-015",
+  "module": "Timesheets",
+  "feature": "TMS-P-02 Project detail",
+  "scenario": "Header card, tabs and the context button",
+  "preconditions": "QA Auto TS Project A\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open the project.\n2. Click Details, Members and Tasks in turn.",
+  "expected": "A header card with a pencil is shown. The tabs are Details, Members and Tasks. The top-right button reads Project on Details, Members on Members and Tasks on Tasks.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

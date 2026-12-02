@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-042",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10-M1 Add Weekend Policy",
+  "scenario": "\"Second\" + \"Saturday\" = 2nd Saturday of each month",
+  "preconditions": "QA employee with Second-Saturday ticked\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Pass the 1st and 2nd Saturday of a month without punches (time-zone move).\n2. Open Attendance Status.",
+  "expected": "2nd Saturday shows \"Weekend\", 1st Saturday is a working day (effect not yet observed — OI-152)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

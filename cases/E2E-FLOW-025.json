@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-025",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Leave ↔ shift: cover request → acceptance → approval removes allocation → claim; Edit Shift → Apply Leave; delete allocation",
+  "preconditions": "Your organisation; the Run-as employee and a QA colleague allocated\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. The Run-as employee applies leave on an allocated day; Affected Shifts: request cover from the colleague.\n2. Colleague: bell; Shift History › Accept.\n3. Admin approves (dialog for any uncovered shift).\n4. Second QA employee: Shift Calendar › Claim Shift on a freed spot.\n5. Admin Shift Calendar › Edit Shift › Apply Leave for the Run-as employee on another day.\n6. Admin deletes an allocation (Delete).",
+  "expected": "H1: bell \"You have received a request to cover … Review and respond.\"\nH2: \"Accept Request? Are you sure you want to accept this shift coverage request?\" → \"Shift request accepted successfully\"; allocation moves before approval; requester bell \"… has accepted your request …\".\nH3: \"1 affected shift(s) are still not covered…\" when uncovered; \"Leave Approved Successfully\"; day's allocation removed.\nH4: freed / unfilled spot offered; \"Shift claimed successfully!\".\nH5: \"Success – Leave Applied Successfully\"; leave auto-approved, shift removed, restrictions applied; record in Leave Status.\nH6: \"Do you want to delete this Shift Allocation?\" → calendar updated, claims removed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

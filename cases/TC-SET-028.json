@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-028",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Choosing a fixed-offset option clears the zone name",
+  "preconditions": "The UK branch on London; values noted. Change and restore between 05:30 and 18:30 IST (London and +11:00 on the same date).\nData: ~10:00 IST = 04:30 GMT = 15:30 at +11:00, same date. Option “(UTC+11:00) Solomon Is., New Caledonia”.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 5 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"QA Offset {random}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n10. Enter \"QA City\" in the \"City\" field\n11. Enter \"QA State\" in the \"State/Province\" field\n12. Click the \"Add\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Branch Added Successfully\"\n15. Open /app/organization/branches\n16. Wait 5 seconds\n17. Enter \"QA Offset {random}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 3 seconds\n20. Check that the loaded \"branch\" data for \"QA Offset {random}\" has \"time_zone_name\" \"Europe/London\"\n21. Click the \"QA Offset {random}\" text\n22. Wait 3 seconds\n23. Check that \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible\n24. Choose \"(UTC+11:00) Solomon Is., New Caledonia\" in the \"Time Zone\" field\n25. Check that \"(UTC+11:00) Solomon Is., New Caledonia\" is visible\n26. Click the \"Update\" button\n27. Wait 2 seconds\n28. Check that the last message contains \"Branch Updated Successfully\"\n29. Open /app/organization/branches\n30. Wait 5 seconds\n31. Enter \"QA Offset {random}\" in the \"Search by Name and Press Enter\" field\n32. Press Enter\n33. Wait 3 seconds\n34. Check that the loaded \"branch\" data for \"QA Offset {random}\" has \"time_zone\" \"+11:00\"\n35. Check that the loaded \"branch\" data for \"QA Offset {random}\" does not have \"time_zone_name\" \"Europe/London\"\n36. Record the loaded \"branch\" data for \"QA Offset {random}\" field \"time_zone_name\" as \"zone name at +11:00 (empty expected)\"\n37. Record the loaded \"branch\" data for \"QA Offset {random}\" field \"time_zone_code\" as \"zone code at +11:00\"\n38. Click the \"QA Offset {random}\" text\n39. Wait 3 seconds\n40. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n41. Click the \"Update\" button\n42. Wait 2 seconds\n43. Check that the last message contains \"Branch Updated Successfully\"\n44. Open /app/organization/branches\n45. Wait 5 seconds\n46. Enter \"QA Offset {random}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Wait 3 seconds\n49. Check that the loaded \"branch\" data for \"QA Offset {random}\" has \"time_zone_name\" \"Europe/London\"\n50. Check that the loaded \"branch\" data for \"QA Offset {random}\" has \"time_zone\" \"+00:00\"\nFinally:\n51. Sign in as Admin\n52. Open /app/organization/branches\n53. Wait 5 seconds\n54. Enter \"QA Offset {random}\" in the \"Search by Name and Press Enter\" field\n55. Press Enter\n56. Wait 3 seconds\n57. If the name \"QA Offset {random}\" is visible, click the 2nd icon in the row with \"QA Offset {random}\"\n58. Wait 2 seconds\n59. If the name \"QA Offset {random}\" is visible, confirm the dialog\n60. Wait 3 seconds",
+  "expected": "1. Option selectable.\n2. “Branch Updated Successfully”.\n3. time_zone “+11:00”; time_zone_name empty; time_zone_code recorded (e.g. GMT+11).\n4. “Branch Updated Successfully”; Europe/London again.\nA fixed-offset option stores the offset with an empty zone name.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

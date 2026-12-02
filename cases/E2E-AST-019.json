@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-019",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Brand › Add New",
+  "preconditions": "Add Asset open\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Brand* list.\n2. Click Add New (last item).\n3. In Add Brand click Add blank.\n4. Cancel.\n5. Add New again, Brand* = QA Auto Brand 2, Add.\n6. Open Brand list.",
+  "expected": "Blank → Brand* flagged, not saved; Cancel closes; save → toast \"Make Added Successfully\"; QA Auto Brand 2 in the list but NOT selected automatically (Brand still empty)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

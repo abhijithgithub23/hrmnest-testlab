@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-001",
+  "module": "Hours leave – applying",
+  "feature": "Apply Leave form",
+  "scenario": "Apply Leave shows \"Available Leave (hours)\" and the Hours field for an hours policy",
+  "preconditions": "The weekly hours leave type (Advanced, Unit Hours, contract weeks 5.6) assigned to the Hours-policy employee; the Hours-policy employee contract hours 10, so the balance is 56 h; no pending hours leave. Org switches all OFF (not relevant to this screen).\nData: the Hours-policy employee (Fixed, the UK branch Europe/London, working hours the UK day working hours 14:30–14:50 the UK branch = 20:00–20:20 IST); policy the weekly hours leave type; any future working day of the Hours-policy employee.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"{data:Hours leave type (weekly)}\" is visible\n7. Check that \"Available Leave (hours)\" is visible\n8. Check that \"Hours (part of the shift)\" is visible\n9. Check that \"Full Day\" is not visible\n10. Check that \"First Half\" is not visible\n11. Check that \"Second Half\" is not visible\n12. Enter \"0.25\" in the \"Leave empty for the whole shift\" field\n13. Check that the \"Leave empty for the whole shift\" field shows \"0.25\"",
+  "expected": "1. The Apply Leave form opens with the Leave Type list.\n2. The weekly hours leave type is listed and selected.\n3. \"Available Leave (hours)\" = 56 (5.6 weeks × 10 h).\n4. No Full Day / First Half / Second Half buttons; a field labelled \"Hours (part of the shift)\" with the placeholder \"Leave empty for the whole shift\".\nThe hours policy shows \"Available Leave (hours)\" 56, no half-day buttons, and the optional Hours field.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

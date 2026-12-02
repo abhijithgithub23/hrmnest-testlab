@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-024",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Auto allocation with preferences, caps, joining / exit dates, disabled shift and Confirm notifications",
+  "preconditions": "Your organisation; QA shift; the Run-as employee with Shift Preferences (Preferred Holiday, Maximum Contract Hours 16); a QA employee with future DOJ; a QA employee on notice with termination date in the week\nData: needs yes: Auto Allocate touches all staff\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Disable a second QA shift; check Allocate, Auto Allocate, Preferred Shifts, filter, Assign Shift.\n2. Auto Allocate the week; review; Confirm.\n3. Check allocations and bell.",
+  "expected": "H1: disabled shift hidden from Allocate, Auto Allocate, Preferred Shifts, filter; Assign Shift still offers it.\nH2: The Run-as employee not allocated on Preferred Holiday; weekly hours ≤ their maximum; org Contract Hours not a cap; future-DOJ employee not allocated before DOJ; notice employee excluded after termination date.\nH3: notifications sent only after Confirm (\"All slots in … have been filled\" / vacant).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

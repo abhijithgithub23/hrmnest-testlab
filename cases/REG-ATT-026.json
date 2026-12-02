@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-026",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Upload format support (CSV, Excel-saved and script-made .xlsx)",
+  "preconditions": "Data: QA writes\nSource: CL §5 step 6",
+  "steps": "1. Upload the same rows as CSV, Excel-saved .xlsx and script-made .xlsx",
+  "expected": "Same result for each, or a clear format message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

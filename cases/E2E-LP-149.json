@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-149",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Leave on the reset day (EX-11)",
+  "preconditions": "Balance 6, reset 1 May\nData: needs yes: Time Machine / branch time-zone move (midnight)\nServers: US3",
+  "steps": "1. The Run-as employee takes 1 day on 1 May.\n2. After End of Day check balance.",
+  "expected": "The day is taken from the 6; at End of Day the remaining 5 lapse → 0.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

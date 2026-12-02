@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-017",
+  "module": "Regression – attendance",
+  "feature": "Attendance Status",
+  "scenario": "Status pagination returns each record once",
+  "preconditions": "Admin.\nData: From 01/11/2026 To 23/11/2026, all employees.",
+  "steps": "1. Filter the range with page size 10; walk every page and note each employee-day.\n2. Switch to the largest page size.\n3. Compare the counts and the order.",
+  "expected": "1. Rows across pages = the total shown ('1 to 10 of N').\n2. Same rows on fewer pages.\n3. No repeat, no gap; order stable between page sizes.\nPagination is complete and stable.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It walks every page of a date range at two page sizes and compares the full row sets; steps cannot collect or compare lists of rows, and the page-size control of Attendance Status is not on the new map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

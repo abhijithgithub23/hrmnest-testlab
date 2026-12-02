@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-010",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Text length limits on Company Name and Company Website",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Type 50 characters \"QA Auto …\" in Company Name, Update.\n2. Try 51 characters.\n3. Repeat for Company Website.",
+  "expected": "50 characters accepted and saved with \"Successfully updated\"; the 51st character cannot be typed or the save is refused.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

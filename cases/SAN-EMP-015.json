@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-015",
+  "module": "Employee Profile",
+  "feature": "Lifecycle",
+  "scenario": "Terminate employee",
+  "preconditions": "Enabled employee (scratch)\nData: Reason",
+  "steps": "1. Separation tab\n2. Terminate\n3. confirm",
+  "expected": "Moves to Ex-Employees; leaves retained (BR-10)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

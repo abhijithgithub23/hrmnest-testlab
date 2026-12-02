@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-032",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Strict thresholds (Rig B)",
+  "scenario": "Editing the working hours before the close re-bases the threshold",
+  "preconditions": "QA Reg AP Enabled; the PST employee no other punches on D. The PST day working hours is used only by the PST employee.\nData: the PST employee, D = a working day. Upload D 22:30:00–22:45:00 (900 s; = 12:00–12:15 IST on D+1). Old schedule 22:30–23:15 = 2700 s (Full 2700, Half 1350). New schedule 22:30–22:44 = 840 s (Full 840, Half 420). Close 13:30 IST on D+1.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"No attendance records found for today\" is visible\n5. Set the \"{data:IST branch}\" branch time to \"23:30\"\n6. Sign in as Admin\n7. Upload attendance for \"{data:Fixed employee}\" with ID \"{data:Fixed employee ID}\" on \"{today}\" from \"10:00\" to \"10:15\" in the \"{data:IST branch}\" branch\n8. Wait 5 seconds\n9. Sign in as Admin\n10. Open /app/organization/workinghours\n11. Wait 8 seconds\n12. Enter \"{data:IST night working hours}\" in the \"Search by Name and Press Enter\" field\n13. Press Enter\n14. Wait 3 seconds\n15. Click the 1st icon in the row with \"{data:IST night working hours}\"\n16. Wait 2 seconds\n17. Pick the time \"23:00\" in the 1st \"Pick a Time\" field\n18. Pick the time \"23:14\" in the 2nd \"Pick a Time\" field\n19. Click the \"Submit\" button\n20. Check that the last message contains \"Updated Successfully\"\n21. Wait until the \"{data:IST branch}\" branch time is \"00:30\"\n22. Wait 3 minutes\n23. Sign in as Admin\n24. Open /app/attendance/status\n25. Wait 8 seconds\n26. Pick the date \"{today}\" in the \"From\" field\n27. Pick the date \"{today}\" in the \"To\" field\n28. Click the \"Select\" text\n29. Click the \"{data:Fixed employee}\" option\n30. Click the \"Filter\" button\n31. Wait 5 seconds\n32. Check that the loaded \"attendance_report\" data for \"{data:Fixed employee}\" has \"hours\" \"900\"\n33. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"policy_result\" as \"policy_result\"\n34. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"shortfall_time\" as \"shortfall_time\"\n35. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_shortfall\" as \"attendance_shortfall\"\n36. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_policy\" as \"policy in force\"\n37. Sign in as Admin\n38. Open /app/leave/leavestatus\n39. Wait 8 seconds\n40. Click the \"Switch to Admin View\" button\n41. Wait 3 seconds\n42. Show the \"Unapproved\" leaves in Leave Status\n43. Wait 3 seconds\n44. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n45. Press Enter\n46. Wait 5 seconds\n47. Check that \"{today:text}\" is not visible\nFinally:\n48. Sign in as Admin\n49. Open /app/organization/workinghours\n50. Wait 8 seconds\n51. Enter \"{data:IST night working hours}\" in the \"Search by Name and Press Enter\" field\n52. Press Enter\n53. Wait 3 seconds\n54. Click the 1st icon in the row with \"{data:IST night working hours}\"\n55. Wait 2 seconds\n56. Pick the time \"23:00\" in the 1st \"Pick a Time\" field\n57. Pick the time \"01:00\" in the 2nd \"Pick a Time\" field\n58. Click the \"Submit\" button\n59. Check that the last message contains \"Updated Successfully\"\n60. Check that the row with \"{data:IST night working hours}\" shows \"01:00\"",
+  "expected": "1. Upload accepted.\n2. 'Working Hour Updated Successfully'.\n3. 900 ≥ 840 → Full; no Unapproved. (Absent with shortfall 2700 − 900 = 1800 s would mean the old schedule was used.)\n4. 'Working Hour Updated Successfully'; 22:30–23:15 listed.\nThe close uses the working hours in force at the close.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

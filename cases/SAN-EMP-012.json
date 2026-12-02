@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-012",
+  "module": "Employee Profile",
+  "feature": "Edit assignments",
+  "scenario": "Change Working hour / Branch",
+  "preconditions": "Employee exists\nData: Other schedule/branch",
+  "steps": "1. Edit\n2. Save",
+  "expected": "Counters move; attendance thresholds/policy follow (E2E-019)",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

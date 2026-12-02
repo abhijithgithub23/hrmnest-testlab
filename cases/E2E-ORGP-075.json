@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-075",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12 Holiday Policy",
+  "scenario": "Holiday Policy page, tabs, columns, row actions",
+  "preconditions": "Holidays exist\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › Holiday Policy.\n2. Hover ⓘ.\n3. Check tabs, columns; sort Name.\n4. Scroll right.\n5. Use pager.",
+  "expected": "Route /app/organization/holidaypolicy; help \"Configure holiday schedules and assign them to specific branches\"; tabs Company Holidays, Optional Holidays; Add Holiday; filter funnel; Name with date appended (e.g. \"<holiday name> (Day Mon DD YYYY)\"), Date \"Day Mon DD YYYY\", Branches (View Branches); pencil above trash after scrolling right; pager works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

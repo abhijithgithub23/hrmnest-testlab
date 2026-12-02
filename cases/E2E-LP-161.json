@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-161",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Deductible Holidays: All Holidays",
+  "preconditions": "Branch holidays in Nov and Dec\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Monthly 2 with Deductible Holidays All Holidays.\n2. Ledger; Leave Balance.",
+  "expected": "Separate row \"Deducted Holidays from Accrual\" on the credit date; Total Leave keeps the full figure, balance goes down. Currently no deduction row (OI-258).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

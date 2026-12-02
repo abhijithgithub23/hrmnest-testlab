@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-005",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – cycle length",
+  "scenario": "Decimal cycle length (2.5) – MON-0023 re-check",
+  "preconditions": "None. No pattern named 'QA Decimal test' exists.\nData: Name 'QA Decimal test'; Cycle Length 2.5; Day 1 = the UK early shift.",
+  "steps": "1. Patterns › Add; type the name and Cycle Length 2.5; move focus out.\n2. Read the number of day selects and the counter.\n3. Set Day 1 = the UK early shift and click Save.\n4. Read the Patterns list.",
+  "expected": "1. The field refuses the decimal or rounds it to a whole number (2 or 3); handover: 1–56 whole days.\n2. A whole number of day selects; counter reads 'n / 2' or 'n / 3', never '2.5'.\n3. If the decimal was still accepted: a readable validation message, not the raw 'Error: out_of_range'. If rounded: 'Rotation pattern added'.\n4. No pattern with cycle 2.5 is listed.\nA decimal cycle cannot reach the server; the user sees a readable message or a whole-day value. Same result as in the earlier run = MON-0023 still open.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener, the Cycle Length (days) field, the Day 1 select, the save button or a pattern delete control; part of the result is \"refused or rounded: record\" (MON-0023).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

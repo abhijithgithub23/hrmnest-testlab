@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-032",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Uploaded pairs for today appear on next load, same as Attendance Status",
+  "preconditions": "Today-dated upload stored (E2E-ATT-052)\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Reload Today's Attendance.\n2. Filter Attendance Status for today.",
+  "expected": "Uploaded pair listed and counted in Total Checked In; values identical on both pages (intended; currently US13 3.7.14: row stored but 0 checked in, E2-ATT-02).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

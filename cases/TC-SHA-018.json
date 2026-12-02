@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-018",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Duplicate shift code refused",
+  "preconditions": "The IST morning shift exists.\nData: Code = the IST morning shift's code, name 'QA Dup Code', 10:00–11:00, the IST branch, 1 spot Mon.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Enter \"{data:IST morning shift}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Remember \"Shift Code\" of the row with \"{data:IST morning shift}\" as \"code\"\n8. Click the \"Create Shift\" button\n9. Wait 2 seconds\n10. Enter \"{code}\" in the \"Shift Code\" field\n11. Enter \"QA Dup Code {random}\" in the \"Shift Name\" field\n12. Pick the date \"{today}\" in the \"Start Date\" field\n13. Pick the date \"{today+1}\" in the \"End Date\" field\n14. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n15. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n16. Choose \"{data:IST branch}\" in the \"Branch\" field\n17. Choose \"Paid\" in the \"Select Compensation\" field\n18. Add \"1\" spot on \"Monday\"\n19. Click the \"Add\" button\n20. Wait 3 seconds\n21. Check that the last message contains \"already exists\"\n22. Check that the last message does not contain \"Success\"\nFinally:\n23. Press Escape\n24. Wait 2 seconds\n25. Enter \"QA Dup Code {random}\" in the \"Search by Name and Press Enter\" field\n26. Press Enter\n27. Wait 3 seconds\n28. Check that \"QA Dup Code {random}\" is not visible",
+  "expected": "1. Form filled.\n2. Refused ('already exists').\n3. Only one row with that code.\nDuplicate code not saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-134",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Only approver Supervisor, employee has none",
+  "preconditions": "QA Auto type whose band approver is Supervisor only; the Run-as employee no supervisor\nData: needs yes: approval-level change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply.\n2. Admin Leave Status.",
+  "expected": "Request goes to HR / Admin and can be approved there",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

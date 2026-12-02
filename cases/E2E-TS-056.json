@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-056",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "No active project in the week",
+  "preconditions": "The Run-as employee is a member of Project A only\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. As the Run-as employee, open the timesheet URL for a week before the Project A start date.\n2. Open a week inside the Project A dates.",
+  "expected": "Week before the start: \"No active projects assigned for this period.\" and no project row. Week inside the dates: the Project A row with Add Task (TMS-BR-011, DEP-401).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

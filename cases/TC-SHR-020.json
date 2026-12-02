@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-020",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – leave day",
+  "scenario": "An approved leave day is skipped 'On leave' (hours policy, the Run-as employee)",
+  "preconditions": "The Run-as employee has no roster rows S+15 to S+29 (so S+22 is not an off day under the ±7-day rule, H §9). NF-D-08 read if in the run. Note the Run-as employee's balance on the weekly hours leave type (B). Run TC-SHR-019 first; do not run TC-SHR-026 before this.\nData: Leave = the weekly hours leave type, S+22 (a Tuesday), Hours empty (whole shift). The Run-as employee's working hours = the UK day working hours 14:30–14:50 = 20 min. Generate Pattern QA Test rota S+21 to S+27 (S+21 Day 1, S+22 Day 2, S+23 Day 3, S+24 Day 4, S+25 Day 5, S+26 Day 6, S+27 Day 7).",
+  "steps": "1. Leave › Apply Leave (Admin, on behalf): the Run-as employee, the weekly hours leave type, S+22, Hours empty; read Number of Leaves (hours); Submit.\n2. Leave › Leave Status › Admin View: Approve the request; read Leave Balance.\n3. Generate Rota; Pattern QA Test rota; S+21 to S+27; Preview.\n4. Read the totals.\n5. Click Generate; read the toast and the Shift Calendar for S+22.",
+  "expected": "1. Cost 20/60 = 0.33 h; 'Leave submitted'.\n2. 'Leaves Approved Successfully'; balance B − 0.33 h.\n3. Working days S+21, S+22, S+24, S+25 = 4; S+22 struck through 'On leave' (us3 format: '<Run-as employee name> · <date> · <UK early code> — On leave').\n4. 'To add: 3, Skipped: 1, Over spots: 0'.\n5. '3 shifts added to the roster'; no shift on S+22; UK early on S+21, S+24, S+25.\nS+22 skipped 'On leave'; 3 shifts added; balance B − 0.33 h.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or the \"On leave\" preview line; its point is a non-QA employee's rota (no longer Variable) and a balance worked out from her earlier hours balance.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

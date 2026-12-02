@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-010",
+  "module": "Regression – attendance",
+  "feature": "Today's Attendance",
+  "scenario": "'+N' badge and check-out column when a person has several sessions",
+  "preconditions": "The Admin's employee record has at least 2 sessions today.\nData: the Admin's employee record, the Admin's branch. Example from an earlier run: 7 sessions 10:22–10:28 IST = 05:52–05:58 GMT+1.",
+  "steps": "1. Sign in as Employee\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Click the \"Check In\" button\n5. Check that \"You have successfully checked in\" is visible\n6. Wait 5 seconds\n7. Sign in as Employee\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check Out\" button\n11. Check that \"You have successfully checked out\" is visible\n12. Sign in as Employee\n13. Open /app/attendance/checkin\n14. Wait 8 seconds\n15. Click the \"Check In\" button\n16. Check that \"You have successfully checked in\" is visible\n17. Wait 5 seconds\n18. Sign in as Employee\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible\n23. Open /app/attendance/checkin\n24. Wait 8 seconds\n25. Remember the number of rows with \":\" as \"sessions\"\n26. Calculate \"{sessions} - 1\" as \"extra\"\n27. Sign in as Admin\n28. Open /app/attendance/today\n29. Wait 8 seconds\n30. Enter \"{data:Run-as employee name}\" in the \"Search by Name and Press Enter\" field\n31. Press Enter\n32. Wait 3 seconds\n33. Check that the row with \"{data:Run-as employee name}\" shows \"+{extra}\"\n34. Record the row with \"{data:Run-as employee name}\" as \"check-out shown: first or last session (CL-06) and total\"",
+  "expected": "1. Page loads.\n2. '+N' = sessions − 1 (7 sessions → '+6'), not a next-day mark. Record whether the check-out shown is the first (05:52) or the last (05:58); ruling CL-06.\n3. Total = Σ of the sessions in the history.\n'+N' counts extra sessions; first-vs-last check-out recorded for CL-06.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

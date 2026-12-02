@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-023",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Automatic check-out after the grace period, marked for HR",
+  "preconditions": "Your organisation; the Run-as employee with QA shift ending 18:00, checked in; switch E17 on; grace 60 min\nData: needs yes: branch time-zone move; organisation-wide setting\nServers: US3, PROD-SKIP",
+  "steps": "1. Do not check out.\n2. Wait until 19:00 branch time (time-zone move).\n3. Open Attendance records as Admin.",
+  "expected": "At 19:00 the open check-in is closed automatically at shift end; the record is marked for HR (intended, effect Unverified OI-180). Before 19:00 it stays open.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

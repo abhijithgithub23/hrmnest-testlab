@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-006",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own roster",
+  "scenario": "Employee sees only own roster in the Shift Calendar",
+  "preconditions": "The Variable employee logged in. Allocations: the IST night shift on the overnight missing-punch day, the day after it, the Variable two-shift day and the Variable overnight day; the IST morning shift on the day after the overnight missing-punch day and on the Variable two-shift day; the IST evening shift on the Variable one-shift day. The Fixed employee has the IST morning shift on the Fixed employee's allocated day. The Run-as employee has day shifts (09:00–17:00) on several days.\nData: Shifts › Shift Calendar (user view), the months that hold these days.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/shifts/calendar\n3. Wait 8 seconds\n4. Check that the page address contains \"/shifts/calendar\"\n5. Check that \"Something went wrong\" is not visible\n6. Check that \"Switch to User View\" is not visible\n7. Check that \"{data:UK early shift}\" is not visible\n8. Check that the name \"{data:Fixed employee}\" is not visible\n9. Check that the name \"{data:Run-as employee name}\" is not visible\n10. Record whether \"{data:IST evening shift}\" is visible as \"own evening shift shown this month\"\n11. Record whether \"{data:IST night shift}\" is visible as \"own night shift shown this month\"\n12. Record whether \"{data:IST morning shift}\" is visible as \"own morning shift shown this month\"",
+  "expected": "1. 23 Night; 24 Night + Morning; 30 Night + Morning (“+1 more” overflow allowed); other days empty.\n2. Variable overnight day: Night 11:00 PM–01:00 AM; Variable one-shift day: Evening 02:00 PM–04:00 PM; nothing on the Fixed employee's allocated day.\n3. None shown.\nOwn shifts only, all of them.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

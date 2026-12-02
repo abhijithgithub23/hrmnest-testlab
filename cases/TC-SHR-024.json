@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-024",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – range limit",
+  "scenario": "Range over 8 weeks is refused; exact boundary",
+  "preconditions": "Run before the chosen From date F has passed (From not in the past).\nData: From F (a future date). To F+55 (56 days inclusive); To F+56 (57); To F+62 (63).",
+  "steps": "1. Generate Rota; From F, To F+55; Preview.\n2. To F+62; Preview.\n3. To F+56; Preview.\n4. Leave without generating.",
+  "expected": "1. Accepted (8 weeks = 56 days); preview shown.\n2. Error about the 8-week limit; Generate disabled.\n3. Expected: error (57 days). If accepted, the limit counts days differently: record actual; ruling CL-18.\n4. Nothing generated.\n56 days accepted, 63 refused; 57-day result recorded.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list or how its From / To date inputs are filled (the runner fills dates as dd/mm/yyyy, the inputs may need another format); the 8-week error text is unknown and the 57-day result is \"record\" (ruling CL-18).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

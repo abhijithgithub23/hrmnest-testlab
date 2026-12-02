@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-024",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Disable note keeps its letter case (D-49, MON-0011)",
+  "preconditions": "Data: QA writes (disables QA employee)\nServers: US13, US3\nSource: D-49, MON-0011\nStatus when written: Open",
+  "steps": "1. Disable a QA employee with note 'Test Note ABC'\n2. Reopen",
+  "expected": "Case kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

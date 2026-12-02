@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-152",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Negative balance is not wiped by a reset",
+  "preconditions": "Exceed balance Allow; balance −2\nData: needs yes: Time Machine + new leave type\nServers: US3",
+  "steps": "1. Time-travel past the reset.\n2. Leave Balance, ledger.",
+  "expected": "Balance stays −2 (intended). Currently set to 0 (OI-260): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

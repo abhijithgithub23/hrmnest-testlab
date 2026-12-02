@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-005",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Add Shift drawer opens with all fields and defaults; Close / Cancel save nothing",
+  "preconditions": "Admin; branches, departments, designations exist\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Create Shift.\n2. Inspect every field.\n3. Click Close (X).\n4. Reopen, type a code, click Cancel.\n5. Check the list.",
+  "expected": "Right-side drawer \"Add Shift\": Shift Code *, Shift Name *, Start Date *, Non-Expiring (unticked), End Date *, Start Time * / End Time * with placeholder \"Pick a Time\", Break Duration * Hours = 1 hr and Minutes = 0 min, Compensation * placeholder \"Select Compensation\", Branch placeholder \"Select\", Enable/Disable Shift switch On, Add Spots, Cancel, Add; no shift-type field; X and Cancel close and nothing is added",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

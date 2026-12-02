@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-025",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Allocation edit and delete reflect on the calendar",
+  "preconditions": "Data: QA writes\nSource: CL §2 #11 (4769, 4843, 10193)",
+  "steps": "1. Edit then delete a QA allocation\n2. Read Shift Calendar after each",
+  "expected": "Calendar changes after each action; no ghost entry",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

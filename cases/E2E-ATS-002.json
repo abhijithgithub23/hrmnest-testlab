@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-002",
+  "module": "ATS",
+  "feature": "ATS-P-01 Jobs",
+  "scenario": "Row controls; clicking a title does nothing",
+  "preconditions": "At least one QA Auto job\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Look at a job row.\n2. Click the job title.\n3. Open the row Status dropdown and close it without choosing.",
+  "expected": "Each row has a Status dropdown (Active · Paused · Expired · Pending, the current status preselected) and a pencil as its only action. Clicking the title does nothing (observed; record it).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-041",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Month / year filter drives charts and Absenteeism",
+  "preconditions": "Leave data in Nov 2026, none in Jan 2025\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Filter → Select Month November, Select Year 2026 → Apply.\n2. Filter → January 2025 → Apply.\n3. Year abcd, 9999.\n4. Cancel.",
+  "expected": "Monthly Leave Usage (one bar per leave type) and Absenteeism Rate (e.g. 0.5%, label Nov 2026) follow the month; Annual Distribution follows the year; empty month: \"No leave data available for this month\"; empty year: \"No annual leave data available for this year\"; abcd not accepted; Cancel closes unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

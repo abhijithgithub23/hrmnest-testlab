@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-012",
+  "module": "Leave",
+  "feature": "Review - approve",
+  "scenario": "Approve a pending leave",
+  "preconditions": "Pending leave\nData: -",
+  "steps": "1. Open review\n2. note Current vs After Approval\n3. Approve\n4. confirm",
+  "expected": "Status Approved; toast; balance unchanged from pending (pre-counted)",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

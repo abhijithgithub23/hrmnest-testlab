@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-051",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Weekend Holidays not pre-filled from branch",
+  "preconditions": "Branch with a weekend policy\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select that Branch.\n2. Read Weekend Holidays",
+  "expected": "Reference US3: stays empty. US13 3.7.8: pre-filled with the branch policy — environment difference",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

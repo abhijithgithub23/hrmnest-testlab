@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-050",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M1 Multi Check-in",
+  "scenario": "Row without punches is not clickable",
+  "preconditions": "Missing punch row\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click its Check in / Check out cell.",
+  "expected": "Nothing opens.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

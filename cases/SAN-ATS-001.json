@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-ATS-001",
+  "module": "ATS",
+  "feature": "Jobs",
+  "scenario": "Jobs page loads with status tabs",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. ATS > Jobs",
+  "expected": "Tabs Active/Paused/Expired/Pending; columns Job ID, Title, Priority, Opening/Closing Date, Status; Add Job",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

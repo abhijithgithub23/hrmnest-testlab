@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-005",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting",
+  "scenario": "Browser Back after submit does not resubmit",
+  "preconditions": "Data: QA writes\nSource: Proposed P-GEN-02",
+  "steps": "1. Submit a QA form\n2. Press Back\n3. Forward",
+  "expected": "No duplicate record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

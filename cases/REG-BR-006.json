@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-006",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "Upload template per branch",
+  "preconditions": "Data: needs yes: download\nSource: CL §1.1 Branch",
+  "steps": "1. Upload › choose QA branch › download template",
+  "expected": "Template has the branch's employees and exact headers",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

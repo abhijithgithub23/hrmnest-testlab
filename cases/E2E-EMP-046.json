@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-046",
+  "module": "Employee Profile",
+  "feature": "EMP-P-02 Ex-Employees",
+  "scenario": "Re-hire a former employee as a new record",
+  "preconditions": "Ex-employee \"QA Auto Exit\"\nData: needs yes: creating employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add Employee › Add Employee.\n2. Enter the same name, a new temp-mail email, new auto ID.\n3. Add",
+  "expected": "New employee created (\"Employee Added Successfully\") on Active; old record stays on Ex-Employees; reusing the old email shows \"Error — Email already exists\" (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

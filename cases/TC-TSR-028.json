@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-028",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet list",
+  "scenario": "Timesheets page loads in Admin View",
+  "preconditions": "Admin logged in.\nData: your organisation.",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Check that \"Week Start\" is visible\n5. Check that \"Weekly Hours\" is visible\n6. Check that \"Something went wrong\" is not visible\n7. Click the \"Switch to Admin View\" button\n8. Wait 8 seconds\n9. Check that \"Tasks\" is visible\n10. Check that \"Week Start\" is visible\n11. Check that \"Week End\" is visible\n12. Check that \"Weekly Hours\" is visible\n13. Check that \"Something went wrong\" is not visible",
+  "expected": "1. Page loads, no error.\n2. Columns Tasks, Week Start, Week End, Weekly Hours, Status; no error.\nTimesheets list loads in both views with the expected columns.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

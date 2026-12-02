@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-018",
+  "module": "Timesheets and attendance reports",
+  "feature": "Daily attendance report",
+  "scenario": "Daily attendance report shows each employee in their own branch's clock",
+  "preconditions": "A day D on which these staff have a closed pair: the Admin's employee record (the Admin's branch +01:00), the Night employee (BKK) (the BKK branch +07:00), the Fixed employee (the IST branch +05:30), the PST employee (the PST branch −08:00) and, if any, a UK branch employee (Europe/London, GMT in winter). Branch zones unchanged during D.\nData: Example conversions: 10:22 IST → the Admin's branch 05:52 GMT+1 (10:22 − 5:30 + 1:00); 22:20 IST → the BKK branch 23:50 GMT+7; 12:00 IST → the PST branch 22:30 previous day GMT-8; 22:55 IST → the IST branch 22:55.",
+  "steps": "1. Admin: Reports › Attendance Report › Daily, date D.\n2. Find the Admin's employee record.\n3. Find the Night employee (BKK) and the PST employee.\n4. Find the Fixed employee.\n5. Compare one row with Attendance › Attendance Status for D.",
+  "expected": "1. Report loads with all branches.\n2. Times in the Admin's branch clock with “GMT+1” (e.g. first check-in 10:22 IST shown as 05:52), not IST.\n3. The Night employee (BKK) in GMT+7; the PST employee in GMT-8 on its PST date.\n4. IST branch times (e.g. 22:55); record whether a label (GMT+5:30) is shown (in an earlier run it was dropped when the branch zone equals the browser zone).\n5. Same times and labels as Attendance Status.\nEvery Daily report row uses its own branch clock with a label, matching Attendance Status.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs closed pairs on ONE report date in four branches (the Admin's legacy branch, BKK, IST, PST): the three QA branches can only be brought to a working time by moving their zones, which leaves their local dates uncontrolled (a branch set to its evening may be on the previous date), while the Daily report takes one date; the Admin's branch zone must not be moved. The test-data catalog also has no employee ID for the PST and Night (BKK) employees, so their pairs cannot be uploaded for a fixed",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-060",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Same-second check-in/out not counted Present (OUR-AT-02, OUR-RP-02)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: OUR-AT-02, OUR-RP-02\nStatus when written: candidate-ours",
+  "steps": "1. Check in and out immediately",
+  "expected": "Not counted Present",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-019",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Monthly accrual",
+  "scenario": "Monthly accrual of an hours policy credits hours each month",
+  "preconditions": "Run after TC-LVC-014. The Fixed employee and the Variable employee on the IST branch, DOJ before the run day. Prorate off.\nData: \"QA IST Hours Monthly\" (QIHM): Advanced, Paid, Unit Hours, Fixed hours, 5 days/week, valid from a date before the run day, Effective after 0 days, Accrual Monthly on Day N = run day number (e.g. 25), 8 h, Prorate off, Reset Yearly 31 Dec, Carry 0, Gender All, Marital Single, the IST branch.",
+  "steps": "1. Organization › Leave Policy › Add › Advanced: enter the test data; Save.\n2. Re-open: read the Entitlement label and the accrual frequency/day.\n3. After assignment (+30 min, or a no-change profile Update with the tester's yes): Leave › Leave Balance for both.\n4. Employee (the Variable employee): Leave › Apply Leave › QA IST Hours Monthly; read \"Available Leave (hours)\".\n5. On Day N of the next month after 00:00 IST + 30 min: Leave Balance for both.",
+  "expected": "1. \"Leave Policy Added Successfully\".\n2. \"No. of hours\" 8; Monthly, Day N.\n3. Day N = run day is the first configured day on or after eff (DOJ + 0): \"QA IST Hours Monthly (hours)\" 8 / 0 / 8 for both (not 8 days, not 8 × contract hours, not 96 = 12 × 8).\n4. \"Available Leave (hours)\" 8.\n5. 8 + 8 = 16 / 0 / 16 (2 dp).\nA Monthly hours policy credits 8 h on each configured day (8, then 16).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A calendar-date job (next month): its point is the second monthly credit (8 → 16 h) on Day N of the NEXT month, which no branch clock can reach. The first credit on the run day ({today:day}) could run on its own if the tester splits it.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

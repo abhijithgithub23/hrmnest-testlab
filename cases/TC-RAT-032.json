@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-032",
+  "module": "Regression – attendance",
+  "feature": "Upload",
+  "scenario": "Upload Attendance dialog unchanged",
+  "preconditions": "Admin.\nData: None (read only; template download optional).",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/status\n3. Wait 8 seconds\n4. Click the \"Upload Attendance\" button\n5. Wait 3 seconds\n6. Check that \"Branch*\" is visible\n7. Check that \"Start Date\" is visible\n8. Check that \"End Date\" is visible\n9. Check that \"Download Attendance Template\" is visible\n10. Check that \".xlsx\" is visible\n11. Check that \"Check-Out\" is visible\n12. Check that \"DD/MM/YY\" is visible\n13. Check that \"HH:MM:SS\" is visible\n14. Check that \"The Employee Name and Employee ID should be valid\" is visible\n15. Check that \"Upload File\" is visible",
+  "expected": "1. Dialog opens.\n2. Fields Branch*, Start Date*, End Date*, file input; help: .xls / .xlsx / .csv; headers Date, Employee Name, Employee ID, Check-In, Check-Out; Date DD/MM/YY; times HH:MM:SS 24-hour.\n3. Template downloads with the same headers.\nDialog fields and format help as on 3.7.14.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

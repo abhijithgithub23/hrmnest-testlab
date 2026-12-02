@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LP-003",
+  "module": "Organization › Leave Policy",
+  "feature": "Builder validation",
+  "scenario": "Required fields",
+  "preconditions": "Admin\nData: Blank",
+  "steps": "1. Add with blanks",
+  "expected": "Leave Name, No of Leaves, Expiry, Code, Description, Visible, Gender, Marital, Branch flagged",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-001",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Existing staff default to Shift Type Fixed after the :236 deploy",
+  "preconditions": "Backend :236 live. The Admin logged in. Open the edit form from the list pencil, not by direct URL (MON-0034 blank form).\nData: Existing staff created before the Shift Type deploy: the Admin's own employee record and one other non-QA employee, read only. Do not save.",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Enter \"{data:Admin's employee name}\" in the \"Search by Name\" field\n5. Press Enter\n6. Wait 4 seconds\n7. Click the \"{data:Admin's employee name}\" text\n8. Wait 8 seconds\n9. Check that the page address contains \"/viewemployee/\"\n10. Check that the row with \"Shift Type\" shows \"Fixed\"\n11. Check that \"Variable (roster)\" is not visible\n12. Check that \"Select Shift Type\" is not visible",
+  "expected": "1. Edit form opens with the record loaded.\n2. Shift Type shows 'Fixed' (not blank 'Select Shift Type', not 'Variable (roster)').\n3. shift_type = 'fixed'.\n4. Form closes; no toast; nothing saved.\nExisting staff show Shift Type 'Fixed' on screen and 'fixed' in the API.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-032",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Admin cancels an approved past leave",
+  "preconditions": "QA approved leave dated before today\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Filter Approved › open it.\n2. Click Cancel › confirm.\n3. Check Leave Balance.",
+  "expected": "Intended: Cancel offered on any past date → \"Leave Cancelled Successfully\", status Cancelled, days returned. Currently: no Cancel on US3 3.10.0 / Production (E2-C4-01, OI-356); present on US13 3.7.14",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

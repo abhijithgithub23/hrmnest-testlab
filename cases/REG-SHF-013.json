@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-013",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Full-day leave on allocated day removes the allocation",
+  "preconditions": "Data: QA writes\nSource: REG-SH-17",
+  "steps": "1. Approve full-day leave on an allocated day\n2. Read calendar\n3. Cancel leave",
+  "expected": "Confirmation names 1 shift; allocation removed; not restored after cancel; balance B−1 then B",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

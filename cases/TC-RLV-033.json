@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-033",
+  "module": "Regression – leave (days policies)",
+  "feature": "Apply leave",
+  "scenario": "MON-0036 re-check: hours typed above the day are capped; the days form has no Hours field",
+  "preconditions": "The Fixed employee has the IST hours leave type (40 h) and the IST days leave type.\nData: the Fixed employee (Fixed, the IST night working hours 23:00–01:00 = 2 h), the IST hours leave type, a future working day.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{workday+2}\" in the 1st \"Pick a Date\" field\n7. Pick the date \"{workday+2}\" in the 2nd \"Pick a Date\" field\n8. Wait 2 seconds\n9. Check that the \"Number of Leaves (hours)\" field shows \"2\"\n10. Enter \"4\" in the \"Hours (part of the shift)\" field\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves (hours)\" field shows \"2\"\n13. Click the \"Reset\" button\n14. Wait 2 seconds\n15. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n16. Wait 3 seconds\n17. Pick the date \"{workday+2}\" in the 1st \"Pick a Date\" field\n18. Pick the date \"{workday+2}\" in the 2nd \"Pick a Date\" field\n19. Wait 2 seconds\n20. Check that \"Hours (part of the shift)\" is not visible\n21. Check that \"Full Day\" is visible\n22. Check that \"First Half\" is visible\n23. Check that \"Second Half\" is visible",
+  "expected": "1. 2 (whole 2 h day).\n2. Amount capped at 2 with no message (by design, handover §9; MON-0045); record whether the field still shows '4' (MON-0036).\n3. Nothing submitted.\n4. No Hours field; Full Day / First Half / Second Half.\nHours capped at the day's length; days form unchanged.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

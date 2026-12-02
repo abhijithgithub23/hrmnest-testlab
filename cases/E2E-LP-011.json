@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-011",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1 Leave Policy",
+  "scenario": "Record count, pager and rows per page",
+  "preconditions": "More than 10 leave types\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the footer.\n2. Select page 2 and >.\n3. Open Show 10 and record the values.\n4. Choose another value.",
+  "expected": "Footer \"1 to 10 of N\" (then \"11 to 20 of N\"); pager shows further pages only when more than 10 rows; Show 10 default; other values change rows per page (record the list, OI-203).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

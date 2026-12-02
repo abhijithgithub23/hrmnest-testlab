@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-027",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Add Branch form: fields, placeholders, option lists and defaults",
+  "preconditions": "Admin; at least one working hour\nData: Read-only\nServers: US3, US13 (E19 only where present), PROD-RO",
+  "steps": "1. Click Add Branch.\n2. Check every field and required mark.\n3. Open Time Zone, Country, the dial-code selector and Default Working Hours; count options.\n4. Click Cancel.",
+  "expected": "Dialog Add Branch: Close (×); Branch Name* (\"Enter Branch Name\"), Address* (\"Enter Address\"), Pincode/ZIP, Time Zone* (\"Select Time Zone\", 88 zones \"(UTC+hh:mm) City…\"), Country* (\"Select Country\", 193), Contact Number* (dial +376 Andorra; 217 codes \"Country +code\"), City* (\"Enter City\"), State/Province*, PF No., TAN No., ESI No., LIN No., GST No., PAN No., Registration Certificate No., Default Working Hours (\"Select Default Working Hours\", lists the Working hours of ORG-P-07); Cancel, Add. Seven required marks.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

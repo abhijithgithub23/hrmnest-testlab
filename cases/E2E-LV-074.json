@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-074",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Leave type fills Available Leave and Description",
+  "preconditions": "The Run-as employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave Type\\*, type part of a name.\n2. Choose the Casual leave type.\n3. Compare with Leave Balance.",
+  "expected": "Only eligible, effective, visible types (Employee Visibility = Yes); after choosing, Available Leave = Leave Balance (pending requests already deducted) and Leave Description = type description; both read-only (DEP-265)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

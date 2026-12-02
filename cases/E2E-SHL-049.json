@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-049",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Empty-state texts",
+  "preconditions": "QA Auto organisation without shifts / allocations; a list with no rows\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open an empty list (e.g. Asset Vendors, or filter with no match).\n2. Organization › Shifts.\n3. Shifts › Allocation.\n4. Shifts › Shift Calendar, a week without allocation.",
+  "expected": "\"No data found!\"; \"No shifts added yet…\"; \"No allocations added yet…\"; \"No Allocation This Week\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

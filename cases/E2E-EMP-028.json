@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-028",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M3 Employee QR",
+  "scenario": "Download QR as SVG, PNG, JPEG",
+  "preconditions": "Panel open\nData: needs yes: file downloads\nServers: US13, US3",
+  "steps": "1. Click Download As.\n2. Click PNG; then SVG; then JPEG.\n3. Inspect files",
+  "expected": "Download As expands in place to SVG · PNG · JPEG; each downloads; panel stays open; PNG is 120×120 px, QR only (no name/ID), named <First>  <Last>.png (two spaces when no middle name); decoded QR content recorded for OI-459",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

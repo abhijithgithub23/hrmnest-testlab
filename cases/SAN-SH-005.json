@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-SH-005",
+  "module": "Shifts",
+  "feature": "Calendar",
+  "scenario": "Shift Calendar week view",
+  "preconditions": "Allocation exists\nData: -",
+  "steps": "1. Shifts > Shift Calendar\n2. change week\n3. select employee",
+  "expected": "Week grid Sun-Sat (N85); 'No Allocation This Week' or shifts; Switch to User View",
+  "priority": "P1",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

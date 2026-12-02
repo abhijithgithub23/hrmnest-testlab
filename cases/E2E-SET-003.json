@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-003",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-01 Integration",
+  "scenario": "Connect Website flow",
+  "preconditions": "QA Auto organisation; Integration open\nData: needs yes: organisation-wide integration setting\nServers: US3",
+  "steps": "1. Click Connect.\n2. Record each step / field / message (OI-070).\n3. Stop before any external authorisation.",
+  "expected": "Flow recorded; organisation website connection only in QA Auto organisation.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

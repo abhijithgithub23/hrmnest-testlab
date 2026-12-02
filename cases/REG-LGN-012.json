@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-012",
+  "module": "Login",
+  "feature": "Login / Session › Defect / finding retests",
+  "scenario": "Signing in from /app/login lands on the dashboard (MON-0073)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: MON-0073\nStatus when written: Open, not filed (3.7.18)",
+  "steps": "1. Open /app/login directly, sign in with QA admin",
+  "expected": "Lands on /app/dashboard",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

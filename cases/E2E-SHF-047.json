@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-047",
+  "module": "Shifts",
+  "feature": "SHF-P-05-M3 Edit Shift",
+  "scenario": "Edit Shift panel fields and options",
+  "preconditions": "Future rostered cell of the Run-as employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the cell.\n2. Tick Apply Leave.\n3. Open Leave Type* and Leave Duration*.\n4. Untick; tick Transfer to Another Employee.\n5. Open Select Target Employee*.\n6. Close without action.",
+  "expected": "Header Current Employee, Day, Shift. Apply Leave shows Leave Type* (all leave types, no balance), Leave Duration* Full Day · First Half · Second Half, Apply. Transfer shows Select Target Employee*.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

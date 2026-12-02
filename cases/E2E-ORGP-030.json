@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-030",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10 Weekend Policy",
+  "scenario": "Weekend Policy list page",
+  "preconditions": "≥1 policy\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › Weekend Policy.\n2. Hover ⓘ.\n3. Check columns; sort by Weekend Policy Name.\n4. Scroll right.",
+  "expected": "Route /app/organization/weekendpolicy; help \"Define weekend day configurations and assign them to branches\"; Add Weekend Policy button; columns Weekend Policy Name (sortable), Weekend Policy Type as \"Type-Day\" (e.g. All-Sunday, Second-Saturday), Branches with View Branches link; pencil and trash per row",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

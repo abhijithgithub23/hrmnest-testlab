@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-076",
+  "module": "Attendance",
+  "feature": "C5.3.10 Midnight processing and automatic check-out",
+  "scenario": "Automatic check-out at shift end + grace, marked for HR",
+  "preconditions": "CFG-095 ON, CFG-096 = 240 (or small value); shift allocated; employee checked in\nData: needs yes: organisation-wide setting + branch time-zone move\nServers: US3, US13",
+  "steps": "1. Do not check out.\n2. Move zone past shift end + grace.\n3. Check Web Check-In, Today's Attendance, Attendance Status.",
+  "expected": "Session closed automatically at shift end + grace and marked for HR (intended; Unverified OI-636/OI-740). No Unapproved for missing check-out.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-midnight.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

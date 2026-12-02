@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-022",
+  "module": "Shifts",
+  "feature": "SHF-P-03 Manual Allocation",
+  "scenario": "Duplicate allocation for the same shift and dates",
+  "preconditions": "E2E-SHF-021 saved\nData: QA writes (rejected)\nServers: US13, US3",
+  "steps": "1. Allocate the same shift + dates again with staff.\n2. Allocate.",
+  "expected": "Toast \"Error – Allocation for this date already exists\"; nothing saved (screen looks empty after toast — record).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

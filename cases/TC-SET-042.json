@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-042",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Daily attendance report uses each row's branch clock",
+  "preconditions": "Rows on the run day (D) for the Admin's employee record (the Admin's branch row) and the Night employee (BKK) (the BKK branch).\nData: e.g. a check-in at 09:55 IST on the Admin's branch = 05:25 GMT+1. The Night employee (BKK) e.g. 22:31 IST − 5:30 + 7:00 = 00:01 GMT+7.",
+  "steps": "1. This case needs the tester's yes: it checks in the Admin's own employee record (on the Admin's branch) for about a minute today\n2. Sign in as \"{data:Night employee (BKK)}\"\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Click the \"Check In\" button\n6. Check that \"You have successfully checked in\" is visible\n7. Sign in as Admin\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Open /app/reports/attendancereport/dailyattendance\n13. Wait 8 seconds\n14. Pick the date \"{today}\" in the \"Pick a date\" field\n15. Click the \"Filter\" button\n16. Wait 8 seconds\n17. Check that \"{data:Admin's employee name}\" is visible\n18. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's branch zone label}\"\n19. Check that the row with \"{data:Admin's employee name}\" does not show \"IST\"\n20. Check that \"{data:Night employee (BKK)}\" is visible\n21. Check that the row with \"{data:Night employee (BKK)}\" shows \"{data:BKK branch zone label}\"\nFinally:\n22. Wait 1 minute\n23. Sign in as Admin\n24. Open /app/attendance/checkin\n25. Wait 8 seconds\n26. Click the \"Check Out\" button\n27. Check that \"You have successfully checked out\" is visible\n28. Sign in as \"{data:Night employee (BKK)}\"\n29. Open /app/attendance/checkin\n30. Wait 8 seconds\n31. Click the \"Check Out\" button\n32. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Report loads.\n2. The Admin's branch row in its own clock with its label (e.g. 05:25 GMT+1), not in IST (e.g. 09:55).\n3. The BKK row in GMT+7 (e.g. 00:01 GMT+7).\nThe daily report shows branch-clock times with labels.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

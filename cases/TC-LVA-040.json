@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-040",
+  "module": "Hours leave – applying",
+  "feature": "Days policy regression (half day)",
+  "scenario": "Days policy half-day leave costs 0.5 day",
+  "preconditions": "Days policy with balance 4 or 5 assigned to the employee.\nData: the Fixed employee or the PST employee with a days policy; First Half on a future working day. Preview only.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Casual leave type}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is not visible\n7. Pick the date \"{workday+20}\" in the \"Start Date\" field\n8. Pick the date \"{workday+20}\" in the \"End Date\" field\n9. Wait 2 seconds\n10. Click the \"First Half\" text\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves\" field shows \"0.5\"\n13. Check that \"Hours (part of the shift)\" is not visible",
+  "expected": "1. \"Available Leave\" shows the balance (e.g. 4) with no \"(hours)\".\n2. First Half selected; no Hours field.\n3. Number of Leaves 0.5; Remaining = balance − 0.5 (e.g. 4 − 0.5 = 3.5).\nA half day costs 0.5 day on a days policy.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA_extra.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

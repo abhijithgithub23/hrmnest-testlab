@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-019",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Unapproved review actions → balance and display: Approve with type, Not a Leave, LOP, Absconding",
+  "preconditions": "Your organisation; four Unapproved days for the Run-as employee from E2E-FLOW-017\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Leave Status › Unapproved: day 1 Approve as Casual.\n2. Day 2 Not a Leave (enter times).\n3. Day 3 Loss of Pay, choose Casual.\n4. Day 4 Absconding, choose Sick.\n5. The Run-as employee applies First Half on a day with an Unapproved half.\n6. Check Leave Balance, Ledger, Calendar, Attendance Status, Leave Report, Dashboard.",
+  "expected": "H1: \"Success - Leave Approved!\"; chosen type charged.\nH2: worked record; day leaves Unapproved list; policy outcome re-judged (timing recorded).\nH3: \"Success - Leave Approved!\" (intended for now); shown Approved + LOP tag, listed under Loss of pay; Casual −1.\nH4: \"Leave Approved!\" (intended for now); Sick charged.\nH5: application replaces the engine Unapproved half.\nH6: Unapproved records change no balance until resolved; deductions applied on action only; every view agrees.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

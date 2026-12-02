@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-040",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Structure page layout and controls",
+  "preconditions": "Employees exist\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Structure.\n2. Check header, canvas, bottom-left controls and bottom-right mini-map.\n3. Use the header expand icon.",
+  "expected": "Title Structure with ⓘ and expand icon (help text says \"manage\" but the page is read-only); node cards on the canvas; Zoom in (+), Zoom out (−), Fit view, Lock bottom left; Mini-map bottom right. No 404 \"Oops\" page.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

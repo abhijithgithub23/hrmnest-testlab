@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-025",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – dates",
+  "scenario": "Past From date; From after To",
+  "preconditions": "None.\nData: Case A: From = yesterday, To = yesterday + 6. Case B: From D+10, To D+5 (D = the run day).",
+  "steps": "1. Generate Rota; set From = yesterday, To = yesterday + 6; Preview.\n2. Leave without generating.\n3. Set From D+10, To D+5; Preview.",
+  "expected": "1. Undefined (the input has no min): record whether past days are refused, previewed or skipped. Ruling CL-11.\n2. Nothing generated for past days.\n3. Error message, or Preview disabled; no preview rows.\nFrom after To is refused; past-date behaviour recorded for CL-11.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show how the Generate Rota From / To date inputs are filled (the runner fills dates as dd/mm/yyyy, the inputs may need another format); the past-date part is \"undefined: record\" (ruling CL-11) and the From-after-To error text is unknown.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

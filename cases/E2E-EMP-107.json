@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-107",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T4 Shift Preferences",
+  "scenario": "Minus sign, clearing, above org default",
+  "preconditions": "Org Contract Hours 70, max 90\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Contract \"-5\", Submit.\n2. Clear both, Submit.\n3. Contract 75, Max 80, Submit",
+  "expected": "\"-5\" saved as 5 (no message — intended: refused); cleared both saved empty with success toast; 75 accepted (org Contract Hours is a default, not a cap)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

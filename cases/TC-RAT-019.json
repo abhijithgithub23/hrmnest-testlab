@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-019",
+  "module": "Regression – attendance",
+  "feature": "Leave and check-in",
+  "scenario": "Half-day leave still allows check-in",
+  "preconditions": "G-1. The 3-day leave type allows half day (TC-RLV-003); balance B read first.\nData: the PST employee, the 3-day leave type, First Half, a working day F. Check in 22:30 branch F = 12:00 IST F+1; check out 22:35 branch = 12:05 IST F+1 (300 s). Example B = 3.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Days leave type (3)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Pick the date \"{today}\" in the 1st \"Pick a Date\" field\n11. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n12. Wait 3 seconds\n13. Click the \"First Half\" text\n14. Wait 2 seconds\n15. Check that the \"Number of Leaves\" field shows \"0.5\"\n16. Remember the \"Remaining Leave\" field as \"rem\"\n17. Enter \"QA RAT-019 half day {random}\" in the \"Reason\" field\n18. Click the \"Submit\" button\n19. Check that \"Leave submitted\" is visible\n20. Check that \"on behalf of {data:PST employee}\" is visible\n21. Wait 5 seconds\n22. Open /app/leave/leavestatus\n23. Wait 8 seconds\n24. Click the \"Switch to Admin View\" button\n25. Wait 3 seconds\n26. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n27. Press Enter\n28. Wait 5 seconds\n29. Click the \"{today:text}\" text\n30. Wait 3 seconds\n31. Click the \"Approve\" button\n32. Wait 2 seconds\n33. Check that \"Approve Leave Request\" is visible\n34. Click the \"Approve\" button\n35. Check that \"Approved Successfully\" is visible\n36. Wait 5 seconds\n37. Set the \"{data:PST branch}\" branch time to \"22:30\"\n38. Sign in as \"{data:PST employee}\"\n39. Open /app/attendance/checkin\n40. Wait 8 seconds\n41. Check that the \"Check In\" button is enabled\n42. Click the \"Check In\" button\n43. Check that \"You have successfully checked in\" is visible\n44. Wait 5 minutes\n45. Open /app/attendance/checkin\n46. Wait 8 seconds\n47. Click the \"Check Out\" button\n48. Check that \"You have successfully checked out\" is visible\n49. Sign in as Admin\n50. Open /app/leave/leavebalance\n51. Wait 8 seconds\n52. Click the \"Switch to Admin View\" button\n53. Wait 3 seconds\n54. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n55. Wait 5 seconds\n56. Check that the \"Leave Balance\" of the row with \"{data:Days leave type (3)}\" shows \"{rem}\"\nFinally:\n58. Sign in as Admin\n59. Open /app/leave/leavestatus\n60. Wait 8 seconds\n61. Click the \"Switch to Admin View\" button\n62. Wait 3 seconds\n63. Show the \"Approved\" leaves in Leave Status\n64. Wait 3 seconds\n65. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n66. Press Enter\n67. Wait 5 seconds\n68. Click the \"{today:text}\" text\n69. Wait 3 seconds\n70. Click the \"Cancel\" button\n71. Wait 2 seconds\n72. Click the \"Cancel\" button\n73. Check that \"Leave Cancelled Successfully\" is visible\n74. Wait 5 seconds",
+  "expected": "1. 'Leave submitted' then 'Leaves Approved Successfully'; Number of Leaves 0.5.\n2. Check In enabled; 'You have successfully checked in'.\n3. 'You have successfully checked out'; session 00:05:00.\n4. The 3-day leave type: Applied +0.5; Balance B − 0.5 (3 − 0.5 = 2.5), at most 2 dp.\nCheck-in works on a half-day leave day and the half day costs 0.5.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

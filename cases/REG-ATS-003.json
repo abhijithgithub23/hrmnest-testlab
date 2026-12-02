@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-003",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Applicant stage history persists",
+  "preconditions": "Data: QA writes (blocked)\nSource: Proposed P-ATS-03",
+  "steps": "1. Move a QA applicant through stages\n2. Reload\n3. Read history",
+  "expected": "Stage and history kept in order",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

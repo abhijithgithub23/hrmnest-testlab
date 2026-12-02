@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-033",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Asset assignment raises no notification",
+  "preconditions": "QA Auto organisation; QA Auto asset and QA Auto employee\nData: QA writes (QA Auto organisation)\nServers: US3, US13",
+  "steps": "1. Note the employee's badge.\n2. Admin assigns \"QA Auto Asset\" to the employee.\n3. Employee opens the bell.",
+  "expected": "No new notification; badge unchanged (SYS-BR-013, DEP-007).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

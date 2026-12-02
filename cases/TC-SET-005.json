@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-005",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Block early check-in and its minutes are saved and persist after reload",
+  "preconditions": "Record the current values (all OFF, 240 / 120). Auto check-out stays OFF. Tester's yes (org-wide: every employee of your organisation, including the Admin's branch staff, is affected while ON).\nData: Block early ON, early 15, grace 7. Restore: all OFF, grace 240, early 120.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Wait 1 seconds\n11. Check that \"Early check-in before shift start (minutes)\" is visible\n12. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n13. Enter \"7\" in the \"Check-out grace after shift end (minutes)\" field\n14. Check that the \"Early check-in before shift start (minutes)\" field shows \"15\"\n15. Check that the \"Check-out grace after shift end (minutes)\" field shows \"7\"\n16. Click the \"Update\" button\n17. Check that \"Successfully updated\" is visible\n18. Wait 3 seconds\n19. Open /app/organization/generalinfo\n20. Wait 8 seconds\n21. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n22. Check that the \"Enable night shifts\" box is unticked\n23. Check that the \"Check out automatically at shift end\" box is unticked\n24. Check that the \"Early check-in before shift start (minutes)\" field shows \"15\"\n25. Check that the \"Check-out grace after shift end (minutes)\" field shows \"7\"\n26. Check that the loaded \"organization?name\" data contains \"\"block_early_checkin\":true\"\nFinally:\n27. Sign in as Admin\n28. Open /app/organization/generalinfo\n29. Wait 8 seconds\n30. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n31. Wait 1 seconds\n32. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n33. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n34. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n35. Click the \"Update\" button\n36. Check that \"Successfully updated\" is visible\n37. Wait 3 seconds\n38. Open /app/organization/generalinfo\n39. Wait 8 seconds\n40. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n41. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n42. Wait 1 seconds\n43. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n44. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n45. Untick the \"allow check-in earlier than the early check-in window before a shift\" box",
+  "expected": "1. Box ticked; both minute fields visible.\n2. Fields show 15 and 7.\n3. “Successfully updated”.\n4. Box still ticked; early 15, grace 7; Night and Auto still OFF.\n5. Block early true, early 15, grace 7; night and auto false.\n6. “Successfully updated”; all OFF and 240 / 120 after reload.\nBlock early and both minutes persist exactly as saved; the other switches are untouched.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

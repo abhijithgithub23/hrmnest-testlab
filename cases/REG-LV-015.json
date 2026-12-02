@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-015",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Date format consistent in Review window and list",
+  "preconditions": "Data: Read-only\nSource: CL §1 Apply (6)",
+  "steps": "1. Open Review for a pending leave\n2. Compare with the list row and Calendar",
+  "expected": "Same date format everywhere (org format)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

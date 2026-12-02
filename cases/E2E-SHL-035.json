@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-035",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03-M2 Compose Announcement",
+  "scenario": "Publish an announcement to the narrowest audience",
+  "preconditions": "QA Auto organisation, narrowest audience option\nData: needs yes: sends an announcement to organisation staff\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Publish with fields empty (record validation, OI-019).\n2. Title \"QA Auto Announcement\", Message \"QA Auto test\", narrowest audience.\n3. Click Publish.\n4. Log in as a QA Auto recipient; look at bell and Dashboard.",
+  "expected": "Empty: refused (record how). Publish: no success message (SYS-BR-014). Record where recipients read it and whether a notification is raised (DEP-008, Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

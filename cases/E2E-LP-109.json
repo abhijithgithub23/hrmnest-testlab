@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-109",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Future Days horizon and advance notice",
+  "preconditions": "\"QA Auto LP-109\": Next 10 Days, advance 3\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. As the Run-as employee: picker beyond today +\n2. \n3. Apply for today +\n4. \n5. Apply for today +\n6. \n7. As Admin apply for them for today + 1.",
+  "expected": "Day 10 selectable, day 11 not; today + 1 refused on submission (advance notice); today + 5 accepted; administrator not blocked by advance notice.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

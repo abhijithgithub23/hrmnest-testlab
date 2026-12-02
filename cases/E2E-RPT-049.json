@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-049",
+  "module": "Reports",
+  "feature": "RPT-P-06 Asset Report",
+  "scenario": "Asset Report reconciles with View Assets and Category counts",
+  "preconditions": "QA assets in several statuses\nData: QA writes (QA Auto org, assign)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Count report rows per status.\n2. Compare with View Assets rows and Category page counts.\n3. Assign one QA asset; reload report.",
+  "expected": "Same assets and count as View Assets; per-status counts equal Category columns; after assign the row Status changes to In Use",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-003",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Sort by each sortable column, ascending and descending",
+  "preconditions": "≥3 QA Auto assets in two categories with different serial / brand / model\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Asset ID header.\n2. Click again.\n3. Repeat for Category, Serial No., Device Brand, Device Model.\n4. Click Assigned Employee and Status headers.",
+  "expected": "First click sorts ascending, second descending, by that column only; Assigned Employee and Status are not sortable (no change)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

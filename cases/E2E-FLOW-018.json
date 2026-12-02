@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-018",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Working Hours edit re-bases thresholds from the next run",
+  "preconditions": "E2E-FLOW-017 policy; QA working hour assigned to QA employees\nData: needs yes: working-hour change, branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit \"QA Auto 9-6\" to 9-5.\n2. Punch exactly the new Full threshold.\n3. Midnight run.",
+  "expected": "H3: verdict uses the window in effect at the run; no stale cutoff.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

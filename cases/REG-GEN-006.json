@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-006",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting",
+  "scenario": "Date boundaries: year-end and leap day",
+  "preconditions": "Data: QA writes\nSource: Proposed P-GEN-03",
+  "steps": "1. Use 31 Dec → 1 Jan and 29 Feb 2028 in Apply Leave, Status and report filters",
+  "expected": "Correct day counts; no off-by-one",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

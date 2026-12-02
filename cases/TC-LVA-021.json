@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-021",
+  "module": "Hours leave – applying",
+  "feature": "Part-day hours",
+  "scenario": "Hours above the working-hours length are capped silently (Fixed day)",
+  "preconditions": "The weekly hours leave type 56 available. Preview only.\nData: the Hours-policy employee (0.33 h working hours); the weekly hours leave type; a future working day of the Hours-policy employee; Hours 4.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"01/12/2026\" in the \"Start Date\" field\n7. Pick the date \"01/12/2026\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Hours (part of the shift)\" is visible\n10. Enter \"4\" in the \"Leave empty for the whole shift\" field\n11. Press Tab\n12. Wait 2 seconds\n13. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n14. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"\n15. Check that the \"Leave empty for the whole shift\" field shows \"4\"",
+  "expected": "1. Hours field visible.\n2. Number of Leaves capped at 0.33; remaining 55.67; no message (by design, H §9). The field still shows \"4\" (MON-0036).\n4 h is silently capped to 0.33 h.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

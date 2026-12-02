@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-074",
+  "module": "Attendance",
+  "feature": "C5.3.10 Midnight processing and automatic check-out",
+  "scenario": "Working day with no punch → Unapproved for every employee",
+  "preconditions": "QA branch with and without Attendance Policy; the Run-as employee no punch\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Midnight via zone move.\n2. Leave › Leave Status for the day.",
+  "expected": "Unapproved leave record created for the Run-as employee, incl. branch without a policy and before the policy's Effective From. Attendance Status Missing punch. Currently US3 creates none (E04) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-midnight.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

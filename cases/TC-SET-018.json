@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-018",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Settings are org-wide: Block early reaches a non-QA branch (bjkbjk)",
+  "preconditions": "Tester's yes (all 10 bjkbjk staff are affected while ON). Auto OFF. revuu reva on bjkbjk, own hours fkdnk 13:12–14:29.\nData: Early 15. Shift 13:12 L (+01:00) = 17:42 IST; window 13:12 − 15 = 12:57 L = 17:27 IST (12:57 − 1:00 + 5:30). Tries at 12:40 L (17:10 IST) and 13:00 L (17:30 IST). If UTC is used, the window opens at 13:57 L (18:27 IST).",
+  "steps": "1. Admin: General Info › Block early ON, early 15 › Update.\n2. revuu reva at 12:40 L (17:10 IST): Attendance › Check-In › Check In.\n3. revuu reva at 13:00 L (17:30 IST): Check In.\n4. Check Out; restore Block early OFF, early 120 › Update.",
+  "expected": "1. “Successfully updated”.\n2. Refused: “Your shift starts at 13:12. You can check in from 12:57.”\n3. “You have successfully checked in”. Refused here but accepted from 13:57 L = server now in UTC (MON-0037).\n4. “You have successfully checked out”; all OFF.\nThe org setting applies to every branch, using that branch's clock.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Non-QA data and a login the catalog does not have: a staff member of the Admin's legacy branch (all its staff are affected) checking in at set local times on that branch, whose fixed +01:00 zone must never be moved by a run (so no branch-time step; real local times are more than 4 hours away from most start hours).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

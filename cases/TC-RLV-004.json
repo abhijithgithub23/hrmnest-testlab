@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-004",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave policy set-up",
+  "scenario": "Leave type validation: blank fields and a system name",
+  "preconditions": "Admin.\nData: Blank name and code; then name 'Casual Leave'.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Click the \"Leave Builder\" button\n5. Wait 3 seconds\n6. Click the \"Add\" button\n7. Wait 2 seconds\n8. Check that \"required\" is visible\n9. Check that the last message does not contain \"Success\"\n10. Click the \"Cancel\" button\n11. Wait 3 seconds\n12. Open /app/organization/leavepolicy\n13. Wait 8 seconds\n14. Click the \"Leave Builder\" button\n15. Wait 3 seconds\n16. Enter \"{data:Casual leave type}\" in the \"Leave Name\" field\n17. Enter \"1\" in the \"No of Leaves\" field\n18. Pick the date \"{today+365}\" in the \"Select Expiry Date\" field\n19. Enter \"QD{random}\" in the \"Leave Code\" field\n20. Enter \"QA dup {random}\" in the \"Description\" field\n21. Choose \"All\" in the \"Gender\" field\n22. Choose \"All\" in the \"Marital Status\" field\n23. Click the \"Add Leave Policy\" text\n24. Choose \"{data:PST branch}\" in the \"Branch\" field\n25. Click the \"Add Leave Policy\" text\n26. Click the \"Add\" button\n27. Wait 3 seconds\n28. Record the last message as \"duplicate system name result\"\n29. Check that the last message does not contain \"Success\"\n30. Click the \"Cancel\" button\n31. Wait 3 seconds\n32. Open /app/organization/leavepolicy\n33. Wait 8 seconds\n34. Enter \"{data:Casual leave type}\" in the \"Search by Name and Press Enter\" field\n35. Press Enter\n36. Wait 3 seconds\n37. Check that the name \"QA dup {random}\" is not visible\nFinally:\n38. Sign in as Admin\n39. Open /app/organization/leavepolicy\n40. Wait 8 seconds\n41. Enter \"{data:Casual leave type}\" in the \"Search by Name and Press Enter\" field\n42. Press Enter\n43. Wait 3 seconds\n44. If the name \"QA dup {random}\" is visible, click the 2nd icon in the row with \"QA dup {random}\"\n45. Wait 2 seconds\n46. If the name \"QA dup {random}\" is visible, confirm the dialog\n47. Wait 3 seconds",
+  "expected": "1. Refused; required-field messages.\n2. Refused (system / duplicate name).\n3. Nothing saved.\nInvalid leave types are not saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

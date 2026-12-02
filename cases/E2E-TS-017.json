@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-017",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-T1 Details",
+  "scenario": "Details content and Employee Count",
+  "preconditions": "Project A with N members\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Project A › Details.\n2. Compare with the Members tab \"N Total\" and the Projects list.",
+  "expected": "Details shows Project ID, Project Name, Description (Title Case), Start Date / End Date and Employee Count. Employee Count = the number of members = \"N Total\" on Members = the Employee Count column on the Projects list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

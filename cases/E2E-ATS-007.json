@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-007",
+  "module": "ATS",
+  "feature": "ATS-P-01-T4 Pending",
+  "scenario": "New jobs start in Pending; each tab filters by status",
+  "preconditions": "Jobs exist in several statuses\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open each tab in turn.\n2. Compare the Status column with the tab.",
+  "expected": "Pending lists every newly added job (ATS-BR-002). Every tab lists only jobs whose status matches the tab, and an empty tab shows \"No data found!\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-015",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Holiday rule on a negative fixed offset (the PST branch −08:00): evening hours use the branch date",
+  "preconditions": "The PST employee Fixed, own hours the PST day working hours 22:30–23:15, no allocation. Holiday “QA PST Holiday” on a future working day H on the PST branch (QA data). Block early OFF, Auto OFF. The PST employee's login user may also belong to an employee of a second organisation (MON-0046) – tester to confirm.\nData: the PST branch (UTC−08:00). H−1 22:15 PST = H 06:15 UTC = H 11:45 IST. H 10:00 PST = H 18:00 UTC = H 23:30 IST. H 22:15 PST = H+1 06:15 UTC = H+1 11:45 IST.",
+  "steps": "1. Admin: Organization › Holiday Policy › add “QA PST Holiday”, day H (dd/mm/yyyy), the PST branch › Save.\n2. Employee at 22:15 PST on H−1 (11:45 IST on H): open Attendance › Check In.\n3. Employee at 10:00 PST on H (23:30 IST on H): open Attendance › Check In.\n4. Employee at 22:15 PST on H (11:45 IST on H+1): open Attendance › Check In.",
+  "expected": "1. “Holiday Policy Added Successfully”.\n2. Check In enabled (branch date H−1 is a working day; her shift is at 22:30). Disabled = Fail → MON-0039 (UTC date H is the holiday).\n3. Check In disabled (holiday).\n4. Check In disabled (branch date H is the holiday). Enabled = Fail → MON-0039 (UTC date H+1).\nOn a negative offset the holiday block follows the branch date in the evening hours.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the holiday rule on the PST branch's fixed −08:00, whose evening hours fall on the next UTC date (MON-0039), read at 22:15 on H−1, 10:00 on H and 22:15 on H. The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours. The reads span about 24 hours of one branc",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-035",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Remote QA employee can check in (MON-0006)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0006\nStatus when written: Open (3.7.14)",
+  "steps": "1. Remote job type QA employee clicks Check In",
+  "expected": "Checked in",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

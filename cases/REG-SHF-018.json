@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-018",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Auto allocation respects weekly hours cap; summary and notification",
+  "preconditions": "Data: needs yes: Auto Allocate\nSource: CL §1 Shifts (N85, 10531)",
+  "steps": "1. Auto Allocate a week for QA staff\n2. Read summary counts\n3. Confirm\n4. Read employee notifications",
+  "expected": "No one over cap in the Sun–Sat week; counts match rows; notification sent",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

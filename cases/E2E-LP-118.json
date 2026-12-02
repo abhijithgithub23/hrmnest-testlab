@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-118",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Maximum consecutive days",
+  "preconditions": "\"QA Auto LP-118\": Max consecutive 2\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Apply 3 consecutive days.\n2. Apply 2 days.",
+  "expected": "3 days refused \"Error\" / \"Maximum consecutive leaves is 2\"; 2 days accepted.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

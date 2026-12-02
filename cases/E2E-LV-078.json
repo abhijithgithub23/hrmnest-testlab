@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-078",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Weekend / Holiday counting settings",
+  "preconditions": "US3; QA Auto Advanced type\nData: needs yes: leave policy change (QA Auto type)\nServers: US3, PROD-SKIP",
+  "steps": "1. Set Weekends Don't Count; pick Fri 09 → Tue 13 Oct.\n2. Same with Second Half / First Half.\n3. Set Count as leave.\n4. Set Count as leave after 4; try a 4-day span, then a 5-day span.\n5. Mon 19 → Wed 28 Oct (Don't Count).",
+  "expected": "3; 2; 5; 2 then 5; 8",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-031",
+  "module": "Hours leave – applying",
+  "feature": "Multi-day ranges",
+  "scenario": "Multi-day range, Variable employee over rostered and off days",
+  "preconditions": "Generated roster for the Run-as employee: the UK early shift on a Thursday T, the Friday T + 1 and the Monday T + 4; Saturday and Sunday off. Run before NF-L-02 / NF-L-03 (they remove two of these shifts). The weekly hours leave type balance read first (an earlier run had 268.8). Preview only.\nData: the Run-as employee (Variable, the UK branch; rota the rotation pattern); the UK early shift 09:00–17:00 the UK branch = 14:30–22:30 IST, break 60; the weekly hours leave type (5.6 × contract hours, e.g. 5.6 × 48 = 268.8 h); range Thursday T – Monday T + 4.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that the \"Available Leave (hours)\" field shows \"40\"\n7. Pick the date \"{data:Variable two-shift day}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is not visible\n11. Remember the \"Number of Leaves\" field as \"cost\"\n12. Check that \"{cost}\" equals \"8\"\n13. Remember the \"Remaining Leave (hours)\" field as \"rem\"\n14. Check that \"{rem}\" equals \"32\"\n15. Click the \"Reset\" button\n16. Wait 2 seconds\n17. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Hours field hidden.\n2. Rostered T, T + 1, T + 4 = 3 × 8.00 = 24.00 (gross; breaks not deducted, as the IST night shift in TC-LVA-008); off days (Saturday, Sunday) = 0; remaining = balance − 24 (e.g. 268.8 − 24 = 244.80). 21.00 (7.00 a day, break deducted) → record; ref CL-08.\nRostered days cost 8.00 h each, off days 0; total 24.00 h.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-015",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Optional holiday: holiday list → Optional Holiday leave type → apply only on allowed dates",
+  "preconditions": "Your organisation; QA Auto optional holiday on QA branch\nData: needs yes: holiday policy change on a shared branch\nServers: US3, PROD-SKIP",
+  "steps": "1. Holiday Policy: add optional holiday \"QA Auto Optional\".\n2. The Run-as employee: Apply Leave › Optional Holiday on that date, then on another date.",
+  "expected": "H1: \"Holiday Policy Added Successfully\".\nH2: allowed on the optional date (taken as leave); refused on other dates.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

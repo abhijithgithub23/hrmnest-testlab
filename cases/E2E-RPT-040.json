@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-040",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Tiles reconcile with Leave Status",
+  "preconditions": "Known counts: approved and pending QA applications this year\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Count approved leave days this year and pending applications in Leave › Leave Status.\n2. Compute average balance from Leave Balance.\n3. Read tiles.",
+  "expected": "Total Leaves Taken = approved days this year (currently counted pending + future and ignored year — OI-402); Pending Approvals = pending applications (currently 0 seen — OI-402); Avg Balance Left = average balance per user (record derivation — OI-405)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

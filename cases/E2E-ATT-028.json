@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-028",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Listed population = enabled + on-notice; locked/disabled excluded",
+  "preconditions": "Org has employees in each status\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Note employees per status in Employee Management.\n2. Compare with Today's Attendance rows.",
+  "expected": "Enabled and on-notice employees listed; locked and disabled not listed. A nameless record is labelled \"user\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

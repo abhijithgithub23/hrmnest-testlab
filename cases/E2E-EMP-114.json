@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-114",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T7 Emergency Contacts",
+  "scenario": "Emergency contact required fields",
+  "preconditions": "Form open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Save with each of the four fields blank in turn",
+  "expected": "Refused (message OI-491); no row",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

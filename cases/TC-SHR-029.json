@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-029",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – leave day",
+  "scenario": "Approved full-day leave on a rostered day, then generate: day skipped 'On leave'",
+  "preconditions": "TC-SHR-028 done. The IST days leave type balance for the Variable employee = 5. The IST morning shift on V+3 (the Fixed employee allocated day) is allocated to the Fixed employee (MS-18), so 'Allocate' gives 'Allocation for this date already exists': use Edit › Add Staff. Gap from the IST night shift on V+2 (ends 01:00 on V+3) to the morning shift 09:00 = 8 h (allowed, MS-03b). Run before V.\nData: the IST morning shift 09:00–11:00 (IST branch = IST) on V+3 for the Variable employee. Leave = the IST days leave type, Full Day, V+3. Generate Pattern 'QA IST rota', From V To V+6 (V Day 1, V+1 Day 2, V+2 Day 3, V+3 Day 4, V+4 Day 5, V+5 Day 6, V+6 Day 7).",
+  "steps": "1. Shifts › Allocation › Edit the IST morning shift V+3 row › Add Staff › the Variable employee; save.\n2. Leave › Apply Leave (Admin, on behalf): the Variable employee, the IST days leave type, Full Day, V+3; read Number of Leaves; Submit.\n3. Leave Status › Admin View › Approve; read the confirmation and the balance.\n4. Shift Calendar, the week containing V: read V+3 for the Variable employee and the Fixed employee.\n5. Generate Rota; Pattern QA IST rota; V to V+6; Preview; read V+3.",
+  "expected": "1. 'Allocation Updated Successfully'; the IST morning shift on V+3 filled 2 of 2 (the Fixed employee + the Variable employee).\n2. Available 5; Number of Leaves 1; Remaining 4; 'Leave submitted'.\n3. Confirmation mentions 1 affected shift; 'Leaves Approved Successfully'; the IST days leave type = 5 / 1 / 4.\n4. The Variable employee: no shift on V+3 (full-day approval removed it). The Fixed employee keeps the IST morning shift on V+3.\n5. V+3 (Day 4, morning shift) struck through 'On leave' (format '<Variable employee name> · <date> · <morning shift code> — On leave'); it is in Skipped, not in To add.\nThe approved leave day is skipped 'On leave' by generation; no shift is put back on V+3.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or the \"On leave\" preview line; it depends on the rota of TC-SHR-028 (before 30-Nov), and adding a second employee to an existing allocation needs the row's Edit › Add Staff panel, which is not mapped.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

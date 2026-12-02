@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-123",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Terminate a disabled employee",
+  "preconditions": "\"QA Auto Disabled2\" disabled\nData: needs yes: termination\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Separation › Terminate with a future date › Submit",
+  "expected": "Moves from Disabled to Notice Period with Separation Date",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

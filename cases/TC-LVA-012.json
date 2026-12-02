@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-012",
+  "module": "Hours leave – applying",
+  "feature": "Two shifts in one day",
+  "scenario": "Second shift overnight: hours positive and counted on the start date only",
+  "preconditions": "As TC-LVA-010; the Variable unrostered day (the day after the two-shift day) has no roster for the Variable employee (rows before and after it within ±7 days). Preview only.\nData: the Variable employee; the two-shift day (the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 IST); the unrostered day (no shift); the IST hours leave type.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that the \"Number of Leaves\" field shows \"4\"\n10. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n11. Pick the date \"{data:Variable unrostered day}\" in the \"Start Date\" field\n12. Pick the date \"{data:Variable unrostered day}\" in the \"End Date\" field\n13. Wait 3 seconds\n14. Check that the \"Number of Leaves\" field shows \"0\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"40\"\n16. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n17. Pick the date \"{data:Variable unrostered day}\" in the \"End Date\" field\n18. Wait 3 seconds\n19. Check that \"Hours (part of the shift)\" is not visible\n20. Check that the \"Number of Leaves\" field shows \"4\"\n21. Check that the \"Remaining Leave (hours)\" field shows \"36\"",
+  "expected": "1. Positive 4.00 (2 + 2); not −8.00 (01:00 − 09:00) and not 20.00 (wrapped); the IST night shift counted on the two-shift day.\n2. 0 (off day; the 00:00–01:00 tail of the two-shift day's night shift is not charged to the unrostered day).\n3. Hours field hidden; 4.00 + 0 = 4.00; remaining 36.00.\nThe overnight second shift adds a positive 2.00 h to its start date and nothing to the next day.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

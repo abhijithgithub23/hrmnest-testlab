@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-135",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Reporting Manager changes mid-approval",
+  "preconditions": "The Run-as employee's pending leave waiting for supervisor A; QA Auto user B\nData: needs yes: employee record change\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Change the Run-as employee's Reporting Manager to B.\n2. A opens the request.\n3. B opens bell and Leave Status.\n4. Repeat where A already approved.",
+  "expected": "Step moves to B (notified); A can no longer act; an already-approved step stays approved (DEP-277)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

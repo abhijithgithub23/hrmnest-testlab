@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-007",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access › Defect / finding retests",
+  "scenario": "Reporting Manager denied Roles & Permissions and Time Machine (VX-03, D-31, ADO 9954)",
+  "preconditions": "Data: Read-only (don't add roles)\nServers: US13, US3\nSource: VX-03, D-31 (ADO 9954)\nStatus when written: RM variant on hold (not raised); HR raised 9954, US13 HR PASS-r",
+  "steps": "1. Log in as QA RM\n2. Open Roles & Permissions and Time Machine",
+  "expected": "Access denied",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

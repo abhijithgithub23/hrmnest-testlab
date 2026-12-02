@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-028",
+  "module": "Reports",
+  "feature": "RPT-P-03-T2 Monthly Attendance",
+  "scenario": "No. of Days on Leave reconciles with Leave Status",
+  "preconditions": "The Run-as employee: 1 approved QA leave day this month and 1 working day without punches\nData: QA writes (your organisation, QA leave for the Run-as employee)\nServers: US3, US13",
+  "steps": "1. Read No. of Days on Leave.\n2. Count the employee's approved leave days in Leave › Leave Status from the 1st of this month to the run day.",
+  "expected": "Equals approved leave days this month (1); a day without punches is not counted as leave (currently equals days without punches even with no leave — OI-732)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

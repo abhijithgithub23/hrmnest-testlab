@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-009",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Address / Website / Country empty block every save, even the Attendance App switch",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Clear Company Address only, click Update.\n2. Restore it; clear Company Website, Update.\n3. Restore; clear Country, Update.\n4. With Address empty, toggle Enable Attendance App and Update.",
+  "expected": "Each time the empty field shows \"This field is required\" inline and nothing is saved; step 4 also saves nothing — no General Info change can be saved while Address, Website or Country is empty (ORG-BR-010).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

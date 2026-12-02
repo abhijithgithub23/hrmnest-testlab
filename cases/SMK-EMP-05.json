@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-EMP-05",
+  "module": "Employee Profile",
+  "feature": "Employee Management",
+  "scenario": "Invalid work e-mail format is refused",
+  "preconditions": "Admin on Add Employee, other fields valid",
+  "steps": "1. Work Email = `qa.auto.invalid`.\n2. Click Add.",
+  "expected": "\"Invalid email format\". Not saved.",
+  "priority": "P1",
+  "test_type": "Negative / Validation",
+  "automation_ref": "tests/smoke/employee.spec.js › SMK-EMP-05",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

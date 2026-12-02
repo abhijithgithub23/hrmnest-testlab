@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-075",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Edit Working Hour: prefilled, Submit, Cancel",
+  "preconditions": "\"QA Auto WH 9-5\"\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Pencil.\n2. Check prefill.\n3. Change End to 06:00 pm, Submit.\n4. Return to the list.\n5. Reopen, change Name, Cancel.",
+  "expected": "Prefilled Name, Start, End; Cancel / Submit. \"Success — Working Hour Updated Successfully\"; list shows 18:00 after returning. Cancel keeps the old name. Equal times on Edit refused as on Add (Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-040",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T3 Lead View",
+  "scenario": "Lead approval stage (intended)",
+  "preconditions": "The Run-as employee is Project Lead of Project A; Admin is an Employee member and submits their own week (QA hours only)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin submits their own timesheet on Project A.\n2. As the Run-as employee › Lead View › Pending Approval.\n3. Filter by that week.\n4. Open the row, type Project Lead Comments \"QA Auto lead ok\" and approve.\n5. Admin › Admin View › Pending Approval.",
+  "expected": "Intended: the member's timesheet is listed for the Lead, and the status runs Pending Lead Approval → (Lead approves) Pending Admin Approval → (Admin approves) Approved (TMS-BR-007, TMS-BR-030). The Lead comment is kept. Currently: Lead View Pending Approval shows \"No data found!\" (E2-E-06, OI-541) — record it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

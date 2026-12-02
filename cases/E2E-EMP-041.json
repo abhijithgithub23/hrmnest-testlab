@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-041",
+  "module": "Employee Profile",
+  "feature": "EMP-P-02 Ex-Employees",
+  "scenario": "Open Ex-Employees: title, help, cards, empty state",
+  "preconditions": "≥1 ex-employee (and a fresh org for empty state)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Employee Profile › Ex-Employee.\n2. Hover ⓘ.\n3. Read a card.\n4. In an org with none, open the page",
+  "expected": "Route /app/employeeprofile/exemployee; ⓘ \"View records of employees who have exited the organization\"; card: Employee ID, initials, name, designation, Department, Branch, Separation Date; empty → \"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

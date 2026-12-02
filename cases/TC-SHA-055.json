@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-055",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Auto allocation",
+  "scenario": "Auto-allocation confirm shows the Fixed-staff warning",
+  "preconditions": "TC-SHA-054 preview includes the Fixed employee. Tester yes.",
+  "steps": "1. Repeat TC-SHA-054 steps 1–2.\n2. Confirm instead of Cancel.\n3. Read the toasts.\n4. Delete the created allocation.",
+  "expected": "1. Preview includes the Fixed employee.\n2. Success toast.\n3. 'Warning: These staff are on Fixed working hours, … roster: <the Fixed employee's ID>'.\n4. 'Allocation deleted successfully'.\nFixed warning shown on auto-allocation confirm.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift in the range to all eligible staff (also non-QA), and those allocations cannot be found and put back by a step.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

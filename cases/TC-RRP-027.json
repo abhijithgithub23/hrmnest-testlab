@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-027",
+  "module": "Regression – reports",
+  "feature": "Locale",
+  "scenario": "English digits in report dates on a fresh load",
+  "preconditions": "App language English.\nData: Leave Report and Attendance Report, any date range.",
+  "steps": "1. Sign in as Admin\n2. Open /app/reports/leavereport\n3. Wait 8 seconds\n4. Check that \"Workforce Availability\" is visible\n5. Check that \"٠\" is not visible\n6. Check that \"١\" is not visible\n7. Check that \"٢\" is not visible\n8. Check that \"٣\" is not visible\n9. Check that \"٤\" is not visible\n10. Check that \"٥\" is not visible\n11. Check that \"٦\" is not visible\n12. Check that \"٧\" is not visible\n13. Check that \"٨\" is not visible\n14. Check that \"٩\" is not visible\n15. Check that \"۰\" is not visible\n16. Check that \"۱\" is not visible\n17. Check that \"۲\" is not visible\n18. Check that \"۳\" is not visible\n19. Check that \"۴\" is not visible\n20. Check that \"۵\" is not visible\n21. Check that \"۶\" is not visible\n22. Check that \"۷\" is not visible\n23. Check that \"۸\" is not visible\n24. Check that \"۹\" is not visible\n25. Open /app/reports/attendancereport\n26. Wait 8 seconds\n27. Check that \"Attendance Summary\" is visible\n28. Check that \"٠\" is not visible\n29. Check that \"١\" is not visible\n30. Check that \"٢\" is not visible\n31. Check that \"٣\" is not visible\n32. Check that \"٤\" is not visible\n33. Check that \"٥\" is not visible\n34. Check that \"٦\" is not visible\n35. Check that \"٧\" is not visible\n36. Check that \"٨\" is not visible\n37. Check that \"٩\" is not visible\n38. Check that \"۰\" is not visible\n39. Check that \"۱\" is not visible\n40. Check that \"۲\" is not visible\n41. Check that \"۳\" is not visible\n42. Check that \"۴\" is not visible\n43. Check that \"۵\" is not visible\n44. Check that \"۶\" is not visible\n45. Check that \"۷\" is not visible\n46. Check that \"۸\" is not visible\n47. Check that \"۹\" is not visible",
+  "expected": "1. All dates and numbers in English digits.\n2. All dates and numbers in English digits.\nNo Arabic digits on a fresh load of either report.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

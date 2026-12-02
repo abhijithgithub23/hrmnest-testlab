@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-127",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M3 Edit mode",
+  "scenario": "Edit a Basic type",
+  "preconditions": "LP-042 exists\nData: needs yes: leave policy edit\nServers: US13, US3",
+  "steps": "1. ✏️ on its row.\n2. Change No of Leaves 10 → 12; save.\n3. List and the Run-as employee's Leave Balance.",
+  "expected": "Edit form with saved values; record save button, message and balance effect (to be completed, OI-220).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

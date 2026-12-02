@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-013",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Same half twice refused, other half allowed",
+  "preconditions": "Data: QA writes\nSource: CL §1 Apply (N222; 10201)",
+  "steps": "1. Apply First Half on a date\n2. Apply First Half again\n3. Then Second Half",
+  "expected": "Second First-Half refused; Second Half accepted (US3 rule; US13 needs a ruling)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

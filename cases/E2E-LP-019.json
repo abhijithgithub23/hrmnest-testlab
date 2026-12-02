@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-019",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Generate a ledger and read tiles, columns and Current Date row",
+  "preconditions": "QA Auto Advanced type (Monthly 1 on the 1st, Max Balance 2) held by the Run-as employee\nData: Read-only\nServers: US3",
+  "steps": "1. Leave Ledger.\n2. Leave Type = the QA type; Employee = the Run-as employee (first name).\n3. Keep Start / End Date.\n4. Generate Ledger.",
+  "expected": "Tiles TOTAL EARNED, TOTAL USED, AVAILABLE BALANCE; columns DATE (format \"DD Mon YYYY\"), TYPE, EARNED (e.g. +1.0), LEAVE TAKEN, BALANCE; \"Opening Balance +2.0\" on the effective date, \"Monthly Accrual +1.0\" rows; highlighted Current Date row for today. Figures 1 decimal, 2 when needed (8.25). Buttons Download PDF and Change Criteria.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

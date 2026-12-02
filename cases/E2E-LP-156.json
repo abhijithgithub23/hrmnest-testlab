@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-156",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Carry forward with expiry (EX-10)",
+  "preconditions": "—\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. With expiry 3 Month(s), carry 6 at reset 1 May.\n2. 2 Week(s) type with reset 1 Jan.\n3. Expires In\n4. \n5. Ledgers.",
+  "expected": "6 carried expire at End of Day 1 Aug if unused; 1 Jan + 2 weeks → End of Day 15 Jan; 0 = never expires. Currently no expiry row (OI-242).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

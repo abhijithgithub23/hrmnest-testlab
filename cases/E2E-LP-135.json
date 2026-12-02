@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-135",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Day 29–31 in a short month",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Monthly Day 31 accrual and reset Monthly Day 30 (\"QA Auto LP-135\").\n2. Ledger Jan–Jun.",
+  "expected": "Feb credit on 28 Feb (29 in leap year), Apr / Jun on 30th; resets the same way.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

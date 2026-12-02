@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-131",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Effective date is the later of Effective After and Validity From",
+  "preconditions": "DOJ 05-Aug-2026\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. \"QA Auto LP-131\": 1 Month(s) from DOJ, Validity From 01-Oct-2026, Yearly 12 by months.\n2. Ledger and Leave Balance.\n3. Back-dated type: Validity From 01-Jan-2026 created today.",
+  "expected": "Effective 1 Oct; credit Oct–Dec = 3 on 01 Oct (currently ledger +4.0, Leave Balance 3, OI-213). Back-dated type: Validity From, not the creation date, governs the first credit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

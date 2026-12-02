@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-026",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Rotation pattern → Generate Rota → Shift Calendar, skipping days with a shift or leave",
+  "preconditions": "Your organisation; QA shifts; the Run-as employee has one allocated day and one approved leave in the range\nData: QA writes\nServers: US3, PROD-SKIP",
+  "steps": "1. Shifts › Rotation Patterns: new pattern; day options.\n2. Generate Rota for the Run-as employee over two weeks.\n3. Shift Calendar.",
+  "expected": "H1: day options = Off + each defined shift (code and time range).\nH2: note \"Days that already have a shift or leave are skipped, never overwritten. Generated shifts appear in the Shift Calendar.\"\nH3: generated shifts appear; existing shift and leave days untouched (result Unverified, OI-747).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

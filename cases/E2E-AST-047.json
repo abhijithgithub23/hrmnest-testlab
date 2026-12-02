@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-047",
+  "module": "Asset Management",
+  "feature": "AST-P-02-M1 Add Category",
+  "scenario": "All four category fields mandatory",
+  "preconditions": "Add Category open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Add blank.\n2. Fill all but Prefix, Add; repeat leaving out Format, then Suffix, then Category.",
+  "expected": "No message text; each blank field red outline + \"!\"; form stays open; nothing saved",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

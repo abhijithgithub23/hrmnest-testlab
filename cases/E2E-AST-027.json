@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-027",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Assign an asset to an employee (full flow)",
+  "preconditions": "In-stock QA003L; QA Auto Employee 1 active\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit › Status › Assign.\n2. Check new fields.\n3. Employee Assigned To* = QA Auto Employee\n4. \n5. Check Employee Id.\n6. Assigned Date* = today.\n7. Update.\n8. Check list, Category, employee login, Asset History, Asset Report.",
+  "expected": "Employee Assigned To*, Employee Id*, Assigned Date* appear; Employee Id auto-fills with the employee's number; after Update: form shows \"In-Use\", list shows QA Auto Employee 1 and \"In Use\"; Category Assigned +1 / Instock −1; employee sees QA003L in their own View Assets; history row added; record the success toast text (OI-504)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

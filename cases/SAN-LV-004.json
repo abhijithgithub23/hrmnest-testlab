@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-004",
+  "module": "Leave",
+  "feature": "Apply validation",
+  "scenario": "Required fields and date order",
+  "preconditions": "Employee\nData: Blank; End < Start",
+  "steps": "1. Submit blank\n2. set End before Start",
+  "expected": "Required errors; End-before-Start blocked (LV-04)",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

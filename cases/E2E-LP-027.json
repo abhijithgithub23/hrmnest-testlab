@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-027",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Ledger, Leave Balance and Apply Leave show the same figure",
+  "preconditions": "3 QA Advanced types held by the Run-as employee\nData: Read-only\nServers: US3",
+  "steps": "1. Ledger as of today per type.\n2. Leave Balance.\n3. Apply Leave (do not submit): \"Available Leave\".",
+  "expected": "Intended: the three figures are equal; Leave Balance is the figure of record. Currently the ledger shows credits where Leave Balance shows 0 or another figure (OI-213): record each pair.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

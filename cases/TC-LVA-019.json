@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-019",
+  "module": "Hours leave – applying",
+  "feature": "Part-day hours",
+  "scenario": "Part day: Hours 0.25",
+  "preconditions": "The weekly hours leave type 56 available. Preview only (SAN-17 submits the same values and SAN-18 cancels them).\nData: the Hours-policy employee (the UK day working hours 14:30–14:50 the UK branch = 20:00–20:20 IST); the weekly hours leave type; a future working day of the Hours-policy employee; Hours 0.25.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{workday+20}\" in the \"Start Date\" field\n8. Pick the date \"{workday+20}\" in the \"End Date\" field\n9. Wait 2 seconds\n10. Check that \"Hours (part of the shift)\" is visible\n11. Enter \"0.25\" in the \"Leave empty for the whole shift\" field\n12. Wait 2 seconds\n13. Check that the \"Number of Leaves\" field shows \"0.25\"",
+  "expected": "1. Available 56; Hours field visible.\n2. Number of Leaves 0.25; remaining 56 − 0.25 = 55.75.\n0.25 h is charged and 55.75 h remain.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-017",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Normal day close: checked_in, hours kept, no overtime",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-ATT-21",
+  "steps": "1. Self punch 90 min on D\n2. After branch midnight read API row and Unapproved",
+  "expected": "status checked_in, hours 5400, no overtime value, no Unapproved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

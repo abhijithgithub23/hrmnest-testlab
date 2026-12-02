@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-043",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet list",
+  "scenario": "User and Admin views show the right scope",
+  "preconditions": "At least the PST employee's timesheets exist (TC-TSR-031..034).\nData: the PST employee (employee); the Admin (admin).",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Check that \"Weekly Hours\" is visible\n5. Check that \"Employee ID\" is not visible\n6. Click the \"Switch to Admin View\" button\n7. Wait 8 seconds\n8. Check that \"Employee ID\" is visible\n9. Check that \"Pending Approval\" is visible",
+  "expected": "1. Only the PST employee's own timesheets.\n2. All submitted timesheets of all staff, including the PST employee's.\nUser view = own only; Admin view = all.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

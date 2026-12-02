@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-013",
+  "module": "Employee Profile",
+  "feature": "Documents",
+  "scenario": "Upload a document",
+  "preconditions": "Employee exists\nData: PDF 200 KB; .exe",
+  "steps": "1. Employee Documents tab\n2. upload each",
+  "expected": "PDF accepted; .exe rejected (rule RCN)",
+  "priority": "P2",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

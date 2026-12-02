@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-01",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "A new organisation can sign up",
+  "preconditions": "Signed out; a fresh temp-mail.org address; unique letters-only domain (e.g. `qaautoabcd`)",
+  "steps": "1. Open `/app/login`.\n2. Click Sign Up.\n3. Enter Company Name \"QA Auto Org <letters>\", Company Domain, First Name \"QA\", Last Name \"Auto\", Email = temp-mail address.\n4. Click Sign Up.",
+  "expected": "Toast \"Account Created Successfully — You will receive an email shortly with your password\". No error.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-01",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

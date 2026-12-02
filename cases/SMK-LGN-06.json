@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-06",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "A protected page opened while signed out shows Login",
+  "preconditions": "Signed out (fresh browser)",
+  "steps": "1. Open `/app/employeeprofile/activeemployee` directly.",
+  "expected": "The Login page is shown, not the employee list.",
+  "priority": "P1",
+  "test_type": "Negative / Security",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-06",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:57"
+}

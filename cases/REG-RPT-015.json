@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-015",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "Days closed by 3.7.14 read the same on a second organisation",
+  "preconditions": "Data: Read-only; tester login of a second organisation\nSource: REG-RPT-21",
+  "steps": "1. Summary/Monthly for the days covered by the earlier 3.7.14 run, and Leave Report\n2. Compare with that earlier run file",
+  "expected": "Same figures; any change = Regression Candidate",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-022",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Night shift / automatic check-out settings → overnight attendance date and auto check-out",
+  "preconditions": "Your organisation; QA overnight shift 22:00–06:00 allocated to the Run-as employee\nData: needs yes: organisation-wide setting; branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. General Info: Enable night shifts ON; automatic check-out ON with grace minutes.\n2. Check In 22:00, no Check Out.\n3. After grace and midnight run: Attendance Status, Leave Status.",
+  "expected": "H3: overnight attendance on its start date; automatic check-out after grace, marked for HR (effect Unverified, OI-180).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

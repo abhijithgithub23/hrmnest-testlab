@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-054",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-07 Complete Profile",
+  "scenario": "Save the Personal tab of one's own record",
+  "preconditions": "As SHL-053\nData: QA writes: QA admin's own record in QA Auto organisation (restored)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Personal tab: change one non-identifying field (e.g. marital status) to a test value.\n2. Click Add.\n3. Open Employee Profile › Active Employee › own record.\n4. Restore the value.",
+  "expected": "Personal tab saved (message per C3); the same value shows on the Active Employee record (DEP-004).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

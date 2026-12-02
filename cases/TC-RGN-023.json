@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RGN-023",
+  "module": "Regression – employee profile, organization set-up, dashboard",
+  "feature": "Working hours",
+  "scenario": "MON-0021 re-check: Start = End is refused (10:00–10:00 and 00:00–00:00)",
+  "preconditions": "If anything is saved, delete it (QA data).\nData: 'QA Reg Same' 10:00–10:00; 'QA Reg Same0' 00:00–00:00.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 3 seconds\n6. Enter \"QA Reg Same {random}\" in the \"Name\" field\n7. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n8. Pick the time \"10:00\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 1 seconds\n11. Check that \"cannot\" is visible\n12. Check that \"Working Hour Added Successfully\" is not visible\n13. Click the \"Cancel\" button\n14. Wait 8 seconds\n15. Click the \"Add Working hour\" button\n16. Wait 3 seconds\n17. Enter \"QA Reg Same0 {random}\" in the \"Name\" field\n18. Pick the time \"00:00\" in the 1st \"Pick a Time\" field\n19. Pick the time \"00:00\" in the 2nd \"Pick a Time\" field\n20. Click the \"Submit\" button\n21. Wait 1 seconds\n22. Check that \"cannot\" is visible\n23. Check that \"Working Hour Added Successfully\" is not visible\n24. Check that \"These working hours end on the next day\" is not visible\n25. Click the \"Cancel\" button\n26. Wait 3 seconds\n27. Enter \"QA Reg Same\" in the \"Search by Name and Press Enter\" field\n28. Press Enter\n29. Wait 5 seconds\n30. Check that \"QA Reg Same {random}\" is not visible\n31. Check that \"QA Reg Same0 {random}\" is not visible",
+  "expected": "1. Refused; nothing saved. 3.7.14 said 'Start time cannot exceed End time' (MON-0021); checklist 1.5 expects 'Start time and End time cannot be the same'. Either refusal passes; record the text.\n2. Refused the same way; no overnight info toast.\n3. Neither entry listed.\nEqual start and end times are refused, including 00:00–00:00.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 09:08:32"
+}

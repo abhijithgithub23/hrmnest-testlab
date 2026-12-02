@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-063",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Rota generation skips a day that already has two shifts",
+  "preconditions": "The Variable employee has the IST morning + IST night shifts on the Variable two-shift day (a Monday). Remove the assignment afterwards so no rows are generated in the two weeks after the Variable one-shift day (TC-SHA-013).\nData: New pattern 'QA IST rota': cycle 1, Day 1 = the IST morning shift. Assign the Variable employee from the two-shift day, Day 1. Generate from the two-shift day to the same day.",
+  "steps": "1. Shifts › Rotation Patterns › Patterns › Add: QA IST rota, cycle 1, Day 1 = the IST morning shift; save.\n2. Employees › Assign: the Variable employee, start = the two-shift day, Day 1.\n3. Generate Rota: QA IST rota, From = To = the two-shift day; Preview.\n4. Press Generate if enabled.\n5. Shift Calendar, the two-shift day.\n6. Remove the assignment.",
+  "expected": "1. Preview 'Working days in the cycle: 1 / 1'; 'Rotation pattern added'.\n2. '1 employee assigned'.\n3. The two-shift day 'Already has a shift'; To add 0, Skipped 1.\n4. Generate (0) disabled or nothing added.\n5. Still exactly the IST morning + IST night shifts on the two-shift day (no duplicate morning shift).\n6. Assignment removed.\nTwo-shift day skipped; nothing overwritten.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns (pattern, assign, generate) do not exist on US13 (US3 only), and their forms are not on the screen maps.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

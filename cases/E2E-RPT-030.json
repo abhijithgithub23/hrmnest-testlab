@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-030",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "Summary columns and Present / Absent reconcile with Attendance Status",
+  "preconditions": "The Run-as employee this month's records known (days with punches, days without, branch weekends)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. ↗ Attendance Summary; find the Run-as employee.\n2. From Attendance Status count days with punches and working days without.",
+  "expected": "Columns Employee ID, Employee Name, Total Working Days, No. of Days Present, No. of Holidays, No. of Days Absent, % of Present Days, Total Working Hours; Present = days with punches; Absent = working days without punches; Total Working Hours = Hours Worked in Monthly Attendance",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

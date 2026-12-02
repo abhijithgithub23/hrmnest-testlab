@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-106",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4-T2 Exceptions",
+  "scenario": "Exceptions exclude included employees",
+  "preconditions": "A colleague in the same branch, other department\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-106\": Applicable to Branch = the Run-as employee's; Exceptions Department = the Run-as employee's.\n2. Leave Balance of the Run-as employee and the colleague.",
+  "expected": "The Run-as employee excluded; colleague receives the type.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

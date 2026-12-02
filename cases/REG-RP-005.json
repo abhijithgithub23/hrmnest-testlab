@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-005",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Deleting an assigned role",
+  "preconditions": "Data: QA writes\nSource: Proposed P-RP-02",
+  "steps": "1. Delete a QA role assigned to a QA employee",
+  "expected": "Refused, or user falls back to a default role (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

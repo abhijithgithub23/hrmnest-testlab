@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-001",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: org shift settings",
+  "scenario": "Employee cannot reach the org shift settings (General Info)",
+  "preconditions": "Employee logged in in the built-in pane (the Variable employee, or the Run-as employee with tester OK). Admin values now: Night OFF, Block early OFF, Auto OFF, grace 240, early 120.\nData: URL us13.hrmnest.com/organization/generalinfo.",
+  "steps": "1. Sign in as Employee\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts\" is not visible\n5. Check that \"Check out automatically at shift end\" is not visible\n6. Check that \"Early check-in\" is not visible",
+  "expected": "1. No Organization menu.\n2. Refused (pattern seen for /attendance/status: “You do not have permission to access this page” → welcome page) or a page with no editable shift settings; nothing can be saved. Record the exact behaviour.\n3. Values unchanged: Night OFF, Block early OFF, Auto OFF, grace 240, early 120.\nEmployee cannot view or change org shift settings.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-125",
+  "module": "Reports",
+  "feature": "LEV-P-05-S1 Daily Leave Status",
+  "scenario": "Daily Leave Status CSV",
+  "preconditions": "Date with QA leave\nData: needs yes: file download\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Download As CSV.\n2. Open the file.",
+  "expected": "CSV rows = table rows and columns (OI-401)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

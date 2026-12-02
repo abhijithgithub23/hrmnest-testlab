@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-022",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M1b Copy to days",
+  "scenario": "Copy one day's spot rows to other days",
+  "preconditions": "Monday has 2 rows\nData: QA writes (QA Auto shift)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Monday copy icon.\n2. Check the popover.\n3. Tick Tuesday, Wednesday, Sunday.\n4. Click Apply.\n5. Add the shift.",
+  "expected": "Popover lists the other six weekdays, all unticked; Apply copies both rows to the three ticked days only; list Spots total includes the copies",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

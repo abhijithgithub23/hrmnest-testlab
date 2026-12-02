@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-064",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-05 Designations",
+  "scenario": "Edit and delete designations",
+  "preconditions": "\"QA Auto Desig B\" unused; \"QA Auto Desig A\" in use\nData: needs yes: delete\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Pencil on B, change Description, save.\n2. Trash on B, confirm.\n3. Trash on A.",
+  "expected": "Edit saves (message open OI-132 — record); B deleted; A blocked with a message while employees are assigned (ORG-BR-014).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

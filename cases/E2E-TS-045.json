@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-045",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Save Timesheet (draft) and reopen it",
+  "preconditions": "Grid with QA Auto Task 1\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Enter 02:00 on one past working day and 01:30 on another.\n2. User Comments \"QA Auto save test\".\n3. Save Timesheet.\n4. Open the list.\n5. Click the pencil.",
+  "expected": "Toast \"Timesheet Saved Successfully!\". The status badge shows \"Pending Submission\". The list row (at the top) shows Weekly Hours \"03:30\", Status \"Pending Submission\" and a pencil. The pencil reopens /edittimesheet/… with both hours and the comment.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

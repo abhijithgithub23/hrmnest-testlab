@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-032",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "Criteria fields and defaults",
+  "preconditions": "US3\nData: Read-only\nServers: US3",
+  "steps": "1. Open Leave Ledger.\n2. Read every field.\n3. Open Leave Type and Employee lists.",
+  "expected": "Leave Type* (\"Search & Select Leave Policy\") lists organisation types; Employee* (\"Search & Select Employee\"); Start Date 1 Jan and End Date 31 Dec of the current year; \"Plan future leaves…\" unticked; Generate Ledger.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-010",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Half-day leave with partial work: apply → approve → check-in allowed → midnight verdict → 0.5 charged once",
+  "preconditions": "Your organisation; the Run-as employee on a Remote job type, Working hour 9-6, attendance policy on their branch\nData: QA writes; needs yes: branch time-zone move (midnight)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Apply Casual First Half for tomorrow; approve.\n2. Tomorrow: Check In after the first half; Check Out after ≥ the Half threshold.\n3. After midnight: Attendance Status, Leave Status Unapproved filter, Leave Balance.",
+  "expected": "H1: 0.5 held.\nH2: Check In enabled for half-day leave; \"Success – You have successfully checked in\".\nH3: no false Unapproved for the worked half; balance −0.5 once; half-day arithmetic follows Working Hours.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

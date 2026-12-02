@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-006",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Variable, one day shift on the day: cost = that shift (the IST evening shift 2.00 h)",
+  "preconditions": "The IST hours leave type assigned to the Variable employee (40 available, nothing pending); the IST evening shift allocated to the Variable employee on the Variable one-shift day and no other shift that day. Preview only.\nData: the Variable employee (Variable, the IST branch +05:30); the IST evening shift 14:00–16:00 the IST branch = 14:00–16:00 IST, break 0; the IST hours leave type; the one-shift day; Hours empty.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that the \"Available Leave (hours)\" field shows \"40\"\n7. Pick the date \"{data:Variable one-shift day}\" in the \"Start Date\" field\n8. Pick the date \"{data:Variable one-shift day}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"2\"\n12. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. \"Available Leave (hours)\" 40.\n2. Hours field visible.\n3. 2.00 (16:00 − 14:00 = 7200 s); remaining 38.00.\nA single rostered day shift costs its own length, 2.00 h.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-021",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M1a Add Spots rows",
+  "scenario": "Spots is a guide only: over-allocation allowed",
+  "preconditions": "QA Auto Day has 2 spots on Monday\nData: needs yes: Auto Allocate touches all staff\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. In Shifts, allocate 3 employees to Monday (manual).\n2. Run Auto Allocate.",
+  "expected": "All 3 allocated with no warning; Spots does not limit allocation",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

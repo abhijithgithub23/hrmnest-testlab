@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-009",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Same e-mail in two organisations — which organisation opens",
+  "preconditions": "A QA test e-mail that is an employee in two QA organisations (if one exists)\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Log in with that e-mail.\n2. Read the organisation name (General Info / directory).\n3. Log out; repeat once.",
+  "expected": "The organisation opened is the same on each login and is the one expected; record the rule (OI-002). Data of the other organisation is not shown (SYS-BR-024).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

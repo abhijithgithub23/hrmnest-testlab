@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-093",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Maximum applications per period",
+  "preconditions": "US3; QA Auto type 2 per month\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 3 separate leaves in one month.\n2. Apply one next month.",
+  "expected": "Third refused \"exceeded 2 applications per month\" (intended \"Only 2 application(s) allowed per month.\"); next month accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

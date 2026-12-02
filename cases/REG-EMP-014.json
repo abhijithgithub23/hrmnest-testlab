@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-014",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Disabled employee leaves pickers, keeps history",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Employee (N117, N225)",
+  "steps": "1. Disable QA employee\n2. Check leave on-behalf, allocation picker, Attendance Status",
+  "expected": "Not offered in pickers; past attendance/leave still visible",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

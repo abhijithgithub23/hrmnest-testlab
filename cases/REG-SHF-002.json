@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-002",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Add Shift validation and 50-char limit",
+  "preconditions": "Data: Read-only (no save)\nSource: REG-SH-02",
+  "steps": "1. Submit blank\n2. Type 51 chars in Code and Name\n3. Cancel",
+  "expected": "7 required errors; fields stop at 50",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

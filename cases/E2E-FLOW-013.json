@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-013",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Supervisor change mid-approval: pending step moves to the new Reporting Manager",
+  "preconditions": "Your organisation; the Run-as employee's leave Pending at Supervisor step; second QA manager\nData: needs yes: employee supervisor change\nServers: US3, PROD-SKIP",
+  "steps": "1. Employee profile: change Supervisor to the second QA manager.\n2. Both managers open Leave Status.\n3. New manager approves.",
+  "expected": "H1: new manager receives role Reporting Manager automatically.\nH2: pending step shown only to the new manager.\nH3: chain continues to HR.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

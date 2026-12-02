@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-015",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Schedule resolver",
+  "scenario": "Calendar-day fallback when there are no own hours and no branch default",
+  "preconditions": "As TC-SHA-014 but the IST branch default working hours cleared. Block early ON, early 15 (tester yes).\nData: the no-hours employee (Fixed, no own hours), the IST branch. Any time of day.",
+  "steps": "1. Organization › Branch › the IST branch: clear Default working hours; Update.\n2. Block early ON, early 15.\n3. As the employee press Check In at any time; read the message.\n4. Restore switches.",
+  "expected": "1. 'Branch Updated Successfully'; field empty after reload.\n2. 'Successfully updated'.\n3. Undefined (likely the whole day 00:00–24:00, so accepted): record actual; ruling CL-19.\n4. Restored.\nCalendar-day behaviour recorded.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an employee with no own working hours to check in (an additional login the catalog does not have: the no-hours employee of manual case TC-SHA-006; cases never create people) and clearing a QA employee's Working hour needs a profile save (MON-0041, cannot be put back); the result is for ruling CL-19.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

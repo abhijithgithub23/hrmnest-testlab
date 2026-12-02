@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-037",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10-M1 Add Weekend Policy",
+  "scenario": "Add form fields and options; Cancel",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add Weekend Policy.\n2. Open Type, Day, Branch (type to search).\n3. Click Cancel.",
+  "expected": "Fields Weekend Policy Name *, Type *, Day *, Branch * (searchable multi-select with chips); Type options exactly All · First · Second · Third · Fourth · Last; Day Sunday … Saturday (Sunday first), one only; Branch \"All\" + each branch; Cancel closes, nothing saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

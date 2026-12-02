@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-002",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13 Roles and Permissions",
+  "scenario": "Built-in roles can only be copied",
+  "preconditions": "As RP-001\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Look for edit / delete / enable / disable controls on each built-in row.\n2. Click the Status value.",
+  "expected": "Only View Permissions and copy; no edit, delete or status toggle (ORG-BR-913).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

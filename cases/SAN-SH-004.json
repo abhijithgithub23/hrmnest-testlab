@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-SH-004",
+  "module": "Shifts",
+  "feature": "Allocation",
+  "scenario": "Allocation page and allocate",
+  "preconditions": "Shift + employee\nData: Next Monday",
+  "steps": "1. Shifts > Allocation\n2. Allocate\n3. fill\n4. Save",
+  "expected": "'No allocations added yet' empty state; after save allocation listed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

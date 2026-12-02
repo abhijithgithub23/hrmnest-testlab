@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-006",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Search by name (Enter)",
+  "preconditions": "≥3 employees, one \"QA Auto Search\"\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type full name in \"Search by Name and Press Enter\" — do not press Enter.\n2. Press Enter.\n3. Search a partial name, upper/lower case.\n4. Search \"zzzz\".\n5. Clear the box + Enter",
+  "expected": "No filtering until Enter; then only matching employees listed; partial/case behaviour recorded; no match → \"No data found!\"; clearing restores the full list and pager total",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

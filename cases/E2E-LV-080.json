@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-080",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Reason optional",
+  "preconditions": "Employee\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Submit a leave with Reason empty.\n2. Submit one with \"QA Auto reason\".\n3. Admin opens both reviews.",
+  "expected": "Both accepted; review Reason shows Nill and the text",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

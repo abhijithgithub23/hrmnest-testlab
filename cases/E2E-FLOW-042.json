@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-042",
+  "module": "Business flows across modules",
+  "feature": "Reports reconciliation",
+  "scenario": "Asset and ATS report reconciliation",
+  "preconditions": "QA Auto organisation; E2E-FLOW-027/028 done\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Compare Asset list with Reports › Asset Report\n2. ATS jobs/applicants with Reports › ATS Report (menu presence).",
+  "expected": "H1: same records and counts; ATS Report not in menu of the reference organisation on 3.10.3 — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

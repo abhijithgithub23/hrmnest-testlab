@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-041",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Same-named uploads stay separate per employee (MON-0015)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0015\nStatus when written: Open (untested risk)",
+  "steps": "1. Upload two different files with same name to two QA employees\n2. Open both",
+  "expected": "Each keeps its own file",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

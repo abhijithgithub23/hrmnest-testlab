@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-022",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Supervisor: shift management",
+  "scenario": "Supervisor without an admin role cannot allocate shifts or manage rotas",
+  "preconditions": "The Fixed employee (Employee role) supervises the Variable employee.\nData: /shifts/allocation, /shifts/rotation, /organization/generalinfo.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Click the \"Shifts\" button\n5. Wait 2 seconds\n6. Check that \"Shift Calendar\" is visible\n7. Check that \"Rotation Patterns\" is not visible\n8. Open /app/shifts/allocation\n9. Wait 8 seconds\n10. Check that \"Auto Allocate\" is not visible\n11. Check that \"Employees Allocated\" is not visible\n12. Open /app/shifts/rotation\n13. Wait 8 seconds\n14. Check that \"Generate Rota\" is not visible\n15. Check that \"{data:Rotation pattern}\" is not visible\n16. Open /app/organization/generalinfo\n17. Wait 8 seconds\n18. Check that \"Enable night shifts\" is not visible\n19. Check that \"Check out automatically at shift end\" is not visible",
+  "expected": "1. No Allocation / Rotation Patterns items.\n2. Refused; no Allocate.\n3. Refused; no Assign / Generate.\n4. Refused; no shift settings.\nSupervisor has no shift administration through the supervisor link alone.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

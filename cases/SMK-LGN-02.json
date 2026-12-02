@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-02",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Employee signs in and gets the employee dashboard",
+  "preconditions": "Signed out; E1 credentials saved (EMP-03)",
+  "steps": "1. Open `/app/login`.\n2. Enter E1's credentials.\n3. Click Login.",
+  "expected": "Dashboard (User View) opens. There is no Switch to Admin View. The sidebar has no Organization. Leave, Attendance and Shifts are shown.",
+  "priority": "P0",
+  "test_type": "Positive / Permission",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-02",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

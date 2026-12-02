@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-001",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Forgotten check-out (Auto OFF)",
+  "scenario": "Fixed day employee forgets to check out: missing punch, closed hours kept, one full-day Unapproved",
+  "preconditions": "Auto check-out OFF, Night shifts OFF, Block early OFF (as found). The PST employee (Fixed, the PST branch UTC−08:00, working hours the PST day working hours 22:30–23:15 = 45 min = 2700 s). The PST branch has no attendance policy (the QA night attendance policy (IST branch) covers the IST branch only), so no shortfall leave is expected. No leave on the day.\nData: the PST employee, run day D (PST date). Session 1: 22:31 → 22:41 PST (= 12:01 → 12:11 IST on D+1) = 600 s. Session 2: check-in 22:45 PST (= 12:15 IST on D+1), no check-out. Branch midnight 00:00 PST D+1 = 13:30 IST D+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:35\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Wait 10 minutes\n15. Click the \"Check Out\" button\n16. Check that \"You have successfully checked out\" is visible\n17. Wait 5 seconds\n18. Click the \"Check In\" button\n19. Check that \"You have successfully checked in\" is visible\n20. Check that \"Currently Active\" is visible\n21. Sign in as Admin\n22. Open /app/attendance/status\n23. Wait 8 seconds\n24. Pick the date \"{today}\" in the \"From\" field\n25. Pick the date \"{today}\" in the \"To\" field\n26. Click the \"Select\" text\n27. Click the \"{data:PST employee}\" option\n28. Click the \"Filter\" button\n29. Wait 5 seconds\n30. Check that the row with \"{data:PST employee}\" shows \"PM\"\n31. Set the \"{data:PST branch}\" branch time to \"23:45\"\n32. Wait 30 minutes\n33. Sign in as Admin\n34. Open /app/attendance/status\n35. Wait 8 seconds\n36. Pick the date \"{today}\" in the \"From\" field\n37. Pick the date \"{today}\" in the \"To\" field\n38. Click the \"Select\" text\n39. Click the \"{data:PST employee}\" option\n40. Click the \"Filter\" button\n41. Wait 5 seconds\n42. Check that the row with \"{data:PST employee}\" shows \"00:10\"\n43. Check that the row with \"{data:PST employee}\" does not show \"Auto\"\n44. Sign in as Admin\n45. Open /app/leave/leavestatus\n46. Wait 8 seconds\n47. Click the \"Switch to Admin View\" button\n48. Wait 3 seconds\n49. Show the \"Unapproved\" leaves in Leave Status\n50. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n51. Press Enter\n52. Wait 5 seconds\n53. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. “You have successfully checked in” (the widget shows times in the browser clock, IST, without a zone label: MON-0028).\n2. “You have successfully checked out”; session 1 = 00:10:00.\n3. “You have successfully checked in”; session 2 Active.\n4. status = missing_punch; auto_checkout false or absent; hours = closed pair only = 600 s (00:10:00); the open pair adds 0 (CL-19); no overtime value.\n5. Session 1 10:31 PM → 10:41 PM, session 2 10:45 PM → “-”, in the PST branch clock with its zone label; no “· Auto”.\n6. Exactly one Unapproved: the PST employee, D, 1 (full day); none on D+1.\n7. D: “Missing Punch” with In Office 00:10 (record 0 under CL-19).\nD closes as missing_punch with 600 s kept and exactly one full-day Unapproved leave.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

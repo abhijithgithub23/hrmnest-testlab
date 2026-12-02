@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-051",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-06 Not Found page",
+  "scenario": "Unknown address shows Not Found; Go back returns",
+  "preconditions": "QA admin on Dashboard\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Type /app/organization/tags.\n2. Read the page.\n3. Click Go back.\n4. Type /app/qa-auto-no-such-page.",
+  "expected": "Text \"Oops, it looks like the page you're looking for doesn't exist.\" with Go back; Go back returns to Dashboard; same for the second address.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-052",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Spots on rota-generated allocation rows",
+  "preconditions": "A rota-generated allocation row of the UK early shift for one week exists (TC-SHR-017).\nData: the UK early shift 2 × 7 = 14 spots that week; 4 generated rows.",
+  "steps": "1. Shifts › Allocation: read Total Spots / Filled for the generated row.",
+  "expected": "1. Undefined: record; ruling MON-0030 (14 capacity vs 4 shown).\nRecorded for ruling.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Its rows come from Rotation Patterns rota generation (US3 only, one organisation's data) and the result is for ruling MON-0030.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

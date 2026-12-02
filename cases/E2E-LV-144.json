@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-144",
+  "module": "Notifications",
+  "feature": "C4.5.3 Leave notifications",
+  "scenario": "Bell notifications per event",
+  "preconditions": "The Run-as employee + QA Auto supervisor + QA PR; bell counts noted\nData: needs yes: supervisor link + second QA employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. The Run-as employee applies naming a PR.\n2. Supervisor approves.\n3. HR approves; another is rejected.\n4. The Run-as employee's leave cancelled.\n5. Read each user's bell (e-mail to temp-mail not opened).",
+  "expected": "Approver at each step notified (\"<employee> has applied for leave\", Leave Application; HR after supervisor); employee notified on approve / reject; approvers notified on cancel (\"<employee> has cancelled a leave\"); PR notified (US13: no bell, E2-C4-13); admin had no approve/reject notification on US13",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

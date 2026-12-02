@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-084",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12 Holiday Policy",
+  "scenario": "Optional holiday taken via \"Optional Holiday\" leave type",
+  "preconditions": "Optional holiday D; \"Optional Holiday\" leave type exists\nData: QA writes (your organisation, the Run-as employee)\nServers: US3",
+  "steps": "1. Look for an opt-in screen.\n2. As the Run-as employee apply the Optional Holiday leave type on D.",
+  "expected": "No opt-in screen; the optional holiday is taken by applying that leave type",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

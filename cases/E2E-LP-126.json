@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-126",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M3 Edit mode",
+  "scenario": "Save an edit of a live Advanced type",
+  "preconditions": "LP-057 held by the Run-as employee\nData: needs yes: leave policy edit (live type)\nServers: US3",
+  "steps": "1. ✏️ › Entitlement › Edit Entitlement 1: No.of Leaves 1 → 2; Save.\n2. Next to Restrictions; Submit.\n3. Message, list, Leave Balance, ledger.",
+  "expected": "Effect Unclear (OI-262): record whether values are retained, balances recalculated back to the start, or only future credits change, and the message shown.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

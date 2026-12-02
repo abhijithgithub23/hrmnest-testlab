@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-039",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3 Leave Builder",
+  "scenario": "Esc discards the builder without saving",
+  "preconditions": "Admin; US3\nData: Read-only\nServers: US3, US13",
+  "steps": "1. + Leave Builder; type \"QA Auto LP-039\" in Leave Name; press Esc.\n2. Open Advanced builder › Entitlement › + Add Entitlement Period; open the Accrual drop-down; press Esc.\n3. Search \"QA Auto LP-039\".",
+  "expected": "Each Esc closes the open form and the whole Add Leave Policy drawer; nothing is saved; list unchanged, no match.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

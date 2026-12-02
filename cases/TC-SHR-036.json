@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-036",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift Calendar – admin view",
+  "scenario": "Shift Calendar shows the generated shifts on the right days",
+  "preconditions": "TC-SHR-017 and TC-SHR-019 done. Run before REG-SH-07 changes the UK early shift's times.\nData: the Run-as employee; the week Sun S−1 to Sat S+5 and the week Sun S+6 to Sat S+12. The UK early shift 09:00–17:00 on the UK branch = 14:30–22:30 IST.",
+  "steps": "1. Shifts › Shift Calendar; week S−1 to S+5; read the Run-as employee's row.\n2. Next week (S+6 to S+12); read the Run-as employee's row.",
+  "expected": "1. The UK early shift 09:00 AM–05:00 PM on S+1, S+3, S+4; Off Duty on S−1, S, S+2, S+5.\n2. UK early on S+7, S+8, S+10, S+11 (and S+12 only if NF-F-01's manual allocation exists); Off Duty on S+6 and S+9 (and S+12 if no manual allocation).\nGenerated shifts and Off Duty days match the pattern for both weeks.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: It checks rota-generated shifts of a non-QA employee in past weeks (Rotation Patterns exist only on US3; no Generate Rota controls on the screen maps), and the Shift Calendar week arrows have no name on the screen map, nor can a shift be tied to one day column.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-007",
+  "module": "Regression – reports",
+  "feature": "Daily report '(+1)'",
+  "scenario": "No false '(+1)' when the IST date and the branch date differ (legacy +01:00 branch)",
+  "preconditions": "G-1 (Night shifts OFF). revuu reva has no open session.\nData: revuu reva (bjkbjk, +01:00; branch = IST − 4:30). Check in 23:50 IST on D = 19:20 branch D; check out 00:10 IST D+1 = 19:40 branch D. bjkbjk midnight = 04:30 IST.",
+  "steps": "1. At 23:50 IST on D: Attendance › Check-In › Check In.\n2. At 00:10 IST D+1: Check Out.\n3. Reports › Attendance Report › Daily view for D.\n4. After 04:30 IST D+1 open the Daily view for D+1.\n5. Attendance › Attendance Status for D.",
+  "expected": "1. 'You have successfully checked in'.\n2. 'You have successfully checked out'; session 00:20.\n3. '19:20 / 19:40 GMT+1', 00:20, no '(+1)'.\n4. No row for this session on D+1.\n5. Same as step 3: 07:20 PM → 07:40 PM GMT+1, no '(+1)'.\nThe session is shown once, on branch date D, with branch times and no '(+1)'.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Non-QA data: the session belongs to a legacy staff member on the Admin's legacy branch (fixed +01:00, no zone name) whose zone must not move, and the point is the real IST midnight crossing (23:50 → 00:10 IST) on that branch; that person is not a catalog login.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

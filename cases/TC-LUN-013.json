@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-013",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Day close – worked days",
+  "scenario": "No overtime value written by the day close on us13",
+  "preconditions": "Rows closed by TC-LUN-001, 002, 004, 007, 008 and 012.\nData: the run days of TC-LUN-001 (the PST employee), TC-LUN-002 (the Fixed employee) and TC-LUN-004, 007, 008, 012 (the Variable employee).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:35\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Wait 2 minutes\n14. Click the \"Check Out\" button\n15. Check that \"You have successfully checked out\" is visible\n16. Wait 5 seconds\n17. Click the \"Check In\" button\n18. Check that \"You have successfully checked in\" is visible\n19. Check that \"Currently Active\" is visible\n20. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n21. Check that the last message contains \"Allocation\"\n22. Set the \"{data:IST branch}\" branch time to \"09:05\"\n23. Sign in as \"{data:Variable employee}\"\n24. Open /app/attendance/checkin\n25. Wait 8 seconds\n26. Click the \"Check In\" button\n27. Check that \"You have successfully checked in\" is visible\n28. Wait 2 minutes\n29. Click the \"Check Out\" button\n30. Check that \"You have successfully checked out\" is visible\n31. Set the \"{data:PST branch}\" branch time to \"23:45\"\n32. Set the \"{data:IST branch}\" branch time to \"23:45\"\n33. Wait 30 minutes\n34. Sign in as Admin\n35. Open /app/attendance/status\n36. Wait 8 seconds\n37. Pick the date \"{today}\" in the \"From\" field\n38. Pick the date \"{today}\" in the \"To\" field\n39. Click the \"Select\" text\n40. Click the \"{data:PST employee}\" option\n41. Click the \"Filter\" button\n42. Wait 5 seconds\n43. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"status\" \"missing_punch\"\n44. Record the loaded \"attendance_report\" data for \"{data:PST employee}\" field \"overtime\" as \"otPST\"\n45. If \"{otPST}\" is greater than \"0\", check that \"{otPST}\" equals \"0\"\n46. If \"{otPST}\" is less than \"0\", check that \"{otPST}\" equals \"0\"\n47. Sign in as Admin\n48. Open /app/attendance/status\n49. Wait 8 seconds\n50. Pick the date \"{today}\" in the \"From\" field\n51. Pick the date \"{today}\" in the \"To\" field\n52. Click the \"Select\" text\n53. Click the \"{data:Variable employee}\" option\n54. Click the \"Filter\" button\n55. Wait 5 seconds\n56. Check that the loaded \"attendance_report\" data for \"{data:Variable employee}\" has \"status\" \"checked_in\"\n57. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"overtime\" as \"otVar\"\n58. If \"{otVar}\" is greater than \"0\", check that \"{otVar}\" equals \"0\"\n59. If \"{otVar}\" is less than \"0\", check that \"{otVar}\" equals \"0\"\n60. Sign in as \"{data:Variable employee}\"\n61. Open /app/timesheets/timesheets\n62. Wait 8 seconds\n63. Click the \"+ Timesheet\" button\n64. Wait 3 seconds\n65. Record the row with \"Overtime\" as \"Timesheet Overtime row of the run week (0 or blank expected)\"\n66. Press Escape",
+  "expected": "1. No overtime value on any row (us3 wrote e.g. −1200 for one employee).\n2. Overtime 0 or blank.\nNo overtime anywhere.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

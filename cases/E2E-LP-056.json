@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-056",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Step headers open steps without validation",
+  "preconditions": "Wizard open, Step 1 empty\nData: Read-only\nServers: US3",
+  "steps": "1. Select the Restrictions header.\n2. Select the Entitlement header.\n3. ✕.",
+  "expected": "Both steps open although Step 1 is empty (no validation on header navigation).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

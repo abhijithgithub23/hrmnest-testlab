@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-028",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Planned leave across a yearly reset is split by date",
+  "preconditions": "QA type Yearly, reset 1 Jan\nData: Read-only\nServers: US3",
+  "steps": "1. Tick \"Plan future leaves to check impact on accruals\".\n2. + Add Period 30 Dec – 2 Jan.\n3. Generate.",
+  "expected": "Intended: 30–31 Dec taken from the old year; 1–2 Jan from the new year (reset day paid from the new year). Currently \"Planned Leave −4.0\" on 30 Dec, wholly before the reset (OI-214).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

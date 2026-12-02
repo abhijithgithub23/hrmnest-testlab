@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-017",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Working hours + attendance policy → midnight verdicts → Unapproved → dashboard",
+  "preconditions": "Your organisation; QA branch with policy Full 90% / Half 50% of Working Hours; a second QA branch with no policy; QA employees in each\nData: needs yes: attendance policy change and branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Organization › Attendance Policy: add for the QA branch (one per branch; \"All\" = remaining); \"Attendance Policy Added Successfully\".\n2. Employees punch: full day; half; below half; check-in without check-out; none.\n3. Move the branch time zone so midnight is minutes away; wait for the run.\n4. Attendance Status; Leave Status › Unapproved filter; Dashboard Unapproved Leaves (This Year).\n5. Change Effective From to a past date; disable / re-enable the policy.",
+  "expected": "H1: second policy for the same branch refused; \"All\" covers remaining branches only.\nH3: run at branch local midnight.\nH4: Full → no record; Half → Unapproved 0.5 (Second Half); below half / no check-out / no punch → Unapproved 1 for every employee incl. the no-policy branch; expected hours from each employee's working hour; dashboard = Leave Status Unapproved this year (currently counts Pending / shows 0, E2-A04).\nH5: lifecycle rule recorded (no retroactive change unless documented).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

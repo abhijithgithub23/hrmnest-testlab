@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-012",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Active count excludes notice-period employees",
+  "preconditions": "QA Auto org: N enabled employees incl. \"QA Auto Notice\"\nData: needs yes: termination\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Note Active total N.\n2. Terminate \"QA Auto Notice\" with a future date (E2E-EMP-117).\n3. Re-open Active and Notice Period",
+  "expected": "Active shows N−1 and no longer lists the employee; Notice Period lists them; pager totals agree",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

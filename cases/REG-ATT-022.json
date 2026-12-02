@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-022",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Upload for a closed past day is stored with hours",
+  "preconditions": "Data: QA writes (upload on Rig A subject)\nSource: REG-ATT-27",
+  "steps": "1. Upload 30 min for a past day\n2. Read Status",
+  "expected": "Row 00:30:00 counted once; record whether old Unapproved clears",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

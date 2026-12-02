@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-016",
+  "module": "Regression – leave (days policies)",
+  "feature": "Balance",
+  "scenario": "A pending leave already counts against the balance",
+  "preconditions": "The IST days leave type balance B read.\nData: the Fixed employee, the IST days leave type, Full Day, a future working day W3 (left pending).",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Pick the date \"{workday+9}\" in the 1st \"Pick a Date\" field\n11. Pick the date \"{workday+9}\" in the 2nd \"Pick a Date\" field\n12. Wait 2 seconds\n13. Click the \"Full Day\" text\n14. Wait 2 seconds\n15. Check that the \"Number of Leaves\" field shows \"1\"\n16. Remember the \"Remaining Leave\" field as \"rem\"\n17. Enter \"QA reg pending counts\" in the \"Reason\" field\n18. Click the \"Submit\" button\n19. Check that \"Leave submitted\" is visible\n20. Wait 5 seconds\n21. Open /app/leave/leavestatus\n22. Wait 8 seconds\n23. Click the \"Switch to Admin View\" button\n24. Wait 3 seconds\n25. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n26. Press Enter\n27. Wait 5 seconds\n28. Check that the row with \"{workday+9:text}\" shows \"Pending\"\n29. Open /app/leave/leavebalance\n30. Wait 8 seconds\n31. Click the \"Switch to Admin View\" button\n32. Wait 3 seconds\n33. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n34. Wait 5 seconds\n35. Check that the \"Leave Balance\" of the row with \"{data:Days leave type (IST)}\" shows \"{rem}\"\nFinally:\n36. Sign in as Admin\n37. Open /app/leave/leavestatus\n38. Wait 8 seconds\n39. Click the \"Switch to Admin View\" button\n40. Wait 3 seconds\n41. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n42. Press Enter\n43. Wait 5 seconds\n44. Click the \"{workday+9:text}\" text\n45. Wait 3 seconds\n46. Click the \"Cancel\" button\n47. Wait 2 seconds\n48. Click the \"Cancel\" button\n49. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. 'Leave submitted'; status Pending.\n2. Applied +1; Balance B − 1 while Pending (e.g. 5 − 1 = 4).\nPending leave counts.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

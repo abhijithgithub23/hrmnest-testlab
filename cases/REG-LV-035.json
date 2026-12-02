@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-035",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest LV-APV-06: PR box demanded when no approval band uses PR",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: LV-APV-06, X2-HELD-06\nStatus when written: Ready (N160)",
+  "steps": "1. QA policy with PR ticked but in no band\n2. Apply Leave",
+  "expected": "No PR field",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

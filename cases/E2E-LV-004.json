@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-004",
+  "module": "Leave",
+  "feature": "LEV-P-01 Leave Status",
+  "scenario": "Paging and page size",
+  "preconditions": "Admin View filtered to more than 10 rows (e.g. Approved + Rejected + Cancelled)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the default Show value and the range caption.\n2. Click page\n3. \n4. Open Show and list the options.\n5. Choose 30.",
+  "expected": "Default 10; caption 1 to 10 of N, then 11 to 20 of N on page 2; the page links change the rows; options 10 / 30 (US13 3.9.0; others OI-352); with 30 up to 30 rows and the pager hidden when N ≤ 30",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

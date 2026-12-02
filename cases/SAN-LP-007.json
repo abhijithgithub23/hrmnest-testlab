@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LP-007",
+  "module": "Organization › Leave Policy",
+  "feature": "Applicability",
+  "scenario": "Type limited to a branch not offered elsewhere",
+  "preconditions": "Type with Branch = one branch\nData: -",
+  "steps": "1. Check Leave Balance of an employee in another branch",
+  "expected": "Type absent for non-matching employee",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

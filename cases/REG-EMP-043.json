@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-043",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "New employee pre-filled with branch weekend policy (US3-0013)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: US3-0013\nStatus when written: Open",
+  "steps": "1. Add QA employee on branch with weekend policy\n2. Check Weekend Holidays",
+  "expected": "Pre-filled from branch",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

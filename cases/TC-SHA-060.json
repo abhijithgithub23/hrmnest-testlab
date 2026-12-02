@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-060",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Rest gap of exactly 8 h is allowed (night then morning)",
+  "preconditions": "The Variable employee has the IST night shift 23:00–01:00 on the Variable overnight day (ends 01:00 on the Variable day after overnight).\nData: the IST morning shift on the Variable day after overnight, 09:00. Gap = 09:00 − 01:00 = 8 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/shifts/allocation/manual\n3. Wait 8 seconds\n4. Choose \"{data:IST morning shift}\" in the \"Select Shift\" field\n5. Pick the date \"{data:Variable day after overnight}\" in the \"Pick a Date\" field\n6. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n7. Click the \"Filter\" button\n8. Wait 5 seconds\n9. Click the \"Add Staff\" button\n10. Wait 3 seconds\n11. Check that \"Add/Remove Staff\" is visible\n12. Search for \"{data:Variable employee}\" in the \"Assign Staff\" field and choose it\n13. Check that \"{data:Variable employee}\" is visible\n14. Click the \"Cancel\" button\n15. Wait 2 seconds\n16. Check that \"Allocation Added Successfully\" is not visible",
+  "expected": "1. List loads.\n2. The Variable employee offered (8 h ≥ 8 h).\n3. 'Allocation Added Successfully'; 'Allocation deleted successfully'.\n8 h gap allowed; threshold inclusive.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

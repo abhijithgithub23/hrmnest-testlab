@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-018",
+  "module": "Reports",
+  "feature": "Reports › Defect / finding retests",
+  "scenario": "\"No. of Days on Leave\" shows leave days, not absent days (D-40, OUR-RP-01, MON-0026)",
+  "preconditions": "Data: Read-only\nServers: US3, US13\nSource: D-40, OUR-RP-01, MON-0026\nStatus when written: Parked N39 / Open",
+  "steps": "1. Monthly Attendance Report vs Summary Days Absent",
+  "expected": "Leave days only",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

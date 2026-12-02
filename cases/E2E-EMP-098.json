@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-098",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T3 Professional",
+  "scenario": "Add education with document",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add Education.\n2. Degree/Diploma, University, Specialization, Completion (\"Pick a Date\").\n3. Upload a PDF.\n4. + Add",
+  "expected": "Upload Document becomes View; \"Success — Added successfully\"; row in Education table (Degree/Diploma · University · Specialization · Completion · View Document)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-034",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Fixed-offset QA branches store no zone name (the IST, BKK and PST branches)",
+  "preconditions": "Read only; nothing is saved.\nData: the IST branch “(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi”; the BKK branch “(UTC+07:00) Bangkok, Hanoi, Jakarta”; the PST branch “(UTC−08:00) Baja California”; the Admin's branch (+01:00, read only).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 8 seconds\n4. Check that \"{data:IST branch}\" is visible\n5. Click the \"{data:IST branch}\" text\n6. Wait 3 seconds\n7. Check that \"(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi\" is visible\n8. Click the \"Cancel\" button\n9. Wait 2 seconds\n10. Check that \"Branch Updated Successfully\" is not visible\n11. Check that the loaded \"branch\" data contains \"\"+05:30\"\"\n12. Check that the loaded \"branch\" data contains \"\"+07:00\"\"\n13. Check that the loaded \"branch\" data contains \"\"{data:Admin's branch offset}\"\"\n14. Check that the loaded \"branch\" data does not contain \"Asia/Kolkata\"\n15. Check that the loaded \"branch\" data does not contain \"Asia/Bangkok\"",
+  "expected": "1. “(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi”.\n2. time_zone +05:30; time_zone_name empty; record the code.\n3. +07:00; name empty; record the code.\n4. −08:00; name empty (or America/Tijuana: record). If empty, the PST branch will not follow summer time: record; ruling CL-21.\n5. +01:00; no name; code WET (MON-0032).\nEvery non-London QA branch is a fixed offset with no zone name; codes recorded.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

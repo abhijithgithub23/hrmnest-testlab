@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-056",
+  "module": "Reports",
+  "feature": "AST-P-04 Asset Report",
+  "scenario": "Asset Report reconciles with View Assets",
+  "preconditions": "Assets in several statuses\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Note every asset on View Assets (ID, category, serial, brand, model, status).\n2. Compare with Asset Report rows.\n3. Return an asset and reload both.",
+  "expected": "Same asset set and count; same Asset ID (no hyphens), category, serial, brand, model; Branch = branch chosen at Add; Status equal (e.g. all \"In stock\" after the full cycle)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVB-014",
+  "module": "Hours leave – effect on balance",
+  "feature": "Dashboard",
+  "scenario": "Dashboard Remaining Leave shows \"days · hours\" separately",
+  "preconditions": "The Hours-policy employee: Casual 12, the days leave type = 4 left (one day approved earlier), the weekly hours leave type 56.\nData: the Hours-policy employee (employee login). Days = 12 + 4 = 16; hours = 56.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Check that \"{data:Hours-policy employee total days balance} · {data:Hours-policy employee balance} h\" is visible\n5. Open /app/leave/leavebalance\n6. Wait 8 seconds\n7. Check that the \"Leave Balance\" of the row with \"{data:Casual leave type}\" shows \"{data:Hours-policy employee casual balance}\"\n8. Check that the \"Leave Balance\" of the row with \"{data:Days leave type}\" shows \"{data:Hours-policy employee days-type balance}\"\n9. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (weekly)} (hours)\" shows \"{data:Hours-policy employee balance}\"",
+  "expected": "1. \"16 · 56 h\" (days = Casual 12 + the days leave type left 4 = 16; hours 56); not 72.\n2. The numbers match the balances.\nRemaining Leave reads \"16 · 56 h\".",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

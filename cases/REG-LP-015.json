@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-015",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Effective date = later of Validity From and Effective After",
+  "preconditions": "Data: QA writes\nSource: CL §1 Engine (2) (N152)",
+  "steps": "1. Policy with both dates set differently\n2. Read first credit date",
+  "expected": "Later of the two",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

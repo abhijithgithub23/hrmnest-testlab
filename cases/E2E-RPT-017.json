@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-017",
+  "module": "Reports",
+  "feature": "RPT-P-02 Detailed Employee Report",
+  "scenario": "Download All (and with selected rows)",
+  "preconditions": "Detailed report open\nData: needs yes: file download (contains employee data — QA Auto org only)\nServers: US13, US3",
+  "steps": "1. Download All.\n2. Tick 2 rows, download again.\n3. Open files.",
+  "expected": "File holds all employees with the visible columns; record whether selection limits the export (OI-727)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

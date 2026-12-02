@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-002",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Closing = Opening date boundary",
+  "preconditions": "Data: QA writes (blocked)\nSource: Proposed P-ATS-02",
+  "steps": "1. Create QA job with Closing equal to Opening",
+  "expected": "Accepted (before-date refusal is SAN-ATS-003)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

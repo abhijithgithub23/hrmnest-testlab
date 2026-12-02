@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-031",
+  "module": "Timesheets",
+  "feature": "TMS-P-03 Timesheets",
+  "scenario": "Employee-role page and menu",
+  "preconditions": "The Run-as employee (Employee role, not a Lead)\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Sign in as the Run-as employee.\n2. Open the Timesheets menu.\n3. Open Timesheets › Timesheets; point at ⓘ.\n4. Try /app/timesheets/projects by URL.",
+  "expected": "The menu shows Timesheets › Timesheets only (no Projects). Help text: \"Track your work hours and submit time entries\". The page shows + Timesheet and the own-timesheet table, with no Switch to Admin View and no Switch to Lead View. The Projects URL is refused or empty (record it).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

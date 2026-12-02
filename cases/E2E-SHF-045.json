@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-045",
+  "module": "Shifts",
+  "feature": "SHF-P-05-M2 Selection mode",
+  "scenario": "Selection mode controls (no delete)",
+  "preconditions": "Week with allocations\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select.\n2. Hover All Employees.\n3. Select All.\n4. Clear.\n5. Tick one cell.\n6. Cancel.",
+  "expected": "Select All, Clear, red Delete(n) (disabled at n = 0), Cancel, cell ticks. All Employees disabled with tooltip \"Clear filters and exit selection mode to toggle all employees\". Counts follow ticks; Cancel leaves mode. Toolbar must not overflow (currently Cancel cut off) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

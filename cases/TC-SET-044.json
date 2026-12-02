@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-044",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Restore the UK branch to London after zone tests",
+  "preconditions": "After TC-SET-028..033. Restore only when London and the current zone are on the same date (for a far-ahead zone: after 05:30 IST).\nData: “(UTC+00:00) Dublin, Edinburgh, Lisbon, London”; a past check-in of the Hours-policy employee on the UK branch (e.g. 04:49 GMT).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 8 seconds\n4. Click the \"{data:UK branch}\" text\n5. Wait 3 seconds\n6. Check that \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible\n7. Click the \"Update\" button\n8. Check that \"Branch Updated Successfully\" is visible\n9. Open /app/organization/branches\n10. Wait 8 seconds\n11. Check that the loaded \"branch\" data contains \"Europe/London\"\n12. Open /app/attendance/status\n13. Wait 8 seconds\n14. Pick the date \"{data:Hours-policy employee past attendance day}\" in the \"Pick a Date\" field\n15. Pick the date \"{data:Hours-policy employee past attendance day}\" in the 2nd \"Pick a Date\" field\n16. Search for \"{data:Hours-policy employee}\" in the \"Employee\" field and choose it\n17. Click the \"Filter\" button\n18. Wait 8 seconds\n19. Check that the row with \"{data:Hours-policy employee}\" shows \"{data:Hours-policy employee past check-in time} AM GMT\"",
+  "expected": "1. Option listed.\n2. “Branch Updated Successfully”.\n3. time_zone_name Europe/London, +00:00, GMT.\n4. The past check-in shown in GMT again (e.g. 04:49 AM GMT).\nThe UK branch is on Europe/London again and old rows read in GMT.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

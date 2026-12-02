@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-024",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Auto check-out",
+  "scenario": "Grace 0: auto check-out right at shift end",
+  "preconditions": "NF-A-08 accepted grace 0; Auto ON, grace 0. The PST employee own hours 22:30–23:15 PST.\nData: the PST employee; check-in 22:31 PST (12:01 IST); end 23:15 PST = 12:45 IST; reads 23:15:30 and 23:17 PST (12:45:30 / 12:47 IST). Hours 44 min.",
+  "steps": "1. This case needs the tester's yes: it switches on automatic check-out for the whole organisation (switching it on closes every open session already past its shift end, MON-0038) with grace 0\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Check out automatically at shift end\" box\n9. Wait 1 seconds\n10. Enter \"0\" in the \"Check-out grace after shift end (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Open /app/organization/generalinfo\n14. Wait 8 seconds\n15. Check that the \"Check out automatically at shift end\" box is ticked\n16. Check that the \"Check-out grace after shift end (minutes)\" field shows \"0\"\n17. Set the \"{data:PST branch}\" branch time to \"22:05\"\n18. Sign in as \"{data:PST employee}\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Wait until the \"{data:PST branch}\" branch time is \"22:31\"\n22. Click the \"Check In\" button\n23. Check that \"You have successfully checked in\" is visible\n24. Check that \"Currently Active\" is visible\n25. Sign in as Admin\n26. Open /app/attendance/today\n27. Wait 8 seconds\n28. Wait until the \"{data:PST branch}\" branch time is \"23:15\"\n29. Wait 30 seconds\n30. Open /app/attendance/today\n31. Wait 8 seconds\n32. Record the row with \"{data:PST employee}\" as \"row at 23:15:30 (open or just closed)\"\n33. Wait until the \"{data:PST branch}\" branch time is \"23:17\"\n34. Open /app/attendance/today\n35. Wait 8 seconds\n36. Check that the row with \"{data:PST employee}\" shows \"11:15 PM\"\n37. Check that the row with \"{data:PST employee}\" shows \"Auto\"\n38. Sign in as Admin\n39. Open /app/attendance/status\n40. Wait 8 seconds\n41. Pick the date \"{today-1}\" in the \"From\" field\n42. Pick the date \"{today+1}\" in the \"To\" field\n43. Click the \"Select\" text\n44. Click the \"{data:PST employee}\" option\n45. Click the \"Filter\" button\n46. Wait 5 seconds\n47. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"auto_checkout\" \"true\"\n48. Record the loaded \"attendance_report\" data for \"{data:PST employee}\" field \"hours\" as \"hours (2640 s expected)\"\nFinally:\n49. Sign in as \"{data:PST employee}\"\n50. Open /app/attendance/checkin\n51. Wait 8 seconds\n52. Check that \"Currently Active\" is not visible\n53. Sign in as Admin\n54. Open /app/organization/generalinfo\n55. Wait 8 seconds\n56. Tick the \"Enable night shifts\" box\n57. Wait 1 seconds\n58. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n59. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n60. Untick the \"Enable night shifts\" box\n61. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n62. Untick the \"Check out automatically at shift end\" box\n63. Click the \"Update\" button\n64. Check that \"Successfully updated\" is visible",
+  "expected": "1. Grace 0 saved. If refused, mark Not Applicable and record (CL-09).\n2. “You have successfully checked in”.\n3. Either still open or just closed (job runs ≈1 min after end + 0).\n4. Closed at 23:15 PST “· Auto”; auto_checkout true; 2640 s.\nWith grace 0 the session closes at shift end.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

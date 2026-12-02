@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-10",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "Manual allocation offers only eligible staff",
+  "preconditions": "SHF-01 passed; a QA employee of another designation or branch exists (or E2)",
+  "steps": "1. Allocate → the new shift → Add Staff → Assign Staff +.\n2. Open Select Employee.",
+  "expected": "Only employees of the shift's branch and the spot's designation who are joined, enabled and not on notice are offered. The other QA employee is not listed.",
+  "priority": "P1",
+  "test_type": "Negative / Validation",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

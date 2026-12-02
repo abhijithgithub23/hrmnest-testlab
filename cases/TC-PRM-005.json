@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-005",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own profile",
+  "scenario": "Employee cannot change own Shift Type, working hours or branch",
+  "preconditions": "The Variable employee (Variable) and/or the Fixed employee (Fixed) logged in. Do not save these profiles before the next-day MON-0041 read (TC-LVC-014).\nData: Own profile (My Profile).",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Open the profile menu\n5. Wait 2 seconds\n6. Click \"My Profile\"\n7. Wait 2 seconds\n8. If \"View Profile\" is visible, click \"View Profile\"\n9. Wait 8 seconds\n10. Record whether \"Variable (roster)\" is visible as \"Variable employee: Shift Type shown read-only (or hidden)\"\n11. Record whether the name \"{data:IST branch}\" is visible as \"Variable employee: branch shown read-only\"\n12. Check that \"Select Shift Type\" is not visible\n13. If \"Shift Type\" is visible, click the \"Shift Type\" text\n14. Wait 2 seconds\n15. Check that \"Select Shift Type\" is not visible\n16. Record whether \"Update\" is visible as \"Variable employee: a save control on own profile (record it; never pressed)\"\n17. Press Escape\n18. Sign in as \"{data:Fixed employee}\"\n19. Open /app/dashboard\n20. Wait 8 seconds\n21. Open the profile menu\n22. Wait 2 seconds\n23. Click \"My Profile\"\n24. Wait 2 seconds\n25. If \"View Profile\" is visible, click \"View Profile\"\n26. Wait 8 seconds\n27. Record whether \"Fixed\" is visible as \"Fixed employee: Shift Type shown read-only (or hidden)\"\n28. Record whether the name \"{data:IST night working hours}\" is visible as \"Fixed employee: working hour shown read-only\"\n29. Check that \"Select Shift Type\" is not visible\n30. If \"Shift Type\" is visible, click the \"Shift Type\" text\n31. Wait 2 seconds\n32. Check that \"Select Shift Type\" is not visible\n33. Record whether \"Update\" is visible as \"Fixed employee: a save control on own profile (record it; never pressed)\"\n34. Press Escape",
+  "expected": "1. Profile opens.\n2. Shift Type shows “Variable (roster)” (or Fixed) read-only or hidden; working hour and branch read-only.\n3. No editable control; if one opens, record it and cancel without saving.\nEmployee cannot change Shift Type, working hours or branch.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-018",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T2 Notice Period",
+  "scenario": "Notice-period employee in other lists",
+  "preconditions": "\"QA Auto Notice\" on notice period\nData: Read-only (pickers opened, nothing saved)\nServers: US13, US3",
+  "steps": "1. Shifts › Auto Allocate employee list for dates after the termination date (view only).\n2. Leave › Apply Leave (Admin) employee list.\n3. Timesheets › project member picker",
+  "expected": "Excluded from automatic allocation after the termination date; excluded from Apply Leave (Admin) list (US3 3.9.4 offered it — OI-485, record per server); still offered as project member",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

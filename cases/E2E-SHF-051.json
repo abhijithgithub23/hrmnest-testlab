@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-051",
+  "module": "Shifts",
+  "feature": "SHF-P-06 Shift Calendar",
+  "scenario": "Employee lands on the month view",
+  "preconditions": "Employee login\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Shifts › Shift Calendar.\n2. Hover ⓘ.\n3. Next, Back, Today.",
+  "expected": "Month view directly (no view switch); ⓘ \"View your shift schedule and allocations\"; toolbar Today/Back/Next and month title (\"November 2026\"); weeks start Sunday; today highlighted; next-month days greyed; own shift entries shown (empty month when none).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

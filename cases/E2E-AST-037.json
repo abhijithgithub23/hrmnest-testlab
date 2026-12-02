@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-037",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Asset History of a new asset",
+  "preconditions": "Asset just added (E2E-AST-012)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Edit › ASSET HISTORY.",
+  "expected": "Columns Assigned To · From · To · Assigned By · Status · Description; one row: Unassigned · Acquired Date · - · the admin who added it · In stock",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

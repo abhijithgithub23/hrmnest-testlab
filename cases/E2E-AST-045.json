@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-045",
+  "module": "Asset Management",
+  "feature": "AST-P-02 Category",
+  "scenario": "Edit Category",
+  "preconditions": "QA Auto Monitors exists\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Row edit icon.\n2. Check prefilled Category, Prefix, Format, Suffix, Result; Cancel / Update present.\n3. Change Suffix to Y; Update.\n4. Add Asset › QA Auto Monitors.",
+  "expected": "Edit Category prefilled; record update message (OI-508); Result and next proposed ID use the new Suffix; existing asset IDs unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

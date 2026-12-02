@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-026",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Closing the dialog",
+  "preconditions": "Any record open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Press Escape.\n2. Click ✕.\n3. Re-open; click Close (where shown, US13).",
+  "expected": "Escape does not close it; ✕ and Close close it with nothing changed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

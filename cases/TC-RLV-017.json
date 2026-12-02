@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-017",
+  "module": "Regression – leave (days policies)",
+  "feature": "Approve and cancel",
+  "scenario": "Reject frees the balance",
+  "preconditions": "TC-RLV-016 leave pending.\nData: the Fixed employee, W3 (the TC-RLV-016 leave); reason 'QA reject'.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavebalance\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 5 seconds\n8. Remember the \"Leave Balance\" of the row with \"{data:Days leave type (IST)}\" as \"before\"\n9. Open /app/leave/applyleave\n10. Wait 8 seconds\n11. Click the \"Switch to Admin View\" button\n12. Wait 3 seconds\n13. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n14. Wait 3 seconds\n15. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n16. Wait 3 seconds\n17. Pick the date \"{workday+10}\" in the 1st \"Pick a Date\" field\n18. Pick the date \"{workday+10}\" in the 2nd \"Pick a Date\" field\n19. Wait 2 seconds\n20. Click the \"Full Day\" text\n21. Wait 2 seconds\n22. Check that the \"Number of Leaves\" field shows \"1\"\n23. Enter \"QA reg reject\" in the \"Reason\" field\n24. Click the \"Submit\" button\n25. Check that \"Leave submitted\" is visible\n26. Wait 5 seconds\n27. Open /app/leave/leavestatus\n28. Wait 8 seconds\n29. Click the \"Switch to Admin View\" button\n30. Wait 3 seconds\n31. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n32. Press Enter\n33. Wait 5 seconds\n34. Click the \"{workday+10:text}\" text\n35. Wait 3 seconds\n36. Click the \"Reject\" button\n37. Wait 2 seconds\n38. Enter \"QA reject\" in the \"Enter Reason For Rejection\" field\n39. Click the \"Reject\" button\n40. Check that \"Rejected Successfully\" is visible\n41. Wait 5 seconds\n42. Open /app/leave/leavebalance\n43. Wait 8 seconds\n44. Click the \"Switch to Admin View\" button\n45. Wait 3 seconds\n46. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n47. Wait 5 seconds\n48. Check that the \"Leave Balance\" of the row with \"{data:Days leave type (IST)}\" shows \"{before}\"",
+  "expected": "1. Success toast; status Rejected.\n2. Applied and Balance back to B.\nRejected leave no longer counts.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

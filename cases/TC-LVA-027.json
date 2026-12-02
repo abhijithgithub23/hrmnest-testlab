@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-027",
+  "module": "Hours leave – applying",
+  "feature": "Hours field validation",
+  "scenario": "Range costing more than the balance, Exceed balance = Don't Allow",
+  "preconditions": "The IST hours leave type: exceed balance = Don't Allow (as created); 40 available, nothing pending. Read Organization › Weekend Policy (the IST branch Sat/Sun assumed; the IST hours leave type does not count weekends) and Organization › Holidays for the IST branch in the range month(s); subtract 2 h for each weekday holiday (none assumed). Submit range A only with the tester's yes, then cancel.\nData: the Fixed employee (own hours 23:00–01:00 IST = 2 h a day); range A = a future range of exactly 20 weekdays (e.g. from a Tuesday to the Monday four weeks later) × 2 = 40.00; range B = range A plus the next weekday = 21 × 2 = 42.00.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that the \"Available Leave (hours)\" field shows \"40\"\n7. Pick the date \"{workday+7}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{today+45}\" in the 2nd \"Pick a Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is not visible\n11. Remember the \"Number of Leaves\" field as \"cost\"\n12. Check that \"{cost}\" is greater than \"40\"\n13. Record the \"Remaining Leave (hours)\" field as \"remaining over balance\"\n14. Enter \"QA LVA-027 over balance {random}\" in the \"Reason\" field\n15. Click the \"Submit\" button\n16. Wait 3 seconds\n17. Record the last message as \"over-balance message\"\n18. Check that \"Leave submitted\" is not visible\n19. Wait 3 seconds\n20. Open /app/leave/leavestatus\n21. Wait 8 seconds\n22. Check that \"{workday+7:text}\" is not visible\n23. Sign in as Admin\n24. Open /app/leave/leavebalance\n25. Wait 8 seconds\n26. Click the \"Switch to Admin View\" button\n27. Wait 3 seconds\n28. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n29. Wait 5 seconds\n30. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\nFinally:\n31. Sign in as Admin\n32. Open /app/leave/leavestatus\n33. Wait 8 seconds\n34. Click the \"Switch to Admin View\" button\n35. Wait 3 seconds\n36. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n37. Press Enter\n38. Wait 5 seconds\n39. Check that \"{workday+7:text}\" is not visible",
+  "expected": "1. Hours field hidden; 20 × 2.00 = 40.00; remaining 0.00.\n2. \"Leave submitted\" (0 left is allowed, BR-050); balance 40 / Applied 40 / Balance 0 while Pending; after \"Leave Cancelled Successfully\" back to 40.\n3. 42.00; the form shows remaining −2.00 or a balance warning; record the exact text.\n4. Refused (Don't Allow): no Pending row; balance stays 40. Record the message; ref CL-26.\n40 h (= balance) is accepted; 42 h is refused under Don't Allow.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

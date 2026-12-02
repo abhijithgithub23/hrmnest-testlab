@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-003",
+  "module": "Leave",
+  "feature": "Apply",
+  "scenario": "Apply half-day",
+  "preconditions": "Type allows half day\nData: Second Half",
+  "steps": "1. Fill\n2. Submit",
+  "expected": "Number of Leaves 0.5; balance reduced 0.5",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

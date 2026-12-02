@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-037",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Manual Allocation dates enabled for a Non-Expiring shift (10663 guard)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-SHF-D1 (ADO 10663)\nStatus when written: guard: 10663 PASS 3.7.10",
+  "steps": "1. Manual Allocation on Non-Expiring QA shift",
+  "expected": "Dates enabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

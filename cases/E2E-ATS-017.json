@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-017",
+  "module": "ATS",
+  "feature": "ATS-P-01-M3 Edit Job",
+  "scenario": "Edit a round",
+  "preconditions": "Edit Job open\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit icon on round 02 Shortlist.\n2. Change Interviewer to another QA Auto employee.\n3. Save.",
+  "expected": "The round shows the new Interviewer (record the message, OI-534). Round numbers are unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

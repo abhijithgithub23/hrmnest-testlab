@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-033",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Re-upload of existing rows refused",
+  "preconditions": "File from E2E-EMP-031\nData: QA writes (nothing created)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload the same file again",
+  "expected": "Records Added 0; each row reason \"Employee id already exists, email already exists\" (comma-separated reasons); no duplicates on Active",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

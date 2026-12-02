@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-124",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Owner can terminate / disable own record",
+  "preconditions": "Throwaway QA Auto org whose Owner is a temp test account, with a second Admin\nData: needs yes: disables an owner account\nServers: US13, US3",
+  "steps": "1. Owner opens own record › Separation.\n2. Disable (Notes) › Submit",
+  "expected": "Allowed for now (\"Employee moved to Disabled\"); second Admin re-enables",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

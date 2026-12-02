@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-021",
+  "module": "Regression – leave (days policies)",
+  "feature": "Entitlement",
+  "scenario": "One Time days credit for a new joiner dated on the joining day",
+  "preconditions": "New QA employee on the IST branch, DOJ today, gender and marital status set (fresh temp-mail inbox checked against all tenants, MON-0046).\nData: 'QA Reg Adv Days J': Advanced, Unit Days, One Time 6 on the DOJ's day and month, valid from a date before the run day, effective after 0 days, Gender All, Marital all, the IST branch. Joiner 'QA Joiner' (Fixed, the IST branch, DOJ = run day).",
+  "steps": "1. Employee › Add Employee: create the joiner with DOJ today; save.\n2. Create 'QA Reg Adv Days J'; save.\n3. Read the joiner's Leave Balance within 1 min; if missing, Update the profile with no change and read again.\n4. Next day read the balance again.",
+  "expected": "1. 'Employee Added Successfully'.\n2. 'Leave Policy Added Successfully'.\n3. QA Reg Adv Days J = 6 (E12 / Q-44).\n4. Still 6. If it first appears the next day with 0, record it as the MON-0042 pattern for days policies.\nJoiner credited 6 on the DOJ.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A person that would have to be created: a brand-new joiner with DOJ = run day and a fresh temp-mail inbox (cases never create people; no such login in the catalog). The next-day read alone could now run by the branch method.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

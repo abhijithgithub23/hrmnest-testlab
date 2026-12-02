@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-006",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Filter (funnel): open, use every field, clear",
+  "preconditions": "≥2 assets with different category / status / branch\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click filter icon.\n2. Record every field and option shown.\n3. Filter by one value, apply.\n4. Combine two fields.\n5. Clear.",
+  "expected": "Filter opens; results contain only matching assets; clear restores full list. Field list to be recorded (manual: OI-557)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

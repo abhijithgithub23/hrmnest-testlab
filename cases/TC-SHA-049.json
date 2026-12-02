@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-049",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Allocation dates outside the shift's validity are disabled",
+  "preconditions": "QA1S ends 31/01/2027.\nData: QA1S.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QVD{random}\" in the \"Shift Code\" field\n7. Enter \"QA Valid {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"12:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Open /app/shifts/allocation/manual\n21. Wait 8 seconds\n22. Choose \"QA Valid {random}\" in the \"Select Shift\" field\n23. Wait 2 seconds\n24. Pick the date \"{today+1}\" in the \"Pick a Date\" field\n25. Check that the date \"{today+10}\" can be picked in the 2nd \"Pick a Date\" field\n26. Press Escape\n27. Check that the date \"{today+11}\" cannot be picked in the 2nd \"Pick a Date\" field\n28. Press Escape\nFinally:\n29. Open /app/organization/shiftpolicy\n30. Wait 8 seconds\n31. Enter \"QA Valid {random}\" in the \"Search by Name and Press Enter\" field\n32. Press Enter\n33. Wait 3 seconds\n34. Click the 2nd icon in the row with \"QA Valid {random}\"\n35. Wait 2 seconds\n36. Click the \"Yes\" button\n37. Wait 3 seconds",
+  "expected": "1. 01/02/2027 and later disabled; 31/01/2027 enabled.\nNo allocation outside validity.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

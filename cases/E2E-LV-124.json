@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-124",
+  "module": "Reports",
+  "feature": "LEV-P-05-S1 Daily Leave Status",
+  "scenario": "Who is on leave on a date",
+  "preconditions": "QA approved future leave and LOP leave for the Run-as employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Daily Leave Status ↗.\n2. Read defaults.\n3. Pick the leave date.\n4. Pick the LOP date.\n5. Pick a date with no leave.\n6. Filter options; apply Leave Type; clear-filter icon.",
+  "expected": "Breadcrumb Reports › Leave Report › Daily Leave Status; Date default today (DD/MM/YYYY, placeholder Pick a date); columns Employee ID, Employee Name, Leave From, Leave To, Leave Type, Leave Status, Department, Designation, Branch; future approved leave listed; LOP only Approved; empty → \"No Data Found\"; Filter offers Branch, Department, Designation, Employee Type, Leave Type; clear removes filters",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

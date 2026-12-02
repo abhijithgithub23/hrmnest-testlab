@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-023",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M1 Filter panel",
+  "scenario": "Filter panel fields, options and Apply",
+  "preconditions": "Filter icon present; ≥2 branches/departments/designations with employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the filter icon.\n2. Open Branch, Department, Designation lists and compare with B1 masters.\n3. Select one Branch → Apply Filters.\n4. Add Department + Designation → Apply Filters",
+  "expected": "Fields Branch, Department, Designation (US3 3.9.4: Role \"By Designation\"), all empty by default; options = organisation masters; list limited to matching employees for each combination; no filter for Job Type / Status / actual Role",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

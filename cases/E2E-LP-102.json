@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-102",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4 Applicable to",
+  "scenario": "Employee moves between leave types on a criterion change",
+  "preconditions": "Type A (Branch X) and type B (Branch Y), both Yearly 12 by months; QA Auto employee in X with 3 days taken\nData: needs yes: employee record change + 2 new leave types\nServers: US3",
+  "steps": "1. Change the employee's Branch to Y effective 1 Aug.\n2. Ledger / Leave Balance for A and B.",
+  "expected": "A stops on the change date and its 9 unused lapse; B treats 1 Aug as effective date → 5 (by months). Not observed (OI-263).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

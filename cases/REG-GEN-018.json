@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-018",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Clicking elements does not write to the clipboard (PRD-0011)",
+  "preconditions": "Data: Read-only\nServers: Prod\nSource: PRD-0011\nStatus when written: Open",
+  "steps": "1. Click ID popup / review rows\n2. Check clipboard",
+  "expected": "Only explicit copy actions",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

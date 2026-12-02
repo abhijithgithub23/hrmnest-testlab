@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-010",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy › Defect / finding retests",
+  "scenario": "Second holiday on the same date for the same branch refused (US3-0001)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: US3-0001\nStatus when written: Regression candidate vs 3.9.4",
+  "steps": "1. Add QA holiday on a date that already has one for that branch",
+  "expected": "Refused (N9 / N208)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

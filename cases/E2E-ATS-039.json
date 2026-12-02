@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-039",
+  "module": "ATS",
+  "feature": "ATS-P-03-M2 Bulk Upload History",
+  "scenario": "Open Bulk Upload History",
+  "preconditions": "Admin (after ATS-038 if run)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Bulk Upload History.\n2. Read it.\n3. Close it.",
+  "expected": "The popup opens without error. Record its columns and entries (OI-526). After ATS-038, the ZIP upload is listed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

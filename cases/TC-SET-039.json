@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-039",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Shift and working-hours times stored on a fixed-offset branch and after a zone change (MON-0051)",
+  "preconditions": "Tester's yes for a new QA shift and a BKK branch zone change. Move and restore on the same date for both zones (between 22:30 IST and 20:30 IST next day), e.g. 10:00 and 11:00 IST.\nData: the IST night shift 23:00–01:00 on the IST branch (+05:30): start 17:30 UTC, end 19:30 UTC (+2 h). New shift “QA Far Night” (QAFN) 23:45–00:15, break 0, Paid, the BKK branch (+07:00), 1 spot daily, next 7 days: start 16:45 UTC, end 17:15 UTC (+30 min). Working hours = the BKK night working hours (23:50–00:20). The BKK branch +07:00 → +09:00 at 10:00 IST (11:30 → 13:30).",
+  "steps": "1. Read the IST night shift's start_time / end_time in the allocation or shift API.\n2. Organization › Shifts › Add Shift QAFN; Save.\n3. Read QAFN start_time / end_time.\n4. At ~10:00 IST: Branches › the BKK branch › “(UTC+09:00) Osaka, Sapporo, Tokyo” › Update.\n5. Re-read QAFN and the BKK night working hours in the API and in the Shift and Working hours lists.\n6. At ~11:00 IST: the BKK branch back to +07:00 › Update; re-read.",
+  "expected": "1. end − start = 2 h; end after start. End before start = MON-0051 pattern.\n2. “Shift Added Successfully”; Spots 7.\n3. start 16:45 UTC, end 17:15 UTC (00:15 next day at +07:00), 30 min. End stored as 00:15 UTC on the start date (16 h 30 min before the start) = MON-0051.\n4. “Branch Updated Successfully”.\n5. Lists still read 23:45–00:15 and 23:50–00:20. Record whether the stored UTC values follow the zone (start 14:45 UTC) or stay (the shift would then run at 01:45–02:15 local); ruling CL-21.\n6. “Branch Updated Successfully”; values as in step 3.\nStored shift and working-hours times keep end after start and the same wall clock; record actual against MON-0051.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its checks are differences between stored UTC start / end time strings of shifts and working hours (end after start, 2 h / 30 min), which no step can calculate, the rest is recorded for ruling CL-21, and the BKK branch (QA staff) zone change must stay inside a same-date window that no step can hold.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

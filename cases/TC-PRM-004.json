@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-004",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: leave policy",
+  "scenario": "Employee cannot open the Leave Builder",
+  "preconditions": "The Variable employee logged in.\nData: URL /organization/leavepolicy; policies the weekly hours leave type, the IST hours leave type.",
+  "steps": "1. Sign in as Employee\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Check that \"{data:Hours leave type (IST)}\" is not visible\n5. Check that \"{data:Hours leave type (weekly)}\" is not visible",
+  "expected": "1. Refused or empty; the IST hours leave type / the weekly hours leave type settings (Unit, Hours basis, weeks, accrual) not visible or editable.\n2. Unchanged: Unit Hours, Fixed, One Time 40 on its configured date.\nEmployee cannot view or edit leave policies.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

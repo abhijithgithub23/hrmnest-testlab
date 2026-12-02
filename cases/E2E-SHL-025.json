@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-025",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Employee-role user sees the reduced menu and top bar",
+  "preconditions": "The Run-as employee (Employee role only), your organisation\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Log in as the Run-as employee.\n2. List the sidebar.\n3. Read the top bar.",
+  "expected": "Menu: Dashboard; Leave (Leave Status, Leave Balance, Apply Leave, Leave Calendar); Attendance › CheckIn; Asset Management › View Assets; Shifts › Shift Calendar, Shift History; Timesheets › Timesheets. No Organization, Employee Profile, ATS, Reports, Time Machine. Top bar: bell + avatar only, no megaphone (SYS-BR-009). Record whether Complete Profile appears (OI-093).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

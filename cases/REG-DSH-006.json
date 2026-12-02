@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-DSH-006",
+  "module": "Dashboard",
+  "feature": "Dashboard › Defect / finding retests",
+  "scenario": "Unapproved Leaves widget equals Leave Status Unapproved count (PRD-0013)",
+  "preconditions": "Data: Read-only\nServers: Prod (US13 not verified)\nSource: PRD-0013, ADO 4787\nStatus when written: Open (ADO 4787 Under Test); seen Prod 3.7.10",
+  "steps": "1. Dashboard Unapproved Leaves (This Year) vs Leave Status filter Unapproved count",
+  "expected": "Counts equal (N124)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/02-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

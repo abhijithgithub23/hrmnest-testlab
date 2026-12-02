@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-036",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Edit Branch with a required field cleared",
+  "preconditions": "\"QA Auto Branch A2\" exists\nData: QA writes (nothing should save)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Edit, clear Address and City.\n2. Click Update.",
+  "expected": "\"This field is required\" on the cleared fields; nothing saved (Unverified on Edit).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

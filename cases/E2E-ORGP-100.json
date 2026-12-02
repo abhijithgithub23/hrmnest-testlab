@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-100",
+  "module": "Organization › Tags",
+  "feature": "ORG-P-14-M1 Add Tag",
+  "scenario": "Duplicate tag; edit / delete",
+  "preconditions": "QA Auto Tag exists\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add same Name and Code again.\n2. Look for edit / delete of a tag.",
+  "expected": "Uniqueness and edit / delete behaviour recorded (OI-176)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

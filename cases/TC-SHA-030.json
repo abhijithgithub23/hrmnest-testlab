@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-030",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Non-Expiring shift has no end date",
+  "preconditions": "None.\nData: QA NonExp (QANE) 08:00–10:00, break 0, the IST branch, Non-Expiring, Mon 1 spot.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Tick the \"Non-Expiring\" box\n7. Check that the \"End Date\" button is disabled\n8. Enter \"QNE{random}\" in the \"Shift Code\" field\n9. Enter \"QA NonExp {random}\" in the \"Shift Name\" field\n10. Pick the date \"{today}\" in the \"Start Date\" field\n11. Pick the time \"08:00\" in the 1st \"Pick a Time\" field\n12. Pick the time \"10:00\" in the 2nd \"Pick a Time\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\"\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Enter \"QA NonExp {random}\" in the \"Search by Name and Press Enter\" field\n20. Press Enter\n21. Wait 3 seconds\n22. Click the 1st icon in the row with \"QA NonExp {random}\"\n23. Wait 2 seconds\n24. Check that the \"Non-Expiring\" box is on\n25. Check that the \"End Date\" button is disabled\nFinally:\n26. Press Escape",
+  "expected": "1. End Date disabled; its asterisk gone.\n2. 'Shift Added Successfully'; no end date stored.\n3. Non-Expiring still ticked; End Date empty and disabled.\nNon-Expiring shift saved without end date and kept on Edit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

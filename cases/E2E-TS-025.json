@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-025",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M2 Update Member",
+  "scenario": "Demote a Project Lead back to Employee",
+  "preconditions": "The Run-as employee is Project Lead (TS-024)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit icon › Member Role = Employee › Update.\n2. As the Run-as employee, reload Timesheets › Timesheets.",
+  "expected": "Toast \"Project Member Updated Successfully\". Switch to Lead View is no longer shown to the Run-as employee (unless they lead another project).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

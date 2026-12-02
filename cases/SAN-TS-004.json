@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-TS-004",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Create weekly timesheet and submit",
+  "preconditions": "Project member\nData: Week, task, 8:00",
+  "steps": "1. Timesheets > + Timesheet\n2. fill\n3. Submit",
+  "expected": "Row with Weekly Hours 08:00; Status Pending Admin Approval",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

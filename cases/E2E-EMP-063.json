@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-063",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Work Email kept through later interactions",
+  "preconditions": "Add form\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Enter Work Email.\n2. Choose Job Type + click ID, change Branch, open other dropdowns.\n3. Re-read Work Email",
+  "expected": "Work Email unchanged (OI-473 regression check)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

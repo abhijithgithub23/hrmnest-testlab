@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-032",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – existing shift and leave",
+  "scenario": "Generate the IST rota week: only free days are added",
+  "preconditions": "TC-SHR-029 preview open (leave on V+3 approved). Run before V.\nData: Pattern QA IST rota; V to V+6. Working days V, V+1, V+2, V+3, V+4 = 5. The morning shift on V+1 09:00 IST follows the night shift on V (ends 01:00 V+1): gap 8 h. The night shift on V+4 (a Friday) 23:00 – 01:00 V+5 IST.",
+  "steps": "1. Read the preview totals.\n2. Read the To-add lines.\n3. Click Generate; read the toast.\n4. Shifts › Allocation: read the V+1 morning-shift and V+4 night-shift rows.\n5. Shift Calendar, the week containing V: read the Variable employee's row.",
+  "expected": "1. 'To add: 2, Skipped: 3, Over spots: 0' (skipped: V and V+2 'Already has a shift', V+3 'On leave').\n2. V+1 (Tue) the IST morning shift (Day 2) and V+4 (Fri) the IST night shift (Day 5). If V+1 is skipped for the 8 h rest gap, record (8 h is allowed for manual allocation, MS-03b; CL-15).\n3. '2 shifts added to the roster'.\n4. Morning shift V+1: the Variable employee, 1 of 2; night shift V+4: the Variable employee, 1 of 2.\n5. V Night + Morning (+1 more); V+1 the IST morning shift 09:00 AM – 11:00 AM; V+2 the IST night shift 11:00 PM – 01:00 AM; V+3 no shift; V+4 the IST night shift 11:00 PM – 01:00 AM (on Friday, not Saturday); V+5 Off Duty.\nOnly V+1 and V+4 are added (2 shifts); existing shifts and the leave day are untouched.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs, preview lines or totals; its range had to start before 30-Nov (after the leave of TC-SHR-029).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

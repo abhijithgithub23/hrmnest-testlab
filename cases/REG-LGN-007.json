@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-007",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Logout in one tab ends the session in the other tab",
+  "preconditions": "Data: Read-only\nSource: Proposed P-AUTH-01",
+  "steps": "1. Open two tabs\n2. Logout in tab A\n3. Click any menu in tab B",
+  "expected": "Tab B redirects to login; no data request succeeds",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

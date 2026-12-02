@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-056",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Duplicate Work Email",
+  "preconditions": "Email of an existing QA Auto employee\nData: QA writes (refused)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Fill a valid form with that email.\n2. Add",
+  "expected": "Toast \"Error — Email already exists\"; form stays open with values; no new card",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

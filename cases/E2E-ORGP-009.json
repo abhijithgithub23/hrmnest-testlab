@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-009",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Shift Code / Shift Name max 50 characters",
+  "preconditions": "Add Shift open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type 50 chars in Shift Code and Shift Name.\n2. Try a 51st char.\n3. Cancel.",
+  "expected": "50 accepted; 51st not accepted (or refused on Add with a message — record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

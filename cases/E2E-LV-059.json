@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-059",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Paging and page size not remembered",
+  "preconditions": "Admin View for an employee with >10 types (or the most types available)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read caption and Show.\n2. Click Go to next page.\n3. Choose Show 20, then\n4. \n5. Reload; switch view and back.",
+  "expected": "Caption e.g. 1 to 10 of 20; previous link absent on page 1; options 10, 20, 30, default 10; after reload or view switch Show is back to 10",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

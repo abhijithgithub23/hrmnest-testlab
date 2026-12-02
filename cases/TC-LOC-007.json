@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-007",
+  "module": "Localisation and time display",
+  "feature": "Translations: employee dashboard and Apply Leave",
+  "scenario": "Arabic: employee dashboard “days · h” widget and Apply Leave in hours",
+  "preconditions": "Employee logged in (built-in pane). The Hours-policy employee (tester OK; read its balances first – an earlier run had Casual 12 + the days leave type left 4 = 16 days; the weekly hours leave type 56 h) or the Variable employee (the IST days leave type + Casual 12, the IST hours leave type 40 h).\nData: the Hours-policy employee: dashboard expected “16 · 56 h” with those balances (otherwise “<days total> · <hours balance> h”). Apply Leave › the weekly hours leave type, a working day W of the Hours-policy employee with no leave on it (shift the UK day working hours 14:30–14:50 = 20/60 = 0.33 h). Preview only, do not submit.",
+  "steps": "1. Employee: user menu › Language › Arabic.\n2. Open the Dashboard and read Remaining Leave.\n3. Open Leave › Apply Leave and choose the weekly hours leave type.\n4. Pick day W, leave Hours empty, read Number of Leaves and Remaining.\n5. Reset the form and switch back to English (en-GB).",
+  "expected": "1. UI in Arabic (LTR layout, pre-existing).\n2. Days and hours shown separately (16 and 56); record whether “h” is translated; no “NaN”, no summed single number.\n3. “Available Leave (hours)” translated; value 56.\n4. Number of Leaves 0.33, Remaining 55.67 (56 − 0.33); date shown readably (record digit style).\n5. Form cleared; English restored.\nArabic dashboard and hours Apply Leave are readable with correct amounts and translated hours labels.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "In Arabic the Apply Leave \"Leave Type\" field, the \"Number of Leaves\" / \"Remaining Leave\" fields and the dashboard \"Remaining Leave\" card carry Arabic labels that are not on the screen map; the steps find them by their English names, so the hours leave cannot be chosen and the card and fields cannot be read.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

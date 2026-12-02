@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-015",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave and roster",
+  "scenario": "Half-day days leave on a two-shift day costs 0.5 and keeps both shifts",
+  "preconditions": "The Variable employee rostered the IST morning shift + the IST night shift on the Variable two-shift day; the IST days leave type balance 5.\nData: the Variable employee, the IST days leave type, First Half, the Variable two-shift day.",
+  "steps": "1. As the Variable employee apply the IST days leave type, First Half, the Variable two-shift day; read Number of Leaves and Remaining; submit.\n2. Admin: Leave Status › Admin View; read the row; approve.\n3. Employee: Shifts › Shift Calendar, that day.\n4. Cancel the leave; read the balance.",
+  "expected": "1. Number of Leaves 0.5; Remaining 4.5; 'Leave submitted'.\n2. Row 0.5 Pending → 'Leaves Approved Successfully'.\n3. Both shifts (the IST morning shift and the IST night shift) still shown on that day.\n4. 'Leave Cancelled Successfully'; balance 5.\nHalf day costs 0.5 and leaves both shifts in place.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Deliberate manual twin of the converted TC-LAP-015 (same half day on the only catalog two-shift day); converting it would apply a second leave on the same shared roster day in the same run, which the overlap rule refuses.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

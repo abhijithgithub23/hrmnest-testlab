@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-023",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Top-bar search filters the current list",
+  "preconditions": "QA admin; Active Employee list of the QA Auto organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Dashboard: check for the search box.\n2. Open Active Employee.\n3. Type a QA Auto employee name in \"Search by Name and Press Enter\"; press Enter.\n4. Clear the box; press Enter.",
+  "expected": "No search box on Dashboard; box shown on list pages. Enter filters the list to the matching QA Auto employee (pager \"1 to 1 of 1\"); clearing restores the full list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

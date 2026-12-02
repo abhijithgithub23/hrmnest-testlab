@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-010",
+  "module": "Leave",
+  "feature": "LEV-P-01-T1 User View",
+  "scenario": "Supervisor sees Sub rows and approves",
+  "preconditions": "The Run-as employee's Supervisor = a QA Auto supervisor user\nData: needs yes: set Supervisor on the QA employee record\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. The Run-as employee applies a 1-day leave.\n2. The supervisor opens Leave Status (User View).\n3. Find the row and its tag.\n4. Click it, Approve, confirm.\n5. The admin opens Admin View (Pending).",
+  "expected": "Supervisor sees own rows plus the Run-as employee's row tagged Sub. The Review dialog offers Reject / Approve only. \"Leave Approved Successfully\" appears and the row reads Approved in the supervisor's list, but stays Pending in the admin's list until HR acts (WF-01)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

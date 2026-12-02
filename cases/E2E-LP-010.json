@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-010",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1 Leave Policy",
+  "scenario": "Description and Total No Of Leaves columns by kind of type",
+  "preconditions": "A Basic type (10 leaves) and an Advanced type exist\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read both rows.\n2. Hover a long Description.",
+  "expected": "Description truncated with \"…\". Basic: Total No Of Leaves = its No of Leaves (e.g. 10); Advanced: \"-\" (intended figure open, OI-205). US13: populated for all types (environment note).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

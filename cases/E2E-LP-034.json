@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-034",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "Plan future leaves adds rows only",
+  "preconditions": "QA type held by the Run-as employee\nData: Read-only\nServers: US3",
+  "steps": "1. Tick \"Plan future leaves to check impact on accruals\".\n2. + Add Period twice; enter two future date pairs.\n3. Generate.\n4. Check Leave Balance and Leave Status.",
+  "expected": "PLANNED PERIODS section with + Add Period and Start / End Date rows appears on tick; statement shows \"Planned Leave −n\" rows; no application created, Leave Balance and system date unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

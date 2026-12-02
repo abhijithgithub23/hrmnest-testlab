@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-015",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Fixed staff cannot check in on a company holiday",
+  "preconditions": "Data: QA writes (holiday); +T date; emp login\nSource: REG-ATT-19",
+  "steps": "1. QA holiday on the UK branch\n2. Rig B subject opens Check-In that day",
+  "expected": "Check In disabled",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

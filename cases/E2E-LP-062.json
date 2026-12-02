@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-062",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Basic Information fields, defaults and options",
+  "preconditions": "Wizard step 1\nData: Read-only\nServers: US3",
+  "steps": "1. Read every field.\n2. Open Type, Employee Visibility.\n3. Check Balance Based on and Unit radios.\n4. ✕.",
+  "expected": "Leave Name*, Leave Code*, Type* (Paid, Unpaid, Optional Holiday; default Paid), Employee Visibility* (Yes / No; default No), Remote Attendance (off), Balance Based on * (Fixed Entitlement only, selected), Unit* (Days, Hours; default Days), Description* (\"Enter description\"), Validity From*, Validity To (blank = never expires), Next.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

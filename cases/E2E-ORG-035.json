@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-035",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Edit a branch whose name another branch also uses",
+  "preconditions": "Two branches named \"QA Auto Branch A\" (from E2E-ORG-033)\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Edit one of them, change only City.\n2. Click Update.\n3. Rename it \"QA Auto Branch A2\", Update.",
+  "expected": "Step 2: toast \"Error — Name already_exists\", nothing saved, modal stays open (ORG-BR-013). Step 3: \"Branch Updated Successfully\".",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-008",
+  "module": "Approved leave – status and effects",
+  "feature": "±7-day roster rule",
+  "scenario": "±7-day rule after the last roster row",
+  "preconditions": "Run first among the cases that use future roster days: no allocation for the Variable employee from D_last + 1 to D_last + 15. Preview only.\nData: the Variable employee; the IST days leave type and the IST hours leave type; D_last = the Variable employee's last roster row (e.g. the one-shift day); the days checked are D_last + 7 and D_last + 8.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable day past roster}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable day past roster}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Number of Leaves (hours)\" is visible\n10. Check that the \"Number of Leaves\" field shows \"0\"\n11. Click the \"Reset\" button\n12. Open /app/leave/applyleave\n13. Wait 8 seconds\n14. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n15. Wait 3 seconds\n16. Pick the date \"{data:Variable day past roster}\" in the \"Start Date\" field\n17. Pick the date \"{data:Variable day past roster}\" in the \"End Date\" field\n18. Click the \"Full Day\" text\n19. Wait 3 seconds\n20. Check that \"Available Leave\" is visible\n21. Check that the \"Number of Leaves\" field shows \"0\"\n22. Click the \"Reset\" button",
+  "expected": "1. D_last = the last roster row, e.g. the one-shift day (if TC-LAP-002 already removed it, D_last = the overnight day → use its D_last + 7 and D_last + 8).\n2. Record the value (Variable staff may have none, see TC-LUN-020).\n3. Off day: 0 days / 0 h.\n4. No roster row within ±7 days: us3 fell back to own working hours (1 day / that length in hours). Not stated as intended: record; ruling CL-27 (US3-0008). With no own working hours: record.\nD_last + 7 = 0; D_last + 8 recorded against CL-27.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

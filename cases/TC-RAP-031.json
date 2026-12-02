@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-031",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy lifecycle",
+  "scenario": "Disabling a policy reverts the branch to no-policy behaviour",
+  "preconditions": "QA Reg AP Enabled; the PST employee no other punches on D.\nData: the PST employee, D = a working day. Disable QA Reg AP after 13:30 IST on D (start of the PST branch day). Upload D 22:30:00–22:35:00 (300 s) before 13:30 IST on D+1. Read after 13:30 IST on D+1.",
+  "steps": "1. Organization › Attendance Policy: disable QA Reg AP.\n2. Upload the 300 s row for D.\n3. After 13:30 IST on D+1 read the Unapproved list and the API row for D.\n4. Re-enable QA Reg AP; read the list.",
+  "expected": "1. Status Disabled.\n2. Upload accepted.\n3. No shortfall leave for D (no policy). Note: a no-punch day would still give Unapproved (N101).\n4. Record the status after re-enable (Enabled at once, or Inactive until a date).\nDisabled policy = no shortfall leave; re-enable behaviour recorded.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It disables and re-enables an attendance policy; that control is not on the new map (/app/organization/attendancepolicy rows show only \"View Branches\"; the Edit form has name, date, branch and thresholds only).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

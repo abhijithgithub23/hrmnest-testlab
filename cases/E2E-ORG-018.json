@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-018",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Enable Attendance App shows a locked 4-character Passcode",
+  "preconditions": "QA Auto organisation, switch off\nData: needs yes: organisation-wide setting\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Turn Enable Attendance App on.\n2. Try to type in Passcode.\n3. Click Update, reload.\n4. Turn the switch off, Update, reload.",
+  "expected": "Step 1: Passcode appears, generated automatically, 4 characters (e.g. \"761z\"), locked. Step 2: cannot edit. Step 3: \"Successfully updated\"; switch on and same Passcode after reload. Step 4: Passcode field disappears. (Regeneration on re-enable: OI-104 — record what happens.)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

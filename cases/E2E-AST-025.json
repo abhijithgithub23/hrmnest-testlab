@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-025",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Edit Asset tabs and read-only fields",
+  "preconditions": "In-stock QA003L\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit icon on QA003L.\n2. Read tabs.\n3. Try to change Category, Asset ID parts, Serial No./MAC ID, Vendor, Branch, Brand, Model, Acquired Date.\n4. Change Warranty Starts / Ends, Asset Description, Remarks, Attachment; Update.",
+  "expected": "Tabs EDIT ASSET / ASSET HISTORY; the eight identity fields are read-only; the editable fields save and show on reopen; Asset Report reflects them",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-012",
+  "module": "Regression – attendance",
+  "feature": "Today's Attendance",
+  "scenario": "Today's Attendance shows the record's employee ID after the day close",
+  "preconditions": "The same-day ID mismatch seen in an earlier run is known. Run after the Admin's branch close (04:30 IST).\nData: the Admin's employee record, employee record ID = the Admin's employee ID; the day after a check-in day, after 04:30 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"Not Checked In\" is visible\n5. Click the \"Check In\" button\n6. Check that \"You have successfully checked in\" is visible\n7. Open /app/attendance/today\n8. Wait 8 seconds\n9. Check that \"Total Checked In\" is visible\n10. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's employee ID}\"\nFinally:\n11. Sign in as Admin\n12. Open /app/attendance/checkin\n13. Wait 8 seconds\n14. Click the \"Check Out\" button\n15. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Check-in accepted.\n2. The Admin's employee ID.\n3. The Admin's employee ID – the same on both screens.\nThe Admin's employee ID on Today's Attendance after the close.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

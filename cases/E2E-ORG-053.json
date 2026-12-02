@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-053",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Employee ID series: code + 1, popup, stored without hyphens",
+  "preconditions": "\"QA Auto JT A\" (QA-001-X)\nData: needs yes: creating employees (welcome mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Employee \"QA Auto IdOne\" (temp-mail), choose Job Type QA Auto JT A.\n2. Read the popup; click the ID.\n3. Save; open the employee.\n4. Add \"QA Auto IdTwo\" the same way.",
+  "expected": "Popup opens as soon as Job Type is chosen: \"Auto-Generate Employee ID — Click the generated ID to assign it as the Employee ID — QA-002-X\" / \"Auto-Generated ID: QA-002-X\"; seed 001 never issued (ORG-BR-022). Stored ID QA002X without hyphens (ORG-BR-023, intended form OI-128). Second employee QA003X. Job type count 2. (US3 3.10.3 / 3.10.0: popup only after ticking Auto-Generate.)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

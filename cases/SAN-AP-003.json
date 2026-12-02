@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-003",
+  "module": "Organization › Attendance Policy",
+  "feature": "Validation",
+  "scenario": "Policy Name required; Branch optional",
+  "preconditions": "Admin\nData: Blank",
+  "steps": "1. Click Next with blanks",
+  "expected": "With Policy Name blank, Next is blocked and Policy Name is marked; Branch is never marked required - with a Policy Name and no Branch, Next is allowed",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

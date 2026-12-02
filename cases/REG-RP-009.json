@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-009",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags › Defect / finding retests",
+  "scenario": "/organization/tags loads; menu labels match titles (OUR-SP-01, MON-0009, PRD-0005)",
+  "preconditions": "Data: Read-only\nServers: US13, US3, Prod\nSource: OUR-SP-01, MON-0009, PRD-0005\nStatus when written: Known candidate, still 3.7.14 / Prod",
+  "steps": "1. Open /app/organization/tags\n2. Compare menu labels with titles",
+  "expected": "Tags loads; labels match",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

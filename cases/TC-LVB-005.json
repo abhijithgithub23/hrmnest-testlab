@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVB-005",
+  "module": "Hours leave – effect on balance",
+  "feature": "Leave lists",
+  "scenario": "Leave lists show \"h\" for hours leaves and plain numbers for days leaves",
+  "preconditions": "An hours leave (0.25 h) and a days leave (1 day) exist for the employee (e.g. the Hours-policy employee's 0.25 h leave from SAN-17 and a full day on the days leave type).\nData: the Hours-policy employee: the weekly hours leave type 0.25 h, the days leave type 1 day. Rows of the Variable employee from earlier cases (e.g. 16 h, 1 h, 0.5 day) can be read the same way.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/leavestatus\n3. Wait 8 seconds\n4. Check that the row with \"{data:Hours-policy employee hours-leave row}\" shows \"{data:Hours-policy employee hours-leave amount}\"\n5. Check that the row with \"{data:Hours-policy employee days-leave row}\" shows \"{data:Days leave type}\"\n6. Check that the row with \"{data:Hours-policy employee days-leave row}\" does not show \"1 h\"",
+  "expected": "1. Hours leave \"0.25 h\"; days leave \"1\" (half day \"0.5\"), no \"h\".\n2. Same as step 1.\nHours leaves carry \"h\"; days leaves do not.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

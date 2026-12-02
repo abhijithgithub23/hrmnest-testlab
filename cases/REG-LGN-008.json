@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-008",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Back button after logout shows no protected data",
+  "preconditions": "Data: Read-only\nSource: Proposed P-AUTH-02",
+  "steps": "1. Logout\n2. Press Back three times\n3. Reload",
+  "expected": "Login page only; no cached employee/leave data visible",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

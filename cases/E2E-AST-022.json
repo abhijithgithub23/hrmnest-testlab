@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-022",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "No categories / no vendors → cannot add",
+  "preconditions": "Fresh QA Auto org (or before E2E-AST-046/052) with no categories and no vendors\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Add Asset.\n2. Open Category, Vendor, Brand lists.\n3. Fill everything else, Add.",
+  "expected": "Category and Vendor lists show only \"No data\" (no Add New); Brand shows \"No data\" + Add New; Add fails (Category / Vendor flagged); setup order Category → Vendor → Asset is enforced",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

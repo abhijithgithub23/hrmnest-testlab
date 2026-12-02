@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-034",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T1 User view",
+  "scenario": "User View columns and row actions per status",
+  "preconditions": "The Run-as employee has a Pending Submission row and an Approved row\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. As the Run-as employee, open the list.\n2. Click on the body of a Pending Submission row.\n3. Click its pencil.\n4. Look at an Approved row.",
+  "expected": "Tasks shows the project name. Week Start Date and Week End Date are a Monday and a Sunday, Weekly Hours is in hh:mm (e.g. \"03:30\") and Status is shown. Pending Submission: only the pencil; clicking the row body does nothing; the pencil opens /edittimesheet/<id>/<week>/<employee> with the saved hours and comment. Approved: no action.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

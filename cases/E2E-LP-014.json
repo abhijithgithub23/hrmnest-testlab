@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-014",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M2 Delete confirmation",
+  "scenario": "Delete dialog names the type; Cancel keeps it",
+  "preconditions": "QA Auto Basic type exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select 🗑️ on its row.\n2. Read the dialog.\n3. Select Cancel.",
+  "expected": "Dialog \"Do you want to delete this Leave Policy?\" with boxed \"Policy Name: <name>\" and \"Policy Code: <code>\" matching the row; buttons Cancel and red Remove. Cancel closes; row and count unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

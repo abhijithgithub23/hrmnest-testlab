@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-002",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Supervisor = Reporting Manager vocabulary consistent",
+  "preconditions": "Data: Read-only\nSource: CL §1 R&P (N1)",
+  "steps": "1. Read the term on Employee form, Leave approval, R&P",
+  "expected": "Same meaning; record any mismatch in wording",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

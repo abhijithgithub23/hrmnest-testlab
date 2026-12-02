@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-034",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Résumé without an e-mail address",
+  "preconditions": "QA PDF with a name and phone but no e-mail\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload as in ATS-033.",
+  "expected": "Error toast \"Valid Email Not Found\". Intended: shown once; currently it repeats 4–6 times. The form closes and no applicant is created.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

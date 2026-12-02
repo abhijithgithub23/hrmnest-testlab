@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RP-004",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Edit permission",
+  "scenario": "Toggle a permission and re-login as that role",
+  "preconditions": "Non-admin login available\nData: -",
+  "steps": "1. Untick 'View Leave Report' for Employee\n2. Save\n3. login as employee\n4. open Reports",
+  "expected": "Access changes accordingly",
+  "priority": "P1",
+  "test_type": "Permission",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

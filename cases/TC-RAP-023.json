@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-023",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Worked day off",
+  "scenario": "A worked holiday with short hours gives no shortfall leave",
+  "preconditions": "'QA Reg Holiday' on day H on the PST branch (TC-RAT-021); QA Reg AP Enabled on H; the PST employee Fixed with no allocation.\nData: the PST employee. Upload H 22:30:00–22:35:00 branch (300 s; = 12:00–12:05 IST on H+1). Upload before 13:30 IST on H+1; read after 13:30 IST on H+1.",
+  "steps": "1. This case needs the tester's yes: it adds a company holiday on today for the IST branch (deleted at the end)\n2. Sign in as \"{data:Fixed employee}\"\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Check that \"No attendance records found for today\" is visible\n6. Set the \"{data:IST branch}\" branch time to \"23:30\"\n7. Sign in as Admin\n8. Open /app/organization/holidaypolicy\n9. Wait 8 seconds\n10. Click the \"Add Holiday\" button\n11. Wait 2 seconds\n12. Enter \"QA Reg Holiday {random}\" in the \"Holiday Policy Name\" field\n13. Pick the date \"{today}\" in the \"Pick a Date\" field\n14. Choose \"Company\" in the \"Holiday Type\" field\n15. Choose \"{data:IST branch}\" in the \"Branch\" field\n16. Click the \"Add\" button\n17. Check that the last message contains \"Holiday Policy Added Successfully\"\n18. Sign in as Admin\n19. Upload attendance for \"{data:Fixed employee}\" with ID \"{data:Fixed employee ID}\" on \"{today}\" from \"10:00\" to \"10:05\" in the \"{data:IST branch}\" branch\n20. Wait 5 seconds\n21. Wait until the \"{data:IST branch}\" branch time is \"01:30\"\n22. Sign in as Admin\n23. Open /app/attendance/status\n24. Wait 8 seconds\n25. Pick the date \"{today}\" in the \"From\" field\n26. Pick the date \"{today}\" in the \"To\" field\n27. Click the \"Select\" text\n28. Click the \"{data:Fixed employee}\" option\n29. Click the \"Filter\" button\n30. Wait 5 seconds\n31. Check that the loaded \"attendance_report\" data for \"{data:Fixed employee}\" has \"hours\" \"300\"\n32. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"policy_result\" as \"policy_result\"\n33. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"shortfall_time\" as \"shortfall_time\"\n34. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_shortfall\" as \"attendance_shortfall\"\n35. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_policy\" as \"policy in force\"\n36. Sign in as Admin\n37. Open /app/leave/leavestatus\n38. Wait 8 seconds\n39. Click the \"Switch to Admin View\" button\n40. Wait 3 seconds\n41. Show the \"Unapproved\" leaves in Leave Status\n42. Wait 3 seconds\n43. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n44. Press Enter\n45. Wait 5 seconds\n46. Check that \"{today:text}\" is not visible\nFinally:\n47. Sign in as Admin\n48. Open /app/organization/holidaypolicy\n49. Wait 8 seconds\n50. Enter \"QA Reg Holiday {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Wait 3 seconds\n53. Click the 2nd icon in the row with \"QA Reg Holiday {random}\"\n54. Wait 2 seconds\n55. Click the \"Remove\" button\n56. Check that the last message contains \"Deleted Successfully\"",
+  "expected": "1. Upload accepted.\n2. No Unapproved and no shortfall leave for H; hours 300 kept.\nWorked holiday: hours kept, no shortfall leave.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

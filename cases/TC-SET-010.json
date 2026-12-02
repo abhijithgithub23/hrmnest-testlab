@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-010",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Negative minutes are refused",
+  "preconditions": "Tester's yes (a wrong save is org-wide). Block early ticked.\nData: −5 in grace and −5 in early.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Wait 1 seconds\n11. Enter \"-5\" in the \"Check-out grace after shift end (minutes)\" field\n12. Enter \"-5\" in the \"Early check-in before shift start (minutes)\" field\n13. Click the \"Update\" button\n14. Wait 5 seconds\n15. Open /app/organization/generalinfo\n16. Wait 8 seconds\n17. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n18. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n19. Wait 1 seconds\n20. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n21. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n22. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n23. Check that the loaded \"organization?name\" data does not contain \"\"overnight_grace_minutes\":-5\"\n24. Check that the loaded \"organization?name\" data does not contain \"\"early_checkin_minutes\":-5\"\nFinally:\n25. Sign in as Admin\n26. Open /app/organization/generalinfo\n27. Wait 8 seconds\n28. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n29. Wait 1 seconds\n30. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n31. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n32. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n33. Click the \"Update\" button\n34. Check that \"Successfully updated\" is visible\n35. Wait 3 seconds\n36. Open /app/organization/generalinfo\n37. Wait 8 seconds\n38. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n39. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n40. Wait 1 seconds\n41. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n42. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n43. Untick the \"allow check-in earlier than the early check-in window before a shift\" box",
+  "expected": "1. Record whether the field accepts the minus sign.\n2. Refused with a readable message; no “Successfully updated”. Fail if a raw code such as “out_of_range” appears (MON-0023 pattern).\n3. Values unchanged (240 / 120) and Block early OFF as before.\nNegative minutes are never stored.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-011",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: admin view toggle",
+  "scenario": "No “Switch to Admin View” on any employee page",
+  "preconditions": "The Variable employee logged in.\nData: Dashboard, Leave › Apply Leave, Leave › Leave Status, Leave › Leave Balance, Leave Calendar, Attendance › Check-In, Shifts › Shift Calendar, Timesheets.",
+  "steps": "1. Sign in as Employee\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Check that the page address contains \"/app/dashboard\"\n5. Check that \"Switch to Admin View\" is not visible\n6. Open /app/leave/applyleave\n7. Wait 8 seconds\n8. Check that the page address contains \"/leave/applyleave\"\n9. Check that \"Switch to Admin View\" is not visible\n10. Open /app/leave/leavestatus\n11. Wait 8 seconds\n12. Check that the page address contains \"/leave/leavestatus\"\n13. Check that \"Switch to Admin View\" is not visible\n14. Open /app/leave/leavebalance\n15. Wait 8 seconds\n16. Check that the page address contains \"/leave/leavebalance\"\n17. Check that \"Switch to Admin View\" is not visible\n18. Open /app/leave/leavecalendar\n19. Wait 8 seconds\n20. Check that the page address contains \"/leave/leavecalendar\"\n21. Check that \"Switch to Admin View\" is not visible\n22. Open /app/attendance/checkin\n23. Wait 8 seconds\n24. Check that the page address contains \"/attendance/checkin\"\n25. Check that \"Switch to Admin View\" is not visible\n26. Open /app/shifts/calendar\n27. Wait 8 seconds\n28. Check that the page address contains \"/shifts/calendar\"\n29. Check that \"Switch to Admin View\" is not visible\n30. Open /app/timesheets/timesheets\n31. Wait 8 seconds\n32. Check that the page address contains \"/timesheets/timesheets\"\n33. Check that \"Switch to Admin View\" is not visible",
+  "expected": "1. No “Switch to Admin View”.\n2. No toggle; own leaves only.\n3. No toggle; own balances only.\n4. No toggle on any page.\nThe admin toggle is absent everywhere for an employee.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

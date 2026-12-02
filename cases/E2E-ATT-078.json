@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-078",
+  "module": "Attendance",
+  "feature": "Attendance workflows",
+  "scenario": "WF-61 upload end to end",
+  "preconditions": "Admin\nData: needs yes: file download\nServers: US13, US3",
+  "steps": "1. Upload dialog: dates, Branch, Download.\n2. Fill rows for the Run-as employee.\n3. Upload File.\n4. Review all three record lists.\n5. Check Attendance Status / Today's Attendance.",
+  "expected": "As E2E-ATT-052/060/069: stored pairs replace the day; lists correct.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-midnight.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

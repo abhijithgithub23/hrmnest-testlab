@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-033",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Another UTC+00:00 option (Monrovia, Reykjavik) is not London",
+  "preconditions": "The UK branch on London. Both options are +00:00, so the change moves no row to another date (any time).\nData: “(UTC+00:00) Monrovia, Reykjavik” (if offered).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 8 seconds\n4. Click the \"{data:UK branch}\" text\n5. Wait 3 seconds\n6. Check that \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible\n7. Choose \"(UTC+00:00) Monrovia, Reykjavik\" in the \"Time Zone\" field\n8. Click the \"Update\" button\n9. Check that \"Branch Updated Successfully\" is visible\n10. Wait 3 seconds\n11. Open /app/organization/branches\n12. Wait 8 seconds\n13. Check that the loaded \"branch\" data for \"{data:UK branch}\" has \"time_zone\" \"+00:00\"\n14. Record the loaded \"branch\" data for \"{data:UK branch}\" field \"time_zone_name\" as \"zone names seen (before / after)\"\n15. Record the loaded \"branch\" data for \"{data:UK branch}\" field \"time_zone_code\" as \"zone codes seen\"\n16. Click the \"{data:UK branch}\" text\n17. Wait 3 seconds\n18. Check that \"(UTC+00:00) Monrovia, Reykjavik\" is visible\n19. Record whether \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible as \"London option still shown in the form\"\n20. Click the \"Cancel\" button\nFinally:\n21. Sign in as Admin\n22. Open /app/organization/branches\n23. Wait 8 seconds\n24. Click the \"{data:UK branch}\" text\n25. Wait 3 seconds\n26. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n27. Click the \"Update\" button\n28. Check that \"Branch Updated Successfully\" is visible",
+  "expected": "1. Record whether the option is offered.\n2. “Branch Updated Successfully”.\n3. time_zone +00:00; time_zone_name empty or a non-UK name (e.g. Atlantic/Reykjavik), never Europe/London; label “GMT”.\n4. Europe/London again.\nOnly the London option stores Europe/London.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

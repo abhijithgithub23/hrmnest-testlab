@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-017",
+  "module": "Leave",
+  "feature": "Review - Absconding",
+  "scenario": "Absconding toast",
+  "preconditions": "Unapproved day\nData: Balance pick",
+  "steps": "1. Absconding\n2. pick type\n3. Absconding",
+  "expected": "Toast 'Leave Approved!' (intended; naming Absconding is a future enhancement - N109); day leaves the Unapproved list; selected paid leave balance deducted (N96)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-001",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Login page layout and password eye toggle",
+  "preconditions": "Logged out; open /app\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open the application address.\n2. Read the left panel and the right panel.\n3. Type \"QA Auto pw\" in Password.\n4. Click the eye icon twice.",
+  "expected": "Left panel: \"Welcome to HRMNest\" + introductory text + \"Don't have an account? Sign Up\". Right panel: logo, Username* (placeholder \"Username\"), Password* (placeholder \"Password\") with eye icon, Login button with lock icon, Forgot password? link. No remember-me option. Eye shows the typed text, second click hides it again (display details OI-005: record icon position / count).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

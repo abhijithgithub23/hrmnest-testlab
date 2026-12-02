@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-016",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T2 Notice Period",
+  "scenario": "Old-format Separation Date display",
+  "preconditions": "Existing older notice-period record (US3) if any\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Notice Period.\n2. Read Separation Dates of older records",
+  "expected": "All dates show a valid dd-mm-yyyy; any \"09-11-58433\"-style year is logged as an observation for OI-460 (old data), not a new defect",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

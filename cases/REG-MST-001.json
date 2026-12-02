@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-MST-001",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Org – Departments / Designations / Job Types",
+  "scenario": "Duplicate Department name refused, incl. case/space variants",
+  "preconditions": "Data: QA writes\nSource: CL §1 Org masters (N112, N113)",
+  "steps": "1. Create \"QA Dept\"\n2. Then \"qa dept\" and \"QA Dept \"",
+  "expected": "Duplicates refused with message",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/10-org-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

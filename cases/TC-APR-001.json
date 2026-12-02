@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-APR-001",
+  "module": "Leave – levels of approval",
+  "feature": "Two-level approval (Supervisor → HR)",
+  "scenario": "Leave with Levels of Approval ON: the Supervisor approves first, then the Admin (HR) gives the final approval",
+  "preconditions": "Test data: the two-level leave type (found or created by the run: Levels of Approval ON = Supervisor + HR, every branch). People: the applicant is your Run-as Employee; the Supervisor is your saved login (My HRMNest logins, same organisation) whose HRMNest role is Reporting Manager / Supervisor — Test Lab never creates it; in HRMNest the Run-as Employee's Supervisor must be that person. The Admin's approval is the HR level (Owner = HR = Admin for now). Rules: with a supervisor a leave goes Supervisor → HR (N57); HR's approval is final (N56).",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Two-level leave type}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{workday+7}\" in the 1st \"Pick a Date\" field\n7. Pick the date \"{workday+7}\" in the 2nd \"Pick a Date\" field\n8. Wait 3 seconds\n9. If \"Full Day\" is visible, click the \"Full Day\" text\n10. Enter \"QA APR-001 {random}\" in the \"Reason\" field\n11. Click the \"Submit\" button\n12. Check that \"Leave submitted\" is visible\n13. Wait 5 seconds\n14. Sign in as \"{data:Supervisor}\"\n15. Open /app/leave/leavestatus\n16. Wait 8 seconds\n17. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n18. Wait 3 seconds\n19. Check that \"{workday+7:text}\" is visible\n20. Click the \"{workday+7:text}\" text\n21. Wait 3 seconds\n22. Click the \"Approve\" button\n23. Wait 2 seconds\n24. If \"Approve Leave Request\" is visible, click the \"Approve\" button\n25. Record the last message as \"Supervisor's approval message\"\n26. Wait 5 seconds\n27. Sign in as Admin\n28. Open /app/leave/leavestatus\n29. Wait 8 seconds\n30. Click the \"Switch to Admin View\" button\n31. Wait 3 seconds\n32. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n33. Press Enter\n34. Wait 5 seconds\n35. Record the row with \"{workday+7:text}\" as \"status after the Supervisor's approval (HR still to act)\"\n36. Click the \"{workday+7:text}\" text\n37. Wait 3 seconds\n38. Click the \"Approve\" button\n39. Wait 2 seconds\n40. If \"Approve Leave Request\" is visible, click the \"Approve\" button\n41. Check that \"Approved Successfully\" is visible\n42. Wait 5 seconds\n43. Sign in as Employee\n44. Open /app/leave/leavestatus\n45. Wait 8 seconds\n46. Show the \"Approved\" leaves in Leave Status\n47. Wait 3 seconds\n48. Check that the row with \"{workday+7:text}\" shows \"Approved\"",
+  "expected": "1. The Run-as Employee's leave is submitted (\"Leave submitted\").\n2. The Supervisor sees the subordinate's request and approves it (message recorded).\n3. After the Supervisor's approval the request still waits for HR (status recorded — the exact wording is to be confirmed).\n4. The Admin (HR level) approves it: \"Approved Successfully\".\n5. The employee sees the leave as Approved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 07:39:40"
+}

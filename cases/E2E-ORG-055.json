@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-055",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Remote on / off switches web Check-In for all employees of the job type immediately",
+  "preconditions": "Two QA employees on \"QA Auto JT A\" (from E2E-ORG-053), one on another job type\nData: QA writes; employee logins\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Remote off: both log in, open Attendance › Check-In.\n2. Admin turns Remote on, Update.\n3. Employees refresh (no re-login).\n4. Remote off again.",
+  "expected": "Step 1 Check In disabled. Step 3 enabled for both employees of the job type, not for the third (ORG-BR-025, ORG-BR-026). Step 4 disabled again.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-043",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Start time equal to end time is refused",
+  "preconditions": "None.\nData: Name 'QA Reg Same'; Code 'QARSAME'; 09:00–09:00; Branch = the IST branch; 1 spot Monday.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QRS{random}\" in the \"Shift Code\" field\n7. Enter \"QA Reg Same {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"09:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\"\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Enter \"QA Reg Same {random}\" in the \"Search by Name and Press Enter\" field\n19. Press Enter\n20. Wait 3 seconds\n21. Check that \"QA Reg Same {random}\" is visible\n22. Check that the row with \"QA Reg Same {random}\" shows \"09:00\"",
+  "expected": "1. Fields accepted.\n2. 'Shift Added Successfully'.\n3. 'QA Reg Same' row listed with 09:00 / 09:00.\nStart = End is allowed (Tester ruling: a shift may have the same start and end time.)",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

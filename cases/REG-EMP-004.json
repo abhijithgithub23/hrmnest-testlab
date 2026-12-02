@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-004",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "New employee defaults to Shift Type Fixed; ID from series",
+  "preconditions": "Data: needs yes: login/e-mail\nSource: REG-EMP-05",
+  "steps": "1. Add QA employee on QA branch with job-type series\n2. Leave Shift Type untouched\n3. Save",
+  "expected": "Created; ID from series; Shift Type Fixed; disable afterwards",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

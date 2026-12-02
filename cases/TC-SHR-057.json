@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-057",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – allocation",
+  "scenario": "Spots on a rota-generated allocation row – MON-0030 re-check",
+  "preconditions": "Rota rows for the Run-as employee S+1 to S+7 exist (TC-SHR-017).\nData: the generated UK early shift row for S+1 to S+7. The UK early shift spots 2 × 7 = 14 a week.",
+  "steps": "1. Shifts › Allocation; open the generated UK early shift row for S+1 to S+7.\n2. Read Total Spots and Filled.",
+  "expected": "1. Row opens.\n2. Awaiting a rule: record the figures (expected by the shift definition: 14 total, 4 filled).\nSpot figures on a generated row recorded for MON-0030.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: It reads a rota-generated allocation row (Generate Rota exists only on US3; its controls are not on the screen maps), and the result awaits a rule: Total Spots and Filled are recorded for MON-0030.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

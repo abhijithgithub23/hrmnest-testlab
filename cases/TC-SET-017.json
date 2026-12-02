@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-017",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Re-saving General Info unchanged keeps the shift settings and other values",
+  "preconditions": "Tester's yes (org-wide save). All OFF; 240 / 120.\nData: Contract Hours 9, Maximum Contract Hours 10, Attendance App ON.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enter Maximum Contract Hours\" field shows \"{data:Max contract hours}\"\n5. Check that \"Passcode\" is visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"Update\" button\n8. Check that \"Successfully updated\" is visible\n9. Wait 3 seconds\n10. Open /app/organization/generalinfo\n11. Wait 8 seconds\n12. Check that the \"Enter Maximum Contract Hours\" field shows \"{data:Max contract hours}\"\n13. Check that \"Passcode\" is visible\n14. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. Contract Hours 9, Maximum 10, Attendance App ON, three boxes OFF.\n2. “Successfully updated”. If a mandatory field blocks the save (us3 C-14), record.\n3. Same values as step 1.\n4. Switches false; grace 240, early 120; contract hours unchanged.\nA plain re-save changes nothing.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

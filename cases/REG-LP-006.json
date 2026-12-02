@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-006",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Round-off unticked keeps decimals",
+  "preconditions": "Data: needs yes: Time Machine (or wait for credit)\nSource: CL §1 Builder (1) (D-25, LV-RND-04)",
+  "steps": "1. QA monthly policy 8/yr, prorate 5/12, round-off unticked\n2. Read credit",
+  "expected": "3.33, not 4.0 (US3)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

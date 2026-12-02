@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-035",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "Today counted before day end",
+  "preconditions": "Mid-day, the Run-as employee not yet checked in\nData: QA writes (your organisation, the Run-as employee check-in)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read Total Working Days and Absent at 11:00.\n2. After check-in, reload.",
+  "expected": "Today already counted in Working Days and Absent; after check-in moves to Present (record — OI-734)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

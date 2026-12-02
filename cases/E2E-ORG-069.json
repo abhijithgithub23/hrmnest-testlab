@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-069",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Working hours list layout and 24-hour display",
+  "preconditions": "Working hours exist (incl. an overnight one)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Working hours.\n2. Read times.\n3. Search \"QA Auto\".",
+  "expected": "Title Working hours with ⓘ; search; Add Working hour; columns Name, Start Time, End Time (24-hour, e.g. 09:00 / 17:00, overnight 22:00 / 10:00), No Of Employees; pencil / trash; pager. No \"undefined:undefined\" on new records (OI-136 for old ones).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

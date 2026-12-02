@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-150",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "One Time reset",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Monthly 1 with Reset One Time Day 1 June.\n2. Ledger 2 years.",
+  "expected": "Single reset at End of Day 1 June (next occurrence), never again. Not observed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

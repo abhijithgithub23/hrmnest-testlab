@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-068",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Today-dated rows are accepted consistently",
+  "preconditions": "Today row for the Run-as employee\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. Panel and Today's Attendance.",
+  "expected": "Row stored (not skipped) and applied to today (OI-629).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

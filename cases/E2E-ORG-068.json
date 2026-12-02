@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-068",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-06 Departments",
+  "scenario": "Department counter, edit and delete guard",
+  "preconditions": "\"QA Auto Dept A\"; QA employee; unused \"QA Auto Dept B\"\nData: needs yes: delete; employee change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Assign the employee to Dept A; refresh list.\n2. Pencil on Dept B, edit Description, save.\n3. Trash on Dept B.\n4. Trash on Dept A.",
+  "expected": "Count +1; edit saves (message OI-133 — record); B deleted; A blocked with a message (ORG-BR-014).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

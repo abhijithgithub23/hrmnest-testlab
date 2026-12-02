@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-004",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "Monthly hours = Summary hours",
+  "preconditions": "Data: needs yes: midnight engine run (re-read 1 Dec)\nSource: REG-RPT-06",
+  "steps": "1. Both views 1–30 Nov after month end\n2. Compare per employee",
+  "expected": "Equal for every employee",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

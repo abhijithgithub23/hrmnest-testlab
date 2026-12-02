@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-113",
+  "module": "Leave",
+  "feature": "LEV-P-04 Leave Calendar",
+  "scenario": "Bars across weekends and months",
+  "preconditions": "The Run-as employee leave Thu → Tue (weekend Don't Count); leave from the last day of a month to the 2nd of the next month\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. View the first month.\n2. View the next month.",
+  "expected": "One continuous bar through Sat / Sun; cross-month leave shown in both months, counted once",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

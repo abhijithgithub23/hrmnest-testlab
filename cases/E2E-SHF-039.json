@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-039",
+  "module": "Shifts",
+  "feature": "SHF-P-05 Shift Calendar",
+  "scenario": "Week navigation: arrows, calendar icon, Week select",
+  "preconditions": "—\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click ›, then ‹.\n2. Calendar icon → pick a date next month.\n3. Open Week select.",
+  "expected": "Range text moves ±7 days; picker jumps to that date's week; Week options recorded (OI-743).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

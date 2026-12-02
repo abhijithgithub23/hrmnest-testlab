@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-01",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Admin signs in with valid credentials",
+  "preconditions": "Signed out; Admin account in `.env`",
+  "steps": "1. Open `/app/login`.\n2. Enter Username and Password.\n3. Click Login.",
+  "expected": "Address becomes `/app/dashboard`. Name and e-mail are shown top-right. Build Number is shown bottom-left (recorded in the report). Switch to Admin View is visible. The sidebar includes Organization.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-01",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

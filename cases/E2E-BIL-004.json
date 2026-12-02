@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-004",
+  "module": "Billing",
+  "feature": "BIL-P-01 Overview",
+  "scenario": "Adding / separating an employee updates billing",
+  "preconditions": "QA Auto organisation; temp-mail inbox\nData: needs yes: creates an employee (welcome mail) and a termination\nServers: US3, PROD-SKIP",
+  "steps": "1. Add \"QA Auto Billing\" employee.\n2. Reload Overview.\n3. Separate the employee (notice period), check; after separation date check again.",
+  "expected": "+1 Staff, Licenses n+1/n+1, Next Invoice +$10 (DEP-022); counted during notice period, removed after separation date (BIL-BR-001).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

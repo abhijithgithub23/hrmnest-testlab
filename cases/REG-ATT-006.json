@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-006",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Today's Attendance in branch clock with zone label",
+  "preconditions": "Data: QA writes (punch)\nSource: REG-ATT-07",
+  "steps": "1. Check in at a known IST time\n2. Read Today's",
+  "expected": "Time = IST − 5:30 + 1:00, label \"GMT+1\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

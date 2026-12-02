@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-068",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "No manual balance correction",
+  "preconditions": "Admin View, employee chosen\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Look for an edit control on every figure and in View Leave.",
+  "expected": "No way to edit Total / Applied / Balance (not provided)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-068",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Self Onboarding",
+  "preconditions": "Valid form for \"QA Auto Self\" (temp-mail); separately a used ID\nData: needs yes: creating employee + e-mail\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Self Onboarding.\n2. Repeat with a used Employee ID",
+  "expected": "Record what is saved and sent (OI-466; inbox not opened by automation); with a used ID: \"Error — Employee id already exists\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

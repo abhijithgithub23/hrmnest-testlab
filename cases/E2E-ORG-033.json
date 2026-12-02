@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-033",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Duplicate branch name on Add (intended refusal) and picker impact",
+  "preconditions": "\"QA Auto Branch A\" exists\nData: QA writes (delete the duplicate afterwards: needs yes)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Branch with name \"QA Auto Branch A\" and valid fields.\n2. Try \"qa auto branch a\".\n3. Open the Branch pickers (Employee, Weekend, Holiday, Attendance Policy, Upload Attendance).",
+  "expected": "Intended: refused with an error message (wording OI-112), no second record (ORG-BR-012, E2-ORG-01). Currently: \"Branch Added Successfully\" and two rows; the two same-name branches cannot be told apart in any picker. Record case handling.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

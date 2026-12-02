@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-091",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Maximum consecutive, touching and weekend-gap runs",
+  "preconditions": "US3; QA Auto type max consecutive 2 (then 4)\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 3 days.\n2. Set 4: apply Mon–Wed, then Thu–Fri.\n3. Apply Thu–Fri, then next Mon.",
+  "expected": "3 refused \"Maximum consecutive leaves is 2\" (intended \"Maximum 2 consecutive day(s) allowed.\"). Thu–Fri refused (run Mon–Fri = 5). Weekend-only gap joins the run, refused if over (3.9.3 differed, E2-C4-09)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

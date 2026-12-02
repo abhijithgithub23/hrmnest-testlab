@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-002",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Leave counting skips weekend days",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Weekend/Holiday",
+  "steps": "1. Apply a non-deductible QA leave Fri–Mon",
+  "expected": "2 days counted (Fri, Mon)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

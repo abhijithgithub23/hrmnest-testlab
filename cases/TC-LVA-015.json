@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-015",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Variable, unrostered day between rostered days: cost 0",
+  "preconditions": "The Variable employee has no allocation on the Variable unrostered day; roster rows on the day before and the day after (within ±7 days); the IST hours leave type 40. Preview only.\nData: the Variable employee; the unrostered day; the IST hours leave type; Hours empty.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that the \"Available Leave (hours)\" field shows \"40\"\n7. Pick the date \"{data:Variable unrostered day}\" in the \"Start Date\" field\n8. Pick the date \"{data:Variable unrostered day}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"0\"\n12. Check that the \"Remaining Leave (hours)\" field shows \"40\"",
+  "expected": "1. Hours field visible.\n2. 0 (off day, H §3, §9); remaining 40.00.\nAn off day costs 0 h.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

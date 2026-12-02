@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-028",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Assign with blank required fields",
+  "preconditions": "Edit, Status Assign\nData: Read-only (never saved)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Update with nothing chosen.\n2. Choose employee only, Update.\n3. Choose date only, Update.",
+  "expected": "Employee Assigned To / Assigned Date flagged; status unchanged; record message (OI-504)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

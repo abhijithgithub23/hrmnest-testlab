@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-069",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Type Optional Holiday only on optional-holiday dates",
+  "preconditions": "Branch Holiday Policy (ORG-P-12) has an optional holiday\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-069\" Type Optional Holiday.\n2. As the Run-as employee apply it on the optional holiday.\n3. Apply it on an ordinary workday.",
+  "expected": "Optional-holiday date accepted; other dates refused; no extra setting needed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

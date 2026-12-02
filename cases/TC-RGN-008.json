@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RGN-008",
+  "module": "Regression – employee profile, organization set-up, dashboard",
+  "feature": "Add employee",
+  "scenario": "Required fields still block the save on Add Employee",
+  "preconditions": "Logged in as revuu reva. Note the Active Employees count.\nData: Dummy values only; nothing is saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Click the \"Add Employee\" button\n5. Click the \"Add Employee\" menu item\n6. Wait 3 seconds\n7. Check that the page address contains \"addemployee\"\n8. Click the \"Add\" button\n9. Wait 3 seconds\n10. Check that \"This field is required\" is visible\n11. Check that \"Employee Added Successfully\" is not visible\n12. Check that the page address contains \"addemployee\"\n13. Open /app/employeeprofile/activeemployee",
+  "expected": "1. 'This field is required' on each required Basic field (and Date of Birth on Personal); record whether Shift Type and Working hour are marked required.\n2. 'Please select employee ID format'; not saved.\n3. Count unchanged; nothing saved.\nRequired-field checks fire as on 3.7.14 and nothing is saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

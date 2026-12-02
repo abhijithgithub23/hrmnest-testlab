@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-097",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Future Days: horizon and advance notice",
+  "preconditions": "US3; QA Auto type Future Days ticked, Next 30 Days, 3 days in advance\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Open the picker beyond 30 days.\n2. Apply for tomorrow.\n3. Apply 5 days ahead.\n4. Untick Future Days; pick 90 days ahead.",
+  "expected": "Later dates disabled (intended \"Leave can be applied only up to 30 day(s) ahead.\" — not yet observed, OI-387); tomorrow refused (text OI-383 — record it); 5 days ahead accepted; unticked → any future date",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

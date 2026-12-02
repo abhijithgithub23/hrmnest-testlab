@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-021",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-M3 Quick Links",
+  "scenario": "WF-07 daily overview for an administrator",
+  "preconditions": "QA admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Log in → Dashboard.\n2. Switch to Admin View.\n3. ↗ Unapproved Leaves; go to Leave Status.\n4. Back; Switch to User View.",
+  "expected": "All steps work; counts consistent with Leave Status (DSH-BR-003).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

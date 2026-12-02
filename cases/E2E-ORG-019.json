@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-019",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Attendance App switch does not enable web Check-In; Remote does",
+  "preconditions": "QA employee \"QA Auto Remote One\" on job type \"QA Auto JT Remote\" with Remote off\nData: needs yes: organisation-wide setting; employee login\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. General Info: Enable Attendance App on, Update.\n2. Log in as the QA employee, open Attendance › Check-In.\n3. Admin: set the job type's Remote on (ORG-P-04-M2).\n4. Employee: refresh Check-In.",
+  "expected": "Step 2: Check In disabled although the Attendance App is on (ORG-BR-009). Step 4: Check In enabled (ORG-BR-025).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

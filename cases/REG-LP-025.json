@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-025",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest D-37: Opening Entitlement tab clears Applicable To",
+  "preconditions": "Data: Read-only (unsaved form)\nServers: US3\nSource: D-37 (ADO 9963)\nStatus when written: Raised 9963",
+  "steps": "1. Fill Applicable To, open Entitlement, go back",
+  "expected": "Values kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

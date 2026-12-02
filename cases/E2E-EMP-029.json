@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-029",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Upload dialog content",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Add Employee › Upload CSV.\n2. Read title, file selector and instructions",
+  "expected": "Title Upload Employee Profile; file selector accepting xls, xlsx, csv; instructions list the 12 case-sensitive headers (Title, First Name, Middle Name, Last Name, Email, Date of Birth, Date of Joining, Department, Designation, Job Type, Branch, Employee ID), dates DD/MM/YYYY, masters must already exist (case-sensitive), Employee ID \"should be Unique and match the respective Job Type\"; note: dialog does not say Employee ID is mandatory",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

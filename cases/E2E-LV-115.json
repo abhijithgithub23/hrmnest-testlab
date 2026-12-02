@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-115",
+  "module": "Leave",
+  "feature": "LEV-P-04 Leave Calendar",
+  "scenario": "Holidays and weekends marked",
+  "preconditions": "Branch holiday this month (e.g. Mon 23 Nov)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. View that month.",
+  "expected": "Intended: holiday and weekend days marked; currently plain (E2-C4-02)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

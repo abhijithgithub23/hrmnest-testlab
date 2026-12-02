@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-023",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Shift chain: masters → shift → manual allocation → Shift Calendar → check-in under the shift → midnight → Unapproved → review → reports",
+  "preconditions": "Your organisation; QA branch, designation, department; QA employees of two branches\nData: QA writes; needs yes: branch time-zone move (midnight)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Organization › Shifts › Add Shift \"QA Auto Morning\" (branch QA, spots per weekday by department + designation); \"Shift Added Successfully\".\n2. Shifts › Allocation › Allocate: open staff picker.\n3. Allocate the Run-as employee; check bell.\n4. The Run-as employee: Shift Calendar; Shift History.\n5. Shift day: Check In late / short; midnight run.\n6. Leave Status Unapproved; resolve with Not a Leave; Attendance Summary.",
+  "expected": "H1: shift saved; Rotation day options include it.\nH2: staff limited to the shift's branch and filtered by designation/department.\nH3: allocation saved; slot notifications (\"New shift slots for … are available from …\").\nH4: shift on the calendar and in history.\nH5–H6: verdict recorded; Unapproved created as for working hours (shift-as-threshold basis Unverified — record); report raw punches.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

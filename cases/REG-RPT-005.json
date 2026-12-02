@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-005",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "% of Present Days formula",
+  "preconditions": "Data: Read-only (+ re-read after month end)\nSource: REG-RPT-07",
+  "steps": "1. Present ÷ working × 100 (2 dp) vs column",
+  "expected": "Equal (e.g. 2/23 = 8.70)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

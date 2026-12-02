@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-050",
+  "module": "Asset Management",
+  "feature": "AST-P-03 Vendors",
+  "scenario": "Edit Vendor",
+  "preconditions": "QA Auto Vendor 1\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Row edit icon.\n2. Check all fields editable, Cancel / Update.\n3. Change Contact Name to QA Auto Contact 2, Update.\n4. Check list and Add Asset Vendor list / existing asset vendor.",
+  "expected": "Values saved and listed; record message (OI-509); vendor name on existing assets unchanged or updated consistently (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

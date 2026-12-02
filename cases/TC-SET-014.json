@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-014",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Non-numeric input in the minute fields (type only, never saved)",
+  "preconditions": "Any box ticked (not saved).\nData: abc, 1e3, +5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Tick the \"Enable night shifts\" box\n8. Wait 1 seconds\n9. Enter \"abc\" in the \"Check-out grace after shift end (minutes)\" field\n10. Record the \"Check-out grace after shift end (minutes)\" field as \"grace after abc\"\n11. Check that \"{grace after abc}\" does not equal \"abc\"\n12. Enter \"1e3\" in the \"Check-out grace after shift end (minutes)\" field\n13. Record the \"Check-out grace after shift end (minutes)\" field as \"grace after 1e3\"\n14. Enter \"+5\" in the \"Check-out grace after shift end (minutes)\" field\n15. Record the \"Check-out grace after shift end (minutes)\" field as \"grace after +5\"\n16. Click the \"Branch\" link\n17. Wait 5 seconds\n18. Check that the page address contains \"/organization/branches\"\n19. Open /app/organization/generalinfo\n20. Wait 8 seconds\n21. Check that the \"Enable night shifts\" box is unticked\n22. Check that \"Check-out grace after shift end (minutes)\" is not visible\n23. Tick the \"Enable night shifts\" box\n24. Wait 1 seconds\n25. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n26. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n27. Untick the \"Enable night shifts\" box",
+  "expected": "1. Letters not accepted (field stays empty or keeps its value).\n2. Rejected, or read as 1000: record.\n3. Rejected, or read as 5: record.\n4. Nothing saved: switches OFF, 240 / 120.\nLetters are refused and nothing is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

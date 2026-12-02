@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-017",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Asset History values and QR Close (VX-18)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: VX-18\nStatus when written: On hold",
+  "steps": "1. Open a QA asset's History and QR",
+  "expected": "Correct values; Close works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-015",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T2 Notice Period",
+  "scenario": "Notice Period card shows the Separation Date",
+  "preconditions": "\"QA Auto Notice\" terminated with a future date (E2E-EMP-117)\nData: Read-only (after E2E-EMP-117)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Notice Period.\n2. Read the card.\n3. Click the card, then the pencil",
+  "expected": "Card as on Active plus \"Separation Date dd-mm-yyyy\" equal to the Termination Date entered; card opens View; pencil opens Edit",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

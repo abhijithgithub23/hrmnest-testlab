@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-001",
+  "module": "Leave",
+  "feature": "Apply page",
+  "scenario": "Apply Leave form loads",
+  "preconditions": "Employee record exists\nData: -",
+  "steps": "1. Leave > Apply Leave\n2. Select a leave type configured with Person Responsible in its Restrictions, then one that is not; note whether the Person Responsible box appears",
+  "expected": "Leave Type*, Available Leave, Description, Start/End Date*, Leave Duration Full/First Half/Second Half, Number of Leaves, Remaining Leave, Reason, Reset, Submit. 'Assign Person responsible in office in your absence*' is shown only when the leave type is configured with Person Responsible in its Restrictions, and is mandatory when shown (select one employee) [C] N76",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

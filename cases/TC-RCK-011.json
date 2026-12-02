@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-011",
+  "module": "Re-checks of open findings",
+  "feature": "One Time accrual",
+  "scenario": "Re-check MON-0042: One Time accrual dated on the joining day credits 0 when assigned a day late",
+  "preconditions": "The IST hours leave type (past days) (Advanced, Hours, One Time on the employees' DOJ J, 40 h, effective after 0 days from DOJ, valid from a date before the run day, the IST branch) assigned to the Variable employee and the Fixed employee (DOJ J). Fresh temp-mail inbox for part B.\nData: Part A: existing balances, read on a later day. Part B: new employee “QA DOJ Past” (the IST branch, Fixed, the IST night working hours, DOJ = yesterday); Advanced hours policy “QA OT DOJ”: One Time on yesterday's date, 8 h, effective after 0 days, Gender All, Marital Single, the IST branch.",
+  "steps": "1. Leave › Leave Balance (Admin View): the IST hours leave type (past days) for the Variable employee and the Fixed employee.\n2. Same screen: the IST hours leave type (One Time on the day after J) for both (control).\n3. Organization › Leave Policy › the IST hours leave type (past days): read the Accrual and Effective settings.\n4. Part B: add “QA DOJ Past”; add “QA OT DOJ”; then Edit “QA DOJ Past” → Update with no change (assignment trigger, MON-0041).\n5. Read QA DOJ Past's balance within 1 min and after 30 min.",
+  "expected": "1. 40 h each (E12 / Q-44: effective date = DOJ J = the One Time day → credited); 0 = MON-0042 still open.\n2. 40 h each.\n3. One Time on J, 40, effective after 0 days, valid from a date before the run day.\n4. “Employee Added Successfully”; “Leave Policy Added Successfully”; “Employee Updated Successfully”.\n5. “QA OT DOJ (hours)” 8; 0 = same defect. Record; ruling Q-44 for late assignment.\nA One Time credit dated on the DOJ is granted even when the policy reaches the employee later.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an additional login the catalog does not have: a new employee \"QA DOJ Past\" (DOJ yesterday) created with a fresh temp-mail inbox (people are never created by a case); its Advanced hours policy \"QA OT DOJ\" needs the Advanced Leave Builder, which the new screen map does not show on 3.7.19. Late-assignment result recorded for ruling Q-44.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

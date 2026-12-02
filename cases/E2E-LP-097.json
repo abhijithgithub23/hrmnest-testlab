@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-097",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Same rounded figure everywhere; Quarter-Day remainder",
+  "preconditions": "LP-096 Maximum/Day and Minimum/Quarter-Day types\nData: Read-only\nServers: US3",
+  "steps": "1. Compare ledger, Leave Balance, Apply Leave Available.\n2. Try to apply 3.25 days.",
+  "expected": "Same rounded figure (4.0 / 3.25) on all three. 0.25 remainder cannot be applied (whole / half days only) — accepted for now.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

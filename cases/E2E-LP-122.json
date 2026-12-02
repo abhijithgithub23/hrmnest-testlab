@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-122",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Date Type restricts requests to those dates",
+  "preconditions": "The Run-as employee's DOB and DOJ known; a Restricted Holiday on the branch\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. \"QA Auto LP-122A\" Date Type Date of Birth: apply on DOB, then another day.\n2. \"LP-122B\" Date of Joining: apply on this year's anniversary.\n3. \"LP-122C\" Restricted Holiday.\n4. \"LP-122D\" Date of Exit (employee with exit date).",
+  "expected": "Only the chosen date accepted (\"applicable on date of birth\" for others); Date of Joining recurs yearly; Restricted Holiday dates only; Date of Exit Unverified: record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

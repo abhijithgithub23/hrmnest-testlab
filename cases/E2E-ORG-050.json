@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-050",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Add Job Type with required fields empty",
+  "preconditions": "Drawer open\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add empty.\n2. Type Description; check its red mark.\n3. Fill Job Type and Format, Add (\"QA Auto JT Req\").",
+  "expected": "Step 1: nothing sent; Job Type, Description and Format outlined red; Prefix and Suffix not marked (message open OI-130). Description is mandatory (ORG-BR-029). Step 2: record if the red mark stays after typing (seen on US3 3.10.0). Step 3: created.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-027",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Owner cannot terminate/disable own profile (X2-HELD-03)",
+  "preconditions": "Data: Read-only (do not confirm)\nServers: US3\nSource: X2-HELD-03\nStatus when written: Awaiting rule",
+  "steps": "1. Open owner profile\n2. Check Disable/Terminate offered",
+  "expected": "Not offered for self",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

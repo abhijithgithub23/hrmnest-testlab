@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-041",
+  "module": "Timesheets and attendance reports",
+  "feature": "In Office hours",
+  "scenario": "Forgotten check-out day on a day-based branch: “Missing Punch” and timesheet = API",
+  "preconditions": "Rig A: the Admin's employee record on the Admin's branch (+01:00, Fixed, legacy working hours e.g. 13:12–14:29 = 4620 s). All switches OFF. No other punch on D. Seen in an earlier run on the Legacy employee (non-QA, tester approved).\nData: the Admin's employee record, D = run day: pair 17:45–17:50 IST (13:15–13:20 GMT+1) = 300 s; check-in 17:55 IST, no check-out. Admin's branch midnight = 04:30 IST D+1.",
+  "steps": "1. The Admin (own employee record): Attendance › Check-In; Check In 17:45, Check Out 17:50 IST; Check In 17:55 IST; leave open.\n2. After 04:32 IST D+1: attendance_report API for D (read only).\n3. User view: Timesheets › + Timesheet, week containing D; read D.\n4. Leave Status › Admin View › Unapproved for D.",
+  "expected": "1. Pair 1 = 00:05:00; session 2 Active.\n2. status missing_punch; hours 300 (closed pair; open session 0, CL-19); no auto_checkout; no overtime.\n3. D “Missing Punch”, In Office 00:05 = API hours.\n4. One full-day Unapproved leave for D.\nDay shows “Missing Punch” with the same hours in the timesheet and the API.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Non-QA data: the Admin's own employee record on the Admin's legacy branch (fixed +01:00, legacy working hours), whose zone must not be moved by a run, so its midnight close (04:30 IST D+1) cannot be brought near. The same check on a QA branch runs automatically as TC-TSR-012.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

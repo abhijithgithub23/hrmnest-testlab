@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-EMP-03",
+  "module": "Employee Profile",
+  "feature": "Employee Management",
+  "scenario": "The new employee receives the welcome mail",
+  "preconditions": "EMP-01 passed",
+  "steps": "1. In E1's temp-mail inbox, open only the welcome mail; click no links.\n2. Copy the username and password into the local accounts file.",
+  "expected": "Mail arrives with a username and password. They are saved without being shown in logs or reports.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "tests/smoke/employee.spec.js › SMK-EMP-03",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

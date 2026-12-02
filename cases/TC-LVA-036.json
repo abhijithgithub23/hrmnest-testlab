@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-036",
+  "module": "Hours leave – applying",
+  "feature": "HR applies on behalf / past dates",
+  "scenario": "HR applies hours leave on behalf of a Fixed night employee",
+  "preconditions": "The IST hours leave type 40 available for the Fixed employee; no leave on day W; the Admin.\nData: the Admin; employee (the Fixed employee) (the IST night working hours 23:00–01:00 IST); the IST hours leave type; a future working day W; Hours empty.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Check that the \"Available Leave (hours)\" field shows \"40\"\n11. Check that \"Full Day\" is not visible\n12. Check that \"First Half\" is not visible\n13. Check that \"Second Half\" is not visible\n14. Pick the date \"23/12/2026\" in the \"Start Date\" field\n15. Pick the date \"23/12/2026\" in the \"End Date\" field\n16. Wait 3 seconds\n17. Check that \"Hours (part of the shift)\" is visible\n18. Check that the \"Number of Leaves\" field shows \"2\"\n19. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n20. Enter \"QA LVA-036 on behalf {random}\" in the \"Reason\" field\n21. Click the \"Submit\" button\n22. Check that \"Leave submitted\" is visible\n23. Check that \"applied leave on behalf of\" is visible\n24. Wait 5 seconds\n25. Open /app/leave/leavestatus\n26. Wait 8 seconds\n27. Click the \"Switch to Admin View\" button\n28. Wait 3 seconds\n29. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n30. Press Enter\n31. Wait 5 seconds\n32. Check that the row with \"Wed Dec 23 2026\" shows \"2 h\"\n33. Check that the row with \"Wed Dec 23 2026\" shows \"Pending\"\n34. Open /app/leave/leavebalance\n35. Wait 8 seconds\n36. Click the \"Switch to Admin View\" button\n37. Wait 3 seconds\n38. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n39. Wait 5 seconds\n40. Check that the \"Leaves Applied\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"2\"\n41. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"38\"\n42. Sign in as \"{data:Fixed employee}\"\n43. Open /app/leave/leavestatus\n44. Wait 8 seconds\n45. Check that the row with \"Wed Dec 23 2026\" shows \"2 h\"\n46. Finally:\n47. Sign in as Admin\n48. Open /app/leave/leavestatus\n49. Wait 8 seconds\n50. Click the \"Switch to Admin View\" button\n51. Wait 3 seconds\n52. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n53. Press Enter\n54. Wait 5 seconds\n55. Click the \"Wed Dec 23 2026\" text\n56. Wait 3 seconds\n57. Click the \"Cancel\" button\n58. Wait 2 seconds\n59. Click the \"Cancel\" button\n60. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Employee selected; the IST branch leave types listed.\n2. \"Available Leave (hours)\" 40; no half-day buttons; Hours field shown.\n3. 2.00 (01:00 − 23:00 + 24 h); remaining 38.00.\n4. \"Leave submitted\" and \"applied leave on behalf of the Fixed employee\" (wording as SAN-06).\n5. Row \"<employee ID> · the IST hours leave type · 2 h · Pending\".\n6. The IST hours leave type (hours): Applied 2, Balance 38 while Pending (RTM-LV REQ-011 / 012).\n7. The same leave listed with \"2 h\", Pending.\n8. \"Leave Cancelled Successfully\"; balance 40.\nHR's on-behalf hours leave costs 2.00 h and shows as \"2 h\" for HR and the employee.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

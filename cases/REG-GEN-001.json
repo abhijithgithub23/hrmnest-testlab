@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-001",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting",
+  "scenario": "Same build number in every open tab",
+  "preconditions": "Data: Read-only\nSource: CL §6.1 #1 / §2 #1 (vault REG-AUTH-011)",
+  "steps": "1. Read build in every tab (admin and employee)",
+  "expected": "Identical and equal to release note",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

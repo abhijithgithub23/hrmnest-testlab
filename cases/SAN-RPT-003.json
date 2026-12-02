@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RPT-003",
+  "module": "Reports",
+  "feature": "Attendance",
+  "scenario": "Attendance Report loads Daily/Monthly/Summary",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Reports > Attendance Report",
+  "expected": "Daily table (ID, Name, Working Days, Hours Worked, Days on Leave); Summary (Present, Holidays, Absent, % Present, Total Hours); 'No data found!' when empty",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

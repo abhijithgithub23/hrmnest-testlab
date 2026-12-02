@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-008",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy set-up (Leave Builder)",
+  "scenario": "Unit cannot change once balances exist (Hours → Days refused)",
+  "preconditions": "The IST hours leave type (Unit Hours, 40 h) is held by the Fixed employee and the Variable employee (40 / 0 / 40). If the save is accepted (guard failed), set Unit back to Hours at once and record it as a P0 defect. The original case used the weekly hours leave type (56 / 268.8); either policy is valid.\nData: the IST hours leave type; Unit Hours → Days.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Enter \"{data:Hours leave type (IST)}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"{data:Hours leave type (IST)}\"\n8. Wait 3 seconds\n9. Check that \"Edit Leave Policy\" is visible\n10. Record whether the \"Days\" box is enabled as \"unit control enabled\"\n11. Click the \"Days\" text\n12. Wait 2 seconds\n13. Click the \"Entitlement\" text\n14. Wait 2 seconds\n15. Enter \"40\" in the \"No.of Leaves\" field\n16. Click the \"Restrictions\" text\n17. Wait 2 seconds\n18. Click the \"Submit\" button\n19. Wait 3 seconds\n20. Record the last message as \"unit change message\"\n21. Check that the last message contains \"Unit can\"\n22. Click the \"Close\" button\n23. Wait 2 seconds\n24. Open /app/organization/leavepolicy\n25. Wait 8 seconds\n26. Enter \"{data:Hours leave type (IST)}\" in the \"Search by Name and Press Enter\" field\n27. Press Enter\n28. Wait 3 seconds\n29. Click the 1st icon in the row with \"{data:Hours leave type (IST)}\"\n30. Wait 3 seconds\n31. Check that \"Edit Leave Policy\" is visible\n32. Check that \"Fixed hours\" is visible\n33. Check that \"No.of Leaves\" is not visible\n34. Click the \"Close\" button\n35. Wait 2 seconds\n36. Open /app/leave/leavebalance\n37. Wait 8 seconds\n38. Click the \"Switch to Admin View\" button\n39. Wait 3 seconds\n40. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n41. Wait 5 seconds\n42. Check that the \"Total Leave\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\n43. Open /app/leave/leavebalance\n44. Wait 8 seconds\n45. Click the \"Switch to Admin View\" button\n46. Wait 3 seconds\n47. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n48. Wait 5 seconds\n49. Check that the \"Total Leave\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\nFinally:\n50. Sign in as Admin\n51. Open /app/organization/leavepolicy\n52. Wait 8 seconds\n53. Enter \"{data:Hours leave type (IST)}\" in the \"Search by Name and Press Enter\" field\n54. Press Enter\n55. Wait 3 seconds\n56. Click the 1st icon in the row with \"{data:Hours leave type (IST)}\"\n57. Wait 3 seconds\n58. Check that \"Edit Leave Policy\" is visible\n59. Click the \"Hours\" text\n60. Wait 2 seconds\n61. Click the \"Fixed hours\" text\n62. Wait 2 seconds\n63. Click the \"Entitlement\" text\n64. Wait 2 seconds\n65. Enter \"40\" in the \"No. of hours\" field\n66. Click the \"Restrictions\" text\n67. Wait 2 seconds\n68. Click the \"Submit\" button\n69. Wait 3 seconds",
+  "expected": "1. Record whether the control is disabled (us3: not disabled, UX gap).\n2. Rejected: \"Unit can't change after the policy is assigned\"; nothing saved.\n3. Unit still Hours; all other fields unchanged.\n4. \"<IST hours leave type> (hours)\" unchanged for both (40 / 0 / 40, or the Applied values from other cases).\nThe unit change is refused with \"Unit can't change after the policy is assigned\"; policy and balances unchanged.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

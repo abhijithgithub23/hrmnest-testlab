@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-027",
+  "module": "Business flows across modules",
+  "feature": "Recruitment",
+  "scenario": "ATS end to end: ATS Policy series → Job → rounds → applicant → shortlist → Push to On-Boarding → employee → ATS report",
+  "preconditions": "QA Auto organisation; QA employees as Recruiter / Hiring Manager / Interviewer; Recruiter role holder\nData: needs yes: creating an employee from an applicant (welcome mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. ATS › ATS Policy: add ATS Job Type \"QA Auto Contract\" series QJ-001.\n2. ATS › Jobs › Add Job: check proposed Job ID, ATS Job Type, Company Location, Department / Qualification options, Recruiter / Hiring Manager lists; save \"QA Auto Tester Job\".\n3. Rounds: check defaults; add a round.\n4. Applicants › Add Applicant \"QA Auto Applicant\" (Applying For list; Referral from employee list; résumé PDF without e-mail first).\n5. Move through Shortlist; Interviewer = QA employee; Push to On-Boarding.\n6. Employee › Active / Add Employee; Billing.\n7. Reports › ATS Report; sign in as Recruiter-only role and as Employee role.",
+  "expected": "H1: series saved.\nH2: Job ID = next number in the series; Company Location = Organization branches; Recruiter etc. = employees; \"Job Added Successfully\".\nH3: default rounds 01 Applicants, 02 Shortlist, 03 Push to On-Boarding (Interviewer = Recruiter); new round appended last.\nH4: Applying For = active jobs only; \"The PDF is being evaluated\" / \"Valid Email Not Found\".\nH5: applicant reaches Push to On-Boarding.\nH6: an employee record is created / linked with the org masters and ID series (carried fields Unverified, OI-525 — record each field); licence +1 once enabled.\nH7: ATS report shows the job and applicant; Recruiter reaches ATS pages, Employee does not.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-recruitment.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

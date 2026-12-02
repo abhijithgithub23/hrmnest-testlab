@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-036",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "After auto check-out the widget shows Completed + auto message (MON-0040)",
+  "preconditions": "Data: needs yes: Auto check-out org setting + wait\nServers: US13\nSource: MON-0040\nStatus when written: Open, ADO not raised",
+  "steps": "1. Let QA session pass shift end + grace\n2. View Check-In page without reload",
+  "expected": "'Completed' + 'checked out automatically' message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

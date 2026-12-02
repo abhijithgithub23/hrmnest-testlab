@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-050",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Typed addresses, dialogs and dates robustness",
+  "preconditions": "QA admin\nData: Read-only (dialogs cancelled)\nServers: US3, US13",
+  "steps": "1. Type the address of a QA Auto employee View / Edit; reload.\n2. Type /app/billing/paymentmethod.\n3. Add Shift dialog: press Esc inside a picker.\n4. Leave Builder dialog: click outside.\n5. Leave Status: read date cells.\n6. Tab through a list's row icons.",
+  "expected": "1: page loads (currently can keep loading — record). 2: page opens (Not Found on older builds). 3–4: record whether the whole dialog closes and input is lost. 5: dates formatted, not raw strings like \"Tue Sep 22 2026\" (record). 6: record keyboard reachability.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

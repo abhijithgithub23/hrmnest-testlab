@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-006",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Employee cannot reach ATS",
+  "preconditions": "Data: Read-only; emp login\nSource: Proposed P-ATS-06",
+  "steps": "1. As employee, open Jobs/Applicants URLs",
+  "expected": "Denied or redirected",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

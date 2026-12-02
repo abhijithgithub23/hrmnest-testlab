@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-052",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Full Name composed and editable",
+  "preconditions": "Add form\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Title \"Mr.\", First \"QA\", Last \"Auto Name\".\n2. Read Full Name.\n3. Edit Full Name.\n4. Change First Name",
+  "expected": "Full Name = \"Mr. QA Auto Name\"; editable; record whether a later First Name change recomposes it; red required mark remains after auto-fill (observation)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

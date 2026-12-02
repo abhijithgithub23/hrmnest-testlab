@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-015",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T2 Admin View",
+  "scenario": "Unapproved Leaves equals Leave Status › Unapproved this year",
+  "preconditions": "Your organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Read Unapproved Leaves.\n2. Leave Status (Admin view) › filter Unapproved, current year; count.\n3. Count Pending too.",
+  "expected": "Intended: widget = Unapproved count this year (DSH-BR-003, DEP-012). Currently counts Pending or shows 0 (E2-A04) — record both counts.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

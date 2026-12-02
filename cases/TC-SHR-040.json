@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-040",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Legacy shifts unchanged in the list and view form",
+  "preconditions": "Existing (non-QA) shifts present (read only, never edit).\nData: the existing (non-QA) shifts created before the deploy, each one's code, times, break, net hours, spots, start date, expiry and branch noted on the earlier build.",
+  "steps": "1. Organization › Shifts; read every existing (non-QA) shift row.\n2. Open one of them (view/edit); read every field.\n3. Cancel.",
+  "expected": "1. Values exactly as noted; each one's spots = Σ daily spots.\n2. Every field as noted (branch, break, Paid, Non-Expiring).\n3. Nothing saved.\nLegacy shifts show the same values as on 3.7.14.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "History data of one organisation: it compares the legacy (non-QA) shifts (codes, times, break, spots, expiry, branch) with the values noted on 3.7.14; those shifts and values exist only there and must never be edited, so other testers cannot run it.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

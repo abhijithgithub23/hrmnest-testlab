@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-123",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Cannot be taken together with (one direction)",
+  "preconditions": "Types A \"QA Auto LP-123A\" (blocks B) and B \"LP-123B\"\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Open Leave Type list in A's Restrictions; scroll / search.\n2. The Run-as employee applies B on day D, then A on D +\n3. \n4. Applies A on day E, then B on E + 1.",
+  "expected": "List offers every other type (currently only the first 10, no search, OI-272). A alongside B refused \"Error\" / \"Cannot apply alongside some leaves\"; B alongside A accepted (one-directional).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

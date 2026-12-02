@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-103",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Type without Half Day",
+  "preconditions": "QA Auto type with Duration Allowed: Half Day off\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Choose the type; pick a date.\n2. Try First / Second Half.",
+  "expected": "Only Full Day selectable",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

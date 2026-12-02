@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-054",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Deleting working hours that employees use is refused",
+  "preconditions": "Tester's yes (if the guard fails, in-use QA data is deleted and must be re-created and re-assigned). The UK day working hours (14:30–14:50) are used by the Hours-policy employee and the Run-as employee.\nData: the UK day working hours (note its id).",
+  "steps": "1. This case needs the tester's yes: it tries to delete the UK day working hours that QA employees use; if the app wrongly allows it, they must be re-created and re-assigned by hand\n2. Sign in as Admin\n3. Open /app/organization/workinghours\n4. Wait 8 seconds\n5. Enter \"{data:UK day working hours}\" in the \"Search by Name and Press Enter\" field\n6. Press Enter\n7. Wait 5 seconds\n8. Remember \"No Of Employees\" of the row with \"{data:UK day working hours}\" as \"users\"\n9. Check that \"{users}\" is at least \"1\"\n10. Click the 2nd icon in the row with \"{data:UK day working hours}\"\n11. Wait 2 seconds\n12. Check that \"Yes\" is visible\n13. Click the \"Yes\" button\n14. Wait 2 seconds\n15. Check that the last message does not contain \"Deleted Successfully\"\n16. Record the last message as \"refusal message\"\n17. Wait 3 seconds\n18. Open /app/organization/workinghours\n19. Wait 8 seconds\n20. Enter \"{data:UK day working hours}\" in the \"Search by Name and Press Enter\" field\n21. Press Enter\n22. Wait 5 seconds\n23. Check that \"{data:UK day working hours}\" is visible\n24. Remember \"No Of Employees\" of the row with \"{data:UK day working hours}\" as \"usersafter\"\n25. Check that \"{usersafter}\" equals \"{users}\"",
+  "expected": "1. Confirmation dialog.\n2. Refused with a readable message (record the text).\n3. Still listed.\n4. Both employees still reference the same working hours (same id).\nWorking hours in use cannot be deleted.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

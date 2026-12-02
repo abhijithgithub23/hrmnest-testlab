@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-002",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Fixed day employee, single day, Hours empty = whole working hours (0.33 h)",
+  "preconditions": "The weekly hours leave type assigned (56 h available, nothing pending). The Hours-policy employee is Fixed, so her own working hours apply (no roster). Preview only.\nData: the Hours-policy employee (Fixed, the UK branch; the UK day working hours 14:30–14:50 the UK branch = 20:00–20:20 IST); the weekly hours leave type; a future working day of the Hours-policy employee; Hours empty.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that the \"Available Leave (hours)\" field shows \"{data:Hours-policy employee balance}\"\n7. Pick the date \"01/12/2026\" in the \"Start Date\" field\n8. Pick the date \"01/12/2026\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n12. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"",
+  "expected": "1. \"Available Leave (hours)\" = 56.\n2. Single day: the \"Hours (part of the shift)\" field stays visible.\n3. Number of Leaves = 0.33 (14:30 → 14:50 = 20 min = 1200 s; 20/60 = 0.33 h); remaining 56 − 0.33 = 55.67.\nA whole day costs 0.33 h and leaves 55.67 h.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-014",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Rest-gap rule between allocations",
+  "preconditions": "Data: QA writes\nSource: CL §1 Shifts (6624)",
+  "steps": "1. Allocate shifts with 7 h, 8 h and 12 h gaps for one QA employee",
+  "expected": "< 8 h refused with a visible reason (not silently hidden); 8 h and 12 h allowed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

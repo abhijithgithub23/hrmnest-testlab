@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-DASH-008",
+  "module": "Dashboard",
+  "feature": "Unapproved widget",
+  "scenario": "Unapproved Leaves count matches Leave Unapproved filter",
+  "preconditions": "Admin view; Unapproved records exist\nData: -",
+  "steps": "1. Note widget count\n2. Leave > Admin View > filter Unapproved\n3. Count rows",
+  "expected": "Document the relationship (scope of widget unknown: 7 vs 420 seen)",
+  "priority": "P2",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

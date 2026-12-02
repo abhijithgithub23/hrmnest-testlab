@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-020",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Narrow layout (about 400 px)",
+  "preconditions": "None; nothing is saved.\nData: Width 398 px (DevTools device toolbar).",
+  "steps": "1. Open Organization › General Info at 398 px.\n2. Tick one box.\n3. Click each of the three boxes and both minute fields; leave without Update.",
+  "expected": "1. Page renders; the left clip at 400 px is pre-existing.\n2. Rows don't overlap; the minute fields are stacked.\n3. Every control reacts; nothing saved.\nThe shift settings are usable at 400 px.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs the browser at about 400 px wide; no step changes the window width.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

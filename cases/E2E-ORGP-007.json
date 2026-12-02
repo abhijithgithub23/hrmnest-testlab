@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-007",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Date pickers: past Start Date and End Date ≤ Start Date disabled",
+  "preconditions": "Add Shift open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Start Date: try yesterday, check year list.\n2. Pick a date D.\n3. Open End Date: try D and D-1, then D+1.\n4. Cancel.",
+  "expected": "Past days disabled in Start Date; year list 1925–2300; End Date every day up to and including D disabled (shift spans at least two days); D+1 selectable",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

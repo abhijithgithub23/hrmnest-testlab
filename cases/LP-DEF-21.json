@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-DEF-21",
+  "module": "Organization › Leave Policy",
+  "feature": "",
+  "scenario": "D-30 re-test: Leave Calendar marks holidays and weekends",
+  "preconditions": "",
+  "steps": "",
+  "expected": "",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-lp-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:22:31"
+}

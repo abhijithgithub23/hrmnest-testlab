@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-136",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Reporting Manager approves without an approve permission",
+  "preconditions": "Supervisor user has no approve-leave permission\nData: needs yes: role / supervisor change\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Supervisor approves the Sub request.",
+  "expected": "Approval accepted through the reporting relationship",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

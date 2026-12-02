@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-008",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1 Leave Policy",
+  "scenario": "Sort by Name",
+  "preconditions": "≥ 2 leave types\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select the Name column header.\n2. Select it again.",
+  "expected": "First click sorts names ascending, second descending (or reverse); rows keep their Description and Total No Of Leaves.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-157",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Carry forward with overall limit",
+  "preconditions": "—\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Overall Limited To 10, Max 5, yearly reset.\n2. Ledger 3 years; plan leave using carried days.\n3. Overall 3 with Max 5.",
+  "expected": "Carried held never above 10 (5 → 10 → 10); used carried leave does not count; with Overall 3 < Max 5 the lower limit applies.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

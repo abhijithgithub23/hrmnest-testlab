@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-033",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift Calendar – employee view",
+  "scenario": "Variable employee sees the generated shifts in their own Shift Calendar",
+  "preconditions": "TC-SHR-032 done. Leave on V+3 still approved.\nData: the Variable employee's login in the built-in pane (tester types it). Month view(s) containing V to V+7.",
+  "steps": "1. As the Variable employee open Shifts › Shift Calendar (user view); go to the month containing V to V+6.\n2. Read V and V+1.\n3. Read V+2, V+3 and V+4.\n4. Read V+5, V+6 and V+7.\n5. Open Leave › Leave Calendar for that month.",
+  "expected": "1. Calendar loads with only the employee's own shifts.\n2. V Night + Morning (Night listed first, as seen in an earlier run); V+1 the IST morning shift 09:00 AM – 11:00 AM (generated).\n3. V+2 the IST night shift 11:00 PM – 01:00 AM (manual); V+3 no shift (leave day; us3 showed a leave day as 'Off Duty'); V+4 the IST night shift 11:00 PM – 01:00 AM on Friday (start date), not on Saturday.\n4. V+5 and V+6 no shift (pattern Off); V+7 the IST evening shift 02:00 PM – 04:00 PM (manual).\n5. V+3 shows the IST days leave type once, Approved colour.\nThe employee's calendar shows generated shifts on V+1 and V+4 (overnight on its start date), manual shifts unchanged, and no shift on the leave day.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: It checks shifts made by rota generation (TC-SHR-029/032); Rotation Patterns exist only on US3 and the screen maps (read on US13) show no Generate Rota controls. It also reads named days (30-Nov to 7-Dec) of the employee's month calendar, which the steps cannot tie to a date.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

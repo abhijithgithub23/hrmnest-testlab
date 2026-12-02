@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-036",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest D-12: Cannot be taken together lists/searches only 10 types",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-12, NEW-BUG-20 (ADO 9946)\nStatus when written: Raised 9946",
+  "steps": "1. Open list on tenant with >10 types\n2. Search an 11th",
+  "expected": "All types listed and searchable",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

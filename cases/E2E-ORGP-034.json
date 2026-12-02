@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-034",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10 Weekend Policy",
+  "scenario": "New employee Weekend Holidays pre-filled from branch",
+  "preconditions": "Branch has All-Saturday and All-Sunday policies\nData: needs yes: creating employee (welcome mail, temp-mail inbox)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Employee, choose that branch.\n2. Open Basic › Weekend Holidays.",
+  "expected": "Field pre-filled with the branch's weekend policies (note: §12 of ORG-P-10-M1 says not pre-filled — record which; see C3)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

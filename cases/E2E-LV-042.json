@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-042",
+  "module": "Leave",
+  "feature": "LEV-P-01-M4 Reject Leave Request",
+  "scenario": "Single reject with mandatory reason",
+  "preconditions": "QA pending 1-day leave; Leave Balance noted (e.g. 10 / 1 / 9)\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Review › Reject.\n2. Read the dialog.\n3. Click Reject with the reason empty.\n4. Click Cancel.\n5. Reject again, enter \"QA Auto reject\", click Reject.\n6. Re-open the record (filter Rejected).\n7. Check Leave Balance and Calendar.",
+  "expected": "Dialog Reject Leave Request — \"You are about to reject this leave request. Please provide a reason.\" with Enter Reason For Rejection\\*. Empty → \"This field is required\", nothing sent (3.7.9: dialog just stayed open). Cancel closes without rejecting. With reason → \"Leave Rejected Successfully\", row → Rejected, Reason for Rejection = the text, read-only; Leaves Applied −1 (10 / 0 / 10); bar hidden under default labels",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

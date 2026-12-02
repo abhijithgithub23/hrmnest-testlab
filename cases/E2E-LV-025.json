@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-025",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Review dialog of a Pending record",
+  "preconditions": "QA pending 1-day leave for the Run-as employee with reason left empty; a second, half-day one\nData: Read-only (open only)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Admin View › click the row.\n2. Read every block.\n3. Repeat for the half-day row.",
+  "expected": "Title Review Leave Request, ✕. Leave Details: type chip, status badge Pending, Employee, Employee ID, Designation (US13: Role), Duration DD/MM/YYYY - DD/MM/YYYY (half day marked \"(First Half)\" / \"(Second Half)\"), Reason Nill. Adjacent Leave Pattern 7-day strip, legend No Leave · Approved · Requested · Pending, View Calendar. Balance block <type> · 1 Day Requested / 0.5 Days Requested, Current Balance x / total, After Approval y / total. Action bar Cancel · Reject · Approve · Loss of Pay. No attendance status or punch times (OI-362)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

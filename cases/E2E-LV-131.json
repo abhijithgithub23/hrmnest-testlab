@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-131",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Supervisor → HR chain",
+  "preconditions": "The Run-as employee's Supervisor = QA Auto supervisor\nData: needs yes: supervisor link on the QA employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. The Run-as employee applies.\n2. Supervisor approves (User View, Sub).\n3. Admin filters Pending and Pending from Supervisor before and after.\n4. Admin approves.\n5. Check PR was not asked.",
+  "expected": "Before supervisor: intended Pending from Supervisor (not yet observed, OI-365); after supervisor: stays Pending (no part-approved status) until HR approves → Approved; PR not asked; approver notified at each step",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

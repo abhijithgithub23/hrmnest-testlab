@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-014",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M3 Copy Role",
+  "scenario": "Save a copied role with a change",
+  "preconditions": "As RP-013\nData: QA writes (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Rename \"QA Auto Copy of Employee\"; tick Reports › View Leave Report.\n2. Save.\n3. View Permissions of the new role and of Employee.",
+  "expected": "New row; its permissions = Employee's + View Leave Report; Employee role unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

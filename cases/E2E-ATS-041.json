@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-041",
+  "module": "Reports",
+  "feature": "ATS-P-03-M3 Customize Table",
+  "scenario": "ATS data in the ATS Report",
+  "preconditions": "Job and applicant from ATS-012 / ATS-033; a server whose Reports menu lists ATS Report\nData: Read-only\nServers: US3",
+  "steps": "1. Open Reports › ATS Report.\n2. Compare the figures with Jobs and Applicants.",
+  "expected": "The counts of jobs by status and applicants match the ATS pages (DEP-397). Record it if figures appear while no ATS data exists (observed on US3 3.9.4). The reference organisation (3.10.3) has no ATS Report: mark N/A there.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

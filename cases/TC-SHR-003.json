@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-003",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – create pattern",
+  "scenario": "Duplicate pattern name is refused",
+  "preconditions": "'QA Test rota' exists.\nData: Name 'QA Test rota'; Cycle Length 7; Day 1 QAE, other days Off.",
+  "steps": "1. Patterns › Add; type the name 'QA Test rota'.\n2. Set Day 1 = QAE, other days Off.\n3. Click Save.\n4. Close the dialog with Cancel and read the Patterns list.",
+  "expected": "1. The name is accepted in the field (no check while typing).\n2. Counter 'Working days in the cycle: 1 / 7'.\n3. Error toast 'Error: A pattern with this name already exists'; the dialog stays open with the entered values.\n4. Only one 'QA Test rota' row in the list.\nSave is refused with 'A pattern with this name already exists'; no second row.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener, the Day 1…Day 7 selects, the save button or the dialog's Cancel; the duplicate must also be tried against an existing pattern, which only one organisation has.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:50:26"
+}

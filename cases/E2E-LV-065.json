@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-065",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Balance = Ledger today = Available Leave",
+  "preconditions": "US3; the Run-as employee's type with Leave Ledger\nData: Read-only\nServers: US3, PROD-SKIP",
+  "steps": "1. Read Leave Balance.\n2. Read Leave Policy › Leave Ledger as of today.\n3. Read Available Leave on Apply Leave for the same type.",
+  "expected": "All three equal (3.9.4 differed — E2-C4-29)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

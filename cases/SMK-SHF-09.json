@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-09",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "The same allocation twice is refused",
+  "preconditions": "SHF-02 passed",
+  "steps": "1. Allocate → same shift, same Monday → Add Staff E1 → Allocate.",
+  "expected": "\"Error – Allocation for this date already exists\". No duplicate row.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

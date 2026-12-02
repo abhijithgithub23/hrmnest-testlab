@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-037",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Full Name required mark clears after auto-fill (PRD-0007)",
+  "preconditions": "Data: Read-only\nServers: Prod\nSource: PRD-0007\nStatus when written: Open",
+  "steps": "1. Add Employee, fill Title/First/Last\n2. Don't save",
+  "expected": "Mark clears",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

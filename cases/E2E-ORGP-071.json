@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-071",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Expected hours = employee working hour; edit re-bases next midnight",
+  "preconditions": "The Run-as employee working hour 9 h; QA working hour editable\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Preview shows \"Based on Schedule\".\n2. Change the Run-as employee's working hour to 8 h.\n3. Work 480 min that day.",
+  "expected": "Cutoffs use the employee's own working hour; new cutoffs (480/240) apply from the next midnight run",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

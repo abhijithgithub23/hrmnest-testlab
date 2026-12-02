@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-064",
+  "module": "Shifts",
+  "feature": "SHF-P-08-M1 Add Rotation Pattern",
+  "scenario": "Add Rotation Pattern drawer defaults; Close and Cancel do not save",
+  "preconditions": "QA shifts defined (one disabled)\nData: Read-only\nServers: US3",
+  "steps": "1. Create Pattern.\n2. Read drawer.\n3. Open Day 1 select.\n4. Cancel.\n5. Reopen; Close (X).",
+  "expected": "Heading Add Rotation Pattern, Close (X), Pattern Name * (placeholder \"e.g. Long days and nights\"), Cycle Length (days) * = 7, Day 1 … Day 7 all Off, Preview strip with 7 chips, \"Working days in the cycle: 0 / 7\", Cancel, Add. Day options: Off + each defined shift code and time in Western digits (currently Arabic-Indic, OI-744); disabled shift offered? — record. Cancel / X close without saving (list still empty).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rotation.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

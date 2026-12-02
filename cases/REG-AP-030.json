@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-030",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy › Defect / finding retests",
+  "scenario": "Every enabled policy has a branch or \"All\" (OUR-OBS-B)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-OBS-B\nStatus when written: On hold (NV)",
+  "steps": "1. Read Attendance Policy list",
+  "expected": "Every enabled policy has a branch or 'All'",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

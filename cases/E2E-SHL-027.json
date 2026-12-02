@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-027",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Opening a notification marks it read",
+  "preconditions": "At least one unread notification\nData: QA writes: read state of the QA admin's own notifications\nServers: US3, US13",
+  "steps": "1. Note badge N.\n2. Open an unread row.\n3. Reopen the panel.",
+  "expected": "Row loses its dot; badge and header show N−1 (SYS-BR-012, intended). Record where the click navigates and whether mark-all / delete exist (OI-016).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

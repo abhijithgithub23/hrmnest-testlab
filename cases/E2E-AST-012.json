@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-012",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Add an asset with every field, from beginning to end",
+  "preconditions": "Category QA Auto Laptops (E2E-AST-046) and Vendor QA Auto Vendor 1 (E2E-AST-052) exist\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. View Assets › Add Asset.\n2. Asset Images: upload a QA image.\n3. Category* = QA Auto Laptops → popup → click the proposed ID.\n4. Serial No./MAC ID* = QA-AUTO-SN-0001.\n5. Vendor* = QA Auto Vendor\n6. \n7. Branch* = QA branch.\n8. Brand* = QA Auto Brand.\n9. Model* = QA Auto M1.\n10. Acquired Date*, Warranty Starts*, Warranty Ends* (later).\n11. Asset Description* = QA Auto laptop.\n12. Remarks, Attachment (drop zone \"Upload Attachement\").\n13. Add.",
+  "expected": "Toast \"Asset Added Successfully\"; modal closes; new row first in the list: QA002L, QA Auto Laptops, QA-AUTO-SN-0001, QA Auto Brand, QA Auto M1, \"-\", In Stock; Category Total and Instock +1; Asset History starts with one \"Unassigned\" row; asset listed in Reports › Asset Report",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

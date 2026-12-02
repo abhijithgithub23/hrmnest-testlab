@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-012",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Weekend policy defaults from branch on Add",
+  "preconditions": "Data: needs yes: login/e-mail\nSource: CL §1.1 Employee",
+  "steps": "1. Add QA employee to the UK branch\n2. Read Weekend Holidays field before save",
+  "expected": "Branch's weekend policy preselected",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

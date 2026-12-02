@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-039",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Hours texts: Updating, HH:MM, Missing punch, \"-\"",
+  "preconditions": "The Run-as employee: today session, a past day with full pair, a past working day without punch, a past day with check-in only\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Filter a range covering those days for them.",
+  "expected": "Today Updating; full pair HH:MM (sum of pairs); no-punch working day Missing punch; check-in only → Check out \"-\", Hours - (OI-601). Rows for a day appear only after that day ends.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

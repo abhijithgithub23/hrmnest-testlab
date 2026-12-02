@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-006",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "User View widgets and help text",
+  "preconditions": "Admin in User View\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Read the four cards.\n2. Hover ⓘ.",
+  "expected": "Holidays This Month n \"holidays\"; Birthdays n \"Today\"; Remaining Leave n \"This Year\"; Quick Links n \"Links Added\" with \"Enter Name\", \"Enter Quick Links\", save icon; ↗ on each; help \"Overview of holidays, birthdays, remaining leaves, quick links, and the employee directory\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

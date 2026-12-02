@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-014",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T1 Sign Up form view",
+  "scenario": "Successful Sign Up creates a QA Auto organisation, subscription and first user",
+  "preconditions": "Fresh temp-mail inbox (read by the tester, not by automation)\nData: needs yes: creates an organisation and account (credentials e-mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Company Name \"QA Auto Org <date>\", Domain Name \"qaauto<date>\", First \"QA\", Last \"Auto\", Email = temp-mail.\n2. Click Sign Up.\n3. Tester reads the password e-mail.\n4. Log in.\n5. After the guard (SHL-015–018), open General Info, Leave Policy, Roles and Permissions, /app/billing/overview, /app/billing/invoice.",
+  "expected": "Toast \"Account Created Successfully — You will receive an email shortly with your password\"; credentials e-mailed (no password asked, SYS-BR-003). First login opens the Complete Profile guard (DEP-002). General Info shows Domain Name read-only (DEP-025, Unverified). Leave types Casual Leave 12 and Sick Leave 12 and the seeded roles exist (SYS-BR-007). Billing Overview Status \"Trialing\"; Invoice lists one $0 \"Paid\" invoice dated the sign-up date (DEP-024, BIL-BR-005).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

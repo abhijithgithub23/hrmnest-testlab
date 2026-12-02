@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-018",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Off day",
+  "scenario": "Variable off day without check-in: “Off day”, no absence",
+  "preconditions": "The Variable employee has no allocation on the Variable unrostered day; roster rows on the day before and the day after (within ±7 days). No check-in.\nData: the Variable employee; the unrostered day; close 00:00 IST on the next day.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/status\n3. Wait 8 seconds\n4. Pick the date \"{data:Variable unrostered day}\" in the \"From\" field\n5. Pick the date \"{data:Variable unrostered day}\" in the \"To\" field\n6. Click the \"Select\" text\n7. Click the \"{data:Variable employee}\" option\n8. Click the \"Filter\" button\n9. Wait 5 seconds\n10. Check that the row with \"{data:Variable employee}\" shows \"Off day\"\n11. Check that the loaded \"attendance_report\" data for \"{data:Variable employee}\" has \"hours\" \"0\"\n12. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"status\" as \"status (off_day, not absent, expected)\"\n13. Sign in as Admin\n14. Open /app/leave/leavestatus\n15. Wait 8 seconds\n16. Click the \"Switch to Admin View\" button\n17. Wait 3 seconds\n18. Show the \"Unapproved\" leaves in Leave Status\n19. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n20. Press Enter\n21. Wait 5 seconds\n22. Check that \"{data:Variable unrostered day (row)}\" is not visible",
+  "expected": "1. “Off day”.\n2. Not absent; hours 0 (resolver source off_day).\n3. No Unapproved for the Variable employee.\nOff day, no Unapproved.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

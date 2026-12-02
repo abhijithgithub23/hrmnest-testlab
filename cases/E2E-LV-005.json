@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-005",
+  "module": "Leave",
+  "feature": "LEV-P-01 Leave Status",
+  "scenario": "A pending leave never expires, escalates or auto-decides",
+  "preconditions": "None\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin View › Apply Leave: apply a past-dated 1-day leave for the Run-as employee (reason \"QA Auto stale pending\").\n2. Leave it undecided at least 1 day (re-check on later runs).\n3. Re-open Leave Status Admin View and the bell.",
+  "expected": "Still Pending; no expiry, escalation, reminder or automatic decision; no extra approval level appears",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

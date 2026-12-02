@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ST-004",
+  "module": "Organization › Structure",
+  "feature": "Org – Structure",
+  "scenario": "Three-level QA chain renders and collapses",
+  "preconditions": "Data: QA writes\nSource: Proposed P-ST-04",
+  "steps": "1. Build QA chain A→B→C\n2. Expand and collapse each level",
+  "expected": "All levels shown in order; collapse/expand works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/09-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

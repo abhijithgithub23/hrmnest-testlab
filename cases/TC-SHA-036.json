@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-036",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Disable a shift that is in use",
+  "preconditions": "QANE (TC-SHA-030) allocated to the Fixed employee on a coming Monday M (as in TC-SHA-048).",
+  "steps": "1. Organization › Shifts › QANE › Edit: Enable OFF; Update.\n2. Shifts › Allocation › Allocate: open the shift list.\n3. Shifts › Rotation Patterns › Add: open a day select.\n4. Shift Calendar, week of M: QANE row on M.\n5. QANE › Edit: Enable ON; Update.",
+  "expected": "1. Update success toast.\n2. QANE not offered.\n3. QANE not offered.\n4. Undefined (kept / hidden): record; ruling CL-05.\n5. Re-enabled; offered again.\nDisabled shift not offered for new use; existing rows recorded.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The Enable switch of the Edit Shift form (Organization › Shifts › row 1st icon) is still not on the new map (the Add Shift form lists only an unnamed button), step 3 uses Rotation Patterns (deferred by the tester), and step 4 reads the admin Shift Calendar week grid, which the new map does not show; the calendar result is for ruling CL-05.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

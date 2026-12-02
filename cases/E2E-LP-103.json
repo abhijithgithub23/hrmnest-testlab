@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-103",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4-T1 Applicable to",
+  "scenario": "Applicable to fields and options",
+  "preconditions": "Sub-tab Applicable to\nData: Read-only\nServers: US3",
+  "steps": "1. Open every select.\n2. Compare with Branches, Job Types, Designations, Departments, Roles and Permissions.",
+  "expected": "Gender* (Male, Female, Other, All), Marital Status* (8 values, no All), Branch* (branches; a duplicate branch name is a data issue: record), Job Type (e.g. Part Time, Full Time), Designation, Department, Role (e.g. Asset Manager, Candidate, Owner, Employee, Admin, Recruiter, HR, Project Lead, Reporting Manager); chips push the form down.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

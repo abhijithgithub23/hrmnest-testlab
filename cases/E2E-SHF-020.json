@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-020",
+  "module": "Shifts",
+  "feature": "SHF-P-03 Manual Allocation",
+  "scenario": "Allocate page: fields, pickers, Duration, demand rows, Cancel",
+  "preconditions": "QA shift enabled\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Allocation → Allocate.\n2. Try Start Date before choosing a shift.\n3. Open Shift (\"Select Shift\").\n4. Choose QA shift; pick Start/End (4 days).\n5. Filter.\n6. Check Allocate state before staff.\n7. Cancel.",
+  "expected": "Title \"Allocate\", route /app/shifts/allocation/manual. Pickers do not open before a shift. Shift list = enabled, future-valid shifts only. Past days and days before shift start disabled. Duration \"4 days\" (disabled field). Demand row: Department, Designation, Total Spots, Employees Allocated, Spots Filled \"⚠ 0\", Add Staff. Allocate state recorded (OI-660). Cancel returns to the list, nothing saved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

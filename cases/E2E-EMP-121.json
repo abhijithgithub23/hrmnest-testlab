@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-121",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Disable an employee and its effects (WF-33)",
+  "preconditions": "\"QA Auto Toggle\" enabled, with test login, one pending leave (US3)\nData: needs yes: disable + creating employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Disable Employee, Notes \"QA disable\", Submit.\n2. Reopen Separation.\n3. Sign in as the employee.\n4. Admin: check-in / leave / shift lists.\n5. Approver opens the pending leave.\n6. Add a new QA Auto employee",
+  "expected": "\"Employee moved to Disabled\"; Disabled tab; options now Terminate, Enable, Disable; sign-in refused with an error, no hang (text OI-465); cannot check in; not offered for leave or shifts; pending leave stays pending and can be approved / rejected; adding employees still works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

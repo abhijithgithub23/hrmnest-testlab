@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-020",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T3 Disabled",
+  "scenario": "Disabled tab lists disabled employees",
+  "preconditions": "\"QA Auto Toggle\" disabled (E2E-EMP-121)\nData: Read-only (after E2E-EMP-121)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Disabled.\n2. Read card; switch to table view, read Status",
+  "expected": "Employee listed on Disabled only; Status shows disabled; not on Active",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

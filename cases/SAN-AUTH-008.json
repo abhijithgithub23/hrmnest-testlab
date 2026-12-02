@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AUTH-008",
+  "module": "Login",
+  "feature": "Profile guard",
+  "scenario": "User without employee record is locked to Complete Profile",
+  "preconditions": "Login whose user has no employee record in the org\nData: Record-less user",
+  "steps": "1. Log in\n2. Try /app/dashboard and /app/attendance/status",
+  "expected": "Banner 'Complete your profile to continue'; every route redirects to /app/completeprofile/addemployee; sidebar shows one icon",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

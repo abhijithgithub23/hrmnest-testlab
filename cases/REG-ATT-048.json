@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-048",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Row with a mismatched name is refused, nothing stored (MON-0018)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0018 (ADO 10373)\nStatus when written: Open (PARTIAL)",
+  "steps": "1. Upload row with wrong name for a valid QA ID",
+  "expected": "Error, nothing stored",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

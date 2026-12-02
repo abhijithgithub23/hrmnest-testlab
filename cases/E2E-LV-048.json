@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-048",
+  "module": "Leave",
+  "feature": "LEV-P-01-M6 Mark Leave as Loss of Pay",
+  "scenario": "Cancelling a future LOP leave is its only reversal",
+  "preconditions": "LOP leave from E2E-LV-047\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Filter Loss of pay › open.\n2. Check the buttons.\n3. Cancel › confirm.\n4. Check Leave Balance.",
+  "expected": "Only Cancel offered (no \"undo LOP\"); Cancelled; balance restored (10 / 0 / 10)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

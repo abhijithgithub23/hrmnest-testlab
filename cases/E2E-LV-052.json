@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-052",
+  "module": "Leave",
+  "feature": "LEV-P-01-M7 Leave Status",
+  "scenario": "Absconding on an Unapproved record",
+  "preconditions": "As E2E-LV-050\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Open › Absconding.\n2. Tick a paid type › Absconding.\n3. Check Leave Balance; filter Absconding.",
+  "expected": "\"Leave Approved!\" (accepted for now); selected paid type −1 for a 1-day record; listed under Absconding",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

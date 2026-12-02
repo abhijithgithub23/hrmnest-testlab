@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-119",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Leave Report landing page",
+  "preconditions": "Admin (Owner/HR)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Reports › Leave Report.\n2. Check route, breadcrumb, help text.\n3. Read tiles, charts, panels, matrix.",
+  "expected": "Route /app/reports/leavereport; breadcrumb Reports › Leave Report; help \"View leave analytics including daily status, applied leaves, and workforce availability\"; tiles Total Leaves Taken (This Year), Pending Approvals (Current), Avg Balance Left (Per User, e.g. 18.9; derivation OI-405), Absenteeism Rate (month, e.g. 0.5%); Monthly Leave Usage (one bar per type, Filter); Annual Leave Distribution - <year>; panels Daily Leave Status ↗, Workforce Availability ↗ (Staff Name + date column, avatar + name, \"Available\"; header digits OI-424), Leave Status ↗; matrix Employee Leave Applied/Leave Balance",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-003",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Removed permission blocks menu and URL",
+  "preconditions": "Data: QA writes (role + assign; tester yes per master)\nSource: CL §1.1 Roles / TC-PRM-024",
+  "steps": "1. Custom QA role without Shifts\n2. Assign to QA employee\n3. Open menu and URL",
+  "expected": "Menu hidden; route blocked; check-in still works",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

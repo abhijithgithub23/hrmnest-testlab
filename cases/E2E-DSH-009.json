@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-009",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Remaining Leave equals the sum of all balances",
+  "preconditions": "Your organisation; the Run-as employee\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. The Run-as employee: read Remaining Leave.\n2. Open Leave Balance; add balances of every leave type (Basic and Advanced).\n3. Click ↗ on Remaining Leave (OI-034).",
+  "expected": "Remaining Leave = sum of all types (DSH-BR-001, DEP-011), decimals for half days; record the detail view.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

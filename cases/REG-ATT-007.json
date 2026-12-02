@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-007",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "\"+N\" badge and check-out column with several sessions",
+  "preconditions": "Data: Read-only\nSource: REG-ATT-08",
+  "steps": "1. Read Today's row of an employee with ≥ 2 sessions",
+  "expected": "\"+N\" = sessions − 1; total = Σ; record which check-out shows",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

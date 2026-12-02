@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-086",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Carry Forward kinds and dependent fields",
+  "preconditions": "Period form\nData: Read-only\nServers: US3",
+  "steps": "1. Open Carry Forward*.\n2. Choose each kind with Percentage, then with Unit.\n3. Open Expires In Unit.",
+  "expected": "3 kinds, no \"none\": Carry Forward (Count, Percentage/Unit, Max Limit); with expiry (+ Expires In* + Unit: Month(s), Week(s), Day(s)); with overall limit (+ Overall Limited To*). In expiry / overall-limit kinds Max Limit shows only with Percentage. Percentage/Unit: Percentage, Unit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

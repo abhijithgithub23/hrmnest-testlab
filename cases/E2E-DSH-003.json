@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-003",
+  "module": "Dashboard",
+  "feature": "DSH-P-01 Dashboard",
+  "scenario": "Employee role: no view switch",
+  "preconditions": "The Run-as employee\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Log in.\n2. Read header and widgets.",
+  "expected": "No view switch; the four User View widgets and the full Employees Directory.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

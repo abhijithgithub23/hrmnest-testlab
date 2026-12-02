@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-002",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Editing an unrelated field keeps shift fields",
+  "preconditions": "Data: QA writes\nSource: REG-EMP-03",
+  "steps": "1. Edit a QA Fixed employee's phone\n2. Update\n3. API read\n4. Change it back",
+  "expected": "Saved; shift_type, working hour and branch unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

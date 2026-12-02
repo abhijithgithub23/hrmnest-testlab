@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-008",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags",
+  "scenario": "Remove tag and filter by tag",
+  "preconditions": "Data: QA writes\nSource: Proposed P-TAG-02",
+  "steps": "1. Remove tag from one QA employee\n2. Filter employees by that tag",
+  "expected": "Filter returns only remaining holders",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

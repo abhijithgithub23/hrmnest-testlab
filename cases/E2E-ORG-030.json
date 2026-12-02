@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-030",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Add Branch with required fields empty",
+  "preconditions": "Add Branch open\nData: Read-only (nothing saved)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add with everything empty.\n2. Fill one required field at a time and click Add again.",
+  "expected": "Nothing sent; each of the seven required fields (Branch Name, Address, Time Zone, Country, Contact Number, City, State/Province) shows red / \"This field is required\"; Pincode, statutory numbers and Default Working Hours are not marked. Add stays refused until all seven are filled; never refused without a reason (OI-114).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-024",
+  "module": "Hours leave – applying",
+  "feature": "Part-day hours",
+  "scenario": "Fixed overnight working hours, part day: 1 h and 0.5 h accepted, 3 h capped at 2.00",
+  "preconditions": "The IST hours leave type 40 available for the Fixed employee; no leave on day W. Preview only.\nData: the Fixed employee (the IST night working hours 23:00–01:00 IST); a future working day W; Hours 1, 0.5, 3.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"01/12/2026\" in the \"Start Date\" field\n7. Pick the date \"01/12/2026\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Enter \"1\" in the \"Leave empty for the whole shift\" field\n10. Press Tab\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves\" field shows \"1\"\n13. Check that the \"Remaining Leave (hours)\" field shows \"39\"\n14. Enter \"0.5\" in the \"Leave empty for the whole shift\" field\n15. Press Tab\n16. Wait 2 seconds\n17. Check that the \"Number of Leaves\" field shows \"0.5\"\n18. Check that the \"Remaining Leave (hours)\" field shows \"39.5\"\n19. Enter \"3\" in the \"Leave empty for the whole shift\" field\n20. Press Tab\n21. Wait 2 seconds\n22. Check that the \"Number of Leaves\" field shows \"2\"\n23. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. 1.00; remaining 39.00.\n2. 0.50; remaining 39.50.\n3. Capped silently at 2.00; remaining 38.00 (MON-0045).\nPart days are charged as typed; the cap is 2.00 h.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

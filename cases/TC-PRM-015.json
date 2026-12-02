@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-015",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: reports",
+  "scenario": "Employee cannot open org-wide attendance, leave or employee reports",
+  "preconditions": "The Variable employee logged in.\nData: /reports/attendancereport, /reports/leavereport, /reports/employeereport.",
+  "steps": "1. Sign in as Employee\n2. Open /app/reports/attendancereport\n3. Wait 8 seconds\n4. Check that \"{data:Variable employee}\" is not visible\n5. Check that \"{data:PST employee}\" is not visible\n6. Open /app/reports/leavereport\n7. Wait 8 seconds\n8. Check that \"{data:Variable employee}\" is not visible\n9. Check that \"{data:PST employee}\" is not visible\n10. Open /app/reports/employeereport\n11. Check that \"You do not have permission to access this page\" is visible",
+  "expected": "1. No Reports menu (or own-only reports; record).\n2. Refused, or own data only; no other employees.\n3. Refused, or own data only.\n4. Refused.\nNo org-wide report data reaches the employee.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

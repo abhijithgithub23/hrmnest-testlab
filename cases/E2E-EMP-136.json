@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-136",
+  "module": "Employee Profile",
+  "feature": "EMP-P-07 View Profile",
+  "scenario": "Employee role own menu",
+  "preconditions": "QA Auto employee login\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Read the sidebar",
+  "expected": "Dashboard, Leave, Attendance (CheckIn), Shifts, Timesheets; Asset Management › View Assets where E04 says so (US13, US3 3.10.3)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-026",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Holiday and weekend",
+  "scenario": "Rostered weekend worked",
+  "preconditions": "If your organisation has no weekend policy for the IST branch: create “QA IST Weekend” (Sat, Sun) for the IST branch (Organization › Weekend Policy; new QA data, tester yes). The IST morning shift allocated to the Variable employee on a coming Saturday S. The QA night attendance policy (IST branch) active.\nData: the Variable employee; Saturday S; check-in 09:00, check-out 09:30 IST.",
+  "steps": "1. Employee opens Attendance › Check-In on S at 08:55 IST.\n2. Checks in at 09:00 and out at 09:30.\n3. After 00:00 IST on S+1: admin reads the API, Attendance Status and the Unapproved filter for S.",
+  "expected": "1. Check In enabled (rostered staff can check in on a weekend).\n2. Both toasts; 00:30:00.\n3. No Unapproved; hours 1800 s; record the day label and any shortfall; ruling CL-24.\nRostered weekend workable; outcome recorded for CL-24.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The weekend must reach the Variable employee through the \"Weekend Holidays\" field on Edit Employee (Active Employees › employee card › pencil): that field is not on the new screen map (only listed on the older map from the senior KB), and its earlier value cannot be put back reliably (a multi-select that may be empty — no step clears one chosen option). Saving her profile also re-triggers leave-policy assignment (MON-0041) for other cases. A weekend policy with Day = {today:weekday} would otherw",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

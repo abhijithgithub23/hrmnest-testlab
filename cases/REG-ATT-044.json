@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-044",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Open day has one label, not both \"Updating\" and \"-\" (MON-0055)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: MON-0055\nStatus when written: Open (improvement)",
+  "steps": "1. Today's rows with and without open session",
+  "expected": "One label",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

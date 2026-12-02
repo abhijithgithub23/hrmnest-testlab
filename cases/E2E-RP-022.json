@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-022",
+  "module": "Attendance",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Web Check-In depends on Job Type Remote, not role",
+  "preconditions": "QA Auto organisation; QA Auto job types Remote on / off; QA Auto employee\nData: needs yes: attendance-related employee change (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Employee on Remote job type: open CheckIn.\n2. Admin moves employee to the non-Remote QA job type.\n3. Reopen CheckIn.",
+  "expected": "Web Check-In available only with Remote job type, irrespective of roles (ORG-BR-908, DEP-021).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

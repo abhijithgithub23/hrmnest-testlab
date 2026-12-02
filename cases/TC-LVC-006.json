@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-006",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy set-up (Leave Builder)",
+  "scenario": "No. of weeks accepts 0 and decimals, refuses a negative",
+  "preconditions": "Admin. A new, unsaved hours policy; nothing is saved.\nData: New Advanced policy (not saved): Unit Hours, basis Weeks × weekly contract hours. No. of weeks values: 0; −1; 5.6; 2.555.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Click the \"Leave Builder\" button\n5. Wait 3 seconds\n6. Click the \"Advanced Leave Builder\" link\n7. Wait 3 seconds\n8. Click the \"Hours\" text\n9. Wait 2 seconds\n10. Click the \"Weeks x weekly contract hours\" text\n11. Wait 2 seconds\n12. Click the \"Entitlement\" text\n13. Wait 3 seconds\n14. Check that \"No. of weeks\" is visible\n15. Enter \"0\" in the \"No. of weeks\" field\n16. Press Tab\n17. Wait 2 seconds\n18. Check that the \"No. of weeks\" field shows \"0\"\n19. Record the last message as \"message for 0 weeks\"\n20. Enter \"-1\" in the \"No. of weeks\" field\n21. Press Tab\n22. Wait 2 seconds\n23. Record the \"No. of weeks\" field as \"field after minus one\"\n24. Record the last message as \"message for minus one\"\n25. Enter \"5.6\" in the \"No. of weeks\" field\n26. Press Tab\n27. Wait 2 seconds\n28. Check that the \"No. of weeks\" field shows \"5.6\"\n29. Enter \"2.555\" in the \"No. of weeks\" field\n30. Press Tab\n31. Wait 2 seconds\n32. Record the \"No. of weeks\" field as \"field after 2.555\"\nFinally:\n33. Click the \"Close\" button\n34. Wait 2 seconds\n35. Check that \"Total No Of Leaves\" is visible",
+  "expected": "1. Entitlement tab shows \"No. of weeks*\".\n2. 0 accepted with no error (Ruling BR-050: 0 allowed).\n3. Minus not accepted: the \"−\" cannot be typed, or a validation message appears (BR-050: minus not allowed). Record which.\n4. 5.6 accepted and kept as 5.6.\n5. No rule: record whether 2.555 is kept, rounded (2.56 / 2.55) or refused.\n6. Nothing saved; Leave Policy list unchanged.\n0 and 5.6 accepted, −1 refused, 2.555 handling recorded; nothing saved.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

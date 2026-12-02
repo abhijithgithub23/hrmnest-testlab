@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-007",
+  "module": "Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Shift branch limits staff; branch optional",
+  "preconditions": "QA shift with branch = QA branch; a second QA shift with no branch\nData: Read-only (picker only)\nServers: US13, US3",
+  "steps": "1. Allocate each\n2. Filter\n3. Add Staff.",
+  "expected": "With branch: only that branch's employees offered. Without branch: all branches' eligible employees offered.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

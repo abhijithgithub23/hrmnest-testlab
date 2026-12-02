@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-045",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Overlapping shifts on one day for a Fixed employee",
+  "preconditions": "The case creates two QA test shifts on the IST branch (09:00–11:00 and 10:00–12:00) and gives the Fixed employee the 09:00–11:00 one on D+5.\nData: the 10:00–12:00 shift on D+5 for the Fixed employee. Overlap = 11:00 − 10:00 = 1 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QOA{random}\" in the \"Shift Code\" field\n7. Enter \"QA OverA {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"2\" spots on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Open /app/organization/shiftpolicy\n21. Wait 8 seconds\n22. Click the \"Create Shift\" button\n23. Wait 2 seconds\n24. Enter \"QOB{random}\" in the \"Shift Code\" field\n25. Enter \"QA OverB {random}\" in the \"Shift Name\" field\n26. Pick the date \"{today}\" in the \"Start Date\" field\n27. Pick the date \"{today+10}\" in the \"End Date\" field\n28. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n29. Pick the time \"12:00\" in the 2nd \"Pick a Time\" field\n30. Choose \"{data:IST branch}\" in the \"Branch\" field\n31. Choose \"Paid\" in the \"Select Compensation\" field\n32. Add \"2\" spots on \"Monday\" and copy them to every day\n33. Click the \"Add\" button\n34. Wait 3 seconds\n35. Check that the last message contains \"Shift Added Successfully\"\n36. Press Escape\n37. Wait 2 seconds\n38. Allocate the \"QA OverA {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n39. Check that the last message contains \"Allocation Added Successfully\"\n40. Check that the last message contains \"on Fixed working hours\"\n41. Check that \"{data:Fixed employee}\" is not offered for the \"QA OverB {random}\" shift on \"{today+5}\"\nFinally:\n42. Open /app/shifts/allocation\n43. Wait 8 seconds\n44. Click the last icon in the row with \"QA OverA {random}\"\n45. Wait 2 seconds\n46. Click the \"Yes\" button\n47. Wait 3 seconds\n48. Open /app/organization/shiftpolicy\n49. Wait 8 seconds\n50. Enter \"QA OverA {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Wait 3 seconds\n53. Click the 2nd icon in the row with \"QA OverA {random}\"\n54. Wait 2 seconds\n55. Click the \"Yes\" button\n56. Wait 3 seconds\n57. Open /app/organization/shiftpolicy\n58. Wait 8 seconds\n59. Enter \"QA OverB {random}\" in the \"Search by Name and Press Enter\" field\n60. Press Enter\n61. Wait 3 seconds\n62. Click the 2nd icon in the row with \"QA OverB {random}\"\n63. Wait 2 seconds\n64. Click the \"Yes\" button\n65. Wait 3 seconds",
+  "expected": "1. Total Spots 1.\n2. Refused (not offered, or an error) – overlap 1 h (BR-12). If allowed: record; ruling CL-15; delete the row.\nOverlap prevented for Fixed staff too.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

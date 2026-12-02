@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-001",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access",
+  "scenario": "Reporting Manager cannot reach R&P or Add Role",
+  "preconditions": "Data: Read-only; RM login\nSource: CL §1 R&P / §2 #12 (D-31, VX-03)",
+  "steps": "1. As RM, look for R&P menu\n2. Open R&P and Add Role URLs",
+  "expected": "Not in menu; routes denied",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

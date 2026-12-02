@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-011",
+  "module": "Leave",
+  "feature": "Status - filter",
+  "scenario": "Filter by status and type",
+  "preconditions": "Mixed leaves\nData: Status Approved + type Sick",
+  "steps": "1. Apply filters",
+  "expected": "Only matching rows; multi-select works; clear restores",
+  "priority": "P1",
+  "test_type": "Navigation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

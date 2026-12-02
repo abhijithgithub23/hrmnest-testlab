@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-070",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Time Machine: leave applied while travelled stays",
+  "preconditions": "US3; Time Machine available\nData: needs yes: Time Machine\nServers: US3, PROD-SKIP",
+  "steps": "1. Travel forward.\n2. Apply 1 day for the Run-as employee on the travelled date.\n3. Switch travel off.\n4. Read Leave Balance (allow ~8 min) and Leave Status.",
+  "expected": "Leave stays on the travelled-to date; credits and application remain (DEP-266)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

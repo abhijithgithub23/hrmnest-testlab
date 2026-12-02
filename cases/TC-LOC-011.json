@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-011",
+  "module": "Localisation and time display",
+  "feature": "Overnight “(+1)” label",
+  "scenario": "Overnight shift session started after branch midnight: next-day marker on both times",
+  "preconditions": "Night shifts ON (tester yes). The BKK night employee on the BKK night working hours 23:50–00:20.\nData: Shift of branch date D; check-in 00:01:38 BKK on D+1 (22:31:38 IST on D), check-out 00:01:59 BKK; session 00:00:21.",
+  "steps": "1. This case needs the tester's yes: it switches on \"Enable night shifts\" for the whole organisation (switched off again at the end)\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Enable night shifts\" box\n9. Click the \"Update\" button\n10. Check that \"Successfully updated\" is visible\n11. Set the \"{data:BKK branch}\" branch time to \"23:35\"\n12. Sign in as \"{data:Night employee (BKK)}\"\n13. Wait until the \"{data:BKK branch}\" branch time is \"00:01\"\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check In\" button\n17. Check that \"You have successfully checked in\" is visible\n18. Check that \"Currently Active\" is visible\n19. Wait 20 seconds\n20. Open /app/attendance/checkin\n21. Wait 8 seconds\n22. Click the \"Check Out\" button\n23. Check that \"You have successfully checked out\" is visible\n24. Check that \"Completed\" is visible\n25. Record the row with \"Completed\" as \"check-in widget session\"\n26. Sign in as Admin\n27. Open /app/attendance/status\n28. Wait 8 seconds\n29. Pick the date \"{today}\" in the \"Pick a Date\" field\n30. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n31. Search for \"{data:Night employee (BKK)}\" in the \"Employee\" field and choose it\n32. Click the \"Filter\" button\n33. Wait 8 seconds\n34. Check that the row with \"{data:Night employee (BKK)}\" shows \"AM\"\n35. Record the row with \"{data:Night employee (BKK)}\" as \"attendance status row (next-day marker)\"\n36. Record the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" field \"check_in\" as \"stored check-in\"\n37. Record the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" field \"check_out\" as \"stored check-out\"\n38. Sign in as Admin\n39. Open /app/reports/attendancereport/dailyattendance\n40. Wait 8 seconds\n41. Pick the date \"{today}\" in the \"Pick a date\" field\n42. Click the \"Filter\" button\n43. Wait 8 seconds\n44. Record the row with \"{data:Night employee (BKK)}\" as \"daily report row (next-day marker)\"\nFinally:\n45. Sign in as Admin\n46. Open /app/organization/generalinfo\n47. Wait 8 seconds\n48. Tick the \"Enable night shifts\" box\n49. Wait 1 seconds\n50. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n51. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n52. Untick the \"Enable night shifts\" box\n53. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n54. Untick the \"Check out automatically at shift end\" box\n55. Click the \"Update\" button\n56. Check that \"Successfully updated\" is visible",
+  "expected": "1. “You have successfully checked in”; widget still on the start date.\n2. One session, “Completed”.\n3. Row on D; both times marked as next day, e.g. “12:01 AM (+1) GMT+7 → 12:01 AM (+1) GMT+7” (undefined: record actual; ruling needed).\n4. Same marker in the Daily report; times not read as 00:01 on D.\nTimes of a session after branch midnight filed on the start date carry a next-day marker (or a ruling says otherwise).",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-019",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Esc does not close a form with unsaved data",
+  "preconditions": "Data: Read-only\nSource: CL §1 Shifts",
+  "steps": "1. Type in Add Shift and Allocate forms\n2. Press Esc",
+  "expected": "Form stays open (or asks to discard); data kept",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

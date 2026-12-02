@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-050",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Delete an allocation frees the spots",
+  "preconditions": "A QA test shift allocated to the Fixed employee on D+5 (created by the case).\nData: that D+5 allocation row.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QFS{random}\" in the \"Shift Code\" field\n7. Enter \"QA FreeSpot {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"2\" spots on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Allocate the \"QA FreeSpot {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n21. Check that the last message contains \"Allocation Added Successfully\"\n22. Check that the last message contains \"on Fixed working hours\"\n23. Open /app/shifts/allocation\n24. Wait 8 seconds\n25. Check that \"Spots Filled\" of the row with \"QA FreeSpot {random}\" shows \"1\"\n26. Click the last icon in the row with \"QA FreeSpot {random}\"\n27. Wait 2 seconds\n28. Check that \"Do you want to delete this Shift Allocation?\" is visible\n29. Click the \"Yes\" button\n30. Wait 2 seconds\n31. Check that the last message contains \"Allocation deleted successfully\"\n32. Open /app/shifts/allocation\n33. Wait 8 seconds\n34. Check that \"QA FreeSpot {random}\" is not visible\n35. Check that \"{data:Fixed employee}\" is offered for the \"QA FreeSpot {random}\" shift on \"{today+5}\"\nFinally:\n36. Open /app/organization/shiftpolicy\n37. Wait 8 seconds\n38. Enter \"QA FreeSpot {random}\" in the \"Search by Name and Press Enter\" field\n39. Press Enter\n40. Wait 3 seconds\n41. Click the 2nd icon in the row with \"QA FreeSpot {random}\"\n42. Wait 2 seconds\n43. Click the \"Yes\" button\n44. Wait 3 seconds",
+  "expected": "1. 'Do you want to delete this Shift Allocation?'\n2. 'Allocation deleted successfully'.\n3. Nothing on D+5 for the Fixed employee.\n4. 2 free of 2.\nAllocation removed and spots restored.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

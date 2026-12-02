@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-008",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Overnight shift with a 15-min break: is the break deducted from the leave cost?",
+  "preconditions": "The IST night shift (break 15 min) allocated to the Variable employee on the Variable overnight day, the only shift that day; the IST hours leave type 40 available. Preview only.\nData: the Variable employee; the IST night shift 23:00–01:00 the IST branch = IST, break 15 min; the overnight day; Hours empty, then 4.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable overnight day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable overnight day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that the \"Number of Leaves\" field shows \"2\"\n10. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n11. Enter \"4\" in the \"Leave empty for the whole shift\" field\n12. Press Tab\n13. Wait 2 seconds\n14. Check that the \"Number of Leaves\" field shows \"2\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. 2.00 = gross 7200 s (breaks out of scope, H §3). If 1.75 (7200 − 900 = 6300 s) appears, record it under CL-08.\n2. Capped silently at the same day value, 2.00 (gross). 1.75 would mean the cap deducts the break: record under CL-08.\n3. Nothing saved; balance 40.\nDay cost and cap both use the gross shift (2.00 h); any 1.75 h is recorded for CL-08.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

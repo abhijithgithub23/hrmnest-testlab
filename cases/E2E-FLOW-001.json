@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-001",
+  "module": "Business flows across modules",
+  "feature": "Onboarding",
+  "scenario": "New organisation from Sign Up to an unlocked application",
+  "preconditions": "No session; a fresh temp-mail address; company name \"QA Auto Flow Co\"; domain not yet used\nData: needs yes: creating an organisation and account (welcome / password mail to temp-mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Login page › Sign Up tab: enter First/Last name \"QA Auto Owner\", temp-mail e-mail, Company Name \"QA Auto Flow Co\", Domain Name; submit (try Company Name of 1 and 2 characters first).\n2. Sign in with the password sent to the temp-mail inbox (tester opens the inbox, not automation).\n3. Try to open /app/dashboard and /app/attendance/status by address.\n4. On Complete Profile › Basic check the pre-filled name and e-mail.\n5. Job Type › Add New: submit blank, then \"QA Auto Full Time\" prefix QA, format 001, suffix Z; Add; click the generated ID in the Auto-Generate popup.\n6. Branch › Add New \"QA Auto Kochi\" (address, pincode, time zone Asia/Kolkata, India, contact digits, city, state); Add.\n7. Designation › Add New \"QA Auto Tester\"; Department › Add New \"QA Auto Quality\"; Working hour › Add New \"QA Auto 9-6\" 09:00 am–06:00 pm; Weekend Holidays › Add New \"QA Auto Sunday\" Type All, Day Sunday, Branch QA Auto Kochi.\n8. Set Title, Date of Join, Confirmation Date; tick Supervisor Not Applicable, Work Permit Not Required; click Personal / Professional tabs before saving; then Add.\n9. Open Organization › General Info, Branch, Job Type, Designation, Department, Working hours, Weekend Policy lists.\n10. Open Organization › Leave Policy; Roles and Permissions; Leave › Leave Balance (own).\n11. Open Billing › Overview and Invoice by address.\n12. Open Dashboard (Directory, Remaining Leave, Birthdays) and Organization › Structure; Reports › Employee Report.",
+  "expected": "H1: 1- and 2-character names refused (\"Error — Company name must be between 2 and 100 characters\" / \"…at least 3 characters\"); valid submit → \"Account Created Successfully — You will receive an email shortly with your password\".\nH2: first sign-in lands on Complete Profile with banner \"Complete your profile to continue — Please complete your profile before accessing other HRMNest modules.\"\nH3: both addresses redirect back to Complete Profile (guard).\nH4: first/last name and e-mail pre-filled from Sign Up.\nH5: blank submit flags Job Type, Description, Format; then \"Job Type Added Successfully\", job type auto-selected, preview QA-001-Z; first issued ID = code + 1 (QA-002-Z shown, stored QA002Z without hyphens).\nH6: \"Branch Added Successfully\", auto-selected, dial code follows country.\nH7: each master \"… Added Successfully\" and auto-selected; weekend policy auto-ticked in Weekend Holidays; Probation Period derived read-only.\nH8: tabs stay locked until Basic saved; Add → \"Employee Added Successfully\", redirect to Active Employees, full sidebar.\nH9: Domain Name read-only in General Info; every master list shows No Of Employees = 1; Branch counter 1.\nH10: system-generated Casual Leave and Sick Leave, 12 each; seeded roles listed (intended 8: Admin, Employee, Reporting Manager, Project Lead, Candidate, Owner, Recruiter, HR — currently 9 incl. Asset Manager); own Leave Balance 12/0/12 ×2.\nH11: subscription linked to the sign-up; a $0 invoice marked Paid at trial start; licences = 1.\nH12: Directory lists the owner; Remaining Leave = 24; Structure one node; Employee Report lists the owner as Enabled; menus follow the Owner/Admin role.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-onboarding.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

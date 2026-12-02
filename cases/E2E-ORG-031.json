@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-031",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Statutory numbers free text; 50-character limits",
+  "preconditions": "Add Branch open\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Enter \"QA-abc 123 !@#\" in PF, TAN, ESI, LIN, GST, PAN and Registration Certificate No.\n2. Enter 50 characters in Branch Name, Pincode/ZIP, City, State/Province and one statutory field; try a 51st.\n3. Add (name \"QA Auto Branch Limits…\").\n4. View the branch.",
+  "expected": "Statutory values saved exactly as entered, no format check (ORG-BR-015); 50 characters accepted, the 51st not; \"Branch Added Successfully\"; View shows the values.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

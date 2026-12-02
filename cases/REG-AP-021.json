@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-021",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Working-hours edit before the close re-bases the threshold",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-AP-28",
+  "steps": "1. Upload 900 s\n2. Edit QA schedule to 14 min before midnight\n3. Read\n4. Restore",
+  "expected": "900 ≥ 840 → Full, no Unapproved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-03",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "Admin runs automatic allocation",
+  "preconditions": "At least one allocation exists (SHF-02). Your yes for this run (it rosters all enabled shifts and eligible employees, including non-QA staff). Date range = one future week chosen with you",
+  "steps": "1. Shifts › Allocation › Auto Allocate.\n2. Start Date / End Date = the agreed week; check Duration.\n3. Click Auto Allocate.\n4. Read the Auto Allocation Summary (Total Spots, Employees Allocated, Spots Filled).\n5. Click Confirm.",
+  "expected": "The summary lists the enabled shifts with their numbers. On Confirm, toast \"Successfully Allocated\". The Allocation list shows the new rows for that week. *(If no shift is enabled: \"Error – No Allocation Found\", recorded as a test-data issue.)*",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

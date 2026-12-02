@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-077",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Delete Working Hour: unused deleted, in use refused",
+  "preconditions": "Unused \"QA Auto WH Del\"; \"QA Auto WH 9-5\" with an employee\nData: needs yes: delete\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Trash on the unused WH; record confirmation; confirm.\n2. Trash on the one with employees.",
+  "expected": "Step 1 removed from list and employee picker. Step 2 refused, nothing deleted (intended; build 3.10.1: \"Working hours with employees cannot be deleted\" without a request; reference build OI-134 — record).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

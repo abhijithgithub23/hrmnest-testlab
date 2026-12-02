@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-066",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Validity From in the future",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-066\" as E2E-LP-057 with Validity From = today +\n2. \n3. As the Run-as employee Apply Leave.\n4. Ledger projection to that date.",
+  "expected": "Not offered before Validity From; no credit before it; first credit / opening balance on Validity From in the ledger.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

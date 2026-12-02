@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-002",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Block early: one minute before the window vs the first minute inside it",
+  "preconditions": "As TC-CHK-001 (Block early ON, early 15; the IST morning shift on D for the Variable employee; no session yet).\nData: the Variable employee, the IST branch (+05:30). Window opens 08:45 branch = 08:45 IST (UTC 03:15). Tries at 08:44 IST and from 08:45:00 IST every 10 s.",
+  "steps": "1. This case needs the tester's yes: it switches on the organisation-wide block on early check-in (15 minutes) and rosters the Variable employee on today's IST morning shift\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Open /app/organization/generalinfo\n14. Wait 8 seconds\n15. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n16. Check that the \"Early check-in before shift start (minutes)\" field shows \"15\"\n17. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n18. Check that the last message contains \"Allocation\"\n19. Set the \"{data:IST branch}\" branch time to \"08:15\"\n20. Sign in as \"{data:Variable employee}\"\n21. Open /app/attendance/checkin\n22. Wait 8 seconds\n23. Check that \"Not Checked In\" is visible\n24. Wait until the \"{data:IST branch}\" branch time is \"08:44\"\n25. Click the \"Check In\" button\n26. Check that \"Your shift starts at 09:00. You can check in from 08:45.\" is visible\n27. Wait 8 seconds\n28. Check that \"Currently Active\" is not visible\n29. Wait until the \"{data:IST branch}\" branch time is \"08:45\"\n30. Click the \"Check In\" button\n31. Check that \"You have successfully checked in\" is visible\n32. Check that \"Currently Active\" is visible\n33. Sign in as Admin\n34. Open /app/attendance/today\n35. Wait 8 seconds\n36. Check that the row with \"{data:Variable employee}\" shows \"08:45 AM\"\n37. Record the row with \"{data:Variable employee}\" as \"check-in row and zone label\"\nFinally:\n38. Sign in as \"{data:Variable employee}\"\n39. Open /app/attendance/checkin\n40. Wait 8 seconds\n41. Click the \"Check Out\" button\n42. Check that \"You have successfully checked out\" is visible\n43. Sign in as Admin\n44. Open /app/organization/generalinfo\n45. Wait 8 seconds\n46. Tick the \"Enable night shifts\" box\n47. Wait 1 seconds\n48. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n49. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n50. Untick the \"Enable night shifts\" box\n51. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n52. Untick the \"Check out automatically at shift end\" box\n53. Click the \"Update\" button\n54. Check that \"Successfully updated\" is visible",
+  "expected": "1. Refused: “Your shift starts at 09:00. You can check in from 08:45.”\n2. Accepted at 08:45:00–08:45:10: “You have successfully checked in”; “Currently Active”, timer running. If still refused at 08:46 and later, Fail → MON-0037 (server “now” = UTC 03:16, read as 03:16 branch).\n3. The Variable employee shown with check-in “08:45 AM” and the branch zone label (GMT+5:30 expected; in an earlier run IST branch rows showed no label – record).\nRefused at 08:44, accepted from 08:45 branch time, timer starts.",
+  "priority": "P0",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

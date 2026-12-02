@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-030",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Editing a shift's start updates today's allocation or warns (MON-0064)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0064\nStatus when written: Awaiting rule",
+  "steps": "1. Edit allocated QA shift start\n2. Check-in message",
+  "expected": "Ruling (flow or warn)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

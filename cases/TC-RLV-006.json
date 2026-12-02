@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-006",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave policy set-up",
+  "scenario": "MON-0013 re-check: leave type with a past expiry",
+  "preconditions": "Admin.\nData: 'QA Reg Expired', Basic, 1 day, expiry = yesterday, the PST branch.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Click the \"Leave Builder\" button\n5. Wait 3 seconds\n6. Enter \"QA Reg Expired {random}\" in the \"Leave Name\" field\n7. Enter \"1\" in the \"No of Leaves\" field\n8. If the date \"{today-1}\" can be picked in the \"Select Expiry Date\" field, pick the date \"{today-1}\" in the \"Select Expiry Date\" field\n9. Record whether \"{today-1}\" is visible as \"yesterday taken as expiry date\"\n10. Enter \"QE{random}\" in the \"Leave Code\" field\n11. Enter \"QA reg expired {random}\" in the \"Description\" field\n12. Choose \"All\" in the \"Gender\" field\n13. Choose \"All\" in the \"Marital Status\" field\n14. Click the \"Add Leave Policy\" text\n15. Choose \"{data:PST branch}\" in the \"Branch\" field\n16. Click the \"Add Leave Policy\" text\n17. Click the \"Add\" button\n18. Wait 3 seconds\n19. Record the last message as \"past expiry save result\"\n20. Press Escape\n21. Wait 2 seconds\n22. Open /app/organization/leavepolicy\n23. Wait 8 seconds\n24. Enter \"QA Reg Expired {random}\" in the \"Search by Name and Press Enter\" field\n25. Press Enter\n26. Wait 3 seconds\n27. Record whether the name \"QA Reg Expired {random}\" is visible as \"saved with a past expiry (MON-0013 open if silent)\"\n28. If the name \"QA Reg Expired {random}\" is visible, record the row with \"QA Reg Expired {random}\" as \"status in the list\"\nFinally:\n29. Sign in as Admin\n30. Open /app/organization/leavepolicy\n31. Wait 8 seconds\n32. Enter \"QA Reg Expired {random}\" in the \"Search by Name and Press Enter\" field\n33. Press Enter\n34. Wait 3 seconds\n35. If the name \"QA Reg Expired {random}\" is visible, click the 2nd icon in the row with \"QA Reg Expired {random}\"\n36. Wait 2 seconds\n37. If the name \"QA Reg Expired {random}\" is visible, confirm the dialog\n38. Wait 3 seconds",
+  "expected": "1. Refused or warned. Saved silently = MON-0013 still open.\n2. Record the status (e.g. expired / inactive).\n3. Disabled.\nPast-expiry behaviour recorded against MON-0013.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

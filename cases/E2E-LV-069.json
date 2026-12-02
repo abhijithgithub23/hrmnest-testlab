@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-069",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Balance flows to Dashboard and Leave Report",
+  "preconditions": "The Run-as employee's balances known\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the Run-as employee's balances.\n2. Log in as the Run-as employee; read Dashboard Remaining Leave.\n3. Admin: Leave Report matrix cell for them.",
+  "expected": "Remaining Leave = sum of balances (e.g. 23.5 = 11.5 + 12); matrix cell applied / balance matches (DEP-263, DEP-264)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

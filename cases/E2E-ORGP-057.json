@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-057",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W1 Step 1: Policy Information",
+  "scenario": "Branch picker: All = uncovered branches; covered branches greyed",
+  "preconditions": "QA Auto org: branches B1, B2, B3; B1 covered by an existing policy\nData: needs yes: attendance policy on QA Auto branches\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Branch.\n2. Tick All.\n3. Save the policy, then View Branches.\n4. Start another policy and open Branch.",
+  "expected": "B1 greyed and not tickable; All ticks B2 and B3 only (chips); saved policy lists B2, B3 explicitly; in the next policy B1–B3 are all greyed (one policy per branch)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

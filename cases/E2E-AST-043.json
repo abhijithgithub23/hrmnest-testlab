@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-043",
+  "module": "Asset Management",
+  "feature": "AST-P-02 Category",
+  "scenario": "Category page layout, help, empty state",
+  "preconditions": "Admin, QA Auto org\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Asset Management › Category (route /app/assetmanagement/category).\n2. Hover ⓘ.\n3. Read header and columns.",
+  "expected": "ⓘ \"Manage asset categories for classification and tracking\"; Category button top right; columns Category · Total · Instock · Assigned · Defect · Repair · Decomissioned · Stolen; with none: \"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

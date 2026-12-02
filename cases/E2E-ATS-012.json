@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-012",
+  "module": "ATS",
+  "feature": "ATS-P-01-M1 Add Job",
+  "scenario": "Create a job (happy path)",
+  "preconditions": "ATS Policy row (e.g. Full Time / -00-); QA Auto branch; QA Auto employees as Recruiter and Hiring Manager\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Job.\n2. Job Title \"QA Auto Job – Test Analyst\"; Employement Type Full Time Permanent; ATS Job Type Full Time; click the proposed ID.\n3. Location India; No of Vacancies 2; Job Description (bullets); Job Details; Key Skills \"Selenium\", \"API\".\n4. Experience 1–3; salary range; keep Hide salary.\n5. Industry, Department, Qualification (+ sub).\n6. Opening today, Closing +30 days.\n7. Company Details; Company Location; Priority High; Recruiter = QA Auto Recruiter; Hiring Manager = QA Auto Manager.\n8. Add.",
+  "expected": "Toast \"Job Added Successfully\" (currently shown twice). The form closes. The Pending tab lists the job with its Job ID, Title, Priority High, Opening and Closing dates (DD/MM/YYYY) and Status Pending (ATS-BR-002). The pencil shows the default rounds (ATS-BR-005).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

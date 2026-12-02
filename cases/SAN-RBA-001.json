@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RBA-001",
+  "module": "Access by role (all modules)",
+  "feature": "Employee",
+  "scenario": "Employee cannot open Organization pages",
+  "preconditions": "Employee login\nData: Deep links",
+  "steps": "1. Open /app/organization/branches, /attendancepolicy",
+  "expected": "Denied/hidden",
+  "priority": "P1",
+  "test_type": "Permission",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-085",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Disabled employees in reporting lists",
+  "preconditions": "\"QA Auto Toggle\" disabled\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open another employee's Supervisor and Subordinates lists",
+  "expected": "Observed: disabled employee still offered (OI-479 open) — record",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

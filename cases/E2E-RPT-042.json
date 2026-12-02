@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-042",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Daily Leave Status sub-page reconciles",
+  "preconditions": "The Run-as employee approved QA leave on a future date D\nData: QA writes (your organisation, QA leave)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. ↗ Daily Leave Status.\n2. Date = D.\n3. Filter by Branch / Department / Designation / Employee Type / Leave Type.\n4. Clear icon.\n5. Date with no leave.",
+  "expected": "Lists the Run-as employee with Leave From / To, Leave Type, Leave Status Approved, Department, Designation, Branch exactly as in Leave Status; filters narrow; clear resets; empty: \"No Data Found\"; count equals Daily Attendance \"On Leave\" for today",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

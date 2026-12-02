@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-014",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Add with all required fields blank",
+  "preconditions": "Add Asset open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add without filling anything.",
+  "expected": "No message text; every required field gets a red outline and red \"!\"; form stays open; nothing saved (list unchanged)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

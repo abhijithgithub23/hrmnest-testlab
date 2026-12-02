@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-054",
+  "module": "Shifts",
+  "feature": "SHF-P-06-M1 Claim Shift",
+  "scenario": "Expired open shift today",
+  "preconditions": "Open spot today whose start time has passed\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Open today's marker.",
+  "expected": "Row shows Expired instead of Claim Shift (OI-678).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

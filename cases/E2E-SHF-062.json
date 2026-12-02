@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-062",
+  "module": "Shifts",
+  "feature": "SHF-P-08 Rotation Patterns",
+  "scenario": "Rotation Patterns page and tabs",
+  "preconditions": "Admin, US3 reference build\nData: Read-only\nServers: US3",
+  "steps": "1. Shifts › Rotation Patterns (between Allocation and Shift Calendar).\n2. Hover ⓘ.\n3. Click Patterns, Employees, Generate Rota.\n4. As Employee check the menu.",
+  "expected": "Route /shifts/rotation, breadcrumb \"Shifts › rotation\"; title Rotation Patterns ⓘ (record help text and default tab, OI-745); each tab shows its content. Employee menu has no Rotation Patterns.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rotation.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

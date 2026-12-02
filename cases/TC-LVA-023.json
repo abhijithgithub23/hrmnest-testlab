@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-023",
+  "module": "Hours leave – applying",
+  "feature": "Two shifts in one day",
+  "scenario": "Part day on a two-shift day: 1 h costs 1.00 and the cap is the day total (4 h)",
+  "preconditions": "As TC-LVA-010 (the two-shift day: the IST morning shift + the IST night shift for the Variable employee; the IST hours leave type 40; no pending leave on that day).\nData: the Variable employee; the two-shift day (the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 IST); the IST hours leave type; Hours 1, 4, 5, 16, 17.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Enter \"1\" in the \"Leave empty for the whole shift\" field\n10. Press Tab\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves\" field shows \"1\"\n13. Check that the \"Remaining Leave (hours)\" field shows \"39\"\n14. Enter \"4\" in the \"Leave empty for the whole shift\" field\n15. Press Tab\n16. Wait 2 seconds\n17. Check that the \"Number of Leaves\" field shows \"4\"\n18. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n19. Enter \"5\" in the \"Leave empty for the whole shift\" field\n20. Press Tab\n21. Wait 2 seconds\n22. Check that the \"Number of Leaves\" field shows \"4\"\n23. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n24. Enter \"16\" in the \"Leave empty for the whole shift\" field\n25. Press Tab\n26. Wait 2 seconds\n27. Check that the \"Number of Leaves\" field shows \"4\"\n28. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n29. Enter \"17\" in the \"Leave empty for the whole shift\" field\n30. Press Tab\n31. Wait 2 seconds\n32. Check that the \"Number of Leaves\" field shows \"4\"\n33. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n34. Enter \"1\" in the \"Leave empty for the whole shift\" field\n35. Press Tab\n36. Wait 2 seconds\n37. Check that the \"Number of Leaves\" field shows \"1\"\n38. Check that the \"Remaining Leave (hours)\" field shows \"39\"\n39. Enter \"QA LVA-023 part day {random}\" in the \"Reason\" field\n40. Click the \"Submit\" button\n41. Check that \"Leave submitted\" is visible\n42. Wait 5 seconds\n43. Sign in as Admin\n44. Open /app/leave/leavestatus\n45. Wait 8 seconds\n46. Click the \"Switch to Admin View\" button\n47. Wait 3 seconds\n48. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n49. Press Enter\n50. Wait 5 seconds\n51. Check that the row with \"{data:Variable two-shift day (row)}\" shows \"1 h\"\n52. Check that the row with \"{data:Variable two-shift day (row)}\" shows \"Pending\"\n53. Finally:\n54. Sign in as Admin\n55. Open /app/leave/leavestatus\n56. Wait 8 seconds\n57. Click the \"Switch to Admin View\" button\n58. Wait 3 seconds\n59. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n60. Press Enter\n61. Wait 5 seconds\n62. Click the \"{data:Variable two-shift day (row)}\" text\n63. Wait 3 seconds\n64. Click the \"Cancel\" button\n65. Wait 2 seconds\n66. Click the \"Cancel\" button\n67. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. 1.00; remaining 39.00.\n2. 4.00 (= day total 2 + 2; 3.75 if CL-08 deducts the break); remaining 36.00.\n3. Capped silently at 4.00 (MON-0045). 5.00 accepted = cap built on the 16 h span (MON-0043).\n4. Capped at 4.00.\n5. Capped at 4.00.\n6. \"Leave submitted\".\n7. Row \"<employee ID> · the IST hours leave type · 1 h · Pending\".\n8. \"Leave Cancelled Successfully\"; balance 40.\n1 h costs 1.00 h; the part-day cap is the day total of 4.00 h.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

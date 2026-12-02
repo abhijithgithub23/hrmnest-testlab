@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-036",
+  "module": "Business flows across modules",
+  "feature": "Configuration changes ripple",
+  "scenario": "Organisation limits ripple: working age, Maximum Contract Hours, Contract Hours",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. General Info: working age 18–40; Maximum Contract Hours 30; Contract Hours 20.\n2. Employee › Personal DOB outside range; Shift Preferences maximum 35; new employee defaults.",
+  "expected": "H2: \"Error — Employee age is above the maximum allowed age 40\"; \"Error — Maximum contract hours cannot exceed organization maximum contract hours\"; default Contract Hours 20; field limit \"Value must be at most …\".",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/10-flows-config-ripple.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

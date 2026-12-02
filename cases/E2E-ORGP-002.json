@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-002",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Column chooser hides / shows columns",
+  "preconditions": "List with rows\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the column-chooser icon top right of the table.\n2. Untick Designation and Spots.\n3. Re-tick them.\n4. Reload the page.",
+  "expected": "Unticked columns disappear and reappear on re-tick; table never breaks; note whether choice persists after reload (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

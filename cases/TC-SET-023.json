@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-023",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Re-saving a branch without a zone change keeps Europe/London",
+  "preconditions": "The UK branch on Europe/London.\nData: City “QA City”, then back to the old value.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 8 seconds\n4. Click the \"{data:UK branch}\" text\n5. Wait 3 seconds\n6. Remember the \"City\" field as \"oldcity\"\n7. Check that \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible\n8. Enter \"QA City {random}\" in the \"City\" field\n9. Click the \"Update\" button\n10. Check that \"Branch Updated Successfully\" is visible\n11. Wait 3 seconds\n12. Open /app/organization/branches\n13. Wait 8 seconds\n14. Check that the row with \"{data:UK branch}\" shows \"QA City {random}\"\n15. Check that the loaded \"branch\" data for \"{data:UK branch}\" has \"time_zone_name\" \"Europe/London\"\n16. Check that the loaded \"branch\" data for \"{data:UK branch}\" does not have \"time_zone_name\" \"\"\n17. Check that the loaded \"branch\" data for \"{data:UK branch}\" does not have \"time_zone_name\" \"null\"\n18. Check that the loaded \"branch\" data for \"{data:UK branch}\" has \"time_zone\" \"+00:00\"\n19. Check that the loaded \"branch\" data for \"{data:UK branch}\" has \"time_zone_code\" \"GMT\"\n20. Click the \"{data:UK branch}\" text\n21. Wait 3 seconds\n22. Check that \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" is visible\n23. Click the \"Cancel\" button\nFinally:\n24. Sign in as Admin\n25. Open /app/organization/branches\n26. Wait 8 seconds\n27. Click the \"{data:UK branch}\" text\n28. Wait 3 seconds\n29. Enter \"{oldcity}\" in the \"City\" field\n30. Click the \"Update\" button\n31. Check that \"Branch Updated Successfully\" is visible\n32. Wait 3 seconds\n33. Open /app/organization/branches\n34. Wait 8 seconds\n35. Check that the row with \"{data:UK branch}\" shows \"{oldcity}\"",
+  "expected": "1. Time zone field still shows the London option.\n2. “Branch Updated Successfully”.\n3. time_zone_name still Europe/London; +00:00; GMT; city “QA City”.\n4. “Branch Updated Successfully”; zone name still Europe/London.\nA branch save without a zone change keeps Europe/London.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

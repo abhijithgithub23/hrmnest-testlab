@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-023",
+  "module": "Reports",
+  "feature": "RPT-P-03 Attendance Report",
+  "scenario": "Month rollover: previous month not reachable",
+  "preconditions": "Run on the 1st day of a month (or after a branch time-zone move past month end)\nData: needs yes: branch time-zone move (midnight) — or run on the 1st of a month without a move\nServers: US13, US3",
+  "steps": "1. Note the month's figures on its last day.\n2. On the 1st of the next month reopen the report; look for any way to see the previous month.",
+  "expected": "Report shows only the 1st of the new month; the previous month's figures no longer reachable (current behaviour, OI-733 — record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

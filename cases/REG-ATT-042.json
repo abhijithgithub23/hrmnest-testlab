@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-042",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "No-show working day shows Absent, not \"Missing punch\" (MON-0054)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: MON-0054\nStatus when written: Open (conflicts X2-HELD-07 ruling N53/N90)",
+  "steps": "1. Attendance Status for a QA working day without check-in",
+  "expected": "Absent",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

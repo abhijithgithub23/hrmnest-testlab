@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-116",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Separation required fields",
+  "preconditions": "Separation open\nData: Read-only (refused)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Terminate: Submit with Reason / Date / Notes blank in turn.\n2. Disable: Submit with Notes blank",
+  "expected": "Refused each time, fields flagged (message OI-491); status unchanged",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

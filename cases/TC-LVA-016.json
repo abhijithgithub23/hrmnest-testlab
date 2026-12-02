@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-016",
+  "module": "Hours leave – applying",
+  "feature": "Whole-day cost by employee type",
+  "scenario": "Variable employee with no working hours: cost on a rostered day, an off day and a far-from-roster day",
+  "preconditions": "Admin creates a new QA employee: Variable (roster), Branch the IST branch, Working hours EMPTY, Gender Other, Marital Single, DOJ before the One Time date of the IST hours leave type, work email = a fresh temp-mail inbox checked against all tenants first (MON-0046). Then Edit › Update (no change) so the Advanced policy is assigned (MON-0041). Leave Balance must show the IST hours leave type (hours) 40; if 0 or missing, mark Blocked (MON-0041 / MON-0042).\nData: the new employee (a unique QA name; Variable, the IST branch, no working hours); the IST evening shift 14:00–16:00 IST on a future day R; off day R + 1 (roster within ±7 days); day R + 14 (no roster within ±7 days: R + 7 is the last covered day); the IST hours leave type.",
+  "steps": "1. Admin: Employees › Add Employee with the data above; save; then Edit › Update with no change.\n2. Admin: Leave › Leave Balance for the new employee.\n3. Admin: Shifts › Allocation: allocate the IST evening shift on day R to the new employee.\n4. Employee: Leave › Apply Leave, the IST hours leave type, single day R, Hours empty; read.\n5. Single day R + 1; read.\n6. Single day R + 14; read.\n7. Single day R + 14, Hours 1; read; close without submitting.",
+  "expected": "1. \"Employee Added Successfully\" and \"Employee Updated Successfully\"; record whether working hours are required for a Variable employee.\n2. The IST hours leave type (hours) 40 listed.\n3. \"Allocation Added Successfully\", no Fixed-staff warning.\n4. 2.00 (16:00 − 14:00); remaining 38.00.\n5. 0 (off day: roster rows within ±7 days); remaining 40.00.\n6. Undefined: no roster within ±7 days and no own working hours to fall back on (CL-27). Expected 0 with no error; record the value. Must not be negative, 24.00, or a blank / NaN form.\n7. Record: capped to 0 silently, refused, or 1.00 accepted (which would charge hours on a day with no schedule).\nWith no working hours, rostered days cost the shift, off days cost 0, and no-schedule days cost 0 without errors.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an additional login the catalog does not have: a brand-new Variable employee with no working hours, added with a fresh temp-mail work e-mail (welcome mail) and signing in — people are never created by a case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

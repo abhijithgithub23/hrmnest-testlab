@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-001",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "View Assets: title, help, header controls, seven columns",
+  "preconditions": "Admin signed in to QA Auto org; Asset Management menu present\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Sidebar Asset Management › View Assets.\n2. Check route /app/assetmanagement/viewassets.\n3. Hover ⓘ.\n4. Read header and table header.",
+  "expected": "Title View Assets; ⓘ shows \"Browse, search, and manage all company assets and their assignments\"; Add Asset and filter (funnel) icon in header; columns Asset ID, Category, Serial No., Device Brand, Device Model, Assigned Employee, Status; with no assets the table shows \"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

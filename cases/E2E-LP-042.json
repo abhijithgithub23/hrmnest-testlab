@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-042",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1 Add Leave Policy",
+  "scenario": "Add a valid Basic type (Bulk) and see it reach employees",
+  "preconditions": "The Run-as employee's branch known; a QA employee in another branch\nData: needs yes: new leave type in your organisation (shared branch)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Leave Builder (Bulk).\n2. Leave Name \"QA Auto LP-042\", No of Leaves 10, Leave Expiry Date 31 December of next year, Leave Code \"QALP042\", Description \"QA Auto\", Visible to Employee Yes, Allow Half Day ticked, Gender All, all 8 Marital Status, Branch = the Run-as employee's branch.\n3. Add.\n4. Read the list.\n5. As the Run-as employee open Leave Balance and Apply Leave.\n6. Check the other-branch employee.",
+  "expected": "Toast \"Success\" / \"Leave Policy added successfully\" (top right, ✕); drawer closes; row at the top with Total No Of Leaves 10; count +1. The Run-as employee: Leave Balance 10 / 0 / 10 at once; Apply Leave offers the type. Other-branch employee does not receive it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

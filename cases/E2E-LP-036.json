@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-036",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "Type with a future Validity From is offered",
+  "preconditions": "QA type with Validity From = today + 30 (E2E-LP-066)\nData: Read-only\nServers: US3",
+  "steps": "1. Open Leave Type list.",
+  "expected": "Intended: the type is listed even before its Validity From. Currently not offered until that date (OI-211).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

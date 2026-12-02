@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-007",
+  "module": "Regression – leave (days policies)",
+  "feature": "Policy assignment",
+  "scenario": "MON-0024 re-check: Gender = All and an employee with empty personal data",
+  "preconditions": "New QA employee on the IST branch with gender and marital status empty (fresh temp-mail inbox checked against all tenants first, MON-0046). The Variable employee (Gender Other, Single) as control.\nData: Basic policy 'QA Reg Gender All': 2 days, Gender All, Marital all, the IST branch. New employee 'QA EmptyData' (Fixed, the IST branch).",
+  "steps": "1. Employee › Add Employee: create the new employee without gender / marital status; save.\n2. Create 'QA Reg Gender All'; save.\n3. After 1 min read Leave Balance for the new employee and for the Variable employee.\n4. Set the new employee's gender only; save; read again within 1 min.",
+  "expected": "1. 'Employee Added Successfully'.\n2. 'Leave Policy added successfully'.\n3. The Variable employee 2. New employee: record (awaiting rule – does 'All' mean any value or every employee?).\n4. Record when the new employee gets 2.\nAssignment to an empty-gender employee recorded for MON-0024.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs a brand-new employee with empty gender / marital status and a fresh temp-mail inbox (cases never create people; a login the catalog does not have), and its main result waits for the Gender = All ruling (MON-0024).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

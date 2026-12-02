@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-018",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Dropdown sources: Category, Vendor, Branch",
+  "preconditions": "2 QA categories, 1 QA vendor, org branches known\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Category, Vendor, Branch lists.\n2. Compare with Category page, Vendors page and Organization › Branch.",
+  "expected": "Category = exactly the categories on AST-P-02; Vendor = exactly the vendors on AST-P-03; Branch = every branch of the organisation",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

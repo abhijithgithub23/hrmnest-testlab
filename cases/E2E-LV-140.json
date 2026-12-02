@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-140",
+  "module": "Leave",
+  "feature": "C4.5.2 WF-02 Unapproved leave generation",
+  "scenario": "Half-day threshold and missing check-out",
+  "preconditions": "As E2E-LV-139; the Run-as employee worked between half and full thresholds on D1, below half on D2, check-in only on D3; half-day leave First Half on D4 + short hours\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Run midnight.\n2. Read the records.",
+  "expected": "D1 0.5 \"Half Day Present\" stored Second Half; D2 1 day; D3 Unapproved; D4 0.5 on the other half",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

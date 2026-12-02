@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-005",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "Leave audience by branch",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Branch",
+  "steps": "1. Create a branch-limited QA leave type\n2. Open Apply Leave for employees of two branches",
+  "expected": "Offered only to that branch's employee",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-132",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Nothing before the effective date",
+  "preconditions": "LP-129c (1 Year from DOJ)\nData: Read-only\nServers: US3",
+  "steps": "1. Ledger for the current year.\n2. As the Run-as employee (or another employee) try Apply Leave before the effective date (Date of Joining + 1 year).",
+  "expected": "No credit, no reset row before the effective date; type not offered on Apply Leave.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

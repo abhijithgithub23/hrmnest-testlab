@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-014",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own timesheet",
+  "scenario": "Employee sees only own Timesheet",
+  "preconditions": "The Variable employee logged in; a “Missing Punch” on the overnight missing-punch day exists for this employee.\nData: Timesheets › Timesheets, the week that holds that day; /timesheets/projects.",
+  "steps": "1. Sign in as Employee\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Check that the page address contains \"/timesheets/timesheets\"\n5. Check that \"Switch to Admin View\" is not visible\n6. Check that \"{data:Variable employee}\" is not visible",
+  "expected": "1. Own grid; “Missing Punch” on the overnight missing-punch day.\n2. None.\n3. Refused or read-only; no project management. Record.\nOnly own timesheet; no admin timesheet functions.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

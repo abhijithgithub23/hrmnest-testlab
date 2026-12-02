@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-021",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – spots",
+  "scenario": "Over spots counted when the day's spots are already used",
+  "preconditions": "Run after TC-SHR-020 and before TC-SHR-014. QA RotaJoiner exists (TC-SHR-013); if not, the Hours-policy employee with the tester's OK (non-QA).\nData: the UK early shift's Thursday spots 2 → 1. QA RotaJoiner allocated the UK early shift on S+17 (a Thursday). Preview Pattern QA Test rota, From S+17 To S+17 (the Run-as employee Day 4 = UK early).",
+  "steps": "1. Shifts list › edit the UK early shift; Thursday spots 2 → 1; save.\n2. Shifts › Allocation › Allocate: the UK early shift, S+17, QA RotaJoiner.\n3. Generate Rota; Pattern QA Test rota; S+17 to S+17; Preview.\n4. Restore the UK early shift's Thursday spots to 2; delete the S+17 allocation of QA RotaJoiner.",
+  "expected": "1. Saved. If refused because S+10 already uses 2 spots, record it as a guard and mark the case Blocked.\n2. 'Allocation Added Successfully' (no Fixed warning: RotaJoiner is Variable).\n3. The Run-as employee on S+17 counted as 'Over spots: 1' (1 spot, already used). Whether it is still in 'To add': Undefined; record actual; ruling CL-16.\n4. Spots back to 2 (list 14); 'Allocation deleted successfully'.\nThe preview shows 'Over spots: 1' for S+17; add/skip behaviour recorded for CL-16; data restored.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or the \"Over spots\" total; it also edits an existing shift's Thursday spots, needs QA RotaJoiner (temp-mail employee), and the add/skip result is \"undefined: record\" (ruling CL-16).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

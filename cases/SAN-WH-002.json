@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WH-002",
+  "module": "Organization › Working hours",
+  "feature": "Add",
+  "scenario": "Create schedule via time scroller",
+  "preconditions": "Admin\nData: Name '8h', 09:00 am - 05:00 pm",
+  "steps": "1. Add Working hour\n2. Name\n3. pick Start via hour/minute/am-pm columns\n4. pick End\n5. Add",
+  "expected": "Toast 'Working Hour Added Successfully'; row 09:00 / 17:00",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

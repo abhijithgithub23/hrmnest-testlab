@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WK-010",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Optional holidays",
+  "scenario": "Optional Holidays tab add",
+  "preconditions": "Admin\nData: Name, date",
+  "steps": "1. Switch tab\n2. Add",
+  "expected": "Row under Optional tab; relation to Restricted Holiday date type (us3) RCN",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-058",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "New Advanced type reaches the employee at once",
+  "preconditions": "E2E-LP-057 just submitted\nData: Read-only\nServers: US3",
+  "steps": "1. Immediately, as the Run-as employee open Leave Balance and Apply Leave.\n2. Re-check after 1 min.",
+  "expected": "Intended: type present at once with Opening Balance 2 plus credits since 1 Jan. Currently it can take 20–30 min or show 0 (OI-275): record times and figures.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

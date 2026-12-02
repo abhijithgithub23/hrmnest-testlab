@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-008",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Several sessions in one day; total = sum of pairs; HH:MM:SS vs HH:MM",
+  "preconditions": "E2E-ATT-007 done\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Check In, wait ~1 min, Check Out (session 2).\n2. Note timer total.\n3. As Admin open Today's Attendance.\n4. Open Attendance Status with today's range.",
+  "expected": "Row 2 added (SESSION 2). Timer = session1 + session2 in HH:MM:SS. Today's Attendance: Check in = first check-in, Check out = last check-out, \"+1\" under the times, Hours = same total in HH:MM (no seconds, e.g. 00:01:13 → 00:01). Attendance Status for today: Updating.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

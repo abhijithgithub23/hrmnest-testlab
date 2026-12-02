@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-066",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Skipped days",
+  "preconditions": "The Run-as employee: weekend policy, a company holiday, approved WFH, a cancelled leave day\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Leave each such day without punches.\n2. Check Unapproved next day.",
+  "expected": "No Unapproved for weekend, holiday, approved WFH, or a day with any leave record (even cancelled)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-09",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Check-in is refused before the allowed window (US13)",
+  "preconditions": "US13 only. Block early check-in ON (organisation setting, needs your yes). E1's window starts later today",
+  "steps": "1. E1 opens CheckIn before the window.\n2. Click Check In.",
+  "expected": "Refusal such as \"Your shift starts at HH:MM. You can check in from HH:MM.\" No check-in is recorded.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

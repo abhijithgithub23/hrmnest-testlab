@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-009",
+  "module": "Leave",
+  "feature": "Status - user",
+  "scenario": "Leave Status user view lists own leaves",
+  "preconditions": "Leaves exist\nData: -",
+  "steps": "1. Leave > Leave Status",
+  "expected": "Columns Employee Name, Leave Type, No of Leaves, Start, End, Status; Switch to Admin View",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

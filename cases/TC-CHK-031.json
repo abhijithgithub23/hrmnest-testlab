@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-031",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-out and multiple sessions",
+  "scenario": "Early check-out, then check in again on the same day (second session)",
+  "preconditions": "Auto ON, grace 5; Block early OFF. The PST employee own hours 22:30–23:15 PST.\nData: the PST employee. Session 1: 22:31 → 22:45 PST (12:01 → 12:15 IST) = 14 min. Session 2: 22:50 PST (12:20 IST) → auto 23:15 = 25 min. Total 39 min = 2340 s.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Sign in as Employee\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Check that \"Currently Active\" is visible\n13. Wait 1 minutes\n14. Click the \"Check Out\" button\n15. Check that \"You have successfully checked out\" is visible\n16. Wait 5 seconds\n17. Click the \"Check In\" button\n18. Check that \"You have successfully checked in\" is visible\n19. Check that \"Currently Active\" is visible\n20. Sign in as Admin\n21. Open /app/attendance/today\n22. Wait 8 seconds\n23. Check that \"Total Checked In\" is visible\n24. Check that \"{data:Run-as employee name}\" is visible\n25. Check that the row with \"{data:Run-as employee name}\" shows \"+\"\nFinally:\n26. Sign in as Employee\n27. Open /app/attendance/checkin\n28. Wait 8 seconds\n29. Click the \"Check Out\" button\n30. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in”.\n2. “You have successfully checked out”; session 1 Completed 00:14:00; no “· Auto”.\n3. “You have successfully checked in”; session 2 “Currently Active”.\n4. Two sessions; total = 00:14:00 + running time; header shows the current session (in an earlier run it showed session 1 – record, CL-06).\n5. “10:31 PM GMT-8”, last check-out “11:15 PM GMT-8 · Auto”, “+1” sessions badge.\n6. One row on D; 840 + 1500 = 2340 s; auto_checkout true for session 2 only.\nRe-entry after an early check-out works; sessions summed; auto closes only the open one.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

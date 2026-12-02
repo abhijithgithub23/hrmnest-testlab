@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-039",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Night shifts OFF: overnight session can be ended after midnight (MON-0065)",
+  "preconditions": "Data: needs yes: midnight (zone move)\nServers: US13\nSource: MON-0065\nStatus when written: Awaiting rule",
+  "steps": "1. QA 23:00–01:00 employee checks in pre-midnight\n2. After midnight try Check Out",
+  "expected": "Can end session, or overnight WH refused",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

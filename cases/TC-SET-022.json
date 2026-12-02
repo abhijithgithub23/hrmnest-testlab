@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-022",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "The London option saves the named zone Europe/London",
+  "preconditions": "QA data allowed (tester: “Yes, once deployed”). For a re-run use a copy name and delete it afterwards.\nData: Branch = the UK branch (its QA name; if it already exists use a copy name such as “QA UK2”), Country United Kingdom, fictional phone +44 7700 900123.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 5 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"QA London {random}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n10. Enter \"QA City\" in the \"City\" field\n11. Enter \"QA State\" in the \"State/Province\" field\n12. Click the \"Add\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Branch Added Successfully\"\n15. Open /app/organization/branches\n16. Wait 5 seconds\n17. Enter \"QA London {random}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 3 seconds\n20. Check that the name \"QA London {random}\" is visible\n21. Check that the loaded \"branch\" data for \"QA London {random}\" has \"time_zone_name\" \"Europe/London\"\n22. Check that the loaded \"branch\" data for \"QA London {random}\" has \"time_zone\" \"+00:00\"\n23. Check that the loaded \"branch\" data for \"QA London {random}\" has \"time_zone_code\" \"GMT\"\nFinally:\n24. Sign in as Admin\n25. Open /app/organization/branches\n26. Wait 5 seconds\n27. Enter \"QA London {random}\" in the \"Search by Name and Press Enter\" field\n28. Press Enter\n29. Wait 3 seconds\n30. If the name \"QA London {random}\" is visible, click the 2nd icon in the row with \"QA London {random}\"\n31. Wait 2 seconds\n32. If the name \"QA London {random}\" is visible, confirm the dialog\n33. Wait 3 seconds",
+  "expected": "1. Add Branch form opens.\n2. “Branch Added Successfully”; branch listed.\n3. time_zone_name “Europe/London”, time_zone “+00:00”, time_zone_code “GMT”.\nThe London option stores Europe/London.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-004",
+  "module": "Business flows across modules",
+  "feature": "Onboarding",
+  "scenario": "Employee first login: Complete Profile → own profile → Employee-role menus → own modules",
+  "preconditions": "E2E-FLOW-002 employee with temp-mail; role Employee only; tester signs in with the employee's password (temp-mail opened by the tester)\nData: needs yes: signing in as a new test employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Sign in as the new employee.\n2. Complete Profile: check Basic tab (read-only except Employee ID Format); fill Personal; save.\n3. Open profile menu › My Profile; edit an allowed field.\n4. Read the sidebar; open Dashboard (User View), Leave Balance, Apply Leave, CheckIn, Shift Calendar, Timesheets, My Assets.\n5. Type an admin address (e.g. /app/organization/roles).",
+  "expected": "H1: first sign-in goes to Complete Profile.\nH2: Basic read-only except Format; save opens the app.\nH3: own record edited; change visible to Admin in Employee profile.\nH4: menus limited to the Employee role; own balances 12/12; Check In enabled only if the job type is Remote; own assets listed.\nH5: Not Found / refused page — no admin data.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-onboarding.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

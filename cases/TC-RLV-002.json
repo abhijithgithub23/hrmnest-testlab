@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-002",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave policy set-up",
+  "scenario": "Leave Builder opens an existing policy with the single entitlement form, and saves",
+  "preconditions": "Admin. The non-QA policy is opened read-only (not saved).\nData: Non-QA: the Casual leave type. QA: the advanced days leave type (Advanced, Unit Days, One Time 6 on its configured date, the IST branch).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Enter \"{data:Casual leave type}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"{data:Casual leave type}\"\n8. Wait 3 seconds\n9. Check that \"Edit Leave Policy\" is visible\n10. Check that \"No of Leaves\" is visible\n11. Check that \"No. of hours\" is not visible\n12. Check that \"Fixed hours\" is not visible\n13. Click the \"Close\" button\n14. Wait 2 seconds\n15. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n16. Press Enter\n17. Wait 3 seconds\n18. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n19. Wait 3 seconds\n20. Check that \"Edit Leave Policy\" is visible\n21. Click the \"Entitlement\" text\n22. Wait 2 seconds\n23. Remember \"No.of Leaves\" field as \"count\"\n24. Click the \"Restrictions\" text\n25. Wait 2 seconds\n26. Click the \"Submit\" button\n27. Wait 3 seconds\n28. Check that the last message contains \"Success\"\n29. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n30. Press Enter\n31. Wait 3 seconds\n32. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n33. Wait 3 seconds\n34. Check that \"Edit Leave Policy\" is visible\n35. Click the \"Entitlement\" text\n36. Wait 2 seconds\n37. Check that the \"No.of Leaves\" field shows \"{count}\"\nFinally:\n38. Press Escape",
+  "expected": "1. Single entitlement form; count label 'No.of Leaves'; Unit Days; no hours fields.\n2. Nothing saved.\n3. 'Updated successfully' (or the builder's update toast).\n4. Values unchanged.\nDays policies keep the old builder form and save cleanly.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

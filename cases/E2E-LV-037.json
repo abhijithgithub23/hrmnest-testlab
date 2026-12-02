@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-037",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Review of an engine Unapproved record",
+  "preconditions": "US13; engine Unapproved record for the Run-as employee (WF-02)\nData: needs yes: branch time-zone move (midnight) to create the record\nServers: US13, PROD-SKIP",
+  "steps": "1. Filter Unapproved › open the record.\n2. Read the details, balance and buttons.\n3. Check Leave Balance.",
+  "expected": "Engine reason shown (e.g. \"Half Day Present – Working hours did not meet the full-day threshold\"). Buttons Not a Leave · Approve · Absconding · Loss of Pay. Typeless balance may read Current 1/0 → After Approval 0/0 (Unclear, OI-364). No balance changed while unresolved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-013",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Blank minutes with a box ticked",
+  "preconditions": "Tester's yes. Block early ticked.\nData: Both fields cleared.",
+  "steps": "1. This case needs the tester's yes: it may save the organisation-wide \"Don't allow early check-in\" switch with blank minutes for a few seconds; everything is put back at the end\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"\" in the \"Early check-in before shift start (minutes)\" field\n11. Enter \"\" in the \"Check-out grace after shift end (minutes)\" field\n12. Record the \"Early check-in before shift start (minutes)\" field as \"early minutes before save\"\n13. Click the \"Update\" button\n14. Wait 3 seconds\n15. Record the last message as \"blank minutes save result\"\n16. Record whether \"This field is required\" is visible as \"required message shown\"\n17. Open /app/organization/generalinfo\n18. Wait 8 seconds\n19. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n20. Wait 1 seconds\n21. Record the \"Early check-in before shift start (minutes)\" field as \"early minutes after reload\"\n22. Record the \"Check-out grace after shift end (minutes)\" field as \"grace minutes after reload\"\n23. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\nFinally:\n24. Sign in as Admin\n25. Open /app/organization/generalinfo\n26. Wait 8 seconds\n27. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n28. Wait 1 seconds\n29. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n30. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n31. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n32. Click the \"Update\" button\n33. Check that \"Successfully updated\" is visible\n34. Wait 3 seconds\n35. Open /app/organization/generalinfo\n36. Wait 8 seconds\n37. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n38. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n39. Wait 1 seconds\n40. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n41. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n42. Untick the \"allow check-in earlier than the early check-in window before a shift\" box",
+  "expected": "1. Fields empty.\n2. “This field is required” (save blocked) or saved with a default – record.\n3. If saved: record what is stored (null, 0 or a default). Blank in the UI with a number in the API, or the reverse = defect.\n4. All OFF, 240 / 120.\nBlank minutes are refused or replaced by a visible default; record actual; ruling CL-24.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

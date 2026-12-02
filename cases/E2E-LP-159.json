@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-159",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Opening balance lapses at a reset",
+  "preconditions": "LP-092 (Max Balance 15, CF 0)\nData: Read-only\nServers: US3",
+  "steps": "1. Ledger across the reset.",
+  "expected": "Opening balance lapses at End of Day of the reset like other unused leave.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

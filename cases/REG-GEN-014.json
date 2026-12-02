@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-014",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Validation feedback is visible and consistent across forms (D-16)",
+  "preconditions": "Data: Read-only (refused)\nServers: US3\nSource: D-16\nStatus when written: Ready (N168)",
+  "steps": "1. Submit main forms with a required field empty",
+  "expected": "Visible, consistent messages",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

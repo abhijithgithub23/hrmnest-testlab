@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-062",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-05 Designations",
+  "scenario": "Duplicate designation name / code",
+  "preconditions": "\"QA Auto Desig A\" (Code QAD1) exists\nData: QA writes (delete duplicates: needs yes)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add \"QA Auto Desig A\" again with a new code.\n2. Add \"QA Auto Desig B\" with Code QAD1.",
+  "expected": "Step 1 intended: error message, no record (ORG-BR-028, E2-ORG-02); currently \"Designation Added Successfully\" and a second record. Step 2 proposed: \"Code already exists\" (Unverified, OI-131) — record actual.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

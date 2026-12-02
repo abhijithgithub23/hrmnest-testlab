@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-044",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Cancelled / rejected leave — status re-derived",
+  "preconditions": "Day with pending leave showing Unapproved leave\nData: QA writes + needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Reject (or cancel) the leave.\n2. After the nightly run, filter.",
+  "expected": "Intended: text re-derived (Missing punch or punches); not stuck on Unapproved leave (OI-618) — record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

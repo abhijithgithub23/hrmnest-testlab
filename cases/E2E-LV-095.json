@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-095",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Apply only on a date type",
+  "preconditions": "US3; QA Auto type \"apply only on date of birth\"; the Run-as employee's DOB known\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply on another date.\n2. Apply on this year's birthday (month + day).",
+  "expected": "Refused \"applicable on date of birth\" (intended \"This leave can be applied only on your date of birth.\"); birthday accepted; DOB / DOJ recur yearly, restricted holiday / exit date exact",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-009",
+  "module": "Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Overnight shift attendance belongs to its start day",
+  "preconditions": "Run with E2E-ATT-075\nData: needs yes: organisation-wide setting + branch time-zone move (midnight)\nServers: US3, US13",
+  "steps": "1. As E2E-ATT-075.",
+  "expected": "Attendance of 22:00–06:00 counted on the start day.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

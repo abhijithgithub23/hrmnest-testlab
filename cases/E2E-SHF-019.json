@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-019",
+  "module": "Shifts",
+  "feature": "SHF-P-02-M3 Auto Allocation",
+  "scenario": "Auto Allocate with only disabled shifts",
+  "preconditions": "All shifts disabled (QA org)\nData: needs yes: disabling every shift (organisation-wide)\nServers: US13, US3",
+  "steps": "1. Auto Allocate with a range.",
+  "expected": "Toast \"Error – No Allocation Found\" (~0.9 s); dialog closes; nothing created.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

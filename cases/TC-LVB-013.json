@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVB-013",
+  "module": "Hours leave – effect on balance",
+  "feature": "Leave Report",
+  "scenario": "Leave Report hours amounts are 2 dp and equal the Leave Balance",
+  "preconditions": "TC-LVB-004 approved: the Fixed employee the IST hours leave type 40 / 0.58 / 39.42. The IST hours (past days) leave type 0 / 0. Original case: the Hours-policy employee 0.58 / 55.42.\nData: the Fixed employee; Leave Report for the month of the TC-LVB-004 leaves (and a wider range if offered).",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavebalance\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 5 seconds\n8. Remember the \"Total Leave\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"total\"\n9. Remember the \"Leaves Applied\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"applied\"\n10. Remember the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"bal\"\n11. Calculate \"{total} - {applied}\" as \"expbal\"\n12. Check that \"{bal}\" equals \"{expbal}\"\n13. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" does not show \"0000\"\n14. Open /app/reports/leavereport\n15. Wait 8 seconds\n16. Check that \"{data:Hours leave type (IST)} (hours)\" is visible\n17. Check that \"{data:Days leave type (IST)} (hours)\" is not visible\n18. Record the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Fixed employee}\" as \"report cell\"\n19. Check that the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Fixed employee}\" shows \"{applied}\"\n20. Check that the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Fixed employee}\" does not show \"0000\"\n21. Sign in as \"{data:Fixed employee}\"\n22. Open /app/leave/leavebalance\n23. Wait 8 seconds\n24. Remember the \"Leaves Applied\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"empapplied\"\n25. Remember the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"empbal\"\n26. Check that \"{empapplied}\" equals \"{applied}\"\n27. Check that \"{empbal}\" equals \"{bal}\"",
+  "expected": "1. \"<IST hours leave type name> (hours)\" 0.58 / 40; \"<IST hours (past days) leave type name> (hours)\" 0 / 0; days policies without \"(hours)\"; no float tail (not 0.5800000000000001).\n2. The IST hours leave type 40 / 0.58 / 39.42.\n3. Same as step 2.\nReport, admin balance and employee balance all show 0.58 applied and 39.42 left.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-016",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: leave data of others",
+  "scenario": "Employee leave screens show no colleague's amounts or reasons",
+  "preconditions": "The Variable employee logged in; another employee (the Hours-policy employee) has an approved leave on the days leave type (the Hours-policy employee's days-leave day).\nData: Leave › Leave Status, Leave Balance, Leave Calendar (December).",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/leavestatus\n3. Wait 8 seconds\n4. Check that \"Switch to Admin View\" is not visible\n5. Check that \"{data:Hours-policy employee first name}\" is not visible\n6. Check that \"{data:Run-as employee name}\" is not visible\n7. Open /app/leave/leavebalance\n8. Wait 8 seconds\n9. Check that \"Switch to Admin View\" is not visible\n10. Check that \"{data:Hours leave type (IST)} (hours)\" is visible\n11. Check that \"{data:Hours-policy employee first name}\" is not visible\n12. Check that \"{data:Run-as employee name}\" is not visible",
+  "expected": "1. Own rows only.\n2. Own balances only.\n3. At most a name (pre-existing design); no amount, reason or policy of the Hours-policy employee's leave. Record what is shown.\nNo colleague's leave details are visible.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

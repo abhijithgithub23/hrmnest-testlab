@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-030",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest LV-PRO-01: Prorate unticked still credits the full amount",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: LV-PRO-01, OUR-BR-004\nStatus when written: Ready (not raised)",
+  "steps": "1. New QA employee mid-period on prorate-off policy\n2. Read first credit",
+  "expected": "Per N174 (no full credit)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-012",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Leave on behalf: Assign Leave permission → Admin View → Pending → employee notified → approval chain",
+  "preconditions": "Your organisation; Admin with Assign Leave; a QA role without it\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Admin: Apply Leave › Switch to Admin View; pick the Run-as employee; apply.\n2. The Run-as employee: bell; Leave Status.\n3. Approve through the chain.\n4. Sign in with the QA role lacking Assign Leave; look for Admin View.",
+  "expected": "H1: \"You have successfully applied leave on behalf of <Run-as employee name>.\"; record Pending.\nH2: bell \"<admin> has applied leave on your behalf and is awaiting approval.\"\nH3: normal approvals.\nH4: no Switch to Admin View / no on-behalf option.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

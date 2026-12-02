@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-017",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-02 Complete Profile guard",
+  "scenario": "Master records created in place with + Add New",
+  "preconditions": "As SHL-016\nData: needs yes: new organisation (SHL-014)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Open each of Job Type, Branch, Designation, Department, Working hour, Weekend Holidays.\n2. For each click + Add New, create \"QA Auto <master>\" and save.\n3. After the profile is saved (SHL-019) open each Organization master list.",
+  "expected": "Each list shows \"No data\" first. Each + Add New opens the master's create form in place; on save the new record is selected automatically (master's own success message, B1). Later each \"QA Auto\" record is listed in its Organization page (DEP-003).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

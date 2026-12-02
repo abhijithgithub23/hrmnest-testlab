@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-002",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-01 Integration",
+  "scenario": "Integration page content",
+  "preconditions": "Page reachable (menu or address)\nData: Read-only\nServers: US3",
+  "steps": "1. Read title, ⓘ, intro, card.",
+  "expected": "Title with ⓘ \"Manage webhook integrations and third-party connectors\"; \"Connect your favorite apps and services…\"; single card Connect Website \"Connect your website to enable integration.\" with Connect.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

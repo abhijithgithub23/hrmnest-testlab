@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-023",
+  "module": "Regression – attendance",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Fixed staff cannot check in on their weekend",
+  "preconditions": "G-1. Read the PST employee's weekend policy; if none, create 'QA Reg Weekend' as below.\nData: the PST employee, the PST branch. Weekend policy 'QA Reg Weekend' (Saturday + Sunday, the PST branch, assigned to the PST employee only). A Sunday S. Read A: 23:30 IST S = 10:00 branch Sun (UTC 18:00 Sun). Read B: 12:00 IST Mon S+1 = 22:30 branch Sun (UTC 06:30 Mon).",
+  "steps": "1. This case needs the tester's yes: it adds the weekend policy \"QA Reg Weekend {random}\" on today's weekday for the PST branch and gives it to the PST employee (both taken away at the end)\n2. Set the \"{data:PST branch}\" branch time to \"10:00\"\n3. Sign in as Admin\n4. Open /app/organization/weekendpolicy\n5. Wait 8 seconds\n6. Click the \"Add Weekend Policy\" button\n7. Wait 2 seconds\n8. Enter \"QA Reg Weekend {random}\" in the \"Weekend Policy Name\" field\n9. Choose \"All\" in the \"Type\" field\n10. Choose \"{today:weekday}\" in the \"Day\" field\n11. Choose \"{data:PST branch}\" in the \"Branch\" field\n12. Click the \"Add\" button\n13. Check that the last message contains \"Added Successfully\"\n14. Wait 3 seconds\n15. Check that \"QA Reg Weekend {random}\" is visible\n16. Open /app/employeeprofile/activeemployee\n17. Wait 8 seconds\n18. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n19. Press Enter\n20. Wait 3 seconds\n21. Click the \"pencil\" icon in the row with \"{data:PST employee}\"\n22. Wait 8 seconds\n23. Check that the page address contains \"editemployee\"\n24. Choose \"QA Reg Weekend {random}\" in the \"Weekend Holidays\" field\n25. Click the \"Update\" button\n26. Check that \"Employee Updated Successfully\" is visible\n27. Wait 5 seconds\n28. Sign in as \"{data:PST employee}\"\n29. Open /app/attendance/checkin\n30. Wait 8 seconds\n31. Check that the \"Check In\" button is disabled\n32. Set the \"{data:PST branch}\" branch time to \"22:30\"\n33. Sign in as \"{data:PST employee}\"\n34. Open /app/attendance/checkin\n35. Wait 8 seconds\n36. Check that the \"Check In\" button is disabled\nFinally:\n37. Sign in as Admin\n38. Open /app/employeeprofile/activeemployee\n39. Wait 8 seconds\n40. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n41. Press Enter\n42. Wait 3 seconds\n43. Click the \"pencil\" icon in the row with \"{data:PST employee}\"\n44. Wait 8 seconds\n45. Check that the page address contains \"editemployee\"\n46. Choose \"QA Reg Weekend {random}\" in the \"Weekend Holidays\" field\n47. Click the \"Update\" button\n48. Wait 5 seconds\n49. Open /app/organization/weekendpolicy\n50. Wait 8 seconds\n51. Enter \"QA Reg Weekend {random}\" in the \"Search by Name and Press Enter\" field\n52. Press Enter\n53. Wait 3 seconds\n54. Click the 2nd icon in the row with \"QA Reg Weekend {random}\"\n55. Wait 2 seconds\n56. Confirm the dialog\n57. Check that the last message contains \"Deleted Successfully\"\n58. Open /app/employeeprofile/activeemployee\n59. Wait 8 seconds\n60. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n61. Press Enter\n62. Wait 3 seconds\n63. Click the \"pencil\" icon in the row with \"{data:PST employee}\"\n64. Wait 8 seconds\n65. Check that the page address contains \"editemployee\"\n66. Check that the name \"QA Reg Weekend {random}\" is not visible",
+  "expected": "1. Saved with the success toast; only the PST employee assigned.\n2. Check In disabled, as on a holiday.\n3. Still disabled (branch date is Sunday). Enabled = the weekend check uses the UTC date (same pattern as MON-0039): record.\nCheck In disabled for the whole branch weekend day.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

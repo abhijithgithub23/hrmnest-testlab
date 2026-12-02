@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-013",
+  "module": "Billing",
+  "feature": "BIL-P-03 Payment Method",
+  "scenario": "Saved method row (view only)",
+  "preconditions": "An organisation with a saved method (if available)\nData: Read-only\nServers: US3",
+  "steps": "1. Open Payment Methods.\n2. Read the row. Do not click.",
+  "expected": "Row listed with Set as default (not clicked).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

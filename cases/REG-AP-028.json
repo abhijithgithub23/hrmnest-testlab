@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-028",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Round-Off method rounds worked time before comparing",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: Proposed P-AP-01",
+  "steps": "1. QA Round-Off policy (Nearest 15 min)\n2. Upload Full − 7 min and Full − 8 min",
+  "expected": "First rounds up to Full; second gives half/shortfall",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

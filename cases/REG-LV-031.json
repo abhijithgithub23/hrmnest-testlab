@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-031",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest US3-0007: approved leave dated in the past has no Cancel",
+  "preconditions": "Data: QA writes (Prod: needs yes)\nServers: US3, Prod\nSource: US3-0007, PRD-0015\nStatus when written: Open, High, not raised; US13 3.7.14 OK",
+  "steps": "1. Admin Leave Status → past approved QA leave → Review",
+  "expected": "Cancel offered; balance restored (tester ruling)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

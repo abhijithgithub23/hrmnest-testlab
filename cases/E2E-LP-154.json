@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-154",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Max Limit 0 and fractions",
+  "preconditions": "—\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. 100 % Max 0 with 12 unused.\n2. 50 % with 9 unused.\n3. Ledger.",
+  "expected": "All 12 carried (0 = no limit); 4.5 carried, not rounded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-031",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Rotation Cycle Length accepts decimal; raw out_of_range (MON-0023)",
+  "preconditions": "Data: Read-only (refused)\nServers: US13\nSource: MON-0023\nStatus when written: Open",
+  "steps": "1. Cycle Length 2.5, save",
+  "expected": "Integer only, readable error",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

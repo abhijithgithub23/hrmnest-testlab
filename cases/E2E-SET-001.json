@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-001",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-01 Integration",
+  "scenario": "Settings menu presence and address",
+  "preconditions": "QA admin / Owner of QA Auto organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Look for Settings › Integration in the menu.\n2. Type /app/settings/integration.",
+  "expected": "Record menu presence (absent in the reference organisation on 3.10.3; absent on US13 / PROD; OI-076) and whether the page opens by address.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

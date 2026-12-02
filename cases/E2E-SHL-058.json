@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-058",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "C1 module rules and workflows",
+  "scenario": "Organisation data isolation",
+  "preconditions": "QA admin of the QA Auto organisation; the name of an employee of your organisation known (e.g. The Run-as employee)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Search Active Employee for that employee's first name.\n2. Read the Dashboard directory.\n3. Type the address of a record id from your organisation (if known).",
+  "expected": "No employee of your organisation appears; typed address shows no other organisation's data (SYS-BR-024).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

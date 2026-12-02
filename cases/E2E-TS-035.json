@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-035",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T1 User view",
+  "scenario": "\"OWN\" chip and Recall on the Admin's own timesheet",
+  "preconditions": "Admin is an Employee member of Project A and has submitted their own timesheet (status Pending Admin Approval)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. As Admin, open Timesheets › Timesheets (User View).",
+  "expected": "The Admin's own row shows the project name with an \"OWN\" chip, Weekly Hours (e.g. \"06:00\"), Status \"Pending Admin Approval\" and a Recall button.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-006",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Forward travel posts credits in every organisation",
+  "preconditions": "Accrual leave type in your organisation (the Run-as employee) and in QA Auto organisation; balances, Leave Ledger Current Date and CheckIn date noted\nData: needs yes: Time Machine (environment-wide)\nServers: US3",
+  "steps": "1. Switch ON; Travel to = first day of next month.\n2. Click to Time Travel; time the message.\n3. Read Leave Balance at +8, +15, +60 min in both organisations.\n4. Read Leave Ledger Current Date and CheckIn date line.",
+  "expected": "Message SET-MSG-002 after ~25–37 s, no progress indicator, nothing else changes (intended \"Success\"; currently \"Sucess\", OI-089). Credits due up to the date appear in both organisations (SET-BR-001, SET-BR-007, DEP-031, DEP-032); still present at 60 min; Ledger Current Date and CheckIn date stay real (SET-BR-004, LEV-BR-166, ATT-BR-013).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

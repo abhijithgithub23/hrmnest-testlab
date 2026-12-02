@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-DSH-007",
+  "module": "Dashboard",
+  "feature": "Dashboard › Defect / finding retests",
+  "scenario": "Unapproved Leaves modal lists only real Unapproved days (OUR-DB-03)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-DB-03\nStatus when written: candidate-ours",
+  "steps": "1. Open the widget's modal",
+  "expected": "Only real Unapproved days",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/02-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

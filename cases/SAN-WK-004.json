@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WK-004",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Weekend validation",
+  "scenario": "Required fields",
+  "preconditions": "Admin\nData: Blank",
+  "steps": "1. Add with blanks",
+  "expected": "Name, Type, Day, Branch flagged",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-003",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13 Roles and Permissions",
+  "scenario": "Role membership only on the Basic tab",
+  "preconditions": "QA Auto employee with roles Employee + a custom role\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Look for a member list / count on Roles and Permissions.\n2. Look for a role column on Active Employee.\n3. Open the employee's Basic tab.",
+  "expected": "No member list / count, no role column; roles shown only as chips on the Basic tab (ORG-BR-912).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

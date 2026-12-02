@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-052",
+  "module": "Reports",
+  "feature": "Cross-report workflows",
+  "scenario": "WF-81: Employee Report → Detailed report → Customize Table → reconcile",
+  "preconditions": "QA Auto org\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Employee Report.\n2. Header icon.\n3. Customize Table: add Date of Joining, Job Type.\n4. Page through; compare 10 random rows with profiles.",
+  "expected": "All employees, 10 per page, chosen columns shown; values equal the profiles",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RPT-006",
+  "module": "Reports",
+  "feature": "Leave",
+  "scenario": "Date header locale",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Inspect Workforce Availability header",
+  "expected": "KNOWN DEFECT N4: date rendered in Arabic-Indic digits on English UI - record",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

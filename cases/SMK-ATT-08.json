@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-08",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Upload with check-out earlier than check-in is refused",
+  "preconditions": "As above",
+  "steps": "1. Upload one row for E1 on D with Check-In 17:00:00 and Check-Out 09:00:00.",
+  "expected": "\"CheckOut is Less than CheckIn\". No record for D.",
+  "priority": "P1",
+  "test_type": "Negative / Boundary",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-165",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Mixed anchors and falling allowance",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. P1 0 Day(s) from DOJ Yearly 12; P2 1 Year(s) from Confirmation Date Yearly\n2. \n3. Submit; ledger.",
+  "expected": "Saved without warning; each period counts from its own anchor; lower later allowance accepted.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

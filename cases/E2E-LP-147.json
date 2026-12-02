@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-147",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "One Time accrual and its credit date",
+  "preconditions": "DOJ 05-Aug-2026; another DOJ 01-Jan\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. One Time 10, Day Joining Date, Month Joining Month, reset Yearly 1 Jan.\n2. One Time 6, Day 1, March.\n3. Ledgers to next year.",
+  "expected": "Type 1: +10 once on the joining date; nothing next year; lapses at the 1 Jan reset. Type 2: credit date pending (a) effective date or (b) 1 Mar (OI-252): record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

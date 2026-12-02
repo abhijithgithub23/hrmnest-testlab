@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-005",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Resume file type and size limits",
+  "preconditions": "Data: QA writes (blocked)\nSource: Proposed P-ATS-05",
+  "steps": "1. Upload PDF, DOCX, EXE and an oversize file",
+  "expected": "PDF/DOCX accepted; others refused with message",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

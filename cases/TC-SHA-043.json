@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-043",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Spots cap: a full day cannot take another employee",
+  "preconditions": "The case creates its own QA test shift (10:00–12:00, the IST branch, 1 spot a day). Note: ineligible staff are hidden in the picker without a message (MS-01), so 'blocked' may appear as 'not offered'.\nData: that shift on D+5: the Fixed employee first, then the Variable employee.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QCP{random}\" in the \"Shift Code\" field\n7. Enter \"QA Cap {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"12:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Allocate the \"QA Cap {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n21. Check that the last message contains \"Allocation Added Successfully\"\n22. Check that the last message contains \"on Fixed working hours\"\n23. Check that the last message contains \"{data:Fixed employee ID}\"\n24. Open /app/shifts/allocation\n25. Wait 8 seconds\n26. Check that \"Total Spots\" of the row with \"QA Cap {random}\" shows \"1\"\n27. Check that \"Spots Filled\" of the row with \"QA Cap {random}\" shows \"1\"\n28. Check that \"{data:Variable employee}\" is not offered for the \"QA Cap {random}\" shift on \"{today+5}\"\n29. Open /app/shifts/allocation\n30. Wait 8 seconds\n31. Check that \"Spots Filled\" of the row with \"QA Cap {random}\" shows \"1\"\nFinally:\n32. Open /app/shifts/allocation\n33. Wait 8 seconds\n34. Click the last icon in the row with \"QA Cap {random}\"\n35. Wait 2 seconds\n36. Click the \"Yes\" button\n37. Wait 3 seconds\n38. Open /app/organization/shiftpolicy\n39. Wait 8 seconds\n40. Enter \"QA Cap {random}\" in the \"Search by Name and Press Enter\" field\n41. Press Enter\n42. Wait 3 seconds\n43. Click the 2nd icon in the row with \"QA Cap {random}\"\n44. Wait 2 seconds\n45. Click the \"Yes\" button\n46. Wait 3 seconds",
+  "expected": "1. Total Spots 1.\n2. 'Allocation Added Successfully' + Fixed warning naming the Fixed employee's ID; filled 1 of 1.\n3. Shows 0 free / full.\n4. Refused or not offered (BR-11). Fail if accepted (2 of 1); then delete it.\nSpots never exceed the cap.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

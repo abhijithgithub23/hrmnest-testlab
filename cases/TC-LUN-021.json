@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-021",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Holiday and weekend",
+  "scenario": "Unrostered Fixed employee cannot check in on a company holiday (branch date, not UTC)",
+  "preconditions": "The PST employee (Fixed, the PST branch UTC−08:00, 22:30–23:15) not rostered. Day H − 1 is a working day for the PST branch (no weekend policy covers it).\nData: Company holiday “QA PST Holiday H” for the PST branch on a future day H. H − 1 22:25 PST = 11:55 IST H (UTC 06:25 H). H 10:00 PST = 23:30 IST H (UTC 18:00 H). H 22:25 PST = 11:55 IST H + 1 (UTC 06:25 H + 1).",
+  "steps": "1. Admin: Organization › Holiday Policy › Company, add “QA PST Holiday H”, day H (dd/mm/yyyy), the PST branch.\n2. H − 1 22:25 PST: employee opens Attendance › Check-In; then works the shift normally (in 22:30, out 23:15).\n3. H 10:00 PST: employee reloads Check-In.\n4. H 22:25 PST: employee reloads Check-In.",
+  "expected": "1. “Holiday Policy Added Successfully”; listed as “QA PST Holiday H (<day H as the list shows it>)”.\n2. Check In enabled (H − 1 is a working day). MON-0039 predicts disabled (UTC date = H).\n3. Check In disabled.\n4. Check In disabled. MON-0039 predicts enabled (UTC date = H + 1).\nCheck-in follows the branch date: open on H − 1, closed all of H.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the PST branch's fixed −08:00 holiday rule by branch date vs UTC date (MON-0039), read at H−1 22:25 and H 22:25. The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours. The reads span 24 hours of one branch's clock.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

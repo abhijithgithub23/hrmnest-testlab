@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-008",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access › Defect / finding retests",
+  "scenario": "Candidate role cannot add/edit Employee profiles (X2-HELD-14)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: X2-HELD-14\nStatus when written: Awaiting rule",
+  "steps": "1. Log in as QA candidate\n2. Open Employee",
+  "expected": "No access",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

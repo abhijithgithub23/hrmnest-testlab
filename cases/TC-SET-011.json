@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-011",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Decimal minutes (1.5)",
+  "preconditions": "Tester's yes. Block early ticked.\nData: 1.5 in both fields.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Wait 1 seconds\n11. Enter \"1.5\" in the \"Check-out grace after shift end (minutes)\" field\n12. Enter \"1.5\" in the \"Early check-in before shift start (minutes)\" field\n13. Click the \"Update\" button\n14. Wait 5 seconds\n15. Open /app/organization/generalinfo\n16. Wait 8 seconds\n17. Check that the loaded \"organization?name\" data does not contain \"\"overnight_grace_minutes\":1.5\"\n18. Check that the loaded \"organization?name\" data does not contain \"\"early_checkin_minutes\":1.5\"\n19. Check that the loaded \"organization?name\" data does not contain \"\"overnight_grace_minutes\":\"1.5\"\"\n20. Check that the loaded \"organization?name\" data does not contain \"\"early_checkin_minutes\":\"1.5\"\"\nFinally:\n21. Sign in as Admin\n22. Open /app/organization/generalinfo\n23. Wait 8 seconds\n24. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n25. Wait 1 seconds\n26. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n27. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n28. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n29. Click the \"Update\" button\n30. Check that \"Successfully updated\" is visible\n31. Wait 3 seconds\n32. Open /app/organization/generalinfo\n33. Wait 8 seconds\n34. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n35. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n36. Wait 1 seconds\n37. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n38. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n39. Untick the \"allow check-in earlier than the early check-in window before a shift\" box",
+  "expected": "1. Record whether the field keeps 1.5.\n2. Undefined (CL-09): refused with a readable message, or rounded to whole minutes. Fail if a raw error code is shown.\n3. Fail if 1.5 is stored. If rounded, record the value (1 or 2). Otherwise 240 / 120 unchanged.\n1.5 is never stored; record actual; ruling CL-09.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-038",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest OUR-LR-079: half-day blocked by Minimum-per-application",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: OUR-LR-079\nStatus when written: candidate-ours (tester FAIL)",
+  "steps": "1. Apply half-day on QA type with minimum",
+  "expected": "Allowed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

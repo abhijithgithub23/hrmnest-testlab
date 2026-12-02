@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-155",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Plain carry forward (EX-08) and 0 %",
+  "preconditions": "DOJ 05-Aug-2026\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Yearly 12 on 1 Jan, Prorate off, Reset Yearly 1 May, plain CF 50 % Max\n2. \n3. Same with 0 %.\n4. Ledger to 2029.",
+  "expected": "50 %: 12 (1 Jan 2027) → 6 → 18 → 9 → 21 → 10.5 (carried leave stays, next credit adds, never expires). Currently \"Reset (Carry Forward: 24.0)\" — percentage acts as on / off (OI-241). 0 %: everything lapses.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

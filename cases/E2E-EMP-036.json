@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-036",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Two masters with the same name make the row ambiguous",
+  "preconditions": "Two QA Auto branches with the same name in QA Auto org\nData: needs yes: creating duplicate branch master\nServers: US13, US3",
+  "steps": "1. Upload a row using that branch name",
+  "expected": "Row refused \"Branch does not exist\" (FAQ: ambiguous name); other rows imported",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

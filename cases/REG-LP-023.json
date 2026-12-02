@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-023",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest MON-0042: One Time accrual dated on joining day credits 0",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0042\nStatus when written: Awaiting rule",
+  "steps": "1. QA policy One Time on DOJ for new QA employee",
+  "expected": "Full credit (E12 / Q-44)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

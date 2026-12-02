@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-019",
+  "module": "Approved leave – status and effects",
+  "feature": "Check-in on a leave day",
+  "scenario": "Variable employee cannot check in on an approved full-day leave day",
+  "preconditions": "The IST morning shift 09:00–11:00 allocated to the Variable employee on a future working day L; full-day the IST days leave type leave for L applied and approved before L (the IST morning shift removed). Switches all OFF.\nData: the Variable employee; day L, the IST branch (+05:30): 00:10 IST on L = 18:40 UTC on L − 1; 08:55 IST on L = 03:25 UTC on L.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n8. Check that the last message contains \"Allocation Added Successfully\"\n9. Sign in as \"{data:Variable employee}\"\n10. Open /app/leave/applyleave\n11. Wait 8 seconds\n12. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n13. Wait 3 seconds\n14. Pick the date \"{today}\" in the \"Start Date\" field\n15. Pick the date \"{today}\" in the \"End Date\" field\n16. Click the \"Full Day\" text\n17. Wait 3 seconds\n18. Check that the \"Number of Leaves\" field shows \"1\"\n19. Enter \"QA LAP-019 {random}\" in the \"Reason\" field\n20. Click the \"Submit\" button\n21. Check that \"Leave submitted\" is visible\n22. Wait 5 seconds\n23. Sign in as Admin\n24. Open /app/leave/leavestatus\n25. Wait 8 seconds\n26. Click the \"Switch to Admin View\" button\n27. Wait 3 seconds\n28. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n29. Press Enter\n30. Wait 5 seconds\n31. Click the \"{today:text}\" text\n32. Wait 3 seconds\n33. Click the \"Approve\" button\n34. Wait 2 seconds\n35. Click the \"Approve\" button\n36. Check that \"Approved Successfully\" is visible\n37. Set the \"{data:IST branch}\" branch time to \"00:10\"\n38. Sign in as \"{data:Variable employee}\"\n39. Open /app/attendance/checkin\n40. Wait 8 seconds\n41. Check that the \"Check In\" button is disabled\n42. Set the \"{data:IST branch}\" branch time to \"08:55\"\n43. Sign in as \"{data:Variable employee}\"\n44. Open /app/attendance/checkin\n45. Wait 8 seconds\n46. Check that the \"Check In\" button is disabled\nFinally:\n47. Sign in as Admin\n48. Open /app/leave/leavestatus\n49. Wait 8 seconds\n50. Click the \"Switch to Admin View\" button\n51. Wait 3 seconds\n52. Show the \"Approved\" leaves in Leave Status\n53. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n54. Press Enter\n55. Wait 5 seconds\n56. Click the \"{today:text}\" text\n57. Wait 3 seconds\n58. Click the \"Cancel\" button\n59. Wait 2 seconds\n60. Click the \"Cancel\" button\n61. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Check In disabled (approved full-day leave = no attendance; SRS LV-REQ-040, RTM-ATT BR-4; no reason shown). If enabled here but disabled at step 2, the leave check reads the UTC date (L − 1): record with MON-0039.\n2. Check In disabled; header shows day L (format “Weekday, Month Dth”).\n3. Not reachable when disabled. If accepted, record it: the day is also unrostered after the approval, so an off-day rule may be applied instead of the leave rule.\n4. The Variable employee not listed as checked in.\nNo check-in possible on the approved leave day at any time of the branch day.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

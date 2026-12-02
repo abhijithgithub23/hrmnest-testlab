@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-005",
+  "module": "Organization › Attendance Policy",
+  "feature": "Method controls",
+  "scenario": "Buffer reveals Buffer Period; Round Off reveals Rounding Type",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Select Buffer\n2. Select Round Off\n3. Select Strict",
+  "expected": "Buffer Period (minutes) appears; Rounding Type Minimum/Maximum/Nearest appears; Strict shows neither",
+  "priority": "P1",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

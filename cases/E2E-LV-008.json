@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-008",
+  "module": "Leave",
+  "feature": "LEV-P-01-T1 User View",
+  "scenario": "Employee role sees User View only",
+  "preconditions": "The Run-as employee (Employee role) with at least one own leave\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Log in as the employee.\n2. Open Leave Status, Leave Balance and Apply Leave.\n3. Look for Switch to Admin View and the Employee picker.\n4. Click an own row.",
+  "expected": "Title Leave Status with table; no Switch to Admin View on any of the three pages; Apply Leave has no Employee picker (own leave only). Own-row detail opens read-only with close only (current behaviour; intended cancel, see E2E-LV-009)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

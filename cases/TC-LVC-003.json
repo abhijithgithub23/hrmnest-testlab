@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-003",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy set-up (Leave Builder)",
+  "scenario": "Fixed-hours policy reads \"No. of hours\"; Advanced days policy still reads \"No.of Leaves\"",
+  "preconditions": "The IST hours leave type (Advanced, Unit Hours, Fixed hours, 40 h, One Time on its configured date, the IST branch) and the advanced days leave type (Advanced, Unit Days, One Time 6, the IST branch) exist. The original case used \"QA Hours Fixed 10\" (not created); the IST hours leave type is the fixed-hours policy used instead.\nData: the IST hours leave type (fixed hours 40); the advanced days leave type (days 6). Read only.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Enter \"{data:Hours leave type (IST)}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"{data:Hours leave type (IST)}\"\n8. Wait 3 seconds\n9. Check that \"Edit Leave Policy\" is visible\n10. Click the \"Entitlement\" text\n11. Wait 2 seconds\n12. Check that \"No. of hours\" is visible\n13. Check that the \"No. of hours\" field shows \"40\"\n14. Click the \"Close\" button\n15. Wait 2 seconds\n16. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n17. Press Enter\n18. Wait 3 seconds\n19. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n20. Wait 3 seconds\n21. Check that \"Edit Leave Policy\" is visible\n22. Click the \"Entitlement\" text\n23. Wait 2 seconds\n24. Check that \"No.of Leaves\" is visible\n25. Check that the \"No.of Leaves\" field shows \"6\"\n26. Check that \"No. of hours\" is not visible\nFinally:\n27. Click the \"Close\" button",
+  "expected": "1. Label \"No. of hours\"; value 40.\n2. Nothing saved.\n3. Label \"No.of Leaves\"; value 6; Unit Days; one single entitlement form (no multiple-entitlement rows).\n4. Nothing saved; both policies unchanged in the list (the IST hours leave type 40, the advanced days leave type 6).\nHours label only on the hours policy; the days policy keeps \"No.of Leaves\" and the single form.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

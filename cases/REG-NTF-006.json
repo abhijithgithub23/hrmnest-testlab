@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-NTF-006",
+  "module": "Notifications",
+  "feature": "Notifications / Announcements",
+  "scenario": "Announcement reaches its audience",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-NTF-04",
+  "steps": "1. Admin creates a QA announcement (branch-targeted if offered)\n2. Two employees read",
+  "expected": "Shown to the audience only; persists after reload",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/21-notifications.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

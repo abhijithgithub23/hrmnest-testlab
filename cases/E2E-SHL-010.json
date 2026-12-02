@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-010",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T1 Sign Up form view",
+  "scenario": "Sign Up form inventory (not submitted)",
+  "preconditions": "Logged out; network panel open\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Sign Up.\n2. Read the form.\n3. Check network requests on opening.\n4. Click Sign In.",
+  "expected": "Fields Company Name, Domain Name, First Name, Last Name, Email (all required), Sign Up button, \"Already have an account? Sign In\". No password field (SYS-BR-003). Payment provider components load when the form opens (DEP-024). Nothing is created.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

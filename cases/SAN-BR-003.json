@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-BR-003",
+  "module": "Organization › Branch",
+  "feature": "Validation",
+  "scenario": "Required fields block save",
+  "preconditions": "Admin\nData: Blank form",
+  "steps": "1. Add Branch\n2. Click Add with empty fields",
+  "expected": "Branch Name, Address, Time Zone, Country, Contact Number, City, State flagged",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

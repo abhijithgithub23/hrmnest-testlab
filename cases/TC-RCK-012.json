@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-012",
+  "module": "Re-checks of open findings",
+  "feature": "Hours leave on a two-shift day",
+  "scenario": "Re-check MON-0043: whole-day hours leave on a two-shift day costs the span (16 h), not the shifts",
+  "preconditions": "The Variable employee: the IST morning shift + the IST night shift on the Variable two-shift day (re-added via Edit), the IST night shift alone on the Variable overnight day, nothing on the Variable unrostered day between them. The IST hours leave type balance 40. Nothing is submitted (an approval would remove the two-shift day's shifts, MON-0044).\nData: the IST hours leave type (hours). Two-shift day: the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 (break 15). Expected whole day 4.00 h (3.75 h, CL-08); overnight day: 2.00 h (1.75 h); range two-shift day → overnight day: 4 + 0 + 2 = 6.00 h (5.50 h).",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Remember the \"Available Leave (hours)\" field as \"avail\"\n7. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n8. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that the \"Number of Leaves\" field shows \"4\"\n11. Calculate \"{avail} - 4\" as \"rem4\"\n12. Remember the \"Remaining Leave (hours)\" field as \"remA\"\n13. Check that \"{remA}\" equals \"{rem4}\"\n14. Enter \"1\" in the \"Leave empty for the whole shift\" field\n15. Press Tab\n16. Wait 2 seconds\n17. Check that the \"Number of Leaves\" field shows \"1\"\n18. Calculate \"{avail} - 1\" as \"rem1\"\n19. Remember the \"Remaining Leave (hours)\" field as \"remB\"\n20. Check that \"{remB}\" equals \"{rem1}\"\n21. Enter \"5\" in the \"Leave empty for the whole shift\" field\n22. Press Tab\n23. Wait 2 seconds\n24. Check that the \"Number of Leaves\" field shows \"4\"\n25. Record the last message as \"message when 5 h is capped (MON-0045)\"\n26. Enter \"17\" in the \"Leave empty for the whole shift\" field\n27. Press Tab\n28. Wait 2 seconds\n29. Check that the \"Number of Leaves\" field shows \"4\"\n30. Record the last message as \"message when 17 h is capped\"\n31. Pick the date \"{data:Variable overnight day}\" in the \"Start Date\" field\n32. Pick the date \"{data:Variable overnight day}\" in the \"End Date\" field\n33. Wait 3 seconds\n34. Check that the \"Number of Leaves\" field shows \"2\"\n35. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n36. Pick the date \"{data:Variable overnight day}\" in the \"End Date\" field\n37. Wait 3 seconds\n38. Check that the \"Number of Leaves\" field shows \"6\"\n39. Check that \"Leave empty for the whole shift\" is not visible\n40. Click the \"Reset\" button\n41. Wait 2 seconds\n42. Check that \"Leave submitted\" is not visible",
+  "expected": "1. 4.00 (or 3.75, CL-08); Remaining 36 (36.25). Never 16.\n2. 1.00; Remaining 39.\n3. Capped at 4 (3.75) with a message to the employee (MON-0045: today the clamp is silent).\n4. Capped at 4 (3.75).\n5. 2.00 (or 1.75) – control, correct in an earlier run.\n6. Hours field hidden; 6.00 (or 5.50).\n7. No leave created.\nA two-shift day costs the sum of its shifts (4 h / 3.75 h) for whole day, cap and range.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

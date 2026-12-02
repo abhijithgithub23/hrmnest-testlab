@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-074",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Name required, minimum and maximum length",
+  "preconditions": "Add Working Hour open\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Submit with Name empty.\n2. Name \"8h\" (2 chars), valid times, Submit.\n3. Name \"QA1\" (3 chars).\n4. 50 characters; try 51.",
+  "expected": "Empty: \"This field is required\". \"8h\": \"Error — Failed to add Working Hour\" (exact minimum OI-135). 3 chars and 50 chars saved; 51st not accepted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

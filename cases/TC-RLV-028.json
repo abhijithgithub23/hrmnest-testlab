@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-028",
+  "module": "Regression – leave (days policies)",
+  "feature": "Apply leave",
+  "scenario": "Applying more than the balance",
+  "preconditions": "The IST days leave type balance 5 (no other pending leave on it).\nData: the Fixed employee, the IST days leave type, Full Day, a range of 6 future working days (no weekend policy covers them) > 5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Pick the date \"{today+20}\" in the 1st \"Pick a Date\" field\n11. Pick the date \"{today+25}\" in the 2nd \"Pick a Date\" field\n12. Wait 2 seconds\n13. Click the \"Full Day\" text\n14. Wait 2 seconds\n15. Check that the \"Number of Leaves\" field shows \"6\"\n16. Click the \"Reset\" button\n17. Wait 2 seconds\n18. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Number of Leaves 6.\n2. Refused, or saved – record which.\n3. 'After Approval −1' shown (5 − 6) if saved; after cancel balance 5.\nOver-balance behaviour recorded; balance restored.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

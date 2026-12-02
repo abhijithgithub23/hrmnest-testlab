@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-022",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Page header: title, help icon, page-level button",
+  "preconditions": "QA admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Dashboard, Active Employee, Leave Status.\n2. Point at / click ⓘ on each.\n3. Read the header-right button.",
+  "expected": "Each page shows its title; ⓘ shows a one-line help (Dashboard: \"Overview of holidays, birthdays, remaining leaves, quick links, and the employee directory\"); header-right button per page (e.g. + Add Employee, Switch to Admin View).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

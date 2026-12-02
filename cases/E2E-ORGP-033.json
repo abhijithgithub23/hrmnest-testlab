@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-033",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10 Weekend Policy",
+  "scenario": "Weekend day effect per employee (observed) vs per branch (intended)",
+  "preconditions": "Two QA employees in one branch; policy All-Sunday ticked in employee A's Weekend Holidays only\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Let a Sunday pass with no punches for both (branch time-zone move).\n2. Open Attendance Status.\n3. Check Leave Status Unapproved.\n4. Employee A punches on next Sunday.",
+  "expected": "Intended: both show \"Weekend\", no Unapproved (holidays fixed per branch); currently: only A shows \"Weekend\", B may get Unapproved (OI-150/OI-154). A's Sunday punches are recorded as hours",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

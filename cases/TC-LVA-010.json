@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-010",
+  "module": "Hours leave – applying",
+  "feature": "Two shifts in one day",
+  "scenario": "Two shifts on one day (Morning + Night), whole day: cost = sum of the shifts, not the span",
+  "preconditions": "The Variable two-shift day allocations (the IST morning shift + the IST night shift) present (re-add via Edit if a cancel removed them; MS-04 gap 12 h); the IST hours leave type 40 available, no pending leave; no other leave on that day.\nData: the Variable employee; the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 (+1) the IST branch = IST, the IST night shift break 15; the IST hours leave type (fixed 40 h); the two-shift day; Hours empty.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Hours (part of the shift)\" is visible\n10. Check that the \"Number of Leaves\" field shows \"4\"\n11. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n12. Click the \"Reset\" button\n13. Wait 3 seconds\n14. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n15. Wait 3 seconds\n16. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n17. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n18. Wait 3 seconds\n19. Check that the \"Number of Leaves\" field shows \"4\"\n20. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n21. Enter \"QA LVA-010 two-shift day {random}\" in the \"Reason\" field\n22. Click the \"Submit\" button\n23. Check that \"Leave submitted\" is visible\n24. Wait 5 seconds\n25. Sign in as Admin\n26. Open /app/leave/leavestatus\n27. Wait 8 seconds\n28. Click the \"Switch to Admin View\" button\n29. Wait 3 seconds\n30. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n31. Press Enter\n32. Wait 5 seconds\n33. Check that the row with \"{data:Variable two-shift day (row)}\" shows \"4 h\"\n34. Check that the row with \"{data:Variable two-shift day (row)}\" shows \"Pending\"\n35. Finally:\n36. Sign in as Admin\n37. Open /app/leave/leavestatus\n38. Wait 8 seconds\n39. Click the \"Switch to Admin View\" button\n40. Wait 3 seconds\n41. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n42. Press Enter\n43. Wait 5 seconds\n44. Click the \"{data:Variable two-shift day (row)}\" text\n45. Wait 3 seconds\n46. Click the \"Cancel\" button\n47. Wait 2 seconds\n48. Click the \"Cancel\" button\n49. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Hours field visible.\n2. 4.00 (the IST morning shift 2 h + the IST night shift 2 h; breaks not deducted, CL-08; 3.75 only if CL-08 rules otherwise); remaining 36.00. Never 2.00 (one shift) and never 16.00 (09:00 → 01:00 span).\n3. Same 4.00 / 36.00.\n4. \"Leave submitted\"; row Pending.\n5. Row \"<employee ID> · the IST hours leave type · 4 h · Pending\".\n6. Dates and reason shown; amount 4 h (known gap: the panel shows no amount, MON-0029).\n7. \"Leave Cancelled Successfully\"; balance 40.\nA two-shift day costs the sum of its shifts (4.00 h) in both the employee form and HR's Leave Status.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

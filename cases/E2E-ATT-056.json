@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-056",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Row-level errors (1): Employee ID, blank punch, time format",
+  "preconditions": "One file: unknown ID \"QA999\"; row with blank Check-Out; row with Check-In \"9am\"\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. Panel → View Error Records.",
+  "expected": "Error count 3; reasons \"Employee ID is wrong\", \"CheckIn or Checkout field required\", \"Check in is not defined or has a formatting error.\"; none stored.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

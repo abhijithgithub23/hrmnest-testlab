@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-011",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Opening View Assets from a Category count and Clear",
+  "preconditions": "Category QA Auto Laptops with ≥1 in-stock and ≥1 assigned asset\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Category page, click the Instock count of QA Auto Laptops.\n2. Check View Assets.\n3. Click Clear.",
+  "expected": "View Assets lists only QA Auto Laptops in-stock assets and shows a Clear button; Clear removes the filter and lists all assets",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

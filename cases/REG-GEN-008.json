@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-008",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "v4 API refuses unauthenticated / other-employee attendance reads (MON-0069)",
+  "preconditions": "Data: needs yes: security probe\nServers: US13 (Prod only on explicit yes)\nSource: MON-0069\nStatus when written: Open, Critical, ADO not raised",
+  "steps": "1. Logged-out browser: GET attendance_report/employee/branch\n2. Employee session: attendance API",
+  "expected": "401 / 403",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

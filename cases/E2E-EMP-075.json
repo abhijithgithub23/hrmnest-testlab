@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-075",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M2 + Add New",
+  "scenario": "Add New for every other master",
+  "preconditions": "Add form\nData: QA writes (QA Auto org masters)\nServers: US13, US3",
+  "steps": "1. Use + Add New for Job Type (with series), Branch, Department, Working hour, Weekend Holidays, Tags\n2. Save each with a \"QA Auto\" name",
+  "expected": "Each form matches its B1 form; each value created and selected; Job Type popup then proposes from the new series; record which fields actually offer Add New (observed: Job Type, Branch, Designation, Department, Working hour)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-038",
+  "module": "Leave",
+  "feature": "LEV-P-01-M3 Approve confirmation",
+  "scenario": "Single approve, end to end",
+  "preconditions": "QA pending 1-day leave for the Run-as employee; Leave Balance noted (e.g. 10 / 1 / 9)\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open the review › Approve.\n2. Read the dialog.\n3. Click Approve.\n4. Check the list, Leave Balance, Leave Calendar, Leave Report Daily Leave Status.",
+  "expected": "Dialog Approve Leave Request — \"Are you sure you want to approve this leave request? The employee will be marked as on leave for the specified duration.\" Toast \"Leave Approved Successfully\" (or \"Success — Leave Approved Successfully\"). Row leaves the Pending list. Balance unchanged (10 / 1 / 9, no second deduction). Calendar bar orange → teal. Report shows Approved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

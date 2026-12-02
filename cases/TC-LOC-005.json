@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-005",
+  "module": "Localisation and time display",
+  "feature": "Locale: digits and default dates",
+  "scenario": "No Arabic locale leak after switching back to English",
+  "preconditions": "Admin revuu reva, starting in English.\nData: Shifts › Shift Calendar; Organization › Holidays; Shifts › Rotation Patterns › Generate Rota.",
+  "steps": "1. Sign in as Admin\n2. Switch the language to \"العربية\"\n3. Open /app/shifts/calendar\n4. Wait 8 seconds\n5. Check that \"Something went wrong\" is not visible\n6. Open /app/organization/holidaypolicy\n7. Wait 8 seconds\n8. Check that \"Something went wrong\" is not visible\n9. Switch the language to \"English\"\n10. Open /app/shifts/rotation\n11. Wait 8 seconds\n12. Click the \"Generate Rota\" tab\n13. Wait 3 seconds\n14. Check that the \"From\" field shows \"20\"\n15. Check that the \"To\" field shows \"20\"\n16. Check that \"٠\" is not visible\n17. Check that \"١\" is not visible\n18. Check that \"٢\" is not visible\n19. Check that \"٣\" is not visible\n20. Check that \"٤\" is not visible\n21. Check that \"٥\" is not visible\n22. Check that \"٦\" is not visible\n23. Check that \"٧\" is not visible\n24. Check that \"٨\" is not visible\n25. Check that \"٩\" is not visible\n26. Open /app/shifts/calendar\n27. Wait 8 seconds\n28. Check that \"Shift Calendar\" is visible\n29. Check that \"Sun\" is visible\n30. Check that \"Sat\" is visible\n31. Check that \"٠\" is not visible\n32. Check that \"١\" is not visible\n33. Check that \"٢\" is not visible\n34. Check that \"٣\" is not visible\n35. Check that \"٤\" is not visible\n36. Check that \"٥\" is not visible\n37. Check that \"٦\" is not visible\n38. Check that \"٧\" is not visible\n39. Check that \"٨\" is not visible\n40. Check that \"٩\" is not visible\nFinally:\n41. Switch the language to \"English\"",
+  "expected": "1. UI in Arabic.\n2. Calendar renders (Arabic labels allowed here).\n3. Holidays list renders (e.g. “QA Holiday 24 Nov”).\n4. UI in English.\n5. From/To prefilled (D+1 / D+28) in English digits, not blank.\n6. English digits and English weekday names (Sun … Sat); shift times such as “09:00 AM – 05:00 PM”.\nAfter returning to English nothing remains in Arabic locale and Generate dates are prefilled.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-116",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "PR rule",
+  "preconditions": "Colleague QA employee names the Run-as employee as PR for dates D\nData: needs yes: new leave types + colleague's application\nServers: US3",
+  "steps": "1. \"QA Auto LP-116\" PR box unticked: the Run-as employee applies for D.\n2. Tick the box (new type \"LP-116B\"); apply for D.",
+  "expected": "Unticked: refused (they are a colleague's PR on those dates). Ticked: accepted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

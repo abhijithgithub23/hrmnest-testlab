@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-116",
+  "module": "Organization › Shifts",
+  "feature": "B1.5 Workflows",
+  "scenario": "WF-15 define a shift with spots and allocate",
+  "preconditions": "QA Auto branch\nData: QA writes (your organisation for allocation)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Create shift with dates, times, break, compensation, branch.\n2. Add Spots, copy to days.\n3. Add.\n4. Allocate in Shifts.",
+  "expected": "Shift available for allocation; pickers limited to the shift's branch; Spots total shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

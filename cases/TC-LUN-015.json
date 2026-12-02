@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-015",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "No-show",
+  "scenario": "Fixed employee does not come in on a working day",
+  "preconditions": "The PST employee; run day D is a working day for the PST branch (no weekend policy covers it); no leave; no check-in.\nData: the PST employee; run day D (PST date); close 00:00 PST D+1 = 13:30 IST D+1.",
+  "steps": "1. Set the \"{data:PST branch}\" branch time to \"23:45\"\n2. Wait 30 minutes\n3. Sign in as Admin\n4. Open /app/attendance/status\n5. Wait 8 seconds\n6. Pick the date \"{today}\" in the \"From\" field\n7. Pick the date \"{today}\" in the \"To\" field\n8. Click the \"Select\" text\n9. Click the \"{data:PST employee}\" option\n10. Click the \"Filter\" button\n11. Wait 5 seconds\n12. Check that the row with \"{data:PST employee}\" shows \"Missing punch\"\n13. Sign in as Admin\n14. Open /app/leave/leavestatus\n15. Wait 8 seconds\n16. Click the \"Switch to Admin View\" button\n17. Wait 3 seconds\n18. Show the \"Unapproved\" leaves in Leave Status\n19. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n20. Press Enter\n21. Wait 5 seconds\n22. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. —\n2. Hours 0; no auto_checkout; label as before the release (no-punch rows read “Missing punch”, also on the old backend in an earlier run: pre-existing wording).\n3. One Unapproved for the PST employee, D, 1 day.\nOne full-day Unapproved, as before the release.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

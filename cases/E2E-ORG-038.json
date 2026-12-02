@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-038",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Branch time zone converts uploaded attendance times",
+  "preconditions": "Your organisation; a QA branch at \"(UTC+01:00)\" CET with the Run-as employee; viewer in IST\nData: needs yes: branch time-zone move; attendance upload\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload Attendance for that branch with check-in 09:30.\n2. View the record as an IST user.",
+  "expected": "Shown as 02:00 PM to the IST viewer: the branch time zone interprets uploaded times, display follows the viewer's zone (ORG-BR-017).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-016",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "No-show",
+  "scenario": "Rostered Variable employee does not come in for a day shift",
+  "preconditions": "The IST morning shift 09:00–11:00 allocated to the Variable employee on run day D (after TC-LAP-008); no leave; no check-in.\nData: the Variable employee; run day D; close 00:00 IST on D+1.",
+  "steps": "1. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n2. Check that the last message contains \"Allocation\"\n3. Set the \"{data:IST branch}\" branch time to \"23:45\"\n4. Wait 30 minutes\n5. Sign in as Admin\n6. Open /app/leave/leavestatus\n7. Wait 8 seconds\n8. Click the \"Switch to Admin View\" button\n9. Wait 3 seconds\n10. Show the \"Unapproved\" leaves in Leave Status\n11. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n12. Press Enter\n13. Wait 5 seconds\n14. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. —\n2. status unapproved_leave (record the label); hours 0.\n3. One Unapproved for the Variable employee, D, 1 day.\nRostered no-show gives one full-day Unapproved.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-013",
+  "module": "Shifts",
+  "feature": "SHF-P-02 Allocation",
+  "scenario": "Edit allocation: only staff can change; counts update",
+  "preconditions": "QA allocation 3 days × 2 spots with 2 QA employees\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click ✏️.\n2. Check URL and fields.\n3. Add Staff → remove one employee → Done.\n4. Save.\n5. Read list and calendar.\n6. Re-add and save.",
+  "expected": "URL /app/shifts/allocation/manual/{id}; only demand rows (shift and dates not editable). \"Allocation Updated Successfully\"; counts 6·2·6 → 6·1·3 and back; calendar matches.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

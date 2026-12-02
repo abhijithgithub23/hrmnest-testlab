@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-051",
+  "module": "Reports",
+  "feature": "Cross-report workflows",
+  "scenario": "WF-80: punches + leave → Attendance Report → Leave Report, one employee end to end",
+  "preconditions": "The Run-as employee, your organisation; this month: 3 days with QA punches (one short), 1 approved QA leave day, 1 working day without punches\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Record the QA events.\n2. Attendance Report: Monthly + Summary (↗).\n3. Leave Report: matrix, Daily Leave Status, Workforce Availability.\n4. Leave Balance and Attendance Status.",
+  "expected": "Present 3 (short day included), Absent = no-punch day + leave day (+ today if unpunched), Hours = sum of punches, Days on Leave 1, % = Present ÷ Working Days; leave day appears identically in all leave views and Leave Balance; Attendance Status keeps its policy verdicts (report differs by design)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

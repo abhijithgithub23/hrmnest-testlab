@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-024",
+  "module": "Reports",
+  "feature": "Reports › Defect / finding retests",
+  "scenario": "Approved future leave listed in Detailed Leave Status Report (D-27)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-27\nStatus when written: Parked N39",
+  "steps": "1. Open report for QA future leave",
+  "expected": "Listed (N20)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

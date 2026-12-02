@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WK-008",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Holiday add",
+  "scenario": "Create a company holiday",
+  "preconditions": "Admin\nData: Name 'Test Holiday', Date next month, Branch",
+  "steps": "1. Add Holiday\n2. Fill (record all fields)\n3. Add",
+  "expected": "Row under Company Holidays; Dashboard Holidays This Month updates for that month",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

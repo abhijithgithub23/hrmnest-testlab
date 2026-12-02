@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-011",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Company Website is not validated as a URL",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Enter \"QA Auto not a url\" in Company Website.\n2. Click Update.\n3. Reload.",
+  "expected": "Saved as entered with \"Successfully updated\"; no format error (ORG-BR-008, confirmed intended).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

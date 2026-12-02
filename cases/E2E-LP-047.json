@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-047",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1-T1 Bulk mode",
+  "scenario": "Duplicate Leave Name ignoring case",
+  "preconditions": "\"Casual Leave\" exists\nData: needs yes: may create a type (delete afterwards)\nServers: US13, US3",
+  "steps": "1. Fill a valid Basic form with Leave Name \"casual leave\", unique code \"QALP047\".\n2. Add.",
+  "expected": "Refused with \"A leave type with this name already exists.\"; nothing saved. Not yet observed (OI-223): if it saves, record and delete.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

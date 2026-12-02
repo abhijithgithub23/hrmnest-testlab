@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-001",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "Legacy branch keeps its fixed offset",
+  "preconditions": "Data: Read-only; needs yes: org-wide setting (optional save)\nSource: REG-ORG-04",
+  "steps": "1. Open bjkbjk edit\n2. Read zone and default working hours\n3. Cancel\n4. Optional Update",
+  "expected": "Zone +01:00, no time_zone_name added; times unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

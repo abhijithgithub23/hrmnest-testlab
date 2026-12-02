@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-085",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "No.of Leaves boundaries",
+  "preconditions": "Period form\nData: Read-only\nServers: US3",
+  "steps": "1. No.of Leaves 0; complete; Save.\n2. Edit to 0.5; Save.\n3. Try typing −1.",
+  "expected": "0 accepted, not flagged; 0.5 accepted; a negative value cannot be entered.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-014",
+  "module": "Login",
+  "feature": "Login / Session › Defect / finding retests",
+  "scenario": "Expired session token is refused (D-07, ADO 9940)",
+  "preconditions": "Data: needs yes: security probe (token replay)\nServers: US3\nSource: D-07 (ADO 9940)\nStatus when written: Raised 9940; not re-tested since 21-Sep",
+  "steps": "1. Replay a read call with a token past its expiry",
+  "expected": "401 and back to login",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

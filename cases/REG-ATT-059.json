@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-059",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Attendance label re-derived after leave cancel (OUR-OBS-12)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: OUR-OBS-12 (ADO 9752)\nStatus when written: candidate-ours",
+  "steps": "1. Cancel a QA leave\n2. Read Attendance Status label",
+  "expected": "Re-derived",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-009",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Grace and early minutes = 0",
+  "preconditions": "Tester's yes. Block early ticked; Auto OFF.\nData: early 0, grace 0. Restore 240 / 120, all OFF.",
+  "steps": "1. This case needs the tester's yes: it saves the organisation-wide \"Don't allow early check-in\" switch with 0-minute windows for a few seconds (every employee is affected while it is on); everything is put back at the end\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"0\" in the \"Early check-in before shift start (minutes)\" field\n11. Enter \"0\" in the \"Check-out grace after shift end (minutes)\" field\n12. Check that the \"Early check-in before shift start (minutes)\" field shows \"0\"\n13. Check that the \"Check-out grace after shift end (minutes)\" field shows \"0\"\n14. Click the \"Update\" button\n15. Wait 3 seconds\n16. Record the last message as \"save result for 0 and 0\"\n17. Check that the last message does not contain \"out_of_range\"\n18. Open /app/organization/generalinfo\n19. Wait 8 seconds\n20. Check that \"out_of_range\" is not visible\n21. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n22. Wait 1 seconds\n23. Record the \"Early check-in before shift start (minutes)\" field as \"early minutes after reload\"\n24. Record the \"Check-out grace after shift end (minutes)\" field as \"grace minutes after reload\"\n25. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\nFinally:\n26. Sign in as Admin\n27. Open /app/organization/generalinfo\n28. Wait 8 seconds\n29. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n30. Wait 1 seconds\n31. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n32. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n33. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n34. Click the \"Update\" button\n35. Check that \"Successfully updated\" is visible\n36. Wait 3 seconds\n37. Open /app/organization/generalinfo\n38. Wait 8 seconds\n39. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n40. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n41. Wait 1 seconds\n42. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n43. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n44. Untick the \"allow check-in earlier than the early check-in window before a shift\" box",
+  "expected": "1. Fields accept 0.\n2. Undefined (CL-09): “Successfully updated” or a readable refusal – record the exact text. Fail if a raw code such as “out_of_range” appears (MON-0023 pattern).\n3. If accepted: 0 and 0 in the UI and the API (not blank, not reverted to 240 / 120). Then early 0 = check-in only from the shift start; grace 0 = auto check-out fires at the shift end.\n4. “Successfully updated”; all OFF, 240 / 120.\n0 is either stored as 0 or refused with a readable message; record actual; ruling CL-09.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

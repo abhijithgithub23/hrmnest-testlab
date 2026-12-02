@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-024",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M2 Auto-Generate Asset ID",
+  "scenario": "Series increments and keeps digits; stored without hyphens",
+  "preconditions": "QA002L saved (E2E-AST-012); QA Auto Monitors Format 010\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Asset › QA Auto Laptops.\n2. Read proposal, add asset.\n3. Add Asset › QA Auto Monitors.",
+  "expected": "Second laptop proposed QA-003-L, listed QA003L; first monitor proposed QM-011-X (digits kept); list, Edit Asset, QR label and Asset Report all show the hyphen-less ID",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

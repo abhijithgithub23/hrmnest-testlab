@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-011",
+  "module": "Billing",
+  "feature": "BIL-P-02 Invoice",
+  "scenario": "Invoice list and trial invoice",
+  "preconditions": "QA Auto organisation in trial\nData: Read-only\nServers: US3",
+  "steps": "1. Open Invoice.\n2. Read columns and rows.\n3. Look for download / row actions.",
+  "expected": "Title Invoice; columns Invoice Number (\"XXXXXXXX-0001\" pattern), Issue Date (dd/mm/yyyy), Invoice Amount, Status, Payment Date; one \"$0\" \"Paid\" invoice issued and paid on the Subscription Effective Date (BIL-BR-005, DEP-033); no download (OI-081).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

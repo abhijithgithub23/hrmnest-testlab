@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-114",
+  "module": "Organization › General Info",
+  "feature": "B1.5 Workflows",
+  "scenario": "WF-10 set up a new organisation",
+  "preconditions": "New QA Auto organisation, first user\nData: needs yes: creating account / employees\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Complete Profile with Add New masters (weekend policy inline).\n2. Add branch, job type, designation, department, working hour, weekend policy, attendance policy, holiday.\n3. Add an employee.",
+  "expected": "Every master offered on the employee form; inline weekend policy ticked for first user; rules apply from effective dates",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

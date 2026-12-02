@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-141",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Prorate ticked, No Prorate",
+  "preconditions": "DOJ 05-Aug-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Yearly 5, Prorate No Prorate.\n2. Ledger.",
+  "expected": "+5 on 5 Aug (full period amount on the effective date). Not yet observed (OI-247).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

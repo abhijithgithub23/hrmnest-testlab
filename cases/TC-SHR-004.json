@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-004",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – cycle length",
+  "scenario": "Cycle length outside 1–56 is clamped",
+  "preconditions": "None.\nData: Cycle Length values 0, blank, −3, 57, 100 (typed, not saved).",
+  "steps": "1. Patterns › Add; type 0 in Cycle Length and move focus out.\n2. Clear the field and move focus out.\n3. Type −3 and move focus out.\n4. Type 57 and move focus out.\n5. Type 100 and move focus out; then Cancel.",
+  "expected": "1. Value becomes 1; one day select drawn.\n2. Value becomes 1.\n3. Value becomes 1.\n4. Value becomes 56; 56 day selects drawn.\n5. Value becomes 56; Cancel closes the dialog and nothing is saved.\n0, blank and −3 clamp to 1; 57 and 100 clamp to 56; nothing saved.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener or its Cycle Length (days) field, and the run cannot count the day selects drawn for each value.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:50:26"
+}

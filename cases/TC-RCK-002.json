@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-002",
+  "module": "Re-checks of open findings",
+  "feature": "Leave policy assignment",
+  "scenario": "Re-check MON-0024: Gender = All policy and an employee with empty gender",
+  "preconditions": "Fresh temp-mail inbox checked against all tenants (MON-0046). Do not save the Fixed employee / the Variable employee profiles before their next-day MON-0041 read (TC-LVC-014).\nData: New employee “QA NoGender” (Fixed, the IST branch, working hours the IST night working hours (23:00–01:00), Gender empty, Marital Single, DOJ = run day). Basic policy “QA Reg Gender All”: 2 days, Gender All, Marital Single, the IST branch. Control: the Variable employee (Gender Other, Single, the IST branch).",
+  "steps": "1. Admin: Employee › Add Employee “QA NoGender” with the data above (Gender left empty); Add.\n2. Organization › Leave Policy › Add (Basic): “QA Reg Gender All”, 2, Gender All, Marital Single, the IST branch; Save; note the time T.\n3. At T + 1 min: Leave › Leave Balance (Admin View) for QA NoGender.\n4. At T + 1 min: same for the Variable employee (control).\n5. At T + 30 min: re-read QA NoGender.\n6. Edit QA NoGender: Gender Other; Update; read the balance within 1 min.",
+  "expected": "1. “Employee Added Successfully”.\n2. “Leave policy added successfully”.\n3. “QA Reg Gender All” 2 listed (All = every employee). Undefined whether “All” means “any set value”: if not listed, record; ruling MON-0024 – the admin should then get a message.\n4. The Variable employee shows 2 (Basic builder assigns at once).\n5. Record (listed / still missing).\n6. 2 listed, not doubled; if it appears only now, the gender (or save) is the trigger: record which.\nThe Gender = All policy reaches the empty-gender employee, or the rule and an admin message are confirmed by ruling.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an additional login the catalog does not have: a new employee \"QA NoGender\" with an empty gender, created with a fresh temp-mail inbox (people are never created by a case — the tester adds the credentials). Its result is recorded for ruling MON-0024.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

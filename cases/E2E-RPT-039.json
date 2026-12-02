@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-039",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Matrix reconciles with Leave Balance",
+  "preconditions": "The Run-as employee with QA leave applied in two leave types (e.g. the Casual leave type and a sick leave type)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Read the Run-as employee's matrix cells.\n2. Open Leave › Leave Balance for the same employee.",
+  "expected": "Each cell applied / balance equals Leave Balance exactly (e.g. 1 / 10); - where the type does not apply",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

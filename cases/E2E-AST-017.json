@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-017",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Date rules: Acquired any date, Warranty Ends not before Warranty Starts",
+  "preconditions": "Add Asset open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Pick a future Acquired Date, then a past one.\n2. Set Warranty Starts = 10/12/2026.\n3. Open Warranty Ends.",
+  "expected": "Acquired Date accepts past and future; in Warranty Ends every date before 10/12/2026 is disabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

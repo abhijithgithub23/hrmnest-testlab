@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-011",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Multi-day, cross-month leave over a weekend and a holiday: count, calendar, attendance labels",
+  "preconditions": "Your organisation; QA Auto holiday on a working day in the range; the Run-as employee's weekend Sunday\nData: QA writes; needs yes: branch time-zone move (midnight)\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply Casual from the last Thursday of the month to the following Tuesday; approve.\n2. Leave Calendar both months; Leave Balance; Attendance Status for each day after midnight.",
+  "expected": "H1: Number of Leaves follows weekend/holiday Count settings (a day both weekend and holiday counts unless both say Don't Count — currently holiday wins, E2-C4-08).\nH2: leave rendered in both months; holidays and weekends marked on the calendar (intended — currently not marked); attendance shows leave name on charged days, \"Weekend\"/\"Holiday\" on the others.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

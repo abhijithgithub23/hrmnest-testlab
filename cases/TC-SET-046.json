@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-046",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Same-day working hours: no overnight info (incl. hours after midnight)",
+  "preconditions": "None.\nData: the UK day working hours (14:30–14:50) = 20 min; the UK evening working hours (00:20–00:40) = 00:40 − 00:20 = 20 min.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 2 seconds\n6. Enter \"QA UK Day 1430-1450 {random}\" in the \"Name\" field\n7. Pick the time \"14:30\" in the 1st \"Pick a Time\" field\n8. Pick the time \"14:50\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 3 seconds\n11. Check that the last message contains \"Working Hour Added Successfully\"\n12. Check that the last message does not contain \"next day\"\n13. Click the \"Add Working hour\" button\n14. Wait 2 seconds\n15. Enter \"QA UK Eve 0020-0040 {random}\" in the \"Name\" field\n16. Pick the time \"00:20\" in the 1st \"Pick a Time\" field\n17. Pick the time \"00:40\" in the 2nd \"Pick a Time\" field\n18. Click the \"Submit\" button\n19. Wait 3 seconds\n20. Check that the last message contains \"Working Hour Added Successfully\"\n21. Check that the last message does not contain \"next day\"\nFinally:\n22. Enter \"QA UK Day 1430-1450 {random}\" in the \"Search by Name and Press Enter\" field\n23. Press Enter\n24. Wait 3 seconds\n25. Click the 2nd icon in the row with \"QA UK Day 1430-1450 {random}\"\n26. Wait 2 seconds\n27. Click the \"Yes\" button\n28. Wait 3 seconds\n29. Enter \"QA UK Eve 0020-0040 {random}\" in the \"Search by Name and Press Enter\" field\n30. Press Enter\n31. Wait 3 seconds\n32. Click the 2nd icon in the row with \"QA UK Eve 0020-0040 {random}\"\n33. Wait 2 seconds\n34. Click the \"Yes\" button\n35. Wait 3 seconds",
+  "expected": "1. “Working Hour Added Successfully” only; no “next day” info.\n2. Same: success only, no overnight info.\nSame-day hours never show the overnight info.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-119",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Back-dated Termination Date",
+  "preconditions": "\"QA Auto Past\" enabled\nData: needs yes: termination\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Terminate with yesterday's date.\n2. Submit",
+  "expected": "Intended: past date refused (Date of Exit cannot be back-dated). Currently: accepted, toast still \"Employee moved to On Notice Period\", employee on Ex-Employees at once (E2-E-02, OI-464) — log as known",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

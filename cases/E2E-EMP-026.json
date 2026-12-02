@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-026",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M2 Table view",
+  "scenario": "Sorting by each sortable column",
+  "preconditions": "Table view\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Name; click again.\n2. Repeat for Employee ID, Branch, Job Type.\n3. Click Designation, Department, Status",
+  "expected": "Each sortable header sorts ascending then descending (server sort, whole list not only the page); sorted header's chevron turns orange; Designation / Department / Status are not sortable",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

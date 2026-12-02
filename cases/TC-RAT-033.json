@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-033",
+  "module": "Regression – attendance",
+  "feature": "Upload",
+  "scenario": "An upload for a past day is stored and shown with its hours",
+  "preconditions": "Rig A; a past working day P already closed; the Admin's employee record has no punch on P.\nData: Row: P, the Admin's employee record, the Admin's employee ID, 09:00:00, 09:30:00. The Admin's branch, dates P–P.",
+  "steps": "1. Sign in as Admin\n2. Upload attendance for \"{data:Admin's employee name}\" with ID \"{data:Admin's employee ID}\" on \"20/11/2026\" from \"09:00\" to \"09:30\" in the \"{data:Admin's branch}\" branch\n3. Wait 5 seconds\n4. Open /app/attendance/status\n5. Wait 8 seconds\n6. Pick the date \"20/11/2026\" in the \"From\" field\n7. Pick the date \"20/11/2026\" in the \"To\" field\n8. Click the \"Select\" text\n9. Click the \"{data:Admin's employee name}\" option\n10. Click the \"Filter\" button\n11. Wait 5 seconds\n12. Check that the row with \"{data:Admin's employee name}\" shows \"09:00\"\n13. Check that the row with \"{data:Admin's employee name}\" shows \"09:30\"\n14. Check that the row with \"{data:Admin's employee name}\" shows \"00:30\"",
+  "expected": "1. Recorded (yes / no).\n2. Upload accepted, 1 row.\n3. One row 09:00 / 09:30 GMT+1 (see TC-RAT-036), 00:30:00 (1800 s), counted once.\n4. Record whether the Unapproved of P is cleared (SAN-AT-017) or stays.\nPast-day upload stored once with 1800 s; Unapproved outcome recorded.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

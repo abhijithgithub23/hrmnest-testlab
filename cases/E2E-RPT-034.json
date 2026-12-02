@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-034",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "Per-employee weekend under No. of Holidays vs same-branch rule",
+  "preconditions": "Two QA employees in the same branch, one with a personal weekend day (existing setup; do not change policy)\nData: Read-only (needs yes: weekend policy change if no such employee exists)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read No. of Holidays and Total Working Days for both.",
+  "expected": "Intended: same holidays and working days for two people in the same branch (RPT-BR-019); currently: the personal weekend day counts under No. of Holidays for that employee (RPT-BR-015, OI-621) — record both values",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

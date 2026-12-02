@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RPT-008",
+  "module": "Reports",
+  "feature": "Common",
+  "scenario": "Export (if available)",
+  "preconditions": "Data\nData: -",
+  "steps": "1. Click export",
+  "expected": "File matches on-screen rows",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

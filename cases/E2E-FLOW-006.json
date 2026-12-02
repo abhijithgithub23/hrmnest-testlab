@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-006",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Full leave lifecycle: policy → apply → Supervisor → HR → balance, ledger, calendar, attendance, dashboard, reports",
+  "preconditions": "Your organisation; the Run-as employee (QA) with Supervisor = a QA Reporting Manager; QA Auto Casual type with Levels of Approval Supervisor → HR; balance known\nData: QA writes (the Run-as employee, QA leave); midnight label: needs yes: branch time-zone move (midnight)\nServers: US3, US13 (existing screens only), PROD-SKIP",
+  "steps": "1. The Run-as employee: Leave › Leave Balance — note Casual; Apply Leave — check Available Leave and types offered.\n2. Apply Casual for a working day next week, reason \"QA Auto\"; submit.\n3. Supervisor: bell; Leave › Leave Status (Admin/Team View) — open the request; Approve.\n4. HR (Admin): bell; Leave Status — Approve.\n5. The Run-as employee: Leave Balance, Leave Status, Leave Calendar (via View Calendar), Organization › Leave Policy › Leave Ledger for the Run-as employee.\n6. Dashboard: Remaining Leave; Admin View: Employees on leave on that day.\n7. On the leave day: Attendance › CheckIn; after the branch midnight, Attendance Status label.\n8. Reports: Leave Report (matrix and panels), Attendance Summary.",
+  "expected": "H1: Available Leave = Leave Balance figure; only applicable types offered; PR field only if PR used in a band.\nH2: \"Leave submitted\"; status Pending; balance held once.\nH3: Supervisor bell \"<Run-as employee name> has applied for leave\"; Supervisor (by Reporting Manager relationship) sees it; \"Leave Approved Successfully\"; status moves to HR step.\nH4: HR bell; \"Leave Approved Successfully\"; status Approved.\nH5: Balance deducted exactly once; leave-taken row in the Ledger; Ledger = Leave Balance = Available Leave (currently may differ, E2-C03); calendar shows the leave in its status colour.\nH6: Remaining Leave = sum of live balances (Basic + Advanced); Employees on leave count includes the Run-as employee that day.\nH7: Check In disabled for the full-day leave; label = leave-type name (pending would read \"Unapproved leave\").\nH8: Leave Report figures = Leave Balance; Attendance Summary counts the approved leave day as Absent.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

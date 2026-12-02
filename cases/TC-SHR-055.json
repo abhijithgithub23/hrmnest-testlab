@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-055",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – Shift History and employee calendar",
+  "scenario": "Shift History and the employee's own calendar load",
+  "preconditions": "The Run-as employee (Variable) has UK early shifts on the rota (TC-SHR-017 / TC-SHR-019).\nData: the Run-as employee's login; week navigation.",
+  "steps": "1. Sign in as Employee\n2. Open /app/shifts/history\n3. Wait 8 seconds\n4. Check that \"Shift Name\" is visible\n5. Check that \"Request Type\" is visible\n6. Open /app/shifts/calendar\n7. Wait 8 seconds\n8. Check that \"{data:UK early shift}\" is visible\n9. Check that \"{data:Variable employee}\" is not visible\n10. Check that \"{data:Admin's employee name}\" is not visible",
+  "expected": "1. English week label; navigation works; own requests only (allocations are not listed – KB conflict, MS-20).\n2. Own month with the UK early shift; no other staff.\nBoth pages load; employee sees only own shifts.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

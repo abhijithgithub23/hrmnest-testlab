@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-083",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Empty submit",
+  "preconditions": "Form empty\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Submit.",
+  "expected": "Nothing sent; Leave Type\\*, Start Date\\*, End Date\\* marked red",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

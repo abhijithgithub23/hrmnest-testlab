@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-058",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Leave Balance page and User View",
+  "preconditions": "Admin with own leave types\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave › Leave Balance.\n2. Check route, breadcrumb, heading; hover ⓘ.\n3. Read the columns.\n4. Click View Leave on a row.",
+  "expected": "Route /app/leave/leavebalance; breadcrumb Leave › Leave Balance; heading ⓘ tooltip \"View your remaining leave balances across all leave types\" (not keyboard-reachable); opens in User View with own types only; columns Leave Type, Total Leave (fractions e.g. 2.5), Leaves Applied, Leave Balance, View Leave; no sorting in User View; Switch to Admin View shown for Admin; View Leave opens the Leaves dialog",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

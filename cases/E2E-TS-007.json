@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-007",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Delete a project from the row delete icon",
+  "preconditions": "QA Auto TS Dup (from TS-005) has no members and no timesheets\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click 🗑 on one \"QA Auto TS Dup\" row.\n2. Read the confirmation.\n3. Confirm.\n4. Search \"QA Auto TS Dup\".",
+  "expected": "A confirmation appears before deletion (record the text, OI-544). After confirming, the row is removed and the other Dup project and the other IDs are unchanged. Record whether a project with timesheets can be deleted (OI-544).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

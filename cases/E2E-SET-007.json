@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-007",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Page loads OFF while a travel is active",
+  "preconditions": "Travel active (SET-006)\nData: Read-only (during approved travel)\nServers: US3",
+  "steps": "1. Leave and reopen Time Machine.",
+  "expected": "Switch shows OFF; no indication of an active travel or date (SET-BR-006).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

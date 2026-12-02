@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-022",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Overnight shift saved with a positive length (Night switch OFF)",
+  "preconditions": "Note the Night shifts switch state (record it).\nData: QA IST Late (QAIL) 23:45–01:45, break 0, Paid, the IST branch, run day–31/01/2027, IT/Designer 2 spots each day. Gross = 01:45 − 23:45 + 24 h = 2 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QIL{random}\" in the \"Shift Code\" field\n7. Enter \"QA IST Late {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"23:45\" in the 1st \"Pick a Time\" field\n11. Pick the time \"01:45\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"2\" spots on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Enter \"QA IST Late {random}\" in the \"Search by Name and Press Enter\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Check that the row with \"QA IST Late {random}\" shows \"23:45\"\n25. Check that the row with \"QA IST Late {random}\" shows \"01:45\"\n26. Check that \"Spots\" of the row with \"QA IST Late {random}\" shows \"14\"",
+  "expected": "1. Times accepted.\n2. 7 rows × 2.\n3. 'Shift Added Successfully' whatever the Night shifts setting is (tester ruling CL-29).\n4. 23:45 / 01:45; Spots 2 × 7 = 14.\nOvernight shift saved, 14 spots.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

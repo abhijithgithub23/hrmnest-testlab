@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-05",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Log out ends the session",
+  "preconditions": "Signed in (any role)",
+  "steps": "1. Click the avatar (top-right).\n2. Click Log out.\n3. Open `/app/leave/leavestatus` directly.",
+  "expected": "Step 2 shows the Login page with no confirmation. Step 3 shows the Login page, not Leave Status.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-05",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

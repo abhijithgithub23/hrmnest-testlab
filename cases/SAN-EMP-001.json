@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-001",
+  "module": "Employee Profile",
+  "feature": "Active list",
+  "scenario": "Active Employees loads with cards and tabs",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Employee > Active Employees",
+  "expected": "Cards (ID, name, designation, department, branch); tabs Active / Notice Period / Disabled; Add Employee; search box; '1 to N of N'",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

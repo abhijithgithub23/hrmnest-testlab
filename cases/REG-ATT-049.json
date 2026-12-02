@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-049",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "View Records lists the right rows in a mixed upload (MON-0017)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0017\nStatus when written: Open",
+  "steps": "1. Upload 2 valid + 2 bad rows\n2. View Records",
+  "expected": "Correct added/error lists",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

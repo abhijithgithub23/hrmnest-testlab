@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-014",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Project created with Enable off",
+  "preconditions": "Admin; the Run-as employee available\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Project \"QA Auto TS Disabled\", current dates, switch Enable off, Add.\n2. Add the Run-as employee as Employee and add task \"QA Auto Task D\".\n3. As the Run-as employee: + Timesheet for the current week.",
+  "expected": "The list shows a not-enabled status (record the label). Intended: a disabled project offers no row in the weekly grid (record the actual behaviour, OI-544).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-001",
+  "module": "Timesheets",
+  "feature": "TMS-P-01 Projects",
+  "scenario": "Projects list: layout, help text, columns, row icons",
+  "preconditions": "Admin signed in; at least one project\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Timesheets › Projects (/app/timesheets/projects).\n2. Point at ⓘ next to the title.\n3. Read the toolbar, header and table.",
+  "expected": "Title with ⓘ shows \"Manage projects for timesheet tracking and task assignment\". Search box and + Project button are shown. Columns are Project ID (e.g. \"P0001\", sortable), Project Name (sortable link), Employee Count, Start Date, End Date (DD/MM/YYYY) and Status (e.g. \"Enabled\"). Every row has ✏️ Edit and 🗑 Delete icons.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

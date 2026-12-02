@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-017",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "No punch",
+  "scenario": "No punch for a Fixed night employee under the IST attendance policy",
+  "preconditions": "G-1 (Night shifts OFF; record the state). The IST attendance policy Enabled. The Fixed employee has no punch and no leave on D (the tester does not check in as the Fixed employee that day).\nData: the Fixed employee (Fixed, the IST branch), the IST night working hours 23:00–01:00 (7200 s). D = a working day. Read after 06:00 IST on D+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Record whether the \"Enable night shifts (count an overnight shift on its start date)\" box is on as \"night shifts\"\n5. Sign in as \"{data:Fixed employee}\"\n6. Open /app/attendance/checkin\n7. Wait 8 seconds\n8. Check that \"No attendance records found for today\" is visible\n9. Set the \"{data:IST branch}\" branch time to \"23:30\"\n10. Wait until the \"{data:IST branch}\" branch time is \"00:10\"\n11. Sign in as Admin\n12. Open /app/leave/leavestatus\n13. Wait 8 seconds\n14. Click the \"Switch to Admin View\" button\n15. Wait 3 seconds\n16. Show the \"Unapproved\" leaves in Leave Status\n17. Wait 3 seconds\n18. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n19. Press Enter\n20. Wait 5 seconds\n21. Record whether \"{today:text}\" is visible as \"Unapproved already at 00:10 (before the 01:00 shift end)\"\n22. Wait until the \"{data:IST branch}\" branch time is \"01:20\"\n23. Sign in as Admin\n24. Open /app/leave/leavestatus\n25. Wait 8 seconds\n26. Click the \"Switch to Admin View\" button\n27. Wait 3 seconds\n28. Show the \"Unapproved\" leaves in Leave Status\n29. Wait 3 seconds\n30. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n31. Press Enter\n32. Wait 5 seconds\n33. Check that \"{today:text}\" is visible\n34. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"1\"\n35. Sign in as Admin\n36. Open /app/attendance/status\n37. Wait 8 seconds\n38. Pick the date \"{today}\" in the \"From\" field\n39. Pick the date \"{today}\" in the \"To\" field\n40. Click the \"Select\" text\n41. Click the \"{data:Fixed employee}\" option\n42. Click the \"Filter\" button\n43. Wait 5 seconds\n44. Record the row with \"{data:Fixed employee}\" as \"no-punch label\"\n45. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"status\" as \"status\"\n46. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"policy_result\" as \"policy_result\"\n47. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"shortfall_time\" as \"shortfall_time\"\n48. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_shortfall\" as \"attendance_shortfall\"\n49. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_policy\" as \"policy in force\"",
+  "expected": "1. No session.\n2. No-punch label as for day staff; policy_result null; attendance_shortfall false.\n3. One full-day Unapproved leave for D. Record whether it was created at 00:00 IST or after the shift end 01:00 (ruling CL-13).\nNight no-show = one full-day Unapproved leave on D, no policy verdict.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

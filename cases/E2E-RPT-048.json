@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-048",
+  "module": "Reports",
+  "feature": "RPT-P-06 Asset Report",
+  "scenario": "Asset Report layout and menu position",
+  "preconditions": "QA Auto org with QA assets\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Reports menu: Asset Report is 2nd item; Asset Management menu lists only View Assets, Category, Vendors.\n2. Open Asset Report; hover ⓘ.\n3. Read sections and columns.",
+  "expected": "ⓘ \"View asset inventory reports and manage QR code downloads\"; Asset QR section (US13); Detailed Asset Report with Asset ID, Category, Serial No., Branch, Device Brand, Device Model, Status (e.g. \"In stock\"), Actions; Customize Table, Download Report",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

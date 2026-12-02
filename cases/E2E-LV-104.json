@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-104",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Person Responsible field",
+  "preconditions": "US3; QA Auto type with PR ticked and used in a band; second QA employee\nData: needs yes: approval-level change + second QA employee\nServers: US3, PROD-SKIP",
+  "steps": "1. Choose the type.\n2. Submit without PR.\n3. Open the PR list.\n4. Choose the colleague › Submit.\n5. Tick PR but use it in no band; re-check.",
+  "expected": "Assign Person responsible in office in your absence\\* shown; empty → \"This field is required\" (US13: red border only; intended \"Select a Person Responsible.\"); colleagues listed (\"No data\" if none); accepted. Not shown when PR is unused in bands (3.9.4 differed, E2-C4-04, OI-394)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-048",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – allocation",
+  "scenario": "Manual allocation to a Fixed employee saves, then warns",
+  "preconditions": "The Fixed employee with the IST morning shift on a free day (the Hours-policy employee only with the tester's OK).\nData: the IST morning shift 09:00–11:00, a free weekday about four weeks ahead, the Fixed employee. (An earlier run used the UK early shift and the Hours-policy employee.)",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:Fixed employee}\" is offered for the \"{data:IST morning shift}\" shift on \"{workday+26}\"\n3. Check that \"{data:Run-as employee name}\" is not offered for the \"{data:IST morning shift}\" shift on \"{workday+26}\"\n4. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{workday+26}\"\n5. Check that the last message contains \"Allocation Added Successfully\"\n6. Check that the last message contains \"on Fixed working hours\"\n7. Check that the last message contains \"{data:Fixed employee ID}\"",
+  "expected": "1. Duration 1 day; Total Spots = that day's spots (2).\n2. Staff limited to the shift's branch.\n3. 'Allocation Added Successfully', then 'Warning: These staff are on Fixed working hours, so this shift won't change their attendance. Set Shift Type to Variable to use the roster: <ID>'.\n4. Row saved.\nAllocation saved for Fixed staff with the Fixed-staff warning.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-NTF-001",
+  "module": "Notifications",
+  "feature": "Notifications / Announcements",
+  "scenario": "Admin-on-behalf leave notifications",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 Apply (5) / §2 #6 (4800, 4867)",
+  "steps": "1. Admin applies and approves on behalf of a QA employee\n2. Employee reads bell",
+  "expected": "Two notifications with correct texts and names",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/21-notifications.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

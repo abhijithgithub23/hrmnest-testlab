@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ST-005",
+  "module": "Organization › Structure",
+  "feature": "Org – Structure",
+  "scenario": "Structure opens for each admin-type role",
+  "preconditions": "Data: Read-only; emp login\nSource: Proposed P-ST-05",
+  "steps": "1. Open Structure as Admin and as Reporting Manager",
+  "expected": "Loads without 404 or blank; RM sees permitted scope",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/09-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-006",
+  "module": "Localisation and time display",
+  "feature": "Translations: new shift and hours strings",
+  "scenario": "New shift and hours strings translated in Spanish",
+  "preconditions": "Admin (Chrome) and employee (built-in pane) both set to Español. For the check-in message: Block early check-in ON with early 5 (org switch – tester yes; restore OFF and the grace / early minutes read before, e.g. grace 240, early 120). The BKK night employee's shift the BKK night working hours 23:50–00:20 (+07:00).\nData: Admin: Organization › General Info (shift settings); Shifts › Rotation Patterns; Shifts › Allocation (Fixed-staff warning, e.g. the IST morning shift to the Fixed employee). Employee (the Variable employee): Leave › Apply Leave, the IST hours leave type. Employee (the BKK night employee): Attendance › Check-In at 23:40 BKK = 22:10 IST.",
+  "steps": "1. Admin: open Organization › General Info and read the shift settings block.\n2. Admin: open Shifts › Rotation Patterns (Patterns, Employees, Generate Rota tabs).\n3. Admin: Shifts › Allocation › Allocate the IST morning shift to the Fixed employee on a free future date and read the warning.\n4. Employee (the Variable employee): Leave › Apply Leave, choose the IST hours leave type and a rostered date.\n5. Employee (the BKK night employee): Attendance › Check-In at 23:40 BKK (22:10 IST) with Block early ON.\n6. Admin: Rotation Patterns › Add, Cycle Length 2.5, Save (MON-0023 check).\n7. Both: switch back to English (en-GB); admin deletes the allocation from step 3 and restores the org switches.",
+  "expected": "1. Labels for night shifts, overnight grace minutes, early check-in window, block early check-in and check out automatically in Spanish; no English text, no raw keys.\n2. Tab names, buttons (Add / Assign / Generate), “Working days in the cycle” text in Spanish.\n3. Success toast and the Fixed-staff warning (English: “These staff are on Fixed working hours, so this shift won't change their attendance…”) both in Spanish.\n4. “Available Leave (hours)”, “Hours (part of the shift)”, placeholder “Leave empty for the whole shift”, “Number of Leaves (hours)” all in Spanish.\n5. Refusal message (English: “Your shift starts at 23:50. You can check in from 23:45.”) in Spanish with branch times 23:50 / 23:45.\n6. Known: raw “Error: out_of_range” (MON-0023); record whether it is still untranslated.\n7. English restored; allocation deleted (“Allocation deleted successfully”); switches OFF, grace and early minutes back to the values read before, after reload.\nAll new shift and hours texts appear in Spanish; any untranslated text is listed with its screen.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Steps 2 and 6 are Rotation Patterns (deferred by the tester; not on US13). The other screens must be operated while the login is in Spanish (choosing the leave type on Apply Leave, allocating a shift, the check-in), but the steps find fields and buttons by their English names and the Spanish labels are not on the screen map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

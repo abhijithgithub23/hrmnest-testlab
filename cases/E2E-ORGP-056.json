@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-056",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W1 Step 1: Policy Information",
+  "scenario": "Effective from picker",
+  "preconditions": "Wizard open on date T\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Effective from.\n2. Try T and T-1.\n3. Click the selected date.\n4. Pick T+5.",
+  "expected": "T and earlier disabled; clicking the selected date clears it (\"Pick a date\"); T+5 shown DD/MM/YYYY (default vs hand-picked stored at different midnights — OI-167, record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

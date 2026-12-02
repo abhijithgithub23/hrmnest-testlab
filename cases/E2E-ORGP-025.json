@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-025",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M2 Edit Shift",
+  "scenario": "Disable a shift: hidden from Allocate, Auto Allocate, Preferred Shifts",
+  "preconditions": "QA Auto Day allocated once to the Run-as employee\nData: QA writes (your organisation, QA shift)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit, turn Enable/Disable Shift off, Update.\n2. Check list row.\n3. In Shifts open Allocate, Auto Allocate, employee Preferred Shifts, Assign Shift.\n4. Open Shift Calendar.\n5. Reopen the shift.",
+  "expected": "\"Shift Updated Successfully\"; row unchanged (no status); shift not offered in Allocate, Auto Allocate, Preferred Shifts; still offered in Assign Shift; existing allocation still on Shift Calendar; switch shows Off on reopen (reference build — OI-143)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-022",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Phone kept on Country change; dial code follows country (D-15, OUR-DB-02)",
+  "preconditions": "Data: QA writes\nServers: US3, US13\nSource: D-15, OUR-DB-02 (N2, N6, EM-02, BR-02), ADO 9950/10300\nStatus when written: Ready (N168 \"will be fixed\") / candidate",
+  "steps": "1. Add/Edit QA employee and branch: enter phone, change Country\n2. Reread",
+  "expected": "Values kept; dial code follows country, no +376",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

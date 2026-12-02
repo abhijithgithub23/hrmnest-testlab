@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-004",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "+ Add Employee menu and both items",
+  "preconditions": "Admin\nData: Read-only (nothing saved)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click + Add Employee.\n2. Read items.\n3. Click Add Employee → back.\n4. Click + Add Employee › Upload CSV → close the dialog without uploading",
+  "expected": "Menu shows exactly Add Employee · Upload CSV; Add Employee opens Add Employee Profile (EMP-P-03, route …/activeemployee/addemployee); Upload CSV opens dialog Upload Employee Profile (EMP-P-01-M4); closing it leaves the list unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

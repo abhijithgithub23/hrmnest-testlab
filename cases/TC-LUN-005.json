@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-005",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Forgotten check-out (Auto OFF)",
+  "scenario": "Fixed overnight employee, Night shifts OFF: open session at branch midnight",
+  "preconditions": "All switches OFF (as found). The BKK night employee (Fixed, the BKK branch +07:00, working hours the BKK night working hours 23:50–00:20).\nData: the BKK night employee; run day D (BKK date). Check-in 23:52 BKK = 22:22 IST; BKK midnight 00:00 BKK D+1 = 22:30 IST D; shift end 00:20 BKK = 22:50 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:BKK branch}\" branch time to \"23:20\"\n8. Sign in as \"{data:Night employee (BKK)}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Wait until the \"{data:BKK branch}\" branch time is \"23:52\"\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Check that \"Currently Active\" is visible\n15. Wait until the \"{data:BKK branch}\" branch time is \"00:01\"\n16. Record whether \"was closed without a check-out\" is visible as \"midnight message without reload (CL-13)\"\n17. Record whether \"Currently Active\" is visible as \"session still active at 00:01 without reload (CL-13)\"\n18. Wait until the \"{data:BKK branch}\" branch time is \"00:05\"\n19. Sign in as \"{data:Night employee (BKK)}\"\n20. Open /app/attendance/checkin\n21. Wait 8 seconds\n22. Record whether \"Currently Active\" is visible as \"session carried into the new day after reload\"\n23. Record whether \"Not Checked In\" is visible as \"Not Checked In after reload\"\n24. Wait 5 minutes\n25. Sign in as Admin\n26. Open /app/attendance/status\n27. Wait 8 seconds\n28. Pick the date \"{today}\" in the \"From\" field\n29. Pick the date \"{today}\" in the \"To\" field\n30. Click the \"Select\" text\n31. Click the \"{data:Night employee (BKK)}\" option\n32. Click the \"Filter\" button\n33. Wait 5 seconds\n34. Check that the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" has \"status\" \"missing_punch\"\n35. Check that the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" has \"hours\" \"0\"\n36. Sign in as Admin\n37. Open /app/attendance/status\n38. Wait 8 seconds\n39. Pick the date \"{today+1}\" in the \"From\" field\n40. Pick the date \"{today+1}\" in the \"To\" field\n41. Click the \"Select\" text\n42. Click the \"{data:Night employee (BKK)}\" option\n43. Click the \"Filter\" button\n44. Wait 5 seconds\n45. Record the loaded \"attendance_report\" data for \"{data:Night employee (BKK)}\" field \"hours\" as \"next-day hours (nothing from this session expected)\"\n46. Sign in as Admin\n47. Open /app/leave/leavestatus\n48. Wait 8 seconds\n49. Click the \"Switch to Admin View\" button\n50. Wait 3 seconds\n51. Show the \"Unapproved\" leaves in Leave Status\n52. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n53. Press Enter\n54. Wait 5 seconds\n55. Check that \"1\" rows show \"{today:text}\"\n56. Check that \"{today+1:text}\" is not visible",
+  "expected": "1. “You have successfully checked in”.\n2. Undefined (CL-13). Direction (H §8 rule 6, switch OFF = old behaviour): the day rolls over; “Your shift that started … was closed without a check-out. HR will review it.”; header D+1, Not Checked In. Record. (In an earlier run with Night ON the BKK branch day was held at 00:01.)\n3. Record whether the open session is carried into D+1.\n4. Expected: D missing_punch, hours 0, one Unapproved for D; nothing of this session on D+1. Must not happen: negative or ~24 h hours, one session split into two rows, the same hours on both dates.\nOld behaviour recorded for CL-13 with no impossible hours or split rows.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

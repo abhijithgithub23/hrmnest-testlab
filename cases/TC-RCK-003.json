@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-003",
+  "module": "Re-checks of open findings",
+  "feature": "Apply leave: past dates",
+  "scenario": "Re-check MON-0027: employee date picker blocks past dates although Past Days is unticked",
+  "preconditions": "The IST hours leave type (Advanced, Hours, 40) and the IST days leave type (Basic) assigned to the Variable employee; Restrictions › Past Days unticked on both (read first). Nothing is submitted.\nData: the Variable employee; run day D; yesterday D−1 (rostered the IST night shift 23:00–01:00 → whole-day cost 2 h, or 1.75 h if the break is deducted, CL-08).",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 2 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"30/11/2026\" in the 1st \"Pick a Date\" field\n8. Pick the date \"30/11/2026\" in the 2nd \"Pick a Date\" field\n9. Wait 2 seconds\n10. Check that \"30/11/2026\" is visible\n11. Check that \"Number of Leaves (hours)\" is visible\n12. Open /app/leave/applyleave\n13. Wait 8 seconds\n14. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n15. Wait 2 seconds\n16. Pick the date \"30/11/2026\" in the 1st \"Pick a Date\" field\n17. Pick the date \"30/11/2026\" in the 2nd \"Pick a Date\" field\n18. Wait 2 seconds\n19. Check that \"30/11/2026\" is visible\n20. Sign in as Admin\n21. Open /app/leave/applyleave\n22. Wait 8 seconds\n23. Click the \"Switch to Admin View\" button\n24. Wait 3 seconds\n25. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n26. Wait 2 seconds\n27. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n28. Wait 2 seconds\n29. Pick the date \"30/11/2026\" in the 1st \"Pick a Date\" field\n30. Pick the date \"30/11/2026\" in the 2nd \"Pick a Date\" field\n31. Wait 2 seconds\n32. Check that \"30/11/2026\" is visible",
+  "expected": "1. Past Days unticked on both.\n2. Picker opens.\n3. D−1 selectable (LV-RES-06: unticked = no limit); cost shown 2.00 h (or 1.75, CL-08).\n4. D−1 selectable. If only the hours policy blocks it, MON-0027 is hours-specific; if both block, the US13 rule differs from US3: ask the tester.\n5. D−1 selectable for the admin.\n6. No leave created.\nPast dates are selectable when Past Days is unticked, for hours and days policies alike (or the US13 rule is confirmed).",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-008",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Earlier date needs OFF first",
+  "preconditions": "Travel active to D2\nData: needs yes: Time Machine\nServers: US3",
+  "steps": "1. Switch ON, Travel to D1 < D2; commit.\n2. Record result.\n3. Switch OFF; commit; then travel to D1.",
+  "expected": "Intended: earlier date reached only after OFF (SET-BR-002); record result of step 1.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

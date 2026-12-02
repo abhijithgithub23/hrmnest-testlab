@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-038",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03-M3 Profile menu",
+  "scenario": "Log out ends the session",
+  "preconditions": "QA admin on any page\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Avatar › Log out.\n2. Type /app/dashboard.\n3. Press browser Back.",
+  "expected": "No confirmation, no message; Login page shown; typed module address shows the Login page (SYS-BR-025); Back does not restore an authenticated page.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

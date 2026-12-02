@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-009",
+  "module": "Leave",
+  "feature": "LEV-P-01-T1 User View",
+  "scenario": "Employee cancels their own leave",
+  "preconditions": "The Run-as employee (Employee role) with one approved future-dated leave, one approved leave already started and one pending leave\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. As the employee, open the approved future leave.\n2. Look for Cancel and cancel the whole leave.\n3. Open the started or past approved leave.\n4. Open the pending leave.",
+  "expected": "Intended: Cancel offered on the approved leave before it starts, for the whole leave only → Cancelled, days returned in Leave Balance; no Cancel on the started leave; pending own leave also cancellable (Unverified, OI-361). Currently: detail read-only with no Cancel (E2-C4-05)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

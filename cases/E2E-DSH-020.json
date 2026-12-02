@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-020",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-M3 Quick Links",
+  "scenario": "Quick Links modal empty and filled; open / remove",
+  "preconditions": "A user with no quick links (new QA Auto user); then DSH-011 link\nData: QA writes (own quick link)\nServers: US3, US13, PROD-RO",
+  "steps": "1. ↗ on Quick Links (no links).\n2. After DSH-011, open again.\n3. Click the link; try to remove it (OI-035).",
+  "expected": "Empty: \"There are no quick links.\"; after adding: \"QA Auto Link\" listed; record open / remove controls (OI-035).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

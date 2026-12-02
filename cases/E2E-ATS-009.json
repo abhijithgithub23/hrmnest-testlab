@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-009",
+  "module": "ATS",
+  "feature": "ATS-P-01-M1 Add Job",
+  "scenario": "Dropdown options and their sources",
+  "preconditions": "QA Auto organisation with its branches, employees and ATS Policy rows\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. In Add Job open each dropdown in turn.\n2. Cancel.",
+  "expected": "Employement Type: 6 options (Full Time and Part Time, each × Permanent / Temporary/Contractual / Freelance/Homebased). ATS Job Type: exactly the ATS Policy job types (DEP-391). Location: countries. Company Location: the organisation's branches, with two branches of one name listed twice (ATS-BR-009, DEP-392). Industry: 18 values (e.g. \"3D Printing\", \"AI/ML\"). Department: e.g. \"Operations\", \"IT\". Qualification: \"Graduation\", \"Post Graduation\". Job Priority: \"High\", \"Medium\", \"Low\". Recruiter and Hiring Manager: every active employee, not filtered by role (ATS-BR-008, DEP-394).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-009",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own attendance",
+  "scenario": "Employee sees only own attendance",
+  "preconditions": "The Variable employee logged in.\nData: Attendance menu; /attendance/today; /attendance/status.",
+  "steps": "1. Sign in as Employee\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that the page address contains \"/attendance/checkin\"\n5. Open /app/attendance/today\n6. Wait 8 seconds\n7. Check that \"{data:Variable employee}\" is not visible\n8. Check that \"{data:PST employee}\" is not visible\n9. Open /app/attendance/status\n10. Check that \"You do not have permission to access this page\" is visible",
+  "expected": "1. Check-In and own views only.\n2. Only own row (Q-40), or refused; no other employees.\n3. “You do not have permission to access this page” → welcome page.\nNo other employee's attendance is visible to the employee.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-048",
+  "module": "Shifts",
+  "feature": "SHF-P-05-M3 Edit Shift",
+  "scenario": "WF-74 Apply leave from the calendar",
+  "preconditions": "E2E-SHF-047; leave type with \"Don't Allow\" negative balance and low balance\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Apply Leave → type, Full Day → Apply.\n2. Leave › Leave Status.\n3. Allocation list; User View of another employee.\n4. Leave balance.",
+  "expected": "\"Success – Leave Applied Successfully\"; leave Approved automatically; shift removed from the cell; Spots Filled e.g. 8 → 7; spot claimable. Intended: balance not below 0 under \"Don't Allow\" (currently −6 possible, OI-672) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-015",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Row icons keyboard-reachable and visible at 731 px (D-19, ADO 9967)",
+  "preconditions": "Data: Read-only\nServers: US3, US13\nSource: D-19, OUR-BR-01, BUG-07, BUG-08 (ADO 9967)\nStatus when written: Raised 9967 / candidate",
+  "steps": "1. Tab through Org lists\n2. Resize to 731 px",
+  "expected": "Reachable and visible",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

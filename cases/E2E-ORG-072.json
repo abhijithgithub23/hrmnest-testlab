@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-072",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Overnight working hour accepted",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3 (US13 record actual), PROD-SKIP",
+  "steps": "1. Add \"QA Auto WH Night\", Start 10:00 pm, End 10:00 am.\n2. Submit.",
+  "expected": "\"Working Hour Added Successfully\"; row 22:00 / 10:00 (ORG-BR-030). US3 3.10.0 refused it with \"Start time cannot exceed End time\" — record build.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

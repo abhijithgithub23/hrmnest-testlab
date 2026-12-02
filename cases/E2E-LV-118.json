@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-118",
+  "module": "Leave",
+  "feature": "LEV-P-04-M1 \"+N more\" overlay and event detail",
+  "scenario": "+N more and event detail",
+  "preconditions": "Admin View All Employees; a day with more leaves than slots\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click +N more (e.g. +2 more).\n2. Close.\n3. Click a leave bar.",
+  "expected": "Day overlay lists all leaves of the day; bar opens event detail without changing the URL (US13). US3: record whether present (3.9.4 inert, OI-396)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

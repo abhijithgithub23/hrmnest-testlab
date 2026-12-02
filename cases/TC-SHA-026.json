@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-026",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Very long shift saved without a cap",
+  "preconditions": "None.\nData: 'QA Long' 02:00–22:00 break 60 (net 19 h); 00:00–23:59 break 60 (23 h 59 min − 1 h = 22 h 59 min). The IST branch, 1 spot Mon.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QLA{random}\" in the \"Shift Code\" field\n7. Enter \"QA Long A {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"02:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"22:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"1 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\"\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Click the \"Create Shift\" button\n22. Wait 2 seconds\n23. Enter \"QLB{random}\" in the \"Shift Code\" field\n24. Enter \"QA Long B {random}\" in the \"Shift Name\" field\n25. Pick the date \"{today}\" in the \"Start Date\" field\n26. Pick the date \"{today+1}\" in the \"End Date\" field\n27. Pick the time \"00:00\" in the 1st \"Pick a Time\" field\n28. Pick the time \"23:59\" in the 2nd \"Pick a Time\" field\n29. Choose \"1 hr\" in the 1st \"Break Duration\" field\n30. Choose \"{data:IST branch}\" in the \"Branch\" field\n31. Choose \"Paid\" in the \"Select Compensation\" field\n32. Add \"1\" spot on \"Monday\"\n33. Click the \"Add\" button\n34. Wait 3 seconds\n35. Check that the last message contains \"Shift Added Successfully\"\n36. Press Escape\n37. Wait 2 seconds\n38. Enter \"QA Long\" in the \"Search by Name and Press Enter\" field\n39. Press Enter\n40. Wait 3 seconds\n41. Check that \"QA Long A {random}\" is visible\n42. Check that \"QA Long B {random}\" is visible",
+  "expected": "1. 02:00–22:00 (net 19 h) saved: 'Shift Added Successfully'.\n2. 00:00–23:59 (net 22 h 59 min) saved.\nTester ruling CL-03: long shifts are allowed with no cap and no warning.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

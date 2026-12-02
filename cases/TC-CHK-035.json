@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-035",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Auto OFF: the employee widget at branch midnight after a forgotten check-out",
+  "preconditions": "All switches OFF. The PST employee checked in on PST date D (TC-CHK-034) and never checked out; widget open without reload.\nData: the PST employee. PST midnight 00:00 PST = 13:30 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Set the \"{data:PST branch}\" branch time to \"23:42\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Wait 30 minutes\n15. Check that \"was closed without a check-out. HR will review it.\" is visible\n16. Check that \"Currently Active\" is not visible\n17. Check that the \"Check In\" button is enabled\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Check that \"Not Checked In\" is visible\n21. Check that \"Currently Active\" is not visible",
+  "expected": "1. “Currently Active”.\n2. Still Active; header shows PST date D.\n3. “Your shift that started <D>, … was closed without a check-out. HR will review it.”; header rolls to D+1; button shows Check In without reload.\n4. D+1 “Not Checked In”; no session for D+1.\nAt branch midnight the widget closes the session, shows the message and moves to the next day without reload.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

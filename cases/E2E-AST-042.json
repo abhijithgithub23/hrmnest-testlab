@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-042",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M4 Asset QR",
+  "scenario": "Download plain QR and label in each format",
+  "preconditions": "QR popup open\nData: needs yes: file downloads (6 small images)\nServers: US13, US3",
+  "steps": "1. Plain › SVG, PNG, JPEG.\n2. Label › SVG, PNG, JPEG.\n3. Open files; scan the QR.",
+  "expected": "Six files in the chosen formats; label shows QA003L; scanned QR resolves to the asset (record content)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

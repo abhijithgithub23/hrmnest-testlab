@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RP-011",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Org – Roles & Permissions / Tags › Defect / finding retests",
+  "scenario": "Seeded role count per N84 (VX-26, PRD-0008)",
+  "preconditions": "Data: Read-only\nServers: US13, Prod\nSource: VX-26, PRD-0008\nStatus when written: On hold",
+  "steps": "1. Count roles per server",
+  "expected": "8 per N84 (may be tenant-level)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/15-org-roles-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

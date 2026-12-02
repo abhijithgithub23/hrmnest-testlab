@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-037",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "No Active job leaves Applying For empty",
+  "preconditions": "All QA Auto jobs set to Paused (restore afterwards)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Add Applicant › Upload File › Applying For.\n2. Set the job back to Active.",
+  "expected": "With no Active job, Applying For has no options (DEP-395). After restoring, the job is offered again.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

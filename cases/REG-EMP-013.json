@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-013",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Leave eligibility follows Gender/Marital status",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Employee (Gender/Marital)",
+  "steps": "1. Set a QA employee's marital status to Single\n2. Open Apply Leave",
+  "expected": "Married-only/gender-limited QA types not offered; offered again after change",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

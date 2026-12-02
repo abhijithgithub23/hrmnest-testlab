@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-012",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M1 View Leave Policy – <name>",
+  "scenario": "View an Advanced type: five read-only tabs",
+  "preconditions": "An Advanced QA Auto type exists (e.g. from E2E-LP-057)\nData: Read-only\nServers: US3",
+  "steps": "1. Select its name.\n2. Open Basic Information, Levels of Approval, Entitlement, Applicable to, Restrictions in turn.\n3. Try to change a radio in Restrictions.\n4. Close with ✕.",
+  "expected": "Title \"View Leave Policy – <name>\"; five tabs show the saved values read-only. Entitlement: intended all saved settings (accrual, reset, carry forward, prorate, round off); currently one non-expandable line per period \"Entitlement 1 — Effective After 0 Day(s) from Date of Joining\" (OI-209). Restrictions: saved radios / check boxes, not editable. ✕ closes; nothing changes.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

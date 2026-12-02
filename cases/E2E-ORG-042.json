@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-042",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Zoom, fit, lock and mini-map behave",
+  "preconditions": "Structure open\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Zoom in twice, zoom out twice.\n2. Pan, then Fit view.\n3. Click Lock, try to drag; click Lock again.\n4. Use the mini-map.",
+  "expected": "Chart scales up / down; Fit view fits it to the canvas; Lock stops panning / dragging, second click unlocks; mini-map shows the current viewport.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

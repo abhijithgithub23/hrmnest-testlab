@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-004",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Push to On-Boarding creates one prefilled employee draft",
+  "preconditions": "Data: needs yes: login/e-mail (blocked)\nSource: Proposed P-ATS-04",
+  "steps": "1. Push a shortlisted QA applicant\n2. Push again",
+  "expected": "Employee draft prefilled; second push refused or no duplicate",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-048",
+  "module": "Asset Management",
+  "feature": "AST-P-02-M1 Add Category",
+  "scenario": "Category 50-character limits and Cancel / X",
+  "preconditions": "Add Category open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type 51 chars in each field.\n2. Cancel.\n3. Reopen, fill, click X.",
+  "expected": "Each field stops at 50; Cancel and X close without saving",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

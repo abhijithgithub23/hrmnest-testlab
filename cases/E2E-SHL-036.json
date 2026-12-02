@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-036",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03-M3 Profile menu",
+  "scenario": "Profile menu items",
+  "preconditions": "Any logged-in user (admin and the Run-as employee)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click the avatar.\n2. Read the menu.\n3. Point to Language.",
+  "expected": "Heading My Profile, items View Profile, Language ▸, Log out (same for every role). Language options exactly: English · Português · Español · Bahasa Melayu · العربية.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

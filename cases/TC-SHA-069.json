@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-069",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift Calendar",
+  "scenario": "Fixed employee sees an allocated shift in their own calendar",
+  "preconditions": "The Fixed employee has the IST morning shift on the Fixed employee allocated day. The case signs in as the Fixed employee.\nData: the month of that day.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/shifts/calendar\n3. Wait 8 seconds\n4. Check that \"{data:IST morning shift}\" is visible",
+  "expected": "1. The allocated day: the IST morning shift 09:00 AM–11:00 AM.\n2. Schedule follows own hours (the IST night working hours 23:00–01:00), not 09:00.\nAllocation visible; attendance unchanged.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

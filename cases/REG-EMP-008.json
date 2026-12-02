@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-008",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Notice / exit dates cannot be back-dated",
+  "preconditions": "Data: QA writes\nSource: CL §1 Employee (N219, LV-EMP-01)",
+  "steps": "1. Start separation for a QA employee\n2. Pick a notice date before today",
+  "expected": "Past dates refused or not pickable",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

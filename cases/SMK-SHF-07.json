@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-07",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "End Date before Start Date is not allowed",
+  "preconditions": "Add Shift drawer; Non-Expiring unticked",
+  "steps": "1. Start Date = day after tomorrow.\n2. Try End Date = tomorrow.",
+  "expected": "The earlier date cannot be chosen, or Add is refused. *The actual behaviour is recorded.*",
+  "priority": "P1",
+  "test_type": "Negative / Boundary",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

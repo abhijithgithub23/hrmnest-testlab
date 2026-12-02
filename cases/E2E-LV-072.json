@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-072",
+  "module": "Leave",
+  "feature": "LEV-P-02-M1 Leaves",
+  "scenario": "View Leave list of one type",
+  "preconditions": "The Run-as employee has Pending, Approved, Rejected, Cancelled and LOP leaves in one type, and a type with none\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click View Leave on that row.\n2. Read the dialog.\n3. Click Done.\n4. Open the empty type; click Cancel.",
+  "expected": "Title Leaves (no type name); columns Start Date, End Date (long dates), Status (Pending, Approved, Rejected, Cancelled; LOP shows Approved, OI-376); applications, not ledger entries; ~10 rows visible, more scroll; empty type → \"No data found!\"; Done and Cancel both close",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

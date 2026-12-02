@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-001",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Shift list page: header, columns, sort, row actions",
+  "preconditions": "Admin logged in; at least 1 shift exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › Shifts.\n2. Hover ⓘ next to title.\n3. Check every column.\n4. Click Shift Code header, then Shift Name header.\n5. Scroll the table right.",
+  "expected": "Route /app/organization/shiftpolicy; sidebar label \"Shifts\", title \"Shift\"; help \"Define and manage work shifts and their timings for your organization\"; Create Shift button top right; columns Shift Code, Shift Name, Department, Designation, Spots, Start Time, End Time; Shift Code and Shift Name sort asc/desc; pencil and trash icons in trailing column per row; no Status column (enabled and disabled shifts look the same)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

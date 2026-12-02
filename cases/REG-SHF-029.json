@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-029",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Overnight shift end stored 12 h off on +12 branch (MON-0051)",
+  "preconditions": "Data: needs yes: branch zone\nServers: US13\nSource: MON-0051\nStatus when written: Open",
+  "steps": "1. Create overnight QA shift on +12 branch\n2. Read times",
+  "expected": "End after start",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

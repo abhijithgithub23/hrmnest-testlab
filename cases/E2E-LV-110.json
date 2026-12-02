@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-110",
+  "module": "Leave",
+  "feature": "LEV-P-04 Leave Calendar",
+  "scenario": "Calendar page, defaults and navigation",
+  "preconditions": "Admin with own leave this month\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave › Leave Calendar.\n2. Check route, breadcrumb, heading.\n3. Read the left panel.\n4. Click › from December, then ‹.\n5. Click the calendar icon.",
+  "expected": "Route /app/leave/leaveCalendar; breadcrumb Leave › Leave Calendar; heading ⓘ; Switch to Admin View; LABELS: Approved (teal, ticked), Rejected (dark red, unticked), Pending (orange, ticked), Cancelled (no swatch, unticked); Leave Types unticked; month heading (e.g. November 2026); grid Sunday-first with full day names, leading / trailing days grey, today pale blue; › from Dec 2026 → Jan 2027; icon returns to the current month (no picker); User View shows own leave only",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

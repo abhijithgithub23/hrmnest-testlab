@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-063",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Full / Half / Absence bands at exact boundaries (9 h, 100/50, Strict)",
+  "preconditions": "Policy Enabled on the Run-as employee's branch; the Run-as employee working hour 9 h\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Day 1 worked exactly 540 min (two punch pairs summing 540).\n2. Day 2: 539 min.\n3. Day 3: 270 min.\n4. Day 4: 269 min.\n5. After each 12 AM run open Leave › Leave Status › Unapproved next day.",
+  "expected": "540 → Full Day Present, no record; 539 → 0.5-day Unapproved with shortfall; 270 → Half (≥ used; exact boundary OI-164); 269 → Full Day Absence (Unapproved); records appear only next day after 12 am; worked time = sum of all pairs",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-043",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1 Add Leave Policy",
+  "scenario": "Cancel, ✕ and click outside close without saving",
+  "preconditions": "Drawer open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Fill Leave Name \"QA Auto LP-043\"; Cancel.\n2. Reopen, fill, ✕.\n3. Reopen, fill, click outside the drawer.\n4. Reopen, open Gender drop-down, click outside the list.\n5. Search \"QA Auto LP-043\".",
+  "expected": "Steps 1–3 close the drawer; entries lost; nothing created. Step 4: record whether only the list closes (expected) or the whole window closes and entries are lost (observed, OI-222). No match in step 5.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

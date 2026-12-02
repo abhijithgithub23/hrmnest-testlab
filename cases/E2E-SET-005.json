@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-005",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Switch ON shows Travel to; empty date",
+  "preconditions": "As SET-004\nData: needs yes: Time Machine (switch may commit — OI-087)\nServers: US3",
+  "steps": "1. Switch ON.\n2. Open Travel to* picker: year list, months, future days; note default (OI-088).\n3. Clear the date; click Click to Time Travel.",
+  "expected": "Travel to* appears with calendar (years 2014 … current year; later months via arrows; future days selectable); default recorded; empty date refused (record message, OI-087).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

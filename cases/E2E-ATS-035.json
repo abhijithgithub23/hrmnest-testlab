@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-035",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Unreadable PDF",
+  "preconditions": "A scanned image-only or corrupt QA PDF\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload as in ATS-033.",
+  "expected": "Error toast \"Error — failed to extract\". No applicant is created.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

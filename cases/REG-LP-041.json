@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-041",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest BUG-06/MON-0035: Total No Of Leaves \"-\" on every row; hours without unit",
+  "preconditions": "Data: Read-only\nServers: US3, US13\nSource: BUG-06, MON-0035\nStatus when written: Ready / Open",
+  "steps": "1. Open Leave Policy list",
+  "expected": "Total shown with unit",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

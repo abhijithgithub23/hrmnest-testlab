@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-019",
+  "module": "Reports",
+  "feature": "RPT-P-03 Attendance Report",
+  "scenario": "Attendance Report layout and help",
+  "preconditions": "Admin, your organisation\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Reports › Attendance Report (route /app/reports/attendancereport).\n2. Hover ⓘ.\n3. Read cards.",
+  "expected": "ⓘ \"View comprehensive attendance reports including daily, monthly, and summary charts\"; Daily Attendance (donut, left), Monthly Attendance (table, right), Attendance Summary (below — record if absent, OI-748); ↗ on each card; no month / date / branch / employee picker on US3 (US13 3.7.9 had Date and month filters — OI-730)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

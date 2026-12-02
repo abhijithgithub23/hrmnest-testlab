@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-002",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Five shift settings and their exact labels",
+  "preconditions": "All three switches OFF.\nData: your organisation; no values are saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n10. Check that \"allow check-in earlier than the early check-in window before a shift\" is visible\n11. Check that \"Check out automatically at shift end after the grace period (marked for HR)\" is visible\n12. Tick the \"Enable night shifts\" box\n13. Wait 1 seconds\n14. Check that \"Check-out grace after shift end (minutes)\" is visible\n15. Check that \"Early check-in before shift start (minutes)\" is visible\n16. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n17. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n18. Click the \"Branch\" link\n19. Wait 5 seconds\n20. Check that the page address contains \"/organization/branches\"\n21. Click the \"General Info\" link\n22. Wait 8 seconds\n23. Check that the \"Enable night shifts\" box is unticked\n24. Check that \"Check-out grace after shift end (minutes)\" is not visible\n25. Check that \"Early check-in before shift start (minutes)\" is not visible",
+  "expected": "1. Form loads; three boxes OFF.\n2. Box ticked; two minute fields appear, showing 240 and 120.\n3. “Enable night shifts (count an overnight shift on its start date)” · “Don't allow check-in earlier than the early check-in window before a shift” · “Check out automatically at shift end after the grace period (marked for HR)” · “Check-out grace after shift end (minutes)” · “Early check-in before shift start (minutes)”.\n4. No toast; the page changes.\n5. Night box OFF again; minute fields hidden.\nAll five labels read exactly as listed and an unsaved tick is discarded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-083",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Reset is a single choice with its own Day / Month",
+  "preconditions": "Period form open\nData: Read-only\nServers: US3",
+  "steps": "1. Open Reset* (searchable list).\n2. Tick Monthly as well as Yearly.\n3. Change Accrual to Weekly and re-read the Reset row.",
+  "expected": "Yearly ticked by default; same 10 frequencies incl. One Time. Intended: a single choice; currently several can be ticked (OI-238): record. Day / Month lists as for Accrual; Month hidden for a Monthly reset; changing Accrual does not reshape the Reset row.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

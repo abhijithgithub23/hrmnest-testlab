@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-144",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Proration by days",
+  "preconditions": "Confirmations 15-Jan and 22-Apr; DOJ 20-Aug, 15-Oct\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Yearly 12 from Confirmation Date, Effective Days, Nearest / Quarter-Day.\n2. Quarterly 3 and Monthly 1 by days.\n3. Ledgers.",
+  "expected": "Yearly: 15 Jan → 11.5; 22 Apr → 8.25. Quarterly 20 Aug → 3 × 42/92 = 1.37 (rounded per setting); Monthly 15 Oct → 17/31 = 0.55. Record whether the joining day is counted (OI-248).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

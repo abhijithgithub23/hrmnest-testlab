@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-020",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Upload Attendance: branch + template → time-zone conversion → pairs → lists → Unapproved cleared",
+  "preconditions": "Your organisation; QA branch in a non-IST zone; the Run-as employee Unapproved on a past day\nData: QA writes; file download\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Attendance › Upload Attendance: choose branch; download template; fill the Run-as employee's pair for the Unapproved day and an open-session pair for today; an unknown ID row.\n2. Upload; Upload Status.\n3. Attendance Status, Today's Attendance, Leave Status.",
+  "expected": "H1: template rows per branch, joining-date validation.\nH2: unknown ID → \"Employee ID is wrong\".\nH3: times converted by branch zone; pairs listed; open session replaced; the Unapproved record cleared (intended — currently not cleared, E2-ATT-08).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

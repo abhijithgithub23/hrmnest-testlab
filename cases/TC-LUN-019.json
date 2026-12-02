@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-019",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Off day",
+  "scenario": "Variable employee works on an off day: no Unapproved, no shortfall",
+  "preconditions": "The Variable employee has no allocation on the Variable off day; roster rows before and after it within ±7 days. The QA night attendance policy (IST branch) active. Switches OFF.\nData: the Variable employee; the off day; check-in 10:00, check-out 10:10 IST = 600 s.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Sign in as \"{data:Variable employee}\"\n8. Open /app/leave/applyleave\n9. Wait 8 seconds\n10. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n11. Wait 3 seconds\n12. Pick the date \"{today}\" in the \"Start Date\" field\n13. Pick the date \"{today}\" in the \"End Date\" field\n14. Wait 3 seconds\n15. Check that the \"Number of Leaves\" field shows \"0\"\n16. Click the \"Reset\" button\n17. Set the \"{data:IST branch}\" branch time to \"09:50\"\n18. Sign in as \"{data:Variable employee}\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Wait until the \"{data:IST branch}\" branch time is \"10:00\"\n22. Open /app/attendance/checkin\n23. Wait 8 seconds\n24. Record whether the \"Check In\" button is enabled as \"Check In on an off day (P2 H-04)\"\n25. Click the \"Check In\" button\n26. Check that \"You have successfully checked in\" is visible\n27. Check that \"Currently Active\" is visible\n28. Wait until the \"{data:IST branch}\" branch time is \"10:10\"\n29. Sign in as \"{data:Variable employee}\"\n30. Open /app/attendance/checkin\n31. Wait 8 seconds\n32. Click the \"Check Out\" button\n33. Check that \"You have successfully checked out\" is visible\n34. Wait 5 seconds\n35. Check that \"00:10\" is visible\n36. Set the \"{data:IST branch}\" branch time to \"23:45\"\n37. Wait 30 minutes\n38. Sign in as Admin\n39. Open /app/attendance/status\n40. Wait 8 seconds\n41. Pick the date \"{today}\" in the \"From\" field\n42. Pick the date \"{today}\" in the \"To\" field\n43. Click the \"Select\" text\n44. Click the \"{data:Variable employee}\" option\n45. Click the \"Filter\" button\n46. Wait 5 seconds\n47. Check that the loaded \"attendance_report\" data for \"{data:Variable employee}\" has \"status\" \"checked_in\"\n48. Check that the loaded \"attendance_report\" data for \"{data:Variable employee}\" has \"hours\" \"600\"\n49. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"policy_result\" as \"policy result (worked day off skips the policy)\"\n50. Sign in as Admin\n51. Open /app/leave/leavestatus\n52. Wait 8 seconds\n53. Click the \"Switch to Admin View\" button\n54. Wait 3 seconds\n55. Show the leaves of every status in Leave Status\n56. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n57. Press Enter\n58. Wait 5 seconds\n59. Check that \"{today:text}\" is not visible",
+  "expected": "1. Record whether Check In is enabled on an off day (rule not stated, P2 H-04). If disabled, mark the case Blocked.\n2. Both toasts; session 00:10:00.\n3. status checked_in; hours 600 s; no Unapproved; no shortfall leave (worked day off skips the policy).\nWorked off day kept with 600 s and nothing for HR to review.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

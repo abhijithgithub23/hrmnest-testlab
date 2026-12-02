@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-002",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Shift Type options are exactly Fixed / Variable (roster) and the value persists",
+  "preconditions": "The Variable employee is Variable. Run only AFTER the read of the overnight control leave type's policy (Cleanup C: do not save the Variable employee's profile before it; a profile save assigns Advanced policies, MON-0041).\nData: the Variable employee, the IST branch (+05:30).",
+  "steps": "1. Employee › Active Employees › the Variable employee › Edit (list pencil).\n2. Open the Shift Type dropdown and read the options.\n3. Select 'Variable (roster)' and press Update.\n4. Reload the page and open Edit again.\n5. DevTools › Network: read shift_type in the employee response.",
+  "expected": "1. Edit form opens with the Variable employee's data.\n2. Exactly two options: 'Fixed' and 'Variable (roster)'.\n3. 'Employee Updated Successfully'.\n4. Shift Type still shows 'Variable (roster)'.\n5. shift_type = 'variable'.\nOnly the two types are offered and Variable persists on screen and in the API.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is pressing Update on the Variable employee's profile and reading the saved Shift Type back; every profile save gives the employee the Advanced leave policies (MON-0041), which no step can take back, and the Variable employee's leave types are test data for other cases. The two options and the stored value without saving stay covered by TC-SHA-003 / TC-SHA-004.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

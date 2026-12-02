@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-038",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Asset History after assign → return → repair → return",
+  "preconditions": "Cycle done in E2E-AST-027/031/032/034\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open ASSET HISTORY for QA003L and QA002L.",
+  "expected": "One row per period in order; assign row: QA Auto Employee 1, From = Assigned Date, To = return date, Assigned By = admin, Status In-Use; in-stock periods show \"Unassigned\" (currently \"undefined\" — OI-505); no \"Invalid date\"; no To earlier than From; repair row names the repairer",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-073",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-M1 Edit Attendance Policy",
+  "scenario": "Disable instead of delete",
+  "preconditions": "QA Auto AP Enabled\nData: needs yes: attendance policy change\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit, Enable off, save.\n2. Check list.\n3. Next midnight: day without punches.",
+  "expected": "Status \"Disabled\"; no Delete anywhere; evaluation effect after disabling recorded (OI-163)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-062",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Sort Leave Type and paging under sort",
+  "preconditions": "Admin View, employee with >10 types\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Leave Type ⌄.\n2. Go to page\n3. \n4. Re-select the page size.",
+  "expected": "Sorted alphabetically ascending (lower-case names after upper-case). Known: with sort active the caption changes (11 to 20 of 20) but rows do not; re-selecting page size restores paging (OI-374)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

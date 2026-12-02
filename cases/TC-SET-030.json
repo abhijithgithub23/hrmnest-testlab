@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-030",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Label for a +09:00 branch (“GMT+9”)",
+  "preconditions": "A row created on the branch while it is on +09:00. The UK branch change and restore before 20:30 IST (midnight at +09:00), after 05:30 IST.\nData: the UK branch → +09:00 at ~10:00 IST (13:30 at +09:00). The TC-SET-024 session, e.g. 04:49 UTC → 04:49 + 9:00 = 01:49 PM GMT+9.",
+  "steps": "1. Branches › the UK branch › “(UTC+09:00) Osaka, Sapporo, Tokyo” › Save.\n2. Read the branch API.\n3. Attendance Status (or Today's Attendance) for the UK branch row.\n4. Restore London.",
+  "expected": "1. “Branch Updated Successfully”.\n2. time_zone +09:00, code GMT+9; time_zone_name recorded (empty expected).\n3. The session in the +09:00 clock (e.g. 01:49 PM GMT+9).\n4. Europe/London again.\nA +09:00 branch shows its clock with “GMT+9”.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The UK branch (QA staff) must change to +09:00 and back between 05:30 and 20:30 IST (same date in both zones, else MON-0050); no step holds the run to that window, and its expected time is a past punch from TC-SET-024 (history data).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

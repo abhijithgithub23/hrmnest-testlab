@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-001",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "Attendance Policy list unchanged",
+  "preconditions": "Admin.\nData: Existing: the existing attendance policy (Strict, its own effective date, Enabled). QA: the IST attendance policy (Strict, Full 100 % / Half 50 %, the IST branch, effective from the day it was set up).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Check that \"Add Attendance Policy\" is visible\n5. Check that \"{data:Attendance policy}\" is visible\n6. Check that \"{data:Attendance policy type}\" is visible\n7. Check that \"{data:Attendance policy 1st date}\" is visible\n8. Check that \"{data:Attendance policy 2nd date}\" is visible\n9. Check that \"Enabled\" is visible",
+  "expected": "1. List loads with no error and no failed API call.\n2. The existing attendance policy – Strict, its effective date, Enabled (as in report §1.9); the IST attendance policy – Strict, the IST branch, its effective date, Enabled. Note the branches of the existing attendance policy (the Admin's branch only or All) and whether the PST branch is free.\nExisting policy unchanged; QA policy listed; branch coverage noted.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

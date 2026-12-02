@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-006",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Each switch saves independently of the others",
+  "preconditions": "Tester's yes. Before ticking Auto: Attendance › Today's Attendance – any open session whose shift already ended (QA or non-QA staff) is closed at once when Auto is saved ON (MON-0038). Run when none are open, or accept that side effect.\nData: Block early ON, Auto ON, Night ON; minutes left at 240 / 120.",
+  "steps": "1. This case needs the tester's yes: it ticks all three switches (night shifts, block early, auto check-out) for the whole organisation for a few seconds and then puts them back; saving auto check-out ON closes at once any open session already past its end, QA or not (MON-0038)\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Enable night shifts\" box\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Tick the \"Check out automatically at shift end\" box\n11. Wait 1 seconds\n12. Click the \"Update\" button\n13. Check that \"Successfully updated\" is visible\n14. Sign in as Admin\n15. Open /app/organization/generalinfo\n16. Wait 8 seconds\n17. Check that the \"Enable night shifts\" box is ticked\n18. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n19. Check that the \"Check out automatically at shift end\" box is ticked\n20. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n21. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n22. Untick the \"Enable night shifts\" box\n23. Wait 1 seconds\n24. Click the \"Update\" button\n25. Check that \"Successfully updated\" is visible\n26. Sign in as Admin\n27. Open /app/organization/generalinfo\n28. Wait 8 seconds\n29. Check that the \"Enable night shifts\" box is unticked\n30. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n31. Check that the \"Check out automatically at shift end\" box is ticked\n32. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n33. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\nFinally:\n34. Sign in as Admin\n35. Open /app/organization/generalinfo\n36. Wait 8 seconds\n37. Tick the \"Enable night shifts\" box\n38. Wait 1 seconds\n39. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n40. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n41. Untick the \"Enable night shifts\" box\n42. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n43. Untick the \"Check out automatically at shift end\" box\n44. Click the \"Update\" button\n45. Check that \"Successfully updated\" is visible\n46. Sign in as Admin\n47. Open /app/organization/generalinfo\n48. Wait 8 seconds\n49. Check that the \"Enable night shifts\" box is unticked\n50. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n51. Check that the \"Check out automatically at shift end\" box is unticked",
+  "expected": "1. “Successfully updated”.\n2. All three ticked; 240 / 120.\n3. “Successfully updated”.\n4. Night OFF; Block early and Auto still ON; minutes 240 / 120 in the UI and the API.\n5. All OFF after reload.\nChanging one switch leaves the others and the minutes exactly as they were.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

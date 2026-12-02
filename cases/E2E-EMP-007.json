@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-007",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Search inside Notice Period / Disabled tabs",
+  "preconditions": "Employees on those tabs\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select Notice Period.\n2. Search a notice-period name + Enter.\n3. Search an Active-only name.\n4. Repeat on Disabled",
+  "expected": "Search applies to the selected tab only; an Active-only name gives \"No data found!\" on the other tabs",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

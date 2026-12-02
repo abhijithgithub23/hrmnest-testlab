@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-05",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Admin marks attendance by upload",
+  "preconditions": "Admin signed in. E1 exists. Past working date D with no punches for E1 (E1's join date ≤ D). File with one row: Date · Employee Name · Employee ID · Check-In · Check-Out for E1 on D, 09:00:00–17:00:00",
+  "steps": "1. Attendance › Attendance Status › Upload Attendance.\n2. Start Date = End Date = D, then Branch = E1's branch (dates first; OI-628).\n3. Upload File = the prepared .csv.\n4. Filter Attendance Status on D for E1.",
+  "expected": "Toast \"File Uploaded Successfully\". Attendance Status for D shows E1 with 09:00 AM / 05:00 PM and Hours 08:00.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

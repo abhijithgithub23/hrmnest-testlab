@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-053",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-07 Complete Profile",
+  "scenario": "Complete Profile page layout",
+  "preconditions": "QA admin with employee record (QA Auto organisation)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Sidebar › Complete Profile.\n2. Read address, title, breadcrumb, tabs.\n3. Try to edit Basic fields and the Employee ID box (do not save).",
+  "expected": "Address /app/completeprofile/editemployee/<own id>; title \"Complete Profile\"; breadcrumb \"Complete Profile > Edit Employee\"; eight tabs (admin edit tabs without Notes); Basic fields disabled except Employee ID (record, OI-026).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

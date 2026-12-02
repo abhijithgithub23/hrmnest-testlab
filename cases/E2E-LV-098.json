@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-098",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Past Days window and admin on behalf",
+  "preconditions": "US3; QA Auto type Past Days ticked n = 3\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. As the Run-as employee pick 5 days back.\n2. Pick 2 days back.\n3. As Admin (on behalf) apply 5 days back.\n4. Untick Past Days; the Run-as employee applies 30 days back.",
+  "expected": "Older dates disabled for the Run-as employee (intended \"Leave can be applied only for the past 3 day(s).\", OI-386); 2 days back accepted; admin beyond the window accepted; unticked → no limit (OI-377)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

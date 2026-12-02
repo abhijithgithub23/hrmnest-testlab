@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-100",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Notice, exit date and disabled employee",
+  "preconditions": "QA Auto employee serving notice with exit date X\nData: needs yes: employee status change / termination of QA employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Apply before X.\n2. Apply after X.\n3. Disable a QA Auto employee; open Apply Leave Admin View.",
+  "expected": "Before X accepted; after X refused \"Leave cannot be applied after your date of exit.\" (intended, OI-389); disabled employee not offered (US13 3.7.10 excluded notice employees — E4)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

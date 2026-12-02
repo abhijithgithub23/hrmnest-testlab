@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-006",
+  "module": "Billing",
+  "feature": "BIL-P-01-M1 Change Plan",
+  "scenario": "Change Plan dialog content, close without change",
+  "preconditions": "Overview open\nData: Read-only\nServers: US3",
+  "steps": "1. Change Plan.\n2. Read all cards.\n3. Close with X.\n4. Re-read Overview.",
+  "expected": "Title Change Plan, X; Basic \"Free\" (Organization Setup, Leave Management, People Management, \"Free upto 10 users\") with Select; Business \"Currently Selected\", \"$ 1 / month\" (Roles and Permissions, Asset Management, Advanced Leave Builder) with − / + counter showing current licences; EnterPrise \"Most Popular\" (Customization) with Contact Us; View Yearly link. X changes nothing (BIL-BR-006, BIL-BR-007 card texts).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

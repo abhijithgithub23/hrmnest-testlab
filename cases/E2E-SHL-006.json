@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-006",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Ex-employee cannot log in",
+  "preconditions": "A QA Auto employee in the QA Auto organisation separated to Ex-Employee (C3), credentials known\nData: needs yes: requires terminating a QA Auto employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Log in with the ex-employee's credentials.",
+  "expected": "Login refused with \"Login Failed — Invalid User Credentials\" (SYS-VR-004); page stays on Login; no session.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

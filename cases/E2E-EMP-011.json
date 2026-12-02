@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-011",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Filter icon presence per environment",
+  "preconditions": "—\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Look for the funnel icon on the toolbar.\n2. Click it",
+  "expected": "Reference US3: icon present, opens panel EMP-P-01-M1. US13 3.7.10 / Production 3.7.9: icon may be absent (only Add Employee) — environment difference (OI-452), not a defect",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

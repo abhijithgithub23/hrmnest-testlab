@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-035",
+  "module": "Business flows across modules",
+  "feature": "Configuration changes ripple",
+  "scenario": "Branch / working-hour reassignment switches policy, thresholds and weekend from the next run",
+  "preconditions": "Your organisation; two QA branches with different attendance policies and weekends\nData: needs yes: branch reassignment; branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Move the Run-as employee to QA branch 2 and working hour \"QA Auto 10-7\".\n2. Punch; midnight on both branches' zones.\n3. Attendance Status; Unapproved; leave types (branch-filtered).",
+  "expected": "H3: branch 2 policy, its thresholds on the new window and its weekend apply; branch-filtered leave types follow.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-config-ripple.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

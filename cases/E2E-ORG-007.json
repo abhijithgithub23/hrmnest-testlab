@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-007",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Update company profile (happy path) and persistence",
+  "preconditions": "QA Auto organisation with all required fields filled\nData: needs yes: organisation-wide setting (restore old values after)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Change Company Name to \"QA Auto Org E2E\", Company Address to \"QA Auto Street 1\", Company Website to \"qa-auto.test\", Country to India.\n2. Click Update.\n3. Reload the page.",
+  "expected": "Toast \"Success — Successfully updated\" (about 1.7 s); after reload all four values are kept; Domain Name unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

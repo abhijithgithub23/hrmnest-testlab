@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-071",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift History",
+  "scenario": "Shift History loads with English week label and navigation",
+  "preconditions": "None.\nData: the current week (the week containing the run day).",
+  "steps": "1. Shifts › Shift History.\n2. Previous week.\n3. Next week twice.",
+  "expected": "1. Loads; the current week's label (day range, month and year) in English digits.\n2. The previous week.\n3. The week after the current week. The admin list may be empty (lists own requests).\nPage loads and navigates.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Shifts › Shift History: the week label and the previous / next week arrows are still not on the new map (only the empty table and the info icon are listed), so no step can move between weeks or read the label.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

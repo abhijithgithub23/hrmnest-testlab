@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-076",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3 Entitlement",
+  "scenario": "Save a period, edit and remove the card",
+  "preconditions": "Wizard step 3\nData: Read-only\nServers: US3",
+  "steps": "1. + Add Entitlement Period; fill; Save.\n2. Read the card.\n3. ✏️; change No.of Leaves; Cancel.\n4. ✏️; Save.\n5. Add Another Entitlement Period; Cancel.\n6. 🗑️ on the card.\n7. ✕ the wizard.",
+  "expected": "Card \"Entitlement 1 · Effective After 0 Day(s) from Date of Joining\" with ✏️ and 🗑️; Add Another Entitlement Period appears. ✏️ reopens with saved values; Cancel keeps them. 🗑️ removes the card (behaviour to be completed, OI-201: record). Nothing in the list (type is created only at Submit).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

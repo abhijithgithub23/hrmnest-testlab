@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-004",
+  "module": "Organization › Attendance Policy",
+  "feature": "Branch exclusivity",
+  "scenario": "Used branches greyed out",
+  "preconditions": "Branch already in a policy\nData: -",
+  "steps": "1. Open Branch dropdown",
+  "expected": "Assigned branches not selectable; one policy per branch",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

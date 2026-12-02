@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-038",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – locale",
+  "scenario": "English digits after opening Holiday Policy and Shift Calendar",
+  "preconditions": "Language English.\nData: None.",
+  "steps": "1. Open Organization › Holiday Policy (no reload).\n2. Open Shifts › Shift Calendar.\n3. Open Shifts › Rotation Patterns (no reload); open the Generate Rota tab.",
+  "expected": "1. Holiday dates in English digits.\n2. Weekday headers, dates and shift times in English digits.\n3. Still English digits; From and To still prefilled (tomorrow; +27 days).\nNo switch to the Arabic locale after the Holidays and Calendar pages.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Rotation Patterns (deferred by the tester): the case moves to Shifts › Rotation Patterns › Generate Rota (US3 only; not on the new US13 map, where /app/shifts/rotation opens Allocation).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

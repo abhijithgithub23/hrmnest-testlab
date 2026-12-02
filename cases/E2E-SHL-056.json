@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-056",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-08 View Profile",
+  "scenario": "View Profile and Preferences tab",
+  "preconditions": "Any user with employee record\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Avatar › View Profile.\n2. Record address and tabs (OI-027).\n3. Open Preferences.",
+  "expected": "Own record opens; Preferences tab shows Contract hours and Maximum contract hours.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

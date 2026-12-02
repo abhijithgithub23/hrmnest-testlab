@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-074",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W2 Levels of Approval",
+  "scenario": "Approval routing with levels on and off",
+  "preconditions": "The Run-as employee has a Reporting Manager\nData: needs yes: 2 new leave types + applications\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-074A\" levels on and \"LP-074B\" levels off.\n2. The Run-as employee applies 1 day of each.\n3. Check Leave Status as Reporting Manager and as HR.",
+  "expected": "On: request goes to Supervisor (= Reporting Manager) and HR. Off and the order of levels: to be completed (OI-279): record routing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

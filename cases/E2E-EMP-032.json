@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-032",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Row with blank Employee ID refused, others imported",
+  "preconditions": "File: 1 valid row + 1 row with empty Employee ID\nData: needs yes: creating employees\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload.\n2. Read result and error list",
+  "expected": "Records Added 1, Error Records 1; error row reason \"Employee id is required\"; valid row created; no ID generated for the refused row",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

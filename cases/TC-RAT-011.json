@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-011",
+  "module": "Regression – attendance",
+  "feature": "Today's Attendance",
+  "scenario": "'Total Checked In' equals the number of people with a check-in today",
+  "preconditions": "At least two employees checked in today.\nData: Example from an earlier run: the Hours-policy employee and the Admin's employee record checked in → 2.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Click the \"Check In\" button\n5. Check that \"You have successfully checked in\" is visible\n6. Sign in as Employee\n7. Open /app/attendance/checkin\n8. Wait 8 seconds\n9. Click the \"Check In\" button\n10. Check that \"You have successfully checked in\" is visible\n11. Sign in as Admin\n12. Open /app/attendance/today\n13. Wait 8 seconds\n14. Remember the number in the \"Total Checked In\" card as \"counter\"\n15. Remember the number of rows with \":\" as \"people\"\n16. Check that \"{counter}\" is at least \"2\"\n17. Check that \"{counter}\" equals \"{people}\"\nFinally:\n18. Sign in as Employee\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible\n23. Sign in as Admin\n24. Open /app/attendance/checkin\n25. Wait 8 seconds\n26. Click the \"Check Out\" button\n27. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Page loads.\n2. Count recorded (a person with several sessions counts once).\n3. Counter = the count from step 2.\nCounter = distinct employees checked in today.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-030",
+  "module": "Shifts",
+  "feature": "SHF-P-03-M1 Add/Remove Staff",
+  "scenario": "Second shift the same day only with an 8-hour gap",
+  "preconditions": "The Run-as employee allocated 00:00–06:00 on D; QA shifts 14:00–18:00 and 10:00–14:00\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Allocate 14:00 shift on D → Add Staff.\n2. Allocate 10:00 shift on D → Add Staff.",
+  "expected": "8 h gap (14:00): offered. 4 h gap (10:00): withheld.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

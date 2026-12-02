@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-090",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Maximum per application",
+  "preconditions": "US3; QA Auto type max 5\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 6 days.\n2. Apply 5.",
+  "expected": "6 refused \"leave count exceeded maximum limit of 5\" (intended \"Maximum 5 day(s) per application.\"); 5 accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

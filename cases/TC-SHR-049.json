@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-049",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – allocation",
+  "scenario": "Over-allocating spots is allowed with no warning",
+  "preconditions": "Create shift 'QA Reg One-Spot' (QARS) 10:00–11:00, Branch = the IST branch, 1 spot on Thursday only, valid from the Fixed employee allocated day (a Thursday) to 7 days later (T).\nData: QARS on T; the Fixed employee, then the Variable employee. 10:00–11:00 on the IST branch = 10:00–11:00 IST.",
+  "steps": "1. Allocate QARS on T to the Fixed employee.\n2. Allocate QARS on T to the Variable employee (if 'Allocation for this date already exists', Edit the row › Add Staff).\n3. Read the Allocation list row.",
+  "expected": "1. 'Allocation Added Successfully' + Fixed-staff warning naming the Fixed employee's ID.\n2. Saved ('Allocation Added/Updated Successfully'); no spots warning.\n3. Filled 2 against 1 spot; both staff listed.\nOver-allocation saves without a spots warning (Q-37).",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Control not on the new map: after the first allocation the Allocate page refuses a second one for the same shift and date (\"Allocation for this date already exists\"), so the second employee must be added through the allocation row's Edit › Add Staff panel on Shifts › Allocation; the new map shows only Allocate / Auto Allocate and the row icon (lucide-triangle-alert), not that Edit panel.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

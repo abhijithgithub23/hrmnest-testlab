@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-012",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Time Machine shows progress, correct text and state (D-18, ADO 9965)",
+  "preconditions": "Data: needs yes: time travel\nServers: US3\nSource: D-18 (ADO 9965)\nStatus when written: Raised 9965",
+  "steps": "1. Start/stop a travel\n2. Watch UI",
+  "expected": "Progress, correct text and state",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-004",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Full-day leave day shows 0 with leave styling",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-TS-13",
+  "steps": "1. Read leave day in the week view",
+  "expected": "0 with leave styling; record after cancel",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-002",
+  "module": "Organization › Roles and Permissions",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Role permission drawer has a Shift Allocation group",
+  "preconditions": "Admin; Settings › Roles (B14)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open a role's permission drawer.\n2. Look for Shift groups.",
+  "expected": "Intended: a Shift Allocation group exists. Currently only Shift Policy (View/Edit/Delete/Add) — record (E2-SHF-01).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

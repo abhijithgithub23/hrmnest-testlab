@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-058",
+  "module": "Reports",
+  "feature": "AST-P-04 Asset Report",
+  "scenario": "Download Report",
+  "preconditions": "Asset Report open\nData: needs yes: file download\nServers: US13, US3",
+  "steps": "1. Download Report.\n2. Open file.",
+  "expected": "File downloaded; rows and columns equal the on-screen table (visible columns); record format (OI-510)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-067",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-06 Departments",
+  "scenario": "Add Department empty and duplicate name",
+  "preconditions": "\"QA Auto Dept A\" exists\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add empty.\n2. Add \"QA Auto Dept A\" again.",
+  "expected": "Step 1: Department and Description outlined red, Code not, nothing sent (ORG-BR-029). Step 2: intended error message, no duplicate (ORG-BR-028; current behaviour OI-133 — record).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

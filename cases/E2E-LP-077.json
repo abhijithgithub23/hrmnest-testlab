@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-077",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3 Entitlement",
+  "scenario": "At most 20 entitlement periods",
+  "preconditions": "Wizard step 3\nData: Read-only\nServers: US3",
+  "steps": "1. Save 20 periods with Effective After 0,1,…,19 Year(s).\n2. Add Another Entitlement Period for the 21st.\n3. ✕.",
+  "expected": "21st refused with a message (text unknown, OI-236): record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

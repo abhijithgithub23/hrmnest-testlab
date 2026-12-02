@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-004",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09 Leave Policy",
+  "scenario": "System-generated Casual Leave and Sick Leave",
+  "preconditions": "Organisation created by the system seed\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Search \"Casual Leave\", Enter.\n2. Search \"Sick Leave\", Enter.\n3. As the Run-as employee open Leave › Leave Balance.",
+  "expected": "Both rows listed; Total No Of Leaves 12 each; descriptions \"Casual Leave(System Generated)\" and \"Sick Leave(System Generated)\". Both types appear on the Run-as employee's Leave Balance (seeded Casual Leave has no Branch yet reaches employees, OI-277).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

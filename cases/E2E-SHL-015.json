@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-015",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T2 Forgot password view",
+  "scenario": "Forgot password view opens and cancels — never submitted",
+  "preconditions": "Logged out\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Forgot password?.\n2. Read the form.\n3. Type \"qa.auto@example.invalid\" in Email.\n4. Click Cancel (never Reset).",
+  "expected": "Form shows Email (placeholder \"Enter your email\"), Cancel, Reset; address stays /app/. Cancel returns to the login form. Reset is visible and enabled but is not clicked (standing rule: no password-reset e-mails).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

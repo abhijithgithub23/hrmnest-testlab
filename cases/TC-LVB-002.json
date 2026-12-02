@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVB-002",
+  "module": "Hours leave – effect on balance",
+  "feature": "Pending and reject",
+  "scenario": "Rejecting a pending hours leave gives the hours back",
+  "preconditions": "TC-LVB-001 done: the Fixed employee day W 0.25 h Pending; Balance 40 / 0.25 / 39.75.\nData: the Fixed employee, the IST hours leave type, day W 0.25 h; reject reason \"QA reject\".",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"17/12/2026\" in the \"Start Date\" field\n7. Pick the date \"17/12/2026\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Enter \"0.25\" in the \"Leave empty for the whole shift\" field\n10. Press Tab\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves\" field shows \"0.25\"\n13. Check that the \"Remaining Leave (hours)\" field shows \"39.75\"\n14. Enter \"QA LVB-002 reject test {random}\" in the \"Reason\" field\n15. Click the \"Submit\" button\n16. Check that \"Leave submitted\" is visible\n17. Wait 5 seconds\n18. Sign in as Admin\n19. Open /app/leave/leavestatus\n20. Wait 8 seconds\n21. Click the \"Switch to Admin View\" button\n22. Wait 3 seconds\n23. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n24. Press Enter\n25. Wait 5 seconds\n26. Click the \"Thu Dec 17 2026\" text\n27. Wait 3 seconds\n28. Check that \"Review Leave Request\" is visible\n29. Check that \"QA LVB-002 reject test\" is visible\n30. Click the \"Reject\" button\n31. Wait 2 seconds\n32. Enter \"QA reject\" in the \"Enter Reason For Rejection\" field\n33. Click the \"Reject\" button\n34. Check that \"Leave Rejected Successfully\" is visible\n35. Wait 5 seconds\n36. Open /app/leave/leavebalance\n37. Wait 8 seconds\n38. Click the \"Switch to Admin View\" button\n39. Wait 3 seconds\n40. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n41. Wait 5 seconds\n42. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\n43. Sign in as \"{data:Fixed employee}\"\n44. Open /app/leave/leavestatus\n45. Wait 8 seconds\n46. Check that the row with \"Thu Dec 17 2026\" shows \"Rejected\"\n47. Open /app/leave/leavebalance\n48. Wait 8 seconds\n49. Check that the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" shows \"40\"\n50. Open /app/leave/applyleave\n51. Wait 8 seconds\n52. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n53. Wait 3 seconds\n54. Check that the \"Available Leave (hours)\" field shows \"40\"\n55. Finally:\n56. Sign in as Admin\n57. Open /app/leave/leavestatus\n58. Wait 8 seconds\n59. Click the \"Switch to Admin View\" button\n60. Wait 3 seconds\n61. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n62. Press Enter\n63. Wait 5 seconds\n64. Check that \"Thu Dec 17 2026\" is not visible",
+  "expected": "1. Review panel shows dates and reason (the amount is not shown: MON-0029).\n2. Rejection toast (record exact text); status Rejected.\n3. 40 / 0 / 40.\n4. Row Rejected; Applied 0, Balance 40; \"Available Leave (hours)\" 40.\nAfter rejection the hours return: 40 / 0 / 40 everywhere.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

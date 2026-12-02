@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-027",
+  "module": "Timesheets and attendance reports",
+  "feature": "Projects",
+  "scenario": "Timesheets › Projects page loads",
+  "preconditions": "Admin logged in.\nData: your organisation, existing projects (IDs start with the organisation's project ID prefix).",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/projects\n3. Wait 8 seconds\n4. Check that \"Project ID\" is visible\n5. Check that \"Project Name\" is visible\n6. Check that \"Employee Count\" is visible\n7. Check that \"Start Date\" is visible\n8. Check that \"End Date\" is visible\n9. Check that \"{data:Project ID prefix}\" is visible\n10. Check that \"Something went wrong\" is not visible",
+  "expected": "1. Columns Project ID (project ID prefix + number), Name, Employee Count, Start, End, Status; no error text; no failed /v4/ call.\nProjects page loads with its columns and no error.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

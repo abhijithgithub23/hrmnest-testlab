@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LP-006",
+  "module": "Organization › Leave Policy",
+  "feature": "View",
+  "scenario": "View a type shows configuration",
+  "preconditions": "Type exists\nData: -",
+  "steps": "1. Open view modal",
+  "expected": "Basic Information shown; Entitlement view shows only 'Effective After' summary (testability gap)",
+  "priority": "P2",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

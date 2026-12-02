@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-007",
+  "module": "Leave",
+  "feature": "Apply",
+  "scenario": "Overlapping / duplicate dates",
+  "preconditions": "Existing leave on date\nData: Same date",
+  "steps": "1. Submit",
+  "expected": "Blocked with 'leave already applied on the date' (applied_leave)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

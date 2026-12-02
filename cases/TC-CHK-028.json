@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-028",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Auto check-out",
+  "scenario": "Shift end + grace falls after branch midnight (day shift, Night OFF)",
+  "preconditions": "Run A: Night OFF, Auto ON, grace 60, Block early OFF. Run B (next PST day): Night ON, otherwise the same. The PST employee own hours 22:30–23:15 PST. No other test depends on grace that day.\nData: the PST employee, the PST branch (UTC−08:00). Check-in 22:31 PST = 12:01 IST; end 23:15 PST = 12:45 IST; PST midnight = 13:30 IST; end + grace 00:15 PST = 13:45 IST; job ≈ 13:46 IST.",
+  "steps": "1. Admin: General Info › Night shifts OFF, Check out automatically ON, grace 60 › Update.\n2. Employee at 22:31 PST (12:01 IST): press Check In; leave the widget open.\n3. At 23:59 PST (13:29 IST): Employee reads the widget; Admin reads Today's Attendance.\n4. At 00:02 PST (13:32 IST): Employee reads the widget without reload; Admin reads Today's Attendance.\n5. At 00:17 PST (13:47 IST): both read again.\n6. Admin: API for D; Attendance Status D; Leave Status › Admin View › Unapproved for D.\n7. Run B: next PST day, Night shifts ON; repeat steps 2–6.",
+  "expected": "1. “Successfully updated”.\n2. “You have successfully checked in”.\n3. Still Active (shift ended 23:15 but the grace runs to 00:15).\n4. Undefined: record whether the midnight close ended the session as forgotten (“Your shift that started … was closed without a check-out. HR will review it.”, header D+1, hours 0 per CL-19 (I-P)) or the day is held until end + grace; ref CL-14 (A-H).\n5. If held: auto check-out by ≈ 00:16 PST, stamp 23:15 PST, “· Auto”, 44 min.\n6. Exactly one close; row on D, nothing on D+1; hours 2640 s if auto, 0 if forgotten; one full-day Unapproved for D.\n7. Record whether Night ON changes the result (H §3 calls the grace “overnight grace”).\nOne consistent close for D; the result with Night OFF and ON is recorded for the ruling.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Two day closes of a DAY shift whose end + grace falls after midnight (Run A Night OFF, Run B Night ON). One branch gives one midnight per case, and the only catalog employee on such hours is the PST employee (22:30–23:15, PST branch, not the Run-as employee, so she cannot be moved to a second branch); no other catalog employee has a day shift ending near midnight (the Fixed and BKK hours are overnight, the UK day hours end at 14:50). Run A alone could run by the branch method if the tester split",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

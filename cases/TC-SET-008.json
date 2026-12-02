@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-008",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Untouched default minutes are what gets stored",
+  "preconditions": "A tenant whose shift minutes were never saved since the release (not your organisation, not the second organisation used before) – tester to choose; tester's yes for the switch.\nData: Block early ON only; minutes untouched (shown 240 / 120).",
+  "steps": "1. Organization › General Info: tick “Don't allow check-in earlier…” only; do not touch the minutes.\n2. Update.\n3. Reload.\n4. Read the organization API.\n5. Untick; Update.",
+  "expected": "1. Fields show 240 and 120.\n2. “Successfully updated”.\n3. Box ticked; 240 / 120.\n4. Block early true; early 120, grace 240 (same as shown before the save).\n5. “Successfully updated”; OFF; 240 / 120 kept as stored values.\nThe stored minutes equal the defaults shown on the form.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs a second organisation whose shift minutes were never saved, chosen by the tester; the run works only in the tester's own organisation.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

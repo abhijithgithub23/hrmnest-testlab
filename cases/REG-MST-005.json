@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-MST-005",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Org – Departments / Designations / Job Types",
+  "scenario": "Job-type change popup on an employee",
+  "preconditions": "Data: QA writes\nSource: CL §1.1 Job Type",
+  "steps": "1. Change a QA employee's job type\n2. Read popup\n3. Cancel\n4. Repeat and confirm",
+  "expected": "Popup shown; Cancel keeps old type; confirm saves new",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/10-org-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

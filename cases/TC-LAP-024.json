@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-024",
+  "module": "Approved leave – status and effects",
+  "feature": "Reports",
+  "scenario": "Attendance and leave reports on approved leave days",
+  "preconditions": "TC-LAP-020 (the PST employee, day K full day), TC-LAP-022 (the Variable employee, day L full day) and TC-LAP-021 (the Variable employee, day P, 1 h leave + 1 h worked) closed.\nData: the month that holds days K, L and P; branches the IST branch and the PST branch.",
+  "steps": "1. Reports › Attendance Report › Daily for L and P (the Variable employee) and K (the PST employee).\n2. Monthly, that month, the Variable employee and the PST employee.\n3. Summary, that month, same staff.\n4. Reports › Leave Report › Employee Leave Applied, that month.",
+  "expected": "1. L and K: leave (or Off), not Unavailable/absent; P: 03:00 PM → 04:00 PM, 01:00.\n2. K and L counted as leave, not absent; “No. of Days on Leave” may show the absent count instead (MON-0026): record; P 01:00 counted.\n3. Total hours equal the Monthly totals for each employee.\n4. The IST days leave type applied includes L (1); “<IST hours leave type name> (hours)” includes P 1 h (2 dp); the PST employee's days policy includes K (1).\nLeave days count as leave, worked hours are kept, and the Leave Report equals the approved amounts.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It reads one month's Daily, Monthly, Summary and Leave Report figures for the closed leave days of TC-LAP-020 (PST day K, manual), TC-LAP-021 and TC-LAP-022; the last two now clean up their own leaves at the end, so the days to report on exist only across those runs, not inside one case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

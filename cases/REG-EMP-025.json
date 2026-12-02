@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-025",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Separation form marks Reason and Termination Date mandatory (D-65)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-65\nStatus when written: Ready",
+  "steps": "1. Complete Profile → Separation\n2. Inspect",
+  "expected": "Both marked * and enforced",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

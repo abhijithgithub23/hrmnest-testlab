@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-122",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Leave Status panel columns",
+  "preconditions": "Report open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the Leave Status panel columns.",
+  "expected": "Employee ID, Employee Name, Department, Branch, Leave Type, From, To, Days, Person Responsible, PR Status, Supervisor Status, Admin Status; no HR status column",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

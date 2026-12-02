@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-056",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Auto allocation",
+  "scenario": "Auto-allocate with Fixed staff in the pool",
+  "preconditions": "Pool = IST branch staff only (the IST morning shift on the IST branch). Both employees free on a chosen day F. Tester yes.\nData: the IST morning shift on F, 2 spots; the Fixed employee (Fixed), the Variable employee (Variable).",
+  "steps": "1. Shifts › Allocation › Auto Allocate: the IST morning shift, F–F; Preview.\n2. Read who is in the preview.\n3. Confirm.\n4. Read the toasts.\n5. Shift Calendar F.\n6. Delete the created allocation(s).",
+  "expected": "1. Preview shown.\n2. Record whether the Fixed employee is included. Handover: Fixed staff follow own hours; undefined whether auto-allocation should skip them: record; ruling CL-23.\n3. Success toast.\n4. If the Fixed employee is included: 'Warning: … roster: <the Fixed employee's ID>'; if only the Variable employee: no warning.\n5. Rows shown for the picked staff.\n6. 'Allocation deleted successfully'.\nPool behaviour recorded; Fixed staff never allocated silently (warning shown).",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift for all eligible staff (also non-QA), which no step can take out again; the pool result is for ruling CL-23.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

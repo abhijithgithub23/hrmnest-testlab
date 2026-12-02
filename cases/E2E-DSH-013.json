@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-013",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Employees Directory content and visibility",
+  "preconditions": "QA Auto organisation incl. a notice-period and a disabled QA employee (if present); the Run-as employee for Employee view\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Admin: read columns, compare rows with Active Employee.\n2. Check an employee without phone.\n3. The Run-as employee: read the directory.\n4. Try paging / search / sorting (OI-040).",
+  "expected": "Columns Employee ID, Name, Email, Phone; every employee listed incl. notice-period and disabled (DSH-BR-005; whether disabled should be listed OI-037 — record); empty phone shows \"-\"; no \"undefined undefined undefined\" names; Employee sees every colleague's e-mail and phone (DSH-BR-004, DEP-014).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

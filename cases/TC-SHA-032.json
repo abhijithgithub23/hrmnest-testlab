@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-032",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Shift start date cannot be in the past",
+  "preconditions": "None.\nData: Today = the run day (D).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 3 seconds\n6. Check that \"Add Shift\" is visible\n7. Check that the date \"{today-1}\" cannot be picked in the \"Start Date\" field\n8. Press Escape\n9. Check that the date \"{today}\" can be picked in the \"Start Date\" field\n10. Press Escape\n11. Click the \"Cancel\" button\n12. Wait 2 seconds\n13. Check that \"Shift Added Successfully\" is not visible",
+  "expected": "1. Days before today disabled; today is the earliest.\nNo past start date can be chosen.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

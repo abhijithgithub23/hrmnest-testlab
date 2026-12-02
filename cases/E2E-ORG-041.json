@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-041",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Node card content matches the employee record",
+  "preconditions": "QA employee \"qa auto card one\" (lower case) with Designation, Department, Branch, Job Type\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Find the card.\n2. Compare with the employee record.\n3. Click the card.",
+  "expected": "Header = Designation; photo placeholder; Name capitalised (\"Qa Auto Card One\"); Employee ID with badge icon; Department; Branch with pin icon; Job Type. No \"Undefined Undefined\". Clicking does nothing (no expand).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

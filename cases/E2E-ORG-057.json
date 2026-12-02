@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-057",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Format editable while the job type is in use",
+  "preconditions": "\"QA Auto JT A\" has 2 employees\nData: needs yes: creating an employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Edit; change Format 001 → 100; Update.\n2. Add the next employee.",
+  "expected": "Format can be changed and saved (observed); record the next ID issued (whether intended: OI-127).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-058",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Overlapping shifts on one day for a Variable employee",
+  "preconditions": "The case creates two QA test shifts on the IST branch (09:00–11:00 and 10:00–12:00, spots every day) and gives the Variable employee the 09:00–11:00 one on D+35.\nData: 09:00–11:00 + 10:00–12:00 on D+35. Overlap = 11:00 − 10:00 = 1 h.",
+  "steps": "1. This case needs the tester's yes: it puts a test shift on the Variable employee's roster for one day (5 weeks ahead) and takes it off again at the end\n2. Sign in as Admin\n3. Open /app/organization/shiftpolicy\n4. Wait 8 seconds\n5. Click the \"Create Shift\" button\n6. Wait 2 seconds\n7. Enter \"QVA{random}\" in the \"Shift Code\" field\n8. Enter \"QA VarOverA {random}\" in the \"Shift Name\" field\n9. Pick the date \"{today}\" in the \"Start Date\" field\n10. Pick the date \"{today+40}\" in the \"End Date\" field\n11. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n12. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"2\" spots on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Open /app/organization/shiftpolicy\n22. Wait 8 seconds\n23. Click the \"Create Shift\" button\n24. Wait 2 seconds\n25. Enter \"QVB{random}\" in the \"Shift Code\" field\n26. Enter \"QA VarOverB {random}\" in the \"Shift Name\" field\n27. Pick the date \"{today}\" in the \"Start Date\" field\n28. Pick the date \"{today+40}\" in the \"End Date\" field\n29. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n30. Pick the time \"12:00\" in the 2nd \"Pick a Time\" field\n31. Choose \"{data:IST branch}\" in the \"Branch\" field\n32. Choose \"Paid\" in the \"Select Compensation\" field\n33. Add \"2\" spots on \"Monday\" and copy them to every day\n34. Click the \"Add\" button\n35. Wait 3 seconds\n36. Check that the last message contains \"Shift Added Successfully\"\n37. Press Escape\n38. Wait 2 seconds\n39. Allocate the \"QA VarOverA {random}\" shift to \"{data:Variable employee}\" on \"{today+35}\"\n40. Check that the last message contains \"Allocation Added Successfully\"\n41. Check that \"{data:Variable employee}\" is not offered for the \"QA VarOverB {random}\" shift on \"{today+35}\"\nFinally:\n42. Open /app/shifts/allocation\n43. Wait 8 seconds\n44. Click the last icon in the row with \"QA VarOverA {random}\"\n45. Wait 2 seconds\n46. Click the \"Yes\" button\n47. Wait 3 seconds\n48. Open /app/organization/shiftpolicy\n49. Wait 8 seconds\n50. Enter \"QA VarOverA {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Wait 3 seconds\n53. Click the 2nd icon in the row with \"QA VarOverA {random}\"\n54. Wait 2 seconds\n55. Click the \"Yes\" button\n56. Wait 3 seconds\n57. Open /app/organization/shiftpolicy\n58. Wait 8 seconds\n59. Enter \"QA VarOverB {random}\" in the \"Search by Name and Press Enter\" field\n60. Press Enter\n61. Wait 3 seconds\n62. Click the 2nd icon in the row with \"QA VarOverB {random}\"\n63. Wait 2 seconds\n64. Click the \"Yes\" button\n65. Wait 3 seconds",
+  "expected": "1. 'Allocation Added Successfully'.\n2. List loads.\n3. Not offered or refused (overlap 1 h).\nOverlap prevented.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

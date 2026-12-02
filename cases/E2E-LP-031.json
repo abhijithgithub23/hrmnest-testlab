@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-031",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Change Criteria keeps the selections",
+  "preconditions": "A generated ledger\nData: Read-only\nServers: US3",
+  "steps": "1. Change Criteria.\n2. Check fields.\n3. Change End Date.\n4. Generate.",
+  "expected": "Criteria dialog reopens with the previous Leave Type, Employee and dates; regenerated statement reflects the new range.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

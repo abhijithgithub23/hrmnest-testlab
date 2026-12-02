@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-111",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Weekends counted only when leave is longer than N",
+  "preconditions": "Branch Weekend Policy (ORG-P-10) Sat–Sun\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-111\": Weekends Count after\n2. \n3. The Run-as employee applies Fri–Mon (4 days).\n4. Applies Fri–Sun (3 days).\n5. Repeat with Don't Count and with N blank.",
+  "expected": "4-day leave charges 4 (weekend counted, > 3); 3-day leave charges 1 (not counted). Don't Count → weekends never charged. N blank: record (observed not counted, OI-267).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

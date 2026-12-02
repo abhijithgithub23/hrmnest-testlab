@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-017",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Shift code and name limited to 50 characters",
+  "preconditions": "None.\nData: 51-character code and name starting 'QA'; then a 50-character QA code with other fields as the IST morning shift (09:00–11:00, the IST branch, 1 spot Mon).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QAABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVW\" in the \"Shift Code\" field\n7. Enter \"QA Name ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQ\" in the \"Shift Name\" field\n8. Remember the \"Shift Code\" field as \"typedCode\"\n9. Remember the \"Shift Name\" field as \"typedName\"\n10. Check that \"{typedCode}\" equals \"QAABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUV\"\n11. Check that \"{typedName}\" equals \"QA Name ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOP\"\n12. Press Escape\n13. Wait 2 seconds\n14. Open /app/organization/shiftpolicy\n15. Wait 8 seconds\n16. Click the \"Create Shift\" button\n17. Wait 2 seconds\n18. Enter \"QF{random}ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR\" in the \"Shift Code\" field\n19. Enter \"QA Fifty {random} ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJ\" in the \"Shift Name\" field\n20. Pick the date \"{today}\" in the \"Start Date\" field\n21. Pick the date \"{today+10}\" in the \"End Date\" field\n22. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n23. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n24. Choose \"{data:IST branch}\" in the \"Branch\" field\n25. Choose \"Paid\" in the \"Select Compensation\" field\n26. Add \"1\" spot on \"Monday\" and copy them to every day\n27. Click the \"Add\" button\n28. Wait 3 seconds\n29. Check that the last message contains \"Shift Added Successfully\"\n30. Press Escape\n31. Wait 2 seconds\n32. Enter \"QA Fifty {random}\" in the \"Search by Name and Press Enter\" field\n33. Press Enter\n34. Wait 3 seconds\n35. Check that \"Shift Code\" of the row with \"QA Fifty {random}\" shows \"QF{random}ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR\"\n36. Check that the row with \"QA Fifty {random}\" shows \"QA Fifty {random} ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJ\"\n37. Click the 1st icon in the row with \"QA Fifty {random}\"\n38. Wait 2 seconds\n39. Check that the \"Shift Code\" field shows \"QF{random}ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQR\"\n40. Check that the \"Shift Name\" field shows \"QA Fifty {random} ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJ\"\n41. Press Escape\nFinally:\n42. Open /app/organization/shiftpolicy\n43. Wait 8 seconds\n44. Enter \"QA Fifty {random}\" in the \"Search by Name and Press Enter\" field\n45. Press Enter\n46. Wait 3 seconds\n47. Click the 2nd icon in the row with \"QA Fifty {random}\"\n48. Wait 2 seconds\n49. Click the \"Yes\" button\n50. Wait 3 seconds",
+  "expected": "1. Input stops at 50 characters in each.\n2. 'Shift Added Successfully'.\n3. All 50 characters shown, not cut, in list and Edit.\n50 characters accepted and stored in full; 51st not accepted.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

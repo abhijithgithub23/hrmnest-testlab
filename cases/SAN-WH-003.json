@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WH-003",
+  "module": "Organization › Working hours",
+  "feature": "Validation",
+  "scenario": "End earlier than Start",
+  "preconditions": "Admin\nData: 18:00 - 09:00",
+  "steps": "1. Add with End < Start",
+  "expected": "Expected reject or overnight handling (RCN); record actual",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

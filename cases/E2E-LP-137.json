@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-137",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Joining Month and Policy Month; anniversary year",
+  "preconditions": "Two employees with different DOJ months\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Yearly Day 1 Month Joining Month, reset same.\n2. Yearly Month Policy Month (Validity From March).\n3. Ledgers.",
+  "expected": "Joining Month: each employee in own joining month (own anniversary year with matching reset). Policy Month: March for all.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-082",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Accrual frequencies reshape Day and Month",
+  "preconditions": "Period form open\nData: Read-only\nServers: US3",
+  "steps": "1. Open Accrual*; choose each of the 10 values in turn.\n2. Open Day* and Month* each time.",
+  "expected": "10 values: Yearly, One Time, Monthly, Half Yearly, Triannually, Quarterly, Bi-Monthly, Semi-Monthly, Bi-Weekly, Weekly. Day: 35 values (1–31, Last Day, Joining Date, Policy Date, Birth Date) for Yearly, One Time, Half Yearly, Triannually, Quarterly, Bi-Monthly, Monthly; 15 pairs (1 & 16 … 15 & Last) for Semi-Monthly; 7 weekdays for Bi-Weekly / Weekly (no start-week field). Month: Yearly / One Time 15 (12 months + Joining / Policy / Birth Month); Half Yearly 9; Triannually 7; Quarterly 6; Bi-Monthly 5; hidden for Monthly, Semi-Monthly, Bi-Weekly, Weekly.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

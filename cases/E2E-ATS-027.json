@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-027",
+  "module": "ATS",
+  "feature": "ATS-P-03 Applicants",
+  "scenario": "Employee role has no ATS access",
+  "preconditions": "A QA Employee-role login (no ATS permissions)\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Sign in as the QA employee.\n2. Check the menu.\n3. Open /app/ATS/jobs, /app/ATS/atspolicy and /app/ATS/applicants by URL.",
+  "expected": "No ATS menu. Each URL is refused or empty, and no ATS data is shown (DEP-398; role details OI-536).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

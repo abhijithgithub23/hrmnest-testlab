@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-026",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Shift wall-clock times across the BST change (26-Mar vs 29-Mar-2027)",
+  "preconditions": "The UK branch on Europe/London. The Run-as employee (Variable, on the UK branch; tester OK). Shift dates are in 2027, so no current roster is affected.\nData: New shift “QA BST” (QABST) 09:00–17:00, break 60, Paid, the UK branch, 01/03/2027–30/04/2027, 1 spot each day. Fri 26-Mar-2027 09:00 GMT = 09:00 UTC = 14:30 IST; Mon 29-Mar-2027 09:00 BST = 08:00 UTC = 13:30 IST.",
+  "steps": "1. Organization › Shifts › Add Shift QA BST; Save.\n2. Shifts › Allocation › Allocate QA BST to the Run-as employee on 26-Mar-2027.\n3. Allocate QA BST to the Run-as employee on 29-Mar-2027.\n4. Shifts › Shift Calendar, weeks of 21-Mar and 28-Mar-2027.\n5. Read start_time of both allocated days in the allocation API.",
+  "expected": "1. “Shift Added Successfully”; Spots 7 per week.\n2. “Allocation Added Successfully”.\n3. “Allocation Added Successfully”.\n4. Both days read 09:00 AM – 05:00 PM; 29-Mar is not shown as 10:00–18:00.\n5. 26-Mar = 09:00 UTC, 29-Mar = 08:00 UTC (1 h earlier). The same UTC on both days = the shift runs at 10:00 BST: record; CL-21.\nShift wall-clock times stay the same across the BST change.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its allocations are on 26-Mar and 29-Mar-2027, beyond the about-6-weeks reach of Manual Allocation, and it allocates the Run-as employee on those dates; the Shift Calendar weeks of March 2027 are equally out of reach.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

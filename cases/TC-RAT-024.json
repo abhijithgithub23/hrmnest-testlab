@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-024",
+  "module": "Regression – attendance",
+  "feature": "Day close",
+  "scenario": "Day close of a normal full day: checked_in, hours kept, no overtime written",
+  "preconditions": "G-1. revuu reva has no other punches on D (plan: Tue 1 Dec; shares the run with TC-RAP-018).\nData: revuu reva, bjkbjk. Check in 17:40 IST, out 19:10 IST = 13:10–14:40 branch = 90 min = 5400 s (fkdnk = 4620 s). Close at 04:30 IST D+1.",
+  "steps": "1. Move the Employee to the \"{data:BKK branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Check that \"No attendance records found for today\" is visible\n6. Set the \"{data:BKK branch}\" branch time to \"22:50\"\n7. Sign in as Employee\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Wait 30 minutes\n13. Sign in as Employee\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check Out\" button\n17. Check that \"You have successfully checked out\" is visible\n18. Wait until the \"{data:BKK branch}\" branch time is \"00:15\"\n19. Wait 3 minutes\n20. Sign in as Admin\n21. Open /app/attendance/status\n22. Wait 8 seconds\n23. Pick the date \"{today}\" in the \"From\" field\n24. Pick the date \"{today}\" in the \"To\" field\n25. Click the \"Select\" text\n26. Click the \"{data:Run-as employee name}\" option\n27. Click the \"Filter\" button\n28. Wait 5 seconds\n29. Check that the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" has \"status\" \"checked_in\"\n30. Check that the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" does not have \"auto_checkout\" \"true\"\n31. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"hours\" as \"hours (about 1800)\"\n32. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"attendance_list\" as \"pairs (1 expected)\"\n33. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"overtime\" as \"overtime (none expected, checklist 5.9)\"\n34. Sign in as Admin\n35. Open /app/leave/leavestatus\n36. Wait 8 seconds\n37. Click the \"Switch to Admin View\" button\n38. Wait 3 seconds\n39. Show the \"Unapproved\" leaves in Leave Status\n40. Wait 3 seconds\n41. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n42. Press Enter\n43. Wait 5 seconds\n44. Check that \"{today:text}\" is not visible",
+  "expected": "1. Check-in accepted.\n2. Session 01:30:00.\n3. status checked_in; hours 5400; 1 pair in attendance_list; no overtime field or value (checklist 5.9); auto_checkout absent or false.\n4. No Unapproved for D.\nClosed day = checked_in, 5400 s, no overtime, no Unapproved.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

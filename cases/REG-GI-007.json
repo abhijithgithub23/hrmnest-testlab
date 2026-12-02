@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-007",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info",
+  "scenario": "Each mandatory field blocks Update when blank",
+  "preconditions": "Data: Read-only (refused)\nSource: CL §1.1 GI",
+  "steps": "1. Blank each mandatory field in turn\n2. Click Update\n3. Cancel",
+  "expected": "Field-level message each time; nothing saved",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

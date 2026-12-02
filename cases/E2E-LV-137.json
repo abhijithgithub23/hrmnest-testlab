@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-137",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Approval band by day count",
+  "preconditions": "US3; QA Auto type bands 0–2 days → Supervisor, 3+ → HR (where the build offers bands; 3.10.3 shows the on/off switch only — E4)\nData: needs yes: approval-level change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 1 day.\n2. Apply 4 days.\n3. Inspect builder hints.",
+  "expected": "1 day goes to Supervisor, 4 days to HR; builder: From first row 0 \"0 days and above\", To blank \"Leave empty for and above\", \"(used in 1 rule)\", at least one approver required",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-029",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Spot totals in the Shift list",
+  "preconditions": "Read only.\nData: the IST morning shift 2 × 7 = 14; the IST night shift 2 × 7 = 14; the IST evening shift 2 (Monday only, as saved); the UK early shift 2 × 7 = 14; two existing (non-QA) shifts with their daily spots noted beforehand (e.g. 9 × 7 = 63; 6 + 6 = 12).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QSS{random}\" in the \"Shift Code\" field\n7. Enter \"QA SpotSum {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"12:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"2\" spots on \"Monday\"\n16. Add \"3\" spots on \"Wednesday\"\n17. Add \"1\" spot on \"Friday\"\n18. Add \"4\" spots on \"Sunday\"\n19. Click the \"Add\" button\n20. Wait 3 seconds\n21. Check that the last message contains \"Shift Added Successfully\"\n22. Press Escape\n23. Wait 2 seconds\n24. Click the \"Create Shift\" button\n25. Wait 2 seconds\n26. Enter \"QSW{random}\" in the \"Shift Code\" field\n27. Enter \"QA SpotWeek {random}\" in the \"Shift Name\" field\n28. Pick the date \"{today}\" in the \"Start Date\" field\n29. Pick the date \"{today+10}\" in the \"End Date\" field\n30. Pick the time \"13:00\" in the 1st \"Pick a Time\" field\n31. Pick the time \"15:00\" in the 2nd \"Pick a Time\" field\n32. Choose \"0 hr\" in the 1st \"Break Duration\" field\n33. Choose \"{data:IST branch}\" in the \"Branch\" field\n34. Choose \"Paid\" in the \"Select Compensation\" field\n35. Add \"2\" spots on \"Monday\" and copy them to every day\n36. Click the \"Add\" button\n37. Wait 3 seconds\n38. Check that the last message contains \"Shift Added Successfully\"\n39. Press Escape\n40. Wait 2 seconds\n41. Enter \"QA Spot\" in the \"Search by Name and Press Enter\" field\n42. Press Enter\n43. Wait 3 seconds\n44. Check that \"Spots\" of the row with \"QA SpotSum {random}\" shows \"10\"\n45. Check that \"Spots\" of the row with \"QA SpotWeek {random}\" shows \"14\"\nFinally:\n46. Open /app/organization/shiftpolicy\n47. Wait 8 seconds\n48. Enter \"QA SpotSum {random}\" in the \"Search by Name and Press Enter\" field\n49. Press Enter\n50. Wait 3 seconds\n51. If \"QA SpotSum {random}\" is visible, click the 2nd icon in the row with \"QA SpotSum {random}\"\n52. Wait 2 seconds\n53. If \"QA SpotSum {random}\" is visible, confirm the dialog\n54. Wait 3 seconds\n55. Open /app/organization/shiftpolicy\n56. Wait 8 seconds\n57. Enter \"QA SpotWeek {random}\" in the \"Search by Name and Press Enter\" field\n58. Press Enter\n59. Wait 3 seconds\n60. If \"QA SpotWeek {random}\" is visible, click the 2nd icon in the row with \"QA SpotWeek {random}\"\n61. Wait 2 seconds\n62. If \"QA SpotWeek {random}\" is visible, confirm the dialog\n63. Wait 3 seconds",
+  "expected": "1. 14, 14, 2, 14.\n2. Each equals the sum of its noted daily spots (e.g. 63, 12).\nAll totals equal Σ daily spots.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

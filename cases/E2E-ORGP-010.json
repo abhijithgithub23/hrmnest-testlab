@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-010",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Create a day shift end to end",
+  "preconditions": "QA Auto org; QA Auto branch, department, designation\nData: QA writes (QA Auto shift)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Create Shift.\n2. Code QAD01, Name \"QA Auto Day\", Start Date tomorrow, End Date +30 days.\n3. Start 09:00 AM, End 05:00 PM (12-hour read-only scroller).\n4. Break 1 hr 0 min, Compensation Paid, Branch QA Auto branch, switch On.\n5. Add Spots: Monday 1 row (2 spots), copy to all days.\n6. Click Add.",
+  "expected": "Toast title \"Success\", \"Shift Added Successfully\"; drawer closes; row with code, name, department, designation, Spots 14, 09:00 AM / 05:00 PM; shift offered in Shifts › allocation",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-042",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Weekly grid layout for the employee",
+  "preconditions": "The Run-as employee is an Employee member of Project A (which has tasks); today is not Monday\nData: Read-only\nServers: US13, US3",
+  "steps": "1. As the Run-as employee, + Timesheet.\n2. Read the header, grid and footer.\n3. Try typing in Project Lead Comments and Admin Comments.",
+  "expected": "Route /app/timesheets/timesheets/addtimesheet/{week}/{employee}. The header shows the Run-as employee's name, a status badge and a week label like \"Week <nn> · <Mon> <dd> – <Mon> <dd>, <yyyy>\" (Monday to Sunday, TMS-BR-016), with ‹ / › (› greyed for the current week). The grid has a TASK column, seven day columns (MON … SUN) and TOTAL, plus a project row \"QA Auto TS Project A\" with Add Task (⊕). The read-only rows In Office Hours, Break, Overtime and Total Work Hours cannot be edited. User Comments is editable; Project Lead Comments and Admin Comments are disabled. Save Timesheet and Submit are shown.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

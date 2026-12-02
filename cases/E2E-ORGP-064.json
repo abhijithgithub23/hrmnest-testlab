@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-064",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Missing / partial punches",
+  "preconditions": "Policy Enabled\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Day with check-in only.\n2. Day with no punches.",
+  "expected": "Both become Unapproved after midnight",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

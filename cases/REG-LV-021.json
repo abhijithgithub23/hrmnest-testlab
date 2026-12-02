@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-021",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Leave Balance = Ledger = Available Leave on Apply",
+  "preconditions": "Data: Read-only\nSource: CL §1 Engine (3) (LV-BAL-04; §2 #7)",
+  "steps": "1. For one QA employee compare the three figures per type",
+  "expected": "Equal for every type (US3; not verified on US13)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

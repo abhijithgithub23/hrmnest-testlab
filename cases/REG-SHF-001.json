@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-001",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Legacy shifts unchanged in list and view form",
+  "preconditions": "Data: Read-only\nSource: REG-SH-01",
+  "steps": "1. Read every legacy shift row\n2. Open one in view/edit\n3. Cancel",
+  "expected": "Times, spots, break, validity as recorded; nothing saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

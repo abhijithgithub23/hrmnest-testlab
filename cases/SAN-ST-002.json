@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-ST-002",
+  "module": "Organization › Structure",
+  "feature": "Hierarchy",
+  "scenario": "New subordinate appears under supervisor",
+  "preconditions": "Employee added with Supervisor set\nData: -",
+  "steps": "1. Add employee with supervisor\n2. Open Structure",
+  "expected": "Node placed under the supervisor",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

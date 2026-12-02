@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-017",
+  "module": "Organization › Roles and Permissions",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Reporting Manager role added automatically",
+  "preconditions": "QA Auto employees A and B\nData: QA writes (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Note A's roles.\n2. Set A as B's reporting manager (C3).\n3. Open A's Basic tab.",
+  "expected": "A now holds Reporting Manager (ORG-BR-902, DEP-018).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

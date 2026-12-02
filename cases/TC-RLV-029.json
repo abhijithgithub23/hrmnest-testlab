@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-029",
+  "module": "Regression – leave (days policies)",
+  "feature": "Restrictions",
+  "scenario": "Past-date apply follows 'Past Days'; MON-0027 re-check",
+  "preconditions": "The advanced days leave type and the IST hours leave type both have Past Days unticked (as saved).\nData: the Fixed employee; date = yesterday.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Advanced days leave type}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{today-1}\" in the 1st \"Pick a Date\" field\n7. Wait 2 seconds\n8. Check that \"{today-1}\" is visible\n9. Open /app/leave/applyleave\n10. Wait 8 seconds\n11. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n12. Wait 3 seconds\n13. Pick the date \"{today-1}\" in the 1st \"Pick a Date\" field\n14. Wait 2 seconds\n15. Check that \"{today-1}\" is visible",
+  "expected": "1. Yesterday can be picked (LV-RES-06).\n2. Yesterday can be picked. Blocked only here = MON-0027 hours-specific; blocked in both = ask the tester.\nPast Days unticked allows yesterday on both policies.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

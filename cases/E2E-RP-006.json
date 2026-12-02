@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-006",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M1 View Permissions",
+  "scenario": "Permission counts per role, stable on reopen",
+  "preconditions": "As RP-001\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. For each of the nine roles open View Permissions; count ticked / total.\n2. Reopen Admin and Candidate.",
+  "expected": "Counts recorded and compared with B14 §7 (e.g. Admin 142/143 on US3 3.9.4 / PROD, 101/102 on US13 3.7.14; Candidate 3/33; Reporting Manager 1/36 View All Leave Balance; Recruiter 1/31; Employee 11/67); reopening shows the same counts.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-071",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Holiday added on an approved leave day",
+  "preconditions": "The Run-as employee has an approved leave on day D\nData: needs yes: holiday policy change on a shared branch\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add a QA Auto holiday on D in their branch's holiday policy.\n2. Read Leave Balance and Leave Status.\n3. Remove the holiday.",
+  "expected": "Leave not refunded; still deducted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

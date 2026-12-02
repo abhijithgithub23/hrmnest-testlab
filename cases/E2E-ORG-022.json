@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-022",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Early check-in window blocks too-early web Check-In",
+  "preconditions": "Your organisation; the Run-as employee (Remote job type) with a QA shift starting 10:00; switch E16 on; Early check-in 30 min\nData: needs yes: organisation-wide setting; branch time-zone move to bring 10:00 near\nServers: US3, PROD-SKIP",
+  "steps": "1. Try Check In at 09:00.\n2. Try at 09:40.",
+  "expected": "09:00 is refused (earlier than 30 minutes before the shift); 09:40 accepted (intended, effect Unverified OI-180).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-014",
+  "module": "Localisation and time display",
+  "feature": "Check-In widget clock",
+  "scenario": "Check-In widget uses the browser clock, not the branch clock (MON-0028)",
+  "preconditions": "Employee browser (built-in pane) in IST. The BKK night employee (the BKK branch +07:00); the Fixed employee (the IST branch +05:30).\nData: the BKK night employee checks in 23:52 BKK = 22:22 IST. The Fixed employee checks in 22:58 IST (= branch).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Sign in as \"{data:Night employee (BKK)}\"\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Check that \"Currently Active\" is visible\n13. Sign in as Admin\n14. Open /app/attendance/today\n15. Wait 8 seconds\n16. Check that \"{data:Night employee (BKK)}\" is visible\n17. Check that the row with \"{data:Night employee (BKK)}\" shows \"{data:BKK branch zone label}\"\nFinally:\n18. Sign in as \"{data:Night employee (BKK)}\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in”.\n2. H §3: “11:52 PM GMT+7” (branch clock with label). Undefined on the widget: record actual; ruling MON-0028 / CL-14 (A-H list).\n3. “11:52 PM GMT+7”.\n4. “10:58 PM” on the widget = branch time (control: same either way); record label.\nWidget time matches the branch clock shown to HR (or a ruling accepts the browser clock).",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

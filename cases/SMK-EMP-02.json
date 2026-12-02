@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-EMP-02",
+  "module": "Employee Profile",
+  "feature": "Employee Management",
+  "scenario": "The new employee appears in the Active list",
+  "preconditions": "EMP-01 passed",
+  "steps": "1. Type the new name in \"Search by Name and Press Enter\" and press Enter.\n2. Open the table view.",
+  "expected": "One card or row with the auto ID (no hyphens), name, designation, department and branch. Table: Name, Employee ID, Branch, Job Type, Designation, Department, Status = Active. Back-end check: GET employee list contains the same ID.",
+  "priority": "P0",
+  "test_type": "Positive / Integration",
+  "automation_ref": "tests/smoke/employee.spec.js › SMK-EMP-02",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

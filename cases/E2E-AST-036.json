@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-036",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Mark Stolen from In-Stock and from In-Use",
+  "preconditions": "Throw-away QA assets: one in-stock, one assigned to QA Auto Employee 1\nData: needs yes: irreversible asset status (no way back documented)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit in-stock asset › Stolen › Update.\n2. Edit In-Use asset › Stolen › Update.\n3. Check employee's View Assets, Category, history.",
+  "expected": "Both Stolen; Category Stolen +2; assigned asset no longer counted in Assigned; record whether it leaves the employee's list and what history shows (OI-504)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

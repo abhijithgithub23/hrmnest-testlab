@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-129",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Effective After from joining and confirmation (EX-06)",
+  "preconditions": "Employee DOJ 05-Aug-2026; confirmation 28-Mar-2027\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Create Yearly 12 on 1 Jan, Start of Policy, Effective Months, Max/Day, Validity From 01-Jan-2026 with Effective After: 10 Day(s) DOJ / 3 Month(s) DOJ / 1 Year(s) DOJ / 1 Month(s) Confirmation Date (\"QA Auto LP-129a…d\").\n2. Ledger to 31 Dec 2027.",
+  "expected": "First credit on the effective date: 15 Aug 2026 +5.0; 05 Nov 2026 +2.0; 05 Aug 2027 +5.0 (nothing in 2026 or 1 Jan 2027); 28 Apr 2027 +9.0. Later credits full on 1 Jan; first credit dated at the effective date whatever the anchor.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

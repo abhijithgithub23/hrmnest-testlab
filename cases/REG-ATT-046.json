@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-046",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Today-dated uploaded row counted on Today's Attendance (MON-0005)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0005\nStatus when written: Open",
+  "steps": "1. Upload a today row for a QA employee",
+  "expected": "Counted (G-03)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-011",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "PR field only for PR-configured types, then mandatory",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 Apply / §6.1 #2 (N76; VX-02; §2 #5)",
+  "steps": "1. Apply a PR-configured and a non-PR QA type as admin and employee",
+  "expected": "PR list populated and required only for the PR type; absent for the other",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-046",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1-T1 Bulk mode",
+  "scenario": "Leave Expiry Date picker and a past date",
+  "preconditions": "Drawer open\nData: needs yes: new leave type (step 3)\nServers: US13, US3",
+  "steps": "1. Open Leave Expiry Date.\n2. Check month / year drop-downs and earliest year.\n3. Pick yesterday; fill the rest as \"QA Auto LP-046\"; Add.",
+  "expected": "Month and year drop-downs, years from 1925, no dates disabled. A past expiry date is accepted and saved (observed; intended rule open, OI-224): record; the type should then give no usable leave.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

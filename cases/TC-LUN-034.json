@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-034",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "HR review – actions",
+  "scenario": "Review actions offered on an Unapproved leave",
+  "preconditions": "The Fixed employee's Unapproved from TC-LUN-002 (day D) exists (before TC-LUN-035).\nData: the Fixed employee; day D Unapproved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavestatus\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Show the \"Unapproved\" leaves in Leave Status\n7. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n8. Press Enter\n9. Wait 5 seconds\n10. Click the \"{data:Overnight missing-punch day (row)}\" text\n11. Wait 3 seconds\n12. Check that the \"Not a Leave\" button is enabled\n13. Check that the \"Absconding\" button is enabled\n14. Check that the \"Loss of Pay\" button is enabled\n15. Click the \"Close\" button\n16. Wait 3 seconds\n17. Check that the row with \"{data:Overnight missing-punch day (row)}\" shows \"Unapproved\"",
+  "expected": "1. Review panel opens with the date and reason.\n2. Not a Leave, Approve, Absconding and Loss of Pay present (RTM-LV REQ-022, REQ-063). Record whether Reject or Cancel is offered (not in that set; ruling CL-20). The amount is not shown (MON-0029).\n3. Row still Unapproved; nothing changed.\nThe four Unapproved actions are offered; extras and the missing amount recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

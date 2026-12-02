@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-001",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Check-In page unchanged for Fixed staff, switches OFF",
+  "preconditions": "Data: Read-only; emp login\nSource: REG-ATT-01",
+  "steps": "1. Open Check-In as Rig A and Rig B subjects\n2. Wait 8 s\n3. Read widget",
+  "expected": "Same as 3.7.14; no shift wording; no API call ≥ 400",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

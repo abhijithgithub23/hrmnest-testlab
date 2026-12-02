@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-143",
+  "module": "Leave",
+  "feature": "C4.5.2 WF-02 Unapproved leave generation",
+  "scenario": "Later punches clear the record; backdated leave approved",
+  "preconditions": "Engine Unapproved on D8 and D9\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Upload punches for D8.\n2. Apply + approve a leave for D9.\n3. Run next midnight.",
+  "expected": "D8 record cleared (intended; uploads did not clear it, E2-C4-14, OI-410); D9 label = leave type and Unapproved removed after the run",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

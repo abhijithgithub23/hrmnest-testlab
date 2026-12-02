@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-002",
+  "module": "Dashboard",
+  "feature": "DSH-P-01 Dashboard",
+  "scenario": "View switch and persistence",
+  "preconditions": "QA admin on Dashboard\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Switch to Admin View.\n2. Open Leave Status, Active Employee, Branch; return to Dashboard each time.\n3. Reload.\n4. Click Switch to User View.",
+  "expected": "Widget set changes to Employees on leave, Birthdays, Unapproved Leaves, Quick Links; view kept across the three navigations (DSH-BR-008); record view after reload; Switch to User View restores Holidays This Month, Birthdays, Remaining Leave, Quick Links.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-099",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Effective Months on monthly and shorter cycles",
+  "preconditions": "Employee DOJ 15-Oct\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-099\": Monthly 1, Start of Policy, No. of Effective Months.\n2. Ledger.",
+  "expected": "First credit 1.00 (factor 1/1 on cycles ≤ 1 month). Intended: option hidden or warned on such cycles; currently offered without warning (OI-255).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

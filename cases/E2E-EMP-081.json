@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-081",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Update Basic (Designation via + Add New)",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add New Designation \"QA Auto Desig2\".\n2. Change Weekend Holidays to \"Second-Saturday\".\n3. Update.\n4. Reopen; check card",
+  "expected": "\"Success — Employee Updated Successfully\"; values kept; card shows new designation; sign-in identity and record both updated",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

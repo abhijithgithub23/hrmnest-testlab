@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-052",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Upload a valid CSV for the QA employee",
+  "preconditions": "File with header row 1 Date · Employee Name · Employee ID · Check-In · Check-Out; rows for the Run-as employee (past days + today) e.g. 09:30:00–19:00:00\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload File → select the CSV.\n2. Read toast and panel.\n3. Filter Attendance Status for the dates.\n4. Today's Attendance.",
+  "expected": "File sent at once (no extra button); \"File Uploaded Successfully\"; Upload Status panel with Records Added = row count. Attendance Status shows the pairs with exact seconds (hours e.g. 09:30); today's pair on Today's Attendance; Web Check-In open session replaced.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

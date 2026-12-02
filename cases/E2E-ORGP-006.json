@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-006",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Dropdown option lists of Add Shift",
+  "preconditions": "Add Shift open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Break Hours.\n2. Open Break Minutes.\n3. Open Compensation.\n4. Open Branch.\n5. Cancel.",
+  "expected": "Hours 0 hr … 12 hr (13 options); Minutes 0 min … 59 min (60 options); Compensation exactly Paid · Unpaid; Branch = every branch of the org, no \"All\", default empty",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-110",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Advance notice larger than the horizon",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-110\": Next 2 Days, advance\n2. \n3. Submit.\n4. As the Run-as employee apply for any future date.",
+  "expected": "Intended: save refused (contradictory values). Currently saves with success and every future request is blocked (OI-271): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

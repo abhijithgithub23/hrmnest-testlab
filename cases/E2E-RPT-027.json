@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-027",
+  "module": "Reports",
+  "feature": "RPT-P-03-T2 Monthly Attendance",
+  "scenario": "Monthly columns and Hours Worked reconcile with Attendance records",
+  "preconditions": "The Run-as employee punches on known days of this month\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. ↗ Monthly Attendance; find the Run-as employee.\n2. Sum the employee's worked time per day from Attendance Status / attendance log from the 1st of this month to the run day.",
+  "expected": "Columns Employee ID, Employee Name, Total Working Days, Hours Worked, No. of Days on Leave; ID / Name match the employee master; Hours Worked (HH:MM, e.g. 25:20) = sum of worked time",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

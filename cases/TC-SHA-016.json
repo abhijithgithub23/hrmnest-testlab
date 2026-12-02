@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-016",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Blank Add Shift is refused",
+  "preconditions": "None.\nData: Empty form.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 3 seconds\n6. Check that \"Add Shift\" is visible\n7. Check that \"Shift Code\" is visible\n8. Click the \"Add\" button\n9. Wait 3 seconds\n10. Check that \"This field is required\" is visible\n11. Check that \"Shift Added Successfully\" is not visible\n12. Click the \"Cancel\" button\n13. Wait 3 seconds\n14. Check that \"Create Shift\" is visible\n15. Check that \"Shift Added Successfully\" is not visible",
+  "expected": "1. Add Shift dialog opens.\n2. 7 × 'This field is required'; dialog stays open.\n3. No new row.\nEmpty shift is not saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

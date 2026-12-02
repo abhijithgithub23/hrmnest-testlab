@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-088",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Exceed Leave Balance = Don't Allow",
+  "preconditions": "US3; QA Auto type set Don't Allow; balance 1\nData: needs yes: leave policy change (QA Auto type)\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 2 days.\n2. Apply 1 day.",
+  "expected": "2 days refused \"insufficient balance\" (intended \"Insufficient leave balance. Available: 1 day(s).\", E2-C4-17; enforcement OI-378); 1 day accepted",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

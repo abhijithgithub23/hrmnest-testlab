@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-012",
+  "module": "Approved leave – status and effects",
+  "feature": "Shift Calendar after approval",
+  "scenario": "Shift Calendar shows the approved leave day as Off Duty (admin and employee)",
+  "preconditions": "TC-LAP-002 done (the one-shift day approved) or LM-03 (the two-shift day approved).\nData: the Variable employee; the week of the approved day.",
+  "steps": "1. Admin: Shifts › Shift Calendar, the week of the approved day.\n2. Employee: own Shift Calendar, same week.",
+  "expected": "1. The day shows “Off Duty” for the Variable employee (us3: a leave day shows Off Duty, not “Leave”); record any leave marker.\n2. Same; record “Off Duty” or empty.\nBoth calendars show the day the same way; wording recorded.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Controls the new map still does not show: Shifts › Shift Calendar in Admin View lists no week arrows (only \"Switch to User View\"), so the Admin week of the approved day cannot be reached; in User View the day cells are buttons named by a two-digit day number (\"06\", \"07\" …) while {today+N:day} gives \"6\" without the leading zero, and no step reads the text of one day cell (row steps read the whole week row), so the one day's \"Off Duty\" / empty wording cannot be read.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:21:05"
+}

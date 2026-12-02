@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-024",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Branch list: columns, sort, contact format, pager, row actions at laptop width",
+  "preconditions": "At least one branch\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Branch.\n2. Click Name and City headers to sort.\n3. Read Contact No and No Of Employees.\n4. Set window width 731 px; scroll the table right.\n5. Read the pager.",
+  "expected": "Title Branch with ⓘ; search \"Search by Name and Press Enter\"; Add Branch top right; columns Name (sortable), City (sortable), Country, Contact No (dial code in front, e.g. \"+91\" + ten digits), No Of Employees; pencil and trash in a trailing unlabelled column, off-screen at 731 px and reached by scrolling; pager \"1 to N of N\" and \"Show 10\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

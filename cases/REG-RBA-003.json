@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-003",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access",
+  "scenario": "HR cannot reach R&P",
+  "preconditions": "Data: Read-only\nSource: CL §1 R&P (HR)",
+  "steps": "1. As HR role",
+  "expected": "Not applicable today (Owner = HR = Admin, same role); re-run when roles split",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

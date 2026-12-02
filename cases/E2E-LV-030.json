@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-030",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "After Approval goes negative",
+  "preconditions": "QA type with Exceed Leave Balance = Allow and balance 0\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Apply 1 day for the Run-as employee.\n2. Open its review.",
+  "expected": "e.g. Current Balance 0 / 2 → After Approval -1 / 2; no block on Approve",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

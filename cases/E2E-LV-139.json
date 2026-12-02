@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-139",
+  "module": "Leave",
+  "feature": "C4.5.2 WF-02 Unapproved leave generation",
+  "scenario": "Missing punches become an Unapproved record at branch midnight",
+  "preconditions": "US13; QA branch with Attendance Policy; the Run-as employee working day with no punches\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Move the QA branch time zone so local midnight is minutes away.\n2. After midnight open Attendance Status and Leave Status (filter Unapproved).",
+  "expected": "Attendance Missing punch; Leave Status Unapproved, type -, 1 day; no balance change; same for branch without policy / before Effective From",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

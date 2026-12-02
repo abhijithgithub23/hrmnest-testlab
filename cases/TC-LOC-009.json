@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-009",
+  "module": "Localisation and time display",
+  "feature": "Branch clock: fixed offset",
+  "scenario": "Fixed offset +05:30 (the IST branch) rows carry a zone label even when the browser is in IST",
+  "preconditions": "The IST branch “(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi” (fixed offset, time_zone_name empty). The Variable employee rostered the IST morning shift 09:00–11:00 on run day D. Admin browser in IST.\nData: the Variable employee checks in on D at 09:02 IST (branch 09:02), checks out 09:20 IST (00:18).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Move the Employee to the \"{data:IST branch}\" branch\n8. Sign in as Employee\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Sign in as Admin\n15. Open /app/attendance/today\n16. Wait 8 seconds\n17. Check that \"Total Checked In\" is visible\n18. Check that \"{data:Run-as employee name}\" is visible\n19. Check that the row with \"{data:Run-as employee name}\" shows \"GMT\"\nFinally:\n20. Sign in as Employee\n21. Open /app/attendance/checkin\n22. Wait 8 seconds\n23. Click the \"Check Out\" button\n24. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in”.\n2. “You have successfully checked out”.\n3. “09:02 AM GMT+5:30” (label format for half-hour zones is undefined: record exact text; ruling CL-21 (A-H list)).\n4. “09:02 AM → 09:20 AM” with the same label, hours 00:18.\n5. “09:02 / 09:20” with the label, 00:18. If no label anywhere: record; H §3 says a label is shown.\nThe IST branch times carry a zone label on all admin views (or a ruling says the label is omitted when it equals the viewer's zone).",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

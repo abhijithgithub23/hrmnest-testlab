@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-016",
+  "module": "Employee Profile",
+  "feature": "Hierarchy",
+  "scenario": "Self as supervisor blocked",
+  "preconditions": "Employee edit\nData: Own name",
+  "steps": "1. Set Supervisor = self\n2. Save",
+  "expected": "Prevented per rule",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

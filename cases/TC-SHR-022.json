@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-022",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota",
+  "scenario": "Four-week preview (S+8 to S+35) mixing new days, existing shifts and a leave day",
+  "preconditions": "After TC-SHR-019 (S+8, S+10, S+11, S+14) and TC-SHR-020 (S+21, S+24, S+25; leave S+22). Before TC-SHR-014 (no second assignee yet).\nData: Pattern QA Test rota; From S+8 (Tue) To S+35 (Mon) (28 days). The Run-as employee's UK early days = Mon, Tue, Thu, Fri.",
+  "steps": "1. Generate Rota; Pattern QA Test rota; S+8 to S+35; Preview.\n2. Count the pattern working days.\n3. Read the skipped lines.\n4. Read the totals; check any company holiday in the range; do not Generate.",
+  "expected": "1. Preview loads (28 days is inside 8 weeks).\n2. S+8, S+10, S+11, S+14, S+15, S+17, S+18, S+21, S+22, S+24, S+25, S+28, S+29, S+31, S+32, S+35 = 16 working days.\n3. 'Already has a shift': S+8, S+10, S+11, S+14, S+21, S+24, S+25 = 7; 'On leave': S+22.\n4. To add = 16 − 7 − 1 = 8, Skipped 8, Over spots 0. If a day in the range is a company holiday on the UK branch, record how it is treated (no rule).\nPreview To add 8, Skipped 8 (7 existing + 1 leave).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or the preview lines and totals; the totals depend on rota and leave rows made by TC-SHR-019/020 for a non-QA employee.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

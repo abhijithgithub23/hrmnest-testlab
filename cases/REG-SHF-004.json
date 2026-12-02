@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-004",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Non-Expiring disables End Date; earlier End not pickable",
+  "preconditions": "Data: Read-only\nSource: REG-SH-05",
+  "steps": "1. Tick Non-Expiring\n2. Untick\n3. Open End Date before Start",
+  "expected": "Disabled when ticked; days ≤ Start disabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-004",
+  "module": "Regression – attendance",
+  "feature": "Check-in page",
+  "scenario": "Check-out closes the pair and the session duration is exact",
+  "preconditions": "G-1. revuu reva not checked in (or TC-RAT-002 finished).\nData: revuu reva, bjkbjk. Example: Check In 13:00:05 IST (08:30:05 branch), Check Out 13:02:35 IST (08:32:35 branch).",
+  "steps": "1. Open Attendance › Check-In; note 'Total Working Hours Today' T0.\n2. Click Check In; note T1 to the second.\n3. After at least 2 min click Check Out at T2.\n4. Read the new history row and the total.",
+  "expected": "1. T0 recorded (e.g. 00:01:00 after TC-RAT-002).\n2. Success toast; timer running.\n3. 'You have successfully checked out'; button back to Check In.\n4. One row T1 / T2; duration = T2 − T1 (13:02:35 − 13:00:05 = 00:02:30); Total = T0 + 00:02:30.\nThe pair's duration and the day total are exact to the second.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its check is exact to the second on clock times: duration = check-out - check-in (hh:mm:ss) and new total = old total + duration. Steps calculate plain numbers only (column sums count h:mm as hours to 2 decimals), not hh:mm:ss clock times.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

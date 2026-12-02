@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-037",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – locale",
+  "scenario": "English digits and prefilled dates on a fresh load",
+  "preconditions": "Language English.\nData: Run day D: From = D + 1, To = D + 28.",
+  "steps": "1. Sign in as Admin\n2. Open /app/shifts/rotation\n3. Wait 8 seconds\n4. Check that the page address contains \"/shifts/rotation\"\n5. Click the \"Employees\" tab\n6. Wait 3 seconds\n7. Check that \"٢٠٢\" is not visible\n8. Click the \"Generate Rota\" tab\n9. Wait 3 seconds\n10. Check that the \"From\" field shows \"20\"\n11. Check that the \"To\" field shows \"20\"\n12. Check that \"٢٠٢\" is not visible",
+  "expected": "1. Page loads.\n2. English digits in every date shown.\n3. From = tomorrow, To = tomorrow + 27 days, in English digits.\nEnglish digits and prefilled Generate dates after a fresh load.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

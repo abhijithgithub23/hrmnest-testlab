@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-060",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W2 Step 2: Preview",
+  "scenario": "Preview with Buffer and Round Off",
+  "preconditions": "Step 1 filled\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Buffer 1 Minute → Next.\n2. Back, Buffer 15 → Next.\n3. Back, Round Off → Next.",
+  "expected": "Buffer 1: Buffer Period shown; example 08:59:30 → adjusted 09:00:00, Full Day Present, \"shortfall 00:00:30 within buffer 1 Minute\"; Buffer 15: 08:54:00 → 09:00:00 Full Day Present; Round Off: \"Round Duration: 1 Minute\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

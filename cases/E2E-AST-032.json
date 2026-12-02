@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-032",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Send to repair (each \"Repair with\" option)",
+  "preconditions": "In-stock QA002L\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Status › Repair.\n2. Check radio Employee / Branch / Vendor (none preselected).\n3. Pick Vendor → Repair Assigned To* = QA Auto Vendor 1; switch radio to Employee and Branch and check the list changes.\n4. Repair Date*, Repair Expected Return Date*.\n5. Update.",
+  "expected": "Radio none selected by default; Repair Assigned To list follows the radio (employees / branches / vendors); after Update status Repair, list shows Repair, Category Repair +1; repair expected-return date is kept (currently not shown in history — OI-505)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-009",
+  "module": "Billing",
+  "feature": "BIL-P-01-M2 Change Email",
+  "scenario": "Change Email dialog",
+  "preconditions": "Overview open\nData: Read-only\nServers: US3",
+  "steps": "1. Click Change Email.\n2. Record fields / buttons (OI-078).\n3. Close without saving.",
+  "expected": "Dialog recorded; Billing Email unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-017",
+  "module": "Shifts",
+  "feature": "SHF-P-02-M1 Allocation filter",
+  "scenario": "Allocation filter by dates; Clear; missing date",
+  "preconditions": "≥ 2 allocations in different months\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click funnel.\n2. Click Filter with no dates.\n3. Pick Start Date* and End Date* covering one allocation.\n4. Filter.\n5. Reopen → Clear.",
+  "expected": "Step 2: Filter blocked or required-field message (record, OI-661). Step 4: only allocations overlapping the range listed. Step 5: dates cleared only (list returns after re-filter / close) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

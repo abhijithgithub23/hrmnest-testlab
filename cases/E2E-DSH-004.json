@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-004",
+  "module": "Dashboard",
+  "feature": "DSH-P-01 Dashboard",
+  "scenario": "No attendance / Notification / Document widget",
+  "preconditions": "Admin and the Run-as employee\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Read widgets in both views.",
+  "expected": "No attendance widget (checked in, absent, late) in either view (DSH-BR-009); Notification and Document widgets not shown (record, OI-036).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

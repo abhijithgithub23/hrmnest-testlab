@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-01",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Employee checks in",
+  "preconditions": "E1 signed in. Not checked in today. No leave today. Run inside E1's working-hour window (or Block early check-in off)",
+  "steps": "1. Attendance › CheckIn.\n2. Check the page shows 00:00:00 and \"Not Checked In\".\n3. Click Check In.",
+  "expected": "Toast \"Success – You have successfully checked in\". State \"Currently Active\". CHECK-IN TIME shows the current time. The history shows a row with STATUS Active.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

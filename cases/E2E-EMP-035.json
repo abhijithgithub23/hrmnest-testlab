@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-035",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Unknown / wrong-case masters",
+  "preconditions": "Rows: unknown Designation; unknown Branch; Department and Job Type in wrong case\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload.\n2. Read reasons",
+  "expected": "\"Designation does not exist\"; \"Branch does not exist\"; wrong-case Department / Job Type refused with their \"does not exist\" reason (record exact text)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-016",
+  "module": "Approved leave – status and effects",
+  "feature": "Rotation after leave",
+  "scenario": "Rota generation skips an approved leave day (“On leave”)",
+  "preconditions": "New QA data (add to Cleanup): pattern “QA IST rota”, 7 days: Morning, Morning, Off, Morning, Morning, Off, Off (Morning = the IST morning shift) (Shifts › Rotation Patterns › Add; preview “Working days in the cycle: 4 / 7”), assigned to the Variable employee from a future Monday R, Day 1. The IST morning shift allocated by hand to the Variable employee on R + 1. The IST days leave type balance for that year ≥ 1. No other roster rows from R to R + 6.\nData: the Variable employee; the IST days leave type Full Day on R + 1; Generate Rota From R To R + 6. Pattern days: R the IST morning shift, R + 1 the IST morning shift, R + 2 Off, R + 3 the IST morning shift, R + 4 the IST morning shift, R + 5 Off, R + 6 Off.",
+  "steps": "1. Admin applies Full Day the IST days leave type on R + 1 for the Variable employee and approves.\n2. Admin: Shift Calendar, R + 1.\n3. Shifts › Rotation Patterns › Generate Rota: pattern QA IST rota, From R To R + 6; Preview.\n4. Click Generate.\n5. Shift Calendar, the week(s) covering R to R + 6.",
+  "expected": "1. 1 day; “Leaves Approved Successfully”.\n2. R + 1: the IST morning shift removed by the approval.\n3. R to add; R + 1 struck through “On leave”, skipped; R + 3, R + 4 to add; R + 2, R + 5, R + 6 Off → “To add: 3, Skipped: 1, Over spots: 0”. If R + 1 shows “Already has a shift” (the emptied allocation row may remain, TC-LAP-018), record it.\n4. “3 shifts added to the roster”.\n5. The IST morning shift on R, R + 3 and R + 4; R + 1 has no shift; the leave is still Approved.\nThe leave day is skipped as “On leave” and stays a leave day.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation patterns do not exist on US13 (Shifts › Rotation goes to Allocation), its hand allocation in January 2027 is beyond the ~6-week Manual Allocation limit, generated roster rows have no put-back step, and its checks are per-day Shift Calendar cells.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

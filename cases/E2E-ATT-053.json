@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-053",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Download template: enabled only after Branch + dates; field order",
+  "preconditions": "Admin\nData: needs yes: file download\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Download Attendance Template with nothing set.\n2. Pick Branch then Start Date.\n3. Reset; pick Start Date, End Date, then Branch.\n4. Click Download.\n5. Download again.",
+  "expected": "Step 1: nothing happens, no explanation. Step 2: intended Branch kept (currently resets to \"Select\", OI-628). Step 4: file downloads. Step 5: byte-identical file.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

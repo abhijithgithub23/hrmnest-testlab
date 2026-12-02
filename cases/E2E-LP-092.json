@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-092",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Max Balance is the opening balance, not a cap",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-092\": Monthly 2 on the 1st, Max Balance 15, Reset Yearly 1 Dec, CF\n2. \n3. Ledger to 1 Dec.\n4. Leave Balance.",
+  "expected": "\"Opening Balance +15.0\" on the effective date, before any credit that day, then +2 monthly with no cap (e.g. 39 by 1 Dec for a 1 Jan joiner), all lapsing at the reset; Leave Balance shows the same as the ledger today.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

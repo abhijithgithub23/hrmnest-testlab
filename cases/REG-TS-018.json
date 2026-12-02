@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-018",
+  "module": "Timesheets",
+  "feature": "Timesheets › Defect / finding retests",
+  "scenario": "Project attachment shows a document hint (OUR-TS-01)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-TS-01\nStatus when written: candidate-ours (D-66 family)",
+  "steps": "1. Add Project → attachment",
+  "expected": "Document hint/types",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

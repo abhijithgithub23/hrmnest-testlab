@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-139",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Bi-Weekly cycle start",
+  "preconditions": "Two employees eligible on different weeks\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Bi-Weekly Monday type, Validity From = a Wednesday.\n2. Ledgers.",
+  "expected": "Intended: same fortnights for all, from the first Monday on or after Validity From. Currently each employee has an own cycle from the first Monday after eligibility (OI-257).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-013",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "Search by name",
+  "preconditions": "Admin View; QA rows for the Run-as employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type the Run-as employee's first name in Search by Name and Press Enter, press Enter.\n2. Type QA Auto zzz and press Enter.\n3. Clear the box and press Enter.",
+  "expected": "Only the Run-as employee's rows; \"No data found!\" for no match; clearing restores the list",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

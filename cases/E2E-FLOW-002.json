@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-002",
+  "module": "Business flows across modules",
+  "feature": "Onboarding",
+  "scenario": "Masters → second employee from Add Employee → propagation to every consuming module",
+  "preconditions": "E2E-FLOW-001 done (or QA Auto organisation with masters); QA Auto Kochi has a weekend policy; tag \"QA Auto Tag\" created under Organization › Tags\nData: needs yes: creating an employee (welcome mail to temp-mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Organization: add Branch \"QA Auto Kochi\" twice (second as duplicate), Designation duplicate \"QA Auto Tester\", Default Working Hours on the branch; note counters.\n2. Employee › Add Employee › Basic: Job Type QA Auto Full Time (note proposed ID), Branch (open picker with the duplicate branch names), Designation via Add New inline \"QA Auto Analyst\", Department, Working hour (leave blank first, then default from branch), Weekend Holidays (note default), Tags, Roles (note options), Supervisor = QA Auto Owner, Date of Join today, Date of Birth = today's day/month and an age below the org minimum first; Add.\n3. Profile › Personal: correct Date of Birth inside the working-age range; Shift Preferences: Contract Hours default, Maximum above org maximum then valid; Preferred Shifts options.\n4. Check Employee › Active list, Dashboard Directory and Birthdays, Organization › Structure.\n5. Leave › Leave Balance (Admin View) for the new employee; Leave › Apply Leave (Admin) employee list.\n6. Attendance › Today's Attendance; Shifts › Allocation staff picker; Timesheets › Project › Add Member list; ATS › Add Job Recruiter / Hiring Manager list; Asset › Assign list.\n7. Reports › Employee and Detailed Employee report (filters Branch / Designation / Department).\n8. Billing › Overview.",
+  "expected": "H1: duplicate branch / designation refused with an error (intended) — currently \"Branch Added Successfully\" / \"Designation Added Successfully\" and both listed; duplicate names are indistinguishable in branch pickers (record).\nH2: proposed ID = last ID + 1 in the QA series (hyphens dropped when stored); Branch, Working hour mandatory; inline designation \"Designation Added Successfully\" and selected; Weekend Holidays defaults to the branch policy; Tags offers only Organization › Tags values; Roles offers the Roles and Permissions list; age below minimum refused \"Error — Employee age is below the minimum allowed age 18\" (number = org minimum); valid → \"Employee Added Successfully\".\nH3: Maximum Contract Hours above org maximum → \"Error — Maximum contract hours cannot exceed organization maximum contract hours\"; valid → \"Preference Updated Successfully\"; Preferred Shifts lists only enabled shifts; Contract Hours default = General Info value.\nH4: employee in Active list, Directory, Birthdays count today +1, Structure node under QA Auto Owner (intended tree — currently cards without connectors, OI-182); QA Auto Owner gains role Reporting Manager.\nH5: system types Casual 12 / Sick 12 appear (intended immediately — currently up to ~11.5 min); employee offered in Apply Leave (Admin).\nH6: employee present in each list (attendance population, shift staff of its branch, project members, recruiter/interviewer, asset assignee).\nH7: employee in both reports with the master values; filters list the masters.\nH8: Staff currently in contract and licences +1; Next Invoice Amount = licences × $10. Master counters (Branch, Job Type, Designation, Department, Working Hours) +1.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-onboarding.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

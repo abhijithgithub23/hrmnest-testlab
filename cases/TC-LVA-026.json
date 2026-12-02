@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-026",
+  "module": "Hours leave – applying",
+  "feature": "Hours field validation",
+  "scenario": "Hours field validation in the admin on-behalf form",
+  "preconditions": "The IST hours leave type 40 available for the Fixed employee; no leave on day W. Preview only.\nData: the Admin; employee (the Fixed employee) (23:00–01:00 IST = 2 h); a future working day W; Hours 0, −1, abc, 0.333, 1.5, 2.5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Check that the \"Available Leave (hours)\" field shows \"40\"\n11. Pick the date \"01/12/2026\" in the \"Start Date\" field\n12. Pick the date \"01/12/2026\" in the \"End Date\" field\n13. Wait 3 seconds\n14. Check that the \"Number of Leaves\" field shows \"2\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n16. Enter \"0.333\" in the \"Leave empty for the whole shift\" field\n17. Press Tab\n18. Wait 2 seconds\n19. Check that the \"Number of Leaves\" field shows \"0.33\"\n20. Check that the \"Remaining Leave (hours)\" field shows \"39.67\"\n21. Enter \"1.5\" in the \"Leave empty for the whole shift\" field\n22. Press Tab\n23. Wait 2 seconds\n24. Check that the \"Number of Leaves\" field shows \"1.5\"\n25. Check that the \"Remaining Leave (hours)\" field shows \"38.5\"\n26. Enter \"2.5\" in the \"Leave empty for the whole shift\" field\n27. Press Tab\n28. Wait 2 seconds\n29. Check that the \"Number of Leaves\" field shows \"2\"\n30. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. \"Available Leave (hours)\" 40; whole day 2.00.\n2. Same handling as the employee form (TC-LVA-025, CL-16); record.\n3. Not accepted; no negative amount.\n4. Not accepted.\n5. 0.33; remaining 39.67.\n6. 1.50; remaining 38.50.\n7. Capped silently at 2.00; remaining 38.00 (MON-0045).\n8. Nothing saved; balance 40.\nThe admin form validates and caps Hours exactly like the employee form.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

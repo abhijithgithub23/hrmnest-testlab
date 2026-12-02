@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-041",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1 Add Leave Policy",
+  "scenario": "Add with the Bulk form empty",
+  "preconditions": "Drawer open, Bulk\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select Add without filling anything.",
+  "expected": "\"This field is required\" in red under Leave Name, No of Leaves, Leave Expiry Date, Leave Code, Description, Gender, Marital Status and Branch; Visible to Employee pre-filled No (not flagged); drawer stays; nothing saved, count unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

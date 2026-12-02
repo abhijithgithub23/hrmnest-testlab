@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-066",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Future joiner not offered for shift allocation",
+  "preconditions": "\"QA Auto Future\" with Date of Join +7 days\nData: needs yes: creating employee\nServers: US13, US3",
+  "steps": "1. Shifts › allocation employee list for a date before DOJ.\n2. For a date on/after DOJ",
+  "expected": "Not offered before DOJ; offered from DOJ",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

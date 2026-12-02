@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-010",
+  "module": "Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Holiday policy: allocation on a holiday saved, no warning, no marker",
+  "preconditions": "A future company holiday for the QA branch\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Allocate the QA shift on the holiday.\n2. Shift Calendar.",
+  "expected": "\"Allocation Added Successfully\", no warning; calendar shows the shift with no holiday marker.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-014",
+  "module": "Employee Profile",
+  "feature": "Lifecycle",
+  "scenario": "Disable then re-enable",
+  "preconditions": "Enabled employee\nData: -",
+  "steps": "1. Disable\n2. check Disabled tab\n3. Enable",
+  "expected": "Moves to Disabled tab and back; login/attendance effect RCN",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

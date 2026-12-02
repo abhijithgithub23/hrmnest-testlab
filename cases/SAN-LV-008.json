@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-008",
+  "module": "Leave",
+  "feature": "Apply",
+  "scenario": "Over-balance apply",
+  "preconditions": "Balance 0 on a type\nData: 1 day",
+  "steps": "1. Submit",
+  "expected": "Blocked 'insufficient balance' when Exceed = Don't Allow; silently accepted when Allow (us3 default Allow)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

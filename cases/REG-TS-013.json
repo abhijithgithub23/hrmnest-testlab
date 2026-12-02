@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-013",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Member removed from project",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-TS-02",
+  "steps": "1. Remove QA member\n2. Member opens new week",
+  "expected": "Cannot log new hours to it; approved weeks unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

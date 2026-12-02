@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-007",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Advanced leave type from builder to eligibility (masters and employee attributes)",
+  "preconditions": "US3; your organisation; QA Auto branch, job type, designation, department exist; two QA employees differing in Gender / Marital Status / Branch; DOJ, Confirmation Date and DOB set on one, DOB missing on the other\nData: needs yes: leave policy change on a shared branch\nServers: US3, PROD-SKIP",
+  "steps": "1. Organization › Leave Policy › Advanced builder: name \"QA Auto Birthday Leave\"; Applicable to = Branch QA Auto + Job Type + Designation + Department + Gender Female + Role Employee; Effective After from Confirmation Date; Birth Date credit; Validity To = a near date; Submit.\n2. View Leave Policy for the type.\n3. Leave Ledger: open criteria; choose the type.\n4. Each employee: Leave Balance; Apply Leave type list.\n5. Change employee B's Gender / Marital Status / Branch to match; re-check.\n6. After Validity To: try to apply.",
+  "expected": "H1: builders list only existing Branches, Job Types, Designations, Departments, Roles; Branch is a mandatory audience filter; \"Leave Policy Added Successfully\".\nH2: View shows every saved setting (currently Entitlement shows only the Effective After line, E2-C01).\nH3: type offered in Ledger criteria (currently after a delay); ledger rows follow the entitlement (anchor = Confirmation Date / DOB).\nH4: matching employee gets the type and credits on the Birth Date; the employee without DOB gets no credit (type does not apply); non-matching employee is not offered the type.\nH5: after the attribute change the type becomes available.\nH6: \"This leave type expired on {date}.\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

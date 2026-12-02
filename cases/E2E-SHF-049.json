@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-049",
+  "module": "Shifts",
+  "feature": "SHF-P-05-M3 Edit Shift",
+  "scenario": "Transfer target list and transfer result",
+  "preconditions": "The Run-as employee rostered; QA employees: same designation free, same designation already on a shift that day, other designation, other branch\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Tick Transfer.\n2. Open Select Target Employee*.\n3. Choose the free QA employee; complete transfer.\n4. Calendar.",
+  "expected": "Target list excludes current employee, employees already on a shift that day, other designations and other branches (intended; currently another branch included, E2-SHF-02). After transfer the shift shows under the target (OI-669) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

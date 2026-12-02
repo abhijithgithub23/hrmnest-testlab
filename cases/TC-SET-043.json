@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-043",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Employee check-in widget clock and label",
+  "preconditions": "The Night employee (BKK) on the BKK branch; switches OFF.\nData: Check-in 12:00 IST = 13:30 BKK.",
+  "steps": "1. Sign in as \"{data:Night employee (BKK)}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Click the \"Check In\" button\n5. Check that \"You have successfully checked in\" is visible\n6. Sign in as Admin\n7. Open /app/attendance/today\n8. Wait 8 seconds\n9. Check that \"{data:Night employee (BKK)}\" is visible\n10. Check that the row with \"{data:Night employee (BKK)}\" shows \"{data:BKK branch zone label}\"\nFinally:\n11. Sign in as \"{data:Night employee (BKK)}\"\n12. Open /app/attendance/checkin\n13. Wait 8 seconds\n14. Click the \"Check Out\" button\n15. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in”.\n2. H §3: “01:30 PM” with a GMT+7 label. Browser clock “12:00 PM” with no label = MON-0028; ruling CL-14.\n3. 01:30 PM GMT+7.\nThe widget shows the branch clock with a label (per H §3); record actual; ruling CL-14.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

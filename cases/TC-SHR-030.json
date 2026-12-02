@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-030",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – existing shift",
+  "scenario": "Generation over a day that already has one shift (manual night shift)",
+  "preconditions": "Same preview as TC-SHR-029 step 5 (Pattern QA IST rota, V to V+6). The IST night shift 23:00–01:00 allocated to the Variable employee on V+2.\nData: V+2 = Day 3 (the IST morning shift 09:00–11:00) in the pattern; existing IST night shift 23:00 V+2 – 01:00 V+3 IST.",
+  "steps": "1. In the preview read the V+2 line for the Variable employee.\n2. Shifts › Allocation: read the IST night shift V+2 row (staff, spots).\n3. After TC-SHR-032 generates, read the Allocation list and Shift Calendar for V+2.",
+  "expected": "1. V+2 struck through 'Already has a shift'; in Skipped, not in To add.\n2. The IST night shift on V+2: the Variable employee, 1 of 2 spots (before Generate).\n3. V+2 still has only the IST night shift 11:00 PM – 01:00 AM for the Variable employee; no morning-shift row added; night-shift spots still 1 of 2; nothing overwritten.\nThe day with an existing shift is skipped 'Already has a shift' and the shift is unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota preview lines; it reads rota preview and allocation rows made by TC-SHR-029/032 over 30-Nov to 6-Dec, which could only be generated before 30-Nov.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

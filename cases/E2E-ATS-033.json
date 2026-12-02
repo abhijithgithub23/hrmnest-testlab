@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-033",
+  "module": "ATS",
+  "feature": "ATS-P-03-M1 Add Applicant",
+  "scenario": "Upload a QA résumé; the applicant is created",
+  "preconditions": "Active QA Auto job; QA PDF résumé \"QA Auto Applicant One\" with a temp-mail address and phone 9000000001\nData: needs yes: may e-mail the applicant address (temp-mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add Applicant › Upload File.\n2. Applying For = the QA job; Referrals = a QA Auto employee; Source = Naukri.\n3. Attach the PDF in Upload Resume.\n4. Wait up to 3 minutes.\n5. Open All Applicants.",
+  "expected": "Upload starts at once (ATS-BR-011). Progress text \"Uploading file\" → \"Parsing PDF\" / \"The PDF is being evaluated\". Intended: the applicant is created and listed with the name, e-mail and phone from the PDF, Date of Application = today and a Profile Status, linked to the QA job, Referral and Source. Currently: a successful parse has not been seen (OI-529); record any error.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-015",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Branch change mid-month splits the history correctly",
+  "preconditions": "Data: QA writes\nSource: Proposed P-EMP-01",
+  "steps": "1. Move a QA employee to another QA branch\n2. Compare earlier and later attendance rows",
+  "expected": "Old days keep old branch clock/date; new days use new zone",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

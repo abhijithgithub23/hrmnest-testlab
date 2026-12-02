@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-031",
+  "module": "Regression – leave (days policies)",
+  "feature": "Unapproved review",
+  "scenario": "Unapproved review actions and 'Not a Leave'",
+  "preconditions": "An engine Unapproved exists: the Fixed employee on the overnight missing-punch day (forgotten check-out), or TC-RAP-016's.\nData: the Fixed employee, Unapproved on the overnight missing-punch day (attendance row 10:55 PM → –, missing punch).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:IST branch}\" branch time to \"22:40\"\n8. Sign in as \"{data:Fixed employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Wait until the \"{data:IST branch}\" branch time is \"00:05\"\n14. Wait 3 minutes\n15. Sign in as Admin\n16. Open /app/attendance/status\n17. Wait 8 seconds\n18. Pick the date \"{today}\" in the \"Pick a Date\" field\n19. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n20. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n21. Click the \"Filter\" button\n22. Wait 8 seconds\n23. Check that the loaded \"attendance_report\" data for \"{data:Fixed employee}\" has \"status\" \"missing_punch\"\n24. Remember the \"Hours\" of the row with \"{data:Fixed employee}\" as \"hBefore\"\n25. Open /app/leave/leavestatus\n26. Wait 8 seconds\n27. Click the \"Switch to Admin View\" button\n28. Wait 3 seconds\n29. Show the \"Unapproved\" leaves in Leave Status\n30. Wait 3 seconds\n31. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n32. Press Enter\n33. Wait 5 seconds\n34. Check that \"1\" rows show \"{today:text}\"\n35. Click the \"{today:text}\" text\n36. Wait 3 seconds\n37. Check that \"Not a Leave\" is visible\n38. Check that \"Absconding\" is visible\n39. Check that \"Loss of Pay\" is visible\n40. Check that \"Approve\" is visible\n41. Record whether \"Reject\" is visible as \"Reject offered (CL-20)\"\n42. Record whether \"Cancel\" is visible as \"Cancel offered (CL-20)\"\n43. Click the \"Not a Leave\" button\n44. Wait 2 seconds\n45. If \"Not a Leave\" is visible, click the \"Not a Leave\" button\n46. Wait 3 seconds\n47. Record the last message as \"Not a Leave result\"\n48. Check that the last message does not contain \"Failed\"\n49. Open /app/leave/leavestatus\n50. Wait 8 seconds\n51. Click the \"Switch to Admin View\" button\n52. Wait 3 seconds\n53. Show the \"Unapproved\" leaves in Leave Status\n54. Wait 3 seconds\n55. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n56. Press Enter\n57. Wait 5 seconds\n58. Check that \"{today:text}\" is not visible\n59. Open /app/attendance/status\n60. Wait 8 seconds\n61. Pick the date \"{today}\" in the \"Pick a Date\" field\n62. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n63. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n64. Click the \"Filter\" button\n65. Wait 8 seconds\n66. Check that the \"Hours\" of the row with \"{data:Fixed employee}\" shows \"{hBefore}\"\n67. Check that the loaded \"attendance_report\" data for \"{data:Fixed employee}\" has \"status\" \"missing_punch\"",
+  "expected": "1. Actions: Not a Leave, Approve, Absconding, Loss of Pay (record any Reject / Cancel, CL-20).\n2. Record removed from the Unapproved list.\n3. Attendance row and hours unchanged. (Absconding's toast 'Leave Approved!' is intended, N109 / KD-05.)\nReview actions as before; Not a Leave keeps attendance.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

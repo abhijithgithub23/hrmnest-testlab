@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-021",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Night shifts on: overnight shift counted on its start date",
+  "preconditions": "Your organisation; the Run-as employee allocated a QA overnight shift 22:00–06:00; Enable night shifts on\nData: needs yes: branch time-zone move (midnight); organisation-wide setting\nServers: US3, PROD-SKIP",
+  "steps": "1. The Run-as employee checks in 22:00 and out 06:00 next day.\n2. Let the midnight evaluation run (branch time-zone move).\n3. Open Attendance for both dates.",
+  "expected": "Worked hours are counted on the shift start date; the next date shows no separate partial day (intended, effect Unverified OI-180).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

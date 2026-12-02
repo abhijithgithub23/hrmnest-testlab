@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-021",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T3 Disabled",
+  "scenario": "Locked employees are shown with Disabled",
+  "preconditions": "A record with stored status locked exists in QA Auto org (check via table Status / API read)\nData: Read-only; Blocked if no locked record exists\nServers: US13, US3",
+  "steps": "1. Open Active, Notice Period, Disabled and Ex-Employee.\n2. Search the locked employee",
+  "expected": "Intended: listed on Disabled. Currently: appears in no list (E2-E-01) — log as known difference, not new",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

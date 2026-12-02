@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-088",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Re-saving Basic without re-selecting subordinates",
+  "preconditions": "\"QA Auto Mgr\" with a subordinate\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Basic (Subordinates empty).\n2. Update without changes.\n3. Check My Profile and subordinate's Supervisor",
+  "expected": "Record whether the existing subordinate link is kept or dropped (OI-478)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

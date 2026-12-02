@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-022",
+  "module": "Regression – attendance",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Fixed staff cannot check in on a company holiday (named DST zone, Europe/London)",
+  "preconditions": "G-1. The UK branch on '(UTC+00:00) Dublin, Edinburgh, Lisbon, London' (API time_zone_name Europe/London). A Fixed employee on the UK branch: the Hours-policy employee only with the tester's OK (non-QA), or a new QA employee (fresh temp-mail inbox checked against all tenants, MON-0046). No allocation for the subject on D.\nData: Subject on the UK branch, working hours the UK day working hours (14:30–14:50 branch = 20:00–20:20 IST). Holiday 'QA Reg Holiday UK' on D = a future working day, the UK branch. Reads at 15:30 IST D (10:00 branch) and 20:00 IST D (14:30 branch).",
+  "steps": "1. This case needs the tester's yes: it adds a company holiday on today for the UK branch (deleted at the end)\n2. Sign in as Admin\n3. Open /app/organization/holidaypolicy\n4. Wait 8 seconds\n5. Click the \"Add Holiday\" button\n6. Wait 2 seconds\n7. Enter \"QA Reg Holiday {random}\" in the \"Holiday Policy Name\" field\n8. Pick the date \"{today}\" in the \"Pick a Date\" field\n9. Choose \"Company\" in the \"Holiday Type\" field\n10. Choose \"{data:UK branch}\" in the \"Branch\" field\n11. Click the \"Add\" button\n12. Check that the last message contains \"Holiday Policy Added Successfully\"\n13. Wait 5 seconds\n14. Sign in as \"{data:Hours-policy employee}\"\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Check that the \"Check In\" button is disabled\n18. Wait 30 minutes\n19. Sign in as \"{data:Hours-policy employee}\"\n20. Open /app/attendance/checkin\n21. Wait 8 seconds\n22. Check that the \"Check In\" button is disabled\nFinally:\n23. Sign in as Admin\n24. Open /app/organization/holidaypolicy\n25. Wait 8 seconds\n26. Enter \"QA Reg Holiday {random}\" in the \"Search by Name and Press Enter\" field\n27. Press Enter\n28. Wait 3 seconds\n29. Click the 2nd icon in the row with \"QA Reg Holiday {random}\"\n30. Wait 2 seconds\n31. Click the \"Remove\" button\n32. Check that the last message contains \"Deleted Successfully\"",
+  "expected": "1. 'Holiday Policy Added Successfully'.\n2. Check In disabled (3.7.14, REQ-040).\n3. Still disabled.\nCheck In disabled on the holiday for a Fixed employee on a named-zone branch.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

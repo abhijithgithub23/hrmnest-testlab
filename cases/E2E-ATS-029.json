@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-029",
+  "module": "ATS",
+  "feature": "ATS-P-03-T2 Shortlists",
+  "scenario": "Move an applicant to Shortlist and find them in Shortlists",
+  "preconditions": "QA applicant \"QA Auto Applicant One\" (ATS-033) on the QA Auto Active job\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Shortlists; note the content.\n2. In All Applicants, move the applicant to the Shortlist round (Change Round, if available).\n3. Reopen Shortlists.",
+  "expected": "The Shortlists view opens (record its columns and actions, OI-524). After the round change, the applicant is listed in Shortlists with the job and round. Record the message.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

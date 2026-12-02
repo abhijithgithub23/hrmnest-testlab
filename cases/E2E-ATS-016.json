@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-016",
+  "module": "ATS",
+  "feature": "ATS-P-01-M3 Edit Job",
+  "scenario": "Update the job description",
+  "preconditions": "Edit Job open\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Change No of Vacancies to 3 and Job Priority to Medium.\n2. Click Update.\n3. Reopen the pencil and check the list.",
+  "expected": "The change is saved (record the message, OI-534). The list shows Priority Medium and the form shows 3 vacancies.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

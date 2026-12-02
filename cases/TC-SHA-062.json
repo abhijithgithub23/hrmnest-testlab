@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-062",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Each of two shifts uses its own spots",
+  "preconditions": "Two QA test shifts (09:00–11:00 and 23:00–01:00, 2 spots a day) allocated to the Fixed employee on D+5 (created by the case).\nData: D+5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QSA{random}\" in the \"Shift Code\" field\n7. Enter \"QA SpotA {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"2\" spots on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Open /app/organization/shiftpolicy\n21. Wait 8 seconds\n22. Click the \"Create Shift\" button\n23. Wait 2 seconds\n24. Enter \"QSB{random}\" in the \"Shift Code\" field\n25. Enter \"QA SpotB {random}\" in the \"Shift Name\" field\n26. Pick the date \"{today}\" in the \"Start Date\" field\n27. Pick the date \"{today+10}\" in the \"End Date\" field\n28. Pick the time \"23:00\" in the 1st \"Pick a Time\" field\n29. Pick the time \"01:00\" in the 2nd \"Pick a Time\" field\n30. Choose \"{data:IST branch}\" in the \"Branch\" field\n31. Choose \"Paid\" in the \"Select Compensation\" field\n32. Add \"2\" spots on \"Monday\" and copy them to every day\n33. Click the \"Add\" button\n34. Wait 3 seconds\n35. Check that the last message contains \"Shift Added Successfully\"\n36. Press Escape\n37. Wait 2 seconds\n38. Allocate the \"QA SpotA {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n39. Check that the last message contains \"Allocation Added Successfully\"\n40. Check that the last message contains \"on Fixed working hours\"\n41. Allocate the \"QA SpotB {random}\" shift to \"{data:Fixed employee}\" on \"{today+5}\"\n42. Check that the last message contains \"Allocation Added Successfully\"\n43. Check that the last message contains \"on Fixed working hours\"\n44. Open /app/shifts/allocation\n45. Wait 8 seconds\n46. Check that \"Total Spots\" of the row with \"QA SpotA {random}\" shows \"2\"\n47. Check that \"Spots Filled\" of the row with \"QA SpotA {random}\" shows \"1\"\n48. Check that \"Total Spots\" of the row with \"QA SpotB {random}\" shows \"2\"\n49. Check that \"Spots Filled\" of the row with \"QA SpotB {random}\" shows \"1\"\nFinally:\n50. Open /app/shifts/allocation\n51. Wait 8 seconds\n52. Click the last icon in the row with \"QA SpotA {random}\"\n53. Wait 2 seconds\n54. Click the \"Yes\" button\n55. Wait 3 seconds\n56. Open /app/shifts/allocation\n57. Wait 8 seconds\n58. Click the last icon in the row with \"QA SpotB {random}\"\n59. Wait 2 seconds\n60. Click the \"Yes\" button\n61. Wait 3 seconds\n62. Open /app/organization/shiftpolicy\n63. Wait 8 seconds\n64. Enter \"QA SpotA {random}\" in the \"Search by Name and Press Enter\" field\n65. Press Enter\n66. Wait 3 seconds\n67. Click the 2nd icon in the row with \"QA SpotA {random}\"\n68. Wait 2 seconds\n69. Click the \"Yes\" button\n70. Wait 3 seconds\n71. Open /app/organization/shiftpolicy\n72. Wait 8 seconds\n73. Enter \"QA SpotB {random}\" in the \"Search by Name and Press Enter\" field\n74. Press Enter\n75. Wait 3 seconds\n76. Click the 2nd icon in the row with \"QA SpotB {random}\"\n77. Wait 2 seconds\n78. Click the \"Yes\" button\n79. Wait 3 seconds",
+  "expected": "1. Morning test shift 2 / filled 1; night test shift 2 / filled 1.\nSpots counted per shift.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-043",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Weekend days not marked \"Missing punch\" (D-70)",
+  "preconditions": "Data: Read-only\nServers: US13, US3\nSource: D-70\nStatus when written: guard: fixed US13 3.7.9 (N44); US3 not re-checked",
+  "steps": "1. Attendance Status over a weekend",
+  "expected": "Weekend label",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

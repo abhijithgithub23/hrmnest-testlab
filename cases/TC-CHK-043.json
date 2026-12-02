@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-043",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Overnight shifts",
+  "scenario": "Late check-in after branch midnight inside an overnight shift",
+  "preconditions": "Night ON; Block early OFF; Auto OFF. The BKK night employee on the BKK branch (+07:00), own hours 23:50–00:20; no check-in before midnight.\nData: the BKK night employee. Check-in 00:01 BKK D+1 = 22:31 IST D; check-out 00:02 BKK = 22:32 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"Enable night shifts (count an overnight shift on its start date)\" checkbox\n8. Wait 1 seconds\n9. Check that \"Check-out grace after shift end (minutes)\" is visible\n10. Click the \"Update\" button\n11. Check that \"Successfully updated\" is visible\n12. Set the \"{data:UK branch}\" branch time to \"00:15\"\n13. Sign in as Employee\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check In\" button\n17. Check that \"You have successfully checked in\" is visible\n18. Check that \"Currently Active\" is visible\n19. Wait 1 minutes\n20. Click the \"Check Out\" button\n21. Check that \"You have successfully checked out\" is visible\n22. Sign in as Admin\n23. Open /app/attendance/today\n24. Wait 8 seconds\n25. Check that \"Total Checked In\" is visible\n26. Check that \"{data:Run-as employee name}\" is visible\n27. Check that the row with \"{data:Run-as employee name}\" shows \"+1\"\n28. Sign in as Admin\n29. Open /app/organization/generalinfo\n30. Wait 8 seconds\n31. Click the \"Enable night shifts (count an overnight shift on its start date)\" checkbox\n32. Wait 1 seconds\n33. Check that \"Check-out grace after shift end (minutes)\" is not visible\n34. Click the \"Update\" button\n35. Check that \"Successfully updated\" is visible\nFinally:\n36. Sign in as Employee\n37. Open /app/attendance/checkin\n38. Wait 8 seconds\n39. Check that \"Currently Active\" is not visible\n40. Sign in as Admin\n41. Open /app/organization/generalinfo\n42. Wait 8 seconds\n43. Check that \"Early check-in before shift start (minutes)\" is not visible\n44. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. Saved.\n2. “You have successfully checked in”; widget header still day D.\n3. “You have successfully checked out”; one session Completed.\n4. Row start_date D (the shift's date), the BKK branch; nothing on D+1.\n5. Times in the branch clock with a next-day mark, e.g. “00:01 (+1) / 00:02 (+1)” GMT+7 (exact form CL-06).\n6. Must not read as 12:01 AM at the start of D.\nA post-midnight session of an overnight shift is filed on the start date and visibly marked as next-day time.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

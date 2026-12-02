@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-011",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M2 Add Role",
+  "scenario": "Add Role validations",
+  "preconditions": "Add Role open\nData: QA writes (may create \"QA Auto Empty\")\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Role Name empty, one permission ticked; Add.\n2. Role Name \"Admin\"; Add.\n3. Role Name \"QA Auto Empty\", no permission; Add.",
+  "expected": "1–2: refused with a message (record, OI-048). 3: record whether a role without permissions is allowed.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

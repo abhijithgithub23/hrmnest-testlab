@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-016",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Unrostered Variable employee on a holiday is blocked",
+  "preconditions": "Holiday “QA IST Holiday U” on a future working day H, the IST branch (QA data). The Variable employee has no allocation on H but roster rows within ±7 days of H.\nData: the Variable employee, day H, 10:00 IST (branch = IST).",
+  "steps": "1. This case needs the tester's yes: it adds a company holiday today for the IST branch (removed at the end) and moves the IST branch clock\n2. Sign in as \"{data:Variable employee}\"\n3. Open /app/leave/applyleave\n4. Wait 8 seconds\n5. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n6. Wait 3 seconds\n7. Pick the date \"{today}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n9. Wait 3 seconds\n10. Check that the \"Number of Leaves\" field shows \"0\"\n11. Pick the date \"{data:Variable one-shift day}\" in the 1st \"Pick a Date\" field\n12. Pick the date \"{data:Variable one-shift day}\" in the 2nd \"Pick a Date\" field\n13. Wait 3 seconds\n14. Record the \"Number of Leaves\" field as \"cost of the rostered day within 7 days (roster rows near today)\"\n15. Click the \"Reset\" button\n16. Wait 2 seconds\n17. Sign in as Admin\n18. Open /app/organization/holidaypolicy\n19. Wait 8 seconds\n20. Click the \"Add Holiday\" button\n21. Wait 2 seconds\n22. Enter \"QA IST Holiday U {random}\" in the \"Holiday Policy Name\" field\n23. Pick the date \"{today}\" in the \"Pick a Date\" field\n24. Choose \"Holiday\" in the \"Holiday Type\" field\n25. Choose \"{data:IST branch}\" in the \"Branch\" field\n26. Click the \"Add\" button\n27. Wait 3 seconds\n28. Check that the last message contains \"Holiday Policy Added Successfully\"\n29. Press Escape\n30. Wait 2 seconds\n31. Enter \"QA IST Holiday U {random}\" in the \"Search by Name and Press Enter\" field\n32. Press Enter\n33. Wait 3 seconds\n34. Check that the row with \"QA IST Holiday U {random}\" shows \"{today:text}\"\n35. Set the \"{data:IST branch}\" branch time to \"10:00\"\n36. Sign in as \"{data:Variable employee}\"\n37. Open /app/attendance/checkin\n38. Wait 8 seconds\n39. Check that the \"Check In\" button is disabled\n40. Check that \"Currently Active\" is not visible\nFinally:\n41. Sign in as \"{data:Variable employee}\"\n42. Open /app/attendance/checkin\n43. Wait 8 seconds\n44. If \"Currently Active\" is visible, click the \"Check Out\" button\n45. Wait 3 seconds\n46. Check that \"Currently Active\" is not visible\n47. Sign in as Admin\n48. Open /app/organization/holidaypolicy\n49. Wait 8 seconds\n50. Enter \"QA IST Holiday U {random}\" in the \"Search by Name and Press Enter\" field\n51. Press Enter\n52. Wait 3 seconds\n53. If the name \"QA IST Holiday U {random}\" is visible, click the 2nd icon in the row with \"QA IST Holiday U {random}\"\n54. Wait 2 seconds\n55. If the name \"QA IST Holiday U {random}\" is visible, confirm the dialog\n56. Wait 3 seconds\n57. Check that the name \"QA IST Holiday U {random}\" is not visible",
+  "expected": "1. “Holiday Policy Added Successfully”.\n2. Check In disabled.\nUnrostered Variable staff cannot check in on a holiday.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

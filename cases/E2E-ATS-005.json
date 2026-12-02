@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-005",
+  "module": "ATS",
+  "feature": "ATS-P-01-T2 Paused",
+  "scenario": "No automatic expiry after the Closing Date",
+  "preconditions": "A paused QA Auto job whose Closing Date is in the past (create it with past dates, ATS-012 allows a past Opening Date)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Paused the day after the Closing Date.\n2. Open Expired.",
+  "expected": "The job is still under Paused, and Expired does not list it (observed, ATS-BR-003). The intended rule is unclear (OI-522): record the result and do not log it as a defect.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

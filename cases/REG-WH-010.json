@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WH-010",
+  "module": "Organization › Working hours",
+  "feature": "Org – Working Hours › Defect / finding retests",
+  "scenario": "Start = End says \"End must be after Start\" (MON-0021)",
+  "preconditions": "Data: Read-only (refused)\nServers: US13\nSource: MON-0021\nStatus when written: Open (improvement)",
+  "steps": "1. Add WH with equal times",
+  "expected": "'End must be after Start'",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/11-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

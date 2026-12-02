@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-014",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Schedule resolver",
+  "scenario": "Branch-default working hours used when an employee has none",
+  "preconditions": "Only if an employee can be saved with no own working hours (TC-SHA-006 / NF-C-10); else Not Applicable. Set that employee to Fixed. The IST branch default working hours = the IST night working hours 23:00–01:00 (Organization › Branch, QA branch only). Block early ON, early 15 (tester yes).\nData: the no-hours employee from TC-SHA-006 set to Fixed, the IST branch. Press Check In at 22:00 IST; window 23:00 − 15 = 22:45.",
+  "steps": "1. Organization › Branch › the IST branch › Edit: Default working hours = the IST night working hours; Update.\n2. General Info: Block early ON, early 15; save.\n3. 22:00 IST, as the employee: Attendance › Check-In › Check In.\n4. Restore: Block early OFF, early 120; branch default cleared back to its earlier value.",
+  "expected": "1. 'Branch Updated Successfully'.\n2. 'Successfully updated'.\n3. Refused: 'Your shift starts at 23:00. You can check in from 22:45.'\n4. Restored.\nThe branch default supplies the schedule when own hours are missing.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an employee with no own working hours to check in: cases never create people (tester 2-Dec), so it needs an additional login the catalog does not have (the no-hours employee of manual case TC-SHA-006); clearing a QA employee's Working hour instead needs a profile save, which gives Advanced leave policies (MON-0041) that cannot be put back.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

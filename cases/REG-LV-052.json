@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-052",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest LV-CAL-04: Cancelled swatch, Rejected/Cancelled drawn, chips work",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: LV-CAL-04\nStatus when written: Ready",
+  "steps": "1. Calendar with cancelled/rejected QA leaves",
+  "expected": "Drawn with legend",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

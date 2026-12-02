@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-001",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy set-up (Leave Builder)",
+  "scenario": "Unit = Hours shows the hours basis and working days per week",
+  "preconditions": "The Admin logged in to your organisation (US13 3.7.16 + backend :236). Nothing is saved in this case.\nData: Organization › Leave Policy › Add › Advanced; Basic Info tab; Unit = Hours. No policy saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Click the \"Leave Builder\" button\n5. Wait 3 seconds\n6. Click the \"Advanced Leave Builder\" link\n7. Wait 3 seconds\n8. Check that \"Basic Information\" is visible\n9. Check that \"Unit\" is visible\n10. Click the \"Hours\" text\n11. Wait 2 seconds\n12. Check that \"Entitlement in hours\" is visible\n13. Check that \"Fixed hours\" is visible\n14. Check that \"weekly contract hours\" is visible\n15. Check that \"Working days per week\" is visible\n16. Press Escape",
+  "expected": "1. The Leave Builder opens on Basic Info with the Unit control (Days / Hours).\n2. \"Entitlement in hours\" appears with the choices \"Fixed hours\" and \"Weeks × weekly contract hours\", and \"Working days per week\" appears with the default 5.\n3. Nothing is saved; the Leave Policy list is unchanged.\nUnit = Hours reveals the hours basis (fixed hours / contract weeks) and Working days per week (5).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

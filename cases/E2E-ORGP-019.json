@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-019",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M1a Add Spots rows",
+  "scenario": "Add Spots blocks and spot rows",
+  "preconditions": "Add Shift open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add Spots.\n2. On Monday click +.\n3. Open Department, then Role.\n4. Click + twice more on Monday.\n5. Click ✕ on one row.",
+  "expected": "Monday … Sunday blocks shown, each with copy icon and + icon (no labels, no tooltips); a row Department * · Role * · Spots * appears per +; Department lists departments, Role lists designations; several rows per day allowed; ✕ removes the row",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-029",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Leave applied on behalf, approve / reject and cancel notifications",
+  "preconditions": "Your organisation; the Run-as employee\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13",
+  "steps": "1. Admin applies a \"QA Auto\" leave on behalf of the Run-as employee (Assign Leave).\n2. Read admin and the Run-as employee bells.\n3. Admin approves it; the Run-as employee reads the bell.\n4. The Run-as employee cancels a future approved QA leave; admin reads the bell.",
+  "expected": "Admin: \"You have successfully applied leave on behalf of <Run-as employee name>.\" and badge +1; the Run-as employee: \"<admin> has applied leave on your behalf and is awaiting approval.\". Intended (SYS-BR-011): approval / rejection notifies the employee (currently not seen to admin — record); cancellation gives the approvers \"<Run-as employee name> has cancelled a leave\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

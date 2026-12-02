@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-050",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Every dropdown's options",
+  "preconditions": "Masters known in B1; one disabled branch\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Title, Job Type, Branch, Designation, Department, Roles, Weekend Holidays, Tags, Supervisor, Subordinates, Working hour, Shift Type, Work Permit",
+  "expected": "Title \"Mr.\" · \"Ms.\" · \"Mrs.\" · \"Dr.\" · \"Prof.\"; masters = enabled B1 values (disabled branch absent); Roles = organisation roles (9 incl. Asset Manager on US3; intended 8 — E2-A05); Weekend Holidays = weekend policies (names or days — OI-475); Tags or \"No data\"; Supervisor = employees of any role; Working hour shown as name + range e.g. \"General 9-6 (9:00 AM to 6:00 PM)\"; Shift Type Fixed (other options OI-559); Work Permit \"Required\" · \"Not Required\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

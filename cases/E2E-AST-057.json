@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-057",
+  "module": "Reports",
+  "feature": "AST-P-04 Asset Report",
+  "scenario": "Customize Table and Actions icons",
+  "preconditions": "Asset Report open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Customize Table: record options, untick one, tick back.\n2. Hover / click each Actions icon (do not confirm any destructive action).",
+  "expected": "Column hidden / shown accordingly; Actions behaviour recorded (OI-510)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

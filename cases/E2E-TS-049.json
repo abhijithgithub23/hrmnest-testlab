@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-049",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Approve, and an unsaved Admin comment is discarded",
+  "preconditions": "The Run-as employee's timesheet is Pending Admin Approval\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin › 👁.\n2. Type Admin Comments \"QA Auto unsaved\" without clicking Save.\n3. Select › Approve; read the dialog; No.\n4. Select › Approve › Yes.\n5. Reopen with 👁.",
+  "expected": "The dialog Approve Timesheet reads \"Are you sure you want to approve this Timesheet?\". No makes no change. Yes shows \"Timesheet status updated successfully\". The status is \"Approved\", the comments are locked and Export appears (TMS-BR-019). The unsaved comment \"QA Auto unsaved\" is not kept (TMS-BR-014, observed; intended rule unclear, OI-549 — record it).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

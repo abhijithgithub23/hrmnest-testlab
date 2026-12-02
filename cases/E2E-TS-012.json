@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-012",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Blank name and End Date before Start Date are refused",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Project: leave Project Name blank, fill the rest, Add.\n2. Fill Name \"QA Auto date test\", Start 10/12/2026, try End 05/12/2026, Add.",
+  "expected": "1: refused; Project Name outlined red. 2: an End Date earlier than the Start Date cannot be chosen or is refused (record the message, OI-553). No project is created (TMS-VR-003).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-024",
+  "module": "Regression – leave (days policies)",
+  "feature": "Balance",
+  "scenario": "A non-QA employee's balances do not change during the run",
+  "preconditions": "Snapshot taken at the start of the regression.\nData: revuu reva and one other bjkbjk employee (not 'undefined undefined').",
+  "steps": "1. Screenshot Leave Balance for both employees at the start.\n2. Repeat after all leave cases.",
+  "expected": "1. Figures recorded.\n2. Identical figures.\nNon-QA balances untouched.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It compares non-QA employees' balances at the start and at the end of the whole regression run, across many cases; a single case cannot hold a snapshot from before the other cases ran.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

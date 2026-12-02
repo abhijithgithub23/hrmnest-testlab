@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-009",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Deep link while logged out",
+  "preconditions": "Data: Read-only\nSource: Proposed P-AUTH-03",
+  "steps": "1. Logged out, open a deep URL (e.g. Leave Status)\n2. Log in",
+  "expected": "Login first; afterwards lands on dashboard or the deep link (record which); no error",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-028",
+  "module": "Reports",
+  "feature": "Reports › Defect / finding retests",
+  "scenario": "Employee QR table: formatted DOJ and Age (D-42, ADO 10031)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-42 (ADO 10031)\nStatus when written: Raised (story); parked",
+  "steps": "1. Open Employee Report QR table",
+  "expected": "Formatted date and age",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

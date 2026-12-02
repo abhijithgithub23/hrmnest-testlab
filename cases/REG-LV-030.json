@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-030",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest D-39: Exceed Leave Balance = Don't Allow not enforced",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-39\nStatus when written: Ready (N8)",
+  "steps": "1. Apply more than balance on a Don't Allow QA type",
+  "expected": "Refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

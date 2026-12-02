@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-AP-001",
+  "module": "Organization › Attendance Policy",
+  "feature": "Org – Attendance Policy",
+  "scenario": "Policy form values; read thresholds (no save)",
+  "preconditions": "Data: Read-only\nSource: REG-AP-02",
+  "steps": "1. Open the live policy\n2. Read Full %, Half %, method, effective date\n3. Cancel\n4. Re-open",
+  "expected": "Same values; used for every engine expectation",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/13-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

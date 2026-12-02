@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-025",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Upload volume: rows vs duplication",
+  "preconditions": "Data: needs yes: bulk state change (tester go-ahead)\nSource: CL §5 (7341 2×2; VX-01)",
+  "steps": "1. Upload {unique, duplicated} × {~1,188, ~2,420} rows for throwaway QA employees\n2. Time each",
+  "expected": "Result dialog or clear limit message within 5 min; never a silent hang; counts reconcile",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

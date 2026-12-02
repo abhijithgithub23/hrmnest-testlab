@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-030",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Named Person Responsible is notified",
+  "preconditions": "Your organisation; a QA Auto employee as Person Responsible\nData: QA writes (your organisation)\nServers: US3, US13",
+  "steps": "1. The Run-as employee applies a QA leave naming the QA Auto employee as Person Responsible.\n2. Log in as that person; open the bell.",
+  "expected": "Intended: Person Responsible receives a bell notification (and e-mail) (SYS-BR-011, E2-A03). Currently: no bell notification seen — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

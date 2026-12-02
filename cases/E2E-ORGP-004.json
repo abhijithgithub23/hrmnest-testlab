@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-004",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Department / Designation \"+1\" display and weekly Spots total",
+  "preconditions": "Shift with spots rows for 2 departments / 2 designations: Mon–Thu 2, Fri–Sun 1\nData: QA writes (QA Auto shift)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open the list.\n2. Read Department, Designation and Spots of the row.",
+  "expected": "Department and Designation show the first value + \"+1\"; Spots = 2+2+2+2+1+1+1 = 11; a shift with 2 on every day shows 14",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

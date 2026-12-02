@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-052",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Upload keeps both punch pairs of the same day (VX-12)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-12\nStatus when written: On hold",
+  "steps": "1. Upload two pairs same day",
+  "expected": "Both kept (N79)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-008",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M1 View Permissions",
+  "scenario": "Operations without their own permission",
+  "preconditions": "As RP-005\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Search the catalogue for shift allocation / calendar / history, check-in, Today's Attendance, Attendance Status, Upload Attendance, Working hours, Tags, Attendance Policy, disable / re-activate employee.",
+  "expected": "No permission exists for these (ORG-BR-915); only Terminate Employee for separation.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

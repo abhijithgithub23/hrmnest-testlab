@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-016",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Working Age minimum and maximum enforced on the employee Date of Birth",
+  "preconditions": "QA Auto organisation; QA employee \"QA Auto Age One\"\nData: needs yes: organisation-wide setting\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Set Minimum Age 20, Maximum Age 40, Update.\n2. Open Add Employee and check for a Date of Birth field.\n3. On the employee Personal tab enter a DOB giving age 45, save.\n4. DOB giving age 19, save.\n5. DOB giving age 30, save.",
+  "expected": "Step 2: Add Employee has no DOB field, so age is not checked at creation. Step 3: toast \"Error — Employee age is above the maximum allowed age 40\" (the configured number), refused. Step 4: \"Error — Employee age is below the minimum allowed age 20\" (configured number), refused. Step 5 saved (ORG-BR-003). On the reference build enforcement is open (OI-103).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

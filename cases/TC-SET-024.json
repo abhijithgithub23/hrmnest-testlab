@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-024",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Admin views show the UK time with the label “GMT”",
+  "preconditions": "The UK branch on Europe/London. The Run-as employee is moved to the UK branch for the run (put back at the end).\nData: the run day (D): check-in at the current time, e.g. 10:19 IST = 04:49 GMT (10:19 − 5:30); check-out a minute or more later, e.g. 10:30 IST = 05:00 GMT.",
+  "steps": "1. Move the Employee to the \"{data:UK branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Click the \"Check In\" button\n6. Check that \"You have successfully checked in\" is visible\n7. Sign in as Admin\n8. Open /app/attendance/today\n9. Wait 8 seconds\n10. Check that the row with \"{data:Run-as employee name}\" shows \"GMT\"\n11. Check that the row with \"{data:Run-as employee name}\" does not show \"GMT+\"\nFinally:\n12. Wait 1 minute\n13. Sign in as Employee\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check Out\" button\n17. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in” (the widget shows the browser clock IST with no label: MON-0028).\n2. Check-in in the UK clock (e.g. “04:49 AM GMT” for 10:19 IST); label exactly “GMT”.\n3. Same GMT time on the run day's row.\n4. “You have successfully checked out”; Today's shows check-in → check-out in GMT (e.g. 04:49 → 05:00 GMT, 00:11).\nUK times are shown in the UK clock with “GMT”.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

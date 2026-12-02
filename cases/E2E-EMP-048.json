@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-048",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03 Add Employee",
+  "scenario": "Date of Birth captured before onboarding is complete",
+  "preconditions": "Add form open\nData: Read-only (uses E2E-EMP-064 record)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Look for Date of Birth on Basic.\n2. Save a valid employee (E2E-EMP-064).\n3. Check Personal",
+  "expected": "Intended: Date of Birth captured before onboarding completes. Currently: not on Basic; record created without DOB; entered later on Personal (E2-E-03) — log as known difference",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-055",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Wizard layout and ✕ discards",
+  "preconditions": "US3; Admin\nData: Read-only\nServers: US3",
+  "steps": "1. + Leave Builder › Advanced Leave Builder.\n2. Read header, step bar, footer of each step.\n3. Type a name; ✕.\n4. Reopen.",
+  "expected": "Title \"Add Leave Policy\"; link Basic Leave Builder; step headers in order Basic Information → Levels of Approval → Entitlement → Applicable to → Restrictions; Next on steps 1–4, Submit on step 5; ✕ discards, reopened form is empty, nothing created.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

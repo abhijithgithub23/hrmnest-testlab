@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-062",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W2 Step 2: Preview",
+  "scenario": "Save Policy end to end",
+  "preconditions": "QA Auto branch uncovered\nData: needs yes: attendance policy on QA Auto branch\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Name \"QA Auto AP\", tomorrow, Branch QA Auto branch, Strict 100/50.\n2. Next.\n3. Save Policy.\n4. Start a new policy, open Branch.",
+  "expected": "Toast \"Success\" \"Attendance Policy Added Successfully\"; wizard closes; row Status \"Inactive\", Method Strict, Effective From tomorrow; no applicability step (branch only); QA Auto branch greyed in the new policy",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

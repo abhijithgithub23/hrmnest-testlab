@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-143",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Start of Policy, sub-yearly, by months",
+  "preconditions": "DOJ 20-Aug (Quarterly), 15-Sep (Half Yearly), 05-Aug (Monthly 0.5)\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Quarterly 3 (Jan/Apr/Jul/Oct), Half Yearly 6 (Jan/Jul), Monthly 0.5.\n2. Ledgers.",
+  "expected": "Quarterly 2.00; Half Yearly 4.00; Monthly whole 0.5 for August; Weekly / Semi-Monthly / Bi-Weekly stay full by months.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

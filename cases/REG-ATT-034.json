@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-034",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Holiday check-in rule uses the branch date, not UTC (MON-0039)",
+  "preconditions": "Data: needs yes: holiday add + branch zone\nServers: US13\nSource: MON-0039\nStatus when written: guard: fixed 3.7.17",
+  "steps": "1. Holiday on branch date on a +09:00 QA branch just after local midnight\n2. Check Check In",
+  "expected": "Blocked on branch's holiday date only",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

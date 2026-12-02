@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-029",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Country sets the Contact Number dial code",
+  "preconditions": "Add Branch open\nData: Read-only (Cancel at end)\nServers: US3, US13, PROD-RO",
+  "steps": "1. Check the dial code before choosing a country.\n2. Choose Country India.\n3. Choose Country United States.\n4. Type a number first, then change Country.",
+  "expected": "Default +376 (Andorra); India → +91 flag and code; US → +1 (ORG-BR-016). Step 4: record whether the typed number is cleared (seen on US3 3.9.4, OI-114).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

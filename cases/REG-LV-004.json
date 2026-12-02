@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-004",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Leave across a holiday: Deductible Holidays OFF vs ON",
+  "preconditions": "Data: QA writes\nSource: REG-LV-17",
+  "steps": "1. Apply Tue–Thu over a QA holiday on two 6-day policies (OFF, ON)\n2. Approve\n3. Read\n4. Cancel",
+  "expected": "OFF = 2 days (bal 4); ON = 3 days (bal 3); never a fraction",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

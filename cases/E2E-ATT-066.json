@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-066",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Valid Employee ID with a wrong Employee Name",
+  "preconditions": "Row with the Run-as employee's ID and name \"QA Auto Wrong\"\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. View Error Records / Attendance Status.",
+  "expected": "Intended: rejected (both must be valid) and listed with a reason. Currently stored against the ID, overwriting their valid row (E2-ATT-05) — record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

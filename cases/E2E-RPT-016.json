@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-016",
+  "module": "Reports",
+  "feature": "RPT-P-02 Detailed Employee Report",
+  "scenario": "Detailed report total reconciles with Employee lists",
+  "preconditions": "Counts from E2E-RPT-003\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Count rows across all pages.\n2. Compare with total employees of all statuses.\n3. Find one terminated and one disabled QA employee.",
+  "expected": "Row total = all employees (active + disabled + terminated); the terminated and disabled QA employees are listed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

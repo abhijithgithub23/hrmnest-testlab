@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-05",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "Company Domain with digits or capitals is refused",
+  "preconditions": "Sign Up form open",
+  "steps": "1. Company Domain = \"QaAuto123\"; other fields valid.\n2. Click Sign Up.",
+  "expected": "Not accepted, matching the tooltip \"Enter lowercase letters only. No spaces, numbers, or special characters allowed\". *The message is not documented; the actual text is recorded.*",
+  "priority": "P1",
+  "test_type": "Negative / Validation",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-05",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

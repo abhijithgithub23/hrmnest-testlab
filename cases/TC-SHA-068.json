@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-068",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift Calendar",
+  "scenario": "Employee's own Shift Calendar shows both shifts",
+  "preconditions": "The Variable employee's login (the case signs in as the Variable employee).\nData: the months containing the Variable two-shift day and the Variable one-shift day.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/shifts/calendar\n3. Wait 8 seconds\n4. Check that \"{data:IST evening shift}\" is visible\n5. Click the \"Back\" button\n6. Wait 5 seconds\n7. Check that \"{data:IST night shift}\" is visible\n8. Check that \"{data:IST morning shift}\" is visible",
+  "expected": "1. Previous month: any earlier two-shift day shows Night + Morning.\n2. The Variable two-shift day Night + Morning; the Variable one-shift day Evening 14:00–16:00.\nEmployee sees every own shift.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

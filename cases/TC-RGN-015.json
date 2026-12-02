@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RGN-015",
+  "module": "Regression – employee profile, organization set-up, dashboard",
+  "feature": "Add employee – e-mail uniqueness",
+  "scenario": "Control for MON-0046: a work e-mail already used in the same tenant is refused",
+  "preconditions": "Tester's yes (if accepted it may rewrite the Night employee (BKK)'s login – QA data only). Do not use the Fixed employee / the Variable employee (MON-0041 control until the next-day read) or the PST employee (already affected by MON-0046).\nData: Work e-mail of the Night employee (BKK), read from its View page. New employee 'QA Reg Dup2', the BKK branch, Fixed, the BKK night working hours (23:50–00:20).",
+  "steps": "1. Read the Night employee (BKK)'s work e-mail and name.\n2. Employee › Add Employee; fill the required fields with that e-mail; Save.\n3. Read the message; Active Employees count; the Night employee (BKK)'s View page.",
+  "expected": "1. Noted.\n2. Save refused.\n3. Message that the e-mail is already in use (record wording); count unchanged; the Night employee (BKK)'s name and e-mail unchanged.\nA duplicate work e-mail within one tenant is refused and the existing employee is unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "If the defect lets the save through, the case creates a new employee (cases never create people) that takes the Night employee's work e-mail and may rewrite that login (MON-0046); no step can put that login back.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

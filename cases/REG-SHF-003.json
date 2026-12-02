@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-003",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Shift Start = End refused",
+  "preconditions": "Data: Read-only (refused)\nSource: REG-SH-04",
+  "steps": "1. Add QA shift 09:00–09:00\n2. Save",
+  "expected": "Refused; nothing saved",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

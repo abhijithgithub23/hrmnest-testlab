@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-037",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03-M3 Profile menu",
+  "scenario": "Change interface language and back",
+  "preconditions": "QA admin\nData: QA writes: own language preference (restored)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Language › Español.\n2. Open Dashboard, Leave Status and a report.\n3. Language › العربية; check layout and digits.\n4. Language › English.",
+  "expected": "Labels change to the chosen language; Arabic shows right-to-left; with English all dates use Western digits (record any Arabic-Indic digits — OI-023). English restored at the end.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

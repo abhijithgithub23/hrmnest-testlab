@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-010",
+  "module": "Timesheets and attendance reports",
+  "feature": "Employee timesheet",
+  "scenario": "Timesheet shows an auto check-out day as “Missing Punch” with its In Office hours (Fixed, day)",
+  "preconditions": "TC-TSR-001 run and closed (the PST employee's auto check-out on D, 00:35).\nData: the PST employee, the week (Sun–Sat) containing D; D = 00:35 (2100 s).",
+  "steps": "1. This case needs the tester's yes: it switches on \"Check out automatically at shift end\" with a 10-minute grace for the whole organisation (put back at the end)\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Check out automatically at shift end\" box\n9. Wait 1 seconds\n10. Enter \"10\" in the \"Check-out grace after shift end (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Set the \"{data:PST branch}\" branch time to \"22:15\"\n14. Sign in as \"{data:PST employee}\"\n15. Wait until the \"{data:PST branch}\" branch time is \"22:40\"\n16. Open /app/attendance/checkin\n17. Wait 8 seconds\n18. Click the \"Check In\" button\n19. Check that \"You have successfully checked in\" is visible\n20. Check that \"Currently Active\" is visible\n21. Wait until the \"{data:PST branch}\" branch time is \"23:27\"\n22. Sign in as Admin\n23. Open /app/attendance/today\n24. Wait 8 seconds\n25. Check that the row with \"{data:PST employee}\" shows \"Auto\"\n26. Check that the row with \"{data:PST employee}\" shows \"11:15 PM\"\n27. Check that the row with \"{data:PST employee}\" shows \"00:35\"\n28. Check that the row with \"{data:PST employee}\" shows \"GMT\"\n29. Wait until the \"{data:PST branch}\" branch time is \"00:05\"\n30. Sign in as Admin\n31. Open /app/attendance/status\n32. Wait 8 seconds\n33. Pick the date \"{today}\" in the \"Pick a Date\" field\n34. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n35. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n36. Click the \"Filter\" button\n37. Wait 8 seconds\n38. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"hours\" \"2100\"\n39. Sign in as \"{data:PST employee}\"\n40. Open /app/timesheets/timesheets\n41. Wait 8 seconds\n42. Click the \"+ Timesheet\" button\n43. Wait 8 seconds\n44. Check that \"Missing Punch\" is visible\n45. Check that the row with \"In Office\" shows \"00:35\"\nFinally:\n46. Sign in as Admin\n47. Open /app/organization/generalinfo\n48. Wait 8 seconds\n49. Tick the \"Enable night shifts\" box\n50. Wait 1 seconds\n51. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n52. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n53. Untick the \"Enable night shifts\" box\n54. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n55. Untick the \"Check out automatically at shift end\" box\n56. Click the \"Update\" button\n57. Check that \"Successfully updated\" is visible",
+  "expected": "1. Week grid opens (a “No active projects assigned for this period” note is acceptable).\n2. D labelled “Missing Punch”, In Office 00:35 (not 0, not “–”).\n3. Weekly In Office total includes 00:35.\n4. Timesheet 00:35 = API hours 2100 s = report value.\nThe auto check-out day shows “Missing Punch” with 00:35 in the timesheet, matching the API.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

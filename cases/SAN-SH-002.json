@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-SH-002",
+  "module": "Shifts",
+  "feature": "Definition",
+  "scenario": "Create a shift incl. overnight",
+  "preconditions": "Admin\nData: Name 'Night', code, 22:00-06:00, spots Mon 2, break 60, paid, branch",
+  "steps": "1. Create Shift\n2. fill\n3. Save",
+  "expected": "Shift listed; overnight accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

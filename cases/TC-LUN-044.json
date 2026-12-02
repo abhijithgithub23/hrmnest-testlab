@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-044",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "HR review – queue",
+  "scenario": "Nothing to review for worked days off",
+  "preconditions": "Closed: TC-LUN-019, TC-LUN-024, TC-LUN-025 and TC-LUN-026 (each on its own day).\nData: the Variable employee (days of TC-LUN-019, TC-LUN-025, TC-LUN-026); the Fixed employee (day of TC-LUN-024).",
+  "steps": "1. Admin: Leave Status › Admin View › filter Unapproved for each date.",
+  "expected": "1. No missing-punch Unapproved rows for those days (days of TC-LUN-025 and TC-LUN-026: a policy shortfall row is recorded separately under CL-24).\nNo review items for worked days off.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It reads the Unapproved list on the days closed by TC-LUN-019, 024, 025 and 026; 019, 024 and 025 now make and check their own run day (each already checks that no Unapproved exists for its day) and 026 is manual, so this case has no dates to read. A combined run is impossible: 019 (Variable off day) and 025 (Variable rostered holiday) need the same employee's run day to be both.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

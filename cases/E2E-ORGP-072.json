@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-072",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-M1 Edit Attendance Policy",
+  "scenario": "Edit two-step: prefilled, date rules, Cancel, save",
+  "preconditions": "QA Auto AP exists, Effective From today or earlier\nData: needs yes: attendance policy change\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Edit.\n2. Check prefilled values.\n3. Open Effective from; Cancel with the picker open.\n4. Edit again, change Half to 40, Next, check Preview, save.",
+  "expected": "Fields prefilled (Policy Name … Next); every date up to and including today disabled, even the stored date; Cancel closes without saving even with picker open; save stores 40 (message to record — OI-163); list updated",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

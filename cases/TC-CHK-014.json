@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-014",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Unrostered Fixed employee on a holiday is blocked, on the branch date (not the UTC date)",
+  "preconditions": "Holiday “QA IST Holiday R” on day H on the IST branch (TC-CHK-013). The Fixed employee Fixed, no allocation on H−1, H, H+1. Night shifts OFF and no open session (so the widget is on the branch date, not inside an overnight shift).\nData: the Fixed employee, the IST branch (+05:30). H 00:30 IST = H−1 19:00 UTC; H 10:00 IST = H 04:30 UTC; H+1 00:30 IST = H 19:00 UTC. Earlier run: a legacy (non-QA) employee, Fixed, on the UK branch moved to UTC+09:00.",
+  "steps": "1. Employee at 00:30 IST on H (branch date = holiday, UTC date H−1): open Attendance › Check In.\n2. Employee at 10:00 IST on H: open Attendance › Check In.\n3. Employee at 00:30 IST on H+1 (branch date H+1, UTC date H = holiday): open Attendance › Check In.",
+  "expected": "1. Check In disabled (branch date is the holiday). Enabled = Fail → MON-0039.\n2. Check In disabled.\n3. Check In enabled (H+1 is a working day). Disabled = Fail → MON-0039.\nThe holiday block applies on the branch date only, at any hour.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the holiday rule by branch date vs UTC date on the IST branch's fixed +05:30 (MON-0039), read at 00:30 on H (UTC date H−1), 10:00 on H and 00:30 on H+1 (UTC date H). The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours. The three reads also span 24 hours",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

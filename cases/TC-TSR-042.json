@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-042",
+  "module": "Timesheets and attendance reports",
+  "feature": "In Office hours",
+  "scenario": "Worked weekend and the Overtime column",
+  "preconditions": "Weekend policy for the PST branch as in TC-TSR-040. Unrostered Fixed staff cannot check in on a weekend, so the punch is uploaded by HR.\nData: the PST employee, the Sunday after WS (PST). Upload CSV row: <that Sunday, dd/mm/yy>, <PST employee name>, <its employee ID>, 22:30:00, 22:35:00 (300 s), uploaded before the PST branch midnight. The week containing that Sunday.",
+  "steps": "1. Admin: Attendance upload with the row above.\n2. After the PST branch midnight of that Sunday (+2 min): attendance_report API for that Sunday; Unapproved filter.\n3. Employee: Timesheets › + Timesheet, the week containing that Sunday; read the Sunday and the Overtime row/column.",
+  "expected": "1. Upload accepted.\n2. hours 300 (duration kept even if times shift by the zone code, MON-0019); no Unapproved and no shortfall leave; no overtime value.\n3. Record Sun: 00:05 (us3 behaviour) or 0 (3.7.14). Overtime 0 or blank on every day.\nWeekend minutes recorded; no overtime anywhere.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs a weekend policy that reaches the PST employee on a weekend day (Edit Employee › Weekend Holidays not on the new map) and an uploaded punch for the PST employee, whose employee ID is not in the test-data catalog (Upload needs name + ID).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

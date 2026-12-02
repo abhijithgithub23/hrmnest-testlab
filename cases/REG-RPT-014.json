@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-014",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "Export matches the screen",
+  "preconditions": "Data: needs yes: download\nSource: REG-RPT-20",
+  "steps": "1. Export Daily, Monthly, Leave\n2. Compare rows and 3 values",
+  "expected": "Rows and values equal",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

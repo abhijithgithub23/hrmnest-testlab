@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-009",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "The edit path refuses what create refuses",
+  "preconditions": "QA Reg AP exists (100 / 50).\nData: Edit QA Reg AP: Full 40 / Half 60; then a blank name.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Enter \"QA IST Night Policy\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"QA IST Night Policy\"\n8. Wait 2 seconds\n9. Check that \"Edit Attendance Policy\" is visible\n10. Enter \"40\" in the \"Full- Day Threshold\" field\n11. Enter \"60\" in the \"Half- Day Threshold\" field\n12. Click the \"Next\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Full Day Threshold must be greater than Half Day Threshold\"\n15. Check that \"Save Policy\" is not visible\n16. Enter \"100\" in the \"Full- Day Threshold\" field\n17. Enter \"50\" in the \"Half- Day Threshold\" field\n18. Enter \"\" in the \"Enter Policy Name\" field\n19. Click the \"Next\" button\n20. Wait 2 seconds\n21. Check that \"Save Policy\" is not visible\n22. Click the \"Cancel\" button\n23. Wait 2 seconds\n24. Click the 1st icon in the row with \"QA IST Night Policy\"\n25. Wait 2 seconds\n26. Check that the \"Enter Policy Name\" field shows \"QA IST Night Policy\"\n27. Check that the \"Full- Day Threshold\" field shows \"100\"\n28. Check that the \"Half- Day Threshold\" field shows \"50\"\nFinally:\n29. Press Escape\n30. Wait 1 seconds",
+  "expected": "1. Refused, as on create.\n2. Refused (Name required).\n3. Saved values still 100 / 50 and the old name.\nEdit refuses invalid values; nothing changes.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 11:13:00"
+}

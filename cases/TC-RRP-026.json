@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-026",
+  "module": "Regression – reports",
+  "feature": "Days closed by 3.7.14",
+  "scenario": "A second organisation: reports for days closed by 3.7.14 read the same on 3.7.16",
+  "preconditions": "Tester logs in to a second organisation that has a 3.7.14 sanity baseline file in Sanity/Runs (SAN-RPT-001/003/005/007).\nData: the second organisation, the date range of that baseline; the leaves and punches recorded in it.",
+  "steps": "1. Tester logs in to the second organisation.\n2. Attendance Report Summary and Monthly for the baseline date range; Leave Report.\n3. Compare with the recorded 3.7.14 figures.",
+  "expected": "1. Dashboard loads.\n2. Reports load.\n3. Same figures as recorded on 3.7.14. A changed figure for an old closed day = Regression Candidate (re-check rule before logging).\nOld closed days in the second organisation read exactly as on 3.7.14.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It runs in a second organisation (bjsdbj) that the run cannot sign in to, and compares figures with a recorded 3.7.14 baseline file.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

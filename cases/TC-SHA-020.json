@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-020",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Shift code differing only in case or trailing space",
+  "preconditions": "None (the case creates its own base shift \"QA Case Base {random}\" with code QC{random}, ending tomorrow).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QC{random}\" in the \"Shift Code\" field\n7. Enter \"QA Case Base {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\"\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Click the \"Create Shift\" button\n21. Wait 2 seconds\n22. Enter \"qc{random}\" in the \"Shift Code\" field\n23. Enter \"QA Case Test {random}\" in the \"Shift Name\" field\n24. Pick the date \"{today}\" in the \"Start Date\" field\n25. Pick the date \"{today+1}\" in the \"End Date\" field\n26. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n27. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n28. Choose \"{data:IST branch}\" in the \"Branch\" field\n29. Choose \"Paid\" in the \"Select Compensation\" field\n30. Add \"1\" spot on \"Monday\"\n31. Click the \"Add\" button\n32. Wait 3 seconds\n33. Check that the last message contains \"already exists\"\n34. Check that the last message does not contain \"Success\"\n35. Press Escape\n36. Wait 2 seconds\n37. Click the \"Create Shift\" button\n38. Wait 2 seconds\n39. Enter \"QC{random} \" in the \"Shift Code\" field\n40. Enter \"QA Case Test B {random}\" in the \"Shift Name\" field\n41. Pick the date \"{today}\" in the \"Start Date\" field\n42. Pick the date \"{today+1}\" in the \"End Date\" field\n43. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n44. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n45. Choose \"{data:IST branch}\" in the \"Branch\" field\n46. Choose \"Paid\" in the \"Select Compensation\" field\n47. Add \"1\" spot on \"Monday\"\n48. Click the \"Add\" button\n49. Wait 3 seconds\n50. Check that the last message contains \"already exists\"\n51. Check that the last message does not contain \"Success\"\n52. Press Escape\n53. Wait 2 seconds\n54. Enter \"QA Case Test\" in the \"Search by Name and Press Enter\" field\n55. Press Enter\n56. Wait 3 seconds\n57. Check that the name \"QA Case Test {random}\" is not visible\n58. Check that the name \"QA Case Test B {random}\" is not visible",
+  "expected": "1. Refused with 'already exists': a code that differs only in case is the same code.\n2. Refused with 'already exists': a trailing space is ignored.\nNo QA Case Test row is saved. Tester ruling CL-20: case and trailing spaces do not make a new code.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "needs-maintenance",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

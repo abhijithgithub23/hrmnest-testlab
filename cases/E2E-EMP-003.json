@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-003",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Employee card content matches the record",
+  "preconditions": "QA Auto employee with known ID, designation, department, branch (no middle name)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Find the card on Active.\n2. Read each element.\n3. Open the pencil and compare with Basic tab",
+  "expected": "Card shows Employee ID without hyphens (e.g. CT-002-X → \"CT002X\") top left, QR icon and pencil top right, initials avatar, name, designation, Department + value, Branch + value — all equal to the record; no \"undefined\", blank or \"NaN\" name/avatar; note double space between first and last name when no middle name (observed, report as observation only)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

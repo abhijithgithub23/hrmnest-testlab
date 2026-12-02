@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-004",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Weekend label and no Unapproved on weekend/holiday",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: CL §1.1 Weekend/Holiday",
+  "steps": "1. See REG-AP-22, REG-AP-23, REG-ATT-19/20",
+  "expected": "\"Weekend\"/\"Holiday\"; no Unapproved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

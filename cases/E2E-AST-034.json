@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-034",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Options and read-only repair fields while in Repair; return from repair",
+  "preconditions": "QA002L in Repair\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Edit › open Status.\n2. Try to change repair fields.\n3. Return + date, Update.",
+  "expected": "Options Repair · Return only; repair fields read-only; after Return status In Stock, Category Repair −1 / Instock +1",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

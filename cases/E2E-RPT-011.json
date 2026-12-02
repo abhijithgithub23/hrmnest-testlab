@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-011",
+  "module": "Reports",
+  "feature": "RPT-P-01-T1 Employee Report Preview",
+  "scenario": "Preview row action icons",
+  "preconditions": "Actions shown\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click eye icon.\n2. Hover / click second icon (do not confirm anything destructive).",
+  "expected": "Eye opens Employee Details (RPT-P-01-M1); second icon's action recorded (OI-724)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

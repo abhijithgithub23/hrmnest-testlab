@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-052",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – claim shift",
+  "scenario": "Employee claims an open shift after auto-allocation",
+  "preconditions": "TC-SHR-051 approved and an open slot exists.\nData: the Variable employee (or the Hours-policy employee with the tester's OK) logged in.",
+  "steps": "1. As the employee open Shifts › Shift Calendar (user view).\n2. Claim an open slot.\n3. Admin: Allocation list for that date.",
+  "expected": "1. Open slots are visible.\n2. Claim succeeds with a success toast.\n3. The employee is listed on that shift.\nClaim Shift works as on 3.7.12.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Follows a confirmed Auto Allocate run (TC-SHR-051, by hand), and the employee calendar's \"Claim Shift\" control is not on the new map (Shift Calendar User View shows only Today / Back / Next and the day buttons).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

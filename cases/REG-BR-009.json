@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-009",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches › Defect / finding retests",
+  "scenario": "DST zones stored with their IANA name (MON-0056)",
+  "preconditions": "Data: needs yes: branch zone change\nServers: US13\nSource: MON-0056\nStatus when written: guard: fixed in an earlier bundle for re-saved branches; legacy branches still lack name",
+  "steps": "1. Re-save QA branch to Auckland\n2. Check time label in DST",
+  "expected": "IANA name stored; GMT+13 shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

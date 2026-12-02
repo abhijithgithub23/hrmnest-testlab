@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-006",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1 Leave Policy",
+  "scenario": "Search by part of the name with Enter",
+  "preconditions": "List open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type \"Casu\" in \"Search by Name and Press Enter\".\n2. Press Enter.\n3. Repeat with \"casual\" (lower case).\n4. Clear the box and press Enter.",
+  "expected": "Only names containing the text are listed; count footer updates. Record whether the search is case-insensitive (OI-203). Clearing restores the full list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-051",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Upload over a day with a real punch merges or warns (MON-0061)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0061\nStatus when written: Awaiting rule",
+  "steps": "1. Upload row for a day with a real QA punch",
+  "expected": "Merge or warn (ruling)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

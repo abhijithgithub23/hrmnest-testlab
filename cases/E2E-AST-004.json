@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-004",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Default list order = newest first, not sorted by Asset ID",
+  "preconditions": "Assets added in the order QM011X, QA002L, QM012X, QA003L\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Reload View Assets with no sort clicked.\n2. Read Asset ID column top-down.",
+  "expected": "Newest asset listed first; list is not sorted by Asset ID (e.g. QA003L, QM012X, QA002L, QM011X)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

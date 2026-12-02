@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-023",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest D-01: Leave Balance 0 while Ledger shows the accrual",
+  "preconditions": "Data: Read-only (needs yes if time travel used)\nServers: US3\nSource: D-01, OUR-BR-027, ADO 7468/7903/8874/8912\nStatus when written: Ready (never raised; top defect)",
+  "steps": "1. Compare Balance and Ledger for a QA employee on an accruing policy",
+  "expected": "Same figure",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

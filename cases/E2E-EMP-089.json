@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-089",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T2 Personal",
+  "scenario": "Personal tab inventory, defaults and options",
+  "preconditions": "New QA Auto employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Personal.\n2. Open each list",
+  "expected": "Fields Nationality* (193), Personal Email*, Contact Number* (dial +376 Andorra), Date of Birth*, Age*, Gender* (empty; \"Male\" · \"Female\" · \"Other\"), Marital Status* (\"Single\" default; Single · Married · Divorced · Widowed · Separated · Domestic Partnership · Civil Union · Other), Languages Spoken* (80), Permanent Address*, Present Address*, Same as Permanent Address, Insurance Provider, Policy No., Update; identity table + + Add Identity info",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

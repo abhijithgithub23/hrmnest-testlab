@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-030",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Auto-ID proposes the next unused ID (VX-09, OUR-MS-02)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-09, OUR-MS-02\nStatus when written: On hold / candidate",
+  "steps": "1. Add Employee with Auto-Generate\n2. Compare with existing IDs",
+  "expected": "Next unused ID, no clash",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

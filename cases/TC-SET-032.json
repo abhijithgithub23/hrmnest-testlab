@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-032",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Half-hour zone label on the IST branch (+05:30)",
+  "preconditions": "Rows on the IST branch: a session of the Fixed employee on the run day (D).\nData: the Fixed employee's check-in on D (e.g. 22:55 IST). Optional: a second browser with the OS zone set to UTC (tester).",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Click the \"Check In\" button\n5. Check that \"You have successfully checked in\" is visible\n6. Sign in as Admin\n7. Open /app/attendance/today\n8. Wait 8 seconds\n9. Check that \"{data:Fixed employee}\" is visible\n10. Record the row with \"{data:Fixed employee}\" as \"IST row on Today's Attendance\"\n11. Record whether \"GMT+5:30\" is visible as \"GMT+5:30 label on Today's Attendance\"\n12. Open /app/attendance/status\n13. Wait 8 seconds\n14. Pick the date \"{today}\" in the \"Pick a Date\" field\n15. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n16. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n17. Click the \"Filter\" button\n18. Wait 8 seconds\n19. Record the row with \"{data:Fixed employee}\" as \"IST row on Attendance Status\"\n20. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"branch.time_zone_code\" as \"IST zone code\"\n21. Open /app/reports/attendancereport/dailyattendance\n22. Wait 8 seconds\n23. Pick the date \"{today}\" in the \"Pick a date\" field\n24. Click the \"Filter\" button\n25. Wait 8 seconds\n26. Record the row with \"{data:Fixed employee}\" as \"IST row on the daily report\"\nFinally:\n27. Wait 1 minute\n28. Sign in as \"{data:Fixed employee}\"\n29. Open /app/attendance/checkin\n30. Wait 8 seconds\n31. Click the \"Check Out\" button\n32. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Branch-clock time with a zone label; record the exact text (e.g. “GMT+5:30”).\n2. 10:55 PM with a label.\n3. Same.\n4. If only the IST rows lack a label, record (branch zone = browser zone); ruling CL-21.\nIST rows carry a zone label like the other branches; record actual; ruling CL-21.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

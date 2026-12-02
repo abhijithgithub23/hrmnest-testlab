@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-060",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Employee role: own types, no Admin View",
+  "preconditions": "The Run-as employee (Employee role)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Log in as employee.\n2. Open Leave Balance.\n3. Read rows and controls.",
+  "expected": "Own types only, one row per visible type, including the system Casual Leave and Sick Leave (12 each); no Switch to Admin View, no employee selector, date filter, search or sort; caption e.g. 1 to 3 of 3",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

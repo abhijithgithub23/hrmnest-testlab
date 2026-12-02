@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-054",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1-T2 Individual mode",
+  "scenario": "Add a valid type in Individual mode",
+  "preconditions": "Drawer, Individual\nData: needs yes: new leave type\nServers: US13, US3",
+  "steps": "1. Fill as E2E-LP-042 with name \"QA Auto LP-054\", code \"QALP054\".\n2. Add.\n3. Open its View.",
+  "expected": "\"Leave Policy added successfully\"; listed with its count; View shows Individual; the Run-as employee receives it per criteria.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

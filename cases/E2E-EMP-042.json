@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-042",
+  "module": "Employee Profile",
+  "feature": "EMP-P-02 Ex-Employees",
+  "scenario": "Ex-employee record opens read-only; no reactivation",
+  "preconditions": "Ex-employee exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the card.\n2. Open Separation tab",
+  "expected": "View mode; Activate Employee shown but disabled; no way to reactivate",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

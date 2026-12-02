@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-039",
+  "module": "Business flows across modules",
+  "feature": "Roles & access",
+  "scenario": "Session and guard across modules; announcement notification",
+  "preconditions": "QA Auto organisation; Admin and QA employee\nData: QA writes (announcement to QA employee only)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Log out; open protected addresses.\n2. Reload while signed in.\n3. Admin: Compose Announcement to the QA employee; employee bell.",
+  "expected": "H1: redirect to Login.\nH2: still signed in (intended — currently some builds end the session, E2-A02).\nH3: recipients notified (Unverified, OI-019 — record).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

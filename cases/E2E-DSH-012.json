@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-012",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T1 User View",
+  "scenario": "Quick link with blank name or link",
+  "preconditions": "QA admin\nData: QA writes (may save blanks; delete if possible)\nServers: US3, US13",
+  "steps": "1. Leave both inputs empty; click save.\n2. Name only; save.\n3. Link only; save.",
+  "expected": "Record behaviour (OI-035); intended: blank entries not saved; count unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

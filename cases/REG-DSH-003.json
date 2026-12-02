@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-DSH-003",
+  "module": "Dashboard",
+  "feature": "Dashboard",
+  "scenario": "Employees on Leave Today counts only approved leave for today",
+  "preconditions": "Data: QA writes\nSource: Proposed P-DB-01",
+  "steps": "1. Create approved, pending and cancelled QA leaves for today\n2. Read the widget",
+  "expected": "Count = approved leaves today; pending and cancelled excluded",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/02-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-EMP-04",
+  "module": "Employee Profile",
+  "feature": "Employee Management",
+  "scenario": "Add with required fields empty is refused",
+  "preconditions": "Admin on Add Employee",
+  "steps": "1. Click Add with the form empty.",
+  "expected": "Inline \"This field is required\" under the required fields. On US13, the toast \"Please select employee ID format\" when no ID is chosen. No employee is created; still on the form.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "tests/smoke/employee.spec.js › SMK-EMP-04",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-006",
+  "module": "Regression – attendance",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Open session is NOT closed at working-hours end + grace when auto check-out is OFF",
+  "preconditions": "G-1 (Check out automatically OFF; grace 240 saved). revuu reva has no open session. Day D with no engine case (plan: Fri 4 Dec).\nData: revuu reva, bjkbjk, fkdnk 13:12–14:29 branch = 17:42–18:59 IST. Check-in 17:30 IST = 13:00 branch. End + grace = 14:29 + 240 min = 18:29 branch = 22:59 IST. Read at 23:10 IST = 18:40 branch.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Check out automatically at shift end after the grace period (marked for HR)\" box is off\n5. Set the \"{data:UK branch}\" branch time to \"18:25\"\n6. Wait until the \"{data:UK branch}\" branch time is \"18:46\"\n7. Sign in as \"{data:Hours-policy employee}\"\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Check that \"Currently Active\" is visible\n13. Wait until the \"{data:UK branch}\" branch time is \"19:01\"\n14. Sign in as \"{data:Hours-policy employee}\"\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Check that \"Currently Active\" is visible\n18. Check that \"checked out automatically\" is not visible\n19. Sign in as Admin\n20. Open /app/attendance/today\n21. Wait 8 seconds\n22. Enter \"{data:Hours-policy employee}\" in the \"Search by Name and Press Enter\" field\n23. Press Enter\n24. Wait 3 seconds\n25. Check that \"{data:Hours-policy employee}\" is visible\n26. Check that the row with \"{data:Hours-policy employee}\" does not show \"Auto\"\nFinally:\n27. Sign in as \"{data:Hours-policy employee}\"\n28. Open /app/attendance/checkin\n29. Wait 8 seconds\n30. Click the \"Check Out\" button\n31. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. 'You have successfully checked in'; timer running.\n2. Session stays Active.\n3. Session still Active, timer about 05:40:00; no 'You were checked out automatically…' text.\n4. revuu's row: check-in 13:00 GMT+1, no check-out, no '· Auto'. 3.7.14 had no auto check-out.\nWith auto check-out OFF the session is still open 11 min after end + grace.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

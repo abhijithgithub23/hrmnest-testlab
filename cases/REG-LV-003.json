@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-003",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "LOP on a pending leave, then cancel",
+  "preconditions": "Data: QA writes\nSource: REG-LV-16",
+  "steps": "1. Apply 1 day\n2. Mark LOP with the type\n3. Confirm\n4. Then cancel",
+  "expected": "\"…Loss of Pay Successfully\"; shows \"<type> LOP · Approved\" (N96); counted once; cancel restores B",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

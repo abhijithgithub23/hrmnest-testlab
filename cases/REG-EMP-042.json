@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-042",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Working hour optional on Edit; branch default used (US3-0009)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: US3-0009\nStatus when written: Awaiting rule",
+  "steps": "1. Edit QA employee, clear Working hour, Update",
+  "expected": "Optional, branch default used (ruling)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

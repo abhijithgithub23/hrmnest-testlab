@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-047",
+  "module": "Leave",
+  "feature": "LEV-P-01-M6 Mark Leave as Loss of Pay",
+  "scenario": "Loss of Pay on a pending leave, end to end",
+  "preconditions": "QA pending future 1-day leave; balance 10 / 1 / 9\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Review › Loss of Pay.\n2. Read the dialog.\n3. Click Cancel.\n4. Loss of Pay › Loss of Pay.\n5. Check list, Leave Balance, Calendar, Leave Report Daily Leave Status.",
+  "expected": "Dialog Mark Leave as Loss of Pay — \"Are you sure you want to mark this leave request as Loss of Pay? The employee will not be paid for this leave.\" Cancel changes nothing. Confirm → \"Leave Marked as Loss of Pay Successfully\" (US13 multi-day variant \"Success - Leave Marked as Loss of Pay Successfully!\"). Row type + LOP tag, status Approved. Applied keeps the day (10 / 1 / 9, 1 day per full day). Calendar green Approved bar. Report shows Approved without an LOP marker",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

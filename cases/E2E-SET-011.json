@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-011",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Time Machine access by role and environment",
+  "preconditions": "The Run-as employee; HR-role QA user; US13 and PROD admin\nData: Read-only (HR user needs a role change — needs yes)\nServers: US3, US13, PROD-RO",
+  "steps": "1. The Run-as employee: menu; type /app/timeMachine.\n2. HR user: same.\n3. US13 / PROD admin: look for the item.",
+  "expected": "Not available to Employee or HR (intended, E2-A08; HR could open on 3.9.4 — record; HR = Admin for now); absent on US13 and Production.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

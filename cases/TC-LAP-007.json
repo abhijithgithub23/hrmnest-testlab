@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-007",
+  "module": "Approved leave – status and effects",
+  "feature": "Leave on an off day",
+  "scenario": "Days-policy range across rostered and off days counts rostered days only",
+  "preconditions": "Run before TC-LAP-002 and before TC-LUN-008 allocates the IST night shift on the day after the overnight day. The Variable employee roster: the two-shift day (the IST morning shift + the IST night shift), the overnight day (the IST night shift), the one-shift day (the IST evening shift); no roster row on any other day between them. If your organisation has no weekend policy for the IST branch, Sat/Sun count only by roster. The IST days leave type = 5.\nData: the Variable employee; the IST days leave type; From the two-shift day To the one-shift day.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Number of Leaves (hours)\" is not visible\n7. Remember the \"Available Leave\" field as \"avail\"\n8. Pick the date \"{data:Variable two-shift day}\" in the 1st \"Pick a Date\" field\n9. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n10. Wait 3 seconds\n11. Click the \"Full Day\" text\n12. Wait 2 seconds\n13. Remember the \"Number of Leaves\" field as \"cost\"\n14. Check that \"{cost}\" equals \"3\"\n15. Remember the \"Remaining Leave\" field as \"rem\"\n16. Calculate \"{avail} - 3\" as \"expected\"\n17. Check that \"{rem}\" equals \"{expected}\"\n18. Click the \"Reset\" button\n19. Wait 2 seconds\n20. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Number of Leaves 3 (the two-shift day = 1 day although it has two shifts, the overnight day = 1, the one-shift day = 1; the other days in the range are off = 0); remaining 5 − 3 = 2.\n2. Nothing saved; balance still 5.\nRange costs 3 days.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

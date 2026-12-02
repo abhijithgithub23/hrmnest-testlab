@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-040",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Fixed-staff warning after allocating to a Fixed employee",
+  "preconditions": "The Fixed employee is Fixed; nothing on D+20.\nData: the IST morning shift, D+20, the Fixed employee.",
+  "steps": "1. Sign in as Admin\n2. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{today+20}\"\n3. Check that the last message contains \"Allocation Added Successfully\"\n4. Check that the last message contains \"on Fixed working hours\"\n5. Check that the last message contains \"{data:Fixed employee ID}\"",
+  "expected": "1. Total Spots 2.\n2. 'Allocation Added Successfully'.\n3. 'Warning: These staff are on Fixed working hours, so this shift won't change their attendance. Set Shift Type to Variable to use the roster: <the Fixed employee's ID>'.\nSuccess followed by the Fixed-staff warning naming the Fixed employee's ID.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

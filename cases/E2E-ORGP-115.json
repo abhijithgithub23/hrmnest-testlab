@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-115",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "B1.5 Workflows",
+  "scenario": "WF-14 weekends and holidays for a branch",
+  "preconditions": "QA Auto branch, QA employee\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Weekend policy per weekend day.\n2. Tick in Weekend Holidays.\n3. Holiday with type and branch.\n4. Pass those days.",
+  "expected": "\"Weekend\" / \"Holiday\" in attendance; skipped by Attendance Policy; leave refused on them",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

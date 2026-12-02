@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-034",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Both switches OFF: early check-in allowed and no auto close at shift end",
+  "preconditions": "Night, Block early, Auto all OFF (state now); the saved grace and early minutes read first (e.g. grace 240, early 120). The PST employee own hours 22:30–23:15 PST.\nData: the PST employee. Check-in 21:30 PST = 11:00 IST (60 min early); read at 23:30 PST = 13:00 IST (after end 23:15).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Set the \"{data:PST branch}\" branch time to \"21:30\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Set the \"{data:PST branch}\" branch time to \"23:30\"\n15. Sign in as \"{data:PST employee}\"\n16. Open /app/attendance/checkin\n17. Wait 8 seconds\n18. Check that \"Currently Active\" is visible\n19. Check that \"checked out automatically\" is not visible\n20. Check that \"was closed without a check-out\" is not visible\n21. Sign in as Admin\n22. Open /app/attendance/today\n23. Wait 8 seconds\n24. Check that \"{data:PST employee}\" is visible\n25. Check that the row with \"{data:PST employee}\" does not show \"Auto\"\nFinally:\n26. Sign in as \"{data:PST employee}\"\n27. Open /app/attendance/checkin\n28. Wait 8 seconds\n29. Click the \"Check Out\" button\n30. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. All unticked.\n2. Accepted: “You have successfully checked in”.\n3. Still “Currently Active”; no “· Auto”; not closed at 23:15 or later.\nOld behaviour with switches OFF.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

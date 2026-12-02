@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-048",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Add Job Type drawer: fields, defaults and live Result preview",
+  "preconditions": "Admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Add Job Type.\n2. Check fields.\n3. Type Prefix EMP, Format 100, Suffix IN; then CT / 001 / X.\n4. Click Cancel; reopen and click Close (X).",
+  "expected": "Right-side drawer Add Job Type: Close (X), Job Type* (\"Enter Job Type\"), Description* multi-line (\"Enter Description\"), Series Format › Prefix, Format*, Suffix, Result (read-only), Remote (default Off), Cancel, Add. Result updates as you type: EMP-100-IN, CT-001-X. Cancel and Close save nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

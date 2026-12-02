@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-035",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Affected Shifts and Send Request (cover)",
+  "preconditions": "US13; the Run-as employee rostered on the leave day; a QA Auto colleague rostered elsewhere\nData: QA writes: roster + leave, QA employees only\nServers: US13, PROD-SKIP",
+  "steps": "1. The Run-as employee applies for that day.\n2. Admin opens the review.\n3. Read Affected Shifts.\n4. Open Search employees and pick the colleague.\n5. Send Request.\n6. Click View.",
+  "expected": "Section lists shift · date · time (e.g. DD/MM/YYYY hh:mm PM – hh:mm PM). Picker lists All Employees and employee names. \"Coverage request sent successfully\", status Request Sent, View link appears and opens Request History. After the colleague accepts: Request Accepted by <name>",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

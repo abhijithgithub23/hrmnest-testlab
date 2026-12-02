@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-GI-005",
+  "module": "Organization › General Info",
+  "feature": "Logo",
+  "scenario": "Logo upload accepts PNG/JPEG/SVG up to 5 MB and rejects others",
+  "preconditions": "Admin; a 100 KB PNG and a .txt file\nData: Files",
+  "steps": "1. Upload PNG\n2. Upload .txt",
+  "expected": "PNG accepted and shown; .txt rejected with message",
+  "priority": "P2",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-010",
+  "module": "Approved leave – status and effects",
+  "feature": "±7-day roster rule",
+  "scenario": "US3-0008 attendance side: no Unapproved on the off days after the approval",
+  "preconditions": "TC-LAP-009 done; the Variable employee does not check in on M + 1 or M + 2 (the days previewed in TC-LAP-009).\nData: the Variable employee; M + 1 and M + 2; closes at 00:00 IST on M + 2 and M + 3.",
+  "steps": "1. After 00:00 IST on M + 2: admin Attendance › Attendance Status, M + 1, the Variable employee.\n2. Leave Status › Admin View › filter Unapproved, M + 1.\n3. After 00:00 IST on M + 3: repeat steps 1–2 for M + 2.",
+  "expected": "1. “Off day”; hours 0.\n2. No Unapproved for the Variable employee on M + 1.\n3. Same for M + 2. If Unapproved full-day leaves appear, the fallback treats the days as working days: record with US3-0008 / CL-27.\nBoth days Off day, no Unapproved.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A calendar-date read: day M comes from TC-LAP-009 and is about a month ahead ({monday+28}, the nearest roster-free day), and the case reads after the closes of M + 1 and M + 2. A branch clock can only reach today or tomorrow, and the two closes would also need two branches for the same Variable employee (not the Run-as employee).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

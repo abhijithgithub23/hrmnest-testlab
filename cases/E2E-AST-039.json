@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-039",
+  "module": "Employee Profile",
+  "feature": "AST-P-01-M3 Edit Asset",
+  "scenario": "Terminating an employee who holds an asset",
+  "preconditions": "QA employee holding a QA asset\nData: needs yes: termination\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Start termination of that QA employee (Employee Management).\n2. Read the dialog before confirming.",
+  "expected": "A warning about assigned assets is shown (DEP-386, unverified); if confirmed, record asset status / list",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-edit-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-040",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Overnight shifts",
+  "scenario": "Check-in before branch midnight on an overnight shift",
+  "preconditions": "Night shifts ON; Block early OFF; Auto OFF. The IST night shift allocated to the Variable employee on D; the Fixed employee has own hours the IST night working hours 23:00–01:00. Near-instant method: at ~19:20 IST move the IST branch to (UTC+09:00) Osaka, Sapporo, Tokyo (local = IST + 3:30); restore +05:30 after 00:00 IST. Or run on real IST.\nData: At +09:00: the Variable employee check-in 22:58 local = 19:28 IST; the Fixed employee 22:57 local = 19:27 IST. The IST night shift 23:00–01:00 local = 19:30–21:30 IST; local midnight 20:30 IST. Expected allocation in UTC: 14:00–16:00 on D.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"Enable night shifts (count an overnight shift on its start date)\" checkbox\n8. Wait 1 seconds\n9. Check that \"Check-out grace after shift end (minutes)\" is visible\n10. Click the \"Update\" button\n11. Check that \"Successfully updated\" is visible\n12. Set the \"{data:UK branch}\" branch time to \"23:15\"\n13. Sign in as Employee\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check In\" button\n17. Check that \"You have successfully checked in\" is visible\n18. Check that \"Currently Active\" is visible\n19. Sign in as Admin\n20. Open /app/attendance/today\n21. Wait 8 seconds\n22. Check that \"Total Checked In\" is visible\n23. Check that \"{data:Run-as employee name}\" is visible\n24. Check that the row with \"{data:Run-as employee name}\" shows \"PM GMT\"\n25. Sign in as Admin\n26. Open /app/organization/generalinfo\n27. Wait 8 seconds\n28. Click the \"Enable night shifts (count an overnight shift on its start date)\" checkbox\n29. Wait 1 seconds\n30. Check that \"Check-out grace after shift end (minutes)\" is not visible\n31. Click the \"Update\" button\n32. Check that \"Successfully updated\" is visible\nFinally:\n33. Sign in as Employee\n34. Open /app/attendance/checkin\n35. Wait 8 seconds\n36. Click the \"Check Out\" button\n37. Check that \"You have successfully checked out\" is visible\n38. Sign in as Admin\n39. Open /app/organization/generalinfo\n40. Wait 8 seconds\n41. Check that \"Early check-in before shift start (minutes)\" is not visible\n42. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. “Successfully updated”.\n2. “Branch Updated Successfully”.\n3. time_zone +09:00; the IST night shift start 14:00 UTC, end 16:00 UTC on D (23:00–01:00 local). If the shift kept the old IST times, re-save it and record (MON-0051).\n4. “You have successfully checked in” for both; timers from 00:00:00.\n5. “10:58 PM GMT+9” and “10:57 PM GMT+9” (branch clock with label), not 19:28 / 19:27.\n6. Both sessions on the D row.\nOvernight check-in accepted, shown in the branch clock, filed on the start date.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

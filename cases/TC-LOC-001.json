@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-001",
+  "module": "Localisation and time display",
+  "feature": "Translations: Leave Report",
+  "scenario": "Spanish: hours policy column titled “(horas)” in the Leave Report",
+  "preconditions": "The Admin logged in (Chrome). Hours policies the weekly hours leave type and the IST hours leave type exist; days policies the days leave type, the IST days leave type, Casual Leave exist. Language is per user; restore English (en-GB) at the end.\nData: Reports › Leave Report (Employee Leave Applied / Leave Balance), a month that has leave data. Hours policies: the weekly hours leave type, the IST hours leave type. Days policies: the days leave type, Casual Leave.",
+  "steps": "1. Sign in as Admin\n2. Switch the language to \"Español\"\n3. Open /app/reports/leavereport\n4. Wait 8 seconds\n5. Check that \"{data:Hours leave type (weekly)} (horas)\" is visible\n6. Check that \"{data:Hours leave type (IST)} (horas)\" is visible\n7. Check that \"{data:Hours leave type (weekly)} (hours)\" is not visible\n8. Check that \"{data:Days leave type} (horas)\" is not visible\n9. Check that \"leave_report\" is not visible\nFinally:\n11. Switch the language to \"English\"\n12. Open /app/reports/leavereport\n13. Wait 8 seconds\n14. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible",
+  "expected": "1. The UI switches to Spanish without an error or blank page.\n2. The Leave Report loads with the same employees and amounts as in English (e.g. the Run-as employee's weekly hours leave type row).\n3. “<weekly hours leave type name> (horas)” and “<IST hours leave type name> (horas)”; not “(hours)”.\n4. The days leave type and “Casual Leave” with no suffix (policy names are data and stay as typed).\n5. Menus and headings in Spanish; no raw translation keys (e.g. no “leave_report.title”).\n6. Column reads “<weekly hours leave type name> (hours)” again; all menus in English.\nHours columns show “(horas)” in Spanish, days columns no suffix, English fully restored.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

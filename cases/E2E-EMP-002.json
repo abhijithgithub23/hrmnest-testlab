@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-002",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Environment menu labels",
+  "preconditions": "Admin signed in on each server\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the sidebar group and items.\n2. Compare with E04",
+  "expected": "US3 reference: group Employee Profile › Active Employee, Ex-Employee; separate top-level Complete Profile. US13 3.7.9: group Employee with Complete Profile, Active Employees, Ex-Employees. Difference = environment (not a defect)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

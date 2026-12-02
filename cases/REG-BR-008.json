@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-008",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches › Defect / finding retests",
+  "scenario": "Branch zone code matches the chosen zone (MON-0032, MON-0052)",
+  "preconditions": "Data: needs yes: branch zone change\nServers: US13\nSource: MON-0032, MON-0052\nStatus when written: Open",
+  "steps": "1. Save QA branch as Amsterdam / Nuku'alofa\n2. Read zone code",
+  "expected": "Code matches zone",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

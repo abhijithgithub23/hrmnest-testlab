@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-MST-009",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Org – Departments / Designations / Job Types › Defect / finding retests",
+  "scenario": "Job Type Format locked or warned while in use (X2-HELD-05)",
+  "preconditions": "Data: Read-only (don't save)\nServers: US3\nSource: X2-HELD-05\nStatus when written: Awaiting rule",
+  "steps": "1. Edit an in-use QA Job Type\n2. Inspect Format",
+  "expected": "Locked or warned",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/10-org-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

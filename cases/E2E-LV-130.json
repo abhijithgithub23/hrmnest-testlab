@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-130",
+  "module": "Reports",
+  "feature": "LEV-P-05-M2 Customize Table",
+  "scenario": "Choose report columns",
+  "preconditions": "Leave Status Detail open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Customize Table.\n2. Read Table Columns and ticks.\n3. Tick PR Status, untick Leave To.\n4. Tick again.",
+  "expected": "Options Employee ID, Employee Name, Leave Type, Leave From, Leave To, Admin Status, Supervisor Status, PR Status, Department, Job Type, Branch; default ticked: first seven, PR Status unticked (others record); columns show / hide at once; no HR Status column",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

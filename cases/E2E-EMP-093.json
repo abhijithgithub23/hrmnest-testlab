@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-093",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T2 Personal",
+  "scenario": "Age below organisation minimum",
+  "preconditions": "QA Auto org: minimum age empty (→18), then set 20\nData: needs yes: organisation-wide setting (min age)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. DOB giving age 17; Update.\n2. Set minimum 20 in General Info; DOB age 19; Update",
+  "expected": "\"Error — Employee age is below the minimum allowed age 18\" then \"…age 20\"; DOB field resets to \"DD/MM/YY\"; nothing stored",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-138",
+  "module": "Leave",
+  "feature": "C4.5.1 WF-01 Leave approval workflow",
+  "scenario": "Auto Approval",
+  "preconditions": "US3; QA Auto type with Auto Approval row (where offered)\nData: needs yes: approval-level change\nServers: US3, PROD-SKIP",
+  "steps": "1. Apply 1 day.",
+  "expected": "Status Approved at submit (OI-367); days counted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

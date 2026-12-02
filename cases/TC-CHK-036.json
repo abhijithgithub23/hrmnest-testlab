@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-036",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "All switches OFF, Fixed day employee: forgotten check-out closed only by the day close",
+  "preconditions": "Night, Block early, Auto all OFF; saved grace G and early minutes read first (e.g. grace 240, early 120). The PST employee own hours 22:30–23:15 PST; no leave on D.\nData: the PST employee, the PST branch (UTC−08:00). Check-in 22:31 PST = 12:01 IST; end 23:15 PST = 12:45 IST; PST midnight = 13:30 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:35\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Sign in as Admin\n15. Open /app/attendance/status\n16. Wait 8 seconds\n17. Pick the date \"{today}\" in the \"From\" field\n18. Pick the date \"{today}\" in the \"To\" field\n19. Click the \"Select\" text\n20. Click the \"{data:PST employee}\" option\n21. Click the \"Filter\" button\n22. Wait 5 seconds\n23. Check that the row with \"{data:PST employee}\" shows \"PM\"\n24. Check that the row with \"{data:PST employee}\" does not show \"Auto\"\n25. Set the \"{data:PST branch}\" branch time to \"23:45\"\n26. Wait 30 minutes\n27. Sign in as \"{data:PST employee}\"\n28. Open /app/attendance/checkin\n29. Wait 8 seconds\n30. Check that \"Currently Active\" is not visible\n31. Sign in as Admin\n32. Open /app/attendance/status\n33. Wait 8 seconds\n34. Pick the date \"{today}\" in the \"From\" field\n35. Pick the date \"{today}\" in the \"To\" field\n36. Click the \"Select\" text\n37. Click the \"{data:PST employee}\" option\n38. Click the \"Filter\" button\n39. Wait 5 seconds\n40. Check that the row with \"{data:PST employee}\" shows \"PM\"\n41. Check that the row with \"{data:PST employee}\" does not show \"Auto\"\n42. Sign in as Admin\n43. Open /app/leave/leavestatus\n44. Wait 8 seconds\n45. Click the \"Switch to Admin View\" button\n46. Wait 3 seconds\n47. Show the \"Unapproved\" leaves in Leave Status\n48. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n49. Press Enter\n50. Wait 5 seconds\n51. Check that the row with \"{today:text}\" shows \"Unapproved\"",
+  "expected": "1. All unticked.\n2. “You have successfully checked in”.\n3. “10:31 PM GMT-8”, no check-out, no “· Auto” (not closed at 23:15 or 23:15 + G).\n4. Row D: check-in 10:31 PM, check-out “–”, hours “–”.\n5. status missing_punch; auto_checkout false/absent; hours 0 (open session counts 0 – record against H §3, CL-19 (I-P)).\n6. One full-day Unapproved leave for the PST employee on D (count 1).\n7. D shows “Missing Punch”; In Office 0 / “–”.\nOnly the branch-midnight close ends the session: missing_punch + one full-day Unapproved; hours per CL-19.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

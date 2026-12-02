@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-004",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Invalid login with an unregistered e-mail",
+  "preconditions": "Logged out; tester's rule: invalid login = unregistered e-mail\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Enter \"qa.auto.unregistered@<temp-mail domain>\" and any password.\n2. Click Login.",
+  "expected": "Red toast titled \"Login Failed\" with text \"Invalid User Credentials\"; page stays on Login; no session.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

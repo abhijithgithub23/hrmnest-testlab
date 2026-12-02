@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-005",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Auto-ID never proposes an ID already in use",
+  "preconditions": "Data: needs yes: login/e-mail\nSource: CL §1 Employee (VX-09; §2 #4)",
+  "steps": "1. Note next proposed ID\n2. Manually give that ID to a QA employee\n3. Open Add again",
+  "expected": "New proposal skips the used ID; duplicate ID refused if typed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

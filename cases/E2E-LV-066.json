@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-066",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "New type and new employee appear at once",
+  "preconditions": "None\nData: needs yes: leave policy change + creating an employee (welcome mail)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Create QA Auto Basic type (10 days) applicable to the Run-as employee.\n2. Open Leave Balance for them.\n3. Create a QA Auto employee (temp-mail).\n4. Open their balance.",
+  "expected": "Type shows 10 / 0 / 10 in the same session; new employee has seeded Casual 12 and Sick 12 at once (3.9.4 needed 11–30 min, E2-C4-07)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

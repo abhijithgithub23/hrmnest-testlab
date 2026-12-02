@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-067",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "No working hours: first employee blocked; Add New unblocks",
+  "preconditions": "New QA Auto org with no Working hours\nData: needs yes: creating organisation/account\nServers: US13, US3",
+  "steps": "1. Open Add form.\n2. Open Working hour list.\n3. Use + Add New to create \"QA Auto WH\" and save the employee",
+  "expected": "List empty; employee cannot be added without it; after inline creation it is selected and Add works",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

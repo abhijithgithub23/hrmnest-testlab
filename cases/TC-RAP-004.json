@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-004",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "Branches used by another policy are greyed",
+  "preconditions": "TC-RAP-001 done (branches of each policy known).\nData: Branches of the existing attendance policy; the IST branch (the IST attendance policy).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Click the \"Add Attendance Policy\" button\n5. Wait 2 seconds\n6. Check that \"Create Attendance Policy\" is visible\n7. Click the \"Select\" text\n8. Wait 2 seconds\n9. Check that the \"{data:Admin's branch}\" option is disabled\n10. Check that the \"{data:IST branch}\" option is disabled\n11. Check that the \"{data:BKK branch}\" option is enabled\nFinally:\n12. Press Escape\n13. Click the \"Cancel\" button\n14. Wait 2 seconds\n15. Check that \"Create Attendance Policy\" is not visible",
+  "expected": "1. The branch(es) of the existing attendance policy and the IST branch are greyed and cannot be picked; free branches (e.g. the PST branch, the BKK branch) can.\n2. Nothing saved.\nCovered branches cannot be picked twice.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

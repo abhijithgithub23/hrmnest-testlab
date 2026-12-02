@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-031",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "Total Working Days excludes the branch weekend (intended)",
+  "preconditions": "Branch weekend Sat–Sun; the Run-as employee records incl. a weekend\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read Total Working Days.\n2. Count working days from the 1st of this month to the run day excluding branch weekend days and holidays.",
+  "expected": "Weekend days are not working days (E2-RPT-01); currently: only days with records are counted and the branch weekend is included (e.g. 7 for a Mon–Sun week) — record, compare with intended",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

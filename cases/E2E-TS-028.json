@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-028",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M3 Add Tasks",
+  "scenario": "Task IDs restart in every project",
+  "preconditions": "Project B with no tasks\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Project B › Tasks › add \"QA Auto Task B1\".",
+  "expected": "The new task's ID is TA001 (not TA004).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

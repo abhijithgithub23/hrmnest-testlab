@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-019",
+  "module": "Localisation and time display",
+  "feature": "Consistency across screens",
+  "scenario": "The same punch shows the same branch time on every screen",
+  "preconditions": "The Variable employee rostered the IST morning shift 09:00–11:00 on run day D. Auto check-out OFF.\nData: sessions on D: 09:02–09:30 (00:28) and 10:00–10:55 (00:55); total 01:23.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n8. Check that the last message contains \"Allocation Added Successfully\"\n9. Set the \"{data:IST branch}\" branch time to \"08:40\"\n10. Sign in as \"{data:Variable employee}\"\n11. Wait until the \"{data:IST branch}\" branch time is \"09:02\"\n12. Open /app/attendance/checkin\n13. Wait 8 seconds\n14. Click the \"Check In\" button\n15. Check that \"You have successfully checked in\" is visible\n16. Check that \"Currently Active\" is visible\n17. Wait until the \"{data:IST branch}\" branch time is \"09:30\"\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Click the \"Check Out\" button\n21. Check that \"You have successfully checked out\" is visible\n22. Wait until the \"{data:IST branch}\" branch time is \"10:00\"\n23. Open /app/attendance/checkin\n24. Wait 8 seconds\n25. Click the \"Check In\" button\n26. Check that \"You have successfully checked in\" is visible\n27. Check that \"Currently Active\" is visible\n28. Wait until the \"{data:IST branch}\" branch time is \"10:55\"\n29. Open /app/attendance/checkin\n30. Wait 8 seconds\n31. Click the \"Check Out\" button\n32. Check that \"You have successfully checked out\" is visible\n33. Check that \"01:23\" is visible\n34. Sign in as Admin\n35. Open /app/attendance/today\n36. Wait 8 seconds\n37. Check that the row with \"{data:Variable employee}\" shows \"09:02\"\n38. Check that the row with \"{data:Variable employee}\" shows \"01:23\"\n39. Record the row with \"{data:Variable employee}\" as \"today's attendance row (which check-out is shown)\"\n40. Sign in as Admin\n41. Open /app/attendance/status\n42. Wait 8 seconds\n43. Pick the date \"{today}\" in the \"Pick a Date\" field\n44. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n45. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n46. Click the \"Filter\" button\n47. Wait 8 seconds\n48. Check that the row with \"{data:Variable employee}\" shows \"09:02\"\n49. Check that the row with \"{data:Variable employee}\" shows \"10:55\"\n50. Check that the row with \"{data:Variable employee}\" shows \"01:23\"\n51. Sign in as Admin\n52. Open /app/reports/attendancereport/dailyattendance\n53. Wait 8 seconds\n54. Pick the date \"{today}\" in the \"Pick a date\" field\n55. Click the \"Filter\" button\n56. Wait 8 seconds\n57. Check that the row with \"{data:Variable employee}\" shows \"09:02\"\n58. Check that the row with \"{data:Variable employee}\" shows \"10:55\"\n59. Check that the row with \"{data:Variable employee}\" shows \"01:23\"\n60. Sign in as \"{data:Variable employee}\"\n61. Open /app/timesheets/timesheets\n62. Wait 8 seconds\n63. Click the \"+ Timesheet\" button\n64. Wait 8 seconds\n65. Check that the row with \"In Office\" shows \"01:23\"",
+  "expected": "1. Each action succeeds; widget total 01:23:00 (00:28 + 00:55).\n2. First in 09:02, last out 10:55 with “+1” sessions badge; hours 01:23 (which check-out is shown: record; CL-06).\n3. 09:02 → 10:55, 01:23.\n4. 09:02 / 10:55, 01:23.\n5. D: In Office 01:23.\nAll four screens give the same times and hours for the day.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

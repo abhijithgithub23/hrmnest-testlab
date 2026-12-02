@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-048",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "A Non-Expiring shift can be allocated",
+  "preconditions": "A Non-Expiring QA test shift (created by the case, like TC-SHA-030).\nData: that shift on D+7, the Fixed employee.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Tick the \"Non-Expiring\" box\n7. Enter \"QNX{random}\" in the \"Shift Code\" field\n8. Enter \"QA NonExp {random}\" in the \"Shift Name\" field\n9. Pick the date \"{today}\" in the \"Start Date\" field\n10. Pick the time \"08:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"10:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"2\" spots on \"Monday\" and copy them to every day\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Open /app/shifts/allocation/manual\n21. Wait 8 seconds\n22. Choose \"QA NonExp {random}\" in the \"Select Shift\" field\n23. Wait 2 seconds\n24. Pick the date \"{today+1}\" in the \"Pick a Date\" field\n25. Check that the date \"{today+30}\" can be picked in the 2nd \"Pick a Date\" field\n26. Press Escape\n27. Allocate the \"QA NonExp {random}\" shift to \"{data:Fixed employee}\" on \"{today+7}\"\n28. Check that the last message contains \"Allocation Added Successfully\"\n29. Check that the last message contains \"on Fixed working hours\"\n30. Check that the last message contains \"{data:Fixed employee ID}\"\nFinally:\n31. Open /app/shifts/allocation\n32. Wait 8 seconds\n33. Click the last icon in the row with \"QA NonExp {random}\"\n34. Wait 2 seconds\n35. Click the \"Yes\" button\n36. Wait 3 seconds\n37. Open /app/organization/shiftpolicy\n38. Wait 8 seconds\n39. Enter \"QA NonExp {random}\" in the \"Search by Name and Press Enter\" field\n40. Press Enter\n41. Wait 3 seconds\n42. Click the 2nd icon in the row with \"QA NonExp {random}\"\n43. Wait 2 seconds\n44. Click the \"Yes\" button\n45. Wait 3 seconds",
+  "expected": "1. Enabled from the shift's start date.\n2. Enabled (no end limit).\n3. 'Allocation Added Successfully' + warning '…roster: <the Fixed employee's ID>'.\nNon-Expiring shift allocates normally.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

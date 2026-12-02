@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-133",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Probation: accrual during probation vs. Confirmation anchor",
+  "preconditions": "Employee in probation\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Type A 0 Day(s) from DOJ Monthly\n2. \n3. Type B 0 Day(s) from Confirmation Date Monthly\n4. \n5. Type C 6 Month(s) from DOJ with Max Balance\n6. \n7. Ledger.",
+  "expected": "A credits during probation; B starts only at confirmation; C: opening 6 on DOJ + 6 months (waiting period + opening balance pattern).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

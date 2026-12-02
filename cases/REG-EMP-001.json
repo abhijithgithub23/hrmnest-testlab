@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-001",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Existing staff show Shift Type Fixed after the deploy",
+  "preconditions": "Data: Read-only\nSource: REG-EMP-02",
+  "steps": "1. View two legacy employees (no edit)\n2. API read of shift_type",
+  "expected": "\"Fixed\" on screen; API fixed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

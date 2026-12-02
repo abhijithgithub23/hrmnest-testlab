@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-008",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy lifecycle",
+  "scenario": "MON-0007 re-check: the effective date is stored as one instant",
+  "preconditions": "The IST attendance policy and QA Reg AP saved (TC-RAP-007).\nData: for each effective date E, work out the instants of E midnight in UTC, in IST (= the IST branch, UTC − 5:30) and in the PST branch (UTC−8, UTC + 8 h). Example seen in an earlier run (3.7.14): two different instants for one date (1794421800 vs 1794441600).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Check that \"Add Attendance Policy\" is visible\n5. Record the loaded \"attendance_policy\" data for \"QA\" field \"name\" as \"QA policies\"\n6. Record the loaded \"attendance_policy\" data for \"QA\" field \"effective_from\" as \"effective_from (stored instants)\"\n7. Record the loaded \"attendance_policy\" data for \"QA\" field \"branch\" as \"policy branches\"",
+  "expected": "1. One value; record which midnight (branch midnight preferred: 1795458600).\n2. One value; record which midnight (branch midnight preferred: 1795593600).\n3. Each date stored as one consistent instant; two different instants for one date = MON-0007 repeats.\nOne effective date = one stored instant.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

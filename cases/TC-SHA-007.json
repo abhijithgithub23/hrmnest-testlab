@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-007",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Variable → Fixed in the middle of a roster period",
+  "preconditions": "Run LAST in this area (it flips the Variable employee). The Variable employee has the IST evening shift 14:00–16:00 on the Variable one-shift day (a Monday). Read his own Working hour on View Employee first; if empty, step 4 falls back to branch default / calendar day (CL-19). Block early ON, early 15 (tester yes; restore OFF and early 120).\nData: the Variable employee, the IST branch (+05:30 = IST). The one-shift day at 13:30 IST.",
+  "steps": "1. Employee › Active Employees › the Variable employee › Edit: Shift Type 'Fixed'; Update.\n2. Organization › General Info: Block early check-in ON, early 15; save.\n3. Shifts › Rotation Patterns › Employees › Assign: open the employee list.\n4. On the one-shift day at 13:30 IST, as the Variable employee: Attendance › Check-In › Check In.\n5. Shifts › Shift Calendar, the week of the one-shift day.\n6. Set the Variable employee back to 'Variable (roster)'; General Info Block early OFF, early 120; save.",
+  "expected": "1. 'Employee Updated Successfully'.\n2. 'Successfully updated'.\n3. The Variable employee is NOT listed while Fixed (Checklist 6.5).\n4. Refused with a message naming his OWN hours, e.g. own IST night working hours 23:00 → 'Your shift starts at 23:00. You can check in from 22:45.' (not 'starts at 14:00'). If no own hours: record (CL-19).\n5. The evening shift still shown on the one-shift day (roster rows kept, ignored for attendance).\n6. 'Employee Updated Successfully'; 'Successfully updated'; switches back OFF after reload.\nAfter the switch to Fixed attendance follows own hours, roster rows remain visible, and the employee leaves the assign list.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It saves the Variable employee's profile as Fixed and back (each save gives him the Advanced leave policies, MON-0041, which cannot be put back) and step 3 uses Rotation Patterns › Employees › Assign (Rotation Patterns deferred by the tester; not on US13).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

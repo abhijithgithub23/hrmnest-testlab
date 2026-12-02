@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-058",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Delete Job Type: unused deleted, in use guarded",
+  "preconditions": "\"QA Auto JT Req\" unused; \"QA Auto JT A\" in use\nData: needs yes: delete\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Trash on the unused one; record confirmation; confirm.\n2. Trash on the one in use.",
+  "expected": "Step 1 removed from list and Add Employee picker. Step 2: expected blocked with a message like ORG-BR-014 (guard for Job Type open, OI-125 — record).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

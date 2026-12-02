@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-047",
+  "module": "Timesheets",
+  "feature": "TMS-P-04 Add / Edit Timesheet",
+  "scenario": "Rejection without a saved comment, then with a saved comment, then resubmit",
+  "preconditions": "The Run-as employee's timesheet is Pending Admin Approval\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin › 👁 › Select › Reject (no comment).\n2. Read the dialog; click No.\n3. Select › Reject › Yes.\n4. The Run-as employee resubmits.\n5. Admin types Admin Comments \"QA Auto reject reason\", clicks Save, Select › Reject › Yes.\n6. As the Run-as employee, open the row.",
+  "expected": "The dialog Reject Timesheet reads \"Are you sure you want to reject this Timesheet?\". No closes it with no change. Yes shows \"Timesheet status updated successfully\" and status \"Rejected\"; no reason is needed (TMS-BR-022). The second rejection keeps the saved comment. The Run-as employee's row shows \"Rejected\" with a pencil. The grid is editable with all three comment boxes and shows \"QA Auto reject reason\". Save Timesheet and Submit are available (TMS-BR-015).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

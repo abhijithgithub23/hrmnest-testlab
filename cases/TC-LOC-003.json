@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-003",
+  "module": "Localisation and time display",
+  "feature": "Translations: Leave Report",
+  "scenario": "Portuguese and Malay: hours suffix translated",
+  "preconditions": "The Admin logged in. Restore English (en-GB) at the end.\nData: Reports › Leave Report, a month that has leave data; the weekly hours leave type, the IST hours leave type.",
+  "steps": "1. Sign in as Admin\n2. Switch the language to \"Português\"\n3. Open /app/reports/leavereport\n4. Wait 8 seconds\n5. Check that \"{data:Hours leave type (weekly)} (horas)\" is visible\n6. Check that \"{data:Hours leave type (IST)} (horas)\" is visible\n7. Check that \"{data:Days leave type} (horas)\" is not visible\n8. Switch the language to \"Bahasa Melayu\"\n9. Open /app/reports/leavereport\n10. Wait 8 seconds\n11. Check that \"{data:Hours leave type (weekly)} (hours)\" is not visible\n12. Check that \"{data:Hours leave type (IST)} (hours)\" is not visible\nFinally:\n14. Switch the language to \"English\"\n15. Open /app/reports/leavereport\n16. Wait 8 seconds\n17. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible",
+  "expected": "1. UI switches to Portuguese.\n2. “<weekly hours leave type name> (horas)”, “<IST hours leave type name> (horas)”; days policies without a suffix.\n3. UI switches to Malay.\n4. Suffix is a Malay word, not “(hours)”; record the exact text (e.g. “(jam)”).\n5. English restored.\nNeither Portuguese nor Malay shows the English “(hours)”; Malay text recorded.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

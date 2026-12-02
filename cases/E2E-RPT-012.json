@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-012",
+  "module": "Reports",
+  "feature": "RPT-P-01-T2 Employee QR",
+  "scenario": "Employee QR table columns and values",
+  "preconditions": "Employee Report open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Employee QR (and ↗).\n2. Read columns.\n3. Compare 3 rows with profiles.",
+  "expected": "Columns Name, ID, Branch, Department, Status, Age, Date of Join, Email, Designation; values equal the profile; Status \"Enabled\" / \"On notice period\"; Age computed from DOB and Date of Join as a date (currently Age \"-\" for all and Date of Join a raw number e.g. 1790553600000 — OI-725); record any QR action",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

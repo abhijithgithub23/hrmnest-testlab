@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-021",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-03 Application shell — sidebar, top bar, build number",
+  "scenario": "Sidebar collapse / expand and group toggles",
+  "preconditions": "QA admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Note the default state after login (OI-015).\n2. Click the hamburger.\n3. Click it again.\n4. Collapse and expand a group chevron.\n5. Click an item.",
+  "expected": "Hamburger switches between icon rail and labelled menu (\"Expand Sidebar\"); groups open / close; the clicked item is highlighted and its page opens in the content area. Default state recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

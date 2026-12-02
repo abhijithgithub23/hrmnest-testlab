@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-151",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Order at reset; carried leave used first",
+  "preconditions": "With-expiry type, carry 5\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Ledger at reset.\n2. Plan 2 days after reset.",
+  "expected": "Carry first, then the rest lapses (encashment not available); leave after the reset uses carried (expiring) leave first. Other kinds: order open (OI-243).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

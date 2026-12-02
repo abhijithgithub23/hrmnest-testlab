@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-001",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Block early: a check-in before the window is refused (Variable, rostered morning shift)",
+  "preconditions": "General Info: Block early check-in ON, early check-in minutes 15 (read the saved value first, e.g. 120, to put it back); Auto check-out OFF. The IST morning shift (09:00–11:00) allocated to the Variable employee on run day D (if the IST night shift of the day before ends 01:00, the gap to 09:00 is exactly 8 h and is allowed). No open session. The IST branch is a fixed offset (+05:30, time_zone_name empty): MON-0037 (block early compares with UTC) may also refuse in-window check-ins; the clean rule is compared on the UK branch (Europe/London) in TC-CHK-005.\nData: the Variable employee, the IST branch (+05:30, so branch time = IST). Shift 09:00 branch = 09:00 IST. Window opens 09:00 − 15 min = 08:45 branch = 08:45 IST. Try at 08:30 branch = 08:30 IST.",
+  "steps": "1. This case needs the tester's yes: it changes the organisation-wide General Info check-in settings (early check-in, night shifts) and puts them back at the end\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n9. Wait 1 seconds\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Open /app/organization/generalinfo\n14. Wait 8 seconds\n15. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n16. Check that the \"Early check-in before shift start (minutes)\" field shows \"15\"\n17. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n18. Check that the last message contains \"Allocation\"\n19. Set the \"{data:IST branch}\" branch time to \"08:15\"\n20. Sign in as \"{data:Variable employee}\"\n21. Open /app/attendance/checkin\n22. Wait 8 seconds\n23. Check that \"Not Checked In\" is visible\n24. Click the \"Check In\" button\n25. Check that \"Your shift starts at 09:00. You can check in from 08:45.\" is visible\n26. Wait 8 seconds\n27. Check that \"Currently Active\" is not visible\n28. Check that \"Not Checked In\" is visible\nFinally:\n29. Sign in as Admin\n30. Open /app/organization/generalinfo\n31. Wait 8 seconds\n32. Tick the \"Enable night shifts\" box\n33. Wait 1 seconds\n34. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n35. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n36. Untick the \"Enable night shifts\" box\n37. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n38. Untick the \"Check out automatically at shift end\" box\n39. Click the \"Update\" button\n40. Check that \"Successfully updated\" is visible",
+  "expected": "1. “Successfully updated”; after reload Block early check-in is ticked and early minutes show 15.\n2. The IST morning shift 09:00–11:00 on D lists the Variable employee.\n3. Refused with “Your shift starts at 09:00. You can check in from 08:45.” (09:00 − 15 = 08:45). Widget stays “Not Checked In”; no timer, no session.\n4. No check-in listed for the Variable employee on D.\nA check-in 30 min early is refused with the window text in the branch clock and no session is created.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

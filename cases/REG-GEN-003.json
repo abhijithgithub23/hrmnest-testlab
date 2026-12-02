@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-003",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting",
+  "scenario": "Asset add, assign, return, repair and history",
+  "preconditions": "Data: QA writes\nSource: CL §1 Asset Mgmt / §6.1 #12 (vault REG-AST-001..004; VX-18)",
+  "steps": "1. Add QA asset\n2. Assign\n3. Return\n4. Send to repair\n5. Read history\n6. Open/close QR",
+  "expected": "History dates and Assigned To correct; QR panel closes",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

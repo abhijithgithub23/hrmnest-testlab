@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-051",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – auto-allocation",
+  "scenario": "Auto-allocation preview is a draft; Cancel leaves nothing",
+  "preconditions": "Tester approval (org-wide). A date with no allocation, e.g. a Saturday about ten days ahead (A).\nData: Auto Allocate for A.",
+  "steps": "1. Shifts › Allocation › Auto Allocate for A; Preview.\n2. Cancel.\n3. Allocation list for A.",
+  "expected": "1. Preview rows shown as drafts.\n2. 'Successfully Cancelled'.\n3. Nothing remains for A; no non-QA staff allocated.\nCancelled auto-allocation leaves no rows.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Auto Allocate touches every employee (organisation-wide roster for real staff).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

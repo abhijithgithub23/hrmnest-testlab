@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-061",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Drop-down behaviour inside the wizard",
+  "preconditions": "Wizard › Entitlement period form\nData: Read-only\nServers: US3",
+  "steps": "1. In Accrual choose Monthly, then choose Monthly again.\n2. Open the Reset list near the bottom.\n3. Choose several Marital Status chips.\n4. ✕.",
+  "expected": "Re-choosing the current value should keep it (currently clears to placeholder: record). Lists near the bottom open upward; the end of the Reset list must be reachable (currently only via search: record). Chips push the form down. Nothing saved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

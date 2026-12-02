@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-032",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Block early applied to the 2nd shift of a Variable two-shift day (MON-0057)",
+  "preconditions": "Data: needs yes: org setting + timed shifts\nServers: US13\nSource: MON-0057\nStatus when written: Open (failed in an earlier run; not reproduced 3.7.17, caveat)",
+  "steps": "1. Variable QA employee works shift 1\n2. Try check-in hours before shift 2 window",
+  "expected": "Refused until shift 2 window (MS-09)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

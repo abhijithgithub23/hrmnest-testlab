@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-024",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M2 Edit Shift",
+  "scenario": "Edit dialog prefilled; Cancel; Update",
+  "preconditions": "QA Auto Day exists\nData: QA writes (QA Auto shift)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click pencil on the row.\n2. Check all fields and spot rows.\n3. Change Name, click Cancel.\n4. Reopen, change Name to \"QA Auto Day Ed\", click Update.",
+  "expected": "All fields (Close … Add Spots) prefilled as saved, spot rows shown; Cancel saves nothing; Update shows \"Shift Updated Successfully\"; list shows the new name",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

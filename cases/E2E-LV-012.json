@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-012",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "Admin View layout and default Pending list",
+  "preconditions": "Admin; at least one Pending record\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Switch to Admin View.\n2. Without ticking anything, check the header bar, toolbar, filter icon and columns.\n3. Set the window to 1440 px.",
+  "expected": "Search by Name and Press Enter in the application header bar. Cancel, Reject and Approve are disabled until a row is ticked. The filter icon shows a dot (badge on 3.10.0) because Pending is active, so only Pending rows are listed. Columns: select-all, Employee ID ⌄, Employee Name ⌄, Leave Start Date, Leave End Date, Leave Type, No of Leaves, Leave Status. The table scrolls horizontally at 1440 px. Switch to User View is shown",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

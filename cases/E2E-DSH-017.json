@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-017",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-T2 Admin View",
+  "scenario": "Employees on leave today",
+  "preconditions": "Your organisation; the Run-as employee; count E noted\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13",
+  "steps": "1. The Run-as employee applies a \"QA Auto\" leave for today.\n2. Admin approves.\n3. Reload Admin View.\n4. Click ↗ on Employees on leave (OI-034).\n5. Repeat with a half-day / LOP (OI-033).",
+  "expected": "Count E+1 after approval (DSH-BR-010, DEP-013, Unverified); detail view recorded; half-day / LOP counting recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

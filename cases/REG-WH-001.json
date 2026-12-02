@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WH-001",
+  "module": "Organization › Working hours",
+  "feature": "Org – Working Hours",
+  "scenario": "Legacy working-hours rows open and keep their times",
+  "preconditions": "Data: Read-only\nSource: CL §1 Org masters (N88)",
+  "steps": "1. Open each pre-release row in edit\n2. Read\n3. Cancel",
+  "expected": "Times shown equal stored values; nothing shifted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/11-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

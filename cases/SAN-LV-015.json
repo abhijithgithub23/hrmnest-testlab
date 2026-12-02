@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-015",
+  "module": "Leave",
+  "feature": "Review - LOP",
+  "scenario": "Mark LOP on pending",
+  "preconditions": "Pending leave\nData: -",
+  "steps": "1. Loss of Pay\n2. confirm",
+  "expected": "Toast 'Loss of Pay Successfully'; the leave shows status Approved with an 'LOP' tag (intended, N96 - not a defect)",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

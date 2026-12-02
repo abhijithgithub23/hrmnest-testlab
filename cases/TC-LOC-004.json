@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-004",
+  "module": "Localisation and time display",
+  "feature": "Locale: digits and default dates",
+  "scenario": "English digits and prefilled Generate dates on a fresh load",
+  "preconditions": "The Admin, language English (en-GB). Browser cache not relevant; use a fresh page load.\nData: Shifts › Rotation Patterns › Generate Rota; Shifts › Shift Calendar (the week of the run day). Run day D: From = D + 1, To = From + 27 days (= D + 28), shown as dd-mm-yyyy.",
+  "steps": "1. Sign in as Admin\n2. Open /app/shifts/rotation\n3. Wait 8 seconds\n4. Click the \"Generate Rota\" tab\n5. Wait 3 seconds\n6. Check that the \"From\" field shows \"20\"\n7. Check that the \"To\" field shows \"20\"\n8. Check that \"٠\" is not visible\n9. Check that \"١\" is not visible\n10. Check that \"٢\" is not visible\n11. Check that \"٣\" is not visible\n12. Check that \"٤\" is not visible\n13. Check that \"٥\" is not visible\n14. Check that \"٦\" is not visible\n15. Check that \"٧\" is not visible\n16. Check that \"٨\" is not visible\n17. Check that \"٩\" is not visible\n18. Open /app/shifts/calendar\n19. Wait 8 seconds\n20. Check that \"Shift Calendar\" is visible\n21. Check that \"Sun\" is visible\n22. Check that \"Sat\" is visible\n23. Check that \"٠\" is not visible\n24. Check that \"١\" is not visible\n25. Check that \"٢\" is not visible\n26. Check that \"٣\" is not visible\n27. Check that \"٤\" is not visible\n28. Check that \"٥\" is not visible\n29. Check that \"٦\" is not visible\n30. Check that \"٧\" is not visible\n31. Check that \"٨\" is not visible\n32. Check that \"٩\" is not visible",
+  "expected": "1. Page loads in English, no console-visible error, no Arabic-Indic digits.\n2. From/To prefilled (D+1 and D+28, dd-mm-yyyy), English digits.\n3. Dates in the form “DD Mon YYYY”, weekday names in English.\nEnglish digits everywhere and Generate dates prefilled on a fresh load.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

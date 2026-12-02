@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WH-008",
+  "module": "Organization › Working hours",
+  "feature": "Org – Working Hours › Defect / finding retests",
+  "scenario": "Working hours render on an older tenant (D-11, NEW-BUG-22)",
+  "preconditions": "Data: Read-only\nServers: US3, US13\nSource: D-11, NEW-BUG-22 (ADO 9945)\nStatus when written: Raised 9945 (US13 new records OK, N88)",
+  "steps": "1. Open Working hours on an older tenant",
+  "expected": "Times render",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/11-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

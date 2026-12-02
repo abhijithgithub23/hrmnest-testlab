@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-001",
+  "module": "Billing",
+  "feature": "BIL-P-01 Overview",
+  "scenario": "Billing access: menu and address",
+  "preconditions": "QA admin / Owner, QA Auto organisation; the Run-as employee; HR\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Look for Billing (Overview, Invoice, Payment Method).\n2. Type /app/billing/overview, /invoice, /paymentmethod.\n3. The Run-as employee types the same.",
+  "expected": "Record menu presence (absent in the reference organisation; absent on US13 / PROD) (OI-076). Admin: pages open by address with breadcrumb \"Billing › Overview\". The Run-as employee (no View Billing Info): intended not reachable (DEP-023) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

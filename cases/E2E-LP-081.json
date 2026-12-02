@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-081",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Effective After options",
+  "preconditions": "Period form open\nData: Read-only\nServers: US3",
+  "steps": "1. Open Unit*.\n2. Open Status*.\n3. Type −1 in Count.",
+  "expected": "Unit: Year(s), Month(s), Day(s). Status (\"From\"): Date of Joining, Confirmation Date. Count accepts ≥ 0 only.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

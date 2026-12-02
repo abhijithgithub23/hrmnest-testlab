@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-023",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Check-in without check-out → Unapproved leave after midnight",
+  "preconditions": "The Run-as employee Remote ON; QA branch can move time zone\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3",
+  "steps": "1. Employee checks in, does NOT check out.\n2. Move the QA branch time zone so midnight is minutes away.\n3. Wait for midnight + 1 min.\n4. Admin: Leave › Leave Status, and Attendance Status for that day.",
+  "expected": "Day becomes an Unapproved leave record in Leave Status. Attendance Status: Check out \"-\", Hours - (OI-601). Currently US3 generates no Unapproved records (E04) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

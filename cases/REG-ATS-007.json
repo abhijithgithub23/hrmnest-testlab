@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-007",
+  "module": "ATS",
+  "feature": "ATS › Defect / finding retests",
+  "scenario": "Résumé with a test e-mail accepted (VX-21, ADO 10523)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-21 (ADO 10523)\nStatus when written: Raised 10523; ATS on hold (N61/N92)",
+  "steps": "1. Add Applicant with a QA résumé containing a test email",
+  "expected": "Accepted",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

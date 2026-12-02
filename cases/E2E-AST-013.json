@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-013",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M1 Add Asset",
+  "scenario": "Form layout, required marks, locked Status",
+  "preconditions": "Add Asset open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read every label.\n2. Try to type / pick in Status.\n3. Try to type in Prefix / Format / Suffix.",
+  "expected": "All of Category, Serial No./MAC ID, Vendor, Branch, Brand, Model, Acquired Date, Warranty Starts, Warranty Ends, Asset Description marked *; Asset Images, Remarks, Attachment optional; Status locked showing \"in-stock\"; Prefix / Format / Suffix boxes locked; Auto-Generate Asset ID check box unticked",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

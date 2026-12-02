@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-025",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Punches feed reports and timesheets",
+  "preconditions": "Sessions from E2E-ATT-008\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Next day open Reports › Attendance Report (RPT-P-03) for the day.\n2. Open Timesheets for the Run-as employee.",
+  "expected": "Attendance Report shows the raw punches (not policy verdicts). Timesheet day label follows the attendance (worked day; Weekend / Missing Punch for such days).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

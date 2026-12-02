@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-015",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "Row selection and the Approved-row rule",
+  "preconditions": "Filter Pending + Approved with rows of both\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Tick one Pending row.\n2. Untick it.\n3. Tick select-all.\n4. Look at the Approved rows.",
+  "expected": "Ticking enables the three bulk buttons and unticking disables them. Select-all ticks every tickable row. Approved rows have no checkbox, so bulk Cancel cannot act on them (reference build OI-412)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

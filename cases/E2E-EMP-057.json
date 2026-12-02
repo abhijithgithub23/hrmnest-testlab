@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-057",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Supervisor required unless Not Applicable",
+  "preconditions": "Valid form, Supervisor blank\nData: needs yes: creating employee (step 2)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Add with Not Applicable unticked.\n2. Tick Not Applicable; Add (or stop before submit if not creating)",
+  "expected": "Step 1: Supervisor \"This field is required\". Step 2: requirement satisfied (reference build once not — OI-495; record)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

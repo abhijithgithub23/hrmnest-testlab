@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-031",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Negative zone (the PST branch, −08:00): an evening check-in stays on the branch date",
+  "preconditions": "The PST employee (Fixed, the PST branch UTC−08:00, own hours = the PST day working hours 22:30–23:15); switches OFF. If its login user is shared with another organisation (MON-0046), the tester confirms before logging in.\nData: day D (PST date) 22:30 PST = 06:30 UTC on D+1 = 12:00 IST on D+1; check-out 23:15 PST = 12:45 IST; 45 min.",
+  "steps": "1. Employee at 22:30 PST (12:00 IST on D+1): Attendance › Check-In › Check In.\n2. Employee at 23:15 PST (12:45 IST): Check Out.\n3. Admin: Attendance Status, D, the PST employee.\n4. Admin: Attendance Status, D+1, the PST employee.\n5. Admin: Reports › Attendance Report › Daily, D.",
+  "expected": "1. “You have successfully checked in”; widget date = D (D+1 = UTC / IST date used: record with MON-0039).\n2. “You have successfully checked out”; 00:45:00.\n3. 10:30 PM GMT-8 → 11:15 PM GMT-8, 00:45 (exact label for negative zones: record; CL-21).\n4. No session from this check-in on D+1.\n5. 22:30 → 23:15 with the zone label.\nOn a negative zone, punches stay on the branch date and show the branch clock.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: a real negative offset (PST branch −08:00) at a time when the branch date is one day behind UTC / IST, with the evening check-in at 22:30–23:15 PST. The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

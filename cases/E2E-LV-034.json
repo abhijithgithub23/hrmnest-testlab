@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-034",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Approved leave in Attendance",
+  "preconditions": "The Run-as employee; approved full-day leave today, half-day leave another day\nData: QA writes: your organisation / the Run-as employee\nServers: US13, PROD-SKIP",
+  "steps": "1. Approve both.\n2. Open Attendance Status for those days.\n3. As the Run-as employee open web Check In on the full-day date, then the half-day date.",
+  "expected": "Attendance label = leave type name (Pending shows \"Unapproved leave\"). Check In disabled on the full-day leave, enabled on the half day (DEP-258, DEP-259)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

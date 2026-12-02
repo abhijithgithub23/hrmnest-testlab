@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-006",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Optional holiday applies only to the opting employee",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-WK-02",
+  "steps": "1. Add QA optional holiday\n2. One QA employee opts in\n3. Read both calendars",
+  "expected": "Holiday for the opting employee only",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

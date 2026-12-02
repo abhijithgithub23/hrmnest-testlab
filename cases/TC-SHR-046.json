@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-046",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Editing a shift's times after allocation does not rewrite past days",
+  "preconditions": "Run after S+4 and after TC-SHR-036. The UK early shift allocated: the Run-as employee S+1, S+3, S+4, S+7 (rota), the Hours-policy employee S+10 (manual, Fixed).\nData: the UK early shift 09:00–17:00 → 09:00–16:00, then restore 09:00–17:00.",
+  "steps": "1. Shifts › edit the UK early shift end 17:00 → 16:00; save.\n2. Shift Calendar week S−1 to S+5.\n3. Shift Calendar week S+6 to S+12.\n4. Edit the UK early shift back to 09:00–17:00; save.",
+  "expected": "1. 'Shift Updated Successfully' (or similar).\n2. Past days S+1, S+3, S+4 keep 09:00 AM–05:00 PM, or record the rule (BR-19, deep study R12).\n3. Future days (S+7, S+10) show 09:00 AM–04:00 PM. Record actual; ruling CL-31.\n4. Restored; calendar back to 09:00 AM–05:00 PM.\nPast allocated days keep their times (or the rule is recorded); data restored.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs allocations on days that are already past when the shift is edited (S+1, S+3, S+4 of one organisation's rota); a run can only allocate new days, so the past-day half (BR-19) cannot be set up. The Shift Calendar Admin View week arrows used to read those weeks are also still not on the new map (only the User View Today / Back / Next).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

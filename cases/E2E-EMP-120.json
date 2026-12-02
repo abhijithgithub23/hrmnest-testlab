@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-120",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Activate Employee for a notice-period employee",
+  "preconditions": "\"QA Auto Notice\" on notice period\nData: needs yes: status change\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Separation › Activate Employee › Submit",
+  "expected": "Record effect and message (OI-492): expected back on Active with status enabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

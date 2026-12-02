@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-MST-008",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Job Types add",
+  "scenario": "Create job type with series format",
+  "preconditions": "Admin\nData: Job Type 'Contract', Description, Prefix CT, Format 001, Suffix X, Remote on",
+  "steps": "1. Add Job Type\n2. Fill\n3. observe Result\n4. Add",
+  "expected": "Result preview 'CT-001-X'; toast success; list Code shows CT-001-X",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

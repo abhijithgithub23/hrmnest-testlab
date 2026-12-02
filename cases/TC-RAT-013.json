@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-013",
+  "module": "Regression – attendance",
+  "feature": "Attendance Status",
+  "scenario": "Attendance Status requires From and To",
+  "preconditions": "Admin.\nData: No dates entered.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/status\n3. Wait 8 seconds\n4. Check that \"Upload Attendance\" is visible\n5. Check that \"From\" is visible\n6. Check that \"Pick a Date\" is visible\n7. Check that \"No data found!\" is visible\n8. Check that the \"Filter\" button is disabled\n9. Check that \"Something went wrong\" is not visible",
+  "expected": "1. Filters From*, To*, Employee and Filter shown; table empty until filtered.\n2. Nothing loads; From* and To* marked required (3.7.14 'Pass with note'); no API error.\nFilter refused without dates, as on 3.7.14.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:44:02"
+}

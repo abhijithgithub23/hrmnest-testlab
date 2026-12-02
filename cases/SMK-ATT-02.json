@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-02",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Admin sees the check-in on Today's Attendance",
+  "preconditions": "ATT-01 passed; Admin signed in",
+  "steps": "1. Attendance › Today's Attendance.",
+  "expected": "\"Total Checked In : N\" has gone up by 1. E1's row shows the check-in time; Check out is \"-\". *(An Employee ID mismatch on the same day is by design and is not a failure.)*",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

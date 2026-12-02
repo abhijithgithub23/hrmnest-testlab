@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-094",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12-M4 Delete Holiday",
+  "scenario": "Delete a QA holiday",
+  "preconditions": "QA Auto Hol2 exists\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Scroll right, click trash.\n2. Check confirmation.\n3. Click Remove.\n4. Check list, Attendance, Dashboard, leave ledger (US3).",
+  "expected": "Confirmation with Remove (unverified — OI-171); row removed; day no longer \"Holiday\"; Dashboard count reduced; Deductible Holidays recalculated (new ledger line)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

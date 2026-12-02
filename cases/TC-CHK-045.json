@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-045",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Overnight shifts",
+  "scenario": "Variable overnight auto check-out on a far-ahead fixed zone (+12) – MON-0049 repro (first seen in a second organisation)",
+  "preconditions": "Night ON; Auto ON, grace 10; Block early OFF (the original report had it ON; MON-0037 is tested elsewhere). The IST night shift on D for the Variable employee; the Fixed employee own hours 23:00–01:00 as control. Move the IST branch forward to (UTC+12:00) Fiji at ~16:10 IST; restore +05:30 after 00:00 IST.\nData: At +12:00 (local = IST + 6:30): 22:40 local = 16:10 IST; check-in 22:45 local = 16:15 IST; the IST night shift 23:00–01:00 local = 16:30–18:30 IST; local midnight 17:30 IST; end + grace 01:10 = 18:40 IST; job ≈ 18:41 IST. Expected stored the IST night shift: start 11:00 UTC, end 13:00 UTC on D. Hours 22:45 → 01:00 = 2 h 15 min = 8100 s.",
+  "steps": "1. Admin: General Info › Night ON, Auto ON, grace 10 › Update.\n2. Admin at ~16:10 IST: the IST branch › (UTC+12:00) Fiji › Update; read the branch API.\n3. Admin: read /v4/allocation for the IST night shift on D (shift start_time / end_time).\n4. Both employees at 22:45 local (16:15 IST): press Check In.\n5. Admin at 01:12 local (18:42 IST): Today's Attendance; API for D, both.\n6. If the Variable employee is still open at 01:30 local (19:00 IST): record, then read again after the D close and the next close.",
+  "expected": "1. “Successfully updated”.\n2. “Branch Updated Successfully”; time_zone +12:00, time_zone_name empty.\n3. start 11:00 UTC, end 13:00 UTC on D (end after start). End 12 h off (e.g. 01:00 UTC) = MON-0051 reproduced.\n4. “You have successfully checked in” for both.\n5. Both closed at 01:00 local “· Auto”; auto_checkout true; 8100 s each; rows on D.\n6. Must not: the Variable session open past end + grace (MON-0049). Record whether the Fixed control closed and what the day close later did.\nOn a +12 fixed zone the rostered overnight session is auto-closed like the Fixed control.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is the far-ahead fixed bare offset UTC+12:00 (MON-0049 repro): the branch-time step picks whatever zone is at 22:40 now (+12 only at one real hour), and the named-zone step keeps +12 but does not move the clock (the run would wait for the real +12 evening, more than 4 hours from most start hours). Check 3 also reads the stored shift start / end in UTC from /v4/allocation, which no screen shows.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

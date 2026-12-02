@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-039",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-04 Session and sign-out",
+  "scenario": "No idle timeout",
+  "preconditions": "QA admin logged in; nothing unsaved\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Leave Dashboard idle 15 min, then click a menu item.\n2. Repeat after 60 min and after 3 h.",
+  "expected": "Intended: still logged in each time (SYS-BR-016). Currently sessions ended after 2 min – several days with no warning; page keeps data until next navigation (E2-A01) — record each duration.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

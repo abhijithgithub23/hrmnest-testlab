@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-057",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Row-level errors (2): joining date, order, date, shifted row",
+  "preconditions": "Rows for the Run-as employee: date before their DOJ; Check-Out 08:00:00 < Check-In 09:00:00; date \"31/02/26\"; row shifted one column\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. View Error Records.",
+  "expected": "Reasons: \"Check-in and check-out times must be on or after the employee's joining date.\" (older build wording \"Time is greater than employee Date of Joining\" also acceptable), \"CheckOut is Less than CheckIn\", \"Invalid date\", \"Not have required Fields\".",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

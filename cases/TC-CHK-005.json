@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-005",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Block early on a named-zone branch vs fixed-offset branches (+05:30, −08:00)",
+  "preconditions": "Block early ON, early 15; Auto OFF. London control: the PST employee moved to the UK branch with working hours the UK day working hours (14:30–14:50) before her first check-in of that branch day (a row keeps the branch of the first check-in, X-03); move her back to the PST branch / the PST day working hours afterwards. The Variable employee has the IST morning shift on her run day.\nData: the UK branch 14:30 London = 20:00 IST, window 14:15 London = 19:45 IST. The IST branch: the IST morning shift 09:00 IST, window 08:45 IST. The PST branch: 22:30 PST = 12:00 IST next day, window 22:15 PST = 11:45 IST.",
+  "steps": "1. Admin: Organization › Branch: read the UK branch, the IST branch and the PST branch (branch API time_zone_name and time_zone).\n2. London run: the PST employee (on the UK branch) presses Check In at 14:10 London (19:40 IST).\n3. London run: presses Check In at 14:16 London (19:46 IST).\n4. IST run: the Variable employee presses Check In at 08:44 IST, then at 08:46 IST.\n5. PST run: the PST employee (back on the PST branch) presses Check In at 22:14 PST (11:44 IST), then at 22:16 PST (11:46 IST).\n6. Admin: Attendance › Today's Attendance for each branch.",
+  "expected": "1. The UK branch: time_zone_name “Europe/London”, +00:00. The IST branch and the PST branch: time_zone_name empty, time_zone +05:30 / −08:00 (fixed offsets).\n2. Refused: “Your shift starts at 14:30. You can check in from 14:15.”\n3. Accepted (offset 0, so UTC equals the branch clock).\n4. 08:44 refused; 08:46 accepted. If 08:46 is refused (server now 03:16 UTC), Fail → MON-0037.\n5. 22:14 refused; 22:16 accepted. Record the actual: with UTC as now (06:14 / 06:16) the window may open at the wrong time (MON-0037: negative offsets open early).\n6. Accepted check-ins shown in each branch clock with its label (GMT, GMT+5:30, GMT-8; label format CL-21 (A-H)).\nAll three branches open the window at shift start − 15 min in their own clock; any zone-type difference is MON-0037.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is the comparison of a named zone (UK branch, Europe/London) with the fixed bare offsets +05:30 (IST branch) and −08:00 (PST branch) for the block-early window (MON-0037). The branch-time step would replace those fixed offsets with other zones, and the named-zone step does not move the clock (the London 14:10 / 14:16 tries and the PST 22:14 / 22:16 tries would need real local times, more than 4 hours apart).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

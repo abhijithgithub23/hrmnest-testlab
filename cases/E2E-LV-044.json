@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-044",
+  "module": "Leave",
+  "feature": "LEV-P-01-M5 Cancel Leave Request",
+  "scenario": "Cancel a pending leave",
+  "preconditions": "QA pending leave; balance noted\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Review › Cancel.\n2. Read the dialog.\n3. Click Close.\n4. Review › Cancel › Cancel.\n5. Re-open the record; check Leave Balance.",
+  "expected": "Dialog Cancel Leave Request — \"Are you sure you want to cancel this leave request? This action cannot be undone.\" Close leaves it unchanged. Cancel → \"Leave Cancelled Successfully\" (US13 also \"Success — …\"), status Cancelled (read-only), days returned",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-030",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Branch time zone change",
+  "scenario": "Open session when the branch zone is moved forward past midnight",
+  "preconditions": "Tester yes for the branch zone change (org data). The PST employee has an open session on D (PST). Note the original zone “(UTC−08:00) Baja California”. Switches OFF.\nData: the PST employee; the PST branch moved forward to a zone already on D+1 (e.g. “(UTC+09:00) Osaka, Sapporo, Tokyo” when that is past midnight); restore after 13:30 IST on the next day (when PST is also on D+1).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Set the \"{data:PST branch}\" branch time to \"22:30\"\n8. Sign in as \"{data:PST employee}\"\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Check that \"Currently Active\" is visible\n14. Set the \"{data:PST branch}\" branch time to \"00:20\"\n15. Record the last message as \"branch update message\"\n16. Wait 2 minutes\n17. Sign in as \"{data:PST employee}\"\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Check that \"Not Checked In\" is visible\n21. Check that \"Currently Active\" is not visible\n22. Sign in as Admin\n23. Open /app/attendance/today\n24. Wait 8 seconds\n25. Check that \"{data:PST employee}\" is visible\n26. Record the row with \"{data:PST employee}\" as \"Today's Attendance row after the move (zone label)\"\n27. Wait 3 minutes\n28. Sign in as Admin\n29. Open /app/attendance/status\n30. Wait 8 seconds\n31. Pick the date \"{today}\" in the \"From\" field\n32. Pick the date \"{today}\" in the \"To\" field\n33. Click the \"Select\" text\n34. Click the \"{data:PST employee}\" option\n35. Click the \"Filter\" button\n36. Wait 5 seconds\n37. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"status\" \"missing_punch\"\n38. Check that the loaded \"attendance_report\" data for \"{data:PST employee}\" has \"hours\" \"0\"\n39. Record the row with \"{data:PST employee}\" as \"start-day row (old zone label, Phase 2 2.2)\"\n40. Sign in as Admin\n41. Open /app/attendance/status\n42. Wait 8 seconds\n43. Pick the date \"{today+1}\" in the \"From\" field\n44. Pick the date \"{today+1}\" in the \"To\" field\n45. Click the \"Select\" text\n46. Click the \"{data:PST employee}\" option\n47. Click the \"Filter\" button\n48. Wait 5 seconds\n49. Record the loaded \"attendance_report\" data for \"{data:PST employee}\" field \"status\" as \"new-day row\"\n50. Sign in as Admin\n51. Open /app/leave/leavestatus\n52. Wait 8 seconds\n53. Click the \"Switch to Admin View\" button\n54. Wait 3 seconds\n55. Show the \"Unapproved\" leaves in Leave Status\n56. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n57. Press Enter\n58. Wait 5 seconds\n59. Check that \"1\" rows show \"{today:text}\"",
+  "expected": "1. “You have successfully checked in”.\n2. “Branch Updated Successfully”.\n3. Within about 1–2 minutes: header rolls to D+1, Not Checked In (D closed).\n4. The PST branch staff move to D+1; other branches stay on their date; a new D+1 row on the PST branch. Rows created before the move keep the old zone label (Phase 2 2.2): record.\n5. D: missing_punch, open session counts 0 (CL-19), one Unapproved for D.\n6. Saved; time_zone “−08:00”; no row jumps back to D.\nOld day closed once, widget on the new day, no date jump on restore.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-037",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T2 Admin View",
+  "scenario": "Admin can change hours before approval (👁)",
+  "preconditions": "The Run-as employee's timesheet is Pending Admin Approval\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Admin View › Pending Approval › 👁 on the Run-as employee's row.\n2. Change Tuesday from 01:30 to 02:00.\n3. Click Save.\n4. Reopen with 👁.",
+  "expected": "The grid opens at /edittimesheet/{id}/{week}/{employee} with Select, Admin Comments and Save, and the hours are editable. After Save, Tuesday shows 02:00 and TOTAL / Weekly Hours are recalculated (TMS-BR-020).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

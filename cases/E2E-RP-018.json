@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-018",
+  "module": "Leave",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Supervisor sees and approves subordinates' leave by relationship",
+  "preconditions": "Your organisation; the Run-as employee's QA reporting manager (supervisor step in their policy)\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13",
+  "steps": "1. The Run-as employee applies a \"QA Auto\" leave.\n2. Supervisor opens Leave Status.\n3. Approve.",
+  "expected": "Supervisor sees own leaves and the Run-as employee's (marked \"Sub\", Approve / Reject) and no others (ORG-BR-903); approval works although the role holds only View All Leave Balance (ORG-BR-904, DEP-019).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

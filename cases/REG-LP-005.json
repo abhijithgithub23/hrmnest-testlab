@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-005",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Contract hours do not scale a days policy",
+  "preconditions": "Data: Read-only\nSource: REG-LV-19",
+  "steps": "1. Compare balances of employees with contract 10 and 48",
+  "expected": "Both 6",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-124",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Restrictions apply at request time",
+  "preconditions": "Pending 3-day request of \"QA Auto LP-124\" (no limit)\nData: needs yes: leave type edit\nServers: US3",
+  "steps": "1. Edit LP-124: Max consecutive 2; Submit.\n2. Approve the pending request.\n3. The Run-as employee applies a new 3-day leave.",
+  "expected": "Pending request approved (checked when requested); new 3-day request refused.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

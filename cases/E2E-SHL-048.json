@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-048",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "View switch pattern and persistence",
+  "preconditions": "Admin; the Run-as employee; a Project Lead QA user\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Admin: Dashboard › Switch to Admin View; open two pages and return.\n2. Leave Status › Admin view; reload.\n3. The Run-as employee: open Leave Balance and Leave Calendar.\n4. Project Lead: Timesheets.",
+  "expected": "1: Admin View kept across navigation. 2: record whether kept after reload (OI-024). 3: no Switch to Admin View for the Employee (SYS-BR-020). 4: Switch to Lead View shown. Switch pages: Dashboard, Apply Leave, Leave Status, Leave Balance, Leave Calendar, Shift Calendar, Timesheets.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

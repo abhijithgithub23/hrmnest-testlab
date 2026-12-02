@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-039",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – remove assignment",
+  "scenario": "Remove an assignment that already has generated shifts",
+  "preconditions": "Run last, at clean-up (Cleanup item 8), with the tester's yes. The Run-as employee's assignment has generated rows (S+1, S+3, S+4, S+7, S+8, S+10, S+11, S+14, S+15, S+17, S+18, S+21, S+24, S+25 as far as generated).\nData: Assignment '<Run-as employee name> · <employee ID> · QA Test rota · <S> · Day 1'.",
+  "steps": "1. Rotation Patterns › Employees; find the remove/delete control on the Run-as employee's row.\n2. Remove the assignment; confirm.\n3. Read the Employees and Patterns tabs.\n4. Shift Calendar and Allocation list for its generated future dates (e.g. S+14, S+21).",
+  "expected": "1. A remove control exists (if not: record and mark Blocked).\n2. Success toast (record exact text).\n3. Row gone; QA Test rota shows one fewer employee.\n4. Undefined whether generated rows remain or are removed: record actual; ruling CL-23.\nThe assignment is removed; the fate of generated rows is recorded for CL-23.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show a remove control for a rota assignment on the Employees tab; the fate of generated rows is \"undefined: record\" (ruling CL-23), and the assignment belongs to a non-QA employee (tester's yes at clean-up).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

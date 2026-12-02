@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-069",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M3 Upload Status",
+  "scenario": "Upload Status panel: counts, buttons, Close",
+  "preconditions": "A mixed upload (good, bad, skipped rows)\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. Read panel.\n3. Click each View button.\n4. Click Close.",
+  "expected": "Title \"Upload Status\" with toast \"File Uploaded Successfully\"; donut with Records Added / errors / skipped counts matching the file; View Records, View Error Records, View Skipped Records open their lists; Close closes the panel (intended; currently overlay blocks it, E2-ATT-09).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

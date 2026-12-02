@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-073",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W2 Levels of Approval",
+  "scenario": "Levels of Approval switch and locked levels",
+  "preconditions": "Wizard step 2\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Read the step.\n2. Switch Enable/Disable Levels of Approval on.\n3. Try to untick HR and Supervisor.\n4. Switch off.\n5. Next.",
+  "expected": "Switch off on first open, Levels* hidden. On: Levels* with HR and Supervisor ticked and greyed, cannot be cleared; no PR, Auto Approval or day-band rules. Off hides Levels*. Next opens Entitlement; no message.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-005",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Ex-employee (terminated) cannot log in",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 / §2 #2",
+  "steps": "1. Terminate a QA employee (past last day)\n2. Tester tries that login",
+  "expected": "Refused with a message, no hang; no data pages reachable",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

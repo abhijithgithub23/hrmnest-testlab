@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-037",
+  "module": "Hours leave – applying",
+  "feature": "HR applies on behalf / past dates",
+  "scenario": "Employee picks a past date when Past Days is unticked",
+  "preconditions": "Policies with Past Days unticked: the weekly hours leave type (the Hours-policy employee), the IST hours leave type and the IST days leave type (the Variable employee). D_p = a past day after the DOJ on which the employee has no leave row (check Leave Status). The Variable employee may already have day-close Unapproved leaves on past days (e.g. from TC-LUN-004): use a past day without one, or a past off day (cost 0).\nData: the Hours-policy employee (the weekly hours leave type); the Variable employee (the IST hours leave type, the IST days leave type); D_p, e.g. yesterday (IST).",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{today-2}\" in the \"Start Date\" field\n8. Pick the date \"{today-2}\" in the \"End Date\" field\n9. Wait 2 seconds\n10. Check that \"{today-2}\" is visible\n11. Check that \"Hours (part of the shift)\" is visible",
+  "expected": "1. Past dates after the DOJ are selectable (LV-RES-06: unticked = no limit).\n2. Same: past dates selectable.\n3. Cost = D_p's schedule (2.00 for one the IST branch shift, 0 for an off day); remaining shown.\n4. Same behaviour as the hours policy; record whether days and hours policies differ.\n5. Nothing saved.\nWith Past Days unticked, past dates are selectable for the employee on hours and days policies.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

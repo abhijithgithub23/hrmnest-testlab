@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-MST-010",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Job Types integration",
+  "scenario": "Series feeds Employee ID",
+  "preconditions": "Job type 'Contract' CT/001/X\nData: -",
+  "steps": "1. Add an employee with this job type; use Auto-Generate",
+  "expected": "Generated ID uses CT prefix and X suffix (first number observed as 002 on mthuz - N3)",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

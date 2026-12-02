@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-164",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Two entitlement periods (EX-12)",
+  "preconditions": "Employees DOJ 05-Aug-2026 and 01-Jan-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. P1 Yearly 12 from DOJ; P2 Yearly 18 from 1 Year(s) DOJ; Prorate off; reset 1 Jan; CF\n2. \n3. Ledgers to 2028.",
+  "expected": "05-Aug joiner: 1 Jan 2027 +12; End of Day 4 Aug 2027 lapse → 0; \"Entitlement Transition\" 5 Aug 2027, no credit; 1 Jan 2028 +18. 01-Jan joiner: +12 2026, lapse 31 Dec, +18 on 1 Jan 2027 surviving the reset. Currently +12 and +18 in 2027 (OI-259).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

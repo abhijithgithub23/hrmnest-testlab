@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-050",
+  "module": "Leave",
+  "feature": "LEV-P-01-M7 Leave Status",
+  "scenario": "Approve an Unapproved record charging a chosen type",
+  "preconditions": "US13; engine Unapproved 1-day record for the Run-as employee; Casual balance noted\nData: needs yes: branch time-zone move (midnight) to create the record\nServers: US13, PROD-SKIP",
+  "steps": "1. Open the record › Approve.\n2. Read the popup.\n3. Tick Casual Leave.\n4. Click Approve.\n5. Check Leave Status and Leave Balance.",
+  "expected": "Popup Leave Status listing the employee's leave policies with balances (e.g. Casual Leave 12, Sick Leave 10), Close and Approve. \"Success - Leave Approved!\"; record resolved as Approved; Casual balance −1 (DEP-276)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

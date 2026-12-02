@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-036",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet entry",
+  "scenario": "Invalid hours input is refused",
+  "preconditions": "A draft timesheet for the PST employee (e.g. a later week).\nData: Values in turn: 25:00, 99:99, −1, “abc”.",
+  "steps": "1. Enter 25:00 in Mon; Save.\n2. Enter 99:99; Save.\n3. Enter −1; Save.\n4. Enter “abc”; Save.",
+  "expected": "1. Refused or not typeable; nothing saved.\n2. Refused or not typeable; nothing saved.\n3. Refused or not typeable; nothing saved.\n4. Not typeable or refused; nothing saved.\nNo invalid value is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Control not on the new map: it types into one day's hour box of a draft timesheet; the \"+ Timesheet\" form on the new map shows no hour boxes (only the comment boxes).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-126",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-M1 Notes",
+  "scenario": "Notes panel empty state and form",
+  "preconditions": "QA Auto employee without notes\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Notes.\n2. + Add Note.\n3. Read form.\n4. Cancel",
+  "expected": "\"No notes found\"; form Add Note* + Attachments (drag & drop) with \"Accepted formats: PNG, JPEG, SVG (Max 5MB)\" and \"Recommended Size: 1200x300px\", Cancel, Save; Cancel closes, nothing added",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

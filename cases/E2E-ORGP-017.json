@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-017",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Overnight attendance belongs to the start day (night-shift setting)",
+  "preconditions": "The Run-as employee allocated to QA Auto Night; General Info \"Enable night shifts\" checked (ORG-P-01-E15)\nData: needs yes: branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Check in 10:00 PM, check out 06:00 AM next day (branch time-zone moved so times are minutes away).\n2. After the 12 AM run open Attendance Status.",
+  "expected": "Worked hours recorded on the shift's start date, not split over two days",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

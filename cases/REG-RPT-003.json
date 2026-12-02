@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-003",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "No false \"(+1)\" when IST date differs from branch date",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: REG-RPT-05",
+  "steps": "1. Daily view for D and D+1 of the late-evening session",
+  "expected": "Times on D, no \"(+1)\"; nothing on D+1",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

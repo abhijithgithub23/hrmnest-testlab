@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-008",
+  "module": "Reports",
+  "feature": "RPT-P-01-T1 Employee Report Preview",
+  "scenario": "Preview columns and 5 rows",
+  "preconditions": "Org with >5 employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read Employee Report Preview.",
+  "expected": "Reference build: Employee Name, Employee ID, Branch, Department, Status; exactly 5 rows; Status readable (\"Enabled\", \"On notice period\"; currently US3 3.9.4 showed raw enabled)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

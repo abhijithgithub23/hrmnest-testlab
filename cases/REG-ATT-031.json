@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-031",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Block-early measured in the branch clock, not UTC (MON-0037, MON-0071)",
+  "preconditions": "Data: needs yes: org-wide Block-early setting\nServers: US13\nSource: MON-0037, MON-0071 (ADO 11559)\nStatus when written: guard: fixed for empty name (earlier fix bundle); Open for null name (ADO 11559)",
+  "steps": "1. Block early 15 min\n2. Fixed QA employee checks in inside window on +05:30, +13:00 and a null-name branch",
+  "expected": "Allowed inside window, refused before",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

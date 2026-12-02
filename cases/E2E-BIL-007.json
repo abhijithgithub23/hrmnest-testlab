@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-007",
+  "module": "Billing",
+  "feature": "BIL-P-01-M1 Change Plan",
+  "scenario": "View Yearly prices",
+  "preconditions": "Change Plan open\nData: Read-only (display only)\nServers: US3",
+  "steps": "1. Click View Yearly.\n2. Read prices.\n3. Close with X.",
+  "expected": "Yearly prices shown (record; compare with $10 / licence / year, OI-092); stop if a checkout opens.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-046",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10-M4 Delete Weekend Policy",
+  "scenario": "Delete a QA weekend policy",
+  "preconditions": "QA Auto policy, ticked on one QA employee\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click trash.\n2. Record confirmation.\n3. Confirm.\n4. Open the employee's Weekend Holidays.",
+  "expected": "Confirmation and message recorded (OI-153); row removed; policy no longer offered / ticked on the employee (or refused with a message while in use — record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

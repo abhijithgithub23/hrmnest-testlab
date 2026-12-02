@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-009",
+  "module": "Reports",
+  "feature": "RPT-P-01-T1 Employee Report Preview",
+  "scenario": "Server-dependent extra columns",
+  "preconditions": "Same\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. On each server read the columns.",
+  "expected": "Where shown (US3 3.9.4 style): Email, Designation, Date of Joining (dd/mm/yyyy), Job Type and Actions; not shown on 3.10.4 / US13 (E4 — record per server, not a defect)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-060",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Skipped rows: existing record and duplicate row",
+  "preconditions": "Day D already has a record for the Run-as employee; file has D again + a new day E twice\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. View Skipped Records.\n3. Filter D and E.",
+  "expected": "D skipped (record exists), E first row stored, repeat skipped; D unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

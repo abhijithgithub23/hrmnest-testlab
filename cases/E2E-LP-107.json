@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-107",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Restrictions layout, defaults and options",
+  "preconditions": "Wizard step 5\nData: Read-only\nServers: US3",
+  "steps": "1. Read all controls.\n2. Tick each check box.\n3. Open Date Type and Leave Type.",
+  "expected": "Weekends / Holidays Between Leave Period: \"Count as leave : Count after __ Days\" (blank, default) / \"Don't Count as leave\"; Exceed Leave Balance Allow (default) / Don't Allow; Duration Allowed (Half Day only); Allow request for Past Days (\"Past [1] Days\") / Future Days (\"Next [1] Days\", \"To be applied [N] Days in Advance\"); Enable File Upload; Allow PR…; Max / Min per application, Max consecutive, Min gap, Max applications per period (number active when ticked; period labels OI-274); Date Type: Restricted Holiday, Date of Joining, Date of Birth, Date of Exit; Leave Type: other types; Submit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-067",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Negative balance and ineligible types",
+  "preconditions": "QA type with Exceed = Allow; a type not applicable to the Run-as employee\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Apply more days than the balance.\n2. Read Leave Balance.\n3. Look for the non-applicable type.",
+  "expected": "Leave Balance negative (e.g. -1); the non-applicable type is not listed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

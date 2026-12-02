@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-013",
+  "module": "Reports",
+  "feature": "RPT-P-01-M1 Employee Details",
+  "scenario": "Employee Details sections reconcile with profile; Close",
+  "preconditions": "QA employee row in preview\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Eye icon.\n2. Read Basic Information, Personal Information, Professional.\n3. Compare with the employee profile.\n4. Close.",
+  "expected": "Title \"Employee Details\"; Download as PDF link at top, Download PDF and Close in footer; Basic (Name, ID, Email, Branch, Department, Designation, Status), Personal (Gender, DOB, Age, Marital Status, Blood Group, Nationality, Personal Email, Contact, Languages, addresses), Professional (DOJ, Job Type) equal the profile; nothing editable; Close shuts the modal",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

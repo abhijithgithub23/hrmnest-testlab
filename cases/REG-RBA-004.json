@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-004",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access",
+  "scenario": "Admin and Owner menus",
+  "preconditions": "Data: Read-only\nSource: CL §1.1 Roles (Admin vs Owner)",
+  "steps": "1. Compare menus of Admin and Owner logins",
+  "expected": "Same today by design; no finding on sameness",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

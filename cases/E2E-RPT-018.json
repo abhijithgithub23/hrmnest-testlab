@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-018",
+  "module": "Reports",
+  "feature": "RPT-P-02-M1 Customize Table",
+  "scenario": "Customize Table: every option in every group",
+  "preconditions": "Detailed report open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Customize Table.\n2. Read groups and options; note default ticks.\n3. Tick every option, then untick each one in turn.\n4. Close / apply; reload page.",
+  "expected": "Title \"Table Columns\"; BASIC INFORMATION: Employee Name, ID, Email, Branch, Department, Designation, Status; PERSONAL INFORMATION: Gender, Date of Birth, Age, Marital Status, Blood Group, Nationality, Personal Email, Contact Number, Languages Spoken, Permanent Address, Present Address; PROFESSIONAL INFORMATION: Date of Joining, Job Type; ACTIONS: Actions; each tick shows / untick hides the column; record defaults, apply / close control and whether choice persists (OI-727); Blood Group values are empty (no profile field — OI-728)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

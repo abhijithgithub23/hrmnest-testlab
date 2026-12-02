@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-010",
+  "module": "Employee Profile",
+  "feature": "Profile tabs",
+  "scenario": "Other tabs open after Basic saved",
+  "preconditions": "Employee exists\nData: -",
+  "steps": "1. Open employee edit\n2. click Personal, Professional, Shift Preferences, Employee Documents, Dependents, Emergency Contacts, Separation",
+  "expected": "Each tab renders its form (record fields)",
+  "priority": "P1",
+  "test_type": "Navigation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-026",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Notifications panel layout",
+  "preconditions": "QA admin with notifications\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Note the badge number.\n2. Click the bell.\n3. Read header and rows.\n4. Scroll to the end.",
+  "expected": "Badge = unread count; header \"You have N unread notification(s)\" (singular / plural form by N); each row has a type chip, text, relative time (e.g. \"3 days ago\") and an unread dot when unread; all notifications load in one scrolling panel.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-066",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-06 Departments",
+  "scenario": "Add Department and see it everywhere; Cancel",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add Department.\n2. Check fields.\n3. Fill, Cancel.\n4. Enter \"QA Auto Dept A\", Description, Code \"QADP1\"; Add.\n5. Check Employee form, shift spots, Leave Policy applicability, report filters.",
+  "expected": "Form: Department* (\"Enter Department\"), Description*, Code, Cancel, Add. Cancel creates nothing. \"Success — Department Added Successfully\"; row, 0 employees; offered in every picker.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

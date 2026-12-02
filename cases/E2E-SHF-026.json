@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-026",
+  "module": "Shifts",
+  "feature": "SHF-P-03-M1 Add/Remove Staff",
+  "scenario": "Add Staff dialog layout, counter and help text",
+  "preconditions": "Allocate → Filter done (2 spots, 3 days)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Add Staff.\n2. Read dialog.\n3. Assign Staff + → choose the Run-as employee.\n4. Read counter.",
+  "expected": "Date tabs (one per date), Assign Staff +, Select Employee picker, counter \" / 2 Allocated\" then \"1 / 2 Allocated\", Apply to all dates toggle (Off) with \"This will assign the same staffs to all remaining dates\", Done, Cancel.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

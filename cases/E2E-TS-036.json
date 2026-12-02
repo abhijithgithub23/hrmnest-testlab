@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-036",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T2 Admin View",
+  "scenario": "Admin View layout and Pending Approval count",
+  "preconditions": "The Run-as employee has one submitted timesheet (TS-046)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Admin › Switch to Admin View.\n2. Read the Timesheets tab.\n3. Open Pending Approval (n).",
+  "expected": "Tabs Timesheets and Pending Approval (n), where n = the number of timesheets awaiting approval (it went up by 1 after the Run-as employee's submit). Columns: Employee ID, Name, Tasks, Week Start, Week End, Weekly Hours, Status, 👁. The Status cell is a button and 👁 is on each row. The Run-as employee's row is listed.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

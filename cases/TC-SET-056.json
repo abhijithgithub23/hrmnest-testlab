@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-056",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch default working hours",
+  "scenario": "Fallback: clearing a Fixed employee's own working hours",
+  "preconditions": "UK branch default = the UK night working hours (TC-SET-053). The Hours-policy employee (Fixed, the UK branch; non-QA – tester OK).\nData: the Hours-policy employee's Working hour cleared; restore the UK day working hours.",
+  "steps": "1. Employee › Edit the Hours-policy employee; clear Working hour.\n2. Update.\n3. If saved: read that employee's employee API.\n4. Restore Working hour = the UK day working hours; Update.",
+  "expected": "1. Field empty.\n2. “This field is required” (the fallback can't be reached from the UI for Fixed staff: record) or “Employee Updated Successfully”.\n3. Working hour empty; then run NF-D-09 (early window from the branch default 22:00 → 21:45 with early 15).\n4. “Employee Updated Successfully”.\nRecord whether a Fixed employee can be left without hours; ruling CL-19.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "No step clears a chosen value of the \"Working hour\" list on Edit Employee (/app/employeeprofile/activeemployee/editemployee/<id>): the new map shows no clear (×) control there; it also edits the Hours-policy employee (pre-existing, non-QA) and its follow-up is another case (NF-D-09).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

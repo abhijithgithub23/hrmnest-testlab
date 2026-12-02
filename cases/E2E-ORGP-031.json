@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-031",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10 Weekend Policy",
+  "scenario": "Branch filter",
+  "preconditions": "Policies on ≥2 branches\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open the funnel.\n2. Choose Branch = QA Auto branch.\n3. Apply Filters.\n4. Clear the filter.",
+  "expected": "Filter offers Branch only; only that branch's policies listed; clearing restores all",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

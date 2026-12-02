@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-018",
+  "module": "Leave",
+  "feature": "LEV-P-01-M1 Filter panel",
+  "scenario": "Filter panel fields and option lists",
+  "preconditions": "Admin View\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the filter icon.\n2. List the fields.\n3. Open Leave Status, Leave Type, Branch and Employee.",
+  "expected": "Fields: Leave Type, Leave Status (chips, Pending preset), Branch, Employee, plus Leave Start Date / Leave End Date where present (US13 3.9.0, US3 3.9.4) and Apply Filters. Status options exactly: Pending, Pending from Supervisor, Approved, Rejected, Cancelled, Absconding, Unapproved, Loss of pay. Leave Type lists the organisation's types, Branch its branches, Employee its employees",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

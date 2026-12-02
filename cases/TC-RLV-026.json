@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-026",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave status",
+  "scenario": "Days amounts show as numbers without 'h'",
+  "preconditions": "Day leaves exist (e.g. TC-RLV-010, TC-RLV-014) and one hours leave.\nData: the Fixed employee: the IST days leave type 1 and 0.5; the IST hours leave type leave in hours.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{workday+13}\" in the 1st \"Pick a Date\" field\n7. Pick the date \"{workday+13}\" in the 2nd \"Pick a Date\" field\n8. Wait 2 seconds\n9. Click the \"First Half\" text\n10. Wait 2 seconds\n11. Check that the \"Number of Leaves\" field shows \"0.5\"\n12. Enter \"QA reg days amount\" in the \"Reason\" field\n13. Click the \"Submit\" button\n14. Check that \"Leave submitted\" is visible\n15. Wait 5 seconds\n16. Open /app/leave/leavestatus\n17. Wait 8 seconds\n18. Check that the row with \"{workday+13:text}\" shows \"0.5\"\n19. Check that the row with \"{workday+13:text}\" does not show \"0.5 h\"\n20. Sign in as Admin\n21. Open /app/leave/leavestatus\n22. Wait 8 seconds\n23. Click the \"Switch to Admin View\" button\n24. Wait 3 seconds\n25. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n26. Press Enter\n27. Wait 5 seconds\n28. Check that the row with \"{workday+13:text}\" shows \"0.5\"\n29. Check that the row with \"{workday+13:text}\" does not show \"0.5 h\"\nFinally:\n30. Sign in as Admin\n31. Open /app/leave/leavestatus\n32. Wait 8 seconds\n33. Click the \"Switch to Admin View\" button\n34. Wait 3 seconds\n35. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n36. Press Enter\n37. Wait 5 seconds\n38. Click the \"{workday+13:text}\" text\n39. Wait 3 seconds\n40. Click the \"Cancel\" button\n41. Wait 2 seconds\n42. Click the \"Cancel\" button\n43. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Days leaves '1' / '0.5' with no 'h'; hours leaves e.g. '0.25 h'.\n2. Same.\nUnit shown only for hours leaves.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

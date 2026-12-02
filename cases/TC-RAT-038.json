@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-038",
+  "module": "Regression – attendance",
+  "feature": "Permissions",
+  "scenario": "An employee sees only their own attendance",
+  "preconditions": "The PST employee logged in (employee role).\nData: the PST employee; routes /attendance/status and the admin Upload route typed in the address bar.",
+  "steps": "1. Sign in as Employee\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Click the \"Attendance\" button\n5. Wait 2 seconds\n6. Check that \"Today's Attendance\" is visible\n7. Check that \"Attendance Status\" is not visible\n8. Open /app/attendance/today\n9. Wait 8 seconds\n10. Check that \"{data:Admin's employee name}\" is not visible\n11. Open /app/attendance/status\n12. Check that \"You do not have permission to access this page\" is visible\n13. Wait 8 seconds\n14. Check that \"Upload Attendance\" is not visible",
+  "expected": "1. Check-In and own Today's Attendance only; no Attendance Status, no Upload.\n2. Only the employee's own row.\n3. 'You do not have permission to access this page' → welcome page.\n4. Refused the same way.\nEmployee is limited to their own attendance.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

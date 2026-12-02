@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-022",
+  "module": "Hours leave – applying",
+  "feature": "Part-day hours",
+  "scenario": "Overnight shift, part day: 1 h accepted, 3 h and more capped at 2.00",
+  "preconditions": "The IST night shift allocated to the Variable employee on the Variable overnight day, the only shift that day; the IST hours leave type 40 available. Preview only.\nData: the Variable employee; the IST night shift 23:00–01:00 IST (break 15); the overnight day; Hours 1, 3, 4, 5, 16, 17.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"{data:Variable overnight day}\" in the \"Start Date\" field\n7. Pick the date \"{data:Variable overnight day}\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that the \"Number of Leaves\" field shows \"2\"\n10. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n11. Enter \"1\" in the \"Leave empty for the whole shift\" field\n12. Press Tab\n13. Wait 2 seconds\n14. Check that the \"Number of Leaves\" field shows \"1\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"39\"\n16. Enter \"3\" in the \"Leave empty for the whole shift\" field\n17. Press Tab\n18. Wait 2 seconds\n19. Check that the \"Number of Leaves\" field shows \"2\"\n20. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n21. Check that the \"Leave empty for the whole shift\" field shows \"3\"\n22. Enter \"4\" in the \"Leave empty for the whole shift\" field\n23. Press Tab\n24. Wait 2 seconds\n25. Check that the \"Number of Leaves\" field shows \"2\"\n26. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n27. Enter \"5\" in the \"Leave empty for the whole shift\" field\n28. Press Tab\n29. Wait 2 seconds\n30. Check that the \"Number of Leaves\" field shows \"2\"\n31. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n32. Enter \"16\" in the \"Leave empty for the whole shift\" field\n33. Press Tab\n34. Wait 2 seconds\n35. Check that the \"Number of Leaves\" field shows \"2\"\n36. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n37. Enter \"17\" in the \"Leave empty for the whole shift\" field\n38. Press Tab\n39. Wait 2 seconds\n40. Check that the \"Number of Leaves\" field shows \"2\"\n41. Check that the \"Remaining Leave (hours)\" field shows \"38\"",
+  "expected": "1. Whole day 2.00.\n2. 1.00; remaining 39.00.\n3. Capped silently at 2.00; remaining 38.00; the field still shows 3 (MON-0036).\n4. Each capped at 2.00; no message (MON-0045).\n5. Nothing saved.\nPart day 1.00 h; every value above 2 h is capped at 2.00 h.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

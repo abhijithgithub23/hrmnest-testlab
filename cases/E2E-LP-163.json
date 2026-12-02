@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-163",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Round first, then deduct",
+  "preconditions": "DOJ 05-Aug; 2 holidays Aug–Dec\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Yearly 5, Start of Policy, Maximum / Day, Deductible Holidays.\n2. Ledger.",
+  "expected": "2.08 → 3, minus 2 → 1.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

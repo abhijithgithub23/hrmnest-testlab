@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-061",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-05 Designations",
+  "scenario": "Add Designation blank, limits and Cancel",
+  "preconditions": "Add Designation open\nData: Read-only\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Click Add empty.\n2. Enter 50 characters in Designation and Code; try\n3. \n4. Fill, click Cancel.",
+  "expected": "Designation and Description flagged, Code not, nothing created (ORG-BR-029); 50 accepted, 51st not; Cancel creates nothing.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

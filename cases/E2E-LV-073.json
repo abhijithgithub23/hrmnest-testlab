@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-073",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Apply Leave page and User View form",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave › Apply Leave.\n2. Check route, breadcrumb, heading.\n3. List the fields in order.",
+  "expected": "Route /app/leave/applyleave; breadcrumb Leave › Apply Leave; heading Apply Leave ⓘ (text OI-400); Switch to Admin View; fields Leave Type\\* (placeholder Select, searchable), Available Leave, Leave Description, Start Date\\* (Pick a Date), Leave Duration, End Date\\*, Leave Duration, Number of Leaves, Remaining Leave, Reason, Reset, Submit; no Employee picker",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

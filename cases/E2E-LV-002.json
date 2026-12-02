@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-002",
+  "module": "Leave",
+  "feature": "LEV-P-01 Leave Status",
+  "scenario": "User View ⇄ Admin View toggle",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave Status.\n2. Click Switch to Admin View.\n3. Compare the controls and columns.\n4. Click Switch to User View.\n5. Switch to Admin View again and reload the page.",
+  "expected": "Label switches between Switch to Admin View / Switch to User View. Admin View adds the filter icon, the name search in the header bar, the bulk bar, row checkboxes and the Employee ID column. User View removes them again. After a reload the page opens in User View (CFG-408 default)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

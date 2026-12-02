@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-032",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Shift coverage and swap responses notify the requester",
+  "preconditions": "Your organisation; the Run-as employee and a second QA employee with allocated QA shifts\nData: QA writes (your organisation)\nServers: US3, US13",
+  "steps": "1. The Run-as employee requests cover from the QA employee; QA employee accepts.\n2. Repeat; QA employee rejects.\n3. The Run-as employee requests a swap; QA employee accepts.\n4. The Run-as employee opens the bell.",
+  "expected": "Chips Shift Coverage Response / Shift Swap Approval: \"<employee> has accepted your request to cover <shift> on <date>.\", \"<employee> has rejected your request to cover …\", \"<employee> has accepted your shift swap\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

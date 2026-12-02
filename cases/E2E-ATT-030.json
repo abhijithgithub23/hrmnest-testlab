@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-030",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Pagination of 10 rows and Refresh",
+  "preconditions": "> 10 active employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read footer.\n2. Go to next / last page.\n3. Click Refresh.",
+  "expected": "10 rows per page; footer \"1 to 10 of N\"; paging works; Refresh reloads with no message; no page-size selector (OI-615 — record if one exists).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

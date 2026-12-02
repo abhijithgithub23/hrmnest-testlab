@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-012",
+  "module": "Billing",
+  "feature": "BIL-P-03 Payment Method",
+  "scenario": "Payment Methods page — view only",
+  "preconditions": "Preferred Payment Method \"Invoice\", no saved method\nData: Read-only\nServers: US3",
+  "steps": "1. Open /app/billing/paymentmethod; reload.\n2. Read page.\n3. Compare with Overview. Do not click any control.",
+  "expected": "Title Payment Methods with ⓘ; Add Payment Method button and Switch to Card Payment link visible; no method row; Overview shows \"Invoice\"; page survives reload (Not Found on 3.9.4).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SHF-02",
+  "module": "Shifts",
+  "feature": "Shift Management",
+  "scenario": "Admin allocates the shift to an employee manually",
+  "preconditions": "SHF-01 passed. E1 is in the shift's branch and designation, joined, not on notice",
+  "steps": "1. Shifts › Allocation › Allocate.\n2. Shift = the new shift; Start = End = next Monday ≥ tomorrow; click Filter.\n3. On the demand row click Add Staff › Assign Staff + › select E1 › Done.\n4. Click Allocate.",
+  "expected": "Toast \"Allocation Added Successfully\". The Allocation list shows the shift with Date of Allocation = that Monday and Employees Allocated 1, Spots Filled 1/1.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

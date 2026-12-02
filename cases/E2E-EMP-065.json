@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-065",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "New employee appears in dependent modules",
+  "preconditions": "\"QA Auto Emp1\" created\nData: Read-only (pickers opened, nothing saved)\nServers: US13, US3",
+  "steps": "1. Another employee's Supervisor list.\n2. Timesheets project member picker.\n3. Recruitment Recruiter / Hiring Manager / Interviewer pickers.\n4. Dashboard Employees Directory.\n5. B1 Structure.\n6. Billing seats.\n7. Employee Report",
+  "expected": "Employee listed everywhere; seat count +1; Structure shows the reporting line",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-003",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "Branch in use cannot be deleted",
+  "preconditions": "Data: Read-only (refused)\nSource: CL §1 Org masters (N114) / §1.1 Branch",
+  "steps": "1. Try to delete a QA branch with employees",
+  "expected": "Refused with reason; branch intact (goes beyond SAN-BR-007 disable)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-093",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Prorate Accrual and Deductible Holidays reveal their fields",
+  "preconditions": "Period form\nData: Read-only\nServers: US3",
+  "steps": "1. Tick Prorate Accrual; open the mode select.\n2. Tick Deductible Holidays; open the scope select.\n3. Untick both.",
+  "expected": "Prorate: mode select (Start of Policy, No Prorate; default Start of Policy) and link Advanced. Deductible: scope (All Holidays, Holidays on workdays; default All Holidays). Unticking hides them.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

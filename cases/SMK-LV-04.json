@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-04",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "Submit with required fields empty is blocked",
+  "preconditions": "E1 on Apply Leave",
+  "steps": "1. Click Submit with nothing filled.",
+  "expected": "Leave Type, Start Date and End Date turn red. No message text. Nothing is submitted.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-018",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Working day with no check-in gives Unapproved",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-ATT-22",
+  "steps": "1. No punch on D\n2. Read after close",
+  "expected": "One full-day Unapproved; label \"Unapproved leave\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

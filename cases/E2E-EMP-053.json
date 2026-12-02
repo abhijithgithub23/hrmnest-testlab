@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-053",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Probation Period calculation and Confirmation Date limit",
+  "preconditions": "Add form\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Date of Join (calendar on today), pick 28/09/2026.\n2. Open Confirmation Date — try days before.\n3. Pick same day; 05/10/2026; 28/03/2027.\n4. Try typing into Probation Period",
+  "expected": "Days before Date of Join disabled; Probation \"0 days\", \"7 days\", \"6 months\"; Probation not editable",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

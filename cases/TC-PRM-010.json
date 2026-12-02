@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-010",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: past-date hours leave",
+  "scenario": "Employee applies hours leave for a past date (Past Days unticked)",
+  "preconditions": "The weekly hours leave type (or the IST hours leave type) › Restrictions › Past Days unticked.\nData: the Hours-policy employee, the weekly hours leave type, a past working day (or the Variable employee, the IST hours leave type, a past working day).",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Check that the date \"{today-1}\" can be picked in the \"Start Date\" field\n8. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Form shows “Available Leave (hours)”.\n2. Per LV-RES-06: the past day selectable. Record actual; ruling awaited (MON-0027).\nPast date selectable when Past Days is unticked, or a US13 ruling says otherwise.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

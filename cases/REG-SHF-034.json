@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-034",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Esc inside a picker closes only the picker (D-45)",
+  "preconditions": "Data: Read-only\nServers: US3, US13\nSource: D-45, OUR-SHF-D5\nStatus when written: Ready",
+  "steps": "1. Open picker in Add Shift, press Esc",
+  "expected": "Only picker closes",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

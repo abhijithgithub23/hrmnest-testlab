@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-010",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Auto-allocation preview is a draft; Cancel leaves nothing",
+  "preconditions": "Data: needs yes: Auto Allocate\nSource: REG-SH-12",
+  "steps": "1. Auto Allocate an empty date\n2. Preview\n3. Cancel\n4. Read list",
+  "expected": "\"Successfully Cancelled\"; nothing remains; non-QA staff untouched",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

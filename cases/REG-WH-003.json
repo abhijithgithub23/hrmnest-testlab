@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WH-003",
+  "module": "Organization › Working hours",
+  "feature": "Org – Working Hours",
+  "scenario": "Attendance thresholds follow each employee's working hours",
+  "preconditions": "Data: needs yes: midnight engine run\nSource: CL §1.1 Working hours",
+  "steps": "1. See REG-AP-28 / REG-AP-29 (module 13)",
+  "expected": "Verdicts re-base to the schedule at the close",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/11-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

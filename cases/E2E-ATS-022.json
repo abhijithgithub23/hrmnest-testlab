@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-022",
+  "module": "ATS",
+  "feature": "ATS-P-02-M1 Add ATS Policy",
+  "scenario": "Add ATS Policy modal, Result preview and Cancel",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Add ATS Policy.\n2. Read the fields.\n3. Prefix \"QA\", Format \"000\", Suffix \"T\".\n4. Cancel.",
+  "expected": "Fields Job Type* (record its type and options, OI-531), Prefix, Format*, Suffix, Result (read-only) and the Cancel / Add buttons. Result previews the series from the three parts (e.g. \"QA000T\") and updates while typing. Cancel saves nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-2-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

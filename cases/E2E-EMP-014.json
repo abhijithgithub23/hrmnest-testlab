@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-014",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-T1 Active",
+  "scenario": "Active tab lists enabled employees only; status moves in and out",
+  "preconditions": "QA Auto employees: one enabled, one to disable then enable\nData: needs yes: disable / enable a QA employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Active (default).\n2. Switch to table view, read Status column.\n3. Disable \"QA Auto Toggle\" (E2E-EMP-121).\n4. Re-open Active.\n5. Enable it (E2E-EMP-122).\n6. Re-open Active",
+  "expected": "Step 2: every row \"Enabled\". After disable: employee leaves Active. After enable: employee is back on Active",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

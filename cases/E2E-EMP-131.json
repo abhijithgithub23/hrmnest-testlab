@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-131",
+  "module": "Employee Profile",
+  "feature": "EMP-P-06 Complete Profile",
+  "scenario": "Own Personal tab saved with Add",
+  "preconditions": "QA Auto user on own Complete Profile\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Personal.\n2. Try typing in Age.\n3. Fill fields; Add",
+  "expected": "Button labelled Add; Age locked; \"Employee Updated Successfully\"; values visible to Admin on the record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

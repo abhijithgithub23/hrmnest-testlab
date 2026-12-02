@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-01",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "Employee applies for a one-day leave",
+  "preconditions": "E1 signed in (LGN-02). Casual Leave visible to E1. Target date = next working day ≥ 7 days ahead, not a weekend or holiday, with no leave already on it",
+  "steps": "1. Leave › Apply Leave.\n2. Leave Type = Casual Leave.\n3. Start Date = End Date = target date; Leave Duration = Full Day.\n4. Reason \"QA Auto smoke\".\n5. Click Submit.",
+  "expected": "Success toast containing \"Leave submitted\". Number of Leaves = 1.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

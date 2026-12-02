@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-006",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – cycle length",
+  "scenario": "Minimum cycle of 1 day",
+  "preconditions": "Shift QANE 'QA NonExp' 08:00–10:00 exists (NF-E-15). If it does not, use the IST morning shift 09:00–11:00.\nData: Name 'QA Cycle1'; Cycle Length 1; Day 1 = QANE (or the IST morning shift).",
+  "steps": "1. Patterns › Add; Name 'QA Cycle1'; Cycle Length 1.\n2. Set Day 1 = QANE.\n3. Click Save; read the list row.",
+  "expected": "1. Exactly one day select is drawn.\n2. Counter 'Working days in the cycle: 1 / 1'.\n3. 'Rotation pattern added'; row 'QA Cycle1' with 1 day and 0 employees.\nA 1-day cycle saves with '1 / 1'.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener, the Cycle Length (days) field, the Day 1 select, the save button or a pattern delete control to remove \"QA Cycle1\".",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATS-001",
+  "module": "ATS",
+  "feature": "ATS",
+  "scenario": "Job status transitions",
+  "preconditions": "Data: QA writes (blocked by hold)\nSource: Proposed P-ATS-01",
+  "steps": "1. Create QA job\n2. Move Draft → Open → Closed\n3. Try adding an applicant to the closed job",
+  "expected": "Each status persists; closed job not offered for new applicants",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/16-ats.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

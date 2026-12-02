@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-015",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M2 Delete confirmation",
+  "scenario": "Delete dialog for an Advanced type",
+  "preconditions": "QA Auto Advanced type exists\nData: Read-only\nServers: US3",
+  "steps": "1. Select 🗑️ on its row.\n2. Read.\n3. Cancel.",
+  "expected": "Intended: dialog names the type (Policy Name / Policy Code) as for Basic. Advanced dialog not yet observed (OI-206): record content. Cancel changes nothing.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

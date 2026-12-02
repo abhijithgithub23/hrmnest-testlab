@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-061",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Manual Employee ID and missing ID",
+  "preconditions": "Add form\nData: needs yes: creating employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Choose Job Type, dismiss popup by backdrop.\n2. Untick Auto-Generate Employee ID, leave Format empty, fill all else, Add.\n3. Type \"QAA901\" in Format, Add",
+  "expected": "Step 2: nothing sent, no message on reference build (US13 3.7.14: toast \"Please select employee ID format\") — OI-467. Step 3: saved with ID QAA901, marked not auto-generated",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

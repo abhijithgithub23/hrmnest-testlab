@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-040",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Negative Shift Preferences values are refused (MON-0012)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: MON-0012\nStatus when written: Open",
+  "steps": "1. Edit QA employee: Contract -5, Max -1\n2. Save",
+  "expected": "Refused with message (N123)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

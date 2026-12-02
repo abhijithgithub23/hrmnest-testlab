@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-099",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Effective date and Validity To",
+  "preconditions": "US3; QA Auto type effective for the Run-as employee from date E; Validity To V\nData: needs yes: leave policy change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Apply for a date before E.\n2. Apply after V.",
+  "expected": "Type not offered (intended \"This leave type is not applicable for you.\" / \"This leave type expired on V.\", OI-388 / OI-390)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

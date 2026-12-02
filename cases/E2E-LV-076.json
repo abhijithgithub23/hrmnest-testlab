@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-076",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Leave Duration options (single day and range)",
+  "preconditions": "Type with Half Day allowed\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Before choosing a date, try the Duration controls.\n2. Pick start = end.\n3. Pick a range.",
+  "expected": "Disabled until a date is chosen; default Full Day. Single day: start Full / First Half / Second Half, end disabled. Range: start Full / Second Half, end Full / First Half; illogical halves disabled",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-018",
+  "module": "Localisation and time display",
+  "feature": "Hours display (“h”, 2 dp)",
+  "scenario": "Fractional and overnight shift lengths rounded to 2 decimals (the PST branch 45 min, the BKK branch 30 min)",
+  "preconditions": "An hours policy (fixed 10 h, e.g. planned “QA Hours Fixed 10”) assigned to the PST employee and the BKK night employee and visible in their balance (if missing, save each profile once: MON-0041). Admin view of Apply Leave (on behalf). Preview only.\nData: the PST employee: the PST day working hours 22:30–23:15 = 45/60 = 0.75 h. The BKK night employee: the BKK night working hours 23:50–00:20 = 30/60 = 0.50 h. Date: a coming working day of both employees with no leave on it.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{workday+10}\" in the \"Start Date\" field\n8. Pick the date \"{workday+10}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Number of Leaves (hours)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"{data:Run-as employee day hours}\"\n12. Enter \"0.5\" in the \"Leave empty for the whole shift\" field\n13. Wait 2 seconds\n14. Check that the \"Number of Leaves\" field shows \"0.5\"\n15. Enter \"2\" in the \"Leave empty for the whole shift\" field\n16. Wait 2 seconds\n17. Check that the \"Number of Leaves\" field shows \"{data:Run-as employee day hours}\"\n18. Click the \"Reset\" button",
+  "expected": "1. Number of Leaves (hours) 0.75; Remaining 10 − 0.75 = 9.25.\n2. 0.50 (record whether shown “0.5” or “0.50”); Remaining 9.50.\n3. Clamped silently to 0.75; Remaining 9.25 (MON-0045; H §9 says by design).\n4. 0.50 (positive overnight length, not −23.50 or 23.50); Remaining 9.50.\n5. Nothing submitted.\nFractional and overnight day costs are positive and shown to 2 decimals.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

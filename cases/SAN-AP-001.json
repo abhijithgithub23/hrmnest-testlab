@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-001",
+  "module": "Organization › Attendance Policy",
+  "feature": "List",
+  "scenario": "Attendance Policy list loads",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Organization > Attendance Policy",
+  "expected": "Columns Policy Name, Branch (View Branches), Effective From, Calculation Method, Status; Add button; 'No data found!' when empty",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

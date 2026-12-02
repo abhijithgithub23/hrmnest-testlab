@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-046",
+  "module": "Reports",
+  "feature": "RPT-P-05 ATS Report",
+  "scenario": "ATS Report menu presence and route",
+  "preconditions": "Admin, reference org\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Check Reports menu for ATS Report.\n2. Open /app/reports/atsreport directly.",
+  "expected": "Not in the menu on the reference org (E4); record whether the route opens (OI-742)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-ats-asset-flows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

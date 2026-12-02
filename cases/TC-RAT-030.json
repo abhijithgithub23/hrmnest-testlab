@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-030",
+  "module": "Regression – attendance",
+  "feature": "Branch clock",
+  "scenario": "Times agree across screens when the IST date and the branch date differ",
+  "preconditions": "G-1. The Admin's employee record, day D with no engine case.\nData: the Admin's employee record, the Admin's branch. Check in 23:50 IST D = 19:20 branch D; check out 00:10 IST D+1 = 19:40 branch D (20 min).",
+  "steps": "1. Check in at 23:50 IST on D.\n2. Check out at 00:10 IST on D+1.\n3. At 00:15 IST open Attendance › Today's Attendance.\n4. Next day open Attendance Status for D and for D+1.\n5. Read the Check-In widget history.",
+  "expected": "1. Check-in accepted.\n2. Session 00:20:00.\n3. 19:20 / 19:40 GMT+1, 00:20:00, on D.\n4. Session on D only; nothing on D+1.\n5. Record the times: in an earlier run the widget used the browser clock with no label (would show 23:50 / 00:10), MON-0028 awaiting rule.\nAll admin screens show 19:20 / 19:40 GMT+1 on D; widget clock recorded.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is the BROWSER (IST) clock crossing its midnight while the branch date stays the same (widget clock, MON-0028) on the Admin's legacy fixed +01:00 branch (non-QA, its zone must not move). Branch-time steps move only a branch clock, never the browser's, so the real 23:50–00:10 IST is needed.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

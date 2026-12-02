@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-037",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Moving a branch zone backward with open sessions leaves rows on the later date (MON-0050)",
+  "preconditions": "Tester's yes for a new branch and a new temp-mail employee (fresh inbox checked against all organisations, MON-0046). Switches OFF. No other employee on the branch.\nData: New branch “QA ZoneBack” on “(UTC+09:00) Osaka, Sapporo, Tokyo”; employee “QA ZoneBack” (Fixed, own hours = the UK evening working hours 00:20–00:40). Day D. 21:00 IST = 00:30 D+1 at +09:00. At 21:05 IST move to “(UTC+07:00) Bangkok” = 22:35 on D. +07:00 midnight = 22:30 IST.",
+  "steps": "1. Admin: Branches › Add Branch “QA ZoneBack”, zone +09:00 Osaka; Save.\n2. Admin: Add Employee “QA ZoneBack” (temp-mail, Fixed, QA ZoneBack, the UK evening working hours, DOJ today); Save.\n3. Employee at 21:00 IST: Check In; leave open.\n4. Admin: Today's Attendance; read the row's start_date in the attendance API.\n5. Admin at 21:05 IST: Edit QA ZoneBack › “(UTC+07:00) Bangkok, Hanoi, Jakarta” › Update.\n6. Admin: Today's Attendance; Attendance Status D and D+1.\n7. Employee: reload Check-In; Check Out.\n8. Admin after 22:30 IST (D+1 at +07:00): Attendance Status D and D+1; Leave Status › Unapproved for D.",
+  "expected": "1. “Branch Added Successfully”; time_zone_name empty.\n2. “Employee Added Successfully”.\n3. “You have successfully checked in”.\n4. “12:30 AM GMT+9”; row on D+1.\n5. Expected: a warning that staff have open sessions, or the open row re-dated to D. Known (MON-0050): “Branch Updated Successfully” with no warning – record.\n6. Expected: the session on D at 10:30 PM GMT+7. Record which date shows it; on D+1 = MON-0050.\n7. Record the widget date (D or D+1); “You have successfully checked out”.\n8. Expected: session counted on D, no Unapproved for D. D shown absent / Unapproved while D+1 holds the session = MON-0050.\nA backward zone move either warns or re-dates open rows; record actual against MON-0050.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A person that would have to be created: a brand-new employee \"QA ZoneBack\" with a fresh temp-mail inbox, plus a new branch moved BACKWARD over an open session (the zone steps refuse backward moves into a closed day by design).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

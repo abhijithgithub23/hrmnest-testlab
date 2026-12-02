@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-020",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M1 Add Member",
+  "scenario": "Add Member modal: options and locked project",
+  "preconditions": "Project A; a notice-period employee exists in the organisation (only looked at, never added)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Project A › Members › Members.\n2. Open Member Name.\n3. Open Member Role.\n4. Try to type in Project Name.\n5. Close without saving.",
+  "expected": "Member Name* lists all active employees, including existing members and notice-period employees (DEP-404). Member Role* offers exactly \"Project Lead\" and \"Employee\". Project Name shows \"QA Auto TS Project A\" and is locked. A save button is present (record its label, OI-545).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

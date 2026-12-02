@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-007",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Past date apply follows Past Days (unticked = no limit)",
+  "preconditions": "Data: QA writes; emp login\nSource: REG-LV-26 (functional part; MON-0027 part excluded)",
+  "steps": "1. As employee, Apply Leave on a QA days policy with Past Days unticked\n2. Pick yesterday",
+  "expected": "Yesterday pickable (LV-RES-06 / N36); record hours-policy difference for retest",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

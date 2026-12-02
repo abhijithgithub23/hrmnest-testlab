@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-002",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Editing an approved timesheet",
+  "preconditions": "Data: QA writes; emp login\nSource: REG-TS-09",
+  "steps": "1. Employee opens approved week\n2. Tries to change hours",
+  "expected": "Record: locked expected; editable while Approved = question",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

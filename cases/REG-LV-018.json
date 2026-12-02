@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-018",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Half-day keeps the shift; full-day cancel does not restore it",
+  "preconditions": "Data: QA writes\nSource: CL §1 Leave↔Shifts (N164, D-44)",
+  "steps": "1. Approve a half-day and a full-day on allocated days\n2. Cancel the full-day\n3. Read allocations",
+  "expected": "Half-day shift kept; full-day shift removed and not restored (by design, not a defect)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

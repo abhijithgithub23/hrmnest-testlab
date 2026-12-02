@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-006",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift type (Fixed / Variable)",
+  "scenario": "Variable employee saved with NO working hours",
+  "preconditions": "Fresh temp-mail inbox checked against ALL organisations first (MON-0046). Tester's yes to create a QA employee. Dummy data only.\nData: New QA employee with a unique QA name (below: the no-hours employee), the IST branch (+05:30), Shift Type Variable (roster), Working hour left EMPTY, DOJ = run day, gender set (MON-0024), temp-mail work email. The IST morning shift 09:00–11:00 for one later date S, e.g. a Saturday a few days ahead.",
+  "steps": "1. Employee › Add Employee: fill required fields with dummy QA data, Branch = the IST branch, Shift Type 'Variable (roster)', leave Working hour empty.\n2. Press Add.\n3. Employee › Active Employees › the no-hours employee › View: read Working hour and Shift Type.\n4. Shifts › Allocation › Allocate: the IST morning shift, S–S, Filter.\n5. Tick the no-hours employee and Allocate.\n6. Shifts › Shift Calendar, the week containing S.",
+  "expected": "1. Form accepts the values.\n2. Record: 'Employee Added Successfully' (as in a second organisation) or a required-field error on Working hour. Handover resolver order roster → off_day → own → branch_default → calendar_day tolerates no own hours; record actual; ruling CL-19 / second-organisation issue 8.\n3. Working hour empty; Shift Type 'Variable (roster)'.\n4. The no-hours employee is offered (the IST branch); Total Spots = that day's spots (2 on a Saturday).\n5. 'Allocation Added Successfully'; no Fixed-staff warning.\n6. S: the IST morning shift 09:00 AM–11:00 AM for the no-hours employee.\nBehaviour recorded: whether a Variable employee can exist without working hours and still be rostered normally.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs a brand-new employee (no-hours Variable employee) with a fresh temp-mail inbox checked against all organisations; cases never create people (tester 2-Dec), so it needs an additional login the catalog does not have: an employee saved without working hours. The save result is also for ruling CL-19.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BIL-002",
+  "module": "Billing",
+  "feature": "Billing",
+  "scenario": "Invoice list order, pagination and period totals",
+  "preconditions": "Data: Read-only\nSource: Proposed P-BIL-02",
+  "steps": "1. Walk invoice pages\n2. Check dates order and amount per period",
+  "expected": "Each invoice once; consistent order; amounts plausible per period",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/19-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

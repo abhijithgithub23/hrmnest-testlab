@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-007",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches › Defect / finding retests",
+  "scenario": "Duplicate branch name refused (MON-0001, PRD-0002/0004/0014, US3-0003)",
+  "preconditions": "Data: QA writes (Prod: needs yes)\nServers: US13, US3, Prod\nSource: MON-0001, PRD-0002, PRD-0004, PRD-0014, US3-0003 (branch)\nStatus when written: Open on all three",
+  "steps": "1. Add branch with existing QA branch name\n2. Edit City of one",
+  "expected": "Create refused (N112); readable error",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

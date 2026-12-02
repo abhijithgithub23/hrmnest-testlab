@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-032",
+  "module": "Shifts",
+  "feature": "SHF-P-04 Auto Allocation Summary",
+  "scenario": "Confirm saves; calendar filled; open spots claimable; notifications",
+  "preconditions": "E2E-SHF-031 rerun\nData: needs yes: Auto Allocate (touches all staff)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Confirm.\n2. Allocation list; Shift Calendar.\n3. Employee User View.\n4. Bell after ~22 s.",
+  "expected": "\"Successfully Allocated\"; rows added; calendar filled; unfilled spots offered as Claim Shift; notifications only after Confirm, e.g. \"All slots in <shift> shift from <date> have been filled\" or \"Some slots in <shift> shift from <date> are still vacant. Please review allocation\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

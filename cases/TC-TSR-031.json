@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-031",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet entry",
+  "scenario": "Employee creates a weekly timesheet; Weekly Hours = sum of entries",
+  "preconditions": "TC-TSR-029 done (the PST employee is a member of QA Reg Project).\nData: the PST employee; week W (Sun–Sat); task “QA regression task”: W's Monday 01:00, W's Tuesday 00:30 → 01:30.",
+  "steps": "1. Employee: Timesheets › Timesheets › + Timesheet; select week W.\n2. Select project QA Reg Project; task “QA regression task”; enter Mon 01:00, Tue 00:30.\n3. Save.",
+  "expected": "1. Week grid opens with the project available (no “No active projects assigned for this period”).\n2. Entries accepted; row total 01:30.\n3. Saved as draft; Weekly Hours 01:30 (01:00 + 00:30).\nDraft timesheet saved with Weekly Hours 01:30.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Controls not on the new map: the per-day hour boxes and the task picker of the \"+ Timesheet\" form (the new map shows the week table, \"Add Task\" on a project row, the comment boxes, Save Timesheet and Submit, but no hour input); it also needs the PST employee's project membership from TC-TSR-029 (by hand).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

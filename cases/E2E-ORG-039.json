@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-039",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "Delete Branch: unused deleted, branch with employees blocked",
+  "preconditions": "\"QA Auto Branch Del\" with 0 employees; \"QA Auto Branch A2\" with 1 QA employee\nData: needs yes: delete\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Trash on \"QA Auto Branch Del\"; record the confirmation; confirm.\n2. Trash on \"QA Auto Branch A2\".",
+  "expected": "Step 1: branch removed from list and pickers (confirmation and message open, OI-110 — record them). Step 2: blocked with a message, nothing deleted (ORG-BR-014).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

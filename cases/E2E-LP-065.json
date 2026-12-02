@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-065",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Validity To before / equal to Validity From",
+  "preconditions": "Step 1\nData: needs yes: new leave type (step 2)\nServers: US3",
+  "steps": "1. Validity From = a date X, Validity To = the day before X; Next / Submit.\n2. Validity To = X, the same date as Validity From (\"QA Auto LP-065\"); complete and Submit.",
+  "expected": "Before: refused with a message (text to be completed, OI-261). Equal: accepted — a one-day leave type.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

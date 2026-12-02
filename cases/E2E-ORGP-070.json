@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-070",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Balance only changes on admin action; dashboard count",
+  "preconditions": "Half and Absence Unapproved for the Run-as employee\nData: QA writes (your organisation, the Run-as employee)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Check Leave Balance.\n2. Admin Approves the Half with a leave type, LOP on the Absence.\n3. Check balance and Dashboard \"Unapproved Leaves (This Year)\".",
+  "expected": "Before action no balance change; after action 0.5 and 1.0 deducted; dashboard count = Leave Status Unapproved for the year",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

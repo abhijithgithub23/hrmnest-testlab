@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-056",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Changing an employee's Job Type offers a new ID",
+  "preconditions": "\"QA Auto IdOne\" on QA Auto JT A; second job type \"QA Auto JT B\" (QB-001-)\nData: needs yes: employee data change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Edit the employee, change Job Type to QA Auto JT B.\n2. Click the popup background.\n3. Repeat and click the ID; save.",
+  "expected": "Popup with the next QB ID; background click keeps the old ID; clicking the ID assigns it (ORG-BR-027).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

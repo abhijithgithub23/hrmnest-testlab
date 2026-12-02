@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-052",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Empty Prefix / Suffix shown as hyphens in Code and IDs",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add \"QA Auto JT NoPre\" with Format 678 only.\n2. Add \"QA Auto JT NoSuf\" Prefix LR, Format 000.\n3. Check Code.\n4. Generate the first ID for an employee of NoSuf (with E2E-ORG-053).",
+  "expected": "Codes -678- and LR-000- (ORG-BR-024); first NoSuf ID LR-001- (trailing hyphen kept, intended); leading hyphen for NoPre open (OI-129).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

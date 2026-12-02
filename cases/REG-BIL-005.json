@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BIL-005",
+  "module": "Billing",
+  "feature": "Billing › Defect / finding retests",
+  "scenario": "Billing Overview readable on a no-plan tenant (D-17)",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: D-17\nStatus when written: Ready (not reproduced on kpmg)",
+  "steps": "1. Open Billing Overview on a no-plan QA tenant",
+  "expected": "Readable 'no plan' state",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/19-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

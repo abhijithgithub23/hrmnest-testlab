@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-053",
+  "module": "Leave",
+  "feature": "LEV-P-01-M7 Leave Status",
+  "scenario": "Picker Close and no type chosen",
+  "preconditions": "As E2E-LV-050\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Open › Approve.\n2. Click Close.\n3. Re-open; click Approve without ticking a type.",
+  "expected": "Close returns to the review unchanged; without a type nothing is saved (exact validation OI-359 — record what happens)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

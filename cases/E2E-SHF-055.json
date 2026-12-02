@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-055",
+  "module": "Shifts",
+  "feature": "SHF-P-06-M1 Claim Shift",
+  "scenario": "Own shift not offered; non-overlapping offered; overlapping rejected",
+  "preconditions": "The Run-as employee on 00:00–12:00 on D; open spots on 00:00–12:00, 12:00–00:00 and 06:00–14:00\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Open D's window.\n2. Claim 06:00–14:00 if offered.\n3. Claim 12:00–00:00.",
+  "expected": "Own shift's spot not offered. 12:00–00:00 offered and claimable. Overlapping 06:00–14:00 must give an overlapping-shifts error (intended; currently offered, OI-676) — record. Claim above Maximum Contract Hours recorded (OI-677).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

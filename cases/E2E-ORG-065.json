@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-065",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-06 Departments",
+  "scenario": "Department list layout",
+  "preconditions": "Departments exist\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Department.\n2. Sort Name and Code.\n3. Scroll right.",
+  "expected": "Title Department with ⓘ; Add Department; columns Name (sortable), Description, Code (sortable), No Of Employees; pencil / trash trailing; pager \"1 to N of N\". No parent department or department head anywhere.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

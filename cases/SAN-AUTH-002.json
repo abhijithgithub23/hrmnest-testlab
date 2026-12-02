@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AUTH-002",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Invalid password is rejected",
+  "preconditions": "Login page open\nData: Valid username, wrong password",
+  "steps": "1. Enter credentials\n2. Click Login",
+  "expected": "Error message shown; stays on login; no session created",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-004",
+  "module": "Reports",
+  "feature": "RPT-P-01 Employee Report",
+  "scenario": "Diversity and Distribution reconcile",
+  "preconditions": "Same as above\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Group the Employee list by gender, and by branch / department.\n2. Read both donuts (hover segments).",
+  "expected": "Donut segments sum to the headcount total; each segment equals the matching group count (record grouping key — OI-723)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

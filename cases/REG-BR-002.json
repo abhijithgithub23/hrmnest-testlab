@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BR-002",
+  "module": "Organization › Branch",
+  "feature": "Org – Branches",
+  "scenario": "New non-UK branch stored with a fixed offset",
+  "preconditions": "Data: QA writes\nSource: REG-ORG-06",
+  "steps": "1. Create QA branch at UTC+09:00 with fictional data\n2. API read",
+  "expected": "time_zone +09:00; code matches; disable afterwards",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/08-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

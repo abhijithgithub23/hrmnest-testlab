@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-03",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "Sign Up with an invalid e-mail is refused",
+  "preconditions": "Sign Up form open",
+  "steps": "1. Fill the other fields validly.\n2. Email = `qa.auto@invalid`.\n3. Click Sign Up.",
+  "expected": "Inline \"Invalid email\". No success toast; still on Sign Up.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-03",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

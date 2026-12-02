@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-067",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift Calendar",
+  "scenario": "Admin Shift Calendar shows both shifts on a two-shift day",
+  "preconditions": "The Variable employee has the IST morning + IST night shifts on the Variable two-shift day.\nData: the week containing the two-shift day.",
+  "steps": "1. Shifts › Shift Calendar, the week containing the two-shift day.\n2. Open the '+1 more' on the two-shift day.",
+  "expected": "1. The two-shift day: two shifts indicated.\n2. The IST morning shift 09:00 AM–11:00 AM and the IST night shift 11:00 PM–01:00 AM listed.\nBoth shifts reachable on the day.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It opens the \"+1 more\" entry of one day on the admin Shift Calendar week grid; the Admin view of Shifts › Shift Calendar is still not on the new map (no week arrows, cells or \"+N more\" listed).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-013",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Contract Hours accepts positive weekly numbers only",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Enter 40 in Contract Hours, Update.\n2. Enter \"abc\", Update.\n3. Enter -5, Update.\n4. Enter 0, Update.\n5. Clear the field, Update.",
+  "expected": "40 saved (\"Successfully updated\"); no unit shown on screen, the value is hours per week (ORG-BR-001). 'abc', -5 and 0 are refused (ORG-BR-002, intended; message open OI-102 — currently 0 was accepted on US3 3.9.4); empty shows \"This field is required\" and does not report success.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

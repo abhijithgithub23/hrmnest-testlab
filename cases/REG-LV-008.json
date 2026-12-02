@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-008",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Admin cancels an approved leave on a past date",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-LV-27",
+  "steps": "1. After the date passed, Admin View › that leave › Cancel",
+  "expected": "Cancel offered and works (CAN-PAST); balance B+1",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

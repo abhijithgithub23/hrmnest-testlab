@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-063",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-05 Designations",
+  "scenario": "Assign designation to an employee; counter; inline Add New",
+  "preconditions": "QA employee \"QA Auto IdOne\"\nData: needs yes: employee data change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Edit the employee, choose \"QA Auto Desig A\", save.\n2. Refresh Designation list.\n3. On Add Employee › Designation › Add New, create \"QA Auto Desig Inline\".",
+  "expected": "\"Success — Employee Updated Successfully\"; No Of Employees +1; inline designation created and listed on ORG-P-05.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-designation-department.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

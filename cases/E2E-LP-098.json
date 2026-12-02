@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-098",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Normal credits are not rounded",
+  "preconditions": "Employee DOJ 05-Aug-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-098\": Monthly 0.5 on the 1st, Start of Policy, Maximum / Day.\n2. Ledger Aug–Dec; Leave Balance.",
+  "expected": "Intended: +0.5 each credit (first credit not cut, not rounded) → 2.5 by Dec. Currently +1.0 each (5.0) and Leave Balance 1.5 / 2 (OI-253): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

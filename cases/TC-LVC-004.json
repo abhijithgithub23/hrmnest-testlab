@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-004",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Contract-weeks entitlement",
+  "scenario": "Contract-weeks balance = weeks × weekly contract hours (contract 10 and legacy 48)",
+  "preconditions": "The weekly hours leave type (5.6 weeks, One Time on a date before the run day) assigned to the UK branch staff. The Hours-policy employee (Fixed, the UK branch, contract hours 10) and the Run-as employee (Variable, the UK branch, contract hours 48, above org Maximum Contract Hours 10: MON-0031). Org Contract Hours 9, Maximum 10, so the checklist's 16 h → 89.6 h case cannot run.\nData: the Hours-policy employee: 5.6 × 10 = 56 h. The Run-as employee: 5.6 × 48 = 268.8 h. Read only.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/leavebalance\n3. Wait 8 seconds\n4. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible\n5. Check that the row with \"{data:Hours leave type (weekly)} (hours)\" shows \"{data:Run-as employee weekly-hours balance}\"",
+  "expected": "1. Contract Hours 10.\n2. Contract Hours 48 (stored above the org maximum 10; legacy value, MON-0031).\n3. Title \"<weekly hours leave type> (hours)\"; Total 5.6 × 10 = 56; Applied 0; Balance 56.\n4. Title \"<weekly hours leave type> (hours)\"; Total 5.6 × 48 = 268.8; Applied 0; Balance 268.8.\nEach balance equals 5.6 × that employee's contract hours (56 h and 268.8 h), titled \"(hours)\".",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

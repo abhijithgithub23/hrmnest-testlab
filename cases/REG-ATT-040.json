@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-040",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Day roll-over at branch midnight, one clock (MON-0067, MON-0059)",
+  "preconditions": "Data: needs yes: midnight\nServers: US13\nSource: MON-0067, MON-0059\nStatus when written: Open (night staff not reproduced 3.7.17)",
+  "steps": "1. Watch next-day row creation for day-shift QA employee on +05:30 branch near 23:30",
+  "expected": "Row at branch midnight; one clock",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

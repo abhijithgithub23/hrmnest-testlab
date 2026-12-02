@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-003",
+  "module": "ATS",
+  "feature": "ATS-P-01-T1 Active",
+  "scenario": "Publish a job: Pending → Active, offered to applicants",
+  "preconditions": "\"QA Auto Job – Test Analyst\" is in Pending (ATS-012)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Pending tab › row Status = Active.\n2. Open the Active tab.\n3. ATS › Applicants › Add Applicant › Upload File › open Applying For; close without uploading.",
+  "expected": "Toast \"Status Updated Successfully\". The job leaves Pending and is listed under Active, and it is offered in Applying For (DEP-395, ATS-BR-010).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-013",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T1 Sign Up form view",
+  "scenario": "Required fields blank",
+  "preconditions": "Sign Up view open\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Leave all fields empty.\n2. Click Sign Up.",
+  "expected": "Not submitted; each required field marked (record the marking — not recorded in the manual); nothing created.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

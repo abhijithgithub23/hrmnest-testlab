@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-021",
+  "module": "Attendance",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Employee sees only own attendance",
+  "preconditions": "The Run-as employee\nData: Read-only\nServers: US3, US13",
+  "steps": "1. Open Attendance (CheckIn)\n2. Type the Today's Attendance address.",
+  "expected": "Only own attendance shown (ORG-BR-907).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

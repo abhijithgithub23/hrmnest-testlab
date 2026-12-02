@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-004",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Fixed staff: the early window comes from their own working hours",
+  "preconditions": "Block early check-in ON, early 15; Auto OFF. The PST employee is Fixed, own working hours the PST day working hours (22:30–23:15), no allocation on D. The PST branch is a fixed offset (UTC−08:00). The PST employee's login user may also belong to an employee of a second organisation (MON-0046): confirm with the tester before logging in.\nData: the PST employee, the PST branch (UTC−08:00). PST date D 22:30–23:15 PST = D+1 12:00–12:45 IST. Window 22:30 − 15 = 22:15 PST = 11:45 IST. Tries 22:00 PST (11:30 IST) and 22:16 PST (11:46 IST). Earlier run: a legacy (non-QA) employee, Fixed, on the UK branch moved to UTC+08:00, own working hours 23:30–23:45, early 5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n8. Wait 1 seconds\n9. Check that \"Early check-in before shift start (minutes)\" is visible\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Set the \"{data:UK branch}\" branch time to \"22:00\"\n14. Sign in as Employee\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"Your shift starts at 23:00. You can check in from 22:45.\" is visible\n19. Wait 8 seconds\n20. Check that \"Currently Active\" is not visible\n21. Set the \"{data:UK branch}\" branch time to \"23:15\"\n22. Sign in as Employee\n23. Open /app/attendance/checkin\n24. Wait 8 seconds\n25. Click the \"Check In\" button\n26. Check that \"You have successfully checked in\" is visible\n27. Check that \"Currently Active\" is visible\n28. Sign in as Admin\n29. Open /app/attendance/today\n30. Wait 8 seconds\n31. Check that \"Total Checked In\" is visible\n32. Check that \"{data:Run-as employee name}\" is visible\n33. Check that the row with \"{data:Run-as employee name}\" shows \"PM\"\n34. Sign in as Admin\n35. Open /app/organization/generalinfo\n36. Wait 8 seconds\n37. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n38. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n39. Wait 1 seconds\n40. Check that \"Early check-in before shift start (minutes)\" is not visible\n41. Click the \"Update\" button\n42. Check that \"Successfully updated\" is visible\nFinally:\n43. Sign in as Employee\n44. Open /app/attendance/checkin\n45. Wait 8 seconds\n46. Click the \"Check Out\" button\n47. Check that \"You have successfully checked out\" is visible\n48. Sign in as Admin\n49. Open /app/organization/generalinfo\n50. Wait 8 seconds\n51. Check that \"Early check-in before shift start (minutes)\" is not visible\n52. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. “Successfully updated”; values persist.\n2. Refused: “Your shift starts at 22:30. You can check in from 22:15.” (from her own working hours).\n3. Accepted: “You have successfully checked in”; timer runs. MON-0037: on a −08:00 fixed offset the server's “now” is UTC (06:16) – record whether it is refused here or wrongly allowed at another time.\n4. Check-in “10:16 PM” with label GMT-8 (label format for negative zones: CL-21 (A-H)).\nFixed staff are refused before own-hours start − early minutes and accepted inside the window.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-008",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own Unapproved leave",
+  "scenario": "Employee cannot act on own Unapproved leave",
+  "preconditions": "The Variable employee's Unapproved ×1 on the overnight missing-punch day exists (5.2 real IST). The Hours-policy employee's Unapproved on that day also exists (before NF-P-04).\nData: the Variable employee, Leave › Leave Status (user), the Unapproved row of the overnight missing-punch day.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/leavestatus\n3. Wait 8 seconds\n4. Check that \"Switch to Admin View\" is not visible\n5. Check that \"Unapproved\" is visible\n6. Click the \"Unapproved\" text\n7. Wait 3 seconds\n8. Check that \"Close\" is visible\n9. Check that \"Not a Leave\" is not visible\n10. Check that \"Absconding\" is not visible\n11. Check that \"Loss of Pay\" is not visible\n12. Press Escape",
+  "expected": "1. The overnight missing-punch day listed with status Unapproved.\n2. Review panel read-only (dates, reason).\n3. Only Close; no Not a Leave, Approve, LOP or Absconding. If a “Cancel” button appears (as on own leave, MON-0029), record whether it cancels a system Unapproved leave (should not).\nEmployee can view but not act on own Unapproved leave.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-145",
+  "module": "Notifications",
+  "feature": "C4.5.3 Leave notifications",
+  "scenario": "Opening a notification marks it read",
+  "preconditions": "Unread leave notification\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Note the unread count (header \"You have N unread notifications\").\n2. Open the notification.",
+  "expected": "Count −1; item read",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-workflows.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

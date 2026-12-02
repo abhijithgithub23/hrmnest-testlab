@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-003",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave policy set-up",
+  "scenario": "Create a basic days type and it reaches the branch's employees at once",
+  "preconditions": "The PST employee's gender and marital status are set (read the profile first; if empty see TC-RLV-007 / MON-0024).\nData: the 3-day leave type: Basic, code QARD3, 3 days, expiry 31 December of next year, Allow Half Day, Gender All, Marital all, the PST branch. Subject the PST employee. Control: the Fixed employee (the IST branch) must not get it.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Click the \"Leave Builder\" button\n5. Wait 3 seconds\n6. Enter \"QA RD3 {random}\" in the \"Leave Name\" field\n7. Enter \"3\" in the \"No of Leaves\" field\n8. Pick the date \"{today+365}\" in the \"Select Expiry Date\" field\n9. Enter \"QR{random}\" in the \"Leave Code\" field\n10. Enter \"QA reg basic days {random}\" in the \"Description\" field\n11. Tick the \"Allow Half Day\" box\n12. Choose \"All\" in the \"Gender\" field\n13. Choose \"All\" in the \"Marital Status\" field\n14. Click the \"Add Leave Policy\" text\n15. Choose \"{data:PST branch}\" in the \"Branch\" field\n16. Click the \"Add Leave Policy\" text\n17. Click the \"Add\" button\n18. Wait 3 seconds\n19. Check that the last message contains \"Success\"\n20. Open /app/organization/leavepolicy\n21. Wait 8 seconds\n22. Enter \"QA RD3 {random}\" in the \"Search by Name and Press Enter\" field\n23. Press Enter\n24. Wait 3 seconds\n25. Check that the \"Total No Of Leaves\" of the row with \"QA RD3 {random}\" shows \"3\"\n26. Wait 30 seconds\n27. Open /app/leave/leavebalance\n28. Wait 8 seconds\n29. Click the \"Switch to Admin View\" button\n30. Wait 3 seconds\n31. Search for \"{data:PST employee}\" in the \"Employee\" field and choose it\n32. Wait 5 seconds\n33. Check that the \"Total Leave\" of the row with \"QA RD3 {random}\" shows \"3\"\n34. Check that the \"Leaves Applied\" of the row with \"QA RD3 {random}\" shows \"0\"\n35. Check that the \"Leave Balance\" of the row with \"QA RD3 {random}\" shows \"3\"\n36. Open /app/leave/leavebalance\n37. Wait 8 seconds\n38. Click the \"Switch to Admin View\" button\n39. Wait 3 seconds\n40. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n41. Wait 5 seconds\n42. Check that the name \"QA RD3 {random}\" is not visible\nFinally:\n43. Sign in as Admin\n44. Open /app/organization/leavepolicy\n45. Wait 8 seconds\n46. Enter \"QA RD3 {random}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Wait 3 seconds\n49. If the name \"QA RD3 {random}\" is visible, click the 2nd icon in the row with \"QA RD3 {random}\"\n50. Wait 2 seconds\n51. If the name \"QA RD3 {random}\" is visible, confirm the dialog\n52. Wait 3 seconds\n53. Open /app/organization/leavepolicy\n54. Wait 8 seconds\n55. Enter \"QA RD3 {random}\" in the \"Search by Name and Press Enter\" field\n56. Press Enter\n57. Wait 3 seconds\n58. Check that the name \"QA RD3 {random}\" is not visible",
+  "expected": "1. 'Leave Policy added successfully'; listed with 3.\n2. The 3-day leave type: Total 3, Applied 0, Balance 3.\n3. The 3-day leave type not listed.\nBasic days policy assigned at once to the branch only.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

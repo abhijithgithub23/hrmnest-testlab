@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-020",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Forward travel reaches Leave Balance; OFF commit; HR blocked",
+  "preconditions": "Data: needs yes: Time Machine (server-wide; Nishla + tester)\nSource: CL §1 Time Machine (D-18, D-31, VX-25)",
+  "steps": "1. Per CL §4.3\n2. Read balance at 10/20/30 min\n3. Switch OFF\n4. HR opens TM",
+  "expected": "Credits appear; \"Sucess\" toast; OFF committed; HR no access (US3 only)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

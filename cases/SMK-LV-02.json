@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-02",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "The request appears in the employee's Leave Status",
+  "preconditions": "LV-01 passed",
+  "steps": "1. Leave › Leave Status (User View).",
+  "expected": "A row with E1's name, Casual Leave, No of Leaves 1, the target date as start and end, and Leave Status Pending.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

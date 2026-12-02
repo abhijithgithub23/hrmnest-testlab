@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-007",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy lifecycle",
+  "scenario": "MON-0007 re-check: a future-dated policy is Inactive until its date, then Enabled",
+  "preconditions": "The PST branch not covered by any policy (TC-RAP-001 / 004). Today's date is disabled in the Effective From picker (earliest = tomorrow).\nData: 'QA Reg AP': Strict, Full 100, Half 50, the PST branch, Effective From tomorrow (created on the run day D → effective D+1), Enabled. Rig B thresholds: the PST day working hours 22:30–23:15 = 2700 s → Full 2700 s, Half 1350 s. The PST branch day D+1 starts at 13:30 IST on D+1.",
+  "steps": "1. Create 'QA Reg AP' as above; save.\n2. Read the list now.\n3. Read it again after 13:30 IST on the effective date (the PST branch midnight).\n4. Read it once more the next morning (10:00 IST).",
+  "expected": "1. 'Attendance Policy Added Successfully'.\n2. Status Inactive (future date).\n3. Status Enabled. Still Inactive = MON-0007 repeats.\n4. Enabled.\nInactive before its date, Enabled from its date.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It creates an attendance policy (Effective From tomorrow) and would have to take it away again, but no mapped control can: on /app/organization/attendancepolicy the new map shows only \"View Branches\" in each row (no delete, no Enable / Disable control), and the Create wizard's second page after \"Next\" (\"Save Policy\") is not mapped. A policy left on a QA branch would stay for good and break the no-policy branch cases (TC-RAP-004, TC-RAP-030).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

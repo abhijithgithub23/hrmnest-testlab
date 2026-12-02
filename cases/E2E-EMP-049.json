@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-049",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Basic form inventory and defaults",
+  "preconditions": "Add form open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read every field, mark and default without typing",
+  "expected": "Present: Upload Photo, Job Type* (+ Add New), Auto-Generate Employee ID (ticked), Prefix · Format · Suffix (empty), Title*, First Name*, Middle Name, Last Name*, Full Name*, Work Email*, Extension, Branch* / Designation* / Department* (+ Add New), Date of Join*, Confirmation Date*, Probation Period (read-only), Roles* (chip Employee), Weekend Holidays (empty, not from branch), Tags, Supervisor* + Not Applicable (unticked), Subordinates, Working hour* (+ Add New), Shift Type (Fixed), Work Permit*; footer Self Onboarding, Add",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

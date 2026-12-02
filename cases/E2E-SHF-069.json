@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-069",
+  "module": "Shifts",
+  "feature": "SHF-P-08-T3 Generate Rota",
+  "scenario": "Generate Rota form defaults and enabling",
+  "preconditions": "Admin\nData: Read-only\nServers: US3",
+  "steps": "1. Generate Rota tab.\n2. Check buttons with empty dates.\n3. Enter From only.\n4. Enter To.",
+  "expected": "Rotation Pattern \"All patterns\"; From/To empty (dd-mm-yyyy); note \"Days that already have a shift or leave are skipped, never overwritten. Generated shifts appear in the Shift Calendar.\"; Preview and Generate disabled until From and To given, then enabled.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rotation.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

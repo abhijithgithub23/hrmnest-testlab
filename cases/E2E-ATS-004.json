@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-004",
+  "module": "ATS",
+  "feature": "ATS-P-01-T2 Paused",
+  "scenario": "Pause a job; it is withdrawn from Applying For",
+  "preconditions": "QA Auto job in Active\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Row Status = Paused.\n2. Open Paused.\n3. Check Applying For in Add Applicant.\n4. Set it back to Active.",
+  "expected": "\"Status Updated Successfully\" each time. The job is listed under Paused and is not offered in Applying For. After going back to Active it is offered again.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

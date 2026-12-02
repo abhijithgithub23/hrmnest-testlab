@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-058",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "File-level error: headers not in row 1",
+  "preconditions": "CSV with headers in row 2\nData: Read-only (rejected)\nServers: US13, US3",
+  "steps": "1. Upload.",
+  "expected": "Toast \"Error — Column not contain required fields\"; nothing stored; no panel counts.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

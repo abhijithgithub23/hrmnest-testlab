@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-050",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W1 Step 1: Policy Information",
+  "scenario": "Wizard opens with sections, help texts and defaults; Close / Cancel",
+  "preconditions": "Opened on date T\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Add Attendance Policy.\n2. Check every field and default.\n3. Click Close (X).\n4. Reopen, type a name, Cancel.",
+  "expected": "Drawer \"Create Attendance Policy\" with Policy Information (Policy Name * placeholder \"Enter Policy Name\", Effective from * = T+1 DD/MM/YYYY, Branch without asterisk placeholder \"Select\", Enable On), Attendance Thresholds (help \"Define the percentage of expected working hours required for each attendance outcome.\", Full- Day Threshold * 100, Half- Day Threshold * 50), Working-Hour Calculation (help \"Choose how actual working hours should be interpreted before attendance is calculated.\", radio cards Strict – Exact recorded duration · Round Off – Round calculated duration · Buffer – Allow a tolerance period, default Buffer with Buffer Period * 1 and unit \"Minute\"); X and Cancel close, nothing saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

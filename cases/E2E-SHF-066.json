@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-066",
+  "module": "Shifts",
+  "feature": "SHF-P-08-M1 Add Rotation Pattern",
+  "scenario": "Add a pattern",
+  "preconditions": "Drawer open\nData: QA writes\nServers: US3",
+  "steps": "1. Name \"QA Auto Rotation 4on3off\", length 7, Days 1–4 QA Day shift, 5–7 Off.\n2. Add.\n3. Patterns tab.\n4. Generate Rota → Rotation Pattern list.",
+  "expected": "Success message recorded; pattern listed (record columns and edit/delete actions, OI-745); offered in Generate Rota.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rotation.spec.js",
+  "source": "automation",
+  "state": "deferred",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-027",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest LV-LED-08: Ledger hides a policy until its Validity From",
+  "preconditions": "Data: Read-only\nServers: US3\nSource: LV-LED-08\nStatus when written: Ready",
+  "steps": "1. Ledger for a future-valid QA policy",
+  "expected": "Policy listed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

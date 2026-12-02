@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-011",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Project Lead View shows pending of own project only",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 / §6.1 #13 (N71)",
+  "steps": "1. Set QA lead\n2. Members submit\n3. Lead opens Project Lead View",
+  "expected": "Pending timesheets of that project only",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

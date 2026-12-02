@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-072",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M1 Auto-Generate Employee ID",
+  "scenario": "Series without suffix; codes 000 and J01",
+  "preconditions": "QA Auto Job Types: \"LR-000-\", series 000, series J01\nData: QA writes (Job Type masters in QA Auto org)\nServers: US13, US3",
+  "steps": "1. Choose each Job Type\n2. Read proposals",
+  "expected": "\"LR-001-\" (trailing hyphen kept); 000 → 001; J01 → J02",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

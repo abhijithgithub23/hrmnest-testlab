@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-027",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M3 Add Tasks",
+  "scenario": "Add tasks: IDs in sequence, duplicate names allowed",
+  "preconditions": "Project A with no tasks\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Tasks › Task Name \"QA Auto Task 1\", Description \"QA Auto first task\", Save.\n2. Add \"QA Auto Task 2\".\n3. Add \"QA Auto Task 1\" again.",
+  "expected": "Each save shows the toast \"Task Added Successfully\". The IDs are TA001, TA002 and TA003, and the counter reaches \"3 Total\". The duplicate name is accepted. The tasks are offered in Select Task on the weekly grid (TS-037).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

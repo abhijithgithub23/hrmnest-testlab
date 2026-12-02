@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-041",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T3 Lead View",
+  "scenario": "Recall availability at each pending stage",
+  "preconditions": "Rows from TS-040, TS-046 and TS-049\nData: Read-only\nServers: US13, US3",
+  "steps": "1. As the Run-as employee (Employee on another project), look at their rows in Pending Lead Approval, Pending Admin Approval and Approved.\n2. As Admin, look at the own row in Pending Admin Approval.",
+  "expected": "Observed reference: Employee — Recall on Pending Lead Approval only; Pending Admin Approval and Approved have no action. Admin's own row — Recall on Pending Admin Approval (TMS-BR-031). Record any difference; whether Recall should exist at each stage is OI-558.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

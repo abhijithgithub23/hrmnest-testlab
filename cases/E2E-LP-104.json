@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-104",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W4-T1 Applicable to",
+  "scenario": "Eligibility logic on an Advanced type",
+  "preconditions": "The Run-as employee's Branch, Job Type, Department known\nData: needs yes: 2 new leave types\nServers: US3",
+  "steps": "1. \"QA Auto LP-104A\": Branch = theirs, Job Type = theirs + another.\n2. \"LP-104B\": Branch = theirs, Department = not theirs.\n3. The Run-as employee's Leave Balance.",
+  "expected": "A received (within a field any value matches); B not received (every filled field must match).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

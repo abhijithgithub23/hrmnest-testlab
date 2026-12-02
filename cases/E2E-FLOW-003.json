@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-003",
+  "module": "Business flows across modules",
+  "feature": "Onboarding",
+  "scenario": "Bulk onboarding by file: valid / invalid rows → balances, attendance template, counters",
+  "preconditions": "QA Auto organisation with masters; upload template downloaded\nData: needs yes: creating employees by file (welcome mails); file download\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Employee › Upload: fill 3 rows \"QA Auto Bulk 1–3\" with valid Branch, Department, Designation, Job Type, Employee IDs in the QA series; add a 4th row with an existing Employee ID, a 5th with a blank ID, a 6th with an unknown Branch.\n2. Upload; read the result.\n3. Open Active list, master counters, Leave › Leave Balance for Bulk 1.\n4. Attendance › Upload Attendance › download template for QA Auto Kochi.\n5. Billing › Overview.",
+  "expected": "H1–H2: valid rows imported; existing ID refused, blank ID refused (ID not generated automatically), unknown branch row refused; other rows still import.\nH3: 3 new cards; counters +3; Bulk 1 shows system leave types.\nH4: template rows list the new employees with joining-date validation.\nH5: licences +3.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-onboarding.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

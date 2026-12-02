@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-012",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – assign",
+  "scenario": "Assign one employee: singular toast",
+  "preconditions": "The Run-as employee is Variable on the UK branch; not yet assigned (for a re-run use another unassigned Variable employee, e.g. QA RotaJoiner).\nData: Pattern QA Test rota; the Run-as employee; start date S = a Monday on or after the run day (the pattern start used by the later QA Test rota cases); Start day Day 1; no end date.",
+  "steps": "1. Employees › Assign; Pattern 'QA Test rota'.\n2. Pick the Run-as employee; Start date S; Start day 'Day 1'; End date empty.\n3. Click Assign; read the toast.\n4. Read the Employees tab row.",
+  "expected": "1. Pattern selected.\n2. Values accepted.\n3. Toast '1 employee assigned' (singular).\n4. Row '<Run-as employee name> · <employee ID> · QA Test rota · <S> · Day 1 · —'. Patterns tab shows 1 employee on QA Test rota.\n'1 employee assigned' and the assignment row with Day 1 from S.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the rota Assign dialog or its Pattern, employee, Start date, Start day and End date pickers, nor the Employees tab columns; the subject (a non-QA employee, now Fixed and already assigned) and the past start date 23-Nov-2026 no longer fit.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

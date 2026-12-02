@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-025",
+  "module": "Hours leave – applying",
+  "feature": "Hours field validation",
+  "scenario": "Hours field: 0, negative, text and three decimals (employee form)",
+  "preconditions": "The weekly hours leave type 56 available. Preview only.\nData: the Hours-policy employee (0.33 h working hours); the weekly hours leave type; a future working day of the Hours-policy employee; Hours 0, −1, abc, 0.333.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{workday+20}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{workday+20}\" in the 2nd \"Pick a Date\" field\n9. Wait 3 seconds\n10. Check that \"Hours (part of the shift)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n12. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"\n13. Enter \"0\" in the \"Leave empty for the whole shift\" field\n14. Press Tab\n15. Wait 2 seconds\n16. Record the \"Number of Leaves\" field as \"cost for 0 hours\"\n17. Record the last message as \"message for 0 hours\"\n18. Enter \"-1\" in the \"Leave empty for the whole shift\" field\n19. Press Tab\n20. Wait 2 seconds\n21. Record the \"Leave empty for the whole shift\" field as \"field after minus one\"\n22. Record the \"Number of Leaves\" field as \"cost for minus one\"\n23. Remember the \"Remaining Leave (hours)\" field as \"remneg\"\n24. Check that \"{remneg}\" is at most \"{data:Hours-policy employee balance}\"\n25. Enter \"0.333\" in the \"Leave empty for the whole shift\" field\n26. Press Tab\n27. Wait 2 seconds\n28. Remember the \"Number of Leaves\" field as \"cost3\"\n29. Check that \"{cost3}\" equals \"0.33\"\n30. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after one day}\"\n31. Click the \"Reset\" button\n32. Wait 2 seconds\n33. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Whole shift 0.33 / 55.67.\n2. Undefined (CL-16): refused with a message, or treated as empty = 0.33. A 0-hour leave must not be submittable silently; record.\n3. Not accepted (minus sign blocked or an error); no negative amount; balance not increased.\n4. Not accepted (numbers only).\n5. 0.33 (rounded to 2 dp); remaining 55.67.\n6. Nothing saved; balance 56.\nNegative and text values are rejected, 0.333 becomes 0.33, and the 0 handling is recorded for CL-16.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

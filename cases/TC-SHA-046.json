@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-046",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Same shift, same employee, same day twice",
+  "preconditions": "The Fixed employee has the IST morning shift on D+22 (allocated by the case).\nData: the IST morning shift, D+22, the Fixed employee.",
+  "steps": "1. Sign in as Admin\n2. Allocate the \"{data:IST morning shift}\" shift to \"{data:Fixed employee}\" on \"{today+22}\"\n3. Check that the last message contains \"Allocation Added Successfully\"\n4. Check that \"{data:Fixed employee}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+22}\"",
+  "expected": "1. Filter shows 1 free of 2.\n2. Refused (already allocated). In an earlier run, Allocate for a date whose shift record already existed gave 'Allocation for this date already exists'; same or similar message expected.\n3. Filled still 1 of 2.\nNo double booking.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

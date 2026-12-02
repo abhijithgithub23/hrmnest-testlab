@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-014",
+  "module": "Business flows across modules",
+  "feature": "Leave lifecycle",
+  "scenario": "Time Machine credits: entitlement → travel → balance vs ledger → switch OFF → real-date run",
+  "preconditions": "US3; your organisation; QA Auto monthly-accrual type for the Run-as employee\nData: needs yes: Time Machine\nServers: US3, PROD-SKIP",
+  "steps": "1. Note Leave Balance and Ledger.\n2. Time Machine: travel 2 months ahead; wait for \"Sucess\" and a few minutes.\n3. Leave Balance, Ledger, Attendance › CheckIn date line.\n4. Switch OFF; re-check; wait for the real-date run.",
+  "expected": "H2: message after ~25–37 s.\nH3: credits up to the travel date posted to Leave Balance after some minutes; ledger dates stay real; CheckIn date line stays real.\nH4: credits and applications remain after OFF; regular run posts its own credit again on the real date.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

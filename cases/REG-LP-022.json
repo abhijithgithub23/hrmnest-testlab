@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-022",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest D-04: default types (Casual/Sick) not assigned to later hires",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-04 (ADO 9600)\nStatus when written: On hold (contradicted 21-Sep)",
+  "steps": "1. Add QA employee\n2. Check balances",
+  "expected": "Assigned",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

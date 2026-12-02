@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-002",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "Policy form shows the same values; read the thresholds",
+  "preconditions": "TC-RAP-001 done.\nData: the existing attendance policy (the Admin's branch). Defaults expected Strict 100 / 50 → Rig A (the legacy working hours 77 min = 4620 s): Full 4620 s, Half 2310 s. The IST attendance policy 100 / 50 → the Fixed employee (the IST night working hours 2 h = 7200 s): Full 7200 s, Half 3600 s.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Enter \"QA IST Night Policy\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"QA IST Night Policy\"\n8. Wait 2 seconds\n9. Check that \"Edit Attendance Policy\" is visible\n10. Check that the \"Full- Day Threshold\" field shows \"100\"\n11. Check that the \"Half- Day Threshold\" field shows \"50\"\n12. Click the \"Cancel\" button\n13. Wait 2 seconds\n14. Click the 1st icon in the row with \"QA IST Night Policy\"\n15. Wait 2 seconds\n16. Check that the \"Full- Day Threshold\" field shows \"100\"\n17. Check that the \"Half- Day Threshold\" field shows \"50\"\n18. Click the \"Cancel\" button\n19. Wait 2 seconds\n20. Check that \"Edit Attendance Policy\" is not visible",
+  "expected": "1. Form opens.\n2. Strict, its effective date, Enabled; Full / Half recorded (defaults 100 / 50). If different, rescale: Full = working hours × Full %, Half = working hours × Half %.\n3. Same values after re-open.\n4. Strict, Full 100 / Half 50, the IST branch, its effective date, Enabled.\nThresholds read and unchanged; no save.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

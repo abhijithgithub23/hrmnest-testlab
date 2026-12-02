@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-047",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-05 Common page patterns",
+  "scenario": "Customize Table and download / export entry points",
+  "preconditions": "QA admin\nData: needs yes: file downloads\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Open ATS › Applicants, Reports › Employee Report, Reports › Asset Report: open Customize Table, cancel.\n2. Asset Report › Download Report.\n3. Approved QA timesheet (your organisation) › Export.",
+  "expected": "Customize Table panel opens and closes without change; Download Report saves a file of the report; Export saves the timesheet file. No general export on other lists (OI-029).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-003",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "Create form: Name required, Branch optional, method-dependent fields",
+  "preconditions": "Admin.\nData: Name 'QA Reg AP probe' (not saved).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Click the \"Add Attendance Policy\" button\n5. Wait 2 seconds\n6. Check that \"Create Attendance Policy\" is visible\n7. Click the \"Next\" button\n8. Check that \"Please fill in all required fields\" is visible\n9. Enter \"QA Reg AP probe\" in the \"Enter Policy Name\" field\n10. Check that \"Branch*\" is not visible\n11. Click the \"Buffer\" text\n12. Wait 1 seconds\n13. Check that \"Buffer Period\" is visible\n14. Click the \"Round Off\" text\n15. Wait 1 seconds\n16. Check that \"Rounding Type\" is visible\n17. Check that \"Nearest\" is visible\n18. Click the \"Nearest\" text\n19. Wait 1 seconds\n20. Check that \"Minimum\" is visible\n21. Check that \"Maximum\" is visible\n22. Press Escape\n23. Click the \"Cancel\" button\n24. Wait 2 seconds\n25. Check that \"Create Attendance Policy\" is not visible",
+  "expected": "1. Next blocked while Name is blank.\n2. Branch is not required (N67); Buffer shows Buffer Period.\n3. Round-Off shows Minimum / Maximum / Nearest.\n4. Dialog closes; nothing saved.\nCreate-form validation unchanged.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 07:05:03"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-001",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13 Roles and Permissions",
+  "scenario": "Roles list layout and seeded roles",
+  "preconditions": "QA admin, QA Auto organisation\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Organization › Roles and Permissions.\n2. Read address, header, ⓘ, columns, rows, pager.",
+  "expected": "/app/organization/rolesandpermissions; title with ⓘ \"Define user roles and manage access permissions across the application\"; + Add Role; columns Role, Status, Permission (View Permissions link) and a copy icon on every row; pager \"1 to N of N\". Intended roles: eight (Admin, Employee, Reporting Manager, Project Lead, Candidate, Owner, Recruiter, HR); currently nine incl. Asset Manager on US3 / PROD (E2-A05), eight on US13. All \"Enabled\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-009",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Two shifts same day for one employee",
+  "preconditions": "Data: QA writes\nSource: REG-SH-11",
+  "steps": "1. Allocate a second QA shift on a day already allocated",
+  "expected": "Record refused/saved and message (≥ 8 h gap allowed per an earlier tester ruling)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

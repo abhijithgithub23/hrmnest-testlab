@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-030",
+  "module": "Timesheets and attendance reports",
+  "feature": "Projects",
+  "scenario": "Project validation: blank name and End before Start are refused",
+  "preconditions": "Admin logged in.\nData: Blank name with dates 23/11/2026–31/12/2026; name “QA Bad Dates” with Start 31/12/2026, End 23/11/2026.",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/projects\n3. Wait 8 seconds\n4. Click the \"Project\" button\n5. Wait 2 seconds\n6. Enter \"QA automation bad project\" in the \"Enter Description\" field\n7. Pick the date \"{today+1}\" in the \"Start Date\" field\n8. Pick the date \"{today+30}\" in the \"End Date\" field\n9. Click the \"Add\" button\n10. Wait 3 seconds\n11. Check that \"Add Project\" is visible\n12. Check that the last message does not contain \"Success\"\n13. Press Escape\n14. Wait 2 seconds\n15. Click the \"Project\" button\n16. Wait 2 seconds\n17. Enter \"QA Bad Dates {random}\" in the \"Project Name\" field\n18. Enter \"QA automation bad dates\" in the \"Enter Description\" field\n19. Pick the date \"{today+30}\" in the \"Start Date\" field\n20. Check that the date \"{today+1}\" cannot be picked in the \"End Date\" field\nFinally:\n21. Press Escape\n22. Wait 2 seconds\n23. Enter \"QA Bad Dates {random}\" in the \"Search by Name and Press Enter\" field\n24. Press Enter\n25. Wait 3 seconds\n26. Check that the name \"QA Bad Dates {random}\" is not visible",
+  "expected": "1. Refused with a required-field message; nothing saved.\n2. Refused (End before Start) or the End picker disables earlier dates; nothing saved.\n3. Dialog closes; no new project listed.\nNeither invalid project is saved.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 16:23:28"
+}

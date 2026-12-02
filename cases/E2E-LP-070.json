@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-070",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Employee Visibility No on an Advanced type",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-070\" with Visibility No.\n2. As the Run-as employee: Apply Leave, Leave Balance.\n3. As Admin apply on their behalf.",
+  "expected": "Hidden from the Run-as employee; administrator sees it and can apply for them (OI-228).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

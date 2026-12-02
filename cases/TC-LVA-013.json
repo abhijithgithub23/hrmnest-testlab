@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-013",
+  "module": "Hours leave – applying",
+  "feature": "Two shifts in one day",
+  "scenario": "Night shift then next-morning shift (8 h rest gap): each day costs only its own shift",
+  "preconditions": "The IST night shift allocated to the Variable employee on the Variable overnight day (exists). The IST hours leave type 40 available. Preview only (no submit). Add the allocation on the day after to the clean-up list.\nData: the Variable employee; the IST night shift 23:00 on the overnight day → 01:00 the next day IST (break 15); the IST morning shift 09:00–11:00 IST on the day after the overnight day; rest gap 01:00 → 09:00 = 8 h (MS-03b: offered at exactly 8 h).",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:Variable employee}\" is offered for the \"{data:IST morning shift}\" shift on \"{data:Variable day after overnight}\"\n3. Allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{data:Variable day after overnight}\"\n4. Check that the last message contains \"Allocation Added Successfully\"\n5. Sign in as \"{data:Variable employee}\"\n6. Open /app/leave/applyleave\n7. Wait 8 seconds\n8. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Pick the date \"{data:Variable day after overnight}\" in the 1st \"Pick a Date\" field\n11. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n12. Wait 3 seconds\n13. Check that the \"Number of Leaves\" field shows \"2\"\n14. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n15. Pick the date \"{data:Variable overnight day}\" in the 1st \"Pick a Date\" field\n16. Pick the date \"{data:Variable overnight day}\" in the 2nd \"Pick a Date\" field\n17. Wait 3 seconds\n18. Check that the \"Number of Leaves\" field shows \"2\"\n19. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n20. Pick the date \"{data:Variable overnight day}\" in the 1st \"Pick a Date\" field\n21. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n22. Wait 3 seconds\n23. Check that \"Hours (part of the shift)\" is not visible\n24. Check that the \"Number of Leaves\" field shows \"4\"\n25. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n26. Pick the date \"{data:Variable day after overnight}\" in the 1st \"Pick a Date\" field\n27. Pick the date \"{data:Variable day after overnight}\" in the 2nd \"Pick a Date\" field\n28. Wait 3 seconds\n29. Enter \"3\" in the \"Leave empty for the whole shift\" field\n30. Press Tab\n31. Wait 2 seconds\n32. Check that the \"Number of Leaves\" field shows \"2\"\n33. Check that the \"Remaining Leave (hours)\" field shows \"38\"\n34. Check that \"Leave submitted\" is not visible",
+  "expected": "1. The Variable employee is offered in the staff picker (gap exactly 8 h, inclusive); \"Allocation Added Successfully\".\n2. Overnight day: the IST night shift 11:00 PM – 01:00 AM; day after: the IST morning shift 09:00 AM – 11:00 AM.\n3. 2.00 (the IST morning shift only); remaining 38.00. Not 3.00 (the IST morning shift + the 00:00–01:00 night tail) and not 12.00 (span 23:00 → 11:00).\n4. 2.00 (the IST night shift only, 01:00 − 23:00 + 24 h); remaining 38.00. Not 12.00 (span into the next day's Morning).\n5. Hours field hidden; 2.00 + 2.00 = 4.00; remaining 36.00.\n6. Capped silently at 2.00 (MON-0045); nothing saved.\nNight-then-morning: each of the two days costs 2.00 h; the range costs 4.00 h.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

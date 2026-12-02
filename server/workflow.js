@@ -202,7 +202,7 @@ function changeCaseStates(caseIds, to, note, user, automatedIds) {
     return { caseId, from: tc.state, to };
   });
   for (const c of changes) {
-    run('UPDATE test_cases SET state = ? WHERE case_id = ?', c.to, c.caseId);   // the content is unchanged, so no new version
+    run("UPDATE test_cases SET state = ?, updated_at = datetime('now') WHERE case_id = ?", c.to, c.caseId);   // no new version; updated_at so the shared case files carry the change
     run('INSERT INTO case_state_history (case_id, from_state, to_state, changed_by, changed_by_name, note) VALUES (?, ?, ?, ?, ?, ?)',
       c.caseId, c.from, c.to, user?.id ?? null, user?.name ?? 'system', reason);
   }

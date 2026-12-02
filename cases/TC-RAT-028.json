@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-028",
+  "module": "Regression – attendance",
+  "feature": "Forgotten check-out (switches OFF)",
+  "scenario": "Forgotten check-out of a Fixed night employee (overnight working hours)",
+  "preconditions": "Check out automatically OFF, block early OFF; Night shifts ON as in an earlier run (tester's yes). With Night OFF, record which date the row lands on (ruling CL-13).\nData: the Fixed employee (Fixed, the IST branch +05:30), the IST night working hours 23:00–01:00. Check-in 22:55 IST on D, no check-out. Read after 06:00 IST D+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Check out automatically at shift end after the grace period (marked for HR)\" box is off\n5. Record whether the \"Enable night shifts (count an overnight shift on its start date)\" box is on as \"night shifts (ON in the 23-Nov run; ruling CL-13 if OFF)\"\n6. Sign in as \"{data:Fixed employee}\"\n7. Open /app/attendance/checkin\n8. Wait 8 seconds\n9. Check that \"No attendance records found for today\" is visible\n10. Set the \"{data:IST branch}\" branch time to \"22:30\"\n11. Wait until the \"{data:IST branch}\" branch time is \"22:55\"\n12. Sign in as \"{data:Fixed employee}\"\n13. Open /app/attendance/checkin\n14. Wait 8 seconds\n15. Click the \"Check In\" button\n16. Check that \"You have successfully checked in\" is visible\n17. Wait until the \"{data:IST branch}\" branch time is \"01:30\"\n18. Sign in as Admin\n19. Open /app/attendance/status\n20. Wait 8 seconds\n21. Pick the date \"{today}\" in the \"From\" field\n22. Pick the date \"{today}\" in the \"To\" field\n23. Click the \"Select\" text\n24. Click the \"{data:Fixed employee}\" option\n25. Click the \"Filter\" button\n26. Wait 5 seconds\n27. Check that the row with \"{data:Fixed employee}\" shows \"PM\"\n28. Check that the loaded \"attendance_report\" data for \"{data:Fixed employee}\" has \"status\" \"missing_punch\"\n29. Record the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"hours\" as \"hours (ruling CL-19)\"\n30. Sign in as Admin\n31. Open /app/leave/leavestatus\n32. Wait 8 seconds\n33. Click the \"Switch to Admin View\" button\n34. Wait 3 seconds\n35. Show the \"Unapproved\" leaves in Leave Status\n36. Wait 3 seconds\n37. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n38. Press Enter\n39. Wait 5 seconds\n40. Check that \"{today:text}\" is visible\n41. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"1\"\n42. Sign in as Admin\n43. Open /app/attendance/status\n44. Wait 8 seconds\n45. Pick the date \"{today+1}\" in the \"From\" field\n46. Pick the date \"{today+1}\" in the \"To\" field\n47. Click the \"Select\" text\n48. Click the \"{data:Fixed employee}\" option\n49. Click the \"Filter\" button\n50. Wait 5 seconds\n51. Record whether \"{data:Fixed employee}\" is visible as \"row filed on the next day (expected none)\"",
+  "expected": "1. 'You have successfully checked in'.\n2. Session stays open across 00:00 IST.\n3. One row on D: check-in 10:55 PM, no check-out, status missing_punch; hours recorded (ruling CL-19); nothing filed on D+1 for this session.\n4. One full-day Unapproved leave on D.\nNight forgotten check-out stays on the start date with missing_punch and one Unapproved leave.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

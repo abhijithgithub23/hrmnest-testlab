@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-016",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Shift branch restricts staff pickers",
+  "preconditions": "Shift \"QA Auto Day\" with Branch = the Run-as employee's branch; another branch has employees\nData: QA writes (your organisation)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. In Shifts, open Allocate / Assign Shift for the shift.\n2. Open the staff picker.",
+  "expected": "Only employees of the shift's branch offered; a shift with no branch offers all (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

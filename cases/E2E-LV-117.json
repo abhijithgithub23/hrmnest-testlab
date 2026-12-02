@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-117",
+  "module": "Leave",
+  "feature": "LEV-P-04-T2 Admin View",
+  "scenario": "All Employees ⇄ Individual",
+  "preconditions": "Admin; leaves of several employees this month\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Switch to Admin View.\n2. Read bar labels.\n3. Click Individual.\n4. Observe before choosing.\n5. Choose the Run-as employee in Select Employee.",
+  "expected": "All Employees default: everyone's leave, bars labelled with employee name (truncated). Individual: Select Employee (placeholder Select) between LABELS and checkboxes; grid blank until chosen (picker missing on a later visit, OI-398); then the Run-as employee's leave labelled by type",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-011",
+  "module": "Employee Profile",
+  "feature": "Edit",
+  "scenario": "Edit phone and persist",
+  "preconditions": "Employee exists\nData: Phone",
+  "steps": "1. Edit\n2. Save\n3. Refresh\n4. Reopen",
+  "expected": "Value persists; Directory phone updates",
+  "priority": "P1",
+  "test_type": "Persistence",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

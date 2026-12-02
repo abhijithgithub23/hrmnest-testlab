@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-118",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T8 Separation",
+  "scenario": "Terminate with today's date; moves at end of day",
+  "preconditions": "\"QA Auto Today\" enabled\nData: needs yes: termination + branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Terminate with today's date.\n2. Check Notice Period.\n3. Move the QA branch time zone past midnight.\n4. Check lists and sign-in",
+  "expected": "Toast as above; listed on Notice Period today; after the day ends: on Ex-Employees, off Notice Period; sign-in \"Login Failed — Invalid User Credentials\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

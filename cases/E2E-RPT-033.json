@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-033",
+  "module": "Reports",
+  "feature": "RPT-P-03-T3 Attendance Summary",
+  "scenario": "Approved leave counts as Absent",
+  "preconditions": "The Run-as employee: approved QA leave on a working day this month\nData: QA writes (your organisation, QA leave for the Run-as employee)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Read No. of Days Absent.\n2. Compare with Leave Status (approved) and attendance.",
+  "expected": "The approved-leave day is included in No. of Days Absent (confirmed intended)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

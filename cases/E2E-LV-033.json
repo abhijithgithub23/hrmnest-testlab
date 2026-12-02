@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-033",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Approval removes the shift; cancel does not restore it",
+  "preconditions": "The Run-as employee allocated to a shift on day D (and another on D+1) in Shift Calendar\nData: QA writes: shift allocation and leave for the Run-as employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Apply full day D and half day D+1.\n2. Approve both.\n3. Open Shift Calendar for D and D+1.\n4. Cancel the leave on D.\n5. Re-check Shift Calendar.",
+  "expected": "After approval: D shows Off Duty, filled spots fall by one (e.g. 10 → 9); on the half day the whole shift is removed. After cancelling D the shift is not restored",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

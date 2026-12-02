@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-012",
+  "module": "Organization › Roles and Permissions",
+  "feature": "ORG-P-13-M2 Add Role",
+  "scenario": "Create a custom role and use it",
+  "preconditions": "QA Auto organisation\nData: QA writes (QA Auto organisation)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. + Add Role: \"QA Auto Role Viewer\"; tick Widget › Holiday, Quick Links; Leave › Apply Leave, View My Leaves.\n2. Add.\n3. View Permissions on the new row.\n4. Add / Edit Employee › Roles of a QA Auto employee: pick it.",
+  "expected": "Message recorded (OI-048); new row \"QA Auto Role Viewer\" \"Enabled\"; View Permissions shows exactly the four ticked; role offered in the employee Roles picker (DEP-017). Record edit / delete controls on the custom row (OI-050).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

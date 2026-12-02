@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-009",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Second-Saturday policy in a five-Saturday month",
+  "preconditions": "Data: Read-only\nSource: Proposed P-WK-05",
+  "steps": "1. Read a month with five Saturdays on a QA second-Saturday policy",
+  "expected": "Only the 2nd Saturday is weekend",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-132",
+  "module": "Employee Profile",
+  "feature": "EMP-P-06 Complete Profile",
+  "scenario": "Own Separation tab",
+  "preconditions": "QA Auto user on own Complete Profile\nData: Read-only (no submit)\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Separation.\n2. Read marks (do not submit)",
+  "expected": "Separation offered on own record; Reason and Termination Date without asterisk, Notes* required (OI-486); submitting would terminate/disable self (see E2E-EMP-124)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

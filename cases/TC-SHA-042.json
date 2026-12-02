@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-042",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Manual allocation",
+  "scenario": "Employee list limited to the shift's branch",
+  "preconditions": "The IST morning shift on the IST branch.\nData: the IST morning shift, any free date (e.g. D+30). Other branches: the Night employee (BKK) (the BKK branch), the PST employee (the PST branch), the Hours-policy and Run-as employees (the UK branch).",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:Fixed employee}\" is offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n3. Check that \"{data:Variable employee}\" is offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n4. Check that \"{data:Night employee (BKK)}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n5. Check that \"{data:PST employee}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n6. Check that \"{data:Run-as employee name}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n7. Check that \"{data:Hours-policy employee}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"\n8. Check that \"{data:Admin's employee name}\" is not offered for the \"{data:IST morning shift}\" shift on \"{today+30}\"",
+  "expected": "1. List loads.\n2. Only IST branch staff (the Fixed and the Variable employee); no BKK / PST / UK / Admin's branch staff.\nOnly the shift's branch staff are offered.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

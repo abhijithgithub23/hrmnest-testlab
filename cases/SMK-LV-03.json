@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-03",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "The Admin sees the request",
+  "preconditions": "LV-01 passed; Admin signed in",
+  "steps": "1. Leave › Leave Status › Switch to Admin View (pre-filtered to Pending).\n2. Search E1's name.",
+  "expected": "Row with E1's Employee ID, name, dates, Casual Leave, 1, Pending.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

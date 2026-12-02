@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-044",
+  "module": "Employee Profile",
+  "feature": "EMP-P-02 Ex-Employees",
+  "scenario": "Leave after exit: records kept, future leave cancelled, balance frozen",
+  "preconditions": "QA Auto org on US3 with Leave; \"QA Auto Exit2\" with balance and approved leave dated after a near Termination Date\nData: needs yes: termination + branch time-zone move (midnight)\nServers: US3",
+  "steps": "1. Terminate with today's date (E2E-EMP-118).\n2. Try to apply leave after the exit date.\n3. Move past the exit day (branch time-zone move).\n4. Admin Leave Status / Leave Balance for the employee",
+  "expected": "Leave after exit refused; leave already applied for dates after exit cancelled on the exit date and balance returned; past leave records retained (incl. future-dated history); positive balance frozen for final settlement",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-ex-lifecycle.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

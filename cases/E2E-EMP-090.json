@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-090",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T2 Personal",
+  "scenario": "Empty Update refused",
+  "preconditions": "Personal blank\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Update",
+  "expected": "\"This field is required\" on Nationality, Personal Email, Contact Number, Date of Birth, Age, Gender, Languages Spoken, Permanent Address, Present Address; update refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-personal-professional.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

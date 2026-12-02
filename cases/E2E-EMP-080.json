@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-080",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T1 Basic",
+  "scenario": "Basic edit loads saved values",
+  "preconditions": "QA Auto employee with supervisor and subordinate\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Basic.\n2. Read fields",
+  "expected": "All saved values loaded; Roles as chips; Supervisor value; Work Email* read-only; Employee ID Format box editable; Update instead of Add / Self Onboarding; existing Subordinates not pre-selected (observed, intended unclear OI-478)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

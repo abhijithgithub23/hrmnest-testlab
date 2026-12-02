@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-136",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Special days: Last Day, Joining Date, Policy Date, Birth Date",
+  "preconditions": "DOJ 05-Aug; Validity From 15-Jan\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Monthly types with Day Last Day / Joining Date / Policy Date / Birth Date.\n2. Ledger.",
+  "expected": "Last Day = month end; Joining Date = the 5th every credit; Policy Date = the 15th (Validity From day); Birth Date with no DOB: decision pending (OI-256), record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

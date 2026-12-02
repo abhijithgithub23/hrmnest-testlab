@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-009",
+  "module": "Regression – attendance",
+  "feature": "Today's Attendance",
+  "scenario": "Today's Attendance on a branch whose zone equals the browser zone (the IST branch +05:30)",
+  "preconditions": "An IST branch employee has a check-in on the date read.\nData: the Fixed employee on the IST branch (+05:30). Example: check-in 22:55 IST = 22:55 branch.",
+  "steps": "1. Move the Employee to the \"{data:IST branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Click the \"Check In\" button\n6. Check that \"You have successfully checked in\" is visible\n7. Sign in as Admin\n8. Open /app/attendance/today\n9. Wait 8 seconds\n10. Enter \"{data:Run-as employee name}\" in the \"Search by Name and Press Enter\" field\n11. Press Enter\n12. Wait 3 seconds\n13. Check that \"{data:Run-as employee name}\" is visible\n14. Record \"Check in\" of the row with \"{data:Run-as employee name}\" as \"todaytime\"\n15. Record whether \"GMT+5:30\" is visible as \"IST zone label shown\"\n16. Sign in as Admin\n17. Open /app/attendance/status\n18. Wait 8 seconds\n19. Pick the date \"{today}\" in the \"From\" field\n20. Pick the date \"{today}\" in the \"To\" field\n21. Click the \"Select\" text\n22. Click the \"{data:Run-as employee name}\" option\n23. Click the \"Filter\" button\n24. Wait 5 seconds\n25. Record \"Check in\" of the row with \"{data:Run-as employee name}\" as \"statustime\"\n26. Check that \"{todaytime}\" equals \"{statustime}\"\n27. Open /app/reports/attendancereport/dailyattendance\n28. Wait 8 seconds\n29. Pick the date \"{today}\" in the \"Pick a date\" field\n30. Click the \"Filter\" button\n31. Wait 5 seconds\n32. Record the row with \"{data:Run-as employee name}\" as \"Daily report row\"\nFinally:\n33. Sign in as Employee\n34. Open /app/attendance/checkin\n35. Wait 8 seconds\n36. Click the \"Check Out\" button\n37. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Row listed.\n2. 10:55 PM (branch clock = IST); label shown as for other branches (e.g. 'GMT+5:30'). A missing label is recorded as an observation.\n3. Same time as step 2.\nIST branch times are correct on every screen; label behaviour recorded.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

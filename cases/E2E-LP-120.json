@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-120",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Maximum applications per period",
+  "preconditions": "\"QA Auto LP-120\": 2 per month\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Apply three 1-day leaves in one month.\n2. One in next month.",
+  "expected": "Third refused (exceeded 2 applications per month); next month accepted. Record period labels (OI-274).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

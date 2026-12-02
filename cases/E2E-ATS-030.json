@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-030",
+  "module": "ATS",
+  "feature": "ATS-P-03-T3 Push to On-Boarding",
+  "scenario": "Push a shortlisted applicant to On-Boarding",
+  "preconditions": "Shortlisted QA applicant (ATS-029) whose e-mail is a temp-mail inbox\nData: needs yes: creates an employee (welcome mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Push to On-Boarding; note the content.\n2. Push the applicant.\n3. Open Employee Management and search \"QA Auto Applicant One\".",
+  "expected": "Intended: an employee record is created from the applicant, carrying the name, e-mail and phone, the ATS job and an onboarding status (ATS-BR-013, DEP-396; unverified, OI-525). The applicant leaves the Shortlist. Record every field carried over and any welcome e-mail (to the temp-mail inbox only, never opened by automation).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

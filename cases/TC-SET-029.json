@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-029",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Zone changed after punches: existing times re-shown in the new zone, same row and hours",
+  "preconditions": "TC-SET-024 done (a short session on the UK branch on day D, e.g. 10:19–10:30 IST, while the branch is on London). Change and restore the UK branch between 05:30 and 18:30 IST.\nData: that session, e.g. 04:49 → 05:00 GMT (10:19 → 10:30 IST), 00:11. At 11:00 IST the UK branch → +11:00: 04:49 UTC + 11:00 = 15:49 (03:49 PM GMT+11), 05:00 + 11:00 = 16:00, still day D.",
+  "steps": "1. Admin: Attendance Status, D, the employee from TC-SET-024 (before the change).\n2. Branches › the UK branch › “(UTC+11:00) Solomon Is., New Caledonia” › Save.\n3. Attendance Status, D, the same employee.\n4. Attendance › Today's Attendance.\n5. Before 18:30 IST: restore London; Attendance Status, D.",
+  "expected": "1. The session in GMT (e.g. 04:49 AM GMT → 05:00 AM GMT, 00:11).\n2. “Branch Updated Successfully”.\n3. The same session in the +11:00 clock (e.g. 03:49 PM GMT+11 → 04:00 PM GMT+11); row still on D; hours unchanged (e.g. 00:11). Any other offset in the label (us3 once showed “GMT +3”): record.\n4. Same as step 3.\n5. “Branch Updated Successfully”; the GMT times again (e.g. 04:49 AM GMT).\nA zone change re-labels stored punches without moving the row or the hours.",
+  "priority": "P0",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its subject is stored past punches on the UK branch (QA staff) re-shown after the branch is changed to +11:00 and back; that change must stay inside 05:30–18:30 IST (both zones on the same date, else MON-0050 moves rows) and no step can test the clock or hold the run to that window.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

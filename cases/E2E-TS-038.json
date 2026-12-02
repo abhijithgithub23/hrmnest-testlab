@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-038",
+  "module": "Timesheets",
+  "feature": "TMS-P-03-T2 Admin View",
+  "scenario": "A timesheet opened by URL is read-only for the Admin",
+  "preconditions": "Note the /edittimesheet/… URL of the Run-as employee's pending timesheet from TS-037\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Admin pastes the URL into a new tab (not via 👁).",
+  "expected": "The grid is read-only: no Select dropdown, and the hours cannot be edited (TMS-BR-021).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

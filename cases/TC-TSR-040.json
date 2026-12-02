@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-040",
+  "module": "Timesheets and attendance reports",
+  "feature": "Off Day label",
+  "scenario": "Unworked weekend and holiday for Fixed staff: 0 hours, weekday header (not “Off Day”)",
+  "preconditions": "Weekend policy making Sat/Sun weekend for the PST branch (read Organization › Weekend Policy; if none exists, create a QA-only one for the PST branch). Company holiday “QA PST Holiday 2” on a weekday H for the PST branch. No punches on a Saturday WS and on H.\nData: the PST employee; Saturday WS (weekend), weekday H (holiday). The weeks containing WS and H.",
+  "steps": "1. After both closes: employee Timesheets › + Timesheet, the week containing WS; read WS.\n2. The week containing H; read H.\n3. Admin: Leave Status › Unapproved for WS and H.",
+  "expected": "1. 0 hours; weekend styling; header shows the weekday (Sat), not “Off Day”.\n2. 0 hours; holiday styling; header shows the weekday of H, not “Off Day”.\n3. No Unapproved leave on either day.\nFixed staff never get an “Off Day” header; weekend and holiday show 0 with their own styling.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs two different closed days for the PST branch (a weekend day WS and a holiday H): branch-time steps give one PST close per run, and a weekend policy reaches the employee only through Edit Employee › Weekend Holidays (not on the new map). Weekend / holiday styling of one timesheet column cannot be checked, and a header cannot be tied to one date.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

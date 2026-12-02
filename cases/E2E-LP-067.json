@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-067",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Validity To ends the type",
+  "preconditions": "\"QA Auto LP-067\" with Validity To = today + 2, balance > 0\nData: needs yes: Time Machine + new leave type\nServers: US3",
+  "steps": "1. Time-travel past Validity To.\n2. Apply Leave for a date after it.\n3. Leave Balance and ledger.\n4. Move Validity To earlier than an approved future leave.",
+  "expected": "At End of Day on Validity To the balance lapses (ledger row); request after it refused \"This leave type expired on {date}.\"; type gone from Apply Leave but kept on Leave Balance and ledger; leave beyond a moved Validity To cancelled (days returned then lapsed). Not observed (OI-261).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

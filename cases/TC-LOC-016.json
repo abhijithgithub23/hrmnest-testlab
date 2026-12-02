@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-016",
+  "module": "Localisation and time display",
+  "feature": "Check-in rule messages",
+  "scenario": "Block-early refusal message states the times in the branch clock",
+  "preconditions": "Block early check-in ON, early window 5 (org switch – tester yes; restore OFF and the early minutes read before, e.g. 120). The BKK night employee (the BKK branch, 23:50–00:20).\nData: Attempt at 23:40 BKK = 22:10 IST; shift 23:50 − 5 = window opens 23:45 BKK.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n8. Wait 1 seconds\n9. Check that \"Early check-in before shift start (minutes)\" is visible\n10. Enter \"5\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Set the \"{data:UK branch}\" branch time to \"22:30\"\n14. Sign in as Employee\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"Your shift starts at 23:00. You can check in from 22:55.\" is visible\n19. Wait 8 seconds\n20. Check that \"Currently Active\" is not visible\n21. Sign in as Admin\n22. Open /app/organization/generalinfo\n23. Wait 8 seconds\n24. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n25. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n26. Wait 1 seconds\n27. Check that \"Early check-in before shift start (minutes)\" is not visible\n28. Click the \"Update\" button\n29. Check that \"Successfully updated\" is visible\nFinally:\n30. Sign in as Admin\n31. Open /app/organization/generalinfo\n32. Wait 8 seconds\n33. Check that \"Early check-in before shift start (minutes)\" is not visible\n34. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. Refused: “Your shift starts at 23:50. You can check in from 23:45.” (branch clock, not 22:20 / 22:15 IST).\n2. “Not Checked In”.\nRefusal message shows branch-clock times.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

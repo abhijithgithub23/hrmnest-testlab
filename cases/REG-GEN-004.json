@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-004",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting",
+  "scenario": "Double-click Submit creates one record",
+  "preconditions": "Data: QA writes\nSource: Proposed P-GEN-01",
+  "steps": "1. Double-click Submit on Apply Leave, Add Holiday, Allocate",
+  "expected": "One record each",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

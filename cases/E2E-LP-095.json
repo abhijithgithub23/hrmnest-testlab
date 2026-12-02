@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-095",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M2 Prorate Advanced panel",
+  "scenario": "Rounding switched off stays off",
+  "preconditions": "Employee DOJ 05-Aug-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-095\": Yearly 8 on 1 Jan, Start of Policy, Effective Months, Round to unticked.\n2. ✏️ › Edit Entitlement 1 › Advanced.\n3. Ledger.",
+  "expected": "Intended: Round to still unticked; first credit 8 × 5/12 = 3.33. Currently re-ticked Maximum / Day and +4.0 (OI-254): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-026",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Page before anyone checks in today",
+  "preconditions": "Admin; early in the day, nobody checked in\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Attendance › Today's Attendance.\n2. Hover ⓘ.\n3. Read counter, columns and pager.",
+  "expected": "Title Today's Attendance; ⓘ \"View real-time check-in and check-out status of all employees for today\". \"Total Checked In: 0\"; every active employee listed with \"-\" in Check in, Check out, Hours; columns Employee ID, Employee Name, Check in, Check out, Hours; footer e.g. \"1 to 8 of 8\"; Refresh icon present.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

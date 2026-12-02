@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-016",
+  "module": "Reports",
+  "feature": "Reports",
+  "scenario": "Parked-report defect family",
+  "preconditions": "Data: Read-only\nSource: CL §1 Reports (D-10 … D-75)",
+  "steps": "1. Re-test only after the redesign",
+  "expected": "— (not scheduled)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

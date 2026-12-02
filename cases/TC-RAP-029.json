@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-029",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "No policy",
+  "scenario": "No policy in force: no-punch working days still get Unapproved (N101)",
+  "preconditions": "Read-only.\nData: the Admin's branch staff, the days before the existing attendance policy's effective date. A second organisation: days on which its policies were still Inactive.",
+  "steps": "1. Leave › Leave Status › Admin View › Unapproved for the Admin's branch staff, the days before the policy's effective date.\n2. Tester logs in to a second organisation; Unapproved for days on which its policies were still Inactive.",
+  "expected": "1. Working days with no punches have Unapproved records; list who is missing for days they were active.\n2. Same pattern. Missing rows for active staff = question to the tester (Q-16 / Q-16b).\nNo-policy no-punch days carry Unapproved records.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It signs in to a second organisation (bjsdbj) and reads Unapproved records over past date ranges (days before the existing policy's effective date) that exist only in the tester's organisations.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-005",
+  "module": "Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Non-expiring shift allocatable from its start date; earlier dates disabled",
+  "preconditions": "Non-expiring QA shift starting 3 days ahead\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Allocate → choose the shift.\n2. Open Start Date.",
+  "expected": "Today and the next 2 days disabled; start date and later enabled.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

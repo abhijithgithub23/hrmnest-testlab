@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-016",
+  "module": "Business flows across modules",
+  "feature": "Attendance & shifts",
+  "scenario": "Remote check-in chain: Job Type Remote → Web Check-In → Today's Attendance → Status → Summary → Timesheet labels",
+  "preconditions": "Your organisation; the Run-as employee's job type; General Info early check-in block set\nData: needs yes: job type Remote change affects all staff of the type\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Organization › Job Type: Remote OFF; the Run-as employee opens CheckIn.\n2. Remote ON; Check In before the early window; then inside it; Check Out.\n3. Admin: Today's Attendance; Attendance Status; Reports › Attendance Summary.\n4. The Run-as employee: Timesheets week grid for that day.",
+  "expected": "H1: Check In disabled with no reason for every employee of that job type (not by role).\nH2: early check-in not allowed (effect Unverified, OI-180); then \"Success – You have successfully checked in\" / \"…checked out\"; \"Total working hours today\" vs Contract Hours recorded.\nH3: The Run-as employee listed (population = enabled + notice); raw punches in report.\nH4: day label / In Office Hours from attendance.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-attendance-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

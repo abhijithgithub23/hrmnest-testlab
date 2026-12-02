@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-055",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-07 Complete Profile",
+  "scenario": "Owner can separate own record",
+  "preconditions": "A throw-away QA Auto organisation (SHL-014) whose Owner is a temp-mail user\nData: needs yes: terminates the Owner's own record (throw-away QA organisation only)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Complete Profile › Separation: read Reason, Termination Date (no *).\n2. Enter Reason \"QA Auto\", a date; save.\n3. Check Ex-Employee and log in again.",
+  "expected": "Fields shown without *; Owner can separate own record (SYS-BR-023 / ORG-BR-910, current release); record ensuing login result and C3 message.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

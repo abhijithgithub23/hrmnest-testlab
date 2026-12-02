@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-003",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Several pairs add up, kept through the close",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-ATT-04",
+  "steps": "1. Make 3 short pairs\n2. Read widget and Today's\n3. After branch midnight read Status",
+  "expected": "Totals = Σ pairs; \"+N\" badge; all pairs kept after close",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

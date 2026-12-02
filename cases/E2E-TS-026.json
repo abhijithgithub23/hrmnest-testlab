@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-026",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-T3 Tasks",
+  "scenario": "Tasks tab layout and task controls",
+  "preconditions": "Project A\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Project A › Tasks.\n2. Look for edit / delete controls on rows.",
+  "expected": "Columns Task ID, Task Name and Task Description, a \"N Total\" counter and a Tasks button at the top right. Record whether rows have edit or delete controls and what they do (OI-545).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-002",
+  "module": "Leave",
+  "feature": "Apply",
+  "scenario": "Apply full-day leave",
+  "preconditions": "Balance >= 1\nData: Casual, tomorrow, Full Day, reason",
+  "steps": "1. Fill\n2. If 'Assign Person responsible in office in your absence*' is shown (leave type configured with Person Responsible), select one employee - it is mandatory\n3. Submit",
+  "expected": "Number of Leaves 1; Remaining = balance-1; toast success; row Pending in Leave Status; when the Person Responsible box is shown it must be filled before Submit (N76)",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

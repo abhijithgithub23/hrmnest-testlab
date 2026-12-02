@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-054",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Auto allocation",
+  "scenario": "Auto-allocation preview is a draft; Cancel leaves nothing",
+  "preconditions": "QA1S on the IST branch (pool limited to IST branch staff). Tester yes (auto-allocation could touch other staff). DevTools on Network.",
+  "steps": "1. Shifts › Allocation › Auto Allocate: QA One Spot, 13/01/2027–13/01/2027.\n2. Preview; read the rows.\n3. DevTools: read the saved preview rows.\n4. In another tab: Shift Calendar week 10–16 Jan 2027.\n5. Cancel.\n6. Allocation list for 13-Jan.",
+  "expected": "1. Form accepted.\n2. Preview lists IST branch staff only (record who).\n3. Rows saved with draft: true.\n4. Drafts not shown as live allocations.\n5. 'Successfully Cancelled'.\n6. Nothing for 13-Jan.\nPreview is a draft and Cancel leaves nothing.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Auto Allocate (touches every employee): it has no shift filter, so the preview covers every enabled shift and staff of the organisation, and the Auto Allocate panel and its draft flag are not on the new map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AT-002",
+  "module": "Attendance",
+  "feature": "Check-In",
+  "scenario": "Check in and out",
+  "preconditions": "Not checked in today\nData: -",
+  "steps": "1. Click Check In\n2. wait 1 min\n3. Click Check Out",
+  "expected": "Check-in time set; timer runs; after check-out pair shown in history; hours computed",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

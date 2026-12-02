@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-014",
+  "module": "Regression – leave (days policies)",
+  "feature": "Apply leave",
+  "scenario": "Half day counts 0.5 with clean rounding",
+  "preconditions": "The IST days leave type balance B read (5).\nData: the Fixed employee, the IST days leave type, Second Half, a future working day W2.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Casual leave type}\" in the \"Leave Type\" field\n5. Wait 2 seconds\n6. Pick the date \"07/12/2026\" in the \"Start Date\" field\n7. Pick the date \"07/12/2026\" in the \"End Date\" field\n8. Click the \"Second Half\" text\n9. Wait 2 seconds\n10. Check that the \"Number of Leaves\" field shows \"0.5\"\n11. Enter \"QA reg half day\" in the \"Reason\" field\n12. Click the \"Submit\" button\n13. Check that \"Leave submitted\" is visible\n14. Wait 5 seconds\n15. Open /app/leave/leavestatus\n16. Wait 8 seconds\n17. Check that the row with \"Mon Dec 07 2026\" shows \"0.5\"\n18. Check that the row with \"Mon Dec 07 2026\" does not show \"0.50000\"\n19. Sign in as Admin\n20. Open /app/leave/leavestatus\n21. Wait 8 seconds\n22. Click the \"Switch to Admin View\" button\n23. Wait 3 seconds\n24. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n25. Press Enter\n26. Wait 5 seconds\n27. Check that the row with \"Mon Dec 07 2026\" shows \"0.5\"\n28. Finally:\n29. Sign in as Admin\n30. Open /app/leave/leavestatus\n31. Wait 8 seconds\n32. Click the \"Switch to Admin View\" button\n33. Wait 3 seconds\n34. Enter \"{data:Run-as employee name}\" in the \"Search by Name\" field\n35. Press Enter\n36. Wait 5 seconds\n37. Click the \"Mon Dec 07 2026\" text\n38. Wait 3 seconds\n39. Click the \"Cancel\" button\n40. Wait 2 seconds\n41. Click the \"Cancel\" button\n42. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. Number of Leaves 0.5; 'Leave submitted'.\n2. 'Leaves Approved Successfully'.\n3. Applied +0.5; Balance 5 − 0.5 = 4.5; lists show 0.5 (at most 2 dp, no 0.5000001, no 'h').\n4. After cancel: Balance back to 5.\nHalf day = 0.5 everywhere.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

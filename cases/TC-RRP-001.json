@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-001",
+  "module": "Regression – reports",
+  "feature": "Employee Report",
+  "scenario": "Employee Report loads and lists every active employee with the right branch",
+  "preconditions": "G-1: Organization › General Info shows Enable night shifts OFF, Don't allow check-in earlier… OFF, Check out automatically… OFF. Logged in as the Admin. Note the Active Employees count from Employee › Active Employees first.\nData: your organisation. Active staff: the organisation's existing staff (the Hours-policy employee and the Run-as employee currently on the UK branch) plus the Night employee (BKK) (the BKK branch), the Fixed employee (the IST branch), the Variable employee (the IST branch), the PST employee (the PST branch). Two 'undefined undefined' records exist (OBS-02).",
+  "steps": "1. Sign in as Admin\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 8 seconds\n6. Remember the number in the \"Employees\" card as \"staff\"\n7. Open /app/reports/employeereport\n8. Wait 8 seconds\n9. Check that \"Something went wrong\" is not visible\n10. Check that \"Employee Name\" is visible\n11. Check that \"Employee ID\" is visible\n12. Check that \"Branch\" is visible\n13. Check that \"Department\" is visible\n14. Check that \"Status\" is visible\n15. Check that the \"Branch\" of the row with \"{data:Variable employee}\" shows \"{data:IST branch}\"\n16. Check that the \"Status\" of the row with \"{data:Variable employee}\" shows \"Active\"\n17. Check that the \"Branch\" of the row with \"{data:PST employee}\" shows \"{data:PST branch}\"\n18. Check that the \"Status\" of the row with \"{data:PST employee}\" shows \"Active\"\n19. Remember the number of rows with \"Active\" as \"reportRows\"\n20. Check that \"{reportRows}\" equals \"{staff}\"",
+  "expected": "1. Page draws; no 'Oops / Something went wrong' text; no /v4/ call with status ≥ 400.\n2. Charts and a table with Name, ID, Branch, Department, Status: the same columns as 3.7.14 (SAN-RPT-001).\n3. Both listed, the IST branch and the PST branch respectively, status Active.\n4. Equal (the two 'undefined undefined' records are counted on both sides).\nEmployee Report loads as on 3.7.14 and lists every active employee, QA joiners included, with the right branch.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

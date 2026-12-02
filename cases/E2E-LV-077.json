@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-077",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Number of Leaves and Remaining Leave compute live",
+  "preconditions": "Available 10\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Pick one full day.\n2. Change to First Half.\n3. Pick 25/11 Second Half → 26/11 First Half.\n4. Pick a 3-weekday range.\n5. Apply more than available.",
+  "expected": "1 / Remaining 9; 0.5 / 9.5; 1; 3 / 7; Remaining negative (e.g. -1) without a warning; figures never blank",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-026",
+  "module": "ATS",
+  "feature": "ATS-P-03 Applicants",
+  "scenario": "Column headers at a narrow width",
+  "preconditions": "Applicants open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Resize the window to about 860 px wide.",
+  "expected": "Intended: the headers stay readable (wrapping by word, or horizontal scroll). Currently: the headers wrap one letter per line (observed on Production 3.7.10). Record it.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

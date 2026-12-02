@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-085",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12 Holiday Policy",
+  "scenario": "Deductible Holidays rules",
+  "preconditions": "Advanced leave policy with Deductible Holidays (US3)\nData: needs yes: leave policy on shared org (use QA leave type)\nServers: US3",
+  "steps": "1. Company holiday inside the period and one outside.\n2. Approve leave on D, then add a company holiday on D.\n3. Add / remove a holiday mid-year.\n4. Joiner mid-period.\n5. Add an optional holiday.",
+  "expected": "Only holidays inside the period deducted; holiday on approved leave does not refund it; mid-year add/remove writes a new ledger line (recalculation); joiner deducted only holidays in the effective part; optional holidays not counted (company-only unverified)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

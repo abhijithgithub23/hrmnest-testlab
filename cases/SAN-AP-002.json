@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-002",
+  "module": "Organization › Attendance Policy",
+  "feature": "Add form",
+  "scenario": "Create form shows all step-1 fields and defaults",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Add Attendance Policy",
+  "expected": "Policy Name*, Effective from* (default tomorrow), Branch (optional, no asterisk), Enable (ON), Full-Day 100%, Half-Day 50%, Method Strict/Round Off/Buffer, Next",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

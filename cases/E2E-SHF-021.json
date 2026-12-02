@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-021",
+  "module": "Shifts",
+  "feature": "SHF-P-03 Manual Allocation",
+  "scenario": "WF-70 allocate a shift manually end to end",
+  "preconditions": "QA shift, the Run-as employee eligible\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Allocate → shift, 2 days, Filter.\n2. Add Staff → Assign Staff + → the Run-as employee → Apply to all dates → Done.\n3. Allocate.\n4. Allocation list.\n5. Admin Shift Calendar; Employee User View.",
+  "expected": "\"Allocation Added Successfully\"; row listed with correct counts; calendar cells \"<Shift> 09:00 AM – 06:00 PM\" on both days; own shift entries in User View.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

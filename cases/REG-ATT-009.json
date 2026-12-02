@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-009",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Attendance Status in branch clock, filtered by employee",
+  "preconditions": "Data: Read-only\nSource: REG-ATT-12",
+  "steps": "1. Status one day, one employee\n2. Compare with Today's and widget history",
+  "expected": "Only that employee; times IST − 4:30 \"GMT+1\"; totals match",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

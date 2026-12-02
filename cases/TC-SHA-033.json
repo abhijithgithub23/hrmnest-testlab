@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-033",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Shift with no branch: who is offered for allocation",
+  "preconditions": "None. Do not allocate non-QA staff.\nData: 'QA NoBranch' (QANB) 10:00–11:00, no branch, Mon 1 spot, run day–31/01/2027.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QNB{random}\" in the \"Shift Code\" field\n7. Enter \"QA NoBranch {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+40}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\"\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Press Escape\n19. Wait 2 seconds\n20. Open /app/shifts/allocation/manual\n21. Wait 8 seconds\n22. Choose \"QA NoBranch {random}\" in the \"Select Shift\" field\n23. Wait 2 seconds\n24. Pick the date \"{monday}\" in the \"Pick a Date\" field\n25. Pick the date \"{monday}\" in the 2nd \"Pick a Date\" field\n26. Click the \"Filter\" button\n27. Wait 5 seconds\n28. Check that \"Add Staff\" is visible\n29. Click the \"Add Staff\" button\n30. Wait 3 seconds\n31. Check that \"Add/Remove Staff\" is visible\n32. Record the options of the \"Assign Staff\" field as \"employees offered for a shift with no branch (CL-32)\"\n33. Press Escape\n34. Click the \"Cancel\" button\n35. Wait 2 seconds\n36. Check that \"Allocation Added Successfully\" is not visible\nFinally:\n37. Open /app/organization/shiftpolicy\n38. Wait 8 seconds\n39. Enter \"QA NoBranch {random}\" in the \"Search by Name and Press Enter\" field\n40. Press Enter\n41. Wait 3 seconds\n42. If \"QA NoBranch {random}\" is visible, click the 2nd icon in the row with \"QA NoBranch {random}\"\n43. Wait 2 seconds\n44. If \"QA NoBranch {random}\" is visible, confirm the dialog\n45. Wait 3 seconds",
+  "expected": "1. 'Shift Added Successfully' (branch optional).\n2. Filter returns Total Spots 1.\n3. Undefined (all branches? none?): record names/branches offered; ruling CL-32.\nSaved; employee list behaviour recorded.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

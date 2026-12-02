@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-050",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1-T1 Bulk mode",
+  "scenario": "Allow Half Day offers half-day durations",
+  "preconditions": "LP-042 (Allow Half Day on); LP-049 (off)\nData: QA writes (application on the Run-as employee, cancel after)\nServers: US13, US3",
+  "steps": "1. As the Run-as employee Apply Leave with LP-042; open duration.\n2. Repeat with Casual Leave (half day off).",
+  "expected": "LP-042 offers half-day durations; a type without Allow Half Day offers full days only (effect in chapter C4, Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

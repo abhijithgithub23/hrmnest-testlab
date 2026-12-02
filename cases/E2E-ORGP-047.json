@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-047",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Attendance Policy",
+  "scenario": "Attendance Policy list page",
+  "preconditions": "≥1 policy\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization › Attendance Policy.\n2. Check columns; sort by Policy Name.\n3. Check row actions and pager.\n4. Check Roles & Permissions for an Attendance Policy group.",
+  "expected": "Route /app/organization/attendancepolicy; title Attendance Policy; Add Attendance Policy button; columns Policy Name (sortable), Branch (View Branches), Effective From (e.g. \"17 Nov 2026\"), Calculation Method (Strict / Round Off / Buffer), Status (Inactive / Enabled / Disabled); Edit only, no Delete; pager \"1 to N of N\"; no permission group for Attendance Policy",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

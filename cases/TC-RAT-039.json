@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-039",
+  "module": "Regression – attendance",
+  "feature": "Default-settings org",
+  "scenario": "Checklist 10.1 / MON-0006 re-check on a second organisation (default-settings org, IST branch)",
+  "preconditions": "A second organisation with default settings; its owner (a non-QA employee: Full Time, Remote ON). Tester logs in.\nData: the second organisation's owner; IST branch; check-in then check-out 2 min later.",
+  "steps": "1. Tester logs in to the second organisation.\n2. Organization › General Info: read the three switches.\n3. Attendance › Check-In: click Check In.\n4. After 2 min click Check Out.\n5. Open Attendance › Today's Attendance.",
+  "expected": "1. Dashboard loads.\n2. All three OFF (defaults).\n3. If it works: 'You have successfully checked in' – record MON-0006 as changed. If POST /v4/attendance returns 400 'employee doesn't exist': MON-0006 still open, not caused by this release; stop.\n4. Session about 00:02:00.\n5. Times in IST; hours = out − in.\nCheck-in/out on a default-settings org works as before (or MON-0006 unchanged).",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It signs in to another organisation (bjsdbj), a default-settings tenant that exists only for the tester.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

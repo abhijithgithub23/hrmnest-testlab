@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-005",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09 Leave Policy",
+  "scenario": "Leave Policy is not open to the Employee role",
+  "preconditions": "The Run-as employee (Employee role)\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Log in as the Run-as employee.\n2. Look for Organization › Leave Policy in the menu.\n3. Try the page URL directly.",
+  "expected": "Menu item absent; direct URL refused or redirected (intended: Employee and Reporting Manager cannot create / edit / delete leave types). HR access not decided (OI-200): record only.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

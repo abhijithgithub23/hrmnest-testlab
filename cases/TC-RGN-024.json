@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RGN-024",
+  "module": "Regression – employee profile, organization set-up, dashboard",
+  "feature": "Working hours",
+  "scenario": "MON-0008 re-check: a 2-character working-hours name",
+  "preconditions": "If saved, delete it (QA data).\nData: Name 'Q1', 10:00–11:00.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Enter \"Q1\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 5 seconds\n7. Check that \"Q1\" is not visible\n8. Click the \"Add Working hour\" button\n9. Wait 3 seconds\n10. Enter \"Q1\" in the \"Name\" field\n11. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n12. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n13. Click the \"Submit\" button\n14. Wait 1 seconds\n15. Check that \"Working Hour Added Successfully\" is not visible\n16. Check that \"Failed to add Working Hour\" is not visible\n17. Click the \"Cancel\" button\n18. Wait 3 seconds\n19. Enter \"Q1\" in the \"Search by Name and Press Enter\" field\n20. Press Enter\n21. Wait 5 seconds\n22. Check that \"Q1\" is not visible",
+  "expected": "1. Refused with a message naming the length rule. 'Failed to add Working Hour' only = MON-0008 still open.\nA too-short name is refused with a clear message.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 09:08:32"
+}

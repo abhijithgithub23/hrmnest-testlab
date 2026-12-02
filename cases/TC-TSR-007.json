@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-007",
+  "module": "Timesheets and attendance reports",
+  "feature": "Day counters",
+  "scenario": "Variable off day is not counted absent in Daily, Monthly and Summary",
+  "preconditions": "The Variable employee has no allocation on the run day (D) and a roster row within ±7 days (the case allocates the IST morning shift on D+1). No check-in on D. The D close (IST branch midnight) has run.\nData: the Variable employee, D (off day; Apply Leave cost 0, LM-14). Seen in an earlier run on the Run-as employee (UK branch, Variable) on a day with no roster.",
+  "steps": "1. Allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today+1}\"\n2. Check that the last message contains \"Allocation Added Successfully\"\n3. Sign in as Admin\n4. Open /app/reports/attendancereport/attendancesummary\n5. Wait 8 seconds\n6. Pick the date \"{today}\" in the \"Pick a date\" field\n7. Click the \"Filter\" button\n8. Wait 8 seconds\n9. Remember \"No. of Days Absent\" of the row with \"{data:Variable employee}\" as \"absent\"\n10. Set the \"{data:IST branch}\" branch time to \"23:40\"\n11. Wait until the \"{data:IST branch}\" branch time is \"00:05\"\n12. Sign in as Admin\n13. Open /app/attendance/status\n14. Wait 8 seconds\n15. Pick the date \"{today}\" in the \"Pick a Date\" field\n16. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n17. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n18. Click the \"Filter\" button\n19. Wait 8 seconds\n20. Check that the row with \"{data:Variable employee}\" shows \"Off day\"\n21. Check that the row with \"{data:Variable employee}\" does not show \"Absent\"\n22. Sign in as Admin\n23. Open /app/leave/leavestatus\n24. Wait 8 seconds\n25. Click the \"Switch to Admin View\" button\n26. Wait 3 seconds\n27. Show the \"Unapproved\" leaves in Leave Status\n28. Wait 3 seconds\n29. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n30. Press Enter\n31. Wait 5 seconds\n32. Check that \"{today:text}\" is not visible\n33. Sign in as Admin\n34. Open /app/reports/attendancereport/dailyattendance\n35. Wait 8 seconds\n36. Pick the date \"{today}\" in the \"Pick a date\" field\n37. Click the \"Filter\" button\n38. Wait 8 seconds\n39. Record the row with \"{data:Variable employee}\" as \"daily report row (Off/Holiday)\"\n40. Sign in as Admin\n41. Open /app/reports/attendancereport/attendancesummary\n42. Wait 8 seconds\n43. Pick the date \"{today}\" in the \"Pick a date\" field\n44. Click the \"Filter\" button\n45. Wait 8 seconds\n46. Check that \"No. of Days Absent\" of the row with \"{data:Variable employee}\" shows \"{absent}\"\n47. Record \"No. of Holidays\" of the row with \"{data:Variable employee}\" as \"holidays\"\n48. Sign in as Admin\n49. Open /app/reports/attendancereport/monthlyattendance\n50. Wait 8 seconds\n51. Click the \"Filter\" button\n52. Wait 8 seconds\n53. Record the row with \"{data:Variable employee}\" as \"monthly report row\"",
+  "expected": "1. Status “Off day”; hours 0.\n2. No Unapproved leave for the Variable employee on D.\n3. The Variable employee counted under Off/Holiday, not Unavailable/absent.\n4. D not in Days Absent; record whether it is added to Holidays (us3 did). Days before a Fixed → Variable switch: see TC-RCK-005 (MON-0033).\nThe Variable off day shows Off day with no absence and no Unapproved leave in every report.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-008",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Pager range and total",
+  "preconditions": "Known number of enabled employees N\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the pager on Active.\n2. Count cards.\n3. After adding an employee (E2E-EMP-064) re-read",
+  "expected": "Pager \"1 to N of N\" equals the card count; increases by 1 after an add; next/previous pages if N exceeds page size",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

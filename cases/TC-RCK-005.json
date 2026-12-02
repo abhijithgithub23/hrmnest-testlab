@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-005",
+  "module": "Re-checks of open findings",
+  "feature": "Shift type change and reports",
+  "scenario": "Re-check MON-0033: days before a Fixed → Variable switch still count as absent",
+  "preconditions": "The Run-as employee was switched to Variable on a past day V (read-only use). Fresh temp-mail inbox checked against all tenants for the controlled part. The IST morning shift spots free on D + 3.\nData: Part A: the Run-as employee, Summary for the month that holds V. Part B: new employee “QA SwitchType” (Fixed, the IST branch, the IST night working hours 23:00–01:00, DOJ = D). D: no check-in (working day). D + 1 morning: switch to Variable (roster); allocate the IST morning shift on D + 3 only (row within ±7 days); no check-in on D + 1.",
+  "steps": "1. Admin: Reports › Attendance Report › Summary, the month that holds V, the Run-as employee; read working days / absent.\n2. Attendance › Attendance Status, from the 1st of that month to V, the Run-as employee.\n3. Part B: add “QA SwitchType” as above; no check-in on D.\n4. After the D close: Leave Status › Unapproved for D.\n5. D + 1 before 09:00 IST: Edit QA SwitchType → Shift Type Variable (roster); Update. Allocate the IST morning shift on D + 3.\n6. After the D + 1 close: Attendance Status for D and D + 1; Unapproved for D + 1.\n7. Summary for D..D + 1 for QA SwitchType.",
+  "expected": "1. Record the counts (an earlier run showed as many absent days as working days, 23 / 23).\n2. Record day labels from the 1st of that month to V (absent/Unapproved vs Off day).\n3. “Employee Added Successfully”.\n4. One full-day Unapproved for D (Fixed, no check-in).\n5. “Employee Updated Successfully”; “Allocation Added Successfully”, no Fixed warning.\n6. D keeps its close result (Unapproved) unless a rule re-evaluates past days – record; D + 1 = “Off day”, no Unapproved (Variable, no roster, row within ±7 days).\n7. D counted absent/leave, D + 1 not absent. Undefined: record; ruling MON-0033 (forward only?).\nDays after the switch follow the off-day rule; the treatment of days before the switch is recorded for a ruling.",
+  "priority": "P2",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Part A reads the Run-as employee's past Fixed → Variable switch day V (history of one organisation); Part B needs a person that would have to be created (\"QA SwitchType\", fresh temp-mail inbox) whose Shift Type is switched between two closes.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

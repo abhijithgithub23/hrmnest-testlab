@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-002",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy set-up (Leave Builder)",
+  "scenario": "Contract-weeks policy: entitlement count label reads \"No. of weeks\"",
+  "preconditions": "The weekly hours leave type exists: Advanced, Paid, Unit Hours, basis Weeks × weekly contract hours, 5.6 weeks, One Time on a date before the run day, the UK branch.\nData: the weekly hours leave type (the UK branch). Read only.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Enter \"{data:Hours leave type (weekly)}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"{data:Hours leave type (weekly)}\"\n8. Wait 3 seconds\n9. Check that \"Edit Leave Policy\" is visible\n10. Click the \"Entitlement\" text\n11. Wait 2 seconds\n12. Check that \"No. of weeks\" is visible\n13. Check that the \"No. of weeks\" field shows \"5.6\"\n14. Check that \"No. of hours\" is not visible\n15. Check that \"No.of Leaves\" is not visible\nFinally:\n16. Click the \"Close\" button",
+  "expected": "1. The Leave Builder opens with Unit = Hours and basis Weeks × weekly contract hours.\n2. Label \"No. of weeks*\"; value 5.6 (not \"No.of Leaves\", not \"No. of hours\").\n3. Nothing saved; policy unchanged.\nThe contract-weeks entitlement field is labelled \"No. of weeks*\" and holds 5.6.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

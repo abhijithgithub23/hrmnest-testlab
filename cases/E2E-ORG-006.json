@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-006",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Page layout, element inventory and defaults",
+  "preconditions": "Admin logged in\nData: Read-only\nServers: US3, US13 (E15–E19 only where present), PROD-RO",
+  "steps": "1. Open Organization › General Info.\n2. Check each block: logo, company identity, Contract Hours, Working Age, Attendance App, shift and check-in settings, footer.\n3. Click into Domain Name.\n4. Open Country.",
+  "expected": "Shown: Company Logo zone with hints \"Recommended Size: 1200x300px\" and \"Accepted formats: PNG, JPEG, SVG (Max 5MB)\"; Company Name*, Domain Name* (disabled, holds the sign-up key, cannot be typed into — ORG-BR-011), Company Address*, Company Website*, Country* (193 countries); Contract Hours*, Maximum Contract Hours (placeholder \"Enter Maximum Contract Hours\"); Working Age › Minimum Age, Maximum Age; Enable Attendance App; the three switches E15–E17; Check-out grace (placeholder 240) and Early check-in (placeholder 120); one Update button for the whole form. No Passcode while the Attendance App switch is off.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-027",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Leave days",
+  "scenario": "An approved full-day leave day gives no Unapproved leave",
+  "preconditions": "TC-RAT-018 leave (the 3-day leave type, its leave day L) still approved at the close. Read before TC-RLV-030 cancels it.\nData: the PST employee, L; read after 13:30 IST on L+1.",
+  "steps": "1. Sign in as \"{data:Fixed employee}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"No attendance records found for today\" is visible\n5. Sign in as Admin\n6. Open /app/leave/applyleave\n7. Wait 8 seconds\n8. Click the \"Switch to Admin View\" button\n9. Wait 3 seconds\n10. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n11. Wait 3 seconds\n12. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n13. Wait 3 seconds\n14. Pick the date \"{today}\" in the 1st \"Pick a Date\" field\n15. Pick the date \"{today}\" in the 2nd \"Pick a Date\" field\n16. Wait 3 seconds\n17. Check that the \"Number of Leaves\" field shows \"1\"\n18. Enter \"QA engine leave {random}\" in the \"Reason\" field\n19. Click the \"Submit\" button\n20. Check that \"Leave submitted\" is visible\n21. Wait 5 seconds\n22. Open /app/leave/leavestatus\n23. Wait 8 seconds\n24. Click the \"Switch to Admin View\" button\n25. Wait 3 seconds\n26. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n27. Press Enter\n28. Wait 5 seconds\n29. Click the \"{today:text}\" text\n30. Wait 3 seconds\n31. Click the \"Approve\" button\n32. Wait 2 seconds\n33. Check that \"Approve Leave Request\" is visible\n34. Click the \"Approve\" button\n35. Check that \"Approved Successfully\" is visible\n36. Wait 5 seconds\n37. Set the \"{data:IST branch}\" branch time to \"23:30\"\n38. Wait until the \"{data:IST branch}\" branch time is \"01:30\"\n39. Sign in as Admin\n40. Open /app/attendance/status\n41. Wait 8 seconds\n42. Pick the date \"{today}\" in the \"From\" field\n43. Pick the date \"{today}\" in the \"To\" field\n44. Click the \"Select\" text\n45. Click the \"{data:Fixed employee}\" option\n46. Click the \"Filter\" button\n47. Wait 5 seconds\n48. Check that the row with \"{data:Fixed employee}\" shows \"{data:Days leave type (IST)}\"\n49. Sign in as Admin\n50. Open /app/leave/leavestatus\n51. Wait 8 seconds\n52. Click the \"Switch to Admin View\" button\n53. Wait 3 seconds\n54. Show the \"Unapproved\" leaves in Leave Status\n55. Wait 3 seconds\n56. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n57. Press Enter\n58. Wait 5 seconds\n59. Check that \"{today:text}\" is not visible\nFinally:\n60. Sign in as Admin\n61. Open /app/leave/leavestatus\n62. Wait 8 seconds\n63. Click the \"Switch to Admin View\" button\n64. Wait 3 seconds\n65. Show the \"Approved\" leaves in Leave Status\n66. Wait 3 seconds\n67. Enter \"{data:Fixed employee}\" in the \"Search by Name\" field\n68. Press Enter\n69. Wait 5 seconds\n70. Click the \"{today:text}\" text\n71. Wait 3 seconds\n72. Click the \"Cancel\" button\n73. Wait 2 seconds\n74. Click the \"Cancel\" button\n75. Check that \"Leave Cancelled Successfully\" is visible\n76. Wait 5 seconds",
+  "expected": "1. Status label = the leave type name (the 3-day leave type's name).\n2. No Unapproved for L.\nLeave day labelled with the leave type; no Unapproved.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

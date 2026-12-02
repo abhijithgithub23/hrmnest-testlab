@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-055",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W1 Step 1: Policy Information",
+  "scenario": "Half-Day 0, negative, decimal, 99",
+  "preconditions": "Name filled, Full 100\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Type 0 in Half.\n2. Type -5.\n3. Type 50.5, Next.\n4. Back, Half 99, Next.\n5. Half 100.",
+  "expected": "0: field empties, \"Half Day Threshold is Required\"; minus sign not accepted, no message; 50.5 accepted and shown in Preview; 99 accepted; 100 refused (must be below Full)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

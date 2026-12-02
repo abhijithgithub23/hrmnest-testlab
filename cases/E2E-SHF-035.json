@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-035",
+  "module": "Shifts",
+  "feature": "SHF-P-04 Auto Allocation Summary",
+  "scenario": "Not-joined and post-exit employees not picked",
+  "preconditions": "QA employee joining mid-range; QA employee on notice with exit date mid-range\nData: needs yes: Auto Allocate\nServers: US13, US3",
+  "steps": "1. Auto Allocate the range.",
+  "expected": "Neither picked outside their employment dates.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

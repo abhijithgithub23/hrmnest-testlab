@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-003",
+  "module": "Reports",
+  "feature": "RPT-P-01 Employee Report",
+  "scenario": "Headcount reconciles with Employee lists (all statuses)",
+  "preconditions": "QA Auto org with QA employees in states enabled, on notice, disabled, terminated (existing records)\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Count employees per status on Employee Management lists (active + disabled + terminated).\n2. Read Employee Headcount (and ↗).",
+  "expected": "Headcount total = all employees of every status incl. terminated and disabled; per-bar values match the list counts",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

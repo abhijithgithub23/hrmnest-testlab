@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-087",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Switching Percentage/Unit or kind keeps the numbers",
+  "preconditions": "Period form\nData: Read-only\nServers: US3",
+  "steps": "1. Kind with overall limit, Percentage, Count 50, Max Limit 5, Overall\n2. \n3. Switch to Unit, then back.\n4. Switch kind to with expiry.",
+  "expected": "Intended: numbers kept. Currently Percentage/Unit resets Count and Max Limit to 0 and a kind change zeroes Count, Max Limit and Overall Limited To silently (OI-239): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

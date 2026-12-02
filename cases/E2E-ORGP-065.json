@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-065",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Methods in evaluation",
+  "preconditions": "Policies with Buffer 5, Round Off Min / Max / Nearest\nData: needs yes: branch time-zone move (midnight); policy edits\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Buffer 5 min, 9 h: 535 then 534 min.\n2. Round Off Minimum 8 h: 479 m 49 s.\n3. Maximum 9 h: 539 m 39 s.\n4. Nearest 9 h: 539 m 03 s and 539 m 38 s.",
+  "expected": "535 Full, 534 Half; Min 479 → Half; Max 540 → Full; Nearest 539:03 → Half, 539:38 → Full (switches at :30 s)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

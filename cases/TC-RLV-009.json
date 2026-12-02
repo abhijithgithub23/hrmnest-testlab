@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-009",
+  "module": "Regression – leave (days policies)",
+  "feature": "Leave policy set-up",
+  "scenario": "The Unit of an assigned days policy cannot be changed",
+  "preconditions": "The advanced days leave type assigned (the Fixed employee and the Variable employee show 6).\nData: the advanced days leave type: Unit Days → Hours.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/leavepolicy\n3. Wait 8 seconds\n4. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n5. Press Enter\n6. Wait 3 seconds\n7. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n8. Wait 3 seconds\n9. Check that \"Edit Leave Policy\" is visible\n10. Click the \"Hours\" text\n11. Wait 2 seconds\n12. Click the \"Fixed hours\" text\n13. Wait 2 seconds\n14. Click the \"Entitlement\" text\n15. Wait 2 seconds\n16. Enter \"6\" in the \"No. of hours\" field\n17. Click the \"Restrictions\" text\n18. Wait 2 seconds\n19. Click the \"Submit\" button\n20. Wait 3 seconds\n21. Record the last message as \"unit change message\"\n22. Check that the last message contains \"Unit can\"\n23. Click the \"Close\" button\n24. Wait 2 seconds\n25. Open /app/organization/leavepolicy\n26. Wait 8 seconds\n27. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n28. Press Enter\n29. Wait 3 seconds\n30. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n31. Wait 3 seconds\n32. Check that \"Edit Leave Policy\" is visible\n33. Click the \"Entitlement\" text\n34. Wait 2 seconds\n35. Check that \"No.of Leaves\" is visible\n36. Check that \"No. of hours\" is not visible\n37. Click the \"Close\" button\n38. Wait 2 seconds\n39. Open /app/leave/leavebalance\n40. Wait 8 seconds\n41. Click the \"Switch to Admin View\" button\n42. Wait 3 seconds\n43. Search for \"{data:Fixed employee}\" in the \"Employee\" field and choose it\n44. Wait 5 seconds\n45. Check that the \"Total Leave\" of the row with \"{data:Advanced days leave type}\" shows \"6\"\nFinally:\n46. Sign in as Admin\n47. Open /app/organization/leavepolicy\n48. Wait 8 seconds\n49. Enter \"{data:Advanced days leave type}\" in the \"Search by Name and Press Enter\" field\n50. Press Enter\n51. Wait 3 seconds\n52. Click the 1st icon in the row with \"{data:Advanced days leave type}\"\n53. Wait 3 seconds\n54. Check that \"Edit Leave Policy\" is visible\n55. Click the \"Days\" text\n56. Wait 2 seconds\n57. Click the \"Entitlement\" text\n58. Wait 2 seconds\n59. Enter \"6\" in the \"No.of Leaves\" field\n60. Click the \"Restrictions\" text\n61. Wait 2 seconds\n62. Click the \"Submit\" button\n63. Wait 3 seconds",
+  "expected": "1. Refused: 'Unit can't change after the policy is assigned'.\n2. Still Days; balance 6 unchanged.\nUnit change blocked on an assigned policy.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

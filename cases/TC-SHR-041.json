@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-041",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Add Shift form validation unchanged",
+  "preconditions": "None.\nData: 51 characters in Code and Name.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Click the \"Add\" button\n7. Wait 2 seconds\n8. Check that \"This field is required\" is visible\n9. Check that \"Add Shift\" is visible\n10. Enter \"ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJK\" in the \"Shift Code\" field\n11. Enter \"KLMNOPQRSTKLMNOPQRSTKLMNOPQRSTKLMNOPQRSTKLMNOPQRSTU\" in the \"Shift Name\" field\n12. Remember the \"Shift Code\" field as \"code\"\n13. Remember the \"Shift Name\" field as \"shiftname\"\n14. Check that \"{code}\" equals \"ABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJABCDEFGHIJ\"\n15. Check that \"{shiftname}\" equals \"KLMNOPQRSTKLMNOPQRSTKLMNOPQRSTKLMNOPQRSTKLMNOPQRST\"\n16. Click the \"Cancel\" button\n17. Wait 2 seconds\n18. Enter \"KLMNOPQRSTKLMNOPQRST\" in the \"Search by Name and Press Enter\" field\n19. Press Enter\n20. Wait 3 seconds\n21. Check that \"KLMNOPQRSTKLMNOPQRST\" is not visible",
+  "expected": "1. 7 × 'This field is required'; dialog stays open.\n2. Both fields stop at 50 characters.\n3. Nothing saved.\nRequired checks and the 50-character limit unchanged.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

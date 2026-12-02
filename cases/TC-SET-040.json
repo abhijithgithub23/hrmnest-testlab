@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-040",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Legacy branch without a zone name (the Admin's branch) keeps its fixed offset",
+  "preconditions": "Read only; never edit the Admin's branch.\nData: the Admin's employee record: a past check-in on the Admin's branch, e.g. 10:22 IST → 10:22 − 5:30 + 1:00 = 05:52 GMT+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/status\n3. Wait 8 seconds\n4. Pick the date \"{data:Admin's past attendance day}\" in the \"Pick a Date\" field\n5. Pick the date \"{data:Admin's past attendance day}\" in the 2nd \"Pick a Date\" field\n6. Search for \"{data:Admin's employee name}\" in the \"Employee\" field and choose it\n7. Click the \"Filter\" button\n8. Wait 8 seconds\n9. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's past check-in time} AM {data:Admin's branch zone label}\"\n10. Open /app/organization/branches\n11. Wait 8 seconds\n12. Check that \"{data:Admin's branch}\" is visible\n13. Check that the loaded \"branch\" data contains \"\"{data:Admin's branch offset}\"\"",
+  "expected": "1. That check-in in the Admin's branch clock with its label (e.g. 05:52 AM GMT+1).\n2. time_zone +01:00, no time_zone_name; code “WET” (already logged, MON-0032).\nLegacy branches show their fixed offset with a label.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

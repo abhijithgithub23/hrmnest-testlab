@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-010",
+  "module": "Leave",
+  "feature": "Leave",
+  "scenario": "Don't Allow type refuses over-balance with exact text",
+  "preconditions": "Data: QA writes (refused)\nSource: CL §1 Apply (LV-RES-03, D-39; §2 #8)",
+  "steps": "1. On a Don't-Allow QA type, apply more than the balance",
+  "expected": "\"Insufficient leave balance. Available: {n} day(s).\"; not saved (US3; US13 untested)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

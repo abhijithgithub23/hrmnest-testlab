@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-023",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Break edited on an overnight shift",
+  "preconditions": "QAIL exists (TC-SHA-022), not allocated.\nData: QAIL break 0 → 15 min. Net = 2 h − 15 min = 1 h 45 min.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QBL{random}\" in the \"Shift Code\" field\n7. Enter \"QA Break Late {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+10}\" in the \"End Date\" field\n10. Pick the time \"23:45\" in the 1st \"Pick a Time\" field\n11. Pick the time \"01:45\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Enter \"QA Break Late {random}\" in the \"Search by Name and Press Enter\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Click the 1st icon in the row with \"QA Break Late {random}\"\n25. Wait 2 seconds\n26. Choose \"15 min\" in the 2nd \"Break Duration\" field\n27. Click the \"Update\" button\n28. Wait 3 seconds\n29. Check that the last message contains \"Success\"\n30. Press Escape\n31. Wait 2 seconds\n32. Open /app/organization/shiftpolicy\n33. Wait 8 seconds\n34. Enter \"QA Break Late {random}\" in the \"Search by Name and Press Enter\" field\n35. Press Enter\n36. Wait 3 seconds\n37. Click the 1st icon in the row with \"QA Break Late {random}\"\n38. Wait 2 seconds\n39. Check that the 2nd \"Break Duration\" field shows \"15\"\n40. Record the row with \"QA Break Late {random}\" as \"list row after the break edit\"\n41. Press Escape\nFinally:\n42. Open /app/organization/shiftpolicy\n43. Wait 8 seconds\n44. Enter \"QA Break Late {random}\" in the \"Search by Name and Press Enter\" field\n45. Press Enter\n46. Wait 3 seconds\n47. Click the 2nd icon in the row with \"QA Break Late {random}\"\n48. Wait 2 seconds\n49. Click the \"Yes\" button\n50. Wait 3 seconds",
+  "expected": "1. Value accepted.\n2. Update success toast.\n3. Break 15 min kept. Whether scheduled hours use 1 h 45 min or 2 h: record; ruling CL-08.\nBreak saved; deduction rule recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

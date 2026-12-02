@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-037",
+  "module": "Regression – attendance",
+  "feature": "Upload",
+  "scenario": "MON-0022 re-check: an upload overlapping a self punch does not double-count",
+  "preconditions": "Rig A; revuu reva on day D with no other punches (plan: Sun 6 Dec).\nData: Self punch 17:45–18:15 IST = 13:15–13:45 branch (30 min). Upload D 13:00:00–13:30:00 (30 min). Union 13:00–13:45 = 45 min; sum would be 60 min.",
+  "steps": "1. Move the Employee to the \"{data:UK branch}\" branch\n2. Sign in as Employee\n3. Open /app/attendance/checkin\n4. Wait 8 seconds\n5. Check that \"No attendance records found for today\" is visible\n6. Set the \"{data:UK branch}\" branch time to \"22:30\"\n7. Wait until the \"{data:UK branch}\" branch time is \"23:00\"\n8. Sign in as Employee\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Click the \"Check In\" button\n12. Check that \"You have successfully checked in\" is visible\n13. Wait 30 minutes\n14. Sign in as Employee\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check Out\" button\n18. Check that \"You have successfully checked out\" is visible\n19. Sign in as Admin\n20. Upload attendance for \"{data:Run-as employee name}\" with ID \"{data:Run-as employee ID}\" on \"{today}\" from \"22:45\" to \"23:15\" in the \"{data:UK branch}\" branch\n21. Wait 5 seconds\n22. Sign in as Admin\n23. Open /app/attendance/status\n24. Wait 8 seconds\n25. Pick the date \"{today}\" in the \"From\" field\n26. Pick the date \"{today}\" in the \"To\" field\n27. Click the \"Select\" text\n28. Click the \"{data:Run-as employee name}\" option\n29. Click the \"Filter\" button\n30. Wait 5 seconds\n31. Check that the row with \"{data:Run-as employee name}\" shows \"00:45\"\n32. Check that the row with \"{data:Run-as employee name}\" does not show \"01:00:\"\n33. Wait until the \"{data:UK branch}\" branch time is \"00:15\"\n34. Wait 3 minutes\n35. Sign in as Admin\n36. Open /app/attendance/status\n37. Wait 8 seconds\n38. Pick the date \"{today}\" in the \"From\" field\n39. Pick the date \"{today}\" in the \"To\" field\n40. Click the \"Select\" text\n41. Click the \"{data:Run-as employee name}\" option\n42. Click the \"Filter\" button\n43. Wait 5 seconds\n44. Check that the row with \"{data:Run-as employee name}\" shows \"00:45\"\n45. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"attendance_list\" as \"pairs kept\"\n46. Record the loaded \"attendance_report\" data for \"{data:Run-as employee name}\" field \"hours\" as \"hours (about 2700 expected)\"",
+  "expected": "1. Check-in accepted.\n2. Session 00:30:00.\n3. Upload accepted.\n4. Hours 00:45:00 (union). 01:00:00 (30 + 30) = MON-0022 still open (rulings N64 / N79).\n5. Still 00:45:00 after the close; both pairs kept.\nOverlapping upload and self punch give 45 min, not 60.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

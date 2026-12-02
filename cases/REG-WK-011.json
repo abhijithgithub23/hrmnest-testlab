@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-011",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy › Defect / finding retests",
+  "scenario": "Holiday name independent of its date (D-64)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-64\nStatus when written: Ready",
+  "steps": "1. Add QA holiday, change its date",
+  "expected": "Name updated/independent",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

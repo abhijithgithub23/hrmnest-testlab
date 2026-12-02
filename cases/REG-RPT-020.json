@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RPT-020",
+  "module": "Reports",
+  "feature": "Reports › Defect / finding retests",
+  "scenario": "Today's unfinished day not counted Absent (OUR-RP-04)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-RP-04\nStatus when written: candidate-ours (parked)",
+  "steps": "1. Read report mid-day",
+  "expected": "Not Absent before day close",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/18-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

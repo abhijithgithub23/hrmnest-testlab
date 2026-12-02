@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-056",
+  "module": "Leave",
+  "feature": "LEV-P-01-M9 Request History",
+  "scenario": "Request History and Send Request Again",
+  "preconditions": "Cover request sent (E2E-LV-035)\nData: QA writes: QA employees only\nServers: US13, PROD-SKIP",
+  "steps": "1. Affected Shifts › View.\n2. Read the pop-over.\n3. Click Send Request Again.\n4. Colleague checks the bell.",
+  "expected": "Title Request History; entry colleague · Pending; Send Request Again → \"Coverage request sent successfully\"; colleague receives Shift Coverage Request",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

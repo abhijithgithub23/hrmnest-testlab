@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-004",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Open session not auto-closed when auto check-out is OFF",
+  "preconditions": "Data: needs yes: midnight engine run (late read; leaves session for 06/23)\nSource: REG-ATT-05",
+  "steps": "1. Check In\n2. Do not check out\n3. Reload after end + grace",
+  "expected": "Session still Active; no \"· Auto\"; no auto message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

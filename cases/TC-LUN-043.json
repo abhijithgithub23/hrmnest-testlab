@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-043",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "HR review – reports",
+  "scenario": "Reports after the review actions",
+  "preconditions": "TC-LUN-035 (Not a Leave), TC-LUN-036 (Approved, then cancelled by TC-LUN-040) and TC-LUN-039 (LOP) done.\nData: the month(s) that hold those days; the Fixed employee, the Variable employee.",
+  "steps": "1. Reports › Attendance Report › Summary and Monthly, those months.\n2. Reports › Leave Report › Employee Leave Applied, those months.",
+  "expected": "1. Hours of the TC-LUN-035 day (the Fixed employee, 0), the TC-LUN-036 day (01:00) and the TC-LUN-039 day (01:00) unchanged by any action (H §9).\n2. Not a Leave not counted as leave; LOP counted against the IST days leave type (1); the cancelled approval not counted. Record the per-action counts.\nHours unchanged; leave counted only for Approved/LOP.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It compares reports after three review actions on their own days: Not a Leave (TC-LUN-035, manual — ruling and times needed), approve-then-cancel (TC-LUN-036 / 040) and Loss of Pay (TC-LUN-039). Those cases now make their own days in their own runs, so there are no fixed days to read; one run cannot redo all three (Not a Leave is blocked, and the Variable employee can have only one closed day per run, while both 036/040 and 039 need her).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

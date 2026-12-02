@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-027",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation Patterns – create pattern (QA IST)",
+  "scenario": "Create an IST branch weekday pattern that includes an overnight shift",
+  "preconditions": "The IST morning shift 09:00–11:00 and the IST night shift 23:00–01:00 (break 15) exist on the IST branch. Night shifts switch state recorded (no change needed).\nData: Name 'QA IST rota'; Cycle Length 7; Day 1 to Day 4 = the IST morning shift, Day 5 = the IST night shift, Day 6 Off, Day 7 Off.",
+  "steps": "1. Patterns › Add; Name 'QA IST rota'; Cycle Length 7.\n2. Open the Day 5 select and read the IST night shift entry.\n3. Set the days as in the test data.\n4. Read the chips and the counter.\n5. Click Save.",
+  "expected": "1. Seven day selects.\n2. The IST night shift shown as code + times, e.g. its code + '23:00–01:00' (end on the next day; no negative or 24 h value).\n3. Values kept.\n4. Chips: the morning-shift code four times, the night-shift code, Off, Off; 'Working days in the cycle: 5 / 7'.\n5. 'Rotation pattern added'; row 'QA IST rota', 7 days, 0 employees.\n'QA IST rota' saved with 5 / 7 working days, including the overnight IST night shift.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the \"Add Rotation Pattern\" opener, the Day 1…Day 7 selects and their option text (e.g. the overnight shift), the save button or a pattern delete control to remove the QA pattern.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-031",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "End date must be after the start date",
+  "preconditions": "None.\nData: Start Date 10/12/2026.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 3 seconds\n6. Check that \"Add Shift\" is visible\n7. Click the \"Start Date\" button\n8. Wait 2 seconds\n9. Click the \"Thursday, December 10th, 2026\" button\n10. Wait 2 seconds\n11. Click the \"End Date\" button\n12. Wait 2 seconds\n13. Check that the \"Wednesday, December 9th, 2026\" button is disabled\n14. Check that the \"Thursday, December 10th, 2026\" button is disabled\n15. Check that the \"Friday, December 11th, 2026\" button is enabled\n16. Press Escape\n17. Click the \"Cancel\" button\n18. Wait 2 seconds\n19. Check that \"Shift Added Successfully\" is not visible",
+  "expected": "1. Start set.\n2. Days up to and including 10/12/2026 disabled; 11/12/2026 is the first enabled day.\nEnd must be strictly after start.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:26:04"
+}

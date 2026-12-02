@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-006",
+  "module": "Reports",
+  "feature": "RPT-P-01 Employee Report",
+  "scenario": "A new QA employee flows into the Employee Report",
+  "preconditions": "Tester approves creating QA Auto Employee R1 (temp-mail)\nData: needs yes: creating an employee (welcome mail)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Note Headcount / Addition / Preview.\n2. Create QA Auto Employee R1 (DOJ today).\n3. Reload Employee Report.",
+  "expected": "Headcount +1; Addition for the current month +1; Distribution / Diversity segment +1; R1 in Detailed Employee Report",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

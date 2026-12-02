@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-133",
+  "module": "Employee Profile",
+  "feature": "EMP-P-06 Complete Profile",
+  "scenario": "First sign-in to a new organisation",
+  "preconditions": "New QA Auto org / account (temp-mail)\nData: needs yes: creating organisation/account\nServers: US13, US3",
+  "steps": "1. First sign-in.\n2. Try to reach any menu.\n3. Create masters with + Add New (Job Type with series, Branch, Designation, Department, Working hour, Weekend policy).\n4. Choose Job Type, click ID.\n5. Save Basic",
+  "expected": "Held on Complete Profile (/app/completeprofile/addemployee), no menu until saved; \"Click the generated ID to assign it as the Employee ID\" shown; Roles offered Admin · Employee · Owner; save → \"Employee Added Successfully\"; menu appears",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-082",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Submit, end to end",
+  "preconditions": "The Run-as employee, balance 10 / 0 / 10, bell count noted\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Fill type, 1 future day, reason \"QA Auto apply\".\n2. Submit.\n3. Check form, Leave Status, Leave Balance, Leave Calendar, Admin's bell.",
+  "expected": "\"Leave submitted\" (also \"Success — Leave submitted\"); form cleared; new Pending row; balance 10 / 1 / 9 at once; orange bar; approver bell +1 with \"<employee> has applied for leave\" (type Leave Application)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-apply.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

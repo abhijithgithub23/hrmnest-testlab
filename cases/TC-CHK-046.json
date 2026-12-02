@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-046",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Overnight shifts",
+  "scenario": "HR: Today's Attendance and Attendance Status for an overnight session (branch clock, “(+1)”)",
+  "preconditions": "TC-CHK-044 (auto-closed) or TC-CHK-049 (manual check-out after midnight) done.\nData: the Variable employee, 22:58 → 01:00 at +09:00.",
+  "steps": "1. This case needs the tester's yes: it switches on night shifts for the whole organisation and rosters the Variable employee on today's IST night shift\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Enable night shifts\" box\n9. Wait 1 seconds\n10. Click the \"Update\" button\n11. Check that \"Successfully updated\" is visible\n12. Open /app/organization/generalinfo\n13. Wait 8 seconds\n14. Check that the \"Enable night shifts\" box is ticked\n15. Try to allocate the \"{data:IST night shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n16. Check that the last message contains \"Allocation\"\n17. Set the \"{data:IST branch}\" branch time to \"22:30\"\n18. Sign in as \"{data:Variable employee}\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Wait until the \"{data:IST branch}\" branch time is \"22:58\"\n22. Click the \"Check In\" button\n23. Check that \"You have successfully checked in\" is visible\n24. Check that \"Currently Active\" is visible\n25. Wait until the \"{data:IST branch}\" branch time is \"01:00\"\n26. Click the \"Check Out\" button\n27. Check that \"You have successfully checked out\" is visible\n28. Wait until the \"{data:IST branch}\" branch time is \"01:12\"\n29. Sign in as Admin\n30. Open /app/attendance/today\n31. Wait 8 seconds\n32. Record whether the name \"{data:Variable employee}\" is visible as \"D row still listed on Today's Attendance\"\n33. Record whether \"10:58 PM\" is visible as \"check-in in the branch clock on Today's Attendance\"\n34. Record whether \"+1\" is visible as \"next-day mark on Today's Attendance (CL-06)\"\n35. Sign in as Admin\n36. Open /app/attendance/status\n37. Wait 8 seconds\n38. Pick the date \"{today}\" in the \"From\" field\n39. Pick the date \"{today+1}\" in the \"To\" field\n40. Click the \"Select\" text\n41. Click the \"{data:Variable employee}\" option\n42. Click the \"Filter\" button\n43. Wait 5 seconds\n44. Check that the row with \"{data:Variable employee}\" shows \"10:58 PM\"\n45. Check that the row with \"{data:Variable employee}\" shows \"01:00 AM\"\n46. Record the row with \"{data:Variable employee}\" as \"Attendance Status row (label, (+1) mark, CL-06)\"\nFinally:\n47. Sign in as \"{data:Variable employee}\"\n48. Open /app/attendance/checkin\n49. Wait 8 seconds\n50. Check that \"Currently Active\" is not visible\n51. Sign in as Admin\n52. Open /app/organization/generalinfo\n53. Wait 8 seconds\n54. Tick the \"Enable night shifts\" box\n55. Wait 1 seconds\n56. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n57. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n58. Untick the \"Enable night shifts\" box\n59. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n60. Untick the \"Check out automatically at shift end\" box\n61. Click the \"Update\" button\n62. Check that \"Successfully updated\" is visible",
+  "expected": "1. Times in the branch clock with label (10:58 PM GMT+9, not 19:28). Record whether “(+1)” or a “+N” badge appears and whether the D row is still listed now that the local date is D+1; ref CL-06.\n2. 10:58 PM GMT+9 → 01:00 AM GMT+9; record any “(+1)” mark (CL-06).\nBranch clock and label shown; next-day marking recorded for CL-06.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

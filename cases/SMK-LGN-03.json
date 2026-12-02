@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-03",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Sign-in with an unregistered e-mail is refused",
+  "preconditions": "Signed out",
+  "steps": "1. Enter a made-up e-mail (`qa.auto.nouser@example.com`) and any password.\n2. Click Login.",
+  "expected": "Red toast \"Login Failed\" / \"Invalid User Credentials\". The page stays on Login and no Dashboard opens. *(Text observed for a wrong password; if the text differs for an unknown user, the report records the actual text.)*",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-03",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

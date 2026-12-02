@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-003",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Each box on its own shows the two minute fields",
+  "preconditions": "All three switches OFF; minutes saved as 240 / 120.\nData: No values are saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that the \"Enable night shifts\" box is unticked\n5. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n6. Check that the \"Check out automatically at shift end\" box is unticked\n7. Check that \"Check-out grace after shift end (minutes)\" is not visible\n8. Check that \"Early check-in before shift start (minutes)\" is not visible\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Wait 1 seconds\n11. Check that \"Check-out grace after shift end (minutes)\" is visible\n12. Check that \"Early check-in before shift start (minutes)\" is visible\n13. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n14. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n15. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n16. Tick the \"Check out automatically at shift end\" box\n17. Wait 1 seconds\n18. Check that \"Check-out grace after shift end (minutes)\" is visible\n19. Check that \"Early check-in before shift start (minutes)\" is visible\n20. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n21. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n22. Untick the \"Check out automatically at shift end\" box\n23. Tick the \"Enable night shifts\" box\n24. Wait 1 seconds\n25. Check that \"Check-out grace after shift end (minutes)\" is visible\n26. Check that \"Early check-in before shift start (minutes)\" is visible\n27. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n28. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n29. Untick the \"Enable night shifts\" box\n30. Wait 1 seconds\n31. Check that \"Check-out grace after shift end (minutes)\" is not visible\n32. Check that \"Early check-in before shift start (minutes)\" is not visible\n33. Click the \"Branch\" link\n34. Wait 5 seconds\n35. Click the \"General Info\" link\n36. Wait 8 seconds\n37. Check that the \"Enable night shifts\" box is unticked\n38. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n39. Check that the \"Check out automatically at shift end\" box is unticked\n40. Check that \"Check-out grace after shift end (minutes)\" is not visible\n41. Check that \"Early check-in before shift start (minutes)\" is not visible",
+  "expected": "1. Both minute fields visible: grace 240, early 120.\n2. Both fields visible: 240 / 120.\n3. Both fields visible: 240 / 120.\n4. Both fields hidden.\n5. All three OFF; no toast; nothing saved.\nAny single ticked box shows both minute fields; unticking all hides them.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

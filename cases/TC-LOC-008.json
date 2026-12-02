@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-008",
+  "module": "Localisation and time display",
+  "feature": "Branch clock: named DST zone",
+  "scenario": "Named zone (the UK branch, Europe/London) shows “GMT” in winter on every admin view",
+  "preconditions": "The UK branch restored to “(UTC+00:00) Dublin, Edinburgh, Lisbon, London” (API time_zone_name Europe/London). The Run-as employee (Variable, the UK branch, tester OK) rostered the UK early shift 09:00–17:00 on run day D. Admin browser in IST.\nData: the Run-as employee checks in on D at 14:35 IST = 09:05 GMT; checks out 14:50 IST = 09:20 GMT (00:15).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Sign in as Employee\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Click the \"Check In\" button\n11. Check that \"You have successfully checked in\" is visible\n12. Check that \"Currently Active\" is visible\n13. Sign in as Admin\n14. Open /app/attendance/today\n15. Wait 8 seconds\n16. Check that \"Total Checked In\" is visible\n17. Check that \"{data:Run-as employee name}\" is visible\n18. Check that the row with \"{data:Run-as employee name}\" shows \"GMT\"\n19. Check that the row with \"{data:Run-as employee name}\" does not show \"GMT+\"\n20. Check that the row with \"{data:Run-as employee name}\" does not show \"GMT-\"\n21. Check that the row with \"{data:Run-as employee name}\" does not show \"UTC\"\nFinally:\n22. Sign in as Employee\n23. Open /app/attendance/checkin\n24. Wait 8 seconds\n25. Click the \"Check Out\" button\n26. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. “You have successfully checked in”.\n2. “09:05 AM GMT” (14:35 − 5:30). Label exactly “GMT”, not “GMT+0”, “UTC”, “WET” (MON-0032) or “GMT+5:30”.\n3. “You have successfully checked out”.\n4. “09:05 AM GMT → 09:20 AM GMT”, hours 00:15, row on D.\n5. “09:05 / 09:20 GMT”, 00:15; not 14:35 IST (us3 report used the browser zone).\nAll admin views show UK local time with “GMT” for the Europe/London branch.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

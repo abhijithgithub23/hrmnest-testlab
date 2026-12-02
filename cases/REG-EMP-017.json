@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-017",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "E-mail used in another tenant does not overwrite the shared login (MON-0046)",
+  "preconditions": "Data: needs yes: cross-tenant write + Welcome email sent\nServers: US13\nSource: MON-0046\nStatus when written: Open, Critical, ADO not raised",
+  "steps": "1. Tenant A: Add Employee using a QA temp-mail address that exists in tenant B",
+  "expected": "Refused (email exists) or separate user; tenant B record unchanged",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

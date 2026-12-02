@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-SGN-06",
+  "module": "Sign Up",
+  "feature": "Sign Up",
+  "scenario": "Sign Up with all fields empty is blocked",
+  "preconditions": "Sign Up form open",
+  "steps": "1. Click Sign Up with every field empty.",
+  "expected": "Required fields are marked. No request succeeds; still on Sign Up. *The marking is not documented; the actual behaviour is recorded.*",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/smoke/signup.spec.js › SMK-SGN-06",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

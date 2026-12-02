@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-061",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11-W2 Step 2: Preview",
+  "scenario": "Rule table and example follow the thresholds",
+  "preconditions": "Step 1 Strict\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Set 50 / 25, Next.",
+  "expected": "Bands ≥ 50 % Full · 25 % – < 50 % Half · < 25 % Absence; example 04:00 of 09:00 = 44.4 % → Half Day; cutoffs = working hour × % (9 h at 100/50 → 540/270 min; 8 h → 480/240; 12 h at 50/25 → 360/180)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

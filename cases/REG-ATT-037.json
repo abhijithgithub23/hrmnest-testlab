@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-037",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Auto check-out closes overnight sessions (MON-0049, MON-0066)",
+  "preconditions": "Data: needs yes: midnight + org setting\nServers: US13\nSource: MON-0049, MON-0066\nStatus when written: guard: Night ON fixed 3.7.17; Night OFF / Variable still open",
+  "steps": "1. Auto ON grace 2\n2. QA overnight session\n3. Read after end + grace",
+  "expected": "Closed at shift end",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

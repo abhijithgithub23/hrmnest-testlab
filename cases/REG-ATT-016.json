@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-016",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Fixed staff cannot check in on their weekend",
+  "preconditions": "Data: QA writes; +T date; emp login\nSource: REG-ATT-20",
+  "steps": "1. QA weekend policy on subject\n2. Open Check-In on Sunday",
+  "expected": "Check In disabled",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

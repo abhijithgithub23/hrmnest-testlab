@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-061",
+  "module": "Notifications",
+  "feature": "C6.3.11 Shift notifications",
+  "scenario": "Slot notifications after manual allocation with open spots",
+  "preconditions": "QA shift 2 spots, allocate 1 employee for a future week\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Allocate.\n2. Employees' and Admin bells within 1 min.\n3. Fill the remaining spots.",
+  "expected": "\"New shift slots for <shift> shift are available from <date>. Allocate yourself now\"; \"Some slots in <shift> shift from <date> are still vacant. Please review allocation\"; after filling \"All slots in <shift> shift from <date> have been filled\". Record which roles receive each.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-history.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

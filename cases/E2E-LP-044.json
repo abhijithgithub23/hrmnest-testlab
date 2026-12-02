@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-044",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M1 Add Leave Policy",
+  "scenario": "Basic engine: fixed grant until the Leave Expiry Date",
+  "preconditions": "QA Auto LP-042 held by the Run-as employee\nData: needs yes: Time Machine (step 2; steps 1, 3 read-only)\nServers: US3",
+  "steps": "1. Leave Ledger for LP-042 and the Run-as employee, End Date 2 years ahead.\n2. With Time Machine move past the Leave Expiry Date.\n3. Check Leave Balance and Apply Leave.",
+  "expected": "Intended: 10 once (no proration, no re-credit on joining anniversaries, no accrual / reset / carry forward / rounding); after the expiry date the type expires. Currently the ledger shows the full grant on DOJ and again each anniversary with no expiry row (OI-218, OI-219): record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

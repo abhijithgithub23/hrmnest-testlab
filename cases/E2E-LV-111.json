@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-111",
+  "module": "Leave",
+  "feature": "LEV-P-04 Leave Calendar",
+  "scenario": "Status labels filter and colours",
+  "preconditions": "QA leaves Approved, Pending, Rejected, Cancelled in one month\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Untick Pending.\n2. Tick Rejected, Cancelled.\n3. Untick all.",
+  "expected": "Pending bars removed; rejected (dark red) and cancelled bars drawn (US13 Cancelled blue; 3.9.4 did not draw them, OI-397); nothing shown with all unticked. Intended: Cancelled has its own colour (E2-C4-03)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

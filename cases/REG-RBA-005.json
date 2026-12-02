@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-RBA-005",
+  "module": "Access by role (all modules)",
+  "feature": "Role-based access",
+  "scenario": "Re-enabled employee keeps role scope",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-RBA-01",
+  "steps": "1. Disable then re-enable a QA employee with a custom role\n2. Log in",
+  "expected": "Same permissions as before; nothing broader",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/20-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

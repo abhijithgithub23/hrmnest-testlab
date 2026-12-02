@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-021",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Work Permit Required shows the mandatory upload (D-14)",
+  "preconditions": "Data: QA writes (attempt)\nServers: US3\nSource: D-14\nStatus when written: Ready",
+  "steps": "1. Add Employee, Work Permit Required, fill the rest, Add",
+  "expected": "Upload field visible with required message",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

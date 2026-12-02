@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LAP-001",
+  "module": "Approved leave – status and effects",
+  "feature": "Pending leave and the roster",
+  "scenario": "Pending whole-day hours leave keeps the day's shift on the roster",
+  "preconditions": "All org switches as found (Night, Block early, Auto check-out OFF). The Variable employee (Variable, the IST branch +05:30) has the IST evening shift 14:00–16:00 (break 0) allocated on the Variable one-shift day (existing). The IST hours leave type (Advanced, fixed 40 h) assigned; read the balance B first (40 when no other leave of this type is pending or approved). Run TC-LAP-007 (range preview) before TC-LAP-002 approves this leave.\nData: the Variable employee; policy the IST hours leave type; single day = the Variable one-shift day; Hours field empty (whole shift). Shift 14:00–16:00 branch (the IST branch) = 14:00–16:00 IST = 7200 s = 2.00 h.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{data:Variable one-shift day}\" in the \"Start Date\" field\n8. Pick the date \"{data:Variable one-shift day}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Number of Leaves (hours)\" is visible\n11. Check that the \"Number of Leaves\" field shows \"2\"\n12. Enter \"QA LAP-001 {random}\" in the \"Reason\" field\n13. Click the \"Submit\" button\n14. Check that \"Leave submitted\" is visible\n15. Wait 5 seconds\n16. Open /app/leave/leavestatus\n17. Wait 8 seconds\n18. Check that the row with \"{data:Variable one-shift day (row)}\" shows \"Pending\"\n19. Check that the row with \"{data:Variable one-shift day (row)}\" shows \"2 h\"\n20. Open /app/shifts/calendar\n21. Wait 8 seconds\n22. Check that \"{data:IST evening shift}\" is visible\n23. Sign in as Admin\n24. Open /app/leave/leavestatus\n25. Wait 8 seconds\n26. Click the \"Switch to Admin View\" button\n27. Wait 3 seconds\n28. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n29. Press Enter\n30. Wait 5 seconds\n31. Check that the row with \"{data:Variable one-shift day (row)}\" shows \"2 h\"\nFinally:\n32. Sign in as Admin\n33. Open /app/leave/leavestatus\n34. Wait 8 seconds\n35. Click the \"Switch to Admin View\" button\n36. Wait 3 seconds\n37. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n38. Press Enter\n39. Wait 5 seconds\n40. Click the \"{data:Variable one-shift day (row)}\" text\n41. Wait 3 seconds\n42. Click the \"Cancel\" button\n43. Wait 2 seconds\n44. Click the \"Cancel\" button\n45. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. “Available Leave (hours)” = B (40); “Number of Leaves (hours)” = 2 (16:00 − 14:00 = 2 h; single shift, so MON-0043 does not apply); remaining 40 − 2 = 38.\n2. Toast “Leave submitted”; own Leave Status row the IST hours leave type · 2 h · Pending.\n3. Row <employee ID> · the IST hours leave type · “2 h” · Pending; the panel shows dates and reason but not the amount (MON-0029).\n4. The one-shift day still shows “<IST evening shift name> 02:00 PM – 04:00 PM” for the Variable employee; the allocation still lists her.\n5. The one-shift day: evening shift 14:00–16:00 still shown.\n6. The IST hours leave type (hours): Applied 2, Balance 40 − 2 = 38 while Pending (pending holds the balance, RTM-LV REQ-011); record if Applied stays 0.\nThe pending leave shows “2 h” in both lists and the one-shift day shift stays on the roster until approval.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-033",
+  "module": "Business flows across modules",
+  "feature": "Configuration changes ripple",
+  "scenario": "Holiday Policy for a branch → dashboard, attendance label, engine skip, leave counting and refusal, calendars",
+  "preconditions": "Your organisation; QA branch; the Run-as employee on it with a shift allocation on the holiday\nData: needs yes: holiday policy on a shared branch; branch time-zone move (midnight)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Holiday Policy: add \"QA Auto Holiday\" next week for the QA branch only; then a second holiday on the same date.\n2. Dashboard Holidays This Month / Holidays modal for QA-branch and other-branch employees.\n3. Apply Leave starting on the holiday; a range across it.\n4. Leave Calendar; Shift Calendar.\n5. After midnight on the holiday: Attendance Status, Unapproved list, Attendance Summary.",
+  "expected": "H1: \"Holiday Policy Added Successfully\"; duplicate refused \"A holiday already exists on this date for this branch.\" (currently accepted).\nH2: shown for the QA branch only.\nH3: start on holiday refused (\"Cannot apply leave on holidays\"); range counts per holiday Count setting (deductible holidays Unverified).\nH4: holiday marked on Leave Calendar (intended — currently not); Shift Calendar: no effect, no marker, allocation kept.\nH5: \"Holiday\" label; no Unapproved; skipped by the policy. Mobile app holidays: not testable.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-config-ripple.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

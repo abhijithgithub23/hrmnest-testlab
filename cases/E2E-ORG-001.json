@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-001",
+  "module": "Organization › General Info",
+  "feature": "B1.1 / B1.2 Organization module: menu, help texts and set-up chain",
+  "scenario": "Organization menu: 14 items, order, labels and routes",
+  "preconditions": "Admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Expand sidebar group Organization.\n2. Note every item in order.\n3. Click each item in turn and note the address bar route and page title.",
+  "expected": "14 items in this order: General Info (/app/organization/generalinfo), Branch (/branches), Structure (/structure), Job Type (/jobtypes), Designation (/designation), Department (/departments), Working hours (/workinghours), Shifts with page title Shift (/shiftpolicy), Leave Policy (/leavepolicy), Weekend Policy (/weekendpolicy), Attendance Policy (/attendancepolicy, between Weekend and Holiday Policy), Holiday Policy (/holidaypolicy), Roles and Permissions (/rolesandpermissions), Tags (/module). No separate \"Modules\" enable/disable screen. Every page opens without the 404 \"Oops\" page.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-module.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

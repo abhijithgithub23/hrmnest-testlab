@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-047",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Start = end is refused",
+  "preconditions": "None.\nData: “QA WH Same”: 22:00–22:00, then 00:00–00:00.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 3 seconds\n6. Enter \"QA WH Same {random}\" in the \"Name\" field\n7. Pick the time \"22:00\" in the 1st \"Pick a Time\" field\n8. Pick the time \"22:00\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 1 seconds\n11. Check that \"Start time and End time cannot be the same\" is visible\n12. Check that \"Working Hour Added Successfully\" is not visible\n13. Click the \"Cancel\" button\n14. Wait 8 seconds\n15. Click the \"Add Working hour\" button\n16. Wait 3 seconds\n17. Enter \"QA WH Same {random}\" in the \"Name\" field\n18. Pick the time \"00:00\" in the 1st \"Pick a Time\" field\n19. Pick the time \"00:00\" in the 2nd \"Pick a Time\" field\n20. Click the \"Submit\" button\n21. Wait 1 seconds\n22. Check that \"Start time and End time cannot be the same\" is visible\n23. Check that \"Working Hour Added Successfully\" is not visible\n24. Click the \"Cancel\" button\n25. Wait 3 seconds\n26. Enter \"QA WH Same\" in the \"Search by Name and Press Enter\" field\n27. Press Enter\n28. Wait 5 seconds\n29. Check that \"QA WH Same {random}\" is not visible",
+  "expected": "1. “Start time and End time cannot be the same”; not saved.\n2. Same message; not saved.\n3. “QA WH Same” not listed.\nEqual start and end are always refused.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 09:08:32"
+}

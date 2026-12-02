@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-016",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Disabled shift not offered in Assign Shift",
+  "preconditions": "Data: QA writes\nSource: CL §1 Shifts",
+  "steps": "1. Disable a QA shift\n2. Open Allocate\n3. Re-enable",
+  "expected": "Not offered while disabled; offered again after",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

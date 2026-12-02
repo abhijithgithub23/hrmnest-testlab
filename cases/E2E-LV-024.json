@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-024",
+  "module": "Leave",
+  "feature": "LEV-P-01-M1 Filter panel",
+  "scenario": "Loss of pay vs Approved filter",
+  "preconditions": "One LOP and one ordinary Approved QA record\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Filter Loss of pay › Apply.\n2. Filter Approved only › Apply.",
+  "expected": "LOP record listed under Loss of pay but not under Approved alone (US3). US13: Loss of pay also returned other Approved records (environment difference, E4; OI-355)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

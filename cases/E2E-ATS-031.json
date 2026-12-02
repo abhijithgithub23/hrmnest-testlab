@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-031",
+  "module": "ATS",
+  "feature": "ATS-P-03-T3 Push to On-Boarding",
+  "scenario": "Open the Push to On-Boarding view without pushing",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Push to On-Boarding.\n2. Read it without acting.",
+  "expected": "The view opens without error. Record the list or columns (OI-525).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-3-applicants.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

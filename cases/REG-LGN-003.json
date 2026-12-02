@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LGN-003",
+  "module": "Login",
+  "feature": "Login / Session",
+  "scenario": "Existing e-mail or domain is refused on sign-up",
+  "preconditions": "Data: Read-only (refused)\nSource: CL §1 Sign-up",
+  "steps": "1. Start sign-up with an e-mail/domain already used by a QA tenant",
+  "expected": "\"already exists\" message; no second tenant; no takeover of the existing login",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/01-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

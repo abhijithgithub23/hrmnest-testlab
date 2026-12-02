@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-007",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Manual allocation for Fixed staff saves, then warns",
+  "preconditions": "Data: QA writes\nSource: REG-SH-09",
+  "steps": "1. Allocate QA shift to a Fixed QA employee\n2. Read both toasts",
+  "expected": "\"Allocation Added Successfully\" then the Fixed-staff warning; row saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

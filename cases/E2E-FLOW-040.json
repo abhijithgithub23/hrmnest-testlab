@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-040",
+  "module": "Business flows across modules",
+  "feature": "Reports reconciliation",
+  "scenario": "Known-week reconciliation: Attendance Status ↔ Summary ↔ Unapproved ↔ Leave Balance ↔ Leave Report ↔ Dashboard",
+  "preconditions": "A finished week for the Run-as employee with full, half, absent, weekend, holiday, approved and LOP days (from earlier flows)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Attendance Status (week); Leave Status (Unapproved, Approved, Loss of pay); Leave Balance.\n2. Reports › Attendance Summary; Leave Report (matrix, daily status, detailed); Employee / Detailed Employee report with Branch / Designation / Department filters.\n3. Dashboard Remaining Leave, Unapproved Leaves (This Year), Employees on leave.\n4. Write the day-type → column mapping.",
+  "expected": "H2: Attendance Summary uses raw punches (not verdicts), approved leave counted Absent, Working Days per rule; Leave Report = Leave Balance; detailed report includes future approved leave (currently missing, E2-C4-06); LOP identifiable by tag; filters list the masters; terminated / disabled employees in Employee reports.\nH3: Remaining Leave = sum of balances; Unapproved = Leave Status Unapproved this year.\nH4: every mismatch logged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-reports.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

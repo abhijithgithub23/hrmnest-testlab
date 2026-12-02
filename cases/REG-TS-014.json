@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-014",
+  "module": "Timesheets",
+  "feature": "Timesheets › Defect / finding retests",
+  "scenario": "Submitted member timesheet is listed for approval (VX-14)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-14\nStatus when written: On hold (data loss)",
+  "steps": "1. QA member submits week\n2. Check lead/admin views",
+  "expected": "Listed for approval",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

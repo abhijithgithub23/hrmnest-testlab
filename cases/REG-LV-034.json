@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-034",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest VX-02/VX-19: PR list empty; Submit fails silently without PR",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-02, VX-19\nStatus when written: On hold (possible blocker)",
+  "steps": "1. Admin Apply Leave on PR-configured type\n2. Open PR list\n3. Submit",
+  "expected": "List populated; clear message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

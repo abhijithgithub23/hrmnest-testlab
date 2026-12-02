@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-012",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Policy assignment",
+  "scenario": "New joiner receives Basic and Advanced (hours) policies with the right One Time amounts",
+  "preconditions": "Policies on the IST branch, Gender All, Marital Single: the IST days leave type (Basic 5), the IST hours leave type (One Time on its configured day C, 40 h), the IST hours leave type (past days) (One Time on the day before C, 40 h), the advanced days leave type (One Time on C, 6). Fresh temp-mail inbox, checked against all tenants first (MON-0046). Tester's yes to create the employee.\nData: New employee \"QA IST Joiner\": the IST branch, Gender Other, Marital Single, DOJ = run date D, Shift Type Fixed, working hours the IST night working hours (23:00–01:00 branch time = 23:00–01:00 IST), contract hours 8 (≤ org max 10).",
+  "steps": "1. Employee › Add Employee: enter the test data; Save. Note the IST time.\n2. Within 1 min: Leave › Leave Balance (Admin view) for QA IST Joiner; read every row.\n3. Read again at +30 min.\n4. Employee logs in (temp-mail invite) › Leave › Apply Leave › Leave Type list; choose the IST hours leave type.\n5. Employee: Dashboard › Remaining Leave.",
+  "expected": "1. Employee saved (record the exact toast).\n2. The IST days leave type: 5 / 0 / 5. Advanced policies listed at once (employee creation = profile save). Amounts by E12 (credit on the next configured Day+Month on or after DOJ + 0): if D = C, the IST hours leave type 40 and the advanced days leave type 6 (Q-44, same day), the IST hours leave type (past days) 0 (its next credit day, the day before C, is a year later); if D is after C, all three One Time policies 0 now (next credit a year later). ⚠ Senior LV-OTA-01 says credit on eff (40 / 6 / 40): record which applies; ruling with MON-0042.\n3. Same as step 2 (no late change).\n4. Only the policies listed in step 2 are offered; the IST hours leave type shows \"Available Leave (hours)\" equal to its step-2 balance.\n5. \"<sum of days balances> · <sum of hours balances> h\" from step 2 (e.g. D = C: Casual + 5 + 6 days · 40 h); never one summed number.\nThe new joiner gets every matching policy at creation, with One Time amounts per E12 (or the recorded alternative).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs an additional login the catalog does not have: a new joiner \"QA IST Joiner\" added with a fresh temp-mail work e-mail who signs in from the invite — people are never created by a case.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

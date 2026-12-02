@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-041",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest US3-0011: off-day-only leave refused with holidays/weekends text",
+  "preconditions": "Data: Read-only (refused)\nServers: US3\nSource: US3-0011\nStatus when written: Open",
+  "steps": "1. Variable QA employee applies on roster off days only",
+  "expected": "Message mentions off days",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-035",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet approval",
+  "scenario": "Editing an approved timesheet",
+  "preconditions": "TC-TSR-033 done (week W Approved).\nData: the PST employee, week W; try Mon 01:00 → 02:00.",
+  "steps": "1. Employee: open the approved week-W timesheet.\n2. Try to change Mon to 02:00 and save.",
+  "expected": "1. Opens read-only, or with fields enabled: record.\n2. Common practice: locked (no change saved). If saved while the status stays Approved: record; question for the tester (TC-017 RCN).\nBehaviour recorded; an approved week should not change silently.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs the Approved week-W timesheet of TC-TSR-033, which the steps cannot create (hour boxes and the Admin approve \"Select\" are not on the new map).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

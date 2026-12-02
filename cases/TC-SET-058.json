@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-058",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Duplicate working-hours name",
+  "preconditions": "The UK day working hours (14:30–14:50) exist.\nData: the same name as the UK day working hours, 14:30–14:50 again.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 5 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 2 seconds\n6. Enter \"QA WH Dup {random}\" in the \"Name\" field\n7. Pick the time \"14:30\" in the 1st \"Pick a Time\" field\n8. Pick the time \"14:50\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 2 seconds\n11. Check that the last message contains \"Working Hour Added Successfully\"\n12. Wait 3 seconds\n13. Click the \"Add Working hour\" button\n14. Wait 2 seconds\n15. Enter \"QA WH Dup {random}\" in the \"Name\" field\n16. Pick the time \"14:30\" in the 1st \"Pick a Time\" field\n17. Pick the time \"14:50\" in the 2nd \"Pick a Time\" field\n18. Click the \"Submit\" button\n19. Wait 2 seconds\n20. Record the last message as \"duplicate name result (refused or saved)\"\n21. Open /app/organization/workinghours\n22. Wait 5 seconds\n23. Enter \"QA WH Dup {random}\" in the \"Search by Name and Press Enter\" field\n24. Press Enter\n25. Wait 3 seconds\n26. Remember the number of rows with \"QA WH Dup {random}\" as \"rows\"\n27. Check that \"{rows}\" is at least \"1\"\n28. Check that \"{rows}\" is at most \"2\"\n29. Record the row with \"QA WH Dup {random}\" as \"rows with the name\"\n30. If \"{rows}\" is greater than \"1\", click the 2nd icon in the row with \"QA WH Dup {random}\"\n31. Wait 2 seconds\n32. If \"{rows}\" is greater than \"1\", confirm the dialog\n33. Wait 3 seconds\n34. Open /app/organization/workinghours\n35. Wait 5 seconds\n36. Enter \"QA WH Dup {random}\" in the \"Search by Name and Press Enter\" field\n37. Press Enter\n38. Wait 3 seconds\n39. Check that \"1\" rows show \"QA WH Dup {random}\"\n40. Check that the row with \"QA WH Dup {random}\" shows \"14:30\"\n41. Check that the row with \"QA WH Dup {random}\" shows \"14:50\"\nFinally:\n42. Sign in as Admin\n43. Open /app/organization/workinghours\n44. Wait 5 seconds\n45. Enter \"QA WH Dup {random}\" in the \"Search by Name and Press Enter\" field\n46. Press Enter\n47. Wait 3 seconds\n48. If the name \"QA WH Dup {random}\" is visible, click the 2nd icon in the row with \"QA WH Dup {random}\"\n49. Wait 2 seconds\n50. If the name \"QA WH Dup {random}\" is visible, confirm the dialog\n51. Wait 3 seconds\n52. Open /app/organization/workinghours\n53. Wait 5 seconds\n54. Enter \"QA WH Dup {random}\" in the \"Search by Name and Press Enter\" field\n55. Press Enter\n56. Wait 3 seconds\n57. If the name \"QA WH Dup {random}\" is visible, click the 2nd icon in the row with \"QA WH Dup {random}\"\n58. Wait 2 seconds\n59. If the name \"QA WH Dup {random}\" is visible, confirm the dialog\n60. Wait 3 seconds",
+  "expected": "1. Refused (“already exists”) or saved – record; ruling CL-20.\n2. Record how many rows carry the name.\n3. Duplicate deleted; the original kept (same id as before).\nRecord the duplicate-name behaviour; ruling CL-20.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

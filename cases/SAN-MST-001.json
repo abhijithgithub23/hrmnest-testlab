@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-MST-001",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Departments list",
+  "scenario": "Department list loads",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Organization > Departments",
+  "expected": "Columns Name, Description, Code, No Of Employees; Add Department button",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

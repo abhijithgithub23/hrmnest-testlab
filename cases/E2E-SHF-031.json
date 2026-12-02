@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-031",
+  "module": "Shifts",
+  "feature": "SHF-P-04 Auto Allocation Summary",
+  "scenario": "Summary page; Cancel discards",
+  "preconditions": "≥ 1 allocation; enabled shifts\nData: needs yes: Auto Allocate (touches all staff)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Auto Allocate for a future week.\n2. Read summary.\n3. Cancel.\n4. Allocation list.",
+  "expected": "Title \"Auto Allocation Summary\"; one row per shift (department/designation) with Total Spots · Employees Allocated · Spots Filled (e.g. \"21 / 3 / 21\"), Add Staff, Confirm, Cancel. After Cancel nothing saved, no notifications.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

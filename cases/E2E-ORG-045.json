@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-045",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Node \"⋯\" menu (exploratory)",
+  "preconditions": "Structure open\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click \"⋯\" on a QA card.\n2. Record every item, without choosing a write action.\n3. Close the menu.",
+  "expected": "A menu opens on the card; items recorded with screenshot for the manual (OI-121). Nothing changes on the chart.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

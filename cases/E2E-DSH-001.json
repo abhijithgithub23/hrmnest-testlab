@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-001",
+  "module": "Dashboard",
+  "feature": "DSH-P-01 Dashboard",
+  "scenario": "Landing page structure for an administrator",
+  "preconditions": "QA admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Log in.\n2. Read header, widget row, table.\n3. Hover ⓘ.\n4. Note the default view (OI-041).",
+  "expected": "Title \"Dashboard\"; ⓘ help; Switch to Admin View / Switch to User View top-right; widget cards each with icon, number, period caption and ↗; Employees Directory below. Default view recorded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

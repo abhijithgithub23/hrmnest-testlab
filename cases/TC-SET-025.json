@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-025",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "BST label in summer on a London branch",
+  "preconditions": "A punch on a Europe/London branch between 28-Mar-2027 and 31-Oct-2027 (Time Machine not on US13, H §5 #8).\nData: Check-in at 14:15 UTC on a summer day = 15:15 BST = 19:45 IST.",
+  "steps": "1. Admin: Attendance › Attendance Status for that summer day.\n2. Read the check-in time and label.",
+  "expected": "1. Row shown.\n2. “03:15 PM BST” (14:15 + 1:00).\nSummer times on a London branch show +1 h with “BST”.",
+  "priority": "P2",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Needs a punch on a London branch during British Summer Time (28-Mar to 31-Oct-2027), a date the run cannot reach without Time Machine.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

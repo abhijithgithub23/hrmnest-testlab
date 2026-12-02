@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-045",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Overnight working hours: success toast and overnight info toast together",
+  "preconditions": "None. For a re-run use a new QA name and delete it afterwards.\nData: the UK night working hours 22:00–06:00 (if they already exist, a new QA name such as “QA WH Night 2”). 06:00 − 22:00 + 24 h = 8 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 2 seconds\n6. Enter \"QA WH Night {random}\" in the \"Name\" field\n7. Pick the time \"22:00\" in the 1st \"Pick a Time\" field\n8. Pick the time \"06:00\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 1 seconds\n11. Check that \"Working Hour Added Successfully\" is visible\n12. Check that \"These working hours end on the next day (overnight shift).\" is visible\n13. Wait 5 seconds\n14. Open /app/organization/workinghours\n15. Wait 8 seconds\n16. Enter \"QA WH Night {random}\" in the \"Search by Name and Press Enter\" field\n17. Press Enter\n18. Wait 5 seconds\n19. Check that the row with \"QA WH Night {random}\" shows \"22:00\"\n20. Check that the row with \"QA WH Night {random}\" shows \"06:00\"\nFinally:\n21. Sign in as Admin\n22. Open /app/organization/workinghours\n23. Wait 8 seconds\n24. Enter \"QA WH Night {random}\" in the \"Search by Name and Press Enter\" field\n25. Press Enter\n26. Wait 5 seconds\n27. Click the 2nd icon in the row with \"QA WH Night {random}\"\n28. Wait 2 seconds\n29. Click the \"Yes\" button\n30. Wait 3 seconds",
+  "expected": "1. Form opens.\n2. Times shown as picked.\n3. “Working Hour Added Successfully” and “These working hours end on the next day (overnight shift).” both on screen.\n4. Listed 22:00–06:00 (8 h).\nOvernight hours save with both toasts.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

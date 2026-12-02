@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-070",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M1 Auto-Generate Employee ID",
+  "scenario": "Click proposed ID; stored without hyphens; next is +1",
+  "preconditions": "Popup open\nData: needs yes: creating employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click the ID.\n2. Read Prefix/Format/Suffix.\n3. Complete and Add.\n4. Start another Add with the same Job Type",
+  "expected": "Popup closes; boxes CT / 002 / X; card \"CT002X\"; next proposal \"CT-003-X\"; series code CT-001-X never issued",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

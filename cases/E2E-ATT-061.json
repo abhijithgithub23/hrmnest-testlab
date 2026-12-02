@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-061",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Two different pairs for the same employee and date",
+  "preconditions": "File: day F 09:00:00–12:00:00 and 13:00:00–18:00:00\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload.\n2. Filter F; open Multi Check-in.",
+  "expected": "Intended: both pairs kept, Hours 08:00. Currently only the last pair kept (E2-ATT-04) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

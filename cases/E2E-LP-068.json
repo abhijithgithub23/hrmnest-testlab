@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-068",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Type Unpaid follows the same leave rules",
+  "preconditions": "—\nData: needs yes: new leave type + application\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-068\" as LP-057 with Type Unpaid.\n2. Compare credits, balance, restrictions with LP-057.\n3. Apply 1 day; check payroll / report marking.",
+  "expected": "Credits, balance and restrictions identical to a Paid type; days only marked unpaid for payroll (DEP-168; record where visible).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

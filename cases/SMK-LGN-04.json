@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LGN-04",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Login with empty fields is blocked",
+  "preconditions": "Signed out",
+  "steps": "1. Leave both fields empty.\n2. Click Login.",
+  "expected": "Both fields get a red outline and a red \"!\" icon. No message text. The page stays on Login.",
+  "priority": "P1",
+  "test_type": "Negative / UI",
+  "automation_ref": "tests/smoke/login.spec.js › SMK-LGN-04",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

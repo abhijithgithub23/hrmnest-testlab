@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-RP-001",
+  "module": "Organization › Roles and Permissions / Tags",
+  "feature": "Roles list",
+  "scenario": "Roles list loads",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Organization > Roles and Permissions",
+  "expected": "The 8 seeded roles of N84 (Admin, Employee, Reporting Manager, Project Lead, Candidate, Owner, Recruiter, HR) with Status and View Permissions; Add Role button. Record the organisation: observed counts differ by organisation (8, 7 and 9 seen in three organisations); a different set is a defect candidate against N84",
+  "priority": "P0",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

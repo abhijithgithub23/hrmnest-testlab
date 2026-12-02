@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-005",
+  "module": "Dashboard",
+  "feature": "DSH-P-01 Dashboard",
+  "scenario": "Widget permissions control the widgets shown",
+  "preconditions": "QA Auto organisation; QA Auto role with only Widget › Holiday and Quick Links (RP-012) given to a QA Auto employee\nData: QA writes (QA Auto organisation role)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Log in as that employee.\n2. Read the widgets.\n3. Admin adds Widget › Birthday to the role; employee reloads.",
+  "expected": "Only permitted widgets shown; Birthday appears after it is granted; no Admin View without Dashboard › Superadmin View Dashboard (DEP-015, Unverified — record).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

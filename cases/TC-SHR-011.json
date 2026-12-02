@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-011",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Rotation – assign",
+  "scenario": "Assign list with the current QA employee types (Fixed day, Fixed night, Fixed with allocation, Variable, new joiner)",
+  "preconditions": "Employees exist: the PST employee (Fixed, the PST branch); the Fixed employee (Fixed, the IST branch, has the IST morning shift allocated on the Fixed employee allocated day); the Night employee (BKK) (Fixed, the BKK branch); the Variable employee (Variable, the IST branch). QA RotaJoiner (ET-09, Variable, the UK branch) if TC-SHR-013 already created it.\nData: those four QA employees and QA RotaJoiner; the Hours-policy employee (Fixed), the Run-as employee (Variable, already assigned).",
+  "steps": "1. Employee › Active Employees › open each QA employee's edit form (pencil) and read Shift Type; Cancel.\n2. Rotation Patterns › Employees › Assign; open the employee list.\n3. Type 'QA' in the employee search.\n4. Clear the search; look for the Run-as employee.\n5. Close without assigning.",
+  "expected": "1. The PST employee, the Fixed employee and the Night employee (BKK) = Fixed; the Variable employee = Variable (roster); QA RotaJoiner = Variable (roster).\n2. The list loads with no error.\n3. Listed: the Variable employee and QA RotaJoiner. Not listed: the PST employee, the Fixed employee (even with its allocation), the Night employee (BKK).\n4. The Run-as employee (already assigned to QA Test rota): record whether an already-assigned employee is offered again or hidden (no rule).\n5. Nothing is assigned.\nOnly Variable employees (the Variable employee, QA RotaJoiner) are offered; all Fixed employees, including one with an allocation, are excluded.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the rota Assign dialog or its employee picker and search; step 4 is \"record (no rule)\", and it needs QA RotaJoiner, a temp-mail employee made by TC-SHR-013.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

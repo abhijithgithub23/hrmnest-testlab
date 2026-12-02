@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-004",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Time Machine page (switch not touched)",
+  "preconditions": "QA admin; no travel active\nData: Read-only\nServers: US3",
+  "steps": "1. Sidebar › Time Machine.\n2. Read page; hover ⓘ.\n3. Type /app/timeMachine in a new tab.",
+  "expected": "/app/timeMachine; title Time Machine; ⓘ tooltip; switch OFF labelled Click to Time Travel; no top bar. Intended help text describes moving the leave-calculation date forward (E2-A09); currently \"View historical snapshots of employee data at any point in time\". Typed address renders the page (blank on 3.9.4).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

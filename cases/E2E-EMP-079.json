@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-079",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04 Edit Employee Profile",
+  "scenario": "Direct URL / refresh",
+  "preconditions": "Edit page open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Refresh.\n2. Paste /app/employeeprofile/activeemployee/editemployee/{id} in a new tab; wait ≥10 s",
+  "expected": "Intended: page loads. Observed: loading bar never finishes (OI-476) — record per build",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-edit-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

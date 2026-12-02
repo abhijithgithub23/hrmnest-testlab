@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-012",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Overnight-ending shift never shows negative/zero duration",
+  "preconditions": "Data: Read-only\nSource: REG-SH-15",
+  "steps": "1. Read 12:00–00:00 shift duration in list, Allocate form, calendar",
+  "expected": "12 h gross / 11 h net everywhere; never −12, 0 or 24",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-030",
+  "module": "Business flows across modules",
+  "feature": "Separation",
+  "scenario": "Notice period → separation → ex-employee → access removed, data kept, every module updated",
+  "preconditions": "QA Auto organisation employee \"QA Auto Leaver\" with leave balance, an approved leave after the exit date, a shift allocation after exit, a project membership, an asset; licences known\nData: needs yes: termination\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Employee profile › Separation › Terminate with Date of Exit = today + 3.\n2. Check Active / Notice Period lists, Directory, Billing.\n3. Leaver applies leave before exit; Admin checks Apply Leave (Admin) list; accruals.\n4. Auto Allocate the week; Timesheets Add Member list; Today's Attendance.\n5. Day after exit (end-of-day job): Ex-Employees list; Leaver signs in.\n6. Leaver's leave after exit; Leave Balance; apply after exit (Admin).\n7. Reports Employee / Detailed; counters; Billing; Asset; Activate options.",
+  "expected": "H1: \"Success – Employee moved to On Notice Period\"; asset warning (Unverified).\nH2: excluded from Active list and count, in Notice Period; Directory still lists; licences count enabled + notice.\nH3: applies as normal; accrual continues until exit; excluded from Apply Leave (Admin) lists after termination (US13 observation; US3 offered — record).\nH4: excluded from auto allocation after termination date; still offered as project member; still in attendance population.\nH5: becomes ex-employee at end of exit day; login refused \"Login Failed — Invalid User Credentials\".\nH6: later leave cancelled; credits stop; balance frozen; leaves retained; \"Leave cannot be applied after your date of exit.\"\nH7: still in Employee reports (incl. terminated); counters −1; licences −1; Activate Employee disabled for ex-employee (re-joiner is added as new).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-separation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

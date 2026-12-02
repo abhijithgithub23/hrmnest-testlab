@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-014",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Contract Hours is a default, not a limit, for employees and shift allocation",
+  "preconditions": "QA Auto org Contract Hours 16 (or 70); QA employee \"QA Auto Shift One\" with Shift Preferences; a QA shift\nData: needs yes: shift allocation; Auto Allocate touches all staff — use Manual Allocation for the QA employee only\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Set the employee's contract hours to 75 against an org value of 70 and save.\n2. Allocate QA shifts to that employee for one week (Sunday–Saturday) exceeding 16 h.\n3. Check the weekly total.",
+  "expected": "Employee value 75 is saved; allocation above the organisation Contract Hours is allowed (for example 19 h 22 m against 16) — allocation follows the employee's Shift Preferences maximum (ORG-BR-006); the weekly total is counted Sunday to Saturday (ORG-BR-007).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

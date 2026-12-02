@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-130",
+  "module": "Employee Profile",
+  "feature": "EMP-P-06 Complete Profile",
+  "scenario": "Complete Profile for a user with a record",
+  "preconditions": "Admin with own employee record\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click Complete Profile.\n2. Read route / breadcrumb / tabs.\n3. Try editing Basic fields.\n4. Look for Notes",
+  "expected": "Route /app/completeprofile/editemployee/{own id}; breadcrumb Complete Profile › Edit Employee; 8 tabs; Basic read-only except Employee ID Format box (save effect OI-477); no Notes panel",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

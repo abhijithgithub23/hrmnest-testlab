@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-036",
+  "module": "Leave",
+  "feature": "LEV-P-01-M2 Review Leave Request",
+  "scenario": "Approval chain line",
+  "preconditions": "US13; the Run-as employee has a QA Auto supervisor\nData: needs yes: supervisor link on the QA employee\nServers: US13, PROD-SKIP",
+  "steps": "1. The Run-as employee applies.\n2. Admin opens the review.\n3. Supervisor approves.\n4. Admin re-opens.\n5. Repeat with a PR-approved request.",
+  "expected": "<supervisor> — Pending · HR — Pending → <supervisor> — Approved · HR — Pending; the PR is not in the chain, and no chain is shown when the PR approved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-review.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

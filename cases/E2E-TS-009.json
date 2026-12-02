@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-009",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Create the QA project (happy path) and see it everywhere",
+  "preconditions": "Admin; a PNG under 5 MB at about 1200x300\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Project.\n2. Project Name \"QA Auto TS Project A\".\n3. Description \"qa auto timesheet project\".\n4. Start Date = Monday four weeks ago; End Date = four weeks from today.\n5. Leave Enable on.\n6. Drop the PNG in Attachment.\n7. Click Add.\n8. Open the project.",
+  "expected": "Toast \"Success — Project Added Successfully\". The modal closes. A new row has the next Project ID (P + 4 digits), Employee Count 0, the dates in DD/MM/YYYY and Status \"Enabled\". Details shows the Description as \"Qa Auto Timesheet Project\" (Title Case). The project can now take members and is used by the weekly grid (DEP-400).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

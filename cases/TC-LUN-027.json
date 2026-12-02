@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-027",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Holiday and weekend",
+  "scenario": "Unrostered weekend unchanged for a Fixed employee",
+  "preconditions": "Weekend policy “QA IST Weekend” (Sat, Sun) for the IST branch exists (TC-LUN-026). The Fixed employee not rostered on Saturday S (TC-LUN-026).\nData: the Fixed employee; Saturday S; check at 22:55 IST (UTC 17:25 on S, same date).",
+  "steps": "1. At 22:55 IST employee opens Attendance › Check-In.\n2. After the close of S: admin reads Attendance Status, the API and the Unapproved filter for S.",
+  "expected": "1. Check In disabled.\n2. status weekend; hours 0; no Unapproved.\nWeekend behaves as before the release.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Same as TC-LUN-026 for the Fixed employee: the weekend policy reaches him only through the \"Weekend Holidays\" field on Edit Employee, which is not on the new screen map and whose earlier value cannot be put back reliably; saving the profile also re-triggers leave-policy assignment (MON-0041).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

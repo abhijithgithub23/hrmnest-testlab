@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-025",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M2 Table view",
+  "scenario": "Table columns and values",
+  "preconditions": "≥3 employees\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the table-view icon.\n2. Read headers and one row; compare with the card / record",
+  "expected": "Columns Name, Employee ID, Branch, Job Type, Designation, Department, Status (e.g. \"Enabled\"); values equal the record",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

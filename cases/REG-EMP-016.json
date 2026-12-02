@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-016",
+  "module": "Employee Profile",
+  "feature": "Employee",
+  "scenario": "Supervisor change re-routes pending approvals",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-EMP-02",
+  "steps": "1. Pending leave exists\n2. Change QA employee's supervisor\n3. Log in as old and new supervisor",
+  "expected": "Pending request visible to new supervisor only; history keeps old approver",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

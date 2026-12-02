@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-035",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "HR review – actions",
+  "scenario": "Not a Leave: the leave goes, the attendance and balances stay",
+  "preconditions": "TC-LUN-034 done; the Fixed employee's Unapproved for day D (TC-LUN-002) still open.\nData: the Fixed employee; day D; balances before: the IST days leave type = 5, the IST hours leave type 40, the advanced days leave type 6, Casual 12 (read first).",
+  "steps": "1. Admin: Leave Balance for the Fixed employee; note every balance.\n2. Open the D Unapproved row › Not a Leave › confirm.\n3. Filter Unapproved again.\n4. Leave Balance for the Fixed employee.\n5. Attendance Status D and the attendance_report API (read only).\n6. Reports › Attendance › Summary for the month of D for the Fixed employee.",
+  "expected": "1. Values noted.\n2. Success toast (record the text); record the row's new status label (RTM-ATT open question 7).\n3. No D row for the Fixed employee.\n4. All balances unchanged.\n5. Still 10:55 PM → “-”, missing_punch, hours 0.\n6. Hours unchanged; record whether D now counts as present, absent or leave.\nUnapproved removed; attendance and balances unchanged.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Ruling needed: Not a Leave opens the attendance form \"Pick a Time\" / \"Pick a Time\" / \"Save Attendance\" (E2E-LV-054), which saves a worked record; the case gives no check-in / check-out times and expects \"still 10:55 PM → -, missing_punch, hours 0\", which conflicts with that form. (The Fixed employee's past Unapproved it acts on is \"history\" data, but the run could make its own day as in TC-LUN-002 once the ruling and times exist.)",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

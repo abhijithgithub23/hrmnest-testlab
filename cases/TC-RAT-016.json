@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-016",
+  "module": "Regression – attendance",
+  "feature": "Attendance Status",
+  "scenario": "Status vocabulary for past days is unchanged",
+  "preconditions": "The Admin's branch days before day N closed by 3.7.14; day N onward closed by the new backend.\nData: the Admin's branch staff, the days of the month up to N; API GET v4/organization/<org>/attendance_report for 2 employees (read only).",
+  "steps": "1. Attendance Status for the days before N, all the Admin's branch staff.\n2. For days with no sessions read the label.\n3. Read the API attendance_report for 2 employees; note status per day.\n4. Repeat step 2 for N (first day closed by the new backend).",
+  "expected": "1. Rows load.\n2. Labels only from the 3.7.14 set: Weekend, Holiday, <leave type>, Unapproved leave, Missing punch, '-'. Status shows only on days without sessions (handover §7).\n3. No new value (off_day, auto_checkout) on Fixed staff.\n4. Same label set as before N for no-punch days.\nOnly 3.7.14 status labels for Fixed staff, before and after the deploy.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It judges the labels of every no-punch day over past days (1-23 Nov) closed by two different backends in the tester's organisation; that past data exists only there.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

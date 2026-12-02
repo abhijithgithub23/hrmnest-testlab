@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-033",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "Generate with required fields empty",
+  "preconditions": "Dialog open\nData: Read-only\nServers: US3",
+  "steps": "1. Generate Ledger with both empty.\n2. Fill only Leave Type; Generate.",
+  "expected": "No statement; Leave Type* / Employee* flagged as required (exact text to be completed, OI-202: record).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RLV-011",
+  "module": "Regression – leave (days policies)",
+  "feature": "Apply leave",
+  "scenario": "Full-day days leave on a two-shift day costs 1 day, not 2",
+  "preconditions": "The Variable employee rostered the IST morning shift 09:00–11:00 and the IST night shift 23:00–01:00 on the Variable two-shift day (re-added via Edit after LM-07). The IST days leave type balance B read (5).\nData: the Variable employee, the IST days leave type, Full Day, the Variable two-shift day.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Days leave type (IST)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Number of Leaves (hours)\" is not visible\n7. Pick the date \"{data:Variable two-shift day}\" in the 1st \"Pick a Date\" field\n8. Pick the date \"{data:Variable two-shift day}\" in the 2nd \"Pick a Date\" field\n9. Wait 2 seconds\n10. Click the \"Full Day\" text\n11. Wait 2 seconds\n12. Check that the \"Number of Leaves\" field shows \"1\"\n13. Click the \"Reset\" button\n14. Wait 2 seconds\n15. Check that \"Leave submitted\" is not visible",
+  "expected": "1. Available Leave 5 (no 'hours').\n2. Number of Leaves 1 (one day, not one per shift); Remaining 4.\n3. Nothing submitted.\nA days leave on a two-shift day costs 1.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

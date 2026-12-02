@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-007",
+  "module": "Organization › Attendance Policy",
+  "feature": "Threshold validation",
+  "scenario": "Half% greater than Full%; >100; negative; decimal",
+  "preconditions": "Admin\nData: 80/50; 101; -5; 50.5",
+  "steps": "1. Enter each\n2. Next",
+  "expected": "Record accept/reject per value (rule RCN; KD-02 expects reject Full<Half)",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

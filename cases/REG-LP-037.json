@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-037",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy › Defect / finding retests",
+  "scenario": "Retest OUR-LR-085: club rule across weekend gap; half-day pairs over-blocked",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: OUR-LR-085\nStatus when written: candidate-ours (tester FAIL)",
+  "steps": "1. Apply clubbed QA types Fri + Mon\n2. Half-day pairs",
+  "expected": "Fires across weekend; half-days per rule",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

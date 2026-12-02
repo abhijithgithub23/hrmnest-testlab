@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-055",
+  "module": "Reports",
+  "feature": "AST-P-04 Asset Report",
+  "scenario": "Asset Report layout",
+  "preconditions": "QA assets exist\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Reports › Asset Report (route /app/reports/assetreport).\n2. Hover ⓘ.\n3. Read sections, toolbar, columns.",
+  "expected": "ⓘ \"View asset inventory reports and manage QR code downloads\"; Asset QR section on top; table Detailed Asset Report with Asset ID · Category · Serial No. · Branch · Device Brand · Device Model · Status · Actions; Customize Table and Download Report buttons",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

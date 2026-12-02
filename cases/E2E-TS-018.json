@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-018",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-T2 Members",
+  "scenario": "Members tab layout",
+  "preconditions": "Project A\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Project A › Members.",
+  "expected": "Columns Member Name and Member Role, a counter \"N Total\", an edit icon and a delete icon on each row, and a Members button at the top right. An empty project shows \"0 Total\".",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

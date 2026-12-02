@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-013",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Travelled credit is posted once after the real date passes (VX-25)",
+  "preconditions": "Data: needs yes: time travel\nServers: US3\nSource: VX-25\nStatus when written: On hold (NV)",
+  "steps": "1. Read ledger after real date passes a travelled credit",
+  "expected": "Posted once",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

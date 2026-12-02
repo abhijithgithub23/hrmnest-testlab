@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-015",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Maximum Contract Hours caps the employee Shift Preferences maximum",
+  "preconditions": "QA Auto organisation; QA employee \"QA Auto Shift One\"\nData: needs yes: organisation-wide setting\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Set Maximum Contract Hours 40 on General Info, Update.\n2. Open the employee › Shift Preferences, set Maximum Contract Hours 45, save.\n3. Set 40, save.",
+  "expected": "Step 1 \"Successfully updated\". Step 2 toast \"Error — Maximum contract hours cannot exceed organization maximum contract hours\", nothing saved (ORG-BR-005). Step 3 saved.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-FLOW-038",
+  "module": "Business flows across modules",
+  "feature": "Roles & access",
+  "scenario": "Reporting Manager scope: subordinate assignment → role added → team-only data and approvals",
+  "preconditions": "Your organisation; QA manager with the Run-as employee as subordinate\nData: needs yes: supervisor change\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Assign subordinate; check manager's roles.\n2. Manager: Leave Status team view, Structure, Dashboard.\n3. Remove subordinate.",
+  "expected": "H1: role Reporting Manager added automatically.\nH2: only team requests; tree shows the line.\nH3: team data no longer visible.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/10-flows-access.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

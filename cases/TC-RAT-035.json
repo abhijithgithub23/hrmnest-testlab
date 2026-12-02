@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-035",
+  "module": "Regression – attendance",
+  "feature": "Upload",
+  "scenario": "MON-0017 / MON-0018 re-check: mixed upload rows",
+  "preconditions": "A past IST branch day D with no punches for the Fixed employee and the Variable employee (uploaded on D+1 or later; the Variable employee is unrostered that day, so its row is a worked off day).\nData: the IST branch (+05:30). CSV rows for D: (a) the Fixed employee, <its employee ID>, 10:00:00, 10:30:00 (valid); (a2) the Variable employee, <its employee ID>, 11:00:00, 11:20:00 (valid); (b) 'QA Wrong Name', <the Variable employee's ID>, 12:00:00, 12:30:00 (name does not match the ID); (c) the Fixed employee, <its employee ID>, 15:00:00, 14:00:00 (check-out before check-in).",
+  "steps": "1. Attendance › Upload: the IST branch, Start and End D; upload the file.\n2. Read the result message and open View Records.\n3. Attendance Status D for the Fixed employee and the Variable employee.",
+  "expected": "1. (a) and (a2) added; (b) and (c) refused with a reason.\n2. View Records lists exactly (a) and (a2). Bad rows listed or valid rows missing = MON-0017 still open.\n3. The Fixed employee 10:00–10:30 (00:30:00) only; the Variable employee 11:00–11:20 (00:20:00) only. Row (b) stored or overwriting (a2) = MON-0018 still open.\nOnly valid rows stored and listed; nothing overwritten.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is one mixed four-row file (two valid rows, a wrong-name row and a check-out-before-check-in row: MON-0017 / MON-0018); the upload step only fills the real employee's row of the branch template and never uploads a made-up row.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

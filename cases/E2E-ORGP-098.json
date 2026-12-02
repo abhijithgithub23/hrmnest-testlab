@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-098",
+  "module": "Organization › Tags",
+  "feature": "ORG-P-14-M1 Add Tag",
+  "scenario": "Field limits",
+  "preconditions": "Form open\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Description 20 chars then 21st.\n2. Name and Code 50 then 51st.",
+  "expected": "Description stops at 20 (counter 20/20); Name / Code max 50",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

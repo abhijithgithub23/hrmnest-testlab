@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AP-010",
+  "module": "Organization › Attendance Policy",
+  "feature": "Delete",
+  "scenario": "Delete action availability",
+  "preconditions": "Policy exists\nData: -",
+  "steps": "1. Look for delete",
+  "expected": "No Delete action - the policy offers Edit only (intended)",
+  "priority": "P2",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

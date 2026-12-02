@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-015",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Staff picker offers only the shift's branch",
+  "preconditions": "Data: Read-only\nSource: CL §1 Shifts (N86, D-43; §2 #16)",
+  "steps": "1. Open Allocate for a shift of the UK branch\n2. Read the staff list\n3. Cancel",
+  "expected": "Only UK-branch employees listed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-021",
+  "module": "Leave",
+  "feature": "LEV-P-01-M1 Filter panel",
+  "scenario": "Leave Start / End Date range",
+  "preconditions": "Panel shows the date fields (otherwise record \"not present on this build\")\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Set Leave Start Date and Leave End Date around a QA leave › Apply.\n2. Set a range with no leave.",
+  "expected": "Only leaves inside the range; empty range → \"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

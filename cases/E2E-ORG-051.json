@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-051",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Duplicate job type name refused",
+  "preconditions": "\"QA Auto JT A\" exists\nData: QA writes (delete a duplicate if created: needs yes)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Job Type \"QA Auto JT A\" with valid fields.",
+  "expected": "Intended: an error message, no second record (ORG-BR-028; wording and current behaviour OI-126 — record them).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

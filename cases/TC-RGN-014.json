@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RGN-014",
+  "module": "Regression – employee profile, organization set-up, dashboard",
+  "feature": "Add employee – e-mail uniqueness",
+  "scenario": "MON-0046: adding an employee whose work e-mail belongs to another tenant is refused",
+  "preconditions": "Tester's explicit yes: a failing run rewrites the other tenant's login again. Use QA-owned data only: an e-mail that is the work e-mail of a QA test employee in another QA tenant (a second organisation); never a real person's address and never one from a tenant with real staff. Record that employee's name and that its login opens its own tenant before the run; agree the restore with the tester.\nData: Tenant A = your organisation (the Admin). Tenant B = a QA tenant with test employee 'QA X' whose work e-mail is E (temp-mail). New employee in your organisation: 'QA Reg Dup', the IST branch, Fixed, the IST night working hours (23:00–01:00), work e-mail E.",
+  "steps": "1. In tenant B note 'QA X': name, work e-mail E, and the tenant its login opens.\n2. In your organisation: Employee › Add Employee; fill the required fields with work e-mail E; Save.\n3. Read the toast or the field message.\n4. In tenant B: Active Employees › 'QA X'; the tester logs in with E's existing credentials.\n5. Open the temp-mail inbox E (do not click links).",
+  "expected": "1. Values noted.\n2. Save refused.\n3. A message that the e-mail is already in use (record wording); no employee created in your organisation.\n4. 'QA X' unchanged; the login still opens tenant B.\n5. No new Welcome e-mail.\nAn e-mail that belongs to a login in another tenant is refused; the other tenant's employee and login are untouched.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It needs a second organisation (tenant B), an employee login there and a temp-mail inbox, none of which a run can use.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

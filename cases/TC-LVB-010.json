@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVB-010",
+  "module": "Hours leave – effect on balance",
+  "feature": "Leave Report",
+  "scenario": "Leave Report applied hours equal the approved hours on the multi-shift employee",
+  "preconditions": "The Variable employee: 1 h the IST hours leave type leave on the Variable two-shift day approved (LM-04); the IST hours leave type 40 / 1 / 39.\nData: Reports › Leave Report, the month of the two-shift day; the Variable employee.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavebalance\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n7. Wait 5 seconds\n8. Remember the \"Total Leave\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"total\"\n9. Remember the \"Leaves Applied\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"applied\"\n10. Remember the \"Leave Balance\" of the row with \"{data:Hours leave type (IST)} (hours)\" as \"bal\"\n11. Calculate \"{total} - {applied}\" as \"expbal\"\n12. Check that \"{bal}\" equals \"{expbal}\"\n13. Open /app/reports/leavereport\n14. Wait 8 seconds\n15. Check that \"Employee Leave Applied/Leave Balance\" is visible\n16. Check that \"{data:Hours leave type (IST)} (hours)\" is visible\n17. Check that \"{data:Hours leave type (IST, past days)} (hours)\" is visible\n18. Check that \"{data:Days leave type (IST)} (hours)\" is not visible\n19. Check that \"{data:Advanced days leave type} (hours)\" is not visible\n20. Record the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Variable employee}\" as \"report cell\"\n21. Check that the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Variable employee}\" shows \"{applied}\"\n22. Check that the \"{data:Hours leave type (IST)} (hours)\" of the row with \"{data:Variable employee}\" shows \"{total}\"",
+  "expected": "1. Report loads; hours policies titled \"<IST hours leave type name> (hours)\" and \"<IST hours (past days) leave type name> (hours)\"; days policies without \"(hours)\".\n2. The IST hours leave type (hours) 1 / 40 (Applied / Total); the IST hours (past days) leave type 0 / 0; the advanced days leave type 0 / 6; the IST days leave type 0 / 5.\n3. Leave Balance the IST hours leave type Applied 1 = report applied 1; Total 40; Balance 39.\nReport applied hours (1) equal the Leave Balance; units shown only on hours policies.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-04",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "The record is shown on Attendance Status",
+  "preconditions": "ATT-03 passed; Admin signed in",
+  "steps": "1. Attendance › Attendance Status.\n2. From = To = today; Employee = E1.\n3. Click Filter.",
+  "expected": "A row for today with E1's check-in and check-out times. Hours shows Updating for today.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

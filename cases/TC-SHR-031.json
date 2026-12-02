@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-031",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – existing shift",
+  "scenario": "Generation over a day that already has two shifts",
+  "preconditions": "Same preview as TC-SHR-029 step 5. V has the IST morning shift 09:00–11:00 and the IST night shift 23:00–01:00 for the Variable employee (re-added via Edit after LM-07). Rest gap 11:00 → 23:00 = 12 h.\nData: V = Day 1 (the IST morning shift) in QA IST rota.",
+  "steps": "1. In the preview read the V line(s) for the Variable employee.\n2. Shifts › Allocation: read the morning-shift V and night-shift V rows before Generate.\n3. After TC-SHR-032 generates, read the same rows and the Shift Calendar for V.",
+  "expected": "1. One line for V, struck through 'Already has a shift'; counted once in Skipped. Not in To add. If the generator tries to add the morning shift next to the existing shifts or skips with another reason, record actual; ruling CL-15.\n2. Morning shift V 1 of 2, night shift V 1 of 2 (the Variable employee on both).\n3. Unchanged: morning 1 of 2 and night 1 of 2; no duplicate morning shift; calendar still 'the IST night shift 11:00 PM – 01:00 AM +1 more'.\nA day with two shifts is skipped once as 'Already has a shift'; both shifts are kept and nothing is duplicated.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota preview lines; one outcome is \"record\" (ruling CL-15) and it reads a two-shift day in a preview made by TC-SHR-029/032, which could only run before 30-Nov.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

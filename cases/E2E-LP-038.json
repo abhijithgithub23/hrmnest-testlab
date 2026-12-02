@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-038",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3 Leave Builder",
+  "scenario": "Switch between Basic and Advanced builders",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Leave Builder.\n2. Select the Advanced Leave Builder link (top right).\n3. Select Basic Leave Builder.\n4. Cancel.",
+  "expected": "Basic form by default; link switches to the five-step wizard and then reads \"Basic Leave Builder\"; it switches back to the Basic form. A click beside the small link leaves the form unchanged. Nothing saved. US13: Advanced builder differs (Opening Balance optional, Reset no default) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

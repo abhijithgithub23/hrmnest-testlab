@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-016",
+  "module": "Timesheets",
+  "feature": "Timesheets › Defect / finding retests",
+  "scenario": "Reject comment kept without pressing Save first (VX-16)",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: VX-16\nStatus when written: On hold",
+  "steps": "1. Admin rejects with comment\n2. Employee views",
+  "expected": "Comment saved and visible (N70)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

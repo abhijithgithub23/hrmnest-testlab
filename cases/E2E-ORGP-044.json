@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-044",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10-M2 Edit Weekend Policy",
+  "scenario": "Edit all fields; Cancel; Update",
+  "preconditions": "QA Auto Sat exists\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click pencil.\n2. Check prefilled values.\n3. Change Name, Cancel.\n4. Reopen, change Type to Last and Day to Friday, Update.\n5. Clear Name, Update.",
+  "expected": "Fields prefilled and editable; Cancel saves nothing; Update saves, row Type \"Last-Friday\" (message to record — OI-153); empty Name refused \"This field is required\" (unverified on Edit)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

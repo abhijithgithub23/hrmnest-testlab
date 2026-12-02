@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-017",
+  "module": "Localisation and time display",
+  "feature": "Hours display (“h”, 2 dp)",
+  "scenario": "Hours amounts shown with “h” and 2 decimals across employee and admin screens",
+  "preconditions": "The Hours-policy employee (tester OK; Fixed, the UK day working hours 14:30–14:50, contract hours 10 → the weekly hours leave type 5.6 × 10 = 56 h; Casual 12; the days leave type left 4).\nData: a working day W of the Hours-policy employee with no leave on it, the weekly hours leave type; whole shift 20 min = 20/60 = 0.33 h; part 0.25 h.",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Check that \"Available Leave (hours)\" is visible\n7. Pick the date \"{workday+10}\" in the \"Start Date\" field\n8. Pick the date \"{workday+10}\" in the \"End Date\" field\n9. Wait 3 seconds\n10. Check that \"Number of Leaves (hours)\" is visible\n11. Check that \"Hours (part of the shift)\" is visible\n12. Check that \"First Half\" is not visible\n13. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee day hours}\"\n14. Enter \"0.25\" in the \"Leave empty for the whole shift\" field\n15. Wait 2 seconds\n16. Check that the \"Number of Leaves\" field shows \"0.25\"\n17. Enter \"QA LOC-017 {random}\" in the \"Reason\" field\n18. Click the \"Submit\" button\n19. Check that \"Leave submitted\" is visible\n20. Wait 5 seconds\n21. Open /app/leave/leavestatus\n22. Wait 8 seconds\n23. Check that the row with \"{workday+10:text}\" shows \"0.25 h\"\n24. Sign in as Admin\n25. Open /app/reports/leavereport\n26. Wait 8 seconds\n27. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible\nFinally:\n28. Sign in as Admin\n29. Open /app/leave/leavestatus\n30. Wait 8 seconds\n31. Click the \"Switch to Admin View\" button\n32. Wait 3 seconds\n33. Enter \"{data:Hours-policy employee first name}\" in the \"Search by Name\" field\n34. Press Enter\n35. Wait 5 seconds\n36. Click the \"{workday+10:text}\" text\n37. Wait 3 seconds\n38. Click the \"Cancel\" button\n39. Wait 2 seconds\n40. Click the \"Cancel\" button\n41. Check that \"Leave Cancelled Successfully\" is visible",
+  "expected": "1. “16 · 56 h” (12 + 4 days; 56 h), not one summed number.\n2. “Available Leave (hours)” = 56; no half-day buttons.\n3. Number of Leaves 0.33; Remaining 56 − 0.33 = 55.67; field “Hours (part of the shift)”, placeholder “Leave empty for the whole shift”.\n4. 0.25 / Remaining 55.75.\n5. “Leave submitted”.\n6. Row amount “0.25 h”; a days leave row shows “1”.\n7. Column “<weekly hours leave type name> (hours)”; days policies without a suffix.\n8. “Leave Cancelled Successfully”; balance back to 56.\nEvery hours amount shows “h”/“(hours)” with 2 decimals; days amounts unchanged.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

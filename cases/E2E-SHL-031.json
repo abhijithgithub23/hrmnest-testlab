@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-031",
+  "module": "Notifications",
+  "feature": "SYS-P-03-M1 Notifications panel",
+  "scenario": "Shift auto-allocation notifies employees, not the administrator",
+  "preconditions": "A shift of your organisation with open slots, QA employees eligible\nData: needs yes: Auto Allocate (touches all staff)\nServers: US3, US13",
+  "steps": "1. Admin runs Auto Allocate › Confirm.\n2. Wait 30 s.\n3. The Run-as employee and admin open the bell.",
+  "expected": "Employees receive shift notifications about 22 s after Confirm (\"New shift slots for <shift> are available from <date>. Allocate yourself now\" / \"Some slots in <shift> from <date> are still vacant. Please review allocation\" / \"All slots in <shift> shift from <date> have been filled\" as applicable); administrator receives none (SYS-BR-015, DEP-006).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-frame.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

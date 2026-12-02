@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-008",
+  "module": "Regression – attendance",
+  "feature": "Today's Attendance",
+  "scenario": "Today's Attendance shows bjkbjk times in the branch clock with 'GMT+1'",
+  "preconditions": "revuu reva checked in today at a known IST time.\nData: revuu reva, bjkbjk (fixed +01:00). Example: check-in 10:22 IST → 10:22 − 5:30 + 1:00 = 05:52 GMT+1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Click the \"Check In\" button\n5. Check that \"You have successfully checked in\" is visible\n6. Open /app/attendance/today\n7. Wait 8 seconds\n8. Enter \"{data:Admin's employee name}\" in the \"Search by Name and Press Enter\" field\n9. Press Enter\n10. Wait 3 seconds\n11. Check that \"{data:Admin's employee name}\" is visible\n12. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's branch zone label}\"\n13. Record \"Check in\" of the row with \"{data:Admin's employee name}\" as \"Today's check-in (branch clock)\"\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Record the row with \"Session\" as \"Check-In widget row (browser clock?)\"\nFinally:\n17. Sign in as Admin\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Click the \"Check Out\" button\n21. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Check-in accepted.\n2. Row listed.\n3. 05:52 GMT+1 (10:22 − 5:30 + 1:00); same label as 3.7.14.\nBranch-clock time and 'GMT+1' label as on 3.7.14.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

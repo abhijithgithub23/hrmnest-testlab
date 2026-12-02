@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-003",
+  "module": "Employee Profile",
+  "feature": "Ex list",
+  "scenario": "Ex-Employees loads",
+  "preconditions": "Admin\nData: -",
+  "steps": "1. Employee > Ex-Employees",
+  "expected": "List or 'No data found!'; terminated employees shown",
+  "priority": "P1",
+  "test_type": "Smoke",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

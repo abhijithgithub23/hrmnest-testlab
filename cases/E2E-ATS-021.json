@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-021",
+  "module": "ATS",
+  "feature": "ATS-P-02 ATS Policy",
+  "scenario": "ATS Policy page (look only; the email toggle is never touched)",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open ATS › ATS Policy (/app/ATS/atspolicy).\n2. Point at ⓘ.\n3. Read the toggle's state without clicking it.\n4. Read the table; look for edit / delete controls on rows.",
+  "expected": "Help text \"Manage applicant tracking policies and configure hiring pipeline stages\". Enable Email for auto upload of applicants from mail is visible (record on/off only). Add ATS Policy button. Columns Job Type and Series Format, e.g. one row \"Full Time\" / \"-00-\" (ATS-BR-012). Record the row controls (OI-531). On Production, record whether the page exists (E04: two ATS routes, OI-521).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-2-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

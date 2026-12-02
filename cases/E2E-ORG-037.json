@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-037",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "No Of Employees counter and forward-only branch change",
+  "preconditions": "QA employee \"QA Auto Branch Emp\" on another branch\nData: needs yes: employee data change (QA employee)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Note the counts of both branches.\n2. Change the employee's Branch to \"QA Auto Branch A2\" with today's date.\n3. Try an effective date in the past.\n4. Refresh the Branch list.",
+  "expected": "Past date refused / not offered (ORG-BR-018); with today the change saves; new branch count +1, old branch −1 (ORG-BR-019).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-008",
+  "module": "Asset Management",
+  "feature": "AST-P-01 View Assets",
+  "scenario": "Employee sees a read-only own-assets view",
+  "preconditions": "One QA asset assigned to QA Auto Employee 1; another assigned to someone else\nData: Read-only (employee login, test creds)\nServers: US13, US3",
+  "steps": "1. Sign in as QA Auto Employee\n2. \n3. Asset Management › View Assets.",
+  "expected": "No Add Asset, no filter, no QR / edit icons; columns Asset ID, Category, Serial No., Brand (or Device Brand), Model (or Device Model) only; only the employee's own asset is listed; no Assigned Employee / Status columns",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-view.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

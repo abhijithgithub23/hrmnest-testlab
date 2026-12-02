@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-146",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "One Time is never prorated",
+  "preconditions": "DOJ 05-Aug-2026\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. One Time 5, Prorate Start of Policy, Reset Yearly.\n2. Ledger.",
+  "expected": "+5 full. Earlier build prorated (2.0) (OI-251): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-engine.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

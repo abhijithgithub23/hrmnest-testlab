@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-026",
+  "module": "Organization › Branch",
+  "feature": "ORG-P-02 Branches",
+  "scenario": "View Branch: read-only details and Close",
+  "preconditions": "A QA branch with address, pincode, India, contact\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click the branch name.\n2. Try to edit any value.\n3. Click Close.",
+  "expected": "View Branch opens with all stored fields (Branch Name … Registration Certificate No.; e.g. \"(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi\", India, \"+91 90000-00001\"); nothing editable; Close returns to the list unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-branch.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

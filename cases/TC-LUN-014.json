@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-014",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Switches OFF",
+  "scenario": "All switches OFF: ordinary day on an existing branch unchanged",
+  "preconditions": "All three switches OFF for the whole day, including the Admin's branch midnight. The Admin's own employee record on the Admin's branch (e.g. +01:00), Fixed, on its existing working hours (e.g. a legacy entry 13:12–14:29 = 4620 s); an existing attendance policy (Strict) on the Admin's branch.\nData: the Admin; run day D; e.g. 310 s of sessions (as in an earlier run); the Admin's branch midnight (e.g. 00:00 +01:00 = 04:30 IST D+1).",
+  "steps": "1. The Admin checks in and out (≥ 1 min).\n2. After the Admin's branch close: admin reads the API, Attendance Status and the Unapproved filter for D.\n3. Reports › Attendance › Monthly for D.",
+  "expected": "1. Normal toasts; total = Σ sessions.\n2. status checked_in; hours = Σ pairs; no auto_checkout; no overtime; policy result as before: e.g. 310 of 4620 s = 6.7 % → Unapproved full_day_absent.\n3. Same counts as on 3.7.14.\nNothing differs from 3.7.14 with the switches OFF.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Non-QA data that cannot be put back: its subject is the Admin's own employee record on the Admin's legacy branch (fixed +01:00 with no zone name, legacy working hours, pre-existing attendance policy — catalog \"history\"). Its midnight needs the branch-time step on that non-QA branch, which would re-save it with a named zone that cannot be put back to the bare offset; its third expectation compares with 3.7.14 counts of that history.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

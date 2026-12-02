@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-LV-016",
+  "module": "Leave",
+  "feature": "Review - unapproved actions",
+  "scenario": "Unapproved review offers four actions",
+  "preconditions": "Auto-Unapproved day\nData: -",
+  "steps": "1. Filter Unapproved\n2. open review",
+  "expected": "Not a Leave / Approve / Absconding / Loss of Pay; blank type '-' and 1 day; no attendance/punch info shown (F1)",
+  "priority": "P1",
+  "test_type": "UI",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-003",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info",
+  "scenario": "Contract Hours boundaries",
+  "preconditions": "Data: needs yes: org-wide setting (if any value is accepted, restore)\nSource: CL §1.1 GI / §1 Org masters (N72, N123)",
+  "steps": "1. Try 0, −1, decimal, Maximum + 1 in Contract Hours\n2. Update each",
+  "expected": "Each invalid value refused with a message; stored value unchanged",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

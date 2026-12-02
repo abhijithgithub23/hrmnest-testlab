@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-082",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-12 Holiday Policy",
+  "scenario": "Shift allocation on a holiday",
+  "preconditions": "Company holiday D; QA shift\nData: QA writes (your organisation, the Run-as employee)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Allocate the Run-as employee to the QA shift on D.\n2. Open Shift Calendar.",
+  "expected": "Allocation allowed; no holiday marker on the Shift Calendar",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

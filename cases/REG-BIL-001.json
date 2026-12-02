@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-BIL-001",
+  "module": "Billing",
+  "feature": "Billing",
+  "scenario": "Seat/employee count follows active employees",
+  "preconditions": "Data: Read-only\nSource: Proposed P-BIL-01",
+  "steps": "1. Note Overview count\n2. After a QA employee is added or disabled elsewhere, re-read",
+  "expected": "Count follows the active-employee change (or record billing cycle rule)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/19-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

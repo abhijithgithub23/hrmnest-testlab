@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-011",
+  "module": "Hours leave – applying",
+  "feature": "Two shifts in one day",
+  "scenario": "HR applies on behalf on a two-shift day: admin form gives the same cost",
+  "preconditions": "As TC-LVA-010 (the two-shift day: the IST morning shift + the IST night shift for the Variable employee; the IST hours leave type 40 available; no pending leave on that day). Preview only.\nData: the Admin; employee (the Variable employee); the two-shift day (the IST morning shift 09:00–11:00 + the IST night shift 23:00–01:00 IST); the IST hours leave type; Hours empty, 1, 5.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Variable employee}\" in the \"Employee\" field and choose it\n7. Wait 3 seconds\n8. Choose \"{data:Hours leave type (IST)}\" in the \"Leave Type\" field\n9. Wait 3 seconds\n10. Check that the \"Available Leave (hours)\" field shows \"40\"\n11. Pick the date \"{data:Variable two-shift day}\" in the \"Start Date\" field\n12. Pick the date \"{data:Variable two-shift day}\" in the \"End Date\" field\n13. Wait 3 seconds\n14. Check that the \"Number of Leaves\" field shows \"4\"\n15. Check that the \"Remaining Leave (hours)\" field shows \"36\"\n16. Enter \"1\" in the \"Leave empty for the whole shift\" field\n17. Press Tab\n18. Wait 2 seconds\n19. Check that the \"Number of Leaves\" field shows \"1\"\n20. Check that the \"Remaining Leave (hours)\" field shows \"39\"\n21. Enter \"5\" in the \"Leave empty for the whole shift\" field\n22. Press Tab\n23. Wait 2 seconds\n24. Check that the \"Number of Leaves\" field shows \"4\"\n25. Check that the \"Remaining Leave (hours)\" field shows \"36\"",
+  "expected": "1. Employee selected; the IST branch leave types listed.\n2. \"Available Leave (hours)\" 40.\n3. 4.00 (2 + 2; 3.75 if CL-08 rules the break is deducted); remaining 36.00; same as the employee form. 16.00 = MON-0043 also in the admin form.\n4. 1.00; remaining 39.00.\n5. Capped silently at 4.00 (day total; MON-0045). 5.00 accepted = the cap is built on the 16 h span (MON-0043).\n6. Nothing saved; balance 40.\nThe admin on-behalf form charges 4.00 h for the two-shift day, the same as the employee form.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

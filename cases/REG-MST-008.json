@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-MST-008",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Org – Departments / Designations / Job Types › Defect / finding retests",
+  "scenario": "Duplicate designation names refused (MON-0002, PRD-0003, US3-0003, ADO 4402)",
+  "preconditions": "Data: QA writes (Prod: needs yes)\nServers: US13, US3, Prod\nSource: MON-0002, PRD-0003, US3-0003 (designation), OUR-DEF-04 (ADO 4402)\nStatus when written: Known, raised 4402; still on 3.7.14 / 3.10.0 / Prod",
+  "steps": "1. Add designation with an existing QA name",
+  "expected": "Refused (N113)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/10-org-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

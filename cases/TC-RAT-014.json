@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-014",
+  "module": "Regression – attendance",
+  "feature": "Attendance Status",
+  "scenario": "Attendance Status: date range plus employee filter",
+  "preconditions": "The Admin's employee record has sessions on a past day P (the Admin's past attendance day).\nData: From P To P, Employee = the Admin's employee record. Times = IST − 4:30 with 'GMT+1'. Example from an earlier run: 7 morning sessions (10:22–10:28 IST) totalling 00:05:10.",
+  "steps": "1. Sign in as Admin\n2. Open /app/attendance/status\n3. Wait 8 seconds\n4. Pick the date \"{data:Admin's past attendance day}\" in the \"From\" field\n5. Pick the date \"{data:Admin's past attendance day}\" in the \"To\" field\n6. Click the \"Select\" text\n7. Click the \"{data:Admin's employee name}\" option\n8. Click the \"Filter\" button\n9. Wait 5 seconds\n10. Check that \"Employee Name\" is visible\n11. Check that \"Check in\" is visible\n12. Check that \"Hours\" is visible\n13. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's past check-in time}\"\n14. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's branch zone label}\"\n15. Check that \"{data:Run-as employee name}\" is not visible",
+  "expected": "1. Only the Admin's rows.\n2. Columns Date, Employee ID, Employee Name, Check-in, Check-out, Hours; check-in 05:52 GMT+1 for 10:22 IST.\n3. Same times; Hours of the morning sessions = 00:05:10 (310 s), plus any later sessions.\nFiltered rows match the other screens in the branch clock.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

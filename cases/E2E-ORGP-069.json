@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-069",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Daily evaluation",
+  "scenario": "Later punches clear the Unapproved",
+  "preconditions": "Unapproved exists for day D\nData: QA writes (your organisation, the Run-as employee)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Upload attendance for D (or admin \"Not a Leave\").\n2. Check Attendance Status and Unapproved.",
+  "expected": "Intended: punches show on Attendance Status and D is no longer Unapproved; currently on US3 the Unapproved stays (differs from intended — OI-166)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

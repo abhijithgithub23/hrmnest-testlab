@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-010",
+  "module": "Reports",
+  "feature": "RPT-P-01-T1 Employee Report Preview",
+  "scenario": "Preview rows reconcile with Employee profile",
+  "preconditions": "Preview shown\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. For each of the 5 rows open the employee profile.",
+  "expected": "Name, ID, Branch, Department, Status equal the profile; no \"undefined undefined undefined\" names (record any)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-NTF-002",
+  "module": "Notifications",
+  "feature": "Notifications / Announcements",
+  "scenario": "Notification after auto-allocation Confirm",
+  "preconditions": "Data: needs yes: Auto Allocate\nSource: CL §1 Shifts (auto allocation)",
+  "steps": "1. See CL §1 Shifts row (module 6)",
+  "expected": "Allocated QA staff notified",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/21-notifications.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

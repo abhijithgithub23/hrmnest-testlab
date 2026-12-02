@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-071",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Add a day working hour and see it on the employee form",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Name \"QA Auto WH 9-5\", Start 09:00 am, End 05:00 pm.\n2. Click Submit.\n3. Open Add Employee › Working hour.",
+  "expected": "\"Success — Working Hour Added Successfully\"; row 09:00 / 17:00, 0 employees; offered as \"QA Auto WH 9-5 (09:00 AM to 05:00 PM)\". The list times, not the name, define the window.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

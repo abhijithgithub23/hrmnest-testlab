@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AUTH-003",
+  "module": "Login",
+  "feature": "Login",
+  "scenario": "Blank username/password blocked",
+  "preconditions": "Login page open\nData: Blank fields",
+  "steps": "1. Click Login with both fields empty",
+  "expected": "Required-field validation; no request sent",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

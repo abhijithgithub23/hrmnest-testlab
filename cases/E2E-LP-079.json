@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-079",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Period form sections and defaults",
+  "preconditions": "Entitlement › + Add Entitlement Period\nData: Read-only\nServers: US3",
+  "steps": "1. Read sections top to bottom.\n2. Try to untick Accrual, Reset, Opening Balance.\n3. Cancel.",
+  "expected": "Order Effective After · Accrual · Reset · Carry Forward · Opening Balance · Prorate Accrual · Deductible Holidays. Defaults: Count 0, Unit \"Select\", Status \"Select\"; Accrual ticked + disabled, Yearly, Day / Month placeholders, No.of Leaves 0, \"in\" Accrual Status Current Accrual; Reset ticked + disabled, Yearly ticked; Carry Forward* shows \"Carry Forward\", Count 0, Percentage, Max Limit 0; Opening Balance ticked + disabled, Max Balance 0; Prorate Accrual and Deductible Holidays unticked; ⓘ on each section.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

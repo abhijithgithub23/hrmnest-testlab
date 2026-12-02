@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-037",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2-M1 Leave Ledger criteria",
+  "scenario": "Employee search by full name",
+  "preconditions": "The Run-as employee exists\nData: Read-only\nServers: US3",
+  "steps": "1. Type the Run-as employee's first name.\n2. Clear; type the Run-as employee's full name (first and last name, with a space).",
+  "expected": "First name lists them. Full name with a space: intended lists them; currently no options (OI-216): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

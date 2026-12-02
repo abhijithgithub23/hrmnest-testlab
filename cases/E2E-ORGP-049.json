@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-049",
+  "module": "Organization › Attendance Policy",
+  "feature": "ORG-P-11 Attendance Policy",
+  "scenario": "Status Inactive → Enabled on effective date",
+  "preconditions": "Policy saved today with Effective from tomorrow\nData: needs yes: attendance policy on shared branch (use QA Auto branch)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Note Status today.\n2. Re-check the next day after 12 AM.",
+  "expected": "Today \"Inactive\"; from the effective date \"Enabled\" (flip timing to record — OI-161)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-attendance-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-128",
+  "module": "Employee Profile",
+  "feature": "EMP-P-05 View Employee Profile",
+  "scenario": "View page read-only across all tabs",
+  "preconditions": "QA Auto employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the card.\n2. Click each tab; try typing / selecting.\n3. Look for Notes / QR",
+  "expected": "Title View Employee Profile; route …/viewemployee/{id}; tabs as Edit; every field disabled; values equal the record; Notes / QR presence recorded (OI-487)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-view-complete-profile.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

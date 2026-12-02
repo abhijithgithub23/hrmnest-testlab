@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-016",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Accrual timing (One Time)",
+  "scenario": "One Time date already past when the policy reaches long-serving staff: full credit",
+  "preconditions": "The weekly hours leave type (contract weeks 5.6, One Time on a past date C, valid from a date V just before C, Effective after 0 days, the UK branch) saved before the run. The Hours-policy employee (DOJ long before V, contract 10) and the Run-as employee (contract 48).\nData: the weekly hours leave type; the Hours-policy employee 5.6 × 10 = 56 h; the Run-as employee 5.6 × 48 = 268.8 h. Read only.",
+  "steps": "1. Sign in as Admin\n2. Open /app/leave/leavebalance\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 3 seconds\n6. Search for \"{data:Hours-policy employee}\" in the \"Employee\" field and choose it\n7. Wait 5 seconds\n8. Check that the \"Total Leave\" of the row with \"{data:Hours leave type (weekly)} (hours)\" shows \"{data:Hours-policy employee balance}\"\n9. Open /app/leave/leavebalance\n10. Wait 8 seconds\n11. Click the \"Switch to Admin View\" button\n12. Wait 3 seconds\n13. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n14. Wait 5 seconds\n15. Check that the \"Total Leave\" of the row with \"{data:Hours leave type (weekly)} (hours)\" shows \"{data:Run-as employee weekly-hours balance}\"",
+  "expected": "1. One Time on C; valid from V; 5.6 weeks.\n2. E12: eff (DOJ + 0) is before C, the credit day falls inside the validity window and has passed, so the full credit is given on assignment: the Hours-policy employee 56 h, the Run-as employee 268.8 h (Applied 0).\nA One Time date already past at assignment credits in full (56 h / 268.8 h).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

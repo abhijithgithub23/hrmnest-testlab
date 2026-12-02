@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-064",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W1 Basic Information",
+  "scenario": "Duplicate name / code on Basic Information",
+  "preconditions": "\"Sick Leave\" exists\nData: needs yes: may create types\nServers: US3",
+  "steps": "1. Leave Name \"SICK LEAVE\", new code; complete and Submit.\n2. New name, Leave Code = an existing code in other case; Submit.",
+  "expected": "\"A leave type with this name already exists.\" / \"A leave type with this code already exists.\" shown on Basic Information; nothing created (OI-223).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

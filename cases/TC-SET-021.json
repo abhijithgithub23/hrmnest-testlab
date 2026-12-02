@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-021",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "Restore the org shift settings to the recorded values",
+  "preconditions": "Restore point recorded at the start (Cleanup_and_Followups §B / A1 #16, #24): all OFF, grace 240, early 120.\nData: Target: Night OFF, Block early OFF, Auto OFF, grace 240, early 120.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n5. Wait 1 seconds\n6. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n7. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n8. Untick the \"Enable night shifts\" box\n9. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Untick the \"Check out automatically at shift end\" box\n11. Wait 1 seconds\n12. Check that \"Check-out grace after shift end (minutes)\" is not visible\n13. Check that \"Early check-in before shift start (minutes)\" is not visible\n14. Click the \"Update\" button\n15. Check that \"Successfully updated\" is visible\n16. Wait 3 seconds\n17. Open /app/organization/generalinfo\n18. Wait 8 seconds\n19. Check that the \"Enable night shifts\" box is unticked\n20. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n21. Check that the \"Check out automatically at shift end\" box is unticked\n22. Check that \"Check-out grace after shift end (minutes)\" is not visible\n23. Check that \"Early check-in before shift start (minutes)\" is not visible\n24. Tick the \"Check out automatically at shift end\" box\n25. Wait 1 seconds\n26. Check that the \"Check-out grace after shift end (minutes)\" field shows \"{data:Org check-out grace minutes}\"\n27. Check that the \"Early check-in before shift start (minutes)\" field shows \"{data:Org early check-in minutes}\"\n28. Untick the \"Check out automatically at shift end\" box\n29. Check that the loaded \"organization?name\" data contains \"\"overnight_shift_feature\":false\"\n30. Check that the loaded \"organization?name\" data contains \"\"block_early_checkin\":false\"\n31. Check that the loaded \"organization?name\" data contains \"\"auto_checkout\":false\"",
+  "expected": "1. Differences listed.\n2. Fields hidden after the last untick.\n3. “Successfully updated”.\n4. All three OFF; API matches the restore point.\nGeneral Info matches the restore point.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 08:47:34"
+}

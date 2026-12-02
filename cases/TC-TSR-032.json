@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-032",
+  "module": "Timesheets and attendance reports",
+  "feature": "Timesheet approval",
+  "scenario": "Submit moves the timesheet to Pending Admin Approval",
+  "preconditions": "TC-TSR-031 draft exists.\nData: the PST employee, week W, 01:30.",
+  "steps": "1. Employee: open the draft for week W; click Submit.\n2. Read the list row.",
+  "expected": "1. Submit accepted (success toast).\n2. Status “Pending Admin Approval”; Weekly Hours 01:30.\nThe timesheet is Pending Admin Approval with 01:30.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "It submits the 01:30 draft made in TC-TSR-031, which the steps cannot create: the \"+ Timesheet\" form's per-day hour boxes and task picker are not on the new map.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

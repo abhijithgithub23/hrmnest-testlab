@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAT-018",
+  "module": "Regression – attendance",
+  "feature": "Leave and check-in",
+  "scenario": "Approved full-day leave disables Check In all branch day (Fixed, fixed-offset branch)",
+  "preconditions": "G-1. the 3-day leave type exists for the PST branch (TC-RLV-003); the PST employee's balance B read first. No other leave on the date.\nData: the PST employee (Fixed, the PST branch UTC−08:00). Leave the 3-day leave type, Full Day, on a working day L. Read A: 23:30 IST L = 10:00 branch L (UTC 18:00 L). Read B: 12:00 IST L+1 = 22:30 branch L (UTC 06:30 L+1). Example B = 2.5 after TC-RAT-019.",
+  "steps": "1. As admin: Leave › Apply Leave, on behalf of the PST employee, the 3-day leave type, Full Day, L; submit.\n2. Leave › Leave Status › Admin View: approve it.\n3. Leave › Leave Balance for the PST employee.\n4. Read A: the PST employee opens Attendance › Check-In; read the button (do not click).\n5. Read B: reload Check-In; read the button (do not click).\n6. Keep the leave approved through the close (TC-RAP-027); TC-RLV-030 cancels it.",
+  "expected": "1. 'Leave submitted'; Number of Leaves 1.\n2. 'Leaves Approved Successfully'.\n3. The 3-day leave type: Applied +1, Balance B − 1 (e.g. 2.5 − 1 = 1.5).\n4. Check In disabled (no reason text, a known 3.7.14 UX gap).\n5. Check In still disabled (branch date is still L). Enabled = the leave check used the UTC date (L+1): record and compare with MON-0039.\n6. Leave stays Approved.\nCheck In disabled for the whole branch day of an approved full-day leave.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: Read B needs the PST branch's fixed −08:00 late in its day while the UTC date is already L+1 (MON-0039). The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours. It also keeps the approved leave for the manual TC-RLV-030 chain.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

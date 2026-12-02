@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-WK-006",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Weekend nth occurrence",
+  "scenario": "Second-Saturday policy",
+  "preconditions": "Admin\nData: Type Second, Day Saturday",
+  "steps": "1. Create\n2. assign\n3. observe 2nd vs 1st Saturday labels after they pass",
+  "expected": "Only the 2nd Saturday reads 'Weekend'",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

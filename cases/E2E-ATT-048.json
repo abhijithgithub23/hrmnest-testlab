@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-048",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Attendance Status not available to Employee",
+  "preconditions": "Employee login\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Check menu.\n2. Open /app/attendance/status.",
+  "expected": "Not in menu; direct URL refused or no data (OI-638).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

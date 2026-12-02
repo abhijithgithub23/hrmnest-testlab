@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-023",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Single-day allocation; edit end date and spots",
+  "preconditions": "Data: QA writes\nSource: CL §6.1 #14 (N95)",
+  "steps": "1. Allocate one day\n2. Edit an allocation's end date and spots\n3. Reload",
+  "expected": "Single day shown alone; edits persist on calendar",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

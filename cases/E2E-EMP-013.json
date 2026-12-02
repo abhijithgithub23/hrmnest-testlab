@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-013",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Employee role has no Employee Profile menu",
+  "preconditions": "QA Auto employee (Employee role) test login\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Sign in as the employee.\n2. Read the sidebar.\n3. Type /app/employeeprofile/activeemployee in the address bar",
+  "expected": "No Employee Profile group and no Complete Profile item; direct route is refused or shows no data (record result)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

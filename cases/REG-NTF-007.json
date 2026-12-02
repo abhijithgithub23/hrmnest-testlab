@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-NTF-007",
+  "module": "Notifications",
+  "feature": "Notifications / Announcements",
+  "scenario": "Timesheet submit/approve notifications",
+  "preconditions": "Data: QA writes; emp login\nSource: Proposed P-NTF-05",
+  "steps": "1. Employee submits\n2. Admin approves",
+  "expected": "Approver notified on submit; employee on approve",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/21-notifications.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

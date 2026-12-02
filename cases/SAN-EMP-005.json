@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-005",
+  "module": "Employee Profile",
+  "feature": "Add - validation",
+  "scenario": "Required fields block save",
+  "preconditions": "Admin\nData: Blank",
+  "steps": "1. Click Add with blanks",
+  "expected": "Job Type, Title, First/Last/Full Name, Work Email, Branch, Designation, Department, Date of Join, Confirmation Date, Roles, Supervisor (or Not Applicable), Working hour, Work Permit flagged",
+  "priority": "P1",
+  "test_type": "Validation",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

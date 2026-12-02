@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-088",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Carry-forward values accepted at the limits",
+  "preconditions": "Period form\nData: Read-only\nServers: US3",
+  "steps": "1. Count 0; Save.\n2. Count 150 (Percentage); Save.\n3. Overall Limited To 3 with Max Limit 5; Save.",
+  "expected": "All accepted without a message: 0 not flagged; 150 % accepted (carried amount later capped at unused leave and Max Limit); Overall lower than Max allowed (lower limit applies).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

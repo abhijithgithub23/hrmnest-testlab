@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-073",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-M1 Auto-Generate Employee ID",
+  "scenario": "Proposal follows the series, never an existing ID",
+  "preconditions": "Job Type series \"FT\"; IDs already issued\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Choose the Job Type.\n2. Compare proposal with issued IDs",
+  "expected": "Intended: code + 1 per employee, never an ID already held. Currently Production proposed \"-EMP005-\" and US13 proposed a held ID \"022\" (E2-E-04, OI-468) — record; gaps in numbering (OI-469) recorded",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-id-masters.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

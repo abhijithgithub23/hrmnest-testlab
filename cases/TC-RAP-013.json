@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-013",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Strict thresholds (roster)",
+  "scenario": "Strict half band for a Variable employee measured against the rostered shift",
+  "preconditions": "G-1. The IST attendance policy Enabled (Strict 100 / 50). Allocate the IST morning shift to the Variable employee on D (Shifts › Allocation; only this shift that day). No other punches on D.\nData: the Variable employee, the IST branch (+05:30). D = a future working day, the IST morning shift 09:00–11:00, break 0 → 7200 s; Full 7200 s, Half 3600 s. Self punch 09:00–10:30 IST = 5400 s. Close 00:00 IST D+1.",
+  "steps": "1. Sign in as \"{data:Variable employee}\"\n2. Open /app/attendance/checkin\n3. Wait 8 seconds\n4. Check that \"No attendance records found for today\" is visible\n5. Allocate the \"{data:IST evening shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n6. Check that the last message contains \"Allocation Added Successfully\"\n7. Check that the last message does not contain \"Fixed working hours\"\n8. Set the \"{data:IST branch}\" branch time to \"17:45\"\n9. Sign in as \"{data:Variable employee}\"\n10. Wait until the \"{data:IST branch}\" branch time is \"18:00\"\n11. Sign in as \"{data:Variable employee}\"\n12. Open /app/attendance/checkin\n13. Wait 8 seconds\n14. Click the \"Check In\" button\n15. Check that \"You have successfully checked in\" is visible\n16. Wait until the \"{data:IST branch}\" branch time is \"19:30\"\n17. Sign in as \"{data:Variable employee}\"\n18. Open /app/attendance/checkin\n19. Wait 8 seconds\n20. Click the \"Check Out\" button\n21. Check that \"You have successfully checked out\" is visible\n22. Set the \"{data:IST branch}\" branch time to \"23:40\"\n23. Wait until the \"{data:IST branch}\" branch time is \"00:10\"\n24. Wait 3 minutes\n25. Sign in as Admin\n26. Open /app/attendance/status\n27. Wait 8 seconds\n28. Pick the date \"{today}\" in the \"From\" field\n29. Pick the date \"{today}\" in the \"To\" field\n30. Click the \"Select\" text\n31. Click the \"{data:Variable employee}\" option\n32. Click the \"Filter\" button\n33. Wait 5 seconds\n34. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"hours\" as \"hours\"\n35. Check that \"{hours}\" is at least \"3600\"\n36. Check that \"{hours}\" is less than \"7200\"\n37. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"shift_time\" as \"schedule used (2 h evening shift expected)\"\n38. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"policy_result\" as \"policy_result (Variable)\"\n39. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"shortfall_time\" as \"shortfall_time (Variable)\"\n40. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"attendance_shortfall\" as \"attendance_shortfall (Variable)\"\n41. Record the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"attendance_policy\" as \"policy in force (Variable)\"\n42. Sign in as Admin\n43. Open /app/leave/leavestatus\n44. Wait 8 seconds\n45. Click the \"Switch to Admin View\" button\n46. Wait 3 seconds\n47. Show the \"Unapproved\" leaves in Leave Status\n48. Wait 3 seconds\n49. Enter \"{data:Variable employee}\" in the \"Search by Name\" field\n50. Press Enter\n51. Wait 5 seconds\n52. Check that \"{today:text}\" is visible\n53. Check that \"No of Leaves\" of the row with \"{today:text}\" shows \"0.5\"",
+  "expected": "1. 'Allocation Added Successfully' (no Fixed-staff warning).\n2. Session 01:30:00.\n3. hours 5400; 5400 < 7200 and ≥ 3600 → half_day_present; shortfall 7200 − 5400 = 1800 s. If the close used another schedule, record which (CL-08 for breaks).\n4. One 0.5-day Unapproved leave for D.\nRostered day judged against the 2 h shift: half day, shortfall 1800 s.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-AT-013",
+  "module": "Attendance",
+  "feature": "Engine",
+  "scenario": "Next-day classification visible on Leave side",
+  "preconditions": "Policy branch; punches yesterday\nData: -",
+  "steps": "1. Leave > Admin > Unapproved for yesterday",
+  "expected": "Half/Absent/no-punch days listed with policy_result; Full days absent",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

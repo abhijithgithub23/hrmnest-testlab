@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-006",
+  "module": "ATS",
+  "feature": "ATS-P-01-T3 Expired",
+  "scenario": "Expire a job by hand",
+  "preconditions": "QA Auto job in Paused\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Row Status = Expired.\n2. Open Expired.\n3. Check Applying For.",
+  "expected": "\"Status Updated Successfully\". The job is listed under Expired only and is not offered in Applying For.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-035",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – leave day",
+  "scenario": "Cancel the leave after generation, then re-generate the day",
+  "preconditions": "TC-SHR-032, TC-SHR-033 and TC-SHR-034 done. Leave of the IST days leave type on V+3 approved. Run before V.\nData: the Variable employee; the IST days leave type balance 5 / 1 / 4. Re-generate Pattern QA IST rota V to V+6. The morning shift on V+3 09:00 follows the night shift on V+2 ending 01:00: gap 8 h.",
+  "steps": "1. Leave › Leave Status › Admin View: open the V+3 leave › Cancel › confirm.\n2. Read Leave Balance and the Shift Calendar for V+3.\n3. Generate Rota; Pattern QA IST rota; V to V+6; Preview.\n4. Click Generate; read the toast.\n5. Shift Calendar and Allocation list for V+3.",
+  "expected": "1. 'Leave Cancelled Successfully'; row Cancelled.\n2. The IST days leave type = 5 / 0 / 5. V+3 still has no shift for the Variable employee (not restored: MON-0044, CL-21).\n3. V+3 morning shift now in To add; V, V+1, V+2, V+4 'Already has a shift'. 'To add: 1, Skipped: 4, Over spots: 0' (morning shift V+3: the Fixed employee 1 + the Variable employee 1 = 2 of 2; 1 of 2 if TC-SHR-056 already removed the Fixed employee's V+3 shift).\n4. '1 shift added to the roster' (record the exact wording; us3 had a '1 employees' grammar bug).\n5. V+3 the IST morning shift 09:00 AM – 11:00 AM for the Variable employee again.\nAfter a leave cancel, re-generation adds back only the freed day (To add 1).",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or totals; it depends on the 30-Nov to 6-Dec rota built before 30-Nov, and the toast wording is \"record\".",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

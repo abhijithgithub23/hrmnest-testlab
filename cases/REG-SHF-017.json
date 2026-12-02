@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-017",
+  "module": "Shifts",
+  "feature": "Shifts",
+  "scenario": "Employee claim and overlap refusal",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 Shifts / §6.1 #14 (N66)",
+  "steps": "1. Employee claims an open slot\n2. Then claims an overlapping slot",
+  "expected": "First claim succeeds; overlap refused with an error",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

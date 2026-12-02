@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SET-009",
+  "module": "Settings (Integration, Time Machine)",
+  "feature": "SET-P-02 Time Machine",
+  "scenario": "Stopping travel keeps posted credits and applications",
+  "preconditions": "Travel active; the Run-as employee applied a \"QA Auto\" leave during travel\nData: needs yes: Time Machine\nServers: US3",
+  "steps": "1. With switch OFF click Click to Time Travel.\n2. Read Leave Balance and the QA leave.",
+  "expected": "SET-MSG-002; credits remain (SET-BR-003, DEP-266); leave stays on its travelled-to dates (LEV-BR-594).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-settings.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

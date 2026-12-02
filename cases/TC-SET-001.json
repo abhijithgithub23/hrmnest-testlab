@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-001",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "The three new shift switches default to OFF (old behaviour kept)",
+  "preconditions": "Backend :236 live. Switches OFF (current). For the minute defaults: a tenant whose shift settings were never saved (your organisation saved 240 / 120 in an earlier run; a second organisation saved 10 / 10) – tester to name one, or read the minutes as saved values.\nData: your organisation, the Admin. Expected minute values shown when a box is ticked: grace 240, early 120.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Company Name\" is visible\n5. Check that \"Something went wrong\" is not visible\n6. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n7. Check that \"allow check-in earlier than the early check-in window before a shift\" is visible\n8. Check that \"Check out automatically at shift end after the grace period (marked for HR)\" is visible\n9. Check that the \"Enable night shifts (count an overnight shift on its start date)\" switch is off\n10. Check that the \"allow check-in earlier than the early check-in window before a shift\" switch is off\n11. Check that the \"Check out automatically at shift end after the grace period (marked for HR)\" switch is off",
+  "expected": "1. The General Information form loads with no error (SMK-02).\n2. All three boxes unticked.\n3. Both minute fields hidden while all three boxes are unticked.\n4. The three switch fields are false or absent (= old behaviour). Minutes: absent / default on a never-saved tenant; grace 240 and early 120 on your organisation (saved values).\nAll three switches are OFF and nothing changes the old check-in behaviour.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

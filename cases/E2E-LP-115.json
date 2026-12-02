@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-115",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Enable File Upload requires an attachment",
+  "preconditions": "\"QA Auto LP-115\" File Upload ticked; a QA test file\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Apply 1 day without a file.\n2. Apply 1 day with the file.\n3. Apply 4 days without a file.",
+  "expected": "Without file always refused (any length; currently only above a threshold, OI-270); with file accepted.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

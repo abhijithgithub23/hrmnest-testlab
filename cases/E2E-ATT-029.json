@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-029",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Rows sorted by Employee ID; sortable headers",
+  "preconditions": "≥ 11 employees; someone checked in\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open the page.\n2. Check default order.\n3. Click Employee ID header twice.\n4. Click Employee Name header twice.",
+  "expected": "Default order by Employee ID (intended; currently a checked-in employee can appear on the last page, E2-ATT-01). Header clicks sort asc/desc.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

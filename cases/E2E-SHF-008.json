@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-008",
+  "module": "Organization › Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Changing shift time does not change already-allocated days",
+  "preconditions": "QA shift allocated for future days\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Edit the shift time 09:00→10:00 (ORG-P-08).\n2. Check the calendar for allocated days.",
+  "expected": "Already allocated days keep the old time (intended, OI-668) — record.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

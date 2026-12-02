@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-PRM-007",
+  "module": "Permissions and roles (HR / Admin / Supervisor / Employee)",
+  "feature": "Employee: own hours leave",
+  "scenario": "Employee sees and applies own hours leave (no admin view)",
+  "preconditions": "The Run-as employee (tester OK) logged in; a future working day (W) still rostered with a 09:00–17:00 day shift; the weekly hours leave type 268.8 h (5.6 × 48). Preview only.\nData: the weekly hours leave type, W, Hours empty: 8 h; Remaining 268.8 − 8 = 260.8.",
+  "steps": "1. Sign in as Employee\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Check that \"Switch to Admin View\" is not visible\n5. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n6. Wait 3 seconds\n7. Check that \"Available Leave (hours)\" is visible\n8. Open /app/leave/leavestatus\n9. Wait 8 seconds\n10. Check that \"Switch to Admin View\" is not visible\n11. Check that \"{data:Variable employee}\" is not visible\n12. Open /app/leave/leavebalance\n13. Wait 8 seconds\n14. Check that \"Switch to Admin View\" is not visible\n15. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible",
+  "expected": "1. No admin toggle.\n2. “Available Leave (hours)” 268.8 (if nothing charged); Number of Leaves 8.00; Remaining 260.8.\n3. Own rows only; hours amounts with “h”.\n4. Own balances only; “the weekly hours leave type (hours)”.\nOwn hours leave works; no admin view and no other employees' data.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

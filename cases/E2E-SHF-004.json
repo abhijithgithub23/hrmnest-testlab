@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-004",
+  "module": "Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Disabled shift disappears from allocation everywhere except existing allocations",
+  "preconditions": "QA shift with one allocation; it is the only QA shift\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Disable the QA shift.\n2. Allocate → Shift list.\n3. Auto Allocate.\n4. Employee Shift Preferences → Preferred Shifts.\n5. Shift Calendar filter By Shift.\n6. Shift Calendar cells and Assign Shift panel.\n7. Organization › Shifts list.\n8. Re-enable.",
+  "expected": "Steps 2–5: shift absent (\"No data\" if none left). Step 6: existing allocations still shown; Assign Shift should not offer it (currently offered, OI-673) — record. Step 7: still listed.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

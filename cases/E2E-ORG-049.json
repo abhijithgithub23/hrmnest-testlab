@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-049",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "ORG-P-04 Job Types",
+  "scenario": "Add a job type and see it on Add Employee and Leave Policy",
+  "preconditions": "QA Auto organisation\nData: QA writes\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Add Job Type \"QA Auto JT A\", Description \"QA Auto\", Prefix QA, Format 001, Suffix X, Remote off.\n2. Click Add.\n3. Open Add Employee › Job Type and Leave Policy › Applicable to.",
+  "expected": "Toast \"Success — Job Type Added Successfully\"; drawer closes; row with Code QA-001-X, No Of Employees 0; job type offered in both pickers.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-job-type.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-002",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09 Leave Policy",
+  "scenario": "Leave Ledger button opens the ledger criteria",
+  "preconditions": "US3; Admin\nData: Read-only\nServers: US3",
+  "steps": "1. Select Leave Ledger.\n2. Check the dialog.\n3. Close it.",
+  "expected": "Leave Ledger criteria dialog (Leave Type*, Employee*, Start Date, End Date, Generate Ledger) opens; closing returns to the list unchanged. On US13 the button is absent (record as environment difference, not a defect).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

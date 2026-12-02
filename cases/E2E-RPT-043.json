@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-043",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Workforce Availability reconciles",
+  "preconditions": "Same leave D\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. ↗ Workforce Availability.\n2. From/To spanning D.\n3. Filter, clear.",
+  "expected": "Staff Name column + one column per date; the Run-as employee shows Leave on D and Available otherwise; weekend days shown Available (record — OI-404); date header in Western digits (currently Arabic-Indic — OI-424)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

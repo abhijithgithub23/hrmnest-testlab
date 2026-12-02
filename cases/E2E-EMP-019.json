@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-019",
+  "module": "Billing",
+  "feature": "EMP-P-01-T2 Notice Period",
+  "scenario": "Billing licence count includes notice-period employees",
+  "preconditions": "Enabled E, notice-period P, disabled D known\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Billing seats / licences.\n2. Compare count",
+  "expected": "Licences counted = enabled + notice period (E + P); disabled not counted (record)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

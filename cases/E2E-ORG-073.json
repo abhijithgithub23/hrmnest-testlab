@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-073",
+  "module": "Organization › Working hours",
+  "feature": "ORG-P-07 Working Hours",
+  "scenario": "Equal start and end times refused",
+  "preconditions": "Add Working Hour open\nData: Read-only (nothing saved)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Name \"QA Auto WH Equal\", Start 09:00 am, End 09:00 am.\n2. Submit.",
+  "expected": "Toast \"Error — Start time cannot exceed End time\" (about 0.1 s, no request), modal stays open, nothing created (ORG-BR-030). Build 3.10.1 used \"Start time and End time cannot be the same\" — record which appears.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-working-hours.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

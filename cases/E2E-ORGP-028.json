@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-028",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08-M3 Delete Shift",
+  "scenario": "Delete an unallocated QA shift",
+  "preconditions": "QA Auto shift with no allocation\nData: needs yes: delete\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click trash on the row.\n2. Record the confirmation.\n3. Confirm.",
+  "expected": "Confirmation shown (text to record — OI-141); row removed; message recorded; shift no longer offered in Shifts",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

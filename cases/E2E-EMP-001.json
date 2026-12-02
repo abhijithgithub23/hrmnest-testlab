@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-001",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Open Active Employees: header, help text, default tab and view",
+  "preconditions": "Admin signed in; ≥1 enabled employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Sidebar Employee Profile › Active Employee.\n2. Hover the ⓘ beside the title.\n3. Read breadcrumb, tab strip, view mode and route",
+  "expected": "Title Active Employees with ⓘ; tooltip \"Search, filter, and manage all currently active employee profiles\"; breadcrumb Employee › Active Employee; route /app/employeeprofile/activeemployee; Active tab selected; card view (card grid)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-033",
+  "module": "Timesheets",
+  "feature": "TMS-P-03 Timesheets",
+  "scenario": "Status values and list order",
+  "preconditions": "The Run-as employee has rows in several statuses (after TS-045 to TS-049, TS-057)\nData: Read-only\nServers: US13, US3",
+  "steps": "1. As the Run-as employee, read the list after each action in TS-045 to TS-049 and TS-057.",
+  "expected": "Only these statuses appear: \"Pending Submission\", \"Pending Lead Approval\", \"Pending Admin Approval\", \"Approved\", \"Rejected\" (and \"Cancelled\", whose cause is unknown, OI-543). After every save, submit or recall, the updated timesheet moves to the top of the list (TMS-BR-018).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-4-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

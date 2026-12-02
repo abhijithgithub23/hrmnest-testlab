@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-055",
+  "module": "Leave",
+  "feature": "LEV-P-01-M8 Add Attendance Record",
+  "scenario": "Not a Leave validations and Cancel",
+  "preconditions": "As E2E-LV-054\nData: needs yes: branch time-zone move (midnight)\nServers: US13, PROD-SKIP",
+  "steps": "1. Save Attendance with both times empty.\n2. Check-in 06:00 pm, check-out 08:00 am.\n3. Equal times.\n4. 00:01 → 23:59.\n5. Click Cancel.",
+  "expected": "Empty → both fields red, no text, not saved. Check-out ≤ check-in → both red, Total Hours --, not saved (no overnight). 00:01–23:59 → 23h 58m. Cancel returns to the review unchanged",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

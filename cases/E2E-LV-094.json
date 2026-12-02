@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-094",
+  "module": "Leave",
+  "feature": "LEV-P-03 Apply Leave",
+  "scenario": "Allow PR to apply = off",
+  "preconditions": "US3; colleague named the Run-as employee as PR on D; Allow PR to apply off on the QA Auto type\nData: needs yes: leave policy change + second QA employee\nServers: US3, PROD-SKIP",
+  "steps": "1. The Run-as employee applies on D.\n2. Turn Allow PR to apply on; apply again.",
+  "expected": "Refused \"already assigned you as person responsible on the date\" (intended \"You cannot apply for this leave while assigned as Person Responsible.\"); accepted when on",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

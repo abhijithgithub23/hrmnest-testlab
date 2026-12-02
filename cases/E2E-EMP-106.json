@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-106",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T4 Shift Preferences",
+  "scenario": "Contract vs maximum",
+  "preconditions": "—\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Contract 50, Max 40, Submit.\n2. Contract 0, Max 0",
+  "expected": "Red field + tooltip \"Value must be at most 40\" (or \"…less than or equal to 40.\"); nothing sent; boundary 0/0 saved",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

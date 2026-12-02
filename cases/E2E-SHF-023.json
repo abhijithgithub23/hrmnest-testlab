@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-023",
+  "module": "Shifts",
+  "feature": "SHF-P-03 Manual Allocation",
+  "scenario": "Range overlapping an existing allocation of the shift",
+  "preconditions": "E2E-SHF-021 saved\nData: Read-only\nServers: US13, US3",
+  "steps": "1. Allocate same shift with range overlapping by one day.\n2. Filter.",
+  "expected": "No demand row shown (no message) — record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-shifts-allocation.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

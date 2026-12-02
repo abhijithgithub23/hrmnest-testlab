@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-053",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch default working hours",
+  "scenario": "Overnight branch default: success toast and cross-midnight warning together",
+  "preconditions": "The UK branch on London.\nData: Default Working Hours = the UK night working hours (22:00–06:00).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 5 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"QA Night Default {random}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n10. Enter \"QA City\" in the \"City\" field\n11. Enter \"QA State\" in the \"State/Province\" field\n12. Click the \"Add\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Branch Added Successfully\"\n15. Open /app/organization/branches\n16. Wait 5 seconds\n17. Enter \"QA Night Default {random}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 3 seconds\n20. Click the \"QA Night Default {random}\" text\n21. Wait 3 seconds\n22. Choose \"{data:UK night working hours}\" in the \"Default Working Hours\" field\n23. Wait 1 seconds\n24. Check that \"{data:UK night working hours}\" is visible\n25. Click the \"Update\" button\n26. Wait 1 seconds\n27. Check that the last message contains \"Branch Updated Successfully\"\n28. Record the last message as \"messages on save (cross-midnight warning text)\"\n29. Wait 4 seconds\n30. Check that \"Branch Updated Successfully\" is visible\n31. Record the last message as \"messages still shown after 4 seconds\"\n32. Open /app/organization/branches\n33. Wait 5 seconds\n34. Enter \"QA Night Default {random}\" in the \"Search by Name and Press Enter\" field\n35. Press Enter\n36. Wait 3 seconds\n37. Click the \"QA Night Default {random}\" text\n38. Wait 3 seconds\n39. Check that \"{data:UK night working hours}\" is visible\n40. Click the \"Cancel\" button\n41. Wait 2 seconds\n42. Check that the loaded \"branch\" data for \"QA Night Default {random}\" has \"time_zone_name\" \"Europe/London\"\nFinally:\n43. Sign in as Admin\n44. Open /app/organization/branches\n45. Wait 5 seconds\n46. Enter \"QA Night Default {random}\" in the \"Search by Name and Press Enter\" field\n47. Press Enter\n48. Wait 3 seconds\n49. If the name \"QA Night Default {random}\" is visible, click the 2nd icon in the row with \"QA Night Default {random}\"\n50. Wait 2 seconds\n51. If the name \"QA Night Default {random}\" is visible, confirm the dialog\n52. Wait 3 seconds",
+  "expected": "1. Selected.\n2. “Branch Updated Successfully” and the cross-midnight warning (record the exact text).\n3. Both still visible (neither replaced the other).\n4. Default = the UK night working hours; Europe/London kept.\nBoth messages are shown and the default persists.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-TS-010",
+  "module": "Timesheets",
+  "feature": "Timesheets",
+  "scenario": "Daily total 24:00 limit across tasks",
+  "preconditions": "Data: QA writes; emp login\nSource: CL §1 / §6.1 #13 (N120)",
+  "steps": "1. Two tasks summing 24:00 on one day\n2. Then 24:01",
+  "expected": "24:00 accepted; 24:01 refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/17-timesheets.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

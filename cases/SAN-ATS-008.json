@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-ATS-008",
+  "module": "ATS",
+  "feature": "Applicants",
+  "scenario": "Invalid email / duplicate applicant",
+  "preconditions": "Applicant exists\nData: bad email; same email",
+  "steps": "1. Add each",
+  "expected": "Rejected per rule",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

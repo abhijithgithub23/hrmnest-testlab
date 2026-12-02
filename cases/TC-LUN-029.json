@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-029",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Two-shift day",
+  "scenario": "HR marks the two-shift day Unapproved as Not a Leave",
+  "preconditions": "TC-LUN-028 closed with an Unapproved for the Variable employee on its day D.\nData: the Variable employee; day D (TC-LUN-028) Unapproved; balances read first (the IST days leave type, the IST hours leave type, Casual).",
+  "steps": "1. Admin: Leave Status › Admin View › filter Unapproved; open the row for D; click Not a Leave; confirm.\n2. Filter Unapproved again.\n3. Leave Balance for the Variable employee.\n4. Attendance Status and the API for D.",
+  "expected": "1. Success toast (record the text); the row leaves the Unapproved list.\n2. No row for D for the Variable employee.\n3. All balances unchanged.\n4. Row status and hours unchanged from TC-LUN-028 (Not a Leave does not touch attendance); record the final label.\nLeave removed, attendance and balances unchanged.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Ruling needed: Not a Leave on Leave Status › Admin View › Unapproved row opens the attendance form \"Pick a Time\" (check-in) / \"Pick a Time\" (check-out) / \"Save Attendance\" (E2E-LV-054), which saves a worked record; the case gives no times and expects \"attendance unchanged\" — the expectation conflicts with the form. Once the tester gives the times and rules on E2E-LV-054 it can run self-contained (day made by the run as in TC-LUN-028 / TC-LUN-038).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

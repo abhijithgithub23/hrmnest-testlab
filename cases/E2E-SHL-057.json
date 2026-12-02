@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-057",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-08 View Profile",
+  "scenario": "Contract hours above the maximum",
+  "preconditions": "As SHL-056; General Info contract hours noted\nData: Read-only (not saved)\nServers: US3, US13",
+  "steps": "1. Enter a value above the allowed maximum in Contract hours, then in Maximum contract hours.\n2. Do not save; discard.",
+  "expected": "Inline \"Value must be at most <n>\" for each (SYS-VR-007); record whether <n> equals General Info contract hours (CFG-011, Unverified).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

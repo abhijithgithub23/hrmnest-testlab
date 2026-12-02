@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-026",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Back-dated / before-DOJ termination is refused (VX-08, X2-HELD-04)",
+  "preconditions": "Data: QA writes\nServers: US13, US3\nSource: VX-08, X2-HELD-04\nStatus when written: On hold",
+  "steps": "1. Terminate QA employee with a past date, then a date before DOJ",
+  "expected": "Refused (LV-EMP-01 / N219)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

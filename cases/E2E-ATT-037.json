@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-037",
+  "module": "Attendance",
+  "feature": "ATT-P-03 Attendance Status",
+  "scenario": "Filter one employee via the Employee dropdown",
+  "preconditions": "Past data exists\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Employee dropdown; compare with active employees (incl. on-notice and Owner).\n2. Select the Run-as employee.\n3. Filter.",
+  "expected": "Dropdown lists all active employees including on-notice (record; US13 3.7.14 missed an on-notice employee, OI-625). Only their rows shown.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-059",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "C1 module rules and workflows",
+  "scenario": "WF-06 daily sign-in, work and sign-out",
+  "preconditions": "QA admin\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Log in → Dashboard.\n2. Open three modules via the sidebar.\n3. Open the bell.\n4. Log out; type a module address.",
+  "expected": "Dashboard first; each page opens; bell panel opens; after Log out the Login page is shown for the module address.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-patterns.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-028",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Shift definitions",
+  "scenario": "Spots 0, negative, and a shift with no spots",
+  "preconditions": "None.\nData: 'QA Spot Test' 10:00–11:00, the IST branch; spot values 0, −1; then no spot rows.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QSP{random}\" in the \"Shift Code\" field\n7. Enter \"QA Spot Test {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"0\" spot on \"Monday\"\n15. Check that the \"Spots\" field shows \"0\"\n16. Enter \"-1\" in the \"Spots\" field\n17. Wait 1 seconds\n18. Record the \"Spots\" field as \"spots box after typing -1\"\n19. Click the \"Add\" button\n20. Wait 3 seconds\n21. Check that the last message does not contain \"Success\"\n22. Check that \"Add Shift\" is visible\n23. Press Escape\n24. Wait 2 seconds\n25. Click the \"Create Shift\" button\n26. Wait 2 seconds\n27. Enter \"QSN{random}\" in the \"Shift Code\" field\n28. Enter \"QA Spot None {random}\" in the \"Shift Name\" field\n29. Pick the date \"{today}\" in the \"Start Date\" field\n30. Pick the date \"{today+1}\" in the \"End Date\" field\n31. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n32. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n33. Choose \"{data:IST branch}\" in the \"Branch\" field\n34. Choose \"Paid\" in the \"Select Compensation\" field\n35. Click the \"Add\" button\n36. Wait 2 seconds\n37. Check that \"Enter at least one valid spot\" is visible\n38. Check that the last message does not contain \"Success\"\n39. Press Escape\n40. Wait 2 seconds\n41. Enter \"QA Spot\" in the \"Search by Name and Press Enter\" field\n42. Press Enter\n43. Wait 3 seconds\n44. Check that \"QA Spot Test {random}\" is not visible\n45. Check that \"QA Spot None {random}\" is not visible",
+  "expected": "1. 0 accepted (min 0).\n2. −1 refused or reset to 0.\n3. Refused: 'Enter at least one valid spot'.\nNegative spots impossible; a shift needs at least one valid spot.",
+  "priority": "P2",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

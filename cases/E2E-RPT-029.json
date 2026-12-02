@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-029",
+  "module": "Reports",
+  "feature": "RPT-P-03-T2 Monthly Attendance",
+  "scenario": "Month filter (US13)",
+  "preconditions": "US13 build showing the month selector\nData: Read-only\nServers: US13",
+  "steps": "1. Open month selector, choose October 2026.\n2. Look for an employee filter.",
+  "expected": "Figures switch to October and match October records; no employee filter",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

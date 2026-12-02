@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-121",
+  "module": "Reports",
+  "feature": "LEV-P-05 Leave Report",
+  "scenario": "Tile counts vs Leave Status",
+  "preconditions": "Known counts of pending and approved this year\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read Total Leaves Taken and Pending Approvals.\n2. Compare with Leave Status filters.\n3. Change the year filter.",
+  "expected": "Pending Approvals = Pending applications (3.9.4 showed 0 vs 5). Total Leaves Taken: 3.9.4 counted pending and future days and ignored the year (20 = 4 + 16) — record and compare (Unclear, OI-402)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

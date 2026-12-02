@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-SHF-033",
+  "module": "Shifts",
+  "feature": "Shifts › Defect / finding retests",
+  "scenario": "Disabled shift still offered as Open Shift (D-46)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-46, X2-HELD-11 (story 9774)\nStatus when written: Ready / awaiting rule",
+  "steps": "1. Disable a QA shift\n2. Open Shift Calendar",
+  "expected": "Not offered",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/06-shift.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

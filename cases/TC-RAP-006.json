@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RAP-006",
+  "module": "Regression – attendance policy and shortfall leave",
+  "feature": "Policy set-up",
+  "scenario": "Invalid thresholds are not saved",
+  "preconditions": "Admin.\nData: 'QA Reg AP probe 2': Full 40 / Half 60; Full 101; Half −1.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/attendancepolicy\n3. Wait 8 seconds\n4. Click the \"Add Attendance Policy\" button\n5. Wait 2 seconds\n6. Enter \"QA Reg AP probe 2\" in the \"Enter Policy Name\" field\n7. Enter \"40\" in the \"Full- Day Threshold\" field\n8. Enter \"60\" in the \"Half- Day Threshold\" field\n9. Click the \"Next\" button\n10. Wait 2 seconds\n11. Check that the last message contains \"Full Day Threshold must be greater than Half Day Threshold\"\n12. Check that \"Save Policy\" is not visible\n13. Enter \"101\" in the \"Full- Day Threshold\" field\n14. Enter \"50\" in the \"Half- Day Threshold\" field\n15. Click the \"Next\" button\n16. Wait 2 seconds\n17. Check that the last message contains \"between 1 and 100\"\n18. Check that \"Save Policy\" is not visible\n19. Enter \"100\" in the \"Full- Day Threshold\" field\n20. Enter \"-1\" in the \"Half- Day Threshold\" field\n21. Click the \"Next\" button\n22. Wait 2 seconds\n23. Check that \"Save Policy\" is not visible\nFinally:\n24. Click the \"Cancel\" button\n25. Wait 2 seconds\n26. Check that \"QA Reg AP probe 2\" is not visible",
+  "expected": "1. Refused with a message; nothing saved.\n2. Refused with a message.\n3. Refused with a message.\n4. Nothing saved (G-15, KD-02; 3.7.14 'Pass with notes').\nEvery invalid threshold is refused.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-01 11:03:07"
+}

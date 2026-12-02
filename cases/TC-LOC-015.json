@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LOC-015",
+  "module": "Localisation and time display",
+  "feature": "Check-In widget clock",
+  "scenario": "Widget date header when the branch day differs from the browser day (the PST branch)",
+  "preconditions": "Employee browser in IST. The PST employee (the PST branch −08:00, the PST day working hours 22:30–23:15).\nData: Branch day D 22:32 PST = D+1 12:02 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Sign in as \"{data:PST employee}\"\n8. Open /app/attendance/checkin\n9. Wait 8 seconds\n10. Check that \"Not Checked In\" is visible\n11. Check that the \"Check In\" button is enabled\n12. Click the \"Check In\" button\n13. Check that \"You have successfully checked in\" is visible\n14. Sign in as Admin\n15. Open /app/attendance/today\n16. Wait 8 seconds\n17. Check that \"{data:PST employee}\" is visible\n18. Check that the row with \"{data:PST employee}\" shows \"GMT-\"\nFinally:\n19. Sign in as \"{data:PST employee}\"\n20. Open /app/attendance/checkin\n21. Wait 8 seconds\n22. Click the \"Check Out\" button\n23. Check that \"You have successfully checked out\" is visible",
+  "expected": "1. Widget shows “Not Checked In” and an enabled Check In button.\n2. H §3 (branch clock): day D (format “Weekday, Month Dth”). Record if it shows D+1 (browser date); ruling MON-0028.\n3. Branch clock “10:32 PM GMT-8”; record if it shows “12:02 PM”.\n4. Branch day D, “10:32 PM GMT-8”; compare with the widget.\nWidget date and time match the branch day and clock that HR sees.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LOC_PRM.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

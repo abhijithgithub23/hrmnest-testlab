@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-DSH-018",
+  "module": "Dashboard",
+  "feature": "DSH-P-01-M1 Holidays",
+  "scenario": "Holidays modal calendar",
+  "preconditions": "Branch with this month's holidays (incl. one on the 1st if available)\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. ↗ on Holidays This Month.\n2. Read title and grid.\n3. Close.",
+  "expected": "Title \"Holidays\"; Sun–Sat month grid of the current month; each holiday name on its own date (a holiday on the 1st must sit on the 1st — OI-038).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-dashboard.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

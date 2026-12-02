@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-057",
+  "module": "Attendance",
+  "feature": "Attendance › Defect / finding retests",
+  "scenario": "Upload of ≥ ~2,400 rows completes or shows a limit message (VX-01)",
+  "preconditions": "Data: needs yes: bulk upload\nServers: US13\nSource: VX-01\nStatus when written: On hold",
+  "steps": "1. Upload 2,400-row QA file",
+  "expected": "Completes or clear limit message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

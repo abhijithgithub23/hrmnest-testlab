@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-113",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T7 Emergency Contacts",
+  "scenario": "Add an emergency contact",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add Emergency Contact.\n2. Name of Contact* \"QA Auto Contact\", Contact Number* (default +376 → choose India), Relationship* (7 values), Address*.\n3. Save",
+  "expected": "Row (Emergency Contact Name · Contact Number with dial code · Relation · Address); kept after reopen",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

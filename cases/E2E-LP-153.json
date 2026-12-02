@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-153",
+  "module": "Organization › Leave Policy",
+  "feature": "B9.4 Entitlement engine",
+  "scenario": "Carry amount and Max Limit (EX-09)",
+  "preconditions": "With-expiry types\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. 10 unused, 50 %, Max\n2. \n3. 9 unused, Unit 5, Max\n4. \n5. 3 unused, Unit\n6. \n7. Ledger at reset.",
+  "expected": "4 carried / 6 lapse; 5 / 4; 3 / 0 (never more than unused).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-engine-reset.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

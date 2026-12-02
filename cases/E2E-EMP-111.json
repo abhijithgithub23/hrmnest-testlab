@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-111",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T6 Dependents",
+  "scenario": "Add a dependent",
+  "preconditions": "QA Auto employee\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. + Add Dependent.\n2. Open Relationship list.\n3. Dependent Name* \"QA Auto Dep\", Relationship \"Son\", Date of Birth*.\n4. Save",
+  "expected": "Relationship \"Mother\" · \"Father\" · \"Husband\" · \"Wife\" · \"Son\" · \"Daughter\" · \"Others\"; row in table (Name · Relationship · Date of Birth); kept after reopen",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

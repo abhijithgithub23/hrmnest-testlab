@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-049",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Working hours",
+  "scenario": "Working hours ending exactly at 00:00",
+  "preconditions": "None.\nData: “QA WH Midnight” 16:00–00:00 = 00:00 − 16:00 + 24 h = 8 h.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/workinghours\n3. Wait 8 seconds\n4. Click the \"Add Working hour\" button\n5. Wait 2 seconds\n6. Enter \"QA WH Midnight {random}\" in the \"Name\" field\n7. Pick the time \"16:00\" in the 1st \"Pick a Time\" field\n8. Pick the time \"00:00\" in the 2nd \"Pick a Time\" field\n9. Click the \"Submit\" button\n10. Wait 1 seconds\n11. Check that the last message contains \"Working Hour Added Successfully\"\n12. Record the last message as \"messages for a 00:00 end (overnight info?)\"\n13. Wait 5 seconds\n14. Open /app/organization/workinghours\n15. Wait 8 seconds\n16. Enter \"QA WH Midnight {random}\" in the \"Search by Name and Press Enter\" field\n17. Press Enter\n18. Wait 5 seconds\n19. Check that the row with \"QA WH Midnight {random}\" shows \"16:00\"\n20. Check that the row with \"QA WH Midnight {random}\" shows \"00:00\"\n21. Record the row with \"QA WH Midnight {random}\" as \"QA WH Midnight row\"\nFinally:\n22. Sign in as Admin\n23. Open /app/organization/workinghours\n24. Wait 8 seconds\n25. Enter \"QA WH Midnight {random}\" in the \"Search by Name and Press Enter\" field\n26. Press Enter\n27. Wait 5 seconds\n28. Click the 2nd icon in the row with \"QA WH Midnight {random}\"\n29. Wait 2 seconds\n30. Click the \"Yes\" button\n31. Wait 3 seconds",
+  "expected": "1. “Working Hour Added Successfully”; whether the overnight info shows: record; ruling CL-04.\n2. Shown 16:00–00:00; length 8 h wherever derived (not −16 h); record end vs start in the API.\n3. Deleted.\nA 00:00 end is treated as 8 h; record actual; ruling CL-04.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 05:43:54"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-003",
+  "module": "Regression – reports",
+  "feature": "Daily report counts",
+  "scenario": "Daily view: the chart groups add up to the staff count; Logged in = Today's 'Total Checked In'",
+  "preconditions": "G-1. Logged in as the Admin. Note the Active Employees count.\nData: Today, all branches. References from an earlier run: afternoon Logged in 2 + Unavailable 8 = 10; evening Logged in 7 + Unavailable 5 + Off/Holiday 1 = 13. Staff on the PST branch are still on the previous branch date until 13:30 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/dashboard\n3. Wait 8 seconds\n4. Click the \"Switch to Admin View\" button\n5. Wait 8 seconds\n6. Remember the number in the \"Employees\" card as \"staff\"\n7. Open /app/reports/attendancereport/dailyattendance\n8. Wait 8 seconds\n9. Pick the date \"{today}\" in the \"Pick a date\" field\n10. Click the \"Filter\" button\n11. Wait 8 seconds\n12. Check that \"Something went wrong\" is not visible\n13. Calculate \"0\" as \"off\"\n14. Remember the number in the \"Logged in\" card as \"loggedIn\"\n15. Remember the number in the \"Unavailable\" card as \"unavailable\"\n16. If \"Off/Holiday\" is visible, remember the number in the \"Off/Holiday\" card as \"off\"\n17. Calculate \"{loggedIn} + {unavailable} + {off}\" as \"groupSum\"\n18. If \"{groupSum}\" does not equal \"{staff}\", record the row with \"{data:PST employee}\" as \"PST employee Daily row when the sum differs (branch date before 13:30 IST)\"\n19. Open /app/attendance/today\n20. Wait 8 seconds\n21. Remember the number in the \"Total Checked In\" card as \"checkedIn\"\n22. Check that \"{checkedIn}\" equals \"{loggedIn}\"\n23. Check that \"{groupSum}\" equals \"{staff}\"",
+  "expected": "1. Counts shown for Logged in, Unavailable and Off/Holiday (if shown).\n2. Sum calculated, e.g. 7 + 5 + 1 = 13.\n3. 'Total Checked In' = the Daily 'Logged in' count.\n4. Equal. If they differ only because a branch is still on the previous date (the PST branch before 13:30 IST), record it with the branch dates.\nDaily groups add up to the staff count and Logged in equals Today's 'Total Checked In'.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "LP-HDS-12",
+  "module": "Organization › Leave Policy",
+  "feature": "",
+  "scenario": "Leave Status names of similar hours policies are readable",
+  "preconditions": "",
+  "steps": "",
+  "expected": "",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:22:31"
+}

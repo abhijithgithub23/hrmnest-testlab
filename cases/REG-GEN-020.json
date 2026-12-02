@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GEN-020",
+  "module": "Across modules",
+  "feature": "General / Cross-cutting › Defect / finding retests",
+  "scenario": "Menus do not redirect to Complete Profile on a completed tenant (OUR-OBS-A)",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: OUR-OBS-A\nStatus when written: On hold",
+  "steps": "1. Navigate menus on a tenant with completed profile",
+  "expected": "No redirect (may be design until profile saved)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/22-general.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

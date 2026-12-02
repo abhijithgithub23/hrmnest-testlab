@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RCK-013",
+  "module": "Re-checks of open findings",
+  "feature": "Auto check-out (overnight roster)",
+  "scenario": "Re-check MON-0049: auto check-out does not close a rostered Variable overnight session",
+  "preconditions": "Night shifts ON, Auto check-out ON with grace 10, Block early OFF – tester yes (restore after). Allocate the IST night shift to the Variable employee on a day D (no other shift that day).\nData: the Variable employee, D, the IST night shift 23:00–01:00. Check-in 22:45 IST (15 min early, like a check-in seen in a second organisation: 23:28 for 23:45); no check-out. Shift end 01:00 IST D+1; end + grace 01:10; job ≈ 01:11. Pair 22:45 → 01:00 = 8100 s = 02:15. Second organisation: a non-QA employee rostered on a night shift 23:45–00:15 on a past day P (a branch at +12).",
+  "steps": "1. Admin: General Info; confirm Night ON, Auto ON, grace 10, Block early OFF after reload.\n2. Employee: Check In at 22:45 IST on D; keep the page open.\n3. Admin at 01:12 IST on D+1: Attendance › Attendance Status, D to D+1.\n4. attendance_report API for D and D+1.\n5. After the close of D: Leave Status › Admin View › Unapproved.\n6. Read-only, tester's login to the second organisation: attendance_report for that non-QA employee, P and P+1.",
+  "expected": "1. Settings as listed.\n2. “You have successfully checked in”.\n3. “10:45 PM → 01:00 AM · Auto” on D, 02:15.\n4. D: auto_checkout true, out time 01:00 (shift end), 8100 s, missing_punch after the close; D+1: nothing from this session.\n5. One full-day Unapproved leave for D.\n6. That non-QA employee's session closed (auto at 00:15 branch time, or by the day close as missing_punch with an Unapproved leave). Still open with auto_checkout false = MON-0049 confirmed.\nThe rostered overnight session is auto-closed at 01:00 and filed on its start date.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Part 6 reads a non-QA employee's attendance in a second organisation (another tenant, read-only), which the runner cannot do. Parts 1–5 (rostered Variable overnight session auto-closed at 01:00) could run alone with Night ON / Auto ON / grace 10 and the IST night shift allocated on {today}, but they largely repeat the automated TC-LUN-008; splitting the case is the tester's call.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

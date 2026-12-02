@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-RRP-010",
+  "module": "Regression – reports",
+  "feature": "Summary formulas",
+  "scenario": "'% of Present Days' = present ÷ working days × 100 (Fixed day employee)",
+  "preconditions": "G-1. Days in the range closed on the subject's branch.\nData: the PST employee (Fixed, DOJ J), range R = J to J + 7, read after 13:30 IST on the day after R ends. Reference from an earlier run: the Hours-policy employee 2 ÷ 23 × 100 = 8.70.",
+  "steps": "1. Sign in as Admin\n2. Open /app/reports/attendancereport/attendancesummary\n3. Wait 8 seconds\n4. Pick the date \"{today}\" in the \"Pick a date\" field\n5. Click the \"Filter\" button\n6. Wait 8 seconds\n7. If the name \"{data:PST employee}\" is not visible, click the \"chevron-right\" icon\n8. Wait 3 seconds\n9. Check that \"Something went wrong\" is not visible\n10. Remember the \"No. of Days Present\" of the row with \"{data:PST employee}\" as \"present\"\n11. Remember the \"Total Working Days\" of the row with \"{data:PST employee}\" as \"working\"\n12. Remember the \"% of Present Days\" of the row with \"{data:PST employee}\" as \"shown\"\n13. Check that \"{working}\" is greater than \"0\"\n14. Calculate \"{present} / {working} * 100\" as \"expectedPct\"\n15. Check that \"{shown}\" equals \"{expectedPct}\"",
+  "expected": "1. Summary loads.\n2. Both values shown.\n3. e.g. 3 ÷ 5 × 100 = 60.00.\n4. Equal (a trailing zero may be dropped: 8.7 = 8.70).\n'% of Present Days' equals present ÷ working × 100.",
+  "priority": "P0",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_RRP_RGN.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

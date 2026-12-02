@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-011",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01-T1 Sign Up form view",
+  "scenario": "Invalid e-mail format refused",
+  "preconditions": "Sign Up view open\nData: Read-only (refused by validation)\nServers: US3, US13",
+  "steps": "1. Fill the other fields with \"QA Auto …\" values.\n2. Enter \"qa auto@\" in Email.\n3. Click Sign Up.",
+  "expected": "Inline \"Invalid email\" under Email (SYS-VR-001); nothing created. If anything is created, stop and report.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

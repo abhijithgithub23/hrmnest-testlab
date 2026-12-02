@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LUN-020",
+  "module": "Unapproved leave – day close and HR review",
+  "feature": "Off day",
+  "scenario": "Variable employee with no working hours: rostered, off and unscheduled days",
+  "preconditions": "Tester yes to create a new QA employee with a unique QA name (below “the no-hours employee”): Variable (roster), the IST branch, Working hour left empty, gender and marital status set (MON-0024), work email = a fresh temp-mail inbox checked against all tenants first (MON-0046). Read the IST branch's branch default working hours (a second organisation's branch had none). The IST morning shift allocated to the no-hours employee on one future working day V only. Switches OFF.\nData: the no-hours employee; day V (rostered the IST morning shift 09:00–11:00), V+1 (no roster; V within ±7 days), a day U more than 7 days after V (no roster row within ±7 days). No check-ins. The IST days leave type if assigned (Basic assigns at once).",
+  "steps": "1. Admin saves the new employee and re-opens the profile; reads Working hour and Shift Type.\n2. After 00:00 IST on V+1: admin reads Attendance Status and the Unapproved filter for V.\n3. After 00:00 IST on V+2: same for V+1.\n4. On day U at 10:00 IST the employee opens Attendance › Check-In; after 00:00 IST on U+1 admin reads Attendance Status and the Unapproved filter for U.\n5. Employee previews Apply Leave, the IST days leave type, Full Day, day U.",
+  "expected": "1. “Employee Added Successfully”; Working hour empty; Shift Type Variable (roster) (the form allows this, as in a second organisation).\n2. One Unapproved for V, 1 day (rostered day = working day).\n3. “Off day”; no Unapproved.\n4. Undefined: no roster, no own hours. Record whether Check In is enabled and whether the close raises an Unapproved, an absence or nothing; ruling needed (issue report #8 from a second organisation; CL-27).\n5. Record the cost (0 expected if there is no schedule).\nRostered day = Unapproved, off day = nothing; unscheduled-day behaviour recorded for a ruling.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LAP_LUN.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A person that would have to be created: a brand-new Variable employee with no working hours (welcome e-mail to a fresh temp-mail inbox); cases never create people and the catalog has no such login. It also needs reads on three set days over two weeks (V+1, V+2, U+1 with U more than 7 days after V).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

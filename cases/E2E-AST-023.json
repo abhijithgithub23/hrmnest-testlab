@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-023",
+  "module": "Asset Management",
+  "feature": "AST-P-01-M2 Auto-Generate Asset ID",
+  "scenario": "Auto-Generate popup content and click-to-fill",
+  "preconditions": "QA Auto Laptops (Format 001), no assets yet\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Add Asset › choose Category = QA Auto Laptops.\n2. Read popup.\n3. Click the ID.",
+  "expected": "Popup title Auto-Generate Asset ID, line \"Auto-Generated ID: QA-002-L\"; click fills Prefix QA / Format 002 / Suffix L, ticks Auto-Generate Asset ID, closes popup",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-add.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

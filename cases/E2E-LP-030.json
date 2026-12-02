@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-030",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Download PDF",
+  "preconditions": "A generated ledger\nData: needs yes: file download\nServers: US3",
+  "steps": "1. Select Download PDF.\n2. Open the file.",
+  "expected": "A PDF of the statement downloads; content matches tiles and rows (content to be completed, OI-217).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

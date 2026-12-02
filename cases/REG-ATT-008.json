@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-008",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Employee ID on Today's equals the record after the close",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: REG-ATT-10",
+  "steps": "1. Next day, after branch midnight, check in\n2. Compare ID with employee record",
+  "expected": "Same ID (midnight sync rule, by design)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

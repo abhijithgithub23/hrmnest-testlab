@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-TS-002",
+  "module": "Timesheets",
+  "feature": "Projects",
+  "scenario": "Create project and assign member",
+  "preconditions": "Admin; employee\nData: Name, dates, member",
+  "steps": "1. Add\n2. fill\n3. Save\n4. Members tab add",
+  "expected": "P00xx ID; Employee Count 1",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

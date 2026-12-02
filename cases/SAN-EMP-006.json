@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-EMP-006",
+  "module": "Employee Profile",
+  "feature": "Add - email",
+  "scenario": "Duplicate / invalid work email",
+  "preconditions": "Existing email\nData: Same email; 'notanemail'",
+  "steps": "1. Add with each",
+  "expected": "Duplicate rejected; invalid format rejected",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

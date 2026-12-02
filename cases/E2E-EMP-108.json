@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-108",
+  "module": "Shifts",
+  "feature": "EMP-P-04-T4 Shift Preferences",
+  "scenario": "Auto allocation respects employee maximum per Sunday–Saturday week",
+  "preconditions": "Your organisation; the Run-as employee Max Contract Hours 16; 8-hour shifts\nData: needs yes: Auto Allocate + employee write in your organisation\nServers: US13, US3",
+  "steps": "1. Set the Run-as employee's Maximum\n2. \n3. Shifts › Auto Allocate for a Sun–Sat week.\n4. Check allocated hours",
+  "expected": "≤16 h allocated in the Sunday–Saturday week (not the org Contract Hours); restore the Run-as employee's values",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-BIL-003",
+  "module": "Billing",
+  "feature": "BIL-P-01 Overview",
+  "scenario": "Staff, licences and next invoice follow the headcount",
+  "preconditions": "QA Auto organisation\nData: Read-only\nServers: US3",
+  "steps": "1. Count enabled + notice-period employees (Active Employee).\n2. Compare with Overview.\n3. Compute licences × $10.",
+  "expected": "Staff = count (BIL-BR-001; record any difference, OI-079); Licenses n/n = Staff (BIL-BR-002); Next Invoice Amount = licences × $10 for yearly cycle (BIL-BR-003; relation to \"$ 1 / month\" OI-092).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-billing.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

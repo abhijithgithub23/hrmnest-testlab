@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHL-008",
+  "module": "Login, Sign Up, menus and top bar",
+  "feature": "SYS-P-01 Login",
+  "scenario": "Login form swaps to Sign Up and Forgot password in place and back",
+  "preconditions": "Logged out\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Click Sign Up; note the address.\n2. Click Sign In.\n3. Click Forgot password?; note the address.\n4. Click Cancel.",
+  "expected": "Sign Up and Forgot password views replace the login form; address stays /app/ throughout; Sign In and Cancel return to the login form with empty fields.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-shell-login.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

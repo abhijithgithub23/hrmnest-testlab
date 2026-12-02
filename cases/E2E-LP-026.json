@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-026",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Time Machine moves balances, not the ledger date",
+  "preconditions": "QA monthly type; Time Machine (Settings, SET-P-02)\nData: needs yes: Time Machine\nServers: US3",
+  "steps": "1. Note Leave Balance.\n2. Time-travel past the next 1st.\n3. Check Leave Balance and ledger.\n4. Switch Time Machine off.\n5. Re-check.",
+  "expected": "Leave Balance gains the credit; ledger Current Date row stays on the real date. After switching off, the time-travel credit remains and the real-date run later posts its own credit.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

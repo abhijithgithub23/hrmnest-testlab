@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVC-017",
+  "module": "Hours leave – crediting & policy assignment",
+  "feature": "Accrual timing (One Time)",
+  "scenario": "One Time date equal to the DOJ, policy reaching the employee a day later",
+  "preconditions": "The Fixed employee and the Variable employee: DOJ and confirmation on the same date (J, before the run day), the IST branch, Marital Single, gender set. Assignment needs the 30-min window or a profile save (MON-0041).\nData: \"<IST hours leave type (past days)>\": same as the IST hours leave type (Advanced, Hours, Fixed hours, valid from a date before the run day, Effective after 0 days, Reset Yearly 31 Dec, the IST branch) except One Time on J (the employees' DOJ), 40 h. It is saved after J, on the run day.",
+  "steps": "1. Employee › the Fixed employee / the Variable employee › profile: read DOJ.\n2. Organization › Leave Policy › Add › Advanced: create the IST hours leave type (past days); Save.\n3. After assignment (+30 min, or the TC-LVC-015 profile save): Leave › Leave Balance for both.\n4. Re-read on the next day (D+1).",
+  "expected": "1. DOJ J for both.\n2. \"Leave Policy Added Successfully\"; list shows 40.\n3. E12 + Q-44: eff = DOJ J = the configured day → credit due that day → \"<IST hours leave type (past days)> (hours)\" 40 / 0 / 40 (senior LV-OTA-01 \"on eff\" also gives 40). 0 → record; ruling MON-0042.\n4. 40 / 0 / 40. Still 0 → MON-0042 stands (late assignment loses a One Time credit dated on the DOJ).\nA One Time credit dated on the DOJ is given (40 h) even when the policy reaches the employee a day late.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVC_LVB.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "One Time must be on the IST employees' own joining day and month: the \"Date of Join\" can be remembered from the profiles, but no step turns a remembered date into the Entitlement Day / Month list values (round-3 rule). The next-day re-read alone could now run by the branch method.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

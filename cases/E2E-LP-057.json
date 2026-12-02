@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-057",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-M2 Add Leave Policy",
+  "scenario": "Create an Advanced type moving only with Next",
+  "preconditions": "The Run-as employee's branch known\nData: needs yes: new leave type in your organisation (shared branch)\nServers: US3, PROD-SKIP",
+  "steps": "1. Basic Information: \"QA Auto LP-057\", code \"QALP057\", Paid, Visibility Yes, Validity From 01-Jan current year, Description; Next.\n2. Levels of Approval off; Next.\n3. + Add Entitlement Period: 0 Day(s) from Date of Joining, Monthly, Day 1, No.of Leaves 1, Reset Yearly 1 January, Carry Forward Percentage 0, Max Balance 2; Save; Next.\n4. Applicable to: Gender All, all marital, Branch = theirs (do not open Exceptions); Next.\n5. Restrictions defaults; Submit.",
+  "expected": "Green toast \"Leave Policy Added Successfully\" (about 5 s); dialog closes; row at the top of the list, Total No Of Leaves \"-\"; count +1. Saved without opening Exceptions.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-advanced.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

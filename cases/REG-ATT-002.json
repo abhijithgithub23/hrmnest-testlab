@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-002",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Early check-in allowed when block-early is OFF",
+  "preconditions": "Data: QA writes (punch on Rig A subject)\nSource: REG-ATT-02",
+  "steps": "1. Check In 4 h 42 min before working-hours start\n2. Read toast\n3. Check out after 1 min",
+  "expected": "Accepted with normal toast; no refusal or shift-time message",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

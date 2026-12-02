@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-015",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Org shift settings (General Info)",
+  "scenario": "New minute values take effect on the employee's next check-in, without re-login",
+  "preconditions": "Tester's yes. Auto OFF; Night as recorded. The Fixed employee (Fixed, the IST branch +05:30, own hours the IST night working hours (23:00–01:00)), no leave that day.\nData: Day D, attempts at ~20:00 IST (= branch time). Shift 23:00: early 60 → window 22:00; early 120 → 21:00; early 600 → 13:00 (20:00 inside). With MON-0037 the server's now is UTC 14:30, which gives the same outcome for these three values.",
+  "steps": "1. Admin: General Info › tick Block early, early 60 › Update.\n2. Employee at ~20:00 IST: Attendance › Check-In › Check In.\n3. Admin: early 120 › Update (employee does not reload or re-login).\n4. Employee: press Check In again.\n5. Admin: early 600 › Update.\n6. Employee: press Check In again.\n7. Employee: Check Out.\n8. Admin: untick Block early, early 120, grace 240 › Update; reload.",
+  "expected": "1. “Successfully updated”.\n2. Refused: “Your shift starts at 23:00. You can check in from 22:00.” (23:00 − 60 min).\n3. “Successfully updated”.\n4. Refused: “Your shift starts at 23:00. You can check in from 21:00.” (23:00 − 120 min).\n5. “Successfully updated”.\n6. “You have successfully checked in” (23:00 − 600 min = 13:00).\n7. “You have successfully checked out”.\n8. All OFF, 240 / 120 after reload.\nEach saved minute value is used on the next check-in attempt with no re-login.",
+  "priority": "P1",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is that the employee's already-open Check-In page uses each new minute value without signing in again while the Admin saves between attempts; the run has one browser and each \"Sign in as\" ends the other session.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

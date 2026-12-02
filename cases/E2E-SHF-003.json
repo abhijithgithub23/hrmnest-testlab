@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-SHF-003",
+  "module": "Organization › Shifts",
+  "feature": "C6.1 / C6.2 Module access and shift-definition rules",
+  "scenario": "Spots weekly total on the shift list",
+  "preconditions": "Create \"QA Auto Shift Day\" with 2 spots Mon–Thu and 1 spot Fri–Sun (ORG-P-08)\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Save the shift.\n2. Read Spots on the shift list.\n3. Edit to 2 spots every day.",
+  "expected": "Spots = 2+2+2+2+1+1+1 = 11; after edit 7 × 2 = 14.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-shifts-rules.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

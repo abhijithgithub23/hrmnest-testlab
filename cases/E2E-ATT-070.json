@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-070",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M4 View Records",
+  "scenario": "View Records lists exactly the stored rows",
+  "preconditions": "E2E-ATT-069\nData: QA writes\nServers: US13, US3",
+  "steps": "1. View Records.\n2. Compare with the file.",
+  "expected": "Columns Date, Employee Name, Employee ID, Check In, Check Out; only stored rows, each once; bad rows absent (3.7.12 showed bad rows twice).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

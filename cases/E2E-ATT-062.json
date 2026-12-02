@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-062",
+  "module": "Attendance",
+  "feature": "ATT-P-03-M2 Upload Attendance",
+  "scenario": "Upload replaces the whole day's punches (self punches discarded)",
+  "preconditions": "The Run-as employee has self sessions today\nData: QA writes\nServers: US13, US3",
+  "steps": "1. Upload a today row 10:00:00–18:00:00.\n2. Today's Attendance + Web Check-In.",
+  "expected": "Day = only the uploaded pair; earlier self punches discarded (OI-611).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

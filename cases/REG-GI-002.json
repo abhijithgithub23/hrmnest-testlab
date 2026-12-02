@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-GI-002",
+  "module": "Organization › General Info",
+  "feature": "Org – General Info",
+  "scenario": "Saving General Info with no change keeps old behaviour",
+  "preconditions": "Data: needs yes: org-wide setting\nSource: REG-ORG-02",
+  "steps": "1. Update with no change\n2. Reload\n3. API read",
+  "expected": "Saved; switches still OFF; other values unchanged",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/07-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

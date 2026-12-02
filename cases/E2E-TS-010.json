@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-010",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Empty form is refused",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. + Project.\n2. Click Add without filling anything.",
+  "expected": "No project is created and no toast appears. Project Name, Start Date and End Date are outlined red. Description is marked * but is not outlined (currently). Intended: Description is also required and outlined (TMS-VR-001).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

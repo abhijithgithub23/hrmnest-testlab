@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-022",
+  "module": "Timesheets",
+  "feature": "TMS-P-02-M1 Add Member",
+  "scenario": "An existing member cannot be added twice",
+  "preconditions": "The Run-as employee is a member of Project A\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Members › the Run-as employee, role Project Lead.\n2. Save.",
+  "expected": "Error toast \"Error — Already Exist in Project\". The member list is unchanged (still \"1 Total\", role Employee).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-021",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "Reset row precedes the accrual on the same date",
+  "preconditions": "QA type Monthly 0.5 on the 1st, reset Yearly 1 Dec, no carry forward\nData: Read-only (type from E2E-LP-148)\nServers: US3",
+  "steps": "1. Ledger to 31 Dec.\n2. Read the 01 Dec rows.",
+  "expected": "01 Dec: \"Reset (Lapsed: n)\" first, then \"Monthly Accrual +0.5\" (e.g. 2.0 → 0 → 0.5); the credit of the reset date survives.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

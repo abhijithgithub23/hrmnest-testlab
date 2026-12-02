@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-119",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Minimum gap between two applications",
+  "preconditions": "\"QA Auto LP-119\": Min gap 5\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. Apply day D.\n2. Apply D +\n3. \n4. Apply D + 7.",
+  "expected": "D + 3 refused (within 5 days of another application); D + 7 accepted.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

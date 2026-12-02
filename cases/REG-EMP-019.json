@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-019",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Date of Birth is mandatory on Add (D-32, ADO 9659)",
+  "preconditions": "Data: QA writes\nServers: US3\nSource: D-32 (ADO 9659)\nStatus when written: Raised 9659",
+  "steps": "1. Add QA employee with DOB blank, Add",
+  "expected": "DOB mandatory, save refused",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

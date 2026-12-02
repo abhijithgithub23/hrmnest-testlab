@@ -48,6 +48,8 @@ try {
 } catch (err) {
   console.error('Import problem (the app still starts):', err.message);
 }
+// shared case files in GitHub (cases/<ID>.json): add other testers' cases, then write this Test Lab's (2-Dec-2026)
+require('../server/caseFiles').startCaseFiles();
 
 const server = http.createServer(async (req, res) => {
   // One request must never stop Test Lab (audit 1-Dec-2026: "/x%ZZ.js" did): any error becomes an answer

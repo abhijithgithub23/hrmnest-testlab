@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-019",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota",
+  "scenario": "Generate a fresh week (S+8 to S+14) with a shared spot day",
+  "preconditions": "The Run-as employee has no roster rows S+8 to S+14 (except a manual UK early shift on S+12 if NF-F-01 ran). The Hours-policy employee (Fixed) holds the UK early shift on S+10 (a Thursday, SAN-08). Run before S+8. If a UK branch holiday exists on S+8 (REG-AP-23 'QA Reg Holiday 2'), record how it is treated.\nData: Pattern QA Test rota; From S+8 (Tue) To S+14 (Mon). Days: S+8 Day 2, S+9 Day 3, S+10 Day 4, S+11 Day 5, S+12 Day 6, S+13 Day 7, S+14 Day 1.",
+  "steps": "1. Generate Rota; Pattern QA Test rota; From S+8, To S+14; Preview.\n2. Read the working and off days.\n3. Read S+10 spots.\n4. Read the totals.\n5. Click Generate.",
+  "expected": "1. Preview loads.\n2. UK early on S+8, S+10, S+11, S+14 = 4; Off on S+9, S+12, S+13 (a manual UK early shift on S+12 is not part of the pattern and is not counted).\n3. S+10: the Hours-policy employee 1 + the Run-as employee 1 = 2 of 2 spots, so no over spot.\n4. 'To add: 4, Skipped: 0, Over spots: 0'.\n5. '4 shifts added to the roster'.\n4 shifts added on S+8, S+10, S+11, S+14; no over spots.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or per-day preview lines; its range had to start before 1-Dec and it counts a non-QA employee's spot and roster.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-013",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T1-M1 View Leave Policy – <name>",
+  "scenario": "View a Basic type and the seeded Casual Leave",
+  "preconditions": "Seeded Casual Leave; a Basic QA Auto type\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Select \"Casual Leave\".\n2. Read every field and the Bulk / Individual switch.\n3. Close.\n4. Repeat for the QA Auto Basic type.",
+  "expected": "Basic form read-only: Bulk / Individual switch, Leave Name, No of Leaves, Leave Expiry Date, Leave Code, Description, Visible to Employee, Allow Half Day, Remote Attendance, Gender, Marital Status, Branch, Job Type, Designation, Department, Role. Casual Leave: 12, code CL1, Bulk, Gender All, all marital statuses, Branch empty, expiry one year after organisation creation. QA type shows exactly what was saved.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

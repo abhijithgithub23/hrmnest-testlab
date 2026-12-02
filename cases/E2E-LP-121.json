@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-121",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W5 Restrictions",
+  "scenario": "Contradictory and zero / blank / negative values",
+  "preconditions": "—\nData: needs yes: new leave type\nServers: US3",
+  "steps": "1. \"QA Auto LP-121\": Min 5, Max 2 per application; Submit.\n2. Min 3 with Max consecutive 2; Submit.\n3. Max per application 0, blank, −1; Submit; reopen.",
+  "expected": "Intended: contradictory values refused with a message. Currently saved with success (OI-271); 0 / blank / negative silently set to 1: record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

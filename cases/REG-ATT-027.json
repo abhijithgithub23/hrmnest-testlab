@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-027",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Retro-approved leave relabels the day after the nightly run",
+  "preconditions": "Data: needs yes: midnight engine run (+T)\nSource: CL §2 #10 (10641)",
+  "steps": "1. Approve a QA leave for a past unapproved day\n2. Read Status next day",
+  "expected": "Label = leave type name; Unapproved gone",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

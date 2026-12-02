@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-AST-049",
+  "module": "Asset Management",
+  "feature": "AST-P-03 Vendors",
+  "scenario": "Vendors page layout, help, empty state",
+  "preconditions": "Admin\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Asset Management › Vendors (route /app/assetmanagement/vendors).\n2. Hover ⓘ.",
+  "expected": "ⓘ \"Manage vendors and suppliers for asset procurement\"; Vendor button; columns Vendor · Point of Contact · Contact Number · E-mail ID · Vendor Address; none: \"No data found!\"",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-assets-category-vendor.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-109",
+  "module": "Leave",
+  "feature": "LEV-P-03-M1 Upload Document",
+  "scenario": "File required on submit",
+  "preconditions": "US3; QA Auto type with Enable File Upload\nData: needs yes: leave policy change\nServers: US3, PROD-SKIP",
+  "steps": "1. Fill the form without a file › Submit.\n2. Try closing the modal.\n3. Attach a QA PDF › submit.",
+  "expected": "Upload Document modal (reason \"file_missing\"; intended \"Please attach a file.\", E2-C4-25); not submitted without a file; with the PDF \"Leave submitted\". Record modal buttons, accepted types and size limit (OI-382)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/06-leave-restrictions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

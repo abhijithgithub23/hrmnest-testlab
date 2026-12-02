@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-063",
+  "module": "Leave",
+  "feature": "LEV-P-02 Leave Balance",
+  "scenario": "Leaves Applied and Leave Balance arithmetic",
+  "preconditions": "The Run-as employee's Basic type, total known (e.g. Sick 12)\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Apply 1 day; approve.\n2. Apply 0.5 day (pending).\n3. Apply and cancel 3 leaves; apply and reject\n4. \n5. Apply 1 day and mark LOP.\n6. Read the row after each step.",
+  "expected": "Applied = Pending + Approved + LOP; Rejected / Cancelled add 0; Balance = Total − Applied (e.g. 12 / 1.5 / 10.5 after step 2; LOP adds 1)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-balance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-013",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Holiday and weekend check-in",
+  "scenario": "Rostered Variable employee on a company holiday can check in",
+  "preconditions": "Holiday “QA IST Holiday R” on a future working day H, the IST branch (QA data). The IST morning shift allocated to the Variable employee on H. Block early OFF, Auto OFF.\nData: the Variable employee, holiday day H, the IST morning shift 09:00–11:00 IST (branch = IST).",
+  "steps": "1. This case needs the tester's yes: it adds a company holiday today for the IST branch (removed at the end) and rosters the Variable employee on today's IST morning shift\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Open /app/organization/holidaypolicy\n9. Wait 8 seconds\n10. Click the \"Add Holiday\" button\n11. Wait 2 seconds\n12. Enter \"QA IST Holiday R {random}\" in the \"Holiday Policy Name\" field\n13. Pick the date \"{today}\" in the \"Pick a Date\" field\n14. Choose \"Holiday\" in the \"Holiday Type\" field\n15. Choose \"{data:IST branch}\" in the \"Branch\" field\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Holiday Policy Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Enter \"QA IST Holiday R {random}\" in the \"Search by Name and Press Enter\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Check that the row with \"QA IST Holiday R {random}\" shows \"{today:text}\"\n25. Try to allocate the \"{data:IST morning shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n26. Record the last message as \"allocation message on a holiday\"\n27. Check that the last message contains \"Allocation\"\n28. Set the \"{data:IST branch}\" branch time to \"09:00\"\n29. Sign in as \"{data:Variable employee}\"\n30. Open /app/attendance/checkin\n31. Wait 8 seconds\n32. Check that the \"Check In\" button is enabled\n33. Click the \"Check In\" button\n34. Check that \"You have successfully checked in\" is visible\n35. Check that \"Currently Active\" is visible\n36. Wait 15 minutes\n37. Click the \"Check Out\" button\n38. Check that \"You have successfully checked out\" is visible\n39. Check that \"Completed\" is visible\n40. Record the row with \"Completed\" as \"session (about 15 minutes)\"\nFinally:\n41. Sign in as \"{data:Variable employee}\"\n42. Open /app/attendance/checkin\n43. Wait 8 seconds\n44. Check that \"Currently Active\" is not visible\n45. Sign in as Admin\n46. Open /app/organization/holidaypolicy\n47. Wait 8 seconds\n48. Enter \"QA IST Holiday R {random}\" in the \"Search by Name and Press Enter\" field\n49. Press Enter\n50. Wait 3 seconds\n51. Click the 2nd icon in the row with \"QA IST Holiday R {random}\"\n52. Wait 2 seconds\n53. Click the \"Remove\" button\n54. Wait 3 seconds\n55. Check that the name \"QA IST Holiday R {random}\" is not visible",
+  "expected": "1. “Holiday Policy Added Successfully”; listed as “QA IST Holiday R (<day H in the list's format: weekday, month, day, year>)”.\n2. “Allocation Added Successfully” (record any holiday warning).\n3. Check In button enabled.\n4. “You have successfully checked in”.\n5. “You have successfully checked out”; session 15 min. (Day close: worked holiday, no Unapproved leave – NF-J.)\nA rostered employee can check in and out on a holiday.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

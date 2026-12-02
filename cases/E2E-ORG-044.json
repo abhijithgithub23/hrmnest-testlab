@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-044",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Supervisor drives the leave approval chain",
+  "preconditions": "Your organisation; the Run-as employee with a supervisor set\nData: QA writes (QA leave; cancel afterwards)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. The Run-as employee applies one day QA leave.\n2. Check who sees it first.\n3. (If a QA employee without supervisor exists) apply leave for that employee.",
+  "expected": "With supervisor: Supervisor → HR. Without supervisor: Person Responsible → HR (ORG-BR-021). Structure itself is not used for approvals (OI-122).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

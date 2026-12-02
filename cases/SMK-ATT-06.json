@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-ATT-06",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Upload with wrong column headers is refused",
+  "preconditions": "Admin on Upload Attendance, dates and branch set",
+  "steps": "1. Upload a .csv whose headers are \"Day, Name, Code, In, Out\".",
+  "expected": "\"Error — Column not contain required fields\". Nothing is imported.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

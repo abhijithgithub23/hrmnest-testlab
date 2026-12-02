@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-090",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T3-W3-M1 Add / Edit Entitlement Period",
+  "scenario": "Submit with Carry Forward with overall limit",
+  "preconditions": "—\nData: needs yes: new leave types\nServers: US3",
+  "steps": "1. Create \"QA Auto LP-090\" with overall limit 10, Percentage 50, Max\n2. \n3. Submit.\n4. Repeat with Unit.",
+  "expected": "Intended: saves. Currently may show error toast \"Carry_forward_expiry_count - type_failed\", list unchanged (observed 3.9.4; saved normally on 29-Oct): record.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-builder-period.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

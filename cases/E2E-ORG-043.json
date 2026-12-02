@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-043",
+  "module": "Organization › Structure",
+  "feature": "ORG-P-03 Structure",
+  "scenario": "Tree from Supervisor relationships",
+  "preconditions": "QA employees \"QA Auto Boss\" and \"QA Auto Sub\" with no supervisors\nData: QA writes (QA employees' supervisor)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Open Structure: note layout.\n2. Set QA Auto Sub's Supervisor = QA Auto Boss; save.\n3. Reopen Structure.",
+  "expected": "Step 1: no supervisors → cards in one flat row, top-level employees side by side. Step 3: intended — QA Auto Sub drawn below QA Auto Boss with a connector line (ORG-BR-020); currently only top-level cards drawn, subordinate / connector drawing open (OI-182, E2-ORG-05).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-structure.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

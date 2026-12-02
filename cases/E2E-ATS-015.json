@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATS-015",
+  "module": "ATS",
+  "feature": "ATS-P-01-M3 Edit Job",
+  "scenario": "Edit Job: Job Description section and default rounds",
+  "preconditions": "Job from ATS-012\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the pencil on the job row.\n2. Open Job Description.\n3. Open Job Settings › Selection Process.\n4. Try to drag a round.",
+  "expected": "Job Description shows the job fields prefilled with the saved values and an Update button. Selection Process lists 01 Applicants, 02 Shortlist and 03 Push to On-Boarding, each with Interviewer = the job's Recruiter (ATS-BR-005), an edit icon and a delete icon, plus an add-round control. Rounds cannot be re-ordered (ATS-BR-006).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-ats-1-jobs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

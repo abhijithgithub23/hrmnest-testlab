@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-LVA-029",
+  "module": "Hours leave – applying",
+  "feature": "Multi-day ranges",
+  "scenario": "Multi-day range, Fixed day employee: Hours hidden, sum of each day",
+  "preconditions": "No UK branch holiday in the range (Organization › Holidays); the weekly hours leave type 56 available. Preview only.\nData: the Hours-policy employee (0.33 h a day, 1200 s); the weekly hours leave type; three consecutive future weekdays (e.g. Tuesday to Thursday).",
+  "steps": "1. Sign in as \"{data:Hours-policy employee}\"\n2. Open /app/leave/applyleave\n3. Wait 8 seconds\n4. Choose \"{data:Hours leave type (weekly)}\" in the \"Leave Type\" field\n5. Wait 3 seconds\n6. Pick the date \"22/12/2026\" in the \"Start Date\" field\n7. Pick the date \"24/12/2026\" in the \"End Date\" field\n8. Wait 3 seconds\n9. Check that \"Hours (part of the shift)\" is not visible\n10. Check that the \"Number of Leaves\" field shows \"{data:Hours-policy employee 3-day hours}\"\n11. Check that the \"Remaining Leave (hours)\" field shows \"{data:Hours-policy employee balance after 3 days}\"",
+  "expected": "1. Hours field hidden (multi-day).\n2. 3 × 0.33 = 0.99 (per-day rounding, as us3); remaining 55.01. If 1.00 (3 × 1200 s = 3600 s rounded on the total) → record; ref CL-14. Never 3 (days).\nThe range costs 0.99 h (or 1.00 h recorded for CL-14), with the Hours field hidden.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_LVA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

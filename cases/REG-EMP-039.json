@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-EMP-039",
+  "module": "Employee Profile",
+  "feature": "Employee › Defect / finding retests",
+  "scenario": "Edit page preselects existing subordinates (MON-0010)",
+  "preconditions": "Data: Read-only (don't save)\nServers: US13\nSource: MON-0010\nStatus when written: Open",
+  "steps": "1. Open Edit of a QA supervisor\n2. Compare with profile",
+  "expected": "Existing subordinates preselected",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/03-employee.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

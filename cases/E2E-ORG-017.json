@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-017",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Minimum Age empty applies 18; Maximum Age can be cleared",
+  "preconditions": "QA Auto organisation; QA employee \"QA Auto Age One\"\nData: needs yes: organisation-wide setting\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Clear Minimum Age and Maximum Age, Update.\n2. On the employee Personal tab enter a DOB giving age 17, save.\n3. Enter age 60, save.",
+  "expected": "Step 1 saved (Maximum Age cleared). Step 2: \"Error — Employee age is below the minimum allowed age 18\" (ORG-BR-004). Step 3 saved (no maximum).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

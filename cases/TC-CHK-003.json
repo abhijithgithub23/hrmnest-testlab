@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-CHK-003",
+  "module": "Check-in / check-out: early, forgotten, automatic, overnight",
+  "feature": "Early check-in (block early)",
+  "scenario": "Wording and clock of the early check-in refusal",
+  "preconditions": "Any block-early refusal is on screen (TC-CHK-001 step 3 or TC-CHK-004 step 2). Branch zone differs from IST, or note that it equals IST.\nData: Example from an earlier run: a Fixed employee on the UK branch moved to UTC+08:00, own hours 23:30–23:45 branch = 21:00–21:15 IST, early 5 → window 23:25 branch = 20:55 IST.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Check that \"Enable night shifts (count an overnight shift on its start date)\" is visible\n5. Check that \"Early check-in before shift start (minutes)\" is not visible\n6. Check that \"Check-out grace after shift end (minutes)\" is not visible\n7. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n8. Wait 1 seconds\n9. Check that \"Early check-in before shift start (minutes)\" is visible\n10. Enter \"15\" in the \"Early check-in before shift start (minutes)\" field\n11. Click the \"Update\" button\n12. Check that \"Successfully updated\" is visible\n13. Set the \"{data:UK branch}\" branch time to \"22:00\"\n14. Sign in as Employee\n15. Open /app/attendance/checkin\n16. Wait 8 seconds\n17. Click the \"Check In\" button\n18. Check that \"Your shift starts at 23:00. You can check in from 22:45.\" is visible\n19. Wait 8 seconds\n20. Check that \"Currently Active\" is not visible\n21. Check that \"out_of_range\" is not visible\n22. Sign in as Admin\n23. Open /app/organization/generalinfo\n24. Wait 8 seconds\n25. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n26. Click the \"allow check-in earlier than the early check-in window before a shift\" checkbox\n27. Wait 1 seconds\n28. Check that \"Early check-in before shift start (minutes)\" is not visible\n29. Click the \"Update\" button\n30. Check that \"Successfully updated\" is visible\nFinally:\n31. Sign in as Admin\n32. Open /app/organization/generalinfo\n33. Wait 8 seconds\n34. Check that \"Early check-in before shift start (minutes)\" is not visible\n35. Check that \"Check-out grace after shift end (minutes)\" is not visible",
+  "expected": "1. A refusal toast appears; no session is created.\n2. One plain sentence: “Your shift starts at HH:MM. You can check in from HH:MM.” No raw code, JSON or “out_of_range”.\n3. Both times are in the branch clock (23:30 / 23:25 at +08:00), not IST (21:00 / 20:55).\nRefusal is a readable sentence with branch-clock times.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_CHK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

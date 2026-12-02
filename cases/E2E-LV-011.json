@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-011",
+  "module": "Leave",
+  "feature": "LEV-P-01-T1 User View",
+  "scenario": "Person Responsible sees a PR row and approves",
+  "preconditions": "QA Auto leave type whose approval band uses PR; the Run-as employee has no supervisor; a QA Auto colleague is available\nData: needs yes: approval-level change on QA Auto type plus a second QA employee\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. The Run-as employee applies and names the colleague as PR.\n2. The colleague opens Leave Status (User View).\n3. Click the row tagged PR.\n4. Approve and confirm.\n5. The admin checks Admin View.",
+  "expected": "Row tagged PR; dialog offers Reject / Approve only, with no Affected Shifts; after approval the request moves to HR and stays Pending for the admin",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

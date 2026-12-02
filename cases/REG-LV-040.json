@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-040",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest MON-0027: employee picker disables past dates though Past Days unticked",
+  "preconditions": "Data: Read-only\nServers: US13\nSource: MON-0027\nStatus when written: Awaiting rule on US13",
+  "steps": "1. Employee Apply Leave on policy with Past Days unticked",
+  "expected": "Past dates selectable (LV-RES-06)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

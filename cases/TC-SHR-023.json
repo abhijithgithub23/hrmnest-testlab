@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-023",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Generate Rota – shift validity",
+  "scenario": "Shift validity ends inside the generation range",
+  "preconditions": "The UK early shift's end date E falls on a Thursday that is pattern Day 4 for the Run-as employee (e.g. S+38). QA RotaJoiner's assignment ended S+17 (TC-SHR-015).\nData: Pattern QA Test rota; From E−3 (a Monday) To E+3 (a Sunday). The Run-as employee: E−3 Day 1, E−2 Day 2, E−1 Day 3, E Day 4, E+1 Day 5, E+2 Day 6, E+3 Day 7.",
+  "steps": "1. Generate Rota; set the range; Preview.\n2. Read E−3, E−2 and E.\n3. Read E+1.\n4. Leave without generating.",
+  "expected": "1. Preview loads.\n2. E−3 (Mon), E−2 (Tue), E (Thu) = UK early (3); E−1 (Wed) Off.\n3. E+1 is Day 5 (UK early) but the UK early shift has expired: Undefined (skipped with a reason, or added). Record actual; ruling CL-17.\n4. Nothing generated.\nE−3, E−2 and E previewed; E+1 behaviour recorded for CL-17.",
+  "priority": "P2",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "deferred",
+  "run_mode": "manual",
+  "manual_reason": "Deferred (tester, 2-Dec-2026): rota / Rotation Patterns testing is deferred. Earlier note: Rotation Patterns exist only on US3; the screen maps (read on US13, where /app/shifts/rotation opens Shift Allocation) do not show the Generate Rota Pattern list, From / To inputs or the per-day preview lines; the 1-Jan result is \"undefined: record\" (ruling CL-17) and the days are a non-QA employee's rota.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

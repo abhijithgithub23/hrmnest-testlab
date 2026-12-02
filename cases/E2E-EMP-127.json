@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-127",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-M1 Notes",
+  "scenario": "Save a note with attachment; blank note refused",
+  "preconditions": "Notes form\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Save blank.\n2. Type \"QA Auto note\", attach PNG, Save.\n3. Reopen panel",
+  "expected": "Blank refused (message OI-487); note listed with attachment; persists",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-separation-notes.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

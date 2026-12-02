@@ -1,0 +1,21 @@
+{
+  "case_id": "SAN-MST-006",
+  "module": "Organization › Job Type / Designation / Department",
+  "feature": "Designations duplicate",
+  "scenario": "Duplicate designation name",
+  "preconditions": "'Senior QA' exists\nData: Same name",
+  "steps": "1. Add again",
+  "expected": "Expected reject; OBSERVED on firescue: duplicates allowed (3x 'HR', DEF-ORG-02). Record actual",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Basic Sanity v2026-11-02",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Sanity"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-11-27 07:45:53"
+}

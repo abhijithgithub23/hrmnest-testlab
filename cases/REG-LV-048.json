@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LV-048",
+  "module": "Leave",
+  "feature": "Leave › Defect / finding retests",
+  "scenario": "Retest OUR-LOP-09: LOP deducts the paid-leave balance",
+  "preconditions": "Data: QA writes\nServers: US13\nSource: OUR-LOP-09\nStatus when written: Awaiting rule (N69/N96)",
+  "steps": "1. Mark QA Unapproved day as LOP\n2. Check balances",
+  "expected": "Unpaid, no paid deduction",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/04-leave.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

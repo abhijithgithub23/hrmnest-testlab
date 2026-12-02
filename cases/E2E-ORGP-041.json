@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-041",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "ORG-P-10-M1 Add Weekend Policy",
+  "scenario": "One day per policy: Sat+Sun and 2nd+4th Saturday",
+  "preconditions": "QA Auto branch\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Try picking two days in Day.\n2. Create All-Sunday.\n3. Create Second-Saturday and Fourth-Saturday.",
+  "expected": "Day allows one value; two policies needed for Sat+Sun and for 2nd+4th Saturday; list shows All-Sunday, Second-Saturday, Fourth-Saturday",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-weekend.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

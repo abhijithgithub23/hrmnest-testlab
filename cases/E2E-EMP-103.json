@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-103",
+  "module": "Employee Profile",
+  "feature": "EMP-P-04-T4 Shift Preferences",
+  "scenario": "Shift Preferences fields, defaults and options",
+  "preconditions": "QA Auto employee; org Contract Hours known; one disabled shift\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Shift Preferences.\n2. Open lists",
+  "expected": "Preferred Holidays (Select up to 2) Monday…Sunday, none selected; Preferred Shifts = enabled shifts only (disabled absent; \"No data\" if none); Contract Hours = org default; Maximum Contract Hours empty; Submit",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-edit-shift-docs.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

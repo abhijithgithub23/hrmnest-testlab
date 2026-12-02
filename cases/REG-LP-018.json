@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-LP-018",
+  "module": "Organization › Leave Policy",
+  "feature": "Org – Leave Policy",
+  "scenario": "Monthly 0.5 credit stays 0.5 in Ledger",
+  "preconditions": "Data: needs yes: Time Machine\nSource: CL §1 Engine (7) (N35, N137)",
+  "steps": "1. Monthly 6/yr policy\n2. Read Ledger after one credit",
+  "expected": "0.5, not rounded",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/14-org-leave-policy.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

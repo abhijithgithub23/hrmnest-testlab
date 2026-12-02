@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-008",
+  "module": "Timesheets",
+  "feature": "TMS-P-01-M1 Add Project",
+  "scenario": "Add Project modal: fields, defaults, hint, Cancel",
+  "preconditions": "Admin on Projects\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click + Project.\n2. Read every field.\n3. Type \"QA Auto cancel test\" in Project Name.\n4. Click Cancel.",
+  "expected": "The modal shows Project Name*, Description*, Start Date*, End Date*, Enable (switch, default On), Attachment (drag and drop, PNG / JPEG / SVG up to 5 MB, hint \"Recommended Size 1200x300px\"), Cancel and Add. Cancel closes the modal and no row \"QA Auto cancel test\" is created.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-1-projects.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

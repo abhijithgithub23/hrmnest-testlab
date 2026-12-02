@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-016",
+  "module": "Leave",
+  "feature": "LEV-P-01-T2 Admin View",
+  "scenario": "LOP and engine-record display in the list",
+  "preconditions": "One QA LOP record (E2E-LV-047); on US13, an engine Unapproved record\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Filter Loss of pay, then Apply Filters.\n2. Read Leave Type and Leave Status.\n3. Filter Unapproved.",
+  "expected": "LOP row: type name (truncated) plus an LOP tag; status Approved. Unapproved row: Leave Type -",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-status.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

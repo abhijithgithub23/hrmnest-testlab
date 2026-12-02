@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-035",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch time zone",
+  "scenario": "Fixed-offset branch: the early window and the holiday check run on UTC (London in winter hides it)",
+  "preconditions": "Tester's yes for Block early. The Night employee (BKK) (Fixed, the BKK branch +07:00, own hours = the BKK night working hours 23:50–00:20 = 22:20–22:50 IST). Auto OFF. No other BKK branch holiday.\nData: day D 23:36 BKK = 22:06 IST = 16:36 UTC; window 23:50 − 15 = 23:35 BKK. Holiday “QA BKK Holiday” on D+1 (the BKK branch). D+1 00:30 BKK = 23:00 IST on D = 17:30 UTC on D (UTC date D).",
+  "steps": "1. Admin: read the BKK branch API.\n2. Admin: General Info › Block early ON, early 15 › Update.\n3. Employee at 23:36 BKK (22:06 IST): Check In.\n4. Employee: Check Out (if checked in).\n5. Admin: Organization › Holiday Policy › add “QA BKK Holiday”, D+1, the BKK branch.\n6. Employee at 00:30 BKK on D+1 (23:00 IST on D): reload Attendance › Check-In; read the Check In button.\n7. Admin: delete the holiday; General Info › Block early OFF › Update.",
+  "expected": "1. time_zone +07:00, time_zone_name empty.\n2. “Successfully updated”.\n3. “You have successfully checked in” (23:36 is after 23:35). Refused with “Your shift starts at 23:50. You can check in from 23:35.” = server now in UTC (16:36): MON-0037.\n4. “You have successfully checked out”.\n5. “Holiday Policy Added Successfully”.\n6. Check In disabled (Fixed, unrostered, holiday on the branch date D+1). Enabled = holiday read on the UTC date D: MON-0039.\n7. “Holiday Policy Deleted Successfully”; “Successfully updated”.\nOn a fixed-offset branch both rules use the branch clock and date, not UTC.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "Its point is a fixed bare offset: the BKK branch's fixed +07:00 with no zone name: a 23:36 check-in against a 23:35 window (MON-0037) and a holiday on branch day D+1 read at 00:30 while the UTC date is still D (MON-0039). The branch-time step re-saves the branch on whatever zone has the wanted clock now (offset and date gap to UTC depend on the hour the run starts), so the defect could not show; without it the run waits for real branch times, more than 4 hours from most start hours.",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-007",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Deleting a future holiday updates dependents",
+  "preconditions": "Data: QA writes\nSource: Proposed P-WK-03",
+  "steps": "1. Delete a future QA holiday\n2. Read dashboard, Leave Calendar, a leave spanning it",
+  "expected": "Removed everywhere; new leave over that date counts it",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

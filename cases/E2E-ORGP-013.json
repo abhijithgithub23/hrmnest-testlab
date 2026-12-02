@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-013",
+  "module": "Organization › Shifts",
+  "feature": "ORG-P-08 Shift Policy",
+  "scenario": "Duplicate Shift Code refused",
+  "preconditions": "Shift QAD01 exists\nData: QA writes (QA Auto shift)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Create Shift with code QAD01, other fields valid.\n2. Add.\n3. Repeat with \"qad01\" (case).",
+  "expected": "Intended: error \"code already exists\", not created (not yet observed — OI-142; record actual)",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/03-org-shifts.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-006",
+  "module": "Attendance",
+  "feature": "ATT-P-01 Web Check-In",
+  "scenario": "Check In — first session of the day",
+  "preconditions": "E2E-ATT-005 state\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Click Check In.\n2. Watch toast.\n3. Watch timer 10 s.\n4. Read tiles and history.\n5. Check that no location/geofence prompt appears.",
+  "expected": "Toast \"Success – You have successfully checked in\" (~2.9 s). Button becomes Check Out; state \"Currently Active\"; timer runs (HH:MM:SS); CHECK-IN TIME tile shows 12-hour time (e.g. 11:48 AM). History shows columns SESSION · CHECK-IN TIME · CHECK-OUT TIME · DURATION · STATUS with row \"1 · <time> · — · running · Active\". No location prompt.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/07-attendance-checkin.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

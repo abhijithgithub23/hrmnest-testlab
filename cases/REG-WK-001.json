@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-WK-001",
+  "module": "Organization › Weekend Policy / Holiday Policy",
+  "feature": "Org – Weekend / Holiday Policy",
+  "scenario": "Duplicate holiday date per branch",
+  "preconditions": "Data: QA writes\nSource: CL §1 Org masters (N208)",
+  "steps": "1. Add a QA holiday date on the UK branch twice\n2. Then same date on another QA branch",
+  "expected": "Second on the UK branch refused with message; other branch allowed",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/12-org-weekend-holiday.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

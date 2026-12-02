@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RP-023",
+  "module": "Timesheets",
+  "feature": "B14.7 Role behaviour and effect on menus",
+  "scenario": "Project Lead Lead View",
+  "preconditions": "Your organisation; \"QA Auto Project\" with a QA Project Lead and the Run-as employee as member\nData: QA writes (your organisation)\nServers: US3, US13",
+  "steps": "1. Lead opens Timesheets › Switch to Lead View.\n2. Adds a QA task and member.\n3. The Run-as employee submits a QA timesheet; Lead approves.",
+  "expected": "Lead views project, adds members / tasks, approves members' timesheets (ORG-BR-909, DEP-027).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/01-roles.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

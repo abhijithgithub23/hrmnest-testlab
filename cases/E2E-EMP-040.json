@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-040",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M4 Upload Employee Profile",
+  "scenario": "Download Records after a mixed upload",
+  "preconditions": "Result panel from E2E-EMP-032\nData: needs yes: file download\nServers: US13, US3",
+  "steps": "1. Click Download Records.\n2. Open the file",
+  "expected": "File downloads; record whether it holds added rows, error rows or both (OI-454)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-upload.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

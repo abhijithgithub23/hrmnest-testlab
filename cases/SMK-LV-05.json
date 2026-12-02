@@ -1,0 +1,21 @@
+{
+  "case_id": "SMK-LV-05",
+  "module": "Leave",
+  "feature": "Leave Management",
+  "scenario": "A second leave on the same date is refused",
+  "preconditions": "LV-01 passed (Pending request on the target date)",
+  "steps": "1. Apply Casual Leave again for the same target date.\n2. Click Submit.",
+  "expected": "\"Error — Leave already applied on the date\" (US13) / \"leave already applied on the date\" (US3). No second request.",
+  "priority": "P0",
+  "test_type": "Negative",
+  "automation_ref": "",
+  "source": "Smoke_Test_Cases_v0.1.md (approved 27-Nov-2026)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Smoke"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

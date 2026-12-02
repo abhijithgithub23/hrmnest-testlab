@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-TS-016",
+  "module": "Timesheets",
+  "feature": "TMS-P-02 Project detail",
+  "scenario": "Edit the project from the header pencil",
+  "preconditions": "QA Auto TS Project B\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Open Project B.\n2. Click the pencil on the header card.\n3. Change the Description to \"qa auto header edit\".\n4. Save.",
+  "expected": "An edit form opens prefilled (record the fields, OI-544). After saving, the header card and Details show \"Qa Auto Header Edit\" and the Projects list row is updated.",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/08-timesheets-2-project-detail.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

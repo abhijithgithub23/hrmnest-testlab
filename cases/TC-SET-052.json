@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-052",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch default working hours",
+  "scenario": "Branch default working hours: set, clear, persist",
+  "preconditions": "The UK branch on Europe/London.\nData: Default Working Hours = the UK day working hours (14:30–14:50).",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 5 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"QA Default {random}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n10. Enter \"QA City\" in the \"City\" field\n11. Enter \"QA State\" in the \"State/Province\" field\n12. Click the \"Add\" button\n13. Wait 2 seconds\n14. Check that the last message contains \"Branch Added Successfully\"\n15. Open /app/organization/branches\n16. Wait 5 seconds\n17. Enter \"QA Default {random}\" in the \"Search by Name and Press Enter\" field\n18. Press Enter\n19. Wait 3 seconds\n20. Click the \"QA Default {random}\" text\n21. Wait 3 seconds\n22. Choose \"{data:UK day working hours}\" in the \"Default Working Hours\" field\n23. Wait 1 seconds\n24. Check that \"{data:UK day working hours}\" is visible\n25. Click the \"Update\" button\n26. Wait 2 seconds\n27. Check that the last message contains \"Branch Updated Successfully\"\n28. Open /app/organization/branches\n29. Wait 5 seconds\n30. Enter \"QA Default {random}\" in the \"Search by Name and Press Enter\" field\n31. Press Enter\n32. Wait 3 seconds\n33. Click the \"QA Default {random}\" text\n34. Wait 3 seconds\n35. Check that \"{data:UK day working hours}\" is visible\n36. Click the \"Cancel\" button\n37. Wait 2 seconds\n38. Check that the loaded \"branch\" data for \"QA Default {random}\" has \"time_zone_name\" \"Europe/London\"\n39. Click the \"QA Default {random}\" text\n40. Wait 3 seconds\n41. Choose \"{data:UK day working hours}\" in the \"Default Working Hours\" field\n42. Wait 1 seconds\n43. Check that \"{data:UK day working hours}\" is not visible\n44. Click the \"Update\" button\n45. Wait 2 seconds\n46. Check that the last message contains \"Branch Updated Successfully\"\n47. Open /app/organization/branches\n48. Wait 5 seconds\n49. Enter \"QA Default {random}\" in the \"Search by Name and Press Enter\" field\n50. Press Enter\n51. Wait 3 seconds\n52. Click the \"QA Default {random}\" text\n53. Wait 3 seconds\n54. Check that \"{data:UK day working hours}\" is not visible\n55. Click the \"Cancel\" button\n56. Wait 2 seconds\n57. Check that the loaded \"branch\" data for \"QA Default {random}\" has \"time_zone_name\" \"Europe/London\"\nFinally:\n58. Sign in as Admin\n59. Open /app/organization/branches\n60. Wait 5 seconds\n61. Enter \"QA Default {random}\" in the \"Search by Name and Press Enter\" field\n62. Press Enter\n63. Wait 3 seconds\n64. If the name \"QA Default {random}\" is visible, click the 2nd icon in the row with \"QA Default {random}\"\n65. Wait 2 seconds\n66. If the name \"QA Default {random}\" is visible, confirm the dialog\n67. Wait 3 seconds",
+  "expected": "1. Option selected.\n2. “Branch Updated Successfully”.\n3. Shown after reload; API default = the UK day working hours; time_zone_name still Europe/London.\n4. Field empty.\n5. “Branch Updated Successfully”.\n6. Empty; API default empty; Europe/London kept.\nThe branch default can be set and cleared and both persist.",
+  "priority": "P0",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

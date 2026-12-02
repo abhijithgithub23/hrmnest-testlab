@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-059",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Multiple shifts in a day",
+  "scenario": "Rest gap below 8 h (7 h) is prevented",
+  "preconditions": "The Variable employee has the IST evening shift 14:00–16:00 on the Variable one-shift day.\nData: the IST night shift 23:00 on the one-shift day. Gap = 23:00 − 16:00 = 7 h. (Old NF-F-07 data: 23:45 − 17:00 = 6 h 45 min.)",
+  "steps": "1. Sign in as Admin\n2. Check that \"{data:Fixed employee}\" is offered for the \"{data:IST night shift}\" shift on \"{data:Variable one-shift day}\"\n3. Check that \"{data:Variable employee}\" is not offered for the \"{data:IST night shift}\" shift on \"{data:Variable one-shift day}\"",
+  "expected": "1. List loads.\n2. Not offered (7 h < 8 h). Record any message; ruling CL-15.\n7 h gap prevented.",
+  "priority": "P1",
+  "test_type": "Boundary",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

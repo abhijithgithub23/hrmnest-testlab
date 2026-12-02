@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-RPT-022",
+  "module": "Reports",
+  "feature": "RPT-P-03 Attendance Report",
+  "scenario": "Period is current month to date",
+  "preconditions": "The run day (D) is late in the month; the Run-as employee has punches in the previous month and this month\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Read the Run-as employee's Total Working Days / Hours.\n2. Compare with attendance from the 1st of this month to D only.",
+  "expected": "Figures cover the 1st of this month to today only; previous-month punches not included",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/09-reports-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

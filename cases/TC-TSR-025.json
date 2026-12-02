@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-TSR-025",
+  "module": "Timesheets and attendance reports",
+  "feature": "Auto check-out across midnight",
+  "scenario": "Timesheet after an overnight auto check-out (Variable, rostered IST night shift)",
+  "preconditions": "Same run as TC-TSR-002 (Night ON, Auto ON grace 10, Block early OFF; the IST night shift allocated on D; check-in 23:00 on D, no check-out).\nData: the Variable employee, D the IST night shift 23:00–01:00; auto check-out 01:00 on D+1; 7200 s = 02:00. The week containing D.",
+  "steps": "1. This case needs the tester's yes: it switches on \"Enable night shifts\" and \"Check out automatically at shift end\" (grace 10) for the whole organisation (put back at the end) and allocates the IST night shift to the Variable employee today\n2. Sign in as Admin\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Tick the \"Enable night shifts\" box\n9. Tick the \"Check out automatically at shift end\" box\n10. Wait 1 seconds\n11. Enter \"10\" in the \"Check-out grace after shift end (minutes)\" field\n12. Click the \"Update\" button\n13. Check that \"Successfully updated\" is visible\n14. Allocate the \"{data:IST night shift}\" shift to \"{data:Variable employee}\" on \"{today}\"\n15. Check that the last message contains \"Allocation Added Successfully\"\n16. Set the \"{data:IST branch}\" branch time to \"22:35\"\n17. Sign in as \"{data:Variable employee}\"\n18. Wait until the \"{data:IST branch}\" branch time is \"23:00\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check In\" button\n22. Check that \"You have successfully checked in\" is visible\n23. Check that \"Currently Active\" is visible\n24. Wait until the \"{data:IST branch}\" branch time is \"01:12\"\n25. Record whether \"You were checked out automatically at 01:00 (shift end). HR will review it.\" is visible as \"message without reload (MON-0040)\"\n26. Open /app/attendance/checkin\n27. Wait 8 seconds\n28. Check that \"Completed\" is visible\n29. Check that \"02:00:00\" is visible\n30. Wait until the \"{data:IST branch}\" branch time is \"01:16\"\n31. Sign in as \"{data:Variable employee}\"\n32. Open /app/timesheets/timesheets\n33. Wait 8 seconds\n34. Click the \"+ Timesheet\" button\n35. Wait 8 seconds\n36. Check that \"Missing Punch\" is visible\n37. Check that the row with \"In Office\" shows \"02:00\"\n38. Record whether \"(+1)\" is visible as \"(+1) on the timesheet (CL-06)\"\nFinally:\n39. Sign in as Admin\n40. Open /app/organization/generalinfo\n41. Wait 8 seconds\n42. Tick the \"Enable night shifts\" box\n43. Wait 1 seconds\n44. Enter \"{data:Org early check-in minutes}\" in the \"Early check-in before shift start (minutes)\" field\n45. Enter \"{data:Org check-out grace minutes}\" in the \"Check-out grace after shift end (minutes)\" field\n46. Untick the \"Enable night shifts\" box\n47. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n48. Untick the \"Check out automatically at shift end\" box\n49. Click the \"Update\" button\n50. Check that \"Successfully updated\" is visible",
+  "expected": "1. “You were checked out automatically at 01:00 (shift end). HR will review it.”; timer stopped (MON-0040: may need a reload).\n2. Session Completed 11:00 PM → 01:00 AM, 02:00:00; header still shows D until the day rolls.\n3. D “Missing Punch”, In Office 02:00; D+1 0 from this session; record whether “(+1)” is shown (CL-06).\nThe auto-closed overnight session shows 02:00 on D as “Missing Punch” and nothing on D+1.",
+  "priority": "P0",
+  "test_type": "Integration",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_TSR_RCK.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

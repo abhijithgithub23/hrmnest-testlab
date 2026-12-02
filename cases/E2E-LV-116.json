@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-116",
+  "module": "Leave",
+  "feature": "LEV-P-04-T1 User View",
+  "scenario": "Employee calendar",
+  "preconditions": "The Run-as employee with own leave; Owner with no own leave\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. As the Run-as employee open Leave Calendar.\n2. Look for Switch to Admin View.\n3. As the Owner open User View.",
+  "expected": "Own leave only, bars labelled with type; current month, Sunday start, today highlighted; no Switch to Admin View for the Employee role (OI-423 — record); Owner sees an empty grid",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-calendar.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

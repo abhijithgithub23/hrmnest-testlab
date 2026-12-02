@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-010",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Card / table view toggle",
+  "preconditions": "—\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the list/grid icon.\n2. Click it again.\n3. Switch tab while in table view",
+  "expected": "First click shows the table (EMP-P-01-M2); second click returns to cards; view applies per tab as observed (record whether the mode persists across tabs)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

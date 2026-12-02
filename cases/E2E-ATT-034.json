@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ATT-034",
+  "module": "Attendance",
+  "feature": "ATT-P-02 Today's Attendance",
+  "scenario": "Page shows today's data, not the previous day's",
+  "preconditions": "Just after the branch's midnight\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Today's Attendance after midnight.",
+  "expected": "Yesterday's punches not shown; counter reset to 0 (OI-614).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/07-attendance-today.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

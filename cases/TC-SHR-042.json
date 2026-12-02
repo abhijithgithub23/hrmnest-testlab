@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHR-042",
+  "module": "Shifts – rotation patterns and shift regression",
+  "feature": "Shift regression – shift definitions",
+  "scenario": "Duplicate shift code is refused",
+  "preconditions": "The case first creates its own QA shift (code QRD…); no existing (non-QA) shift is touched.\nData: a second shift with the same code; Name 'QA Reg DupB …'; 10:00–11:00; Branch = the IST branch; 1 spot on Monday.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QRD{random}\" in the \"Shift Code\" field\n7. Enter \"QA Reg DupA {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+1}\" in the \"End Date\" field\n10. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"{data:IST branch}\" in the \"Branch\" field\n13. Choose \"Paid\" in the \"Select Compensation\" field\n14. Add \"1\" spot on \"Monday\"\n15. Click the \"Add\" button\n16. Wait 3 seconds\n17. Check that the last message contains \"Shift Added Successfully\"\n18. Wait 2 seconds\n19. Click the \"Create Shift\" button\n20. Wait 2 seconds\n21. Enter \"QRD{random}\" in the \"Shift Code\" field\n22. Enter \"QA Reg DupB {random}\" in the \"Shift Name\" field\n23. Pick the date \"{today}\" in the \"Start Date\" field\n24. Pick the date \"{today+1}\" in the \"End Date\" field\n25. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n26. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n27. Choose \"{data:IST branch}\" in the \"Branch\" field\n28. Choose \"Paid\" in the \"Select Compensation\" field\n29. Add \"1\" spot on \"Monday\"\n30. Click the \"Add\" button\n31. Wait 3 seconds\n32. Check that the last message does not contain \"Success\"\n33. Record the last message as \"duplicate code message\"\n34. Check that \"Add Shift\" is visible\n35. Press Escape\n36. Wait 2 seconds\n37. Enter \"QA Reg DupB {random}\" in the \"Search by Name and Press Enter\" field\n38. Press Enter\n39. Wait 3 seconds\n40. Check that \"QA Reg DupB {random}\" is not visible\n41. Finally:\n42. Open /app/organization/shiftpolicy\n43. Wait 8 seconds\n44. Enter \"QA Reg DupA {random}\" in the \"Search by Name and Press Enter\" field\n45. Press Enter\n46. Wait 3 seconds\n47. Click the 2nd icon in the row with \"QA Reg DupA {random}\"\n48. Wait 2 seconds\n49. Click the \"Yes\" button\n50. Wait 3 seconds",
+  "expected": "1. All fields accepted.\n2. Refused ('already exists' or similar); dialog stays open.\n3. No second ('QA Reg DupB …') row. If it was saved: record a finding and delete the QA row.\nA duplicate shift code cannot be saved.",
+  "priority": "P1",
+  "test_type": "Regression",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHR.json)",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

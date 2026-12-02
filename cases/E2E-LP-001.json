@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-001",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09 Leave Policy",
+  "scenario": "Leave Policy page frame: breadcrumb, title, header buttons",
+  "preconditions": "Admin / Owner logged in\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Organization in the side menu.\n2. Select Leave Policy (between Shifts and Weekend Policy).\n3. Read breadcrumb, title, header buttons.\n4. Hover the ⓘ next to the title.",
+  "expected": "Breadcrumb \"Organization › Leave Policy\"; title \"Leave Policy\" with ⓘ (record its text, OI-203); header buttons Leave Ledger and + Leave Builder (buttons, not tabs); list area below with 10 rows per page. US13 / Production: no Leave Ledger button (environment scope).",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/04-leave-policy-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

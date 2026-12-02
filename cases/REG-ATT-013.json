@@ -1,0 +1,21 @@
+{
+  "case_id": "REG-ATT-013",
+  "module": "Attendance",
+  "feature": "Attendance",
+  "scenario": "Half-day leave still allows check-in",
+  "preconditions": "Data: needs yes: midnight engine run (+T); emp login\nSource: REG-ATT-17",
+  "steps": "1. Approve First Half\n2. That day check in/out 5 min\n3. Read balance",
+  "expected": "Check In enabled; session 00:05:00; balance B−0.5",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/regression/05-attendance.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

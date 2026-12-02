@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SHA-070",
+  "module": "Shifts – type, definitions, manual & auto allocation, multiple shifts",
+  "feature": "Notifications",
+  "scenario": "Notifications after an allocation (admin and employee)",
+  "preconditions": "The Variable employee's login in the pane; Chrome = admin.\nData: the IST morning shift on a chosen free day F, the Variable employee (leaves 1 of 2 spots free).",
+  "steps": "1. Admin: Allocate the IST morning shift on F to the Variable employee.\n2. Admin: read toasts and the notification bell.\n3. Employee: open the notification bell.\n4. Employee: Shifts › Shift Calendar (own), the month of F.",
+  "expected": "1. 'Allocation Added Successfully'.\n2. Record any 'Shift Slots Available … Allocate yourself now' to the admin (seen in an earlier run, OBS-12).\n3. Undefined: record whether a 'shift allocated' or 'slots available' notification arrives.\n4. F: the IST morning shift shown.\nNotification behaviour recorded for both roles.",
+  "priority": "P2",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SHA.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "The notification bell (header) is still not on the new map (the header shows no named control and the profile-menu read found no header buttons), and every result is \"record / undefined\".",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:07:11"
+}

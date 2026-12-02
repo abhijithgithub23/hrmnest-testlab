@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-009",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01 Active Employees",
+  "scenario": "Card click opens View, pencil opens Edit",
+  "preconditions": "QA Auto employee\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Click the card body.\n2. Back.\n3. Click the pencil",
+  "expected": "Card → View Employee Profile, route …/activeemployee/viewemployee/{id}; Back returns to list. Pencil → Edit Employee Profile, route …/activeemployee/editemployee/{id}",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/05-employee-active-list.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

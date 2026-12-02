@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LP-029",
+  "module": "Organization › Leave Policy",
+  "feature": "ORG-P-09-T2 Leave Ledger",
+  "scenario": "No ledger lines for rejected / cancelled leave",
+  "preconditions": "QA type; the Run-as employee has 1 approved, 1 rejected, 1 cancelled leave of it\nData: QA writes (applications on the Run-as employee)\nServers: US3",
+  "steps": "1. Generate the ledger.",
+  "expected": "Approved leave = leave-taken row (e.g. −1); rejected, cancelled, attached, loss-of-pay and manual corrections have no row (not provided).",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/04-leave-ledger.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

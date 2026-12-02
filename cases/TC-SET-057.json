@@ -1,0 +1,21 @@
+{
+  "case_id": "TC-SET-057",
+  "module": "Set-up – org shift settings, branch time zone, working hours",
+  "feature": "Branch default working hours",
+  "scenario": "Variable employee with no own hours on a branch with no default (as set up in a second organisation)",
+  "preconditions": "Tester's yes for a new temp-mail employee (fresh inbox checked against all organisations, MON-0046) and for Auto ON. The IST branch has no default working hours (step 1 confirms). Block early stays OFF (on +05:30 the UTC-now defect MON-0037 would block a morning check-in).\nData: New employee “QA NoHours” (Variable (roster), the IST branch, no working hours). The IST morning shift (09:00–11:00) allocated on a day D1; D1+1 unrostered (rows within ±7 days → off day). Auto ON, grace 5. The IST branch = IST.",
+  "steps": "1. Admin: Branches › the IST branch; read Default Working Hours and the API.\n2. Admin: Add Employee “QA NoHours” (temp-mail, Variable (roster), the IST branch, Working hour empty); Save.\n3. Admin: Allocate the IST morning shift on D1 to QA NoHours.\n4. Admin: General Info › Auto ON, grace 5 › Update.\n5. Employee D1 08:50 IST: Check In; leave open.\n6. Admin D1 11:07 IST: Today's Attendance.\n7. Employee D1+1 10:00 IST: Attendance › Check-In; Check In if enabled; leave open.\n8. Admin D1+1 11:10 IST and after 00:00 IST: Today's / Attendance Status D1+1; Leave Status › Unapproved.\n9. Admin: Auto OFF, grace 240 › Update.",
+  "expected": "1. Empty; API no default.\n2. “Employee Added Successfully” (as in a second organisation) or “This field is required” – record.\n3. “Allocation Added Successfully” (no Fixed-staff warning).\n4. “Successfully updated”.\n5. “You have successfully checked in”.\n6. Closed at 11:00 “· Auto”; 08:50 → 11:00 = 02:10.\n7. Off day: record whether Check In is enabled (CL-13). If allowed: “You have successfully checked in”.\n8. No auto close (no schedule source) – still open at 11:10. At the close: missing punch; whether an Unapproved leave is raised on a worked off day: record (H §3: none); ruling CL-19.\n9. “Successfully updated”.\nRostered days work normally; the no-schedule days are recorded for a ruling.",
+  "priority": "P1",
+  "test_type": "Exploratory",
+  "automation_ref": "",
+  "source": "Master shift × leave workbook (part_SET.json)",
+  "state": "active",
+  "run_mode": "manual",
+  "manual_reason": "A person that would have to be created: a brand-new Variable employee \"QA NoHours\" with no working hours and a fresh temp-mail inbox (no such login in the catalog). It also reads across two set days (D1, D1+1 and their closes).",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 09:42:11"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-008",
+  "module": "Organization › General Info",
+  "feature": "ORG-P-01 General Info",
+  "scenario": "Company Name empty is refused",
+  "preconditions": "QA Auto organisation\nData: needs yes: organisation-wide setting (nothing should save; restore if it does)\nServers: US3, US13, PROD-SKIP",
+  "steps": "1. Clear Company Name.\n2. Click Update.\n3. Reload.",
+  "expected": "Company Name outlined red with tooltip \"This field is required\"; nothing is sent; after reload the old name is still there.",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/02-org-general-info.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-128",
+  "module": "Reports",
+  "feature": "LEV-P-05-S3 Leave Status Detail",
+  "scenario": "Detailed report: content, search, sort, paging",
+  "preconditions": "The Run-as employee approved future leave (HR-approved) with a PR\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Open Leave Status ↗.\n2. Check breadcrumb.\n3. Search the Run-as employee's name + Enter.\n4. Sort and filter a column.\n5. Page / Show.",
+  "expected": "Breadcrumb ends Leave Status Detail; no date / period / status filter; names shown (3.9.4 showed user, OI-403); approved future leave included (E2-C4-06); PR name shown, not N/A; search, sort, funnel and pager work",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-report.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 06:18:40"
+}

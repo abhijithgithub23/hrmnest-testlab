@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-058",
+  "module": "Employee Profile",
+  "feature": "EMP-P-03-W1 Basic",
+  "scenario": "Work Permit Required needs a document",
+  "preconditions": "Valid form\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Work Permit Required.\n2. Add without a file.\n3. Attach a PDF; switch to Not Required",
+  "expected": "Upload Document* appears only for Required; Add without document does nothing, nothing highlighted (OI-472; intended a required message); Not Required hides the upload",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-add-basic.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

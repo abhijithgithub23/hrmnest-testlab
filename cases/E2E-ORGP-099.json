@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORGP-099",
+  "module": "Organization › Tags",
+  "feature": "ORG-P-14-M1 Add Tag",
+  "scenario": "Add tag end to end and where it is used",
+  "preconditions": "—\nData: QA writes (QA Auto org)\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Name \"QA Auto Tag\", Description \"QA tag\", Code \"QAT1\", Add.\n2. Open Add Employee › Tags.\n3. Check employee filters and leave \"Applicable to\".",
+  "expected": "\"Tag Added Successfully\" (reference build message — OI-177); listed with Name / Description / Code; offered in employee Tags multi-select; not offered in any filter or leave Applicable to",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/03-org-tags.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-LV-057",
+  "module": "Leave",
+  "feature": "LEV-P-01-M9 Request History",
+  "scenario": "Colleague accepts / rejects the cover request",
+  "preconditions": "Cover request pending for a QA Auto colleague\nData: QA writes: QA employees only\nServers: US13, PROD-SKIP",
+  "steps": "1. Colleague opens the bell notification.\n2. Shift History › Status dropdown (Pending / Accept / Reject) › Accept › confirm.\n3. Requester checks bell; admin re-opens the review and Shift Calendar.\n4. Repeat with Reject on a second request.",
+  "expected": "Notification \"You have received a request to cover <shift> on <Month day>. Review and respond.\" (type Shift Coverage Request, opens Shift History). Dialog \"Accept Request? Are you sure you want to accept this shift coverage request?\" → \"Shift request accepted successfully\". Requester gets \"<name> has accepted your request to cover <shift> on <Month day>.\" (or \"… has rejected your request …\"). Review shows Request Accepted by <name>. Allocation moves to the colleague while the leave is still Pending",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/06-leave-actions.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-EMP-024",
+  "module": "Employee Profile",
+  "feature": "EMP-P-01-M1 Filter panel",
+  "scenario": "Filter with no match and clearing filters",
+  "preconditions": "—\nData: Read-only\nServers: US13, US3, PROD-RO",
+  "steps": "1. Apply a Branch + Department combination with no employees.\n2. Clear the filters and apply",
+  "expected": "\"No data found!\"; clearing restores the full list; filter works together with Search",
+  "priority": "P1",
+  "test_type": "Negative",
+  "automation_ref": "tests/e2e/05-employee-tabs-filter-qr.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}

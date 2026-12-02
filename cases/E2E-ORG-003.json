@@ -1,0 +1,21 @@
+{
+  "case_id": "E2E-ORG-003",
+  "module": "Organization › Roles and Permissions",
+  "feature": "B1.1 / B1.2 Organization module: menu, help texts and set-up chain",
+  "scenario": "Permission groups for the Organization pages (catalogue only)",
+  "preconditions": "Admin logged in\nData: Read-only\nServers: US3, US13, PROD-RO",
+  "steps": "1. Open Organization › Roles and Permissions.\n2. Open the Admin role's permission list.\n3. Look for groups General Info, Branches, Structure, Job Types, Designation, Department, Working hours, Tags, Attendance Policy.",
+  "expected": "Groups exist for General Info (View, Edit, Add, Delete), Branches (Edit, Add, View, Delete), Structure (View Structure), Job Types (Edit, Delete, Add, View), Designation and Department (View, Add, Edit, Delete); there is no group for Working hours, Tags or Attendance Policy. Nothing is changed. (Effective HR / Reporting Manager / Employee access is open, OI-100; Owner = HR = Admin for now, so no role-difference cases are run.)",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "tests/e2e/02-org-module.spec.js",
+  "source": "automation",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "E2E"
+  ],
+  "requested_suites": [],
+  "updated_at": "2026-12-02 04:28:43"
+}
