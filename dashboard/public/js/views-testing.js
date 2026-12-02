@@ -133,6 +133,7 @@ async function openCase(caseId, onChange, suite = null) {
   const f = (label, value) => `<div class="field"><span>${label}</span><span class="pre">${esc(value) || '<span class="muted">—</span>'}</span></div>`;
   openDrawer(`
     <div class="d-head"><div><div class="cid">${esc(c.case_id)}</div><h2>${esc(c.scenario)}</h2></div><span class="spacer"></span>
+      ${can('runs.start') && c.autoRun && (c.autoRun.hasSpec || c.autoRun.ready) && !['retired', 'deferred'].includes(c.state) ? `<button class="btn btn-primary btn-sm" id="dRunOne" title="Runs this case alone on ${esc(envName())} in a visible Chromium window">▶ Run this case</button>` : ''}
       ${can('executions.record') ? '<button class="btn btn-primary btn-sm" id="dExec">Execute</button>' : ''}
       ${can('cases.edit') ? '<button class="btn btn-sm" id="dEdit">Edit</button>' : ''}
       <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
@@ -159,6 +160,18 @@ async function openCase(caseId, onChange, suite = null) {
       <section><h3>State history</h3>${(c.stateHistory || []).map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>') || '<p class="muted">No state changes yet.</p>'}
         <p><a href="#/approvals?state=${esc(c.state || 'active')}">Change the state on the Approvals screen</a></p></section>
     </div>`);
+  // ▶ Run this case (2-Dec-2026): the case alone, on the server in the top bar, with your saved logins; a case not
+  // yet Active runs as a verification run; a case that needs your yes asks for it first
+  $('#dRunOne')?.addEventListener('click', async () => {
+    try {
+      const meta = (await automatedCases()).find((x) => x.id === c.case_id) || { id: c.case_id };
+      if (TL.env === 'PRODUCTION' && !meta.prodSafe) { toast('This case changes data, so it does not run on Production.', true); return; }
+      const yes = await askRunYes([meta], true);
+      if (yes === null) return;
+      await startRun({ caseIds: [c.case_id], includeUnapproved: c.state !== 'active', yes,
+        label: `${c.case_id} (single case${c.state !== 'active' ? ', verification' : ''})` });
+    } catch (e) { toast(e.message, true); }
+  });
   $('#dExec')?.addEventListener('click', () => openExecute(c.case_id, suite, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $('#dEdit')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));
   $('#dFixSteps')?.addEventListener('click', () => openCaseForm(c, null, async () => { await onChange?.(); openCase(c.case_id, onChange, suite); }));

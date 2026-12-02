@@ -151,10 +151,13 @@ TL.views.runs = async (root) => {
   $$('#types input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); sel.modules.clear(); drawModules(); drawCases(); }));
   $('#caseQ').addEventListener('input', (e) => { sel.q = e.target.value.trim().toLowerCase(); drawCases(); });
   $('#allCases').addEventListener('change', (e) => { visible().forEach((c) => (e.target.checked ? sel.unticked.delete(c.id) : sel.unticked.add(c.id))); drawCases(); });
-  $('#runGo').addEventListener('click', () => {
+  $('#runGo').addEventListener('click', async () => {
     const ids = chosenCases().map((c) => c.id);
     const mods = [...new Set(chosenCases().map((c) => nameOf(c.module)))];
-    startRun({ caseIds: ids, includeUnapproved: sel.verify, label: `${picked().map(typeName).join(' + ')} · ${mods.length > 2 ? mods.length + ' modules' : mods.join(', ')}${sel.verify ? ' (verification)' : ''}` });
+    // cases that need the tester's yes are asked about first; without it they are skipped, never half-run (2-Dec-2026)
+    const yes = await askRunYes(chosenCases(), chosenCases().every((c) => c.needsYes));
+    if (yes === null) return;
+    startRun({ caseIds: ids, includeUnapproved: sel.verify, yes, label: `${picked().map(typeName).join(' + ')} · ${mods.length > 2 ? mods.length + ' modules' : mods.join(', ')}${sel.verify ? ' (verification)' : ''}` });
   });
   drawModules(); drawCases();
   // "Run as": pick from your saved HRMNest logins for this server (remembered for every Run button)

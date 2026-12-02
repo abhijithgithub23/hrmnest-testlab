@@ -369,6 +369,22 @@ async function automatedCases() {
 }
 
 /**
+ * Cases that run only with the tester's yes for this run (organisation-wide settings, permanent data …, 2-Dec-2026):
+ * asks once, listing each case and why. Returns the IDs given a yes ([] = run without them), or null = do not run.
+ * `alone` = these are the only cases of the run, so "no" means not running at all.
+ */
+async function askRunYes(cases, alone = false) {
+  const need = cases.filter((c) => c.needsYes);
+  if (!need.length) return [];
+  const list = need.slice(0, 12).map((c) => `• ${c.id}: ${c.yesWhy || 'needs your yes'}`).join('\n') + (need.length > 12 ? `\n… and ${need.length - 12} more` : '');
+  const ok = await askConfirm({ title: `${need.length} case(s) need your yes for this run`,
+    message: `These cases change something for the whole organisation or create data that stays. They put back what they can at the end.\n\n${list}`,
+    confirmLabel: alone ? 'Yes, run it' : 'Yes, run them too', cancelLabel: alone ? 'Not now' : 'Run without them' });
+  if (ok) return need.map((c) => c.id);
+  return alone ? null : [];
+}
+
+/**
  * Starts a real automated run on the environment chosen in the top bar.
  * what = { phases: ['smoke', ...] } or { caseIds: [...] }, label (optional).
  * Several runs can go at once on different environments.

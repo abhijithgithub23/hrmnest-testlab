@@ -56,6 +56,8 @@ function parseAutomatedCases() {
     // Titles may contain an escaped apostrophe (e.g. 'Today\'s Attendance'), so allow \' inside the quotes
     const regex = /test\(\s*'((?:[^'\\]|\\.)+)'/g; let m;
     const text = fs.readFileSync(file, 'utf8');
+    // cases that run only with the tester's yes for that run: needsYes('ID', 'why') in the spec (2-Dec-2026)
+    const yesWhy = new Map([...text.matchAll(/needsYes\(\s*'([A-Z0-9]+-[A-Z0-9]+-\d+)'\s*,\s*(['`"])((?:\\.|(?!\2).)*)\2/g)].map((y) => [y[1], y[3].replace(/\\'/g, "'")]));
     while ((m = regex.exec(text))) {
       const title = m[1].replace(/\\'/g, "'"); const id = (title.match(/^(SMK|SAN|REG|E2E)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
       const tags = (title.match(/@[\w-]+/g) || []).map((t) => t.slice(1));
@@ -64,7 +66,8 @@ function parseAutomatedCases() {
         phase: PHASES.find((p) => tags.includes(p.key))?.key || 'smoke',
         module, moduleName: moduleName(module),             // moduleName = as HRMNest shows it (server/modules.js)
         prodSafe: tags.includes('prod-safe'), file: path.relative(ROOT, file).replace(/\\/g, '/'),
-        oneAtATime: runsOneAtATime(path.relative(ROOT, file)) });   // must not run beside other browsers
+        oneAtATime: runsOneAtATime(path.relative(ROOT, file)),   // must not run beside other browsers
+        ...(yesWhy.has(id) ? { needsYes: true, yesWhy: yesWhy.get(id) } : {}) });
     }
   }
   return cases;
@@ -321,7 +324,9 @@ function stepCases() {
       const rd = manual ? { ready: false, problems: [], warnings: [] } : readiness(r);
       return { manual, manualReason: r.manual_reason || '', id: r.case_id, name: r.scenario, scenario: r.scenario, steps: r.steps, expected: r.expected, state: r.state, phases, phase: phases[0] || 'smoke',
         tags: [...phases, 'steps'], module: moduleKey(r.module), moduleName: moduleName(r.module || 'Other'), prodSafe: false, file: STEP_SPEC,
-        oneAtATime: true, stepRunner: true, ready: rd.ready, problems: rd.problems, warnings: rd.warnings };
+        oneAtATime: true, stepRunner: true, ready: rd.ready, problems: rd.problems, warnings: rd.warnings,
+        // "This case needs the tester's yes: …" — the run asks for the yes first (2-Dec-2026)
+        ...((rd.steps || []).find((s) => s.ok && s.action === 'needsYes') ? { needsYes: true, yesWhy: rd.steps.find((s) => s.ok && s.action === 'needsYes').why } : {}) };
     })
     .filter((c) => c.phases.length);
 }
