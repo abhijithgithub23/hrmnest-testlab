@@ -116,8 +116,19 @@ test.describe('Smoke › Leave › Validation', () => {
   test('SMK-LV-06 Leave starting on a holiday or weekend is refused @smoke @leave @negative', async ({ page }) => {
     expected('"Cannot apply leave on holidays"; not submitted.');
     await signIn(page, 'employee');
+    // a day that IS a weekend for this employee (2-Dec-2026: revathy's employee has no Sunday weekend, so a "weekend"
+    // leave was saved as a normal leave and the next run hit "Leave already applied"). Test data "Run-as employee weekend
+    // day" names it (e.g. Sunday); without it nothing is applied.
+    let td = {}; try { td = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { td = {}; }
+    const weekendDay = String(td['run-as employee weekend day'] || '').trim();
+    const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const dow = DAYS.indexOf(weekendDay.toLowerCase());
+    if (dow < 0) {
+      failureType('Test-data issue', 'no weekend day is set for the Run-as employee (test data "Run-as employee weekend day", e.g. Sunday) — nothing was applied');
+      test.skip(true, 'Test-data issue: set "Run-as employee weekend day" in your test data (a day that is a weekend in the employee\'s Weekend Holidays). Nothing was applied.');
+    }
     let sunday = addDays(new Date(), 7);
-    while (sunday.getDay() !== 0) sunday = addDays(sunday, 1);
+    while (sunday.getDay() !== dow) sunday = addDays(sunday, 1);
     const apply = new ApplyLeavePage(page);
     await apply.open();
     await apply.chooseType(LEAVE_TYPE);

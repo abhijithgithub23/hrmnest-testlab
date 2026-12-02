@@ -59,6 +59,16 @@ function hasAccount(role) {
 /** Non-secret facts about the Employee login (name, branch, designation, department), from .env
  *  e.g. US13_EMPLOYEE_NAME. Empty string when not set. */
 function employeeFact(field) {
+  // The run's own Employee login decides (2-Dec-2026): when it is the tester's saved login, the facts in this
+  // laptop's .env (e.g. "Neeraja ann") belong to another person and are never used — the name comes from the login,
+  // the ID / branch from the tester's test data ("Run-as employee ID" / "Run-as employee branch").
+  let logins = []; try { logins = JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { logins = []; }
+  const emp = logins.find((l) => /^employee$/i.test(String(l.role || '').trim()));
+  if (emp && emp.source === 'saved login') {
+    let data = {}; try { data = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { data = {}; }
+    if (field === 'NAME') return emp.name || data['run-as employee name'] || '';
+    return data[`run-as employee ${String(field).toLowerCase()}`] || '';
+  }
   return process.env[`${envKey.toUpperCase()}_EMPLOYEE_${field}`] || '';
 }
 

@@ -98,7 +98,8 @@ test.describe('Smoke › Employee', () => {
       failureType(/limit|plan|subscription|already exists/i.test(reason + toasts) ? 'Test-data issue' : 'Application defect (to confirm)', `save refused: ${reason || toasts}`);
     }
     // US13 can take a minute or more to answer the save
-    await expect(page.getByText(/Employee Added Successfully/i).first().or(page.locator('.rnc__notification-item').filter({ hasText: /Employee Added/i }).first()))
+    // the toast text and its container both match: take the first one (Playwright "strict mode", 1-Dec-2026 run)
+    await expect(page.getByText(/Employee Added Successfully/i).first().or(page.locator('.rnc__notification-item').filter({ hasText: /Employee Added/i }).first()).first())
       .toBeVisible({ timeout: 120_000 });
     await expect(page).toHaveURL(/activeemployee/, { timeout: 60_000 });
     e1 = { name: `QA ${lastName}`, email: inbox.address, employeeId };
