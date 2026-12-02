@@ -154,6 +154,14 @@ TL.views.runs = async (root) => {
   $('#runGo').addEventListener('click', async () => {
     const ids = chosenCases().map((c) => c.id);
     const mods = [...new Set(chosenCases().map((c) => nameOf(c.module)))];
+    // a case that signs in as a third person (e.g. Supervisor) whose login is neither picked nor found: say so first
+    const missing = missingExtra(chosenCases());
+    if (missing.length) {
+      const go = await askConfirm({ title: 'Additional login needed',
+        message: `${missing.map((m) => `${m.cases.join(', ')} sign${m.cases.length === 1 ? 's' : ''} in as the ${m.name} (HRMNest role ${m.role}). No such login is picked under "Additional logins", and none of your saved logins in this organisation has that role.`).join('\n\n')}\n\nWithout it ${missing.length === 1 && missing[0].cases.length === 1 ? 'that case stops' : 'those cases stop'} as a test-data issue.`,
+        confirmLabel: 'Run anyway', cancelLabel: 'Pick the login first' });
+      if (!go) { const box = $('#extraLogins'); if (box) { box.open = true; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+    }
     // cases that need the tester's yes are asked about first; without it they are skipped, never half-run (2-Dec-2026)
     const yes = await askRunYes(chosenCases(), chosenCases().every((c) => c.needsYes));
     if (yes === null) return;
@@ -175,7 +183,23 @@ TL.views.runs = async (root) => {
       <label>Admin cases run as<select id="asAdmin">${admins.length ? '' : '<option value="">— no Admin login yet: add one at the bottom of this list —</option>'}${loginOptions(admins, saved.adminAccountId, known)}</select></label>
       <label>Employee cases run as<select id="asEmployee">${others.length ? '' : '<option value="">— no Employee login yet: add one at the bottom of this list —</option>'}${loginOptions(others, saved.employeeAccountId, known)}</select></label>
       <p class="muted" id="orgNote" style="grid-column:1/-1;margin:0;font-size:12.5px"></p>
-      <p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">➕ To use another account, open a list:${known.length ? ` pick one of the ${known.length} known ${esc(envName())} account(s) and type its password, or` : ''} pick <b>Add a new login</b> and type its username and password. For many at once: <a href="#/logins">paste their welcome e-mails</a>.</p>`;
+      <p class="muted" style="grid-column:1/-1;margin:0;font-size:12.5px">➕ To use another account, open a list:${known.length ? ` pick one of the ${known.length} known ${esc(envName())} account(s) and type its password, or` : ''} pick <b>Add a new login</b> and type its username and password. For many at once: <a href="#/logins">paste their welcome e-mails</a>.</p>
+      ${extraLoginsHtml(saved)}`;
+    // additional logins (2-Dec-2026): a third person some cases sign in as, e.g. the Supervisor of an approval chain
+    $$('#extraLogins select').forEach((s) => s.addEventListener('change', async (e) => {
+      const v = e.target.value;
+      if (v.startsWith('known:') || v.startsWith('new:')) {
+        const name = e.target.selectedOptions[0]?.dataset.name || '';
+        e.target.value = '';
+        const added = await addKnownLogin(TL.env, v.startsWith('known:') ? v.slice(6) : '', name);
+        if (!added) return;
+        const stored = JSON.parse(localStorage.getItem(key) || '{}');
+        localStorage.setItem(key, JSON.stringify({ ...stored, extraLogins: { ...(stored.extraLogins || {}), [e.target.dataset.extra]: added.id } }));
+        return drawRunAs();
+      }
+      remember();
+    }));
+    updateExtraNeed();
     const prev = { asAdmin: $('#asAdmin')?.value, asEmployee: $('#asEmployee')?.value };
     for (const id of ['asAdmin', 'asEmployee']) {
       $(`#${id}`)?.addEventListener('change', async (e) => {
@@ -204,7 +228,43 @@ TL.views.runs = async (root) => {
       ? `✓ Both logins are in organisation <b>${esc(orgOf(a) || 'not read')}</b>.`
       : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin works on the Employee's data (approvals, leave balance) will not see each other.</span>`;
   };
-  const remember = () => { localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined })); showOrgs(); };
+  const remember = () => {
+    const extraLogins = Object.fromEntries($$('#extraLogins select').map((s) => [s.dataset.extra, Number(s.value) || undefined]).filter(([, v]) => v));
+    localStorage.setItem(key, JSON.stringify({ adminAccountId: Number($('#asAdmin')?.value) || undefined, employeeAccountId: Number($('#asEmployee')?.value) || undefined, extraLogins }));
+    showOrgs(); updateExtraNeed();
+  };
+  // ---- Additional logins (optional): one list per extra role the test data knows (e.g. Supervisor) ----
+  const extraDefs = () => TL.extraLoginDefs || [];
+  const roleRe = (role) => new RegExp(/reporting\s*manager/i.test(role) ? 'reporting\\s*manager|supervisor' : role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  // the saved login a run takes by itself when none is picked: same organisation as the Run-as Admin, HRMNest role matches
+  const autoLogin = (d) => { const org = orgOf($('#asAdmin')?.value); return mine.find((a) => (a.tenant || '') === org && roleRe(d.role).test(a.hrm_role || '')); };
+  function extraLoginsHtml(saved) {
+    if (!extraDefs().length) return '';
+    return `<details id="extraLogins" class="step-help" style="grid-column:1/-1"><summary><b>➕ Additional logins</b> <small class="muted">(optional — for cases that sign in as a third person)</small> <small id="extraNeed"></small></summary>
+      <div class="grid-2" style="margin-top:8px">${extraDefs().map((d) => `<label>${esc(d.name)} <small class="muted">· HRMNest role ${esc(d.role)}</small>
+        <select data-extra="${esc(d.name)}"><option value="">— the saved login with this role (if any) —</option>${loginOptions(mine, saved.extraLogins?.[d.name], [])}</select></label>`).join('')}</div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">Example: an approval chain — the Employee applies, the <b>Supervisor</b> approves, then the Admin. Pick your saved login of that person (same organisation as the Run-as logins). Left empty, Test Lab takes your saved login whose HRMNest role matches. Test Lab never creates these people.</p></details>`;
+  }
+  // which chosen cases need an additional login that is neither picked nor found by its role
+  const missingExtra = (cases) => {
+    const picked = JSON.parse(localStorage.getItem(key) || '{}').extraLogins || {};
+    const out = [];
+    for (const d of extraDefs()) {
+      const need = cases.filter((c) => (c.extraLogins || []).includes(d.name));
+      if (need.length && !picked[d.name] && !autoLogin(d)) out.push({ name: d.name, role: d.role, cases: need.map((c) => c.id) });
+    }
+    return out;
+  };
+  function updateExtraNeed() {
+    const box = $('#extraLogins'); if (!box) return;
+    const needs = extraDefs().map((d) => ({ d, cases: chosenCases().filter((c) => (c.extraLogins || []).includes(d.name)) })).filter((x) => x.cases.length);
+    const missing = missingExtra(chosenCases());
+    $('#extraNeed').innerHTML = !needs.length ? '' : missing.length
+      ? `<span style="color:var(--fail)">⚠ ${missing.map((m) => `${m.cases.slice(0, 4).join(', ')}${m.cases.length > 4 ? ' …' : ''} need${m.cases.length === 1 ? 's' : ''} a <b>${esc(m.name)}</b> login — pick it here`).join('; ')}</span>`
+      : `✓ ${needs.map((x) => `${x.cases.length} chosen case(s) use the ${esc(x.d.name)} login`).join('; ')}`;
+    if (missing.length) box.open = true;
+  }
+  new MutationObserver(() => updateExtraNeed()).observe($('#caseRows'), { childList: true, subtree: true, attributes: true });
   await drawRunAs();
 
   // HRMNest allows one login in one browser at a time → at most one browser per saved Admin login on this server

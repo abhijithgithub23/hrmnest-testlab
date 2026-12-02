@@ -166,6 +166,16 @@ async function openCase(caseId, onChange, suite = null) {
     try {
       const meta = (await automatedCases()).find((x) => x.id === c.case_id) || { id: c.case_id };
       if (TL.env === 'PRODUCTION' && !meta.prodSafe) { toast('This case changes data, so it does not run on Production.', true); return; }
+      // a third login (e.g. Supervisor): picked under Runs › Additional logins, else the saved login with that role
+      const picked = JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}').extraLogins || {};
+      const unpicked = (meta.extraLogins || []).filter((n) => !picked[n]);
+      if (unpicked.length) {
+        const defs = TL.extraLoginDefs || [];
+        const go = await askConfirm({ title: 'This case signs in as a third person',
+          message: `${c.case_id} signs in as the ${unpicked.map((n) => `${n} (HRMNest role ${(defs.find((d) => d.name === n) || {}).role || n})`).join(' and ')}. None is picked under Runs › Run as › Additional logins, so Test Lab takes your saved login with that role in this organisation — if there is none, the case stops as a test-data issue.`,
+          confirmLabel: 'Run it', cancelLabel: 'Pick the login on the Runs page' });
+        if (!go) { location.hash = '#/runs'; return; }
+      }
       const yes = await askRunYes([meta], true);
       if (yes === null) return;
       await startRun({ caseIds: [c.case_id], includeUnapproved: c.state !== 'active', yes,

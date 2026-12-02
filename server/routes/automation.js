@@ -276,6 +276,29 @@ const runs = new Map();           // runId → run
 // a run keeps its server until its process has really ended — also after Stop, while Playwright closes (audit 1-Dec-2026)
 const activeOn = (env) => [...runs.values()].find((r) => r.env === env && !r.closed);
 
+// ---------- additional logins (tester, 2-Dec-2026: "an optional tab for additional logins … if a case needs one,
+// give it to the user"): test-data names of kind "login" beyond the Run-as Admin / Employee, e.g. Supervisor ----------
+const CATALOG = require('../../config/testDataCatalog').CATALOG;
+const EXTRA_LOGINS = Object.entries(CATALOG).filter(([, r]) => r.kind === 'login' && r.role && !/^(Admin|Employee)$/.test(r.role))
+  .map(([name, r]) => ({ name, role: r.role }));
+function extraLoginsOf(steps) {
+  const { dataKeys } = require('../../utils/caseSteps');
+  const want = new Set(dataKeys(steps).map((k) => k.toLowerCase()));
+  return EXTRA_LOGINS.filter((x) => want.has(x.name.toLowerCase())).map((x) => x.name);
+}
+/** { "Supervisor": accountId } picked on the Runs page → { "Supervisor": "<HRMNest name>" } (only the tester's own saved logins). */
+function extraLoginNames(user, envKey, picked) {
+  const out = {};
+  if (!picked || typeof picked !== 'object' || !user?.id) return out;
+  const prefix = envKey === 'production' ? 'PRODUCTION' : String(envKey).toUpperCase();
+  for (const [name, id] of Object.entries(picked)) {
+    if (!EXTRA_LOGINS.some((x) => x.name === name) || !id) continue;
+    const a = get("SELECT display_name FROM hrm_accounts WHERE id = ? AND user_id = ? AND environment = ? AND check_status = 'ok'", Number(id), user.id, prefix);
+    if (a?.display_name) out[name] = a.display_name;
+  }
+  return out;
+}
+
 route('GET', '/api/options', 'signed-in', ({ res }) => {
   const lastBuild = {};
   for (const r of listReports()) { const e = r.summary?.environment?.toLowerCase(); if (e && !lastBuild[e] && r.summary.build && r.summary.build !== 'not read') lastBuild[e] = { build: r.summary.build, when: r.summary.finished }; }
@@ -285,7 +308,8 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   const written = stepCases();
   const needsDetails = written.filter((c) => !c.ready && !c.manual && !['retired', 'deferred'].includes(c.state)).map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
   const byHand = written.filter((c) => c.manual).map((c) => ({ id: c.id, name: c.name, phases: c.phases, reason: c.manualReason }));
-  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails, byHand });
+  sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails, byHand,
+    extraLogins: EXTRA_LOGINS });
 });
 
 // ---------- Approvals: only Active cases run (unless a verification run is asked for) ----------
@@ -326,7 +350,9 @@ function stepCases() {
         tags: [...phases, 'steps'], module: moduleKey(r.module), moduleName: moduleName(r.module || 'Other'), prodSafe: false, file: STEP_SPEC,
         oneAtATime: true, stepRunner: true, ready: rd.ready, problems: rd.problems, warnings: rd.warnings,
         // "This case needs the tester's yes: …" — the run asks for the yes first (2-Dec-2026)
-        ...((rd.steps || []).find((s) => s.ok && s.action === 'needsYes') ? { needsYes: true, yesWhy: rd.steps.find((s) => s.ok && s.action === 'needsYes').why } : {}) };
+        ...((rd.steps || []).find((s) => s.ok && s.action === 'needsYes') ? { needsYes: true, yesWhy: rd.steps.find((s) => s.ok && s.action === 'needsYes').why } : {}),
+        // logins beyond Run as Admin / Employee that its steps sign in with (e.g. {data:Supervisor}) — Runs › Additional logins
+        extraLogins: extraLoginsOf(r.steps) };
     })
     .filter((c) => c.phases.length);
 }
@@ -522,7 +548,9 @@ function startRun(user, body) {
   // tester's (tester, 1-Dec-2026: "this is my data — it must not be used by other testers"); login names from
   // their own saved logins
   const td = require('./testData');
-  childEnv.TESTLAB_TEST_DATA = JSON.stringify(td.testDataFor(body.env, user, runLogins));
+  // + the additional logins picked for this run (Runs › Run as › Additional logins), by their HRMNest names
+  const extra = extraLoginNames(user, body.env, body.extraLogins);
+  childEnv.TESTLAB_TEST_DATA = JSON.stringify(td.testDataFor(body.env, user, runLogins, extra));
   const org = td.organisationOf(runLogins);
   childEnv.TESTLAB_TEST_DATA_COLUMN = org
     ? `"${td.columnOf(body.env, org)}" (${path.relative(ROOT, td.fileOf(user)).replace(/\\/g, '/')})`
@@ -562,6 +590,7 @@ function startRun(user, body) {
   runs.set(runId, run);
   notifyRuns();
   run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
+  if (Object.keys(extra).length) run.log.push(`Additional logins: ${Object.entries(extra).map(([k, v]) => `${k} = ${v}`).join(' · ')}`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
   const addLog =(chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
   child.stdout.on('data', addLog); child.stderr.on('data', addLog);
@@ -768,4 +797,4 @@ function runningRuns() { return [...runs.values()].filter((r) => !r.closed); }  
 /** The running run that owns this key (on-demand test data saves), or null. */
 function runByToken(token) { return token ? [...runs.values()].find((r) => r.status === 'running' && r.runToken === token) || null : null; }
 
-module.exports = { readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf, closeRunStreams, publicRun, warnAboutCleanup };
+module.exports = { extraLoginNames, EXTRA_LOGINS, readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf, closeRunStreams, publicRun, warnAboutCleanup };

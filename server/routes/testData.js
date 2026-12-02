@@ -39,7 +39,7 @@ function organisationOf(runLogins = []) {
 /** The column of a server + organisation in the tester's file, e.g. "US3 · <organisation>" (old and new tenants side by side). */
 const columnOf = (env, organisation) => `${serverOf(env)} · ${String(organisation || '').trim().toLowerCase()}`;
 
-function testDataFor(env, user, runLogins = []) {
+function testDataFor(env, user, runLogins = [], extra = {}) {
   const out = {};
   const org = organisationOf(runLogins);
   if (org) {
@@ -58,12 +58,16 @@ function testDataFor(env, user, runLogins = []) {
   // the Supervisor (approval chains, 2-Dec-2026): the tester's own saved login in this organisation whose HRMNest
   // role is Reporting Manager / Supervisor — unless the tester wrote a "Supervisor" name in their test data
   if (!out.supervisor && user?.id && org) {
-    const { all } = require('../db');
-    const server = serverOf(env).toUpperCase();
-    const sup = all('SELECT display_name, hrm_role, tenant FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = \'ok\'', user.id, server)
-      .find((a) => String(a.tenant || '').toLowerCase() === String(org).toLowerCase() && /reporting\s*manager|supervisor/i.test(a.hrm_role || '') && a.display_name);
-    if (sup) out.supervisor = sup.display_name;
+    try {
+      const { all } = require('../db');
+      const server = serverOf(env).toUpperCase();
+      const sup = all('SELECT display_name, hrm_role, tenant FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = \'ok\'', user.id, server)
+        .find((a) => String(a.tenant || '').toLowerCase() === String(org).toLowerCase() && /reporting\s*manager|supervisor/i.test(a.hrm_role || '') && a.display_name);
+      if (sup) out.supervisor = sup.display_name;
+    } catch { /* no login list here (e.g. a check without a database) */ }
   }
+  // additional logins the tester picked for this run (Runs › Run as › Additional logins): { "Supervisor": "<HRMNest name>" }
+  for (const [name, who] of Object.entries(extra || {})) if (who) out[String(name).trim().toLowerCase()] = String(who);
   return out;
 }
 

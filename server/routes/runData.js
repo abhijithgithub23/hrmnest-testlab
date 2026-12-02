@@ -26,11 +26,11 @@ route('POST', '/api/run-plan', 'runs.start', ({ res, body, user }) => {
     if (tc) for (const k of dataKeys(tc.steps)) names.add(k);
   }
   if (!names.size) return sendJson(res, 200, { organisation: '', create: [], employees: [], blocked: [] });
-  const { testerLoginsFor, runLoginsOf } = require('./automation');
+  const { testerLoginsFor, runLoginsOf, extraLoginNames } = require('./automation');
   let logins = [];
   try { logins = runLoginsOf(user, env, testerLoginsFor(user, env, { adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId })); } catch { logins = []; }
   const organisation = td.organisationOf(logins);
-  const plan = planFor([...names], td.testDataFor(env, user, logins));
+  const plan = planFor([...names], td.testDataFor(env, user, logins, extraLoginNames(user, env, body.extraLogins)));
   sendJson(res, 200, { organisation, ...plan, employees: plan.employees.map((n) => ({ name: n, role: requirementOf(n).role || n })) });
 });
 
