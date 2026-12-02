@@ -1,0 +1,1401 @@
+# Screen map — US13 · revathy · build 3.7.19(20261201) · 2026-12-02T09:49
+
+Read-only discovery run. Names are as the browser exposes them to the steps (accessible name; icon = lucide name).
+
+## /app/shifts/calendar (explored)
+
+### after button "Switch to User View" → /app/shifts/calendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- button **Today**
+- button **Back**
+- button **Next**
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Shift Calendar" icon `lucide-info`
+
+## /app/shifts/history (explored)
+
+## /app/shifts/allocation (explored)
+
+### after button "Allocate" → /app/shifts/allocation/manual
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- combobox **Select Shift** label "Shift*"
+- button **Pick a Date** icon `lucide-calendar` (disabled)
+- button **Pick a Date** icon `lucide-calendar` (disabled)
+- textbox **Duration** label "Duration" placeholder "Enter Duration" (disabled)
+- button **Filter** (disabled)
+- clickable icon **(no name)** near "Allocate" icon `lucide-info`
+
+### after icon "lucide-chevron-down" → /app/shifts/allocation
+- table: Shift Name | Date of Allocation | Allocated Duration | Total Spots | Employees Allocated | Spots Filled | Assigned (10 rows; row icons: lucide-triangle-alert)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Allocate**
+- button **Auto Allocate**
+- clickable icon **(no name)** near "Allocation" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+## /app/timesheets/timesheets (explored)
+
+### after button "+ Timesheet" → /app/timesheets/timesheets/addtimesheet/1796205051368/4498d84a-e890-436b-b888-b3bb68405b01
+Headings: <employee>
+- table: TASK | NOV 30 MON Missing Punch | DEC 01 TUE | DEC 02 WED | DEC 03 THU | DEC 04 FRI | DEC 05 SAT | DEC 06 SUN | TOTAL (5 rows; row icons: none)
+- status words: 00:20 · 0
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Add Task** — row "Human development"
+- textbox **(no name)** placeholder "Please enter comments"
+- textbox **(no name)** placeholder "Please enter lead comments" (disabled)
+- textbox **(no name)** placeholder "Please enter Admin comments" (disabled)
+- button **Save Timesheet**
+- button **Submit**
+- clickable icon **(no name)** near "Timesheet" icon `lucide-info`
+
+### after button "Switch to Admin View" → /app/timesheets/timesheets
+- table: Employee ID | Employee Name | Tasks | Week Start Date | Week End Date | Weekly Hours | Status (0 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Switch to User View**
+- clickable icon **(no name)** near "Timesheets" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+## /app/timesheets/projects (explored)
+
+### after button "Project" → /app/timesheets/projects
+Headings: Add Project
+- button **Close**
+- textbox **Project Name** label "Project Name*" placeholder "Enter Project"
+- textbox **(no name)** placeholder "Enter Description"
+- button **Start Date** icon `lucide-calendar`
+- button **End Date** icon `lucide-calendar`
+- button **(no name)**
+- button **Cancel**
+- button **Add**
+
+### after button "Human development" → /app/timesheets/projects/Human%20development/fb939f04-2865-4f39-b1f9-2d52d8600883
+Headings: Human development
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Project**
+- clickable icon **(no name)** near "Details" icon `lucide-info`
+
+### after icon "lucide-chevron-down" → /app/timesheets/projects
+- table: Project ID | Project Name | Employee Count | Start Date | End Date | Status (1 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Project**
+- button **Human development** — row "P0001 Human development 1 01/10/2026 05/11/2027 Enabled"
+- clickable icon **(no name)** near "Projects" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+## /app/reports/attendancereport (explored)
+
+## /app/reports/leavereport (explored)
+
+## /app/organization/attendancepolicy (explored)
+
+### after button "Add Attendance Policy" → /app/organization/attendancepolicy
+Headings: Create Attendance Policy · Policy Information · Attendance Thresholds · Working-Hour Calculation *
+- button **Close**
+- textbox **Policy Name** label "Policy Name*" placeholder "Enter Policy Name" — in "Policy Information"
+- button **03/12/2026** icon `lucide-calendar` — in "Policy Information"
+- combobox **Select** label "Branch" — in "Policy Information"
+- button **(no name)** — in "Policy Information"
+- textbox **Full- Day Threshold** label "Full- Day Threshold*" placeholder "100" — in "Attendance Thresholds"
+- textbox **Half- Day Threshold** label "Half- Day Threshold*" placeholder "50" — in "Attendance Thresholds"
+- textbox **(no name)** placeholder "1"
+- combobox **Minute**
+- button **Cancel**
+- button **Next**
+
+### after button "View Branches" → /app/organization/attendancepolicy
+- table: Policy Name | Branch | Effective From | Calculation Method | Status (2 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Add Attendance Policy**
+- button **View Branches** — row "QA IST Night Policy View Branches 24 Nov 2026 Strict Enabled"
+- button **View Branches** — row "policy View Branches 23 Oct 2026 Strict Enabled"
+- button **Done**
+- clickable icon **(no name)** near "Attendance Policy" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+### after button "View Branches" → /app/organization/attendancepolicy
+- table: Policy Name | Branch | Effective From | Calculation Method | Status (2 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Add Attendance Policy**
+- button **View Branches** — row "QA IST Night Policy View Branches 24 Nov 2026 Strict Enabled"
+- button **View Branches** — row "policy View Branches 23 Oct 2026 Strict Enabled"
+- button **Done**
+- clickable icon **(no name)** near "Attendance Policy" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+### after icon "lucide-chevron-down" → /app/organization/attendancepolicy
+- table: Policy Name | Branch | Effective From | Calculation Method | Status (2 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Add Attendance Policy**
+- button **View Branches** — row "QA IST Night Policy View Branches 24 Nov 2026 Strict Enabled"
+- button **View Branches** — row "policy View Branches 23 Oct 2026 Strict Enabled"
+- clickable icon **(no name)** near "Attendance Policy" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+## /app/organization/rolesandpermissions (explored)
+
+### after button "Add Role" → /app/organization/rolesandpermissions
+Headings: Add Role
+- button **Close**
+- textbox **Role Name** label "Role Name*" placeholder "Enter Role Name"
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- checkbox **(no name)**
+- button **Cancel**
+- button **Add**
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+### after button "View Permissions" → /app/organization/rolesandpermissions
+Headings: Permissions
+- button **Close**
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View Project Member" (disabled)
+- checkbox **(no name)** label "View Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Member" (disabled)
+- checkbox **(no name)** label "Add Projects" (disabled)
+- checkbox **(no name)** label "Add Project Member" (disabled)
+- checkbox **(no name)** label "Edit Projects" (disabled)
+- checkbox **(no name)** label "Edit Project Member" (disabled)
+- checkbox **(no name)** label "Edit Project Task" (disabled)
+- checkbox **(no name)** label "Delete Projects" (disabled)
+- checkbox **(no name)** label "View Projects" (disabled)
+- checkbox **(no name)** label "Add Project Task" (disabled)
+- checkbox **(no name)** label "Delete Project Task" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** label "View All Timesheets" (disabled)
+- checkbox **(no name)** label "Edit Timesheets" (disabled)
+- checkbox **(no name)** label "Approve Timesheets of Employees" (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+- checkbox **(no name)** (disabled)
+
+## /app/organization/weekendpolicy (explored)
+
+### after button "Add Weekend Policy" → /app/organization/weekendpolicy
+Headings: Add Weekend Policy
+- button **Close**
+- textbox **Weekend Policy Name** label "Weekend Policy Name*" placeholder "Enter Weekend Policy Name"
+- combobox **Select Type** label "Type*"
+- combobox **Select Day** label "Day*"
+- combobox **Select** label "Branch*"
+- button **Cancel**
+- button **Add**
+
+### after icon "lucide-chevron-down" → /app/organization/weekendpolicy
+- table: Weekend Policy Name | Weekend Policy Type | Branches (0 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- textbox **(no name)** placeholder "Search by Name and Press Enter"
+- button **Add Weekend Policy**
+- clickable icon **(no name)** near "Weekend Policy" icon `lucide-info`
+- clickable icon **(no name)** icon `lucide-chevron-down`
+
+## /app/leave/leaveCalendar (explored)
+
+### after button "Switch to Admin View" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to User View**
+- button **(no name)**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- checkbox **(no name)** label "QA Hours Weeks"
+- checkbox **(no name)** label "QA Days 5"
+- checkbox **(no name)** label "QA IST Hours"
+- checkbox **(no name)** label "QA IST Days 5"
+- checkbox **(no name)** label "Casual Leave"
+- button **29** — row "29 30 01 02 03 04 05 <employee>"
+- button **30** — row "29 30 01 02 03 04 05 <employee>"
+- button **01** — row "29 30 01 02 03 04 05 <employee>"
+- button **02** — row "29 30 01 02 03 04 05 <employee>"
+- button **03** — row "29 30 01 02 03 04 05 <employee>"
+- button **04** — row "29 30 01 02 03 04 05 <employee>"
+- button **05** — row "29 30 01 02 03 04 05 <employee>"
+- button **06** — row "06 07 08 09 10 11 12 <employee>"
+- button **07** — row "06 07 08 09 10 11 12 <employee>"
+- button **08** — row "06 07 08 09 10 11 12 <employee>"
+- button **09** — row "06 07 08 09 10 11 12 <employee>"
+- button **10** — row "06 07 08 09 10 11 12 <employee>"
+- button **11** — row "06 07 08 09 10 11 12 <employee>"
+- button **12** — row "06 07 08 09 10 11 12 <employee>"
+- button **13** — row "13 14 15 16 17 18 19 <employee>"
+- button **14** — row "13 14 15 16 17 18 19 <employee>"
+- button **15** — row "13 14 15 16 17 18 19 <employee>"
+- button **16** — row "13 14 15 16 17 18 19 <employee>"
+- button **17** — row "13 14 15 16 17 18 19 <employee>"
+- button **18** — row "13 14 15 16 17 18 19 <employee>"
+- button **19** — row "13 14 15 16 17 18 19 <employee>"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "29" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- checkbox **(no name)** label "Sick Leave"
+- button **01** — row "01 02 03 04 05 06 07"
+- button **02** — row "01 02 03 04 05 06 07"
+- button **03** — row "01 02 03 04 05 06 07"
+- button **04** — row "01 02 03 04 05 06 07"
+- button **05** — row "01 02 03 04 05 06 07"
+- button **06** — row "01 02 03 04 05 06 07"
+- button **07** — row "01 02 03 04 05 06 07"
+- button **08** — row "08 09 10 11 12 13 14"
+- button **09** — row "08 09 10 11 12 13 14"
+- button **10** — row "08 09 10 11 12 13 14"
+- button **11** — row "08 09 10 11 12 13 14"
+- button **12** — row "08 09 10 11 12 13 14"
+- button **13** — row "08 09 10 11 12 13 14"
+- button **14** — row "08 09 10 11 12 13 14"
+- button **15** — row "15 16 17 18 19 20 21"
+- button **16** — row "15 16 17 18 19 20 21"
+- button **17** — row "15 16 17 18 19 20 21"
+- button **18** — row "15 16 17 18 19 20 21"
+- button **19** — row "15 16 17 18 19 20 21"
+- button **20** — row "15 16 17 18 19 20 21"
+- button **21** — row "15 16 17 18 19 20 21"
+- button **22** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **23** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **24** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **25** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **26** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **27** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **28** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "30" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- checkbox **(no name)** label "Sick Leave"
+- button **01** — row "01 02 03 04 05 06 07"
+- button **02** — row "01 02 03 04 05 06 07"
+- button **03** — row "01 02 03 04 05 06 07"
+- button **04** — row "01 02 03 04 05 06 07"
+- button **05** — row "01 02 03 04 05 06 07"
+- button **06** — row "01 02 03 04 05 06 07"
+- button **07** — row "01 02 03 04 05 06 07"
+- button **08** — row "08 09 10 11 12 13 14"
+- button **09** — row "08 09 10 11 12 13 14"
+- button **10** — row "08 09 10 11 12 13 14"
+- button **11** — row "08 09 10 11 12 13 14"
+- button **12** — row "08 09 10 11 12 13 14"
+- button **13** — row "08 09 10 11 12 13 14"
+- button **14** — row "08 09 10 11 12 13 14"
+- button **15** — row "15 16 17 18 19 20 21"
+- button **16** — row "15 16 17 18 19 20 21"
+- button **17** — row "15 16 17 18 19 20 21"
+- button **18** — row "15 16 17 18 19 20 21"
+- button **19** — row "15 16 17 18 19 20 21"
+- button **20** — row "15 16 17 18 19 20 21"
+- button **21** — row "15 16 17 18 19 20 21"
+- button **22** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **23** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **24** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **25** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **26** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **27** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **28** — row "22 23 24 25 26 27 28 Sick Leave"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "01" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "02" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "03" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "04" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "05" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "06" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "07" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "08" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "09" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "10" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "11" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "12" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "13" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "14" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+### after button "15" → /app/leave/leaveCalendar
+- table: Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday (6 rows; row icons: none)
+- link **Dashboard**
+- button **Collapse Sidebar**
+- button **Switch to Admin View**
+- checkbox **(no name)** label "Approved"
+- checkbox **(no name)** label "Rejected"
+- checkbox **(no name)** label "Pending"
+- checkbox **(no name)** label "Cancelled"
+- button **29** — row "29 30 01 02 03 04 05"
+- button **30** — row "29 30 01 02 03 04 05"
+- button **01** — row "29 30 01 02 03 04 05"
+- button **02** — row "29 30 01 02 03 04 05"
+- button **03** — row "29 30 01 02 03 04 05"
+- button **04** — row "29 30 01 02 03 04 05"
+- button **05** — row "29 30 01 02 03 04 05"
+- button **06** — row "06 07 08 09 10 11 12"
+- button **07** — row "06 07 08 09 10 11 12"
+- button **08** — row "06 07 08 09 10 11 12"
+- button **09** — row "06 07 08 09 10 11 12"
+- button **10** — row "06 07 08 09 10 11 12"
+- button **11** — row "06 07 08 09 10 11 12"
+- button **12** — row "06 07 08 09 10 11 12"
+- button **13** — row "13 14 15 16 17 18 19"
+- button **14** — row "13 14 15 16 17 18 19"
+- button **15** — row "13 14 15 16 17 18 19"
+- button **16** — row "13 14 15 16 17 18 19"
+- button **17** — row "13 14 15 16 17 18 19"
+- button **18** — row "13 14 15 16 17 18 19"
+- button **19** — row "13 14 15 16 17 18 19"
+- button **20** — row "20 21 22 23 24 25 26"
+- button **21** — row "20 21 22 23 24 25 26"
+- button **22** — row "20 21 22 23 24 25 26"
+- button **23** — row "20 21 22 23 24 25 26"
+- button **24** — row "20 21 22 23 24 25 26"
+- button **25** — row "20 21 22 23 24 25 26"
+- button **26** — row "20 21 22 23 24 25 26"
+- button **27** — row "27 28 29 30 31 01 02"
+- button **28** — row "27 28 29 30 31 01 02"
+- button **29** — row "27 28 29 30 31 01 02"
+- button **30** — row "27 28 29 30 31 01 02"
+- button **31** — row "27 28 29 30 31 01 02"
+- button **01** — row "27 28 29 30 31 01 02"
+- button **02** — row "27 28 29 30 31 01 02"
+- clickable icon **(no name)** near "Leave Calendar" icon `lucide-info`
+
+## profile menu
+> avatar button not found in the header
+Header buttons: []
+Menu: []
+Language menu: []
+Language items: []
+
