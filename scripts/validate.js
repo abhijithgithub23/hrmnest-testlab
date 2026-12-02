@@ -1997,7 +1997,8 @@ async function ruleChecks() {
       const { out, where } = list({}, chosen.join('|'));
       const expect = { parallel: 'parallel', parallelChain: 'parallel-chain', employee: 'employee', slow: 'one-at-a-time', alone: 'alone', team: `team-${team}` };
       for (const [g, project] of Object.entries(expect)) for (const id of pick(g)) assert.equal(where[id], project, `${id} (${g}) ran in ${where[id]}`);
-      if (pick('alone').length) assert.match(out, /\[start\] › _stages\/start\.setup\.js/, 'the "alone" lane needs the start marker');
+      // Playwright lists the path with the computer's own separator (Windows: _stages\start.setup.js), as config/lanes.js allows
+      if (pick('alone').length) assert.match(out, /\[start\] › _stages[\\/]start\.setup\.js/, 'the "alone" lane needs the start marker');
       if (notChosenAlone) assert.equal(where[notChosenAlone], undefined, `${notChosenAlone} ("alone", not chosen) would run`);
       const old = list({ RUN_SPEEDUPS: 'off' }, chosen.join('|'));
       assert.ok(!/\[start\]|\[employee\]|\[alone\]/.test(old.out), 'speed-ups off must use the old split');
