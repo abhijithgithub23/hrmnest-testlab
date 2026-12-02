@@ -22,6 +22,7 @@ const { EmployeeListPage } = require('../pages/EmployeeListPage');
 const { dialog, field, fill, choose } = require('./sanity');
 const { createInbox } = require('./tempMail');
 const { startToastLog, toastsSince } = require('./toasts');
+const { pickDate } = require('./datePicker');
 
 class DataIssue extends Error {}
 const pad = (n) => String(n).padStart(2, '0');
@@ -183,13 +184,105 @@ async function leavePolicyRow(page, name) {
 async function verifyLeaveType(page, req, name) {
   const row = await leavePolicyRow(page, name);
   // the Total No Of Leaves cell reads "40 hours" / "5 days" on US13 (screen map, 1-Dec-2026), "40" elsewhere
-  return !!row && (req.amount === undefined || row.some((c) => (String(c).trim().match(/^(\d+(?:\.\d+)?)\s*(?:hours?|days?|h|d)?$/i) || [])[1] === String(req.amount)));
+  if (!row) return false;
+  // amount AND unit: "40 hours" is not "40 days" (a plain number counts as days)
+  const cell = row.map((c) => String(c).trim()).find((c) => /^\d+(\.\d+)?\s*(hours?|days?|h|d)?$/i.test(c)) || '';
+  const m = cell.match(/^(\d+(?:\.\d+)?)\s*(hours?|days?|h|d)?$/i);
+  const unit = m && m[2] && /^h/i.test(m[2]) ? 'hours' : 'days';
+  if (req.unit && m && unit !== req.unit) return false;
+  return req.amount === undefined || (!!m && m[1] === String(req.amount));
 }
-async function createLeaveType(page, req) {
-  // Basic days leave types only, for now; hours units, weekly-hours and advanced rules need the Advanced Leave
-  // Builder, whose steps are not automated yet.
-  if (req.unit !== 'days' || req.advanced) throw new DataIssue(`creating the ${req.unit === 'hours' ? 'hours' : 'advanced'} leave type "${req.qaName}" is not automated yet — create it once in HRMNest (Leave Builder) or ask for this step`);
-  throw new DataIssue(`creating the leave type "${req.qaName}" (Basic Leave Builder) is not automated yet — create it once in HRMNest or ask for this step`);
+// The Leave Builder window (a list's pop-up is also a dialog — always act in the builder itself).
+const leaveBuilder = (page) => page.locator('[role="dialog"]').filter({ hasText: /Add Leave Policy|Edit Leave Policy/ }).first();
+/** The list right after a label in the builder (e.g. "Gender*"), the nth one when a label repeats ("Day*"). */
+const listAfter = (dlg, label, nth = 0) => dlg.getByText(new RegExp(`^\\s*${label}\\s*\\*?\\s*$`)).nth(nth).locator('xpath=following::*[@role="combobox"][1]');
+/** Picks one option in a builder list and closes the list by clicking its label (Escape would close the builder). */
+async function builderPick(page, dlg, label, option, nth = 0) {
+  const list = listAfter(dlg, label, nth);
+  await list.click(); await page.waitForTimeout(700);
+  const items = page.locator('[role="option"], [cmdk-item]').filter({ visible: true });
+  const item = items.filter({ hasText: new RegExp(`^\\s*${String(option).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i') }).first();
+  if (!(await item.count())) {
+    const offered = (await items.allInnerTexts().catch(() => [])).map((t) => t.trim()).slice(0, 12).join(', ');
+    await dlg.getByText(new RegExp(`^\\s*${label}`)).nth(nth).click({ force: true }).catch(() => {});
+    throw new DataIssue(`the Leave Builder list "${label}" has no "${option}" (offered: ${offered || 'nothing'})`);
+  }
+  await item.click(); await page.waitForTimeout(400);
+  if (await items.count()) await dlg.getByText(new RegExp(`^\\s*${label}`)).nth(nth).click({ force: true }).catch(() => {});   // multi-select: close it
+}
+/** The builder's message after Add / Submit. */
+async function builderSave(page, dlg, button) {
+  const mark = await startToastLog(page);
+  await dlg.getByRole('button', { name: new RegExp(`^\\s*${button}\\s*$`, 'i') }).last().click();
+  const msg = (await toastsSince(page, mark, 30_000, /Success|error|exists|required|invalid/i)).join(' / ');
+  if (!/Success/i.test(msg)) throw new DataIssue(`the leave type was not saved: "${msg || 'no message'}"`);
+}
+
+/**
+ * Creates a QA leave type that meets the requirement (tester, 2-Dec-2026: "automate leave type creation too").
+ * Days types without special rules: the Basic builder. Hours types, Past Days or "advanced": the Advanced builder.
+ * Applicable to: all genders / marital statuses, the requirement's QA branch (else All). Visible to employees.
+ */
+async function createLeaveType(page, req, data) {
+  const advanced = req.unit === 'hours' || !!req.advanced || !!req.pastDays || !!req.weeksOfContract;
+  await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: /^\s*Leave Builder\s*$/i }).first().waitFor({ timeout: 120_000 });
+  const name = await freeName(page, req.qaName);
+  const code = `Q${letters().toUpperCase()}`.slice(0, 6);
+  const branch = req.branch ? data[req.branch.toLowerCase()] : '';
+  const amount = String(req.weeksOfContract ? (req.weeks || 5.6) : (req.amount ?? 1));
+  await page.getByRole('button', { name: /^\s*Leave Builder\s*$/i }).first().click();
+  const dlg = leaveBuilder(page);
+  await dlg.getByText(/Leave Name/).first().waitFor({ timeout: 30_000 });
+  const applicable = async () => {
+    await builderPick(page, dlg, 'Gender', 'All');
+    await builderPick(page, dlg, 'Marital Status', 'All');
+    await builderPick(page, dlg, 'Branch', branch || 'All');
+  };
+
+  if (!advanced) {
+    // Basic builder (screen map, US13 3.7.19)
+    await dlg.getByLabel('Leave Name').first().fill(name);
+    await dlg.getByLabel('No of Leaves').first().fill(amount);
+    await dlg.getByLabel('Leave Code').first().fill(code);
+    await dlg.locator('textarea').first().fill('QA automation test data').catch(() => {});
+    const expiry = dlg.getByRole('button', { name: /Select Expiry Date|\d{2}\/\d{2}\/\d{4}/ }).first();
+    if (await expiry.count()) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); await pickDate(page, expiry, d); }
+    await dlg.getByLabel(/^Yes$/).first().check({ force: true }).catch(() => dlg.getByText(/^\s*Yes\s*$/).first().click());   // Visible to Employee
+    await applicable();
+    await builderSave(page, dlg, 'Add');
+    return name;
+  }
+
+  // Advanced builder: Basic Information › Levels of Approval › Entitlement › Applicable to › Restrictions › Submit
+  await dlg.getByText(/Advanced Leave Builder/i).first().click(); await page.waitForTimeout(1500);
+  await dlg.getByLabel('Leave Name').first().fill(name);
+  await dlg.getByLabel('Leave Code').first().fill(code);
+  await builderPick(page, dlg, 'Employee Visibility', 'Yes');
+  await dlg.getByText(/^\s*Fixed Entitlement\s*$/).first().click().catch(() => {});
+  await dlg.getByText(new RegExp(`^\\s*${req.unit === 'hours' ? 'Hours' : 'Days'}\\s*$`)).first().click();
+  if (req.unit === 'hours') {
+    await dlg.getByText(req.weeksOfContract ? /^\s*Weeks x weekly contract hours\s*$/ : /^\s*Fixed hours\s*$/).first().click();
+    const wd = dlg.getByLabel('Working days per week').first(); if (await wd.count()) await wd.fill('5');
+  }
+  await dlg.getByPlaceholder('Enter description').first().fill('QA automation test data').catch(() => {});
+  await pickDate(page, dlg.getByRole('button', { name: /Validity From|\d{2}\/\d{2}\/\d{4}/ }).first(), new Date());
+  await dlg.getByText('Entitlement', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  // one credit of the whole amount, from the date of joining, on the policy date
+  await dlg.getByLabel('Count').first().fill('1').catch(() => {});
+  await builderPick(page, dlg, 'Unit', 'Year(s)');
+  await builderPick(page, dlg, 'Status', 'Date of Joining');
+  await builderPick(page, dlg, 'Accrual', 'One Time');
+  await builderPick(page, dlg, 'Day', 'Policy Date').catch(() => builderPick(page, dlg, 'Day', '1'));
+  await builderPick(page, dlg, 'Month', 'Policy Month').catch(() => builderPick(page, dlg, 'Month', 'January'));
+  const count = dlg.getByLabel(/^No\.?\s*of\s*(Leaves|hours|weeks)/i).first();
+  await count.fill(amount);
+  await dlg.getByText('Applicable to', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  await applicable();
+  await dlg.getByText('Restrictions', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  if (req.pastDays) { const past = dlg.getByLabel('Past Days').first(); if (!(await past.isChecked().catch(() => false))) await past.check({ force: true }).catch(() => dlg.getByText(/^\s*Past Days\s*$/).first().click()); }
+  await builderSave(page, dlg, 'Submit');
+  return name;
 }
 
 // ---------------- QA employees (permanent) ----------------
@@ -271,6 +364,36 @@ async function readField(page, req, data) {
 }
 
 const { READERS, zoneCodeOf } = require('./orgFacts');
+
+// where each kind is listed (its own search box finds candidates by the QA name)
+const LIST_OF = {
+  branch: '/app/organization/branches', workingHours: '/app/organization/workinghours', shift: '/app/organization/shiftpolicy',
+  leaveType: '/app/organization/leavepolicy',
+};
+/**
+ * An existing QA-named item that meets the requirement: candidates are the list rows whose name starts with the
+ * requirement's QA name (e.g. "QA IST", "QA IST abcd"); each is checked with the same check as a mapped item
+ * (time zone, times, amount and unit …). '' when none matches.
+ */
+async function findExisting(page, req, skip) {
+  if (!req.qaName) return '';
+  let names = [];
+  if (req.kind === 'employee') {
+    const list = new EmployeeListPage(page); await list.open(); await list.searchFor(req.qaName); await page.waitForTimeout(2000);
+    names = (await page.locator('main').innerText().catch(() => '')).split('\n').map((l) => l.trim())
+      .filter((l) => l.toLowerCase().startsWith(req.qaName.toLowerCase()));
+  } else if (LIST_OF[req.kind]) {
+    await page.goto(LIST_OF[req.kind], { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    await search(page, req.qaName);
+    names = (await rowTexts(page)).map((c) => (c[0] || '').trim()).filter((n) => n.toLowerCase().startsWith(req.qaName.toLowerCase()));
+  } else return '';
+  for (const name of [...new Set(names)].filter((n) => n && n !== skip).slice(0, 6)) {
+    let ok = false; try { ok = await VERIFY[req.kind](page, req, name); } catch { ok = false; }
+    if (ok) return name;
+  }
+  return '';
+}
 const VERIFY = { branch: verifyBranch, workingHours: verifyWorkingHours, shift: verifyShift, leaveType: verifyLeaveType, employee: verifyEmployee };
 const CREATE = { branch: createBranch, workingHours: createWorkingHours, shift: createShift, leaveType: createLeaveType, employee: createEmployee };
 
@@ -328,6 +451,16 @@ async function resolveCaseData(page, names, data, opts) {
         throw new DataIssue(`could not check "${have}" (${req.name}), so nothing was created: ${String(err.message).split('\n')[0]}`);
       }
       if (ok) { checked.add(key); writeRunFile(req.name, have); say('Test data', `${req.name}: reused "${have}"`); continue; }
+    }
+    // tester, 2-Dec-2026: "if the tenant has existing data that the case needs, select it; otherwise create new data".
+    // Before creating: a QA-named item of this organisation that matches the case's requirement (only QA items — the
+    // cases change what they use, so a real branch / leave type is never taken).
+    const existing = await findExisting(page, req, have).catch((err) => { say('Test data', `${req.name}: looking for an existing match failed (${String(err.message).split(/\r?\n/)[0]})`); return ''; });
+    if (existing) {
+      data[key] = existing; await saveMapping(req.name, existing, 'found in this organisation (matches the requirement)', false);
+      writeRunFile(req.name, existing); checked.add(key);
+      say('Test data', `${req.name}: selected the existing "${existing}"`);
+      continue;
     }
     const value = await CREATE[req.kind](page, req, data, say, logCleanup);
     data[key] = value;

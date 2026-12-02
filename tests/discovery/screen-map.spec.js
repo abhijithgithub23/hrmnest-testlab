@@ -234,6 +234,54 @@ test.describe('Screen map (discovery, read only)', () => {
       current = 'leave builder (closed)';
     });
 
+    // the configuration of existing QA leave types, tab by tab (values only): opened with the row's 1st icon and closed
+    // with Close — never saved. TESTLAB_DISCOVERY_POLICIES: comma-separated names (default: the catalog's QA types).
+    if (!ONLY2 || ONLY2.includes('leavepolicy')) await test.step('Existing QA leave types (values)', async () => {
+      const builder = () => page.locator('[role="dialog"]').filter({ hasText: /Add Leave Policy|Edit Leave Policy/ }).first();
+      const names = String(process.env.TESTLAB_DISCOVERY_POLICIES || 'QA Reg Adv Days,QA IST Hours,QA IST Hours Past,QA Hours Weeks,QA IST Days 5,QA Days 5')
+        .split(',').map((x) => x.trim()).filter(Boolean);
+      const lp = { url: 'leave types (values)', notes: [], views: [] }; MAP.screens.push(lp);
+      for (const name of names) {
+        try {
+          await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' }); await settle(page, 2000);
+          const box = page.getByPlaceholder(/Search/i).first(); await box.fill(name); await box.press('Enter'); await settle(page, 2000);
+          const row = page.locator('tbody tr').filter({ has: page.locator('td').first().getByText(name, { exact: true }) }).first();
+          if (!(await row.count())) { lp.notes.push(`${name}: not in this organisation`); continue; }
+          await row.locator('td:last-child [class*="cursor-pointer"], td:last-child button').first().click(); await settle(page, 2500);
+          const values = {};
+          for (const tab of ['Basic Information', 'Entitlement', 'Applicable to', 'Restrictions']) {
+            const t = builder().getByText(tab, { exact: true }).first();
+            if (await t.count()) { await t.click().catch(() => {}); await settle(page, 1000); }
+            values[tab] = await builder().evaluate((d) => {
+              const vis = (el) => el.getBoundingClientRect().width > 0;
+              const lab = (el) => {
+                const l = el.labels && el.labels[0]; if (l) return l.innerText.trim();
+                const p = el.closest('div')?.parentElement?.querySelector('label');
+                return p ? p.innerText.trim() : (el.getAttribute('placeholder') || el.getAttribute('aria-label') || '');
+              };
+              const out = [];
+              d.querySelectorAll('input, textarea, [role="combobox"], button[role="checkbox"], button[role="radio"], [role="switch"]').forEach((el) => {
+                if (!vis(el) && !(el.tagName === 'INPUT' && ['checkbox', 'radio'].includes(el.type))) return;
+                const kind = el.getAttribute('role') || el.type || el.tagName.toLowerCase();
+                let v;
+                if (kind === 'combobox') v = el.innerText.replace(/\s+/g, ' ').trim();
+                else if (['checkbox', 'radio', 'switch'].includes(kind)) v = (el.getAttribute('aria-checked') === 'true' || el.getAttribute('data-state') === 'checked' || el.checked) ? 'ON' : 'off';
+                else v = el.value;
+                out.push(`${lab(el) || kind}: ${v}`);
+              });
+              d.querySelectorAll('button').forEach((b) => { if (vis(b) && /\d{2}\/\d{2}\/\d{4}/.test(b.innerText)) out.push(`date: ${b.innerText.trim()}`); });
+              return out;
+            }).catch((e) => [`error ${e.message}`]);
+          }
+          lp.views.push({ view: `${name} (existing, values)`, controls: [], tables: [], headings: [], options: values });
+          for (let i = 0; i < 3 && await dialogOpen(page); i++) {
+            await builder().getByRole('button', { name: /^\s*Close\s*$/i }).first().click().catch(() => {});
+            await page.waitForTimeout(800);
+          }
+        } catch (e) { lp.notes.push(`${name}: ${String(e.message).split('\n')[0]}`); }
+      }
+    });
+
     // profile menu and its Language sub-menu (read only — no language is chosen)
     await test.step('Profile menu and Language', async () => {
       current = 'profile menu';
