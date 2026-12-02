@@ -157,6 +157,30 @@ async function apiChecks() {
       const a = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approve' });
       assert.equal(a.status, 400); assert.match(a.body.error, /not waiting for approval/);
     });
+    await check('approvals: a new case with plain-English steps is converted on ✓ Approve and becomes Active (old text in history)', async () => {
+      const id = `VAL-CONV-${Date.now() % 100000}`;
+      const plain = '1. Login as employee\n2. Navigate to Leave > Apply Leave\n3. Select Casual Leave from Leave Type dropdown\n4. Select start date as tomorrow\n5. Enter QA demo in Reason field\n6. Click on Submit button';
+      assert.equal((await call('POST', '/api/cases', { case_id: id, scenario: 'Validation: plain steps', module: 'Leave', steps: plain, expected: 'Toast "Leave Applied Successfully" is shown', suites: [sanityId] })).status, 200);
+      const before = await call('GET', `/api/cases/${id}`);
+      assert.equal(before.body.autoRun.ready, false); assert.equal(before.body.autoRun.suggestion.ready, true);
+      const r = await call('POST', '/api/approvals', { caseIds: [id], to: 'approve', note: 'validation' });
+      assert.equal(r.status, 200, JSON.stringify(r.body)); assert.deepEqual(r.body.converted, [id]); assert.deepEqual(r.body.byState, { active: 1 });
+      const c = await call('GET', `/api/cases/${id}`);
+      assert.equal(c.body.state, 'active');
+      assert.match(c.body.steps, /^1\. Sign in as Employee\n2\. Open Leave → Apply Leave\n3\. Choose "Casual Leave" in the "Leave Type" field/);
+      assert.match(c.body.steps, /Check that the last message contains "Leave Applied Successfully"/);
+      assert.ok(c.body.versions.length >= 1, 'the plain-English version is kept in the edit history');
+      // out of the Active count again (a later check compares it with the start)
+      assert.equal((await call('POST', '/api/approvals', { caseIds: [id], to: 'retired', note: 'validation case' })).status, 200);
+    });
+    await check('built-in converter: vague lines are never guessed (the case keeps its text)', async () => {
+      const { convertCase, convertLine } = require('../utils/autoSteps');
+      assert.equal(convertLine('Verify the leave is not displayed'), null);
+      assert.equal(convertLine('Approve the leave from the admin side'), null);
+      assert.equal(convertLine('Enter End Date: 3 days from today'), 'Pick the date "{today+3}" in the "End Date" field');
+      const r = convertCase({ scenario: 'x', steps: '1. Admin: go to Leave > Leave Status\n2. Observe the behaviour', expected: '"Pending" shows' });
+      assert.equal(r.ready, false); assert.equal(r.steps, ''); assert.deepEqual(r.unconverted.map((u) => u.step), [2]);
+    });
     await check('approvals: Send for approval again, then ✓ Approve → Approved (no automated test yet), all in the history', async () => {
       assert.equal((await call('POST', '/api/approvals', { caseIds: [caseId], to: 'awaiting-approval' })).status, 200);
       const r = await call('POST', '/api/approvals', { caseIds: [caseId], to: 'approve', note: 'validation' });

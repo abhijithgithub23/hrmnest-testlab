@@ -16,7 +16,13 @@ function autoRunOf(tc) {
   // "Run by hand": tested by hand on purpose — not a case whose steps need details
   if (tc.run_mode === 'manual') return { hasSpec: false, manual: true, reason: tc.manual_reason || '', ready: false, problems: [], warnings: [], steps: [] };
   const r = readiness(tc);
-  return { hasSpec: false, ready: r.ready, problems: r.problems, warnings: r.warnings, steps: r.steps.map((s) => ({ line: s.line, ok: s.ok })) };
+  // not runnable yet: the built-in converter's version of the steps (2-Dec-2026), offered with "Use these steps"
+  let suggestion = null;
+  if (!r.ready && String(tc.steps || '').trim()) {
+    const conv = require('../../utils/autoSteps').convertCase(tc);
+    if (conv.converted) suggestion = { steps: conv.suggestion, ready: conv.ready, converted: conv.converted, total: conv.total, left: conv.unconverted };
+  }
+  return { hasSpec: false, ready: r.ready, problems: r.problems, warnings: r.warnings, steps: r.steps.map((s) => ({ line: s.line, ok: s.ok })), suggestion };
 }
 
 const EXEC_STATUSES = ['Pass', 'Fail', 'Blocked', 'Not Run'];

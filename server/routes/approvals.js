@@ -7,7 +7,8 @@
 // permissions are switched on.
 // ------------------------------------------------------------------
 const { route, sendJson, HttpError } = require('../http');
-const { all, get, transaction } = require('../db');
+const { all, get, run, transaction } = require('../db');
+const { convertCase } = require('../../utils/autoSteps');
 const { audit } = require('../auth');
 const { CASE_STATES, STATE_LABELS, STATE_TRANSITIONS, NEEDS_REASON, changeCaseStates, latestStatus, NEW_CASE_STATE, approveCases } = require('../workflow');
 // "automated" = can run automatically: a spec of its own, or steps the step runner can follow (30-Nov-2026)
@@ -51,6 +52,25 @@ route('GET', '/api/approvals/count', 'cases.view', ({ res }) => {
 route('POST', '/api/approvals', 'cases.approve', ({ res, body, user }) => {
   const caseIds = [].concat(body.caseIds || []);
   let changes;
+  // On approval (tester, 2-Dec-2026): a case whose free-text steps the runner cannot follow yet is converted by the
+  // built-in rules (utils/autoSteps.js). Only a case whose EVERY line converts is changed — its previous text stays
+  // in the case's history — and it then becomes Active and runs; the others keep their text and show what to fix.
+  const converted = []; const notConverted = [];
+  if (body.to === 'approve') {
+    const runnable = automatedIdSet();
+    for (const id of [...new Set(caseIds.map((c) => String(c).trim().toUpperCase()))]) {
+      const tc = get('SELECT * FROM test_cases WHERE case_id = ?', id);
+      if (!tc || runnable.has(id) || tc.run_mode === 'manual' || !String(tc.steps || '').trim()) continue;
+      const conv = convertCase(tc);
+      if (!conv.ready) { notConverted.push({ caseId: id, left: conv.unconverted.length || conv.problems.length }); continue; }
+      transaction(() => {
+        run('INSERT INTO test_case_versions (case_id, snapshot, changed_by) VALUES (?, ?, ?)', id, JSON.stringify(tc), user?.id ?? null);
+        run("UPDATE test_cases SET steps = ?, updated_at = datetime('now') WHERE case_id = ?", conv.steps, id);
+      });
+      audit(user, 'case.update', 'case', id, { steps: 'written in the step runner\'s language by the built-in converter on approval' });
+      converted.push(id);
+    }
+  }
   try {
     changes = transaction(() => (body.to === 'approve'
       ? approveCases(caseIds, body.note, user, automatedIdSet(), body.suiteIds)
@@ -62,7 +82,7 @@ route('POST', '/api/approvals', 'cases.approve', ({ res, body, user }) => {
   audit(user, 'case.state', 'case', changes.length === 1 ? changes[0].caseId : `${changes.length} cases`,
     { to: targets.join('/'), from: [...new Set(changes.map((c) => c.from))].join('/'), cases: changes.map((c) => c.caseId), note: body.note || '' });
   const byState = Object.fromEntries(targets.map((t) => [t, changes.filter((c) => c.to === t).length]));
-  sendJson(res, 200, { changed: changes.length, label: targets.map((t) => STATE_LABELS[t]).join(' / '), byState });
+  sendJson(res, 200, { changed: changes.length, label: targets.map((t) => STATE_LABELS[t]).join(' / '), byState, converted, notConverted });
 });
 
 /** The state history of one case, newest first. */

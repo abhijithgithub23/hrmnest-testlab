@@ -149,7 +149,10 @@ TL.views.approvals = async (root, _rest, params) => {
         const suiteIds = f.getAll('suiteIds').map(Number);
         if (untyped.length && !suiteIds.length) throw new Error('Choose the testing type: Smoke, Sanity, Regression or E2E.');
         const r = await api('/api/approvals', { caseIds: ids, to, note: f.get('note'), suiteIds });
-        toast(`${r.changed} case(s) are now ${r.label}${to === 'approve' ? ' and listed under their testing type' : ''}.`);
+        // built-in converter (2-Dec-2026): free-text steps rewritten so the case runs automatically
+        const conv = (r.converted || []).length ? ` Steps written for automatic runs: ${r.converted.join(', ')}.` : '';
+        const left = (r.notConverted || []).length ? ` Still to write by hand (open the case to see which steps): ${r.notConverted.map((n) => n.caseId).join(', ')}.` : '';
+        toast(`${r.changed} case(s) are now ${r.label}${to === 'approve' ? ' and listed under their testing type' : ''}.${conv}${left}`);
         TL.automated = null;   // the Runs page and the suite Run buttons read the new states
         if (to === 'approve') TL.suites = await api('/api/suites');   // suite counts in the menu pages
         refreshApprovalBadge();

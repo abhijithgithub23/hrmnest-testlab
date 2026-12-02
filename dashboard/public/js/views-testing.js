@@ -140,7 +140,11 @@ async function openCase(caseId, onChange, suite = null) {
       <section class="stack">${f('State', c.stateLabel)}${f('Module', c.module)}${f('Feature', c.feature)}${f('Priority', c.priority)}${f('Test type', c.test_type)}${f('Preconditions', c.preconditions)}${f('Test steps', c.steps)}${f('Expected result', c.expected)}${f('Automation', c.automation_ref)}${f('Source', c.source)}</section>
       <section><h3>Automatic run</h3>${stepCheckHtml(c.autoRun)}${c.autoRun && !c.autoRun.hasSpec && !c.autoRun.ready && can('cases.edit')
         ? `<p class="row">${c.autoRun.manual ? '<button class="btn btn-sm" id="dAutoAgain">Try the automatic run again</button>'
-          : '<button class="btn btn-sm" id="dFixSteps">Fix the steps</button><button class="btn btn-sm btn-ghost" id="dByHand">✍ Run by hand</button>'}</p>` : ''}</section>
+          : '<button class="btn btn-sm" id="dFixSteps">Fix the steps</button><button class="btn btn-sm btn-ghost" id="dByHand">✍ Run by hand</button>'}</p>` : ''}
+        ${c.autoRun?.suggestion && can('cases.edit') ? `<details class="step-help" ${c.autoRun.suggestion.ready ? 'open' : ''}><summary><b>Steps written by Test Lab</b> — ${c.autoRun.suggestion.ready ? 'every step converted: this version runs automatically' : `${c.autoRun.suggestion.converted} of ${c.autoRun.suggestion.total} steps converted; still to write: ${c.autoRun.suggestion.left.map((u) => `step ${u.step}`).join(', ')}`}</summary>
+          <pre>${esc(c.autoRun.suggestion.steps)}</pre>
+          ${c.autoRun.suggestion.left.length ? `<p class="muted">Not understood: ${c.autoRun.suggestion.left.map((u) => `<span class="mono">${esc(u.line)}</span>`).join(' · ')} — write these with the forms under "How to write steps".</p>` : ''}
+          <p class="row"><button class="btn btn-sm ${c.autoRun.suggestion.ready ? 'btn-primary' : ''}" id="dUseSuggestion">Use these steps</button><small class="muted">The present steps stay in the case's history.</small></p></details>` : ''}</section>
       <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('')}
         ${String(c.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => TL.suites.find((s) => s.id === id)).filter(Boolean).map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag">${esc(s.name)}</span><small class="muted">Testing type chosen by the author — added here when the case is approved</small></div>`).join('')}
         ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any suite.</p>' : ''}</section>
@@ -169,6 +173,15 @@ async function openCase(caseId, onChange, suite = null) {
     if (reason) await setRunMode({ manual: true, reason });
   });
   $('#dAutoAgain')?.addEventListener('click', () => setRunMode({ manual: false }));
+  // the built-in converter's version of the steps (2-Dec-2026): saved like an edit (history kept); a partly converted
+  // version is saved too, so the tester only writes the lines it did not understand
+  $('#dUseSuggestion')?.addEventListener('click', async () => {
+    try {
+      const r = await api(`/api/cases/${encodeURIComponent(c.case_id)}`, { steps: c.autoRun.suggestion.steps }, 'PUT');
+      toast(r.stateChange === 'active' ? 'Steps saved — the case is now Active and runs automatically.' : 'Steps saved. The previous version is kept in the edit history.');
+      TL.automated = null; await onChange?.(); openCase(c.case_id, onChange, suite);
+    } catch (e) { toast(e.message, true); }
+  });
   $$('[data-bug]').forEach((a) => a.addEventListener('click', () => setTimeout(() => TL.openBug(a.dataset.bug), 300)));
 }
 
