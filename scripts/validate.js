@@ -569,7 +569,14 @@ async function apiChecks() {
       assert.equal(parseStep('Check that the "Generate" button is disabled').enabled, false);
       assert.equal(parseStep('Check that "Cycle Length" is enabled').enabled, true);
       assert.equal(parseStep('Check that the row with "Hshift" does not show "06:00"').present, false);
-      assert.equal(parseStep('Wait 10 minutes').seconds, 600); assert.equal(parseStep('Wait 45 minutes').ok, false);
+      assert.equal(parseStep('Wait 10 minutes').seconds, 600);
+      // long waits up to 4 hours (2-Dec-2026), exact branch-clock waits, rows, card numbers, sums and comparisons
+      assert.equal(parseStep('Wait 90 minutes').seconds, 5400); assert.equal(parseStep('Wait 241 minutes').ok, false);
+      assert.deepEqual((({ action, branch, time }) => ({ action, branch, time }))(parseStep('Wait until the "QA IST" branch time is "23:05"')), { action: 'waitBranchTime', branch: 'QA IST', time: '23:05' });
+      assert.equal(parseStep('Check that "2" rows show "QA ISTVariable"').action, 'countRows');
+      assert.equal(parseStep('Remember the number in the "Remaining Leave" card as "left"').action, 'rememberCardNumber');
+      assert.equal(parseStep('Calculate "3 - 0.33" as "after"').action, 'calculate');
+      assert.equal(parseStep('Check that "4" is greater than "3"').op, 'is greater than');
       // "Finally:" — the put-back steps after it always run (also numbered, e.g. "9. Finally:")
       const { readiness } = require('../utils/caseSteps');
       const fin = readiness({ expected: 'x', steps: '1. Sign in as Admin\n2. Check that "A" is visible\nFinally:\n3. Click the "Update" button\n4. Finally' });

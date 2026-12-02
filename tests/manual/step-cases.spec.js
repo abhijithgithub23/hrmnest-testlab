@@ -466,6 +466,77 @@ async function runStep(page, s, ctx = {}) {
       const opener = await findField(page, s.field, s.nth || 0);
       return pickDate(page, opener, date);
     }
+    case 'waitBranchTime': {
+      // exactly to the minute on the branch's own clock: the zone this case set ("Set the … branch time"), else the
+      // branch's current zone read as the Admin (2-Dec-2026, clock cases that need minutes, not ±20)
+      const branch = v(s.branch);
+      let offset = [...changes].reverse().find((c) => c.kind === 'zone' && c.branch === branch)?.offset;
+      if (offset === undefined) {
+        await signIn(page, 'admin');
+        const { tz } = await openBranchForm(page, branch);
+        offset = offsetOf((await tz.innerText()).trim());
+        await page.keyboard.press('Escape').catch(() => {});
+        if (offset === null) throw new Error(`The time zone of "${branch}" could not be read`);
+      }
+      const now = new Date();
+      const localSec = (((now.getUTCHours() * 60 + now.getUTCMinutes() + offset) % 1440 + 1440) % 1440) * 60 + now.getUTCSeconds();
+      const [h, m] = s.time.split(':').map(Number);
+      const waitSec = ((h * 3600 + m * 60 - localSec) % 86400 + 86400) % 86400;
+      if (waitSec > 4 * 3600) {
+        failureType('Test-data issue', `"${branch}" reaches ${s.time} only in ${Math.round(waitSec / 60)} minutes (more than 4 hours) — set the branch time closer first`);
+        throw new Error(`${s.time} at "${branch}" is ${Math.round(waitSec / 60)} minutes away`);
+      }
+      test.setTimeout(test.info().timeout + waitSec * 1000 + 120_000);
+      say('Branch clock', `waiting ${Math.round(waitSec / 60)} min until ${s.time} at "${branch}"`);
+      return page.waitForTimeout(waitSec * 1000 + 2000);
+    }
+    case 'countRows':
+    case 'rememberRows': {
+      const want = v(s.text);
+      const rows = page.locator('tbody tr, [role="row"]').filter({ hasText: want }).filter({ visible: true });
+      await page.waitForTimeout(800);
+      const n = await rows.count();
+      if (s.action === 'rememberRows') { vars[s.name.toLowerCase()] = String(n); say('Remembered', `{${s.name}} = ${n} row(s) with "${want}"`); return; }
+      say('Rows', `${n} row(s) with "${want}"`);
+      return expect(n, `rows with "${want}"`).toBe(Number(v(s.count)));
+    }
+    case 'rememberCardNumber': {
+      // a dashboard / report card: its title, and the first number in the card (e.g. "Remaining Leave 30.5 Days")
+      const title = page.getByText(exactText(v(s.card))).filter({ visible: true }).first();
+      await expect(title, `The "${s.card}" card`).toBeVisible({ timeout: 20_000 });
+      const text = await title.evaluate((el) => {
+        for (let p = el.parentElement, i = 0; p && i < 5; p = p.parentElement, i++) {
+          const t = p.innerText.replace(el.innerText, ' ');
+          if (/\d/.test(t)) return t;
+        }
+        return '';
+      });
+      const num = (text.match(/-?\d+(?:\.\d+)?/) || [''])[0];
+      if (!num) throw new Error(`No number in the "${s.card}" card`);
+      vars[s.name.toLowerCase()] = num;
+      say('Remembered', `{${s.name}} = ${num} (the "${s.card}" card)`);
+      return;
+    }
+    case 'calculate': {
+      // numbers with + - * / and brackets only (e.g. "{left} - 0.33"); rounded to 2 decimals
+      const expr = v(s.expr);
+      if (!/^[\d\s.+\-*/()]+$/.test(expr)) throw new Error(`"${expr}" is not a sum of numbers`);
+      const value = Math.round(Function(`"use strict"; return (${expr});`)() * 100) / 100;
+      vars[s.name.toLowerCase()] = String(value);
+      say('Calculated', `{${s.name}} = ${expr} = ${value}`);
+      return;
+    }
+    case 'compare': {
+      const a = v(s.left).trim(); const b = v(s.right).trim();
+      const num = (x) => { const m = String(x).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); return m ? Number(m[0]) : NaN; };
+      const na = num(a); const nb = num(b); const numeric = !Number.isNaN(na) && !Number.isNaN(nb);
+      const ok = {
+        equals: numeric ? na === nb : a === b, 'is equal to': numeric ? na === nb : a === b, 'does not equal': numeric ? na !== nb : a !== b,
+        'is greater than': na > nb, 'is less than': na < nb, 'is at least': na >= nb, 'is at most': na <= nb,
+      }[s.op];
+      say('Compared', `"${a}" ${s.op} "${b}": ${ok ? 'yes' : 'no'}`);
+      return expect(ok, `"${a}" ${s.op} "${b}"`).toBe(true);
+    }
     case 'checkDatePickable': {
       const date = dateValue(v(s.value)) || dateValue(s.value);
       if (!date) throw new Error(`"${s.value}" is not a date (use {today+7} or dd/mm/yyyy)`);

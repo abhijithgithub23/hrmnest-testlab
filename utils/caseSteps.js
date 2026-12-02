@@ -166,8 +166,20 @@ const FORMS = [
   [/^check that the (?:row|card|line) with\s+"([^"]+)"\s+(shows|has|contains|does not show|does not have|does not contain)\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'checkRow', row: m[1], text: m[3], present: !/not/i.test(m[2]) })],
   [/^wait\s+(\d+)\s+seconds?\.?$/i, (m) => (Number(m[1]) <= 60 ? { action: 'wait', seconds: Number(m[1]) } : null)],
-  // minutes for "read again after N minutes" and a branch's midnight (at most 30)
-  [/^wait\s+(\d+)\s+minutes?\.?$/i, (m) => (Number(m[1]) >= 1 && Number(m[1]) <= 30 ? { action: 'wait', seconds: Number(m[1]) * 60 } : null)],
+  // minutes for "read again after N minutes", a branch's midnight, an auto check-out (at most 240 = 4 hours; the case's
+  // time limit grows with it — 2-Dec-2026, long-wait cases)
+  [/^wait\s+(\d+)\s+minutes?\.?$/i, (m) => (Number(m[1]) >= 1 && Number(m[1]) <= 240 ? { action: 'wait', seconds: Number(m[1]) * 60 } : null)],
+  // exactly to the minute on a branch's own clock (after "Set the … branch time"), at most 4 hours ahead:
+  //   Wait until the "QA IST" branch time is "23:05"
+  [/^wait until (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+(?:time|clock)\s+is\s+"(\d{1,2}):(\d{2})"\.?$/i,
+    (m) => (Number(m[2]) < 24 && Number(m[3]) < 60 ? { action: 'waitBranchTime', branch: m[1], time: `${m[2].padStart(2, '0')}:${m[3]}` } : null)],
+  // rows and numbers (2-Dec-2026): counting rows, a number on a card, simple sums, comparing two values
+  [/^check that\s+"([^"]+)"\s+rows?\s+(?:show|shows|contain|contains|with)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'countRows', count: m[1], text: m[2] })],
+  [/^remember the number of rows (?:with|showing|that show)\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'rememberRows', text: m[1], name: m[2] })],
+  [/^remember the number (?:in|on) (?:the\s+)?"([^"]+)"\s+card\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'rememberCardNumber', card: m[1], name: m[2] })],
+  [/^calculate\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'calculate', expr: m[1], name: m[2] })],
+  [/^check that\s+"([^"]*)"\s+(equals|is equal to|does not equal|is greater than|is less than|is at least|is at most)\s+"([^"]*)"\.?$/i,
+    (m) => ({ action: 'compare', left: m[1], op: m[2].toLowerCase(), right: m[3] })],
   [/^press\s+(?:the\s+)?(enter|escape|esc|tab)(?:\s+key)?\.?$/i, (m) => ({ action: 'press', key: { esc: 'Escape' }[m[1].toLowerCase()] || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() })],
 ];
 
@@ -251,14 +263,15 @@ function readiness(tc = {}) {
   const lines = stepLines(tc.steps);
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
-  const steps = lines.map((line) => { const s = parseStep(line, known); if (s.ok && (s.action === 'remember' || s.action === 'record')) known.add(s.name.toLowerCase());
+  const steps = lines.map((line) => { const s = parseStep(line, known);
+    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate'].includes(s.action)) known.add(s.name.toLowerCase());
     if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
   if (!lines.length) problems.push({ message: 'Write the test steps, one per line.', hint: 'Sign in as Employee\nOpen Leave → Apply Leave\nClick the "Submit" button\nCheck that "Leave submitted" is visible' });
   steps.forEach((s, i) => { if (!s.ok) problems.push({ step: i + 1, line: s.line, message: s.problem, hint: s.hint }); });
   // a Record step also counts: its case ends "Recorded – awaiting ruling" (results with no pass/fail yet)
-  if (lines.length && !steps.some((s) => s.ok && (/^check/.test(s.action) || s.action === 'record'))) {
+  if (lines.length && !steps.some((s) => s.ok && (/^check/.test(s.action) || ['record', 'compare', 'countRows'].includes(s.action)))) {
     const quoted = (String(tc.expected || '').match(/"([^"]+)"/) || [])[1];
     problems.push({ message: 'No check step: the automatic run could not tell a pass from a fail. Add at least one check from the expected result.',
       hint: `Check that "${quoted || 'the text you expect'}" is visible` });
