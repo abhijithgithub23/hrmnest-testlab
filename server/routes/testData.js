@@ -55,6 +55,15 @@ function testDataFor(env, user, runLogins = []) {
   const emp = nameOf(/^Employee$/i); const admin = nameOf(/Admin/i);
   if (emp) out['run-as employee name'] = emp;
   if (admin) out["admin's employee name"] = admin;
+  // the Supervisor (approval chains, 2-Dec-2026): the tester's own saved login in this organisation whose HRMNest
+  // role is Reporting Manager / Supervisor — unless the tester wrote a "Supervisor" name in their test data
+  if (!out.supervisor && user?.id && org) {
+    const { all } = require('../db');
+    const server = serverOf(env).toUpperCase();
+    const sup = all('SELECT display_name, hrm_role, tenant FROM hrm_accounts WHERE user_id = ? AND environment = ? AND check_status = \'ok\'', user.id, server)
+      .find((a) => String(a.tenant || '').toLowerCase() === String(org).toLowerCase() && /reporting\s*manager|supervisor/i.test(a.hrm_role || '') && a.display_name);
+    if (sup) out.supervisor = sup.display_name;
+  }
   return out;
 }
 

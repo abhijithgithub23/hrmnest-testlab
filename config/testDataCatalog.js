@@ -63,7 +63,8 @@ const CATALOG = {
   'Overnight control leave type': { kind: 'leaveType', qaName: 'QA IST Overnight Ctrl', unit: 'days', amount: 1, branch: 'IST branch' },
   // Levels of Approval switched ON = Supervisor + HR, both locked (KB: Leave Builder; Owner = HR = Admin for now) —
   // a leave goes Supervisor → HR (N57); HR's approval is final and can skip a pending supervisor (N56) (2-Dec-2026)
-  'Two-level leave type': { kind: 'leaveType', qaName: 'QA Two Level', unit: 'days', amount: 20, branch: 'IST branch', levels: true },
+  // every branch: the applicant is the tester's own Run-as employee, whatever their branch
+  'Two-level leave type': { kind: 'leaveType', qaName: 'QA Two Level All', unit: 'days', amount: 20, levels: true },
   'Casual leave type': { kind: 'read', read: 'casualLeaveType' },
   'Casual leave entitlement': { kind: 'read', read: 'casualLeaveEntitlement' },
 
@@ -76,12 +77,11 @@ const CATALOG = {
   'Night employee (BKK)': { kind: 'employee', qaName: 'QA NightBKK', role: 'Night', shiftType: 'Fixed', branch: 'BKK branch', workingHours: 'BKK night working hours' },
   'Hours-policy employee': { kind: 'employee', qaName: 'QA HoursPolicy', role: 'Hours-policy', shiftType: 'Fixed', branch: 'UK branch', workingHours: 'UK day working hours',
     leaveTypes: ['Hours leave type (weekly)', 'Days leave type'] },
-  // approval chains (2-Dec-2026): the Approval employee's Supervisor (= Reporting Manager, N1) is the QA Supervisor;
-  // the tester saves both logins once (their temp-mail windows stay open) — the Run-as employee is not changed
-  'Supervisor': { kind: 'employee', qaName: 'QA Supervisor', role: 'Supervisor', shiftType: 'Fixed', branch: 'IST branch',
-    workingHours: 'IST night working hours', roles: ['Reporting Manager'] },
-  'Approval employee': { kind: 'employee', qaName: 'QA Approval', role: 'Approval', shiftType: 'Fixed', branch: 'IST branch',
-    workingHours: 'IST night working hours', supervisor: 'Supervisor', leaveTypes: ['Two-level leave type'] },
+  // approval chains (tester, 2-Dec-2026: "don't create — the tester will add the credentials"): the Supervisor is
+  // one of the tester's own saved logins (My HRMNest logins) in the run's organisation — the one whose HRMNest role
+  // is Reporting Manager / Supervisor, or the name written as "Supervisor" in the tester's test data. Never created.
+  // The applicant is the Run-as Employee; their Supervisor in HRMNest must be that person (Supervisor = Reporting Manager, N1).
+  'Supervisor': { kind: 'login', role: 'Reporting Manager' },
   'Fixed employee ID': { kind: 'field', of: 'Fixed employee', read: 'employeeId' },
   'Hours-policy employee first name': { kind: 'field', of: 'Hours-policy employee', read: 'firstName' },
   'Hours-policy employee day hours': { kind: 'field', of: 'UK day working hours', read: 'hoursDecimal' },

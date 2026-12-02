@@ -462,7 +462,14 @@ async function resolveCaseData(page, names, data, opts) {
   const admin = async () => { if (!signedIn) { await signInAdmin(); signedIn = true; } };
   for (const name of order) {
     const req = requirementOf(name); const key = req.name.toLowerCase();
-    if (req.kind === 'login') { if (!data[key]) throw new DataIssue(`"${req.name}" comes from your Run-as logins — check them in My HRMNest logins`); continue; }
+    if (req.kind === 'login') {
+      if (!data[key]) {
+        throw new DataIssue(req.role && !/^(Admin|Employee)$/.test(req.role)
+          ? `"${req.name}": add the login of your ${req.role.toLowerCase()} (HRMNest role ${req.role}, same organisation) in My HRMNest logins — Test Lab never creates it`
+          : `"${req.name}" comes from your Run-as logins — check them in My HRMNest logins`);
+      }
+      continue;
+    }
     if (checked.has(key) && data[key]) continue;
     const have = data[key];
     if (req.kind === 'read' && READERS[req.read]) {
