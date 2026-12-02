@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It saves the Variable employee's profile (Shift Type Update); each profile save gives the Advanced leave policies (MON-0041), which cannot be taken back and would change that employee's catalog leave data (an earlier conversion on the Run-as employee was not accepted: that login may not be a QA person). No round-6 method avoids the save.",
+  "manual_reason": "Kept \"run by hand\" at the tester's decision (2-Dec): each save of the Variable employee's profile gives that employee the Advanced leave policies (MON-0041) and they cannot be taken back, which would change the employee's leave data every later case reads. The option list can be read from steps, but the save and the persistence re-read (steps 3-5) cannot run without that side effect. Revisit if the MON-0041 clean-up is ever solved.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:40:11"
 }

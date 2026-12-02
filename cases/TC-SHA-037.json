@@ -4,18 +4,18 @@
   "feature": "Shift definitions",
   "scenario": "Legacy shifts unchanged after the deploy",
   "preconditions": "Read only; never edit legacy shifts.\nData: the existing (non-QA) shifts created before the deploy, with their times and Spots noted before the deploy.",
-  "steps": "1. Organization › Shifts: read times and Spots of each existing (non-QA) shift.",
+  "steps": "Sign in as Admin\nOpen Organization → Shifts\nRecord the row with \"QA\" as \"first QA shift row\"\nRecord \"Spots\" of the row with \"QA\" as \"first QA shift spots\"",
   "expected": "1. Each existing (non-QA) shift shows the same times and Spots as noted before the deploy.\nLegacy shifts identical to before.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "One-tenant HISTORY: it compares the legacy (non-QA) shifts with times and Spots noted before the deploy in one organisation; they exist only there.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

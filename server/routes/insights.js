@@ -142,7 +142,7 @@ route('GET', '/api/dashboard', 'dashboard.view', ({ res, query }) => {
     stats.automated = activeRunnable.filter((c) => inSuite.has(c.id) && (c.phases || [c.phase]).includes(phase)).length;
     return { ...s, stats };
   });
-  const bugs = all('SELECT * FROM bugs').map((b) => ({ ...b, d: retestDecision(b) }));
+  const bugs = all('SELECT * FROM bugs WHERE dismissed_at IS NULL').map((b) => ({ ...b, d: retestDecision(b) }));   // dismissed bugs not counted
   const verifiedBugs = get("SELECT COUNT(DISTINCT bug_id) AS n FROM retests WHERE result = 'Verified'").n;
   const regression = suites.find((s) => s.kind === 'Regression');
   const totalCases = get('SELECT COUNT(*) AS n FROM test_cases').n;
@@ -192,7 +192,7 @@ const REPORTS = {
         get('SELECT COUNT(*) AS n FROM retests WHERE tester_id = ?', u.id).n, get("SELECT COUNT(*) AS n FROM retests WHERE tester_id = ? AND result = 'Verified'", u.id).n];
     }) },
   bugs: { title: 'Bug status and retesting', columns: ['ADO ID', 'Title', 'Module', 'Severity', 'ADO state', 'Retest queue', 'Reason', 'Last retest', 'Linked cases'],
-    rows: () => all('SELECT * FROM bugs ORDER BY CAST(ado_id AS INTEGER) DESC').map((b) => {
+    rows: () => all('SELECT * FROM bugs WHERE dismissed_at IS NULL ORDER BY CAST(ado_id AS INTEGER) DESC').map((b) => {
       const d = retestDecision(b); const l = get('SELECT r.result, bl.build_number FROM retests r LEFT JOIN builds bl ON bl.id = r.build_id WHERE bug_id = ? ORDER BY r.id DESC LIMIT 1', b.id);
       return [b.ado_id || `L${b.id}`, b.title, b.module, b.severity, b.ado_state, d.pending ? 'Pending' : 'No', d.reason, l ? `${l.result} (${l.build_number})` : '—', all('SELECT case_id FROM bug_cases WHERE bug_id = ?', b.id).map((c) => c.case_id).join(', ')];
     }) },

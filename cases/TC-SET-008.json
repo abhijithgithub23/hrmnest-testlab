@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an organisation whose shift minutes were never saved since the release (second-organisation history): your organisation and the {data:Second organisation Admin} organisation have both saved them already (TC-SET-019 data), and any run saves them, so it can run only once per never-touched tenant chosen by the tester. No round-6 method creates such a tenant.",
+  "manual_reason": "Needs a tenant the tester chooses whose shift minutes were never saved since the release (not this organisation, not the second organisation used before) and the tester's yes for the org-wide switch. The step runner works on the run's own organisation only, so the check against that chosen tenant's stored minutes (organization API) cannot run from steps. When the tester names the tenant, the check can be written for a run signed in to it.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

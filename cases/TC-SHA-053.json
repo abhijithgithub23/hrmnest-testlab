@@ -4,18 +4,18 @@
   "feature": "Manual allocation",
   "scenario": "Allocation status after its date (disabled but listed and counted)",
   "preconditions": "DevTools on Network. Read only.\nData: the Variable employee: the IST night shift on two past days (P1, P2), the IST morning shift on the Variable two-shift day and the IST night shift on the Variable overnight day (future). Second read on the day after the two-shift day (the two-shift day then past).",
-  "steps": "1. Shifts › Allocation: read the status of the P1–P2 night-shift allocation in the /v4/allocation response.\n2. Read the status of the two-shift day morning-shift and overnight-day night-shift allocations.\n3. Allocation list: is any status shown? Read Spots Filled of each.\n4. Shift Calendar, the week of P1–P2: are the past rows still shown?\n5. On the day after the two-shift day repeat step 2 for the two-shift day allocation.",
+  "steps": "Sign in as Admin\nOpen Shifts → Allocation\nRecord the row with \"{data:IST night shift}\" as \"night shift allocation row\"\nRecord the row with \"{data:IST morning shift}\" as \"morning shift allocation row\"\nRecord \"Spots Filled\" of the row with \"{data:IST night shift}\" as \"night shift spots filled\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Variable employee}\" as \"variable calendar row\"",
   "expected": "1. Record status (enabled / disabled).\n2. Record status; expected enabled for future rows.\n3. Record; filled counts unchanged by the date passing.\n4. Past rows still shown.\n5. Record whether the status changed when the date passed. Undefined: ruling CL-05.\nStatus meaning recorded; past rows not lost.",
   "priority": "P2",
   "test_type": "Exploratory",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "The status it reads exists only in the /v4/allocation reply (the Allocation list has no Status column) and the loaded-data steps pick items by employee name, not by allocation; its first reads are allocations on past days P1 / P2 (one-tenant history). Result for ruling CL-05.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

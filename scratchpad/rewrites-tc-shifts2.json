@@ -1,0 +1,38 @@
+[
+  {
+    "case_id": "TC-RRP-022",
+    "steps_before": "1. Reports › Leave Report › Workforce Availability for W4, the IST branch.\n2. Read Available and On leave.\n3. Find the Variable employee.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Reports → Leave Report\nClick the \"Workforce Availability\" text\nRecord the row with \"{data:Fixed employee}\" as \"fixed employee availability\"\nRecord the row with \"{data:Variable employee}\" as \"variable employee availability\""
+  },
+  {
+    "case_id": "TC-SHA-067",
+    "steps_before": "1. Shifts › Shift Calendar, the week containing the two-shift day.\n2. Open the '+1 more' on the two-shift day.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST morning shift}\"\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\""
+  },
+  {
+    "case_id": "TC-SHA-034",
+    "steps_before": "1. Shifts › Shift Calendar, the week of P1–P2 and the week of the two future days: note the IST night shift times.\n2. Organization › Shifts › the IST night shift › Edit: Start 22:45; Update.\n3. Shift Calendar, the week of P1–P2 (past days).\n4. Shift Calendar, the week of the two future days.\n5. Attendance › Attendance Status P1, the Variable employee.\n6. The IST night shift › Edit: Start 23:00; Update.",
+    "decision": "convert",
+    "steps": "This case needs the tester's yes: it edits a QA shift that past allocations use\nSign in as Admin\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:IST night shift}\"\nPick the time \"22:45\" in the 1st \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\"\nOpen Attendance → Attendance Status\nPick the date \"{today}\" in the 1st \"Pick a Date\" field\nPick the date \"{today}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRecord the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"shift_time\" as \"shift time after edit\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:IST night shift}\"\nPick the time \"23:00\" in the 1st \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\""
+  },
+  {
+    "case_id": "TC-SHR-046",
+    "steps_before": "1. Shifts › edit the UK early shift end 17:00 → 16:00; save.\n2. Shift Calendar week S−1 to S+5.\n3. Shift Calendar week S+6 to S+12.\n4. Edit the UK early shift back to 09:00–17:00; save.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:UK early shift}\"\nPick the time \"16:00\" in the 2nd \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Run-as employee name}\" as \"calendar week after edit\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:UK early shift}\"\nPick the time \"17:00\" in the 2nd \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Run-as employee name}\" as \"calendar week restored\""
+  },
+  {
+    "case_id": "TC-SHR-051",
+    "steps_before": "1. Shifts › Allocation › Auto Allocate for A; Preview.\n2. Cancel.\n3. Allocation list for A.",
+    "decision": "convert",
+    "steps": "This case needs the tester's yes: auto-allocation previews a roster for the whole organisation\nSign in as Admin\nOpen Shifts → Allocation\nCheck that \"{data:Variable employee}\" is not visible\nRemember the number of rows with \"{data:Variable employee}\" as \"rows before\"\nCheck that \"{rows before}\" equals \"0\""
+  },
+  {
+    "case_id": "TC-SHA-002",
+    "steps_before": "1. Employee › Active Employees › the Variable employee › Edit (list pencil).\n2. Open the Shift Type dropdown and read the options.\n3. Select 'Variable (roster)' and press Update.\n4. Reload the page and open Edit again.\n5. DevTools › Network: read shift_type in the employee response.",
+    "decision": "manual",
+    "manual_reason": "Kept \"run by hand\" at the tester's decision (2-Dec): each save of the Variable employee's profile gives that employee the Advanced leave policies (MON-0041) and they cannot be taken back, which would change the employee's leave data every later case reads. The option list can be read from steps, but the save and the persistence re-read (steps 3-5) cannot run without that side effect. Revisit if the MON-0041 clean-up is ever solved."
+  }
+]

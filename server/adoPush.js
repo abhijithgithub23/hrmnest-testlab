@@ -43,7 +43,7 @@ const label = (bug) => bug.ado_id || `L${bug.id}`;
 /** Which bugs a push would send, and which it skips (with the reason). ids = [...] or everything = true. */
 function planPush({ ids = [], everything = false }) {
   const bugs = everything
-    ? all("SELECT * FROM bugs WHERE COALESCE(ado_id, '') = '' ORDER BY id")
+    ? all("SELECT * FROM bugs WHERE COALESCE(ado_id, '') = '' AND dismissed_at IS NULL ORDER BY id")   // "Push all": dismissed bugs left out
     : [...new Set(ids.map(Number))].map((id) => get('SELECT * FROM bugs WHERE id = ?', id)).filter(Boolean);
   const push = []; const skip = [];
   for (const b of bugs) {

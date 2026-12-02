@@ -98,7 +98,7 @@ route('GET', '/api/cases', 'cases.view', ({ res, query }) => {
       (SELECT GROUP_CONCAT(s.name, ', ') FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = tc.case_id) AS suites,
       (SELECT GROUP_CONCAT(COALESCE(b.ado_id, 'L' || b.id), ', ') FROM bug_cases bc JOIN bugs b ON b.id = bc.bug_id WHERE bc.case_id = tc.case_id) AS bugs,
       (SELECT u.name FROM assignments a JOIN users u ON u.id = a.tester_id WHERE a.case_id = tc.case_id ${query.suite ? 'AND a.suite_id = ' + Number(query.suite) : ''} LIMIT 1) AS tester
-    FROM test_cases tc ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY tc.case_id LIMIT 2000`, ...args);
+    FROM test_cases tc ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY tc.case_id LIMIT 5000`, ...args);
   const buildId = query.build ? Number(query.build) : null;
   // status and actual result of the latest execution (in the chosen build, when one is given)
   const latest = buildId
@@ -248,7 +248,7 @@ route('GET', '/api/builds/:id/summary', 'signed-in', ({ res, params }) => {
     build: b, previous: prev || null,
     newBugs: all('SELECT id, ado_id, title, ado_state FROM bugs WHERE datetime(created_at) >= datetime(?) ORDER BY id DESC', since),
     newCases: all('SELECT case_id, scenario, module FROM test_cases WHERE datetime(created_at) >= datetime(?) ORDER BY case_id', since),
-    retestQueue: all('SELECT * FROM bugs').map((bug) => ({ bug, d: retestDecision(bug) })).filter((x) => x.d.pending).map((x) => ({ id: x.bug.id, ado_id: x.bug.ado_id, title: x.bug.title, reason: x.d.reason })),
+    retestQueue: all('SELECT * FROM bugs WHERE dismissed_at IS NULL').map((bug) => ({ bug, d: retestDecision(bug) })).filter((x) => x.d.pending).map((x) => ({ id: x.bug.id, ado_id: x.bug.ado_id, title: x.bug.title, reason: x.d.reason })),
     regressionCases: get("SELECT COUNT(*) AS n FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE s.kind = 'Regression'").n,
   });
 });

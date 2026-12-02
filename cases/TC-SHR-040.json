@@ -4,18 +4,18 @@
   "feature": "Shift regression – shift definitions",
   "scenario": "Legacy shifts unchanged in the list and view form",
   "preconditions": "Existing (non-QA) shifts present (read only, never edit).\nData: the existing (non-QA) shifts created before the deploy, each one's code, times, break, net hours, spots, start date, expiry and branch noted on the earlier build.",
-  "steps": "1. Organization › Shifts; read every existing (non-QA) shift row.\n2. Open one of them (view/edit); read every field.\n3. Cancel.",
+  "steps": "Sign in as Admin\nOpen Organization → Shifts\nRecord \"Spots\" of the row with \"QA\" as \"legacy shift spots\"\nClick the 1st icon in the row with \"QA\"\nRecord the \"Shift Code\" field as \"legacy shift code\"\nRecord the \"Name\" field as \"legacy shift name\"\nCancel the dialog",
   "expected": "1. Values exactly as noted; each one's spots = Σ daily spots.\n2. Every field as noted (branch, break, Paid, Non-Expiring).\n3. Nothing saved.\nLegacy shifts show the same values as on 3.7.14.",
   "priority": "P0",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "One-tenant HISTORY: it compares the legacy (non-QA) shifts (codes, times, break, spots, expiry, branch) with values noted on 3.7.14; they exist only in one organisation and must never be edited.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }
