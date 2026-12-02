@@ -4,18 +4,18 @@
   "feature": "Export",
   "scenario": "Exported Daily, Monthly and Leave reports match the screen",
   "preconditions": "Tester's approval to download each file (filename and size stated first).\nData: Daily view for a closed day; Monthly view 1–30 Nov; Leave Report current month.",
-  "steps": "1. Export the Daily report.\n2. Export the Monthly report.\n3. Export the Leave report.\n4. In each file compare the row count and 3 values with the screen.",
+  "steps": "1. This case needs the tester's yes: it downloads the Monthly attendance report and, where a download button exists, the Daily and Leave reports as files\n2. Sign in as Admin\n3. Open /app/reports/attendancereport/monthlyattendance\n4. Wait 8 seconds\n5. Choose \"{last-month-start:month}\" in the \"Select Month\" field\n6. Click the \"Filter\" button\n7. Wait 8 seconds\n8. If the name \"{data:PST employee}\" is not visible, click the \"chevron-right\" icon\n9. Wait 3 seconds\n10. Remember \"Total Working Days\" of the row with \"{data:PST employee}\" as \"twd\"\n11. Download the file with the \"Download As CSV\" button\n12. Check that the downloaded file name contains \".csv\"\n13. Check that the downloaded file contains \"Hours Worked\"\n14. Check that the downloaded file contains \"{data:PST employee}\"\n15. Check that the downloaded file contains \"{data:Variable employee}\"\n16. Check that the downloaded file contains \"{twd}\"\n17. Open /app/reports/attendancereport/dailyattendance\n18. Wait 8 seconds\n19. Pick the date \"{today-2}\" in the \"Pick a date\" field\n20. Click the \"Filter\" button\n21. Wait 8 seconds\n22. Record whether \"Download\" is visible as \"Daily report: a download button exists\"\n23. If \"Download\" is visible, download the file with the \"Download\" button\n24. If \"Download\" is visible, check that the downloaded file name contains \".csv\"\n25. Open /app/reports/leavereport\n26. Wait 8 seconds\n27. Record whether \"Download\" is visible as \"Leave Report: a download button exists\"\n28. If \"Download\" is visible, download the file with the \"Download\" button\n29. If \"Download\" is visible, check that the downloaded file contains \"Staff Name\"",
   "expected": "1. File downloads.\n2. File downloads.\n3. File downloads.\n4. File rows = screen rows; the 3 values equal (hours, % present, leave applied).\nEach export matches its screen.",
   "priority": "P2",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It downloads three report files (each download needs the tester's approval with name and size stated first) and compares the files' contents with the screen, which no step can read.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

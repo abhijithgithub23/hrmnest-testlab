@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an additional login the catalog does not have: an employee with an EMPTY gender (new \"QA NoGender\", fresh temp-mail inbox); the additional logins (Supervisor, Second employee, No-hours employee, Second organisation Admin) are not stated to have an empty gender, and no step clears a gender. Result recorded for ruling MON-0024.",
+  "manual_reason": "Needs an additional login the catalog does not have: an employee with an EMPTY gender (new \"QA NoGender\" with a fresh temp-mail inbox would be created); the additional logins are not stated to have an empty gender and no step clears a gender. Result for ruling MON-0024.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

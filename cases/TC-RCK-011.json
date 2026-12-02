@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Part B needs a brand-new joiner \"QA DOJ Past\" whose joining date is yesterday - created each run (a fixed login's DOJ is not yesterday on later runs), with a fresh temp-mail inbox. Part A alone (existing balances on the IST hours past-days type) could run; splitting the case is the tester's call. Late-assignment result recorded for ruling Q-44.",
+  "manual_reason": "Part B needs a brand-new joiner \"QA DOJ Past\" whose joining date is yesterday, created each run (a fixed login's DOJ is not yesterday on later runs). Part A alone could run - splitting the case is the tester's call. Late-assignment result for ruling Q-44 (MON-0042).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

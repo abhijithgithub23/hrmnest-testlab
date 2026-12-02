@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The {data:No-hours employee} login now replaces the new employee, but the case needs two working-day phases about 23 hours apart on the IST branch: D1 08:50 check-in with the 11:00 auto close, then D1+1 10:00 off-day check-in and its midnight close. One branch clock can only move forward a few hours within the 4-hour limit, and \"Move the Employee\" moves only the Run-as Employee, so the second day cannot be placed on another branch for this employee.",
+  "manual_reason": "More than 4 hours of waiting: two working-day phases about 23 hours apart on the IST branch (D1 08:50 check-in with the 11:00 auto close, then the D1+1 10:00 off-day check-in and its midnight close). Waiting for the branch's own clock cannot span both (4-hour limit), and the {data:No-hours employee} cannot be moved to a second branch (only the Run-as Employee moves). Results for rulings CL-13 / CL-19.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

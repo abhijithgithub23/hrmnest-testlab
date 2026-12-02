@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Control not on the explored map: the week chevrons (‹ ›) of the \"+ Timesheet\" form; the map lists only the lucide-info icon on that form (the day headers can now be written with {date:timesheet}, but nothing moves the week).",
+  "manual_reason": "Control not on the map: the week chevrons (< >) of the \"+ Timesheet\" form (only the lucide-info icon is listed there); round 6 added no step for them. ADO 10639 re-check.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

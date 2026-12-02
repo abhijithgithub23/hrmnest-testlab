@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift in the range to all eligible staff (also non-QA), and those allocations cannot be found and put back by a step.",
+  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift in the range to all eligible staff (also non-QA), which no step can find and put back.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

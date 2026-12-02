@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Shifts › Shift History: the week label and the previous / next week arrows are still not on the explored map (only the empty table and the info icon are listed), so no step can move between weeks or read the label.",
+  "manual_reason": "Control not on the map: Shifts > Shift History week label and previous / next week arrows (the map lists only the empty table and the info icon); round 6 added no step for them.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

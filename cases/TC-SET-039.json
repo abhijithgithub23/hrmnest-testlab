@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its checks are differences between stored UTC start / end date-times of shifts and working hours (end after start, 2 h / 30 min): the new \"Calculate the time\" step takes hh:mm(:ss) only, not stored date-times, and the loaded-data steps pick items by employee name, not by shift or working-hours name. The BKK zone change must also stay in a same-date window (+07:00 to +09:00) that no step can hold.",
+  "manual_reason": "Its checks are differences between stored UTC start / end date-times of shifts and working hours (MON-0051): \"Calculate the time\" takes hh:mm(:ss) only and the loaded-data steps pick items by employee name, not by shift or working-hours name; and its point is moving the fixed-offset BKK branch to +09:00 and back, which the round-6 rule forbids (fixed-offset branches are never moved; the bare +07:00 cannot be put back from the zone list). Result for ruling CL-21.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

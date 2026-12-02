@@ -4,18 +4,18 @@
   "feature": "Notifications",
   "scenario": "Notifications after an allocation (admin and employee)",
   "preconditions": "The Variable employee's login in the pane; Chrome = admin.\nData: the IST morning shift on a chosen free day F, the Variable employee (leaves 1 of 2 spots free).",
-  "steps": "1. Admin: Allocate the IST morning shift on F to the Variable employee.\n2. Admin: read toasts and the notification bell.\n3. Employee: open the notification bell.\n4. Employee: Shifts › Shift Calendar (own), the month of F.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QBL{random}\" in the \"Shift Code\" field\n7. Enter \"QA Bell {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+7}\" in the \"End Date\" field\n10. Pick the time \"09:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"2\" spots on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Allocate the \"QA Bell {random}\" shift to \"{data:Variable employee}\" on \"{today+3}\"\n22. Check that the last message contains \"Allocation Added Successfully\"\n23. Record the last message as \"admin toasts after the allocation (a Shift Slots Available ... Allocate yourself now toast = OBS-12)\"\n24. Wait 5 seconds\n25. Click the \"bell\" icon\n26. Wait 3 seconds\n27. Record whether \"Shift Slots Available\" is visible as \"admin bell: Shift Slots Available notification (OBS-12)\"\n28. Record whether \"QA Bell {random}\" is visible as \"admin bell: notification naming the new allocation\"\n29. Press Escape\n30. Sign in as \"{data:Variable employee}\"\n31. Open /app/dashboard\n32. Wait 8 seconds\n33. Click the \"bell\" icon\n34. Wait 3 seconds\n35. Record whether \"QA Bell {random}\" is visible as \"employee bell: shift-allocated notification (undefined)\"\n36. Record whether \"Shift Slots Available\" is visible as \"employee bell: slots-available notification (undefined)\"\n37. Record whether \"allocated\" is visible as \"employee bell: any allocated wording\"\n38. Press Escape\n39. Open /app/shifts/calendar\n40. Wait 8 seconds\n41. If \"{today:month}\" does not equal \"{today+3:month}\", click the \"Next\" button\n42. Wait 3 seconds\n43. Check that the calendar day \"{today+3:dd}\" shows \"09:00\"\n44. Record the calendar day \"{today+3:dd}\" as \"employee Shift Calendar on F (QA Bell 09:00 AM - 11:00 AM expected)\"\nFinally:\n45. Sign in as Admin\n46. Open /app/shifts/allocation\n47. Wait 8 seconds\n48. If \"QA Bell {random}\" is visible, click the 2nd icon in the row with \"QA Bell {random}\"\n49. Wait 2 seconds\n50. If \"QA Bell {random}\" is visible, confirm the dialog\n51. Wait 3 seconds\n52. Open /app/organization/shiftpolicy\n53. Wait 8 seconds\n54. Enter \"QA Bell {random}\" in the \"Search by Name and Press Enter\" field\n55. Press Enter\n56. Wait 3 seconds\n57. If the name \"QA Bell {random}\" is visible, click the 2nd icon in the row with \"QA Bell {random}\"\n58. Wait 2 seconds\n59. If the name \"QA Bell {random}\" is visible, confirm the dialog\n60. Wait 3 seconds",
   "expected": "1. 'Allocation Added Successfully'.\n2. Record any 'Shift Slots Available … Allocate yourself now' to the admin (seen in an earlier run, OBS-12).\n3. Undefined: record whether a 'shift allocated' or 'slots available' notification arrives.\n4. F: the IST morning shift shown.\nNotification behaviour recorded for both roles.",
   "priority": "P2",
   "test_type": "Exploratory",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "The notification bell (header) is still not on the maps (the header shows no named control; the explored profile-menu read found no header buttons), and every result is \"record / undefined\".",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

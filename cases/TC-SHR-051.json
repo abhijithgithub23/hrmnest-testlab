@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Auto Allocate touches every employee (organisation-wide roster for real staff).",
+  "manual_reason": "Auto Allocate (touches every employee): the preview / confirm is an organisation-wide roster for real staff.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

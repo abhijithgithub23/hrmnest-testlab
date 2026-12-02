@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Rotation Patterns (deferred by the tester): the case moves to Shifts › Rotation Patterns › Generate Rota (US3 only; not on the new US13 map, where /app/shifts/rotation opens Allocation).",
+  "manual_reason": "Rotation Patterns (deferred by the tester): step 3 opens Shifts > Rotation Patterns > Generate Rota (US3 only; /app/shifts/rotation opens Allocation on US13).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

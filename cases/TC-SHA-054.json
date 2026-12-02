@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Auto Allocate (touches every employee): it has no shift filter, so the preview covers every enabled shift and staff of the organisation, and the Auto Allocate panel and its draft flag are not on the new map.",
+  "manual_reason": "Auto Allocate (touches every employee): no shift filter, so the preview covers every enabled shift and staff of the organisation; the Auto Allocate panel and its draft flag are not on the map.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

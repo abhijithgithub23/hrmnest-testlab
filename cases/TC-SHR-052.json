@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Follows a confirmed Auto Allocate run (TC-SHR-051, by hand), and the employee calendar's \"Claim Shift\" control is not on the new map (Shift Calendar User View shows only Today / Back / Next and the day buttons).",
+  "manual_reason": "Follows a confirmed Auto Allocate run (TC-SHR-051, by hand), and the employee calendar's \"Claim Shift\" control is not on the map (Shift Calendar User View shows only Today / Back / Next and the day buttons).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

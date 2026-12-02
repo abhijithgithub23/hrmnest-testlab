@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs allocations on days that are already past when the shift is edited (S+1, S+3, S+4 of one organisation's rota); a run can only allocate new days, so the past-day half (BR-19) cannot be set up. The admin Shift Calendar week grid is also still not on the explored map.",
+  "manual_reason": "Needs allocations on days already past when the shift is edited (S+1, S+3, S+4 of one organisation's rota; a run can only allocate new days), and the ADMIN Shift Calendar week grid is not on the map. Results for BR-19 / ruling CL-31.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Ruling needed (unchanged): Not a Leave on an Unapproved row opens the attendance form \"Pick a Time\" (check-in) / \"Pick a Time\" (check-out) / \"Save Attendance\" (E2E-LV-054), which saves a worked record, while the case gives no times and expects \"attendance unchanged\". Once the tester gives the times and rules on E2E-LV-054 it can run self-contained (day made by the run as in TC-LUN-028).",
+  "manual_reason": "Ruling needed: E2E-LV-054. Not a Leave on an Unapproved row opens the attendance form \"Pick a Time\" (check-in) / \"Pick a Time\" (check-out) / \"Save Attendance\", which saves a worked record, while the case gives no times and expects \"attendance unchanged\". Once the tester gives the times and rules on E2E-LV-054 it can run self-contained (day made by the run as in TC-LUN-028).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

@@ -4,18 +4,18 @@
   "feature": "Timesheet approval",
   "scenario": "Reject with comment, edit and resubmit",
   "preconditions": "The PST employee has a submitted timesheet for week W+1 (the week after W; Monday 01:00).\nData: Reject comment “QA reject test”; corrected Monday 00:45.",
-  "steps": "1. Admin (Admin View): open the week W+1 timesheet; Reject with comment “QA reject test”.\n2. Employee: open the rejected timesheet; read the comment.\n3. Change Mon to 00:45; Submit.",
+  "steps": "1. Sign in as \"{data:Second employee}\"\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Click the \"+ Timesheet\" button\n5. Wait 8 seconds\n6. Check that \"No active projects assigned for this period\" is not visible\n7. Check that \"Add Task\" is visible\n8. Check that the \"Submit\" button is enabled\n9. Enter \"01:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n10. Wait 2 seconds\n11. Click the \"Save Timesheet\" button\n12. Wait 3 seconds\n13. Click the \"Submit\" button\n14. Wait 3 seconds\n15. Sign in as Admin\n16. Open /app/timesheets/timesheets\n17. Wait 8 seconds\n18. Click the \"Switch to Admin View\" button\n19. Wait 3 seconds\n20. Click \"Pending Approval\"\n21. Wait 3 seconds\n22. Click the \"eye\" icon in the row with \"{data:Second employee}\"\n23. Wait 5 seconds\n24. Check that \"Edit Timesheet\" is visible\n25. Choose \"Reject\" in the \"Select\" field\n26. Wait 2 seconds\n27. Enter \"QA reject test {random}\" in the \"Please enter Admin comments\" field\n28. Confirm the dialog\n29. Wait 3 seconds\n30. Open /app/timesheets/timesheets\n31. Wait 8 seconds\n32. Click the \"Switch to Admin View\" button\n33. Wait 3 seconds\n34. Check that the row with \"{data:Second employee}\" shows \"Rejected\"\n35. Sign in as \"{data:Second employee}\"\n36. Open /app/timesheets/timesheets\n37. Wait 8 seconds\n38. Check that the row with \"01:00\" shows \"Rejected\"\n39. Click the \"+ Timesheet\" button\n40. Wait 8 seconds\n41. Check that the \"Please enter Admin comments\" field shows \"QA reject test {random}\"\n42. Enter \"00:45\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n43. Wait 2 seconds\n44. Click the \"Save Timesheet\" button\n45. Wait 3 seconds\n46. Click the \"Submit\" button\n47. Wait 3 seconds\n48. Open /app/timesheets/timesheets\n49. Wait 8 seconds\n50. Check that the row with \"00:45\" shows \"Pending Admin Approval\"\nFinally:\n51. Sign in as \"{data:Second employee}\"\n52. Open /app/timesheets/timesheets\n53. Wait 8 seconds\n54. Click the \"+ Timesheet\" button\n55. Wait 8 seconds\n56. If \"Recall\" is visible, click the \"Recall\" button\n57. Wait 2 seconds\n58. If \"Recall Timesheet\" is visible, confirm the dialog\n59. Wait 3 seconds\n60. Sign in as \"{data:Second employee}\"\n61. Open /app/timesheets/timesheets\n62. Wait 8 seconds\n63. Click the \"+ Timesheet\" button\n64. Wait 8 seconds\n65. If the \"Save Timesheet\" button is enabled, enter \"00:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n66. If the \"Save Timesheet\" button is enabled, click the \"Save Timesheet\" button\n67. Wait 3 seconds",
   "expected": "1. Status “Rejected”.\n2. Comment “QA reject test” visible.\n3. Status “Pending Admin Approval”; Weekly Hours 00:45.\nRejected with the comment, then Pending again with 00:45.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It needs a submitted timesheet (TC-TSR-032, manual), and the Admin Reject-with-comment control (Edit Timesheet › Select › Reject + comment) is not on the explored map.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

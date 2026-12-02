@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The No-hours employee login can now stand in for the new employee, but the case needs three day closes of her branch on set days: V (rostered), V + 1 (off day) and a day U more than 7 days after V, each read after its own midnight. A branch clock gives one midnight per branch per case (today or tomorrow only) and she is not the Run-as employee, so she cannot be moved to a second branch; U more than 7 days ahead is a calendar date no clock step reaches.",
+  "manual_reason": "Three day closes of the No-hours employee's branch on V (rostered), V + 1 (off day) and a day U more than 7 days after V, each read after its own midnight: 24 h and more apart (over the 4-hour limit), U is a calendar date no wait reaches, and she is not the Run-as employee, so no close can be taken on another branch. Step 4 also waits for a ruling (CL-27).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }
