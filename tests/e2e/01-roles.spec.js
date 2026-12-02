@@ -139,9 +139,41 @@ async function approveLeave(page, reason, { admin = false } = {}) {
   if (admin) { await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500); }
   const row = page.locator('tr').filter({ hasText: reason }).first();
   const mark = await startToasts(page);
-  await row.getByRole('button', { name: /Approve/i }).first().click();
+  // a Supervisor's "Sub" row may carry Approve; in Admin / HR View the rows have none (US13 3.7.19, E2E-RP-019):
+  // then the leave is opened (Review Leave Request) and approved there, and the confirmation's own Approve is pressed
+  const inRow = row.getByRole('button', { name: /Approve/i }).first();
+  if (await inRow.count()) await inRow.click();
+  else {
+    await row.click();
+    const review = page.locator('[role=dialog]').last();
+    await review.waitFor({ timeout: 30_000 });
+    await review.getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
+    await page.waitForTimeout(1000);
+  }
   await page.getByRole('button', { name: /^(Yes|Confirm|Approve)$/ }).last().click().catch(() => {});
   return toastTexts(page, mark, 30_000, /Success|Error/i);
+}
+
+/**
+ * The notification bell. US13 3.7.19 draws it as a clickable icon in the top bar with no label and no lucide class,
+ * just before the unread badge and the signed-in user's name (E2E-RP-020), so the named selectors find nothing.
+ * Fallback: the first clickable icon at the top of the page, right of centre, outside the sidebar and the profile block.
+ */
+async function bell(page) {
+  const named = page.locator('[aria-label*="otification" i], button:has(svg.lucide-bell), svg.lucide-bell').first();
+  if (await named.count()) return named;
+  await page.evaluate(() => {
+    document.querySelectorAll('[data-tl-bell]').forEach((e) => e.removeAttribute('data-tl-bell'));
+    const items = [...document.querySelectorAll('svg, img')].map((el) => el.closest('button, a, [role=button], div, span') || el)
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width && r.top < 90 && r.left > window.innerWidth / 2 && !el.closest('nav, aside, [role=dialog]')
+          && !/@/.test(el.innerText || '') && getComputedStyle(el).cursor === 'pointer';
+      })
+      .sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    if (items[0]) items[0].setAttribute('data-tl-bell', '1');
+  });
+  return page.locator('[data-tl-bell]').first();
 }
 
 test.describe('E2E › Organization › Roles and Permissions', () => {
@@ -640,14 +672,14 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const msg = await toastTexts(page, mark, 30_000, /Success|Error/i);
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" applied on behalf of ${EMP_NAME()} (${orgName()})` });
     // 2. Bells (SYS-MSG-013 / 014)
-    await page.locator('[aria-label*="otification" i], button:has(svg.lucide-bell), svg.lucide-bell').first().click();
+    await (await bell(page)).click();
     await page.waitForTimeout(2000);
     const adminBell = /applied leave on behalf of/i.test(await bodyText(page));
     await page.keyboard.press('Escape');
     // 3. A role without Assign Leave (the Run-as employee) opens Apply Leave
     await signIn(page, 'employee');
     await new ApplyLeavePage(page).open();
-    const empBell = /has applied leave on your behalf/i.test(await page.locator('[aria-label*="otification" i], button:has(svg.lucide-bell), svg.lucide-bell').first().click().then(() => page.waitForTimeout(2000)).then(() => bodyText(page)));
+    const empBell = /has applied leave on your behalf/i.test(await (await bell(page)).click().then(() => page.waitForTimeout(2000)).then(() => bodyText(page)));
     await page.keyboard.press('Escape');
     const onBehalf = await page.getByRole('button', { name: /Switch to Admin View/i }).count() + await page.getByText(/on behalf/i).count();
     actual(`On-behalf apply "${msg || 'none'}"; admin bell SYS-MSG-013 ${adminBell}; employee bell SYS-MSG-014 ${empBell}; on-behalf option for a role without Assign Leave: ${onBehalf} (OI-052).`);

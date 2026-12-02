@@ -62,6 +62,7 @@ async function freeDay(page, { from = 14 } = {}) {
 
 /** The signed-in person applies a leave; returns { date, end, message }. */
 async function applyLeave(page, { type = TYPE, date = null, end = null, half = null, reason = 'QA Auto e2e' } = {}) {
+  const explicitDate = date;
   date = date || await freeDay(page);
   end = end || date;
   const apply = new ApplyLeavePage(page);
@@ -72,7 +73,18 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   if (reason) await apply.reason.fill(reason);
   const mark = await startToasts(page);
   await apply.submit();
-  const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
+  let message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
+  // a day that already has leave (an approved / rejected leave of an earlier run is not in the Pending list freeDay
+  // reads): take the next free day instead of failing later on a row that was never created (E2E-LV-039, 2-Dec-2026)
+  for (let tries = 0; explicitDate === null && /already/i.test(message) && tries < 6; tries++) {
+    date = await freeDay(page, { from: Math.round((date - new Date()) / 86400000) + 1 }); end = date;
+    await apply.open(); await apply.chooseType(type); await apply.chooseDates(date, end);
+    if (half) await page.getByText(half, { exact: true }).first().click();
+    if (reason) await apply.reason.fill(reason);
+    const again = await startToasts(page);
+    await apply.submit();
+    message = await toastTexts(page, again, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
+  }
   if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
@@ -90,7 +102,11 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
-  await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
+  // US13 3.7.19: the filter is an unlabelled icon just before "Switch to User / Admin View" (no button name, no aria-label)
+  const named = page.getByRole('button', { name: /filter/i }).or(page.locator('[aria-label*=filter i]')).first();
+  if (await named.count()) await named.click();
+  else await page.getByRole('button', { name: /^Switch to (User|Admin) View$/ }).first()
+    .locator('xpath=preceding::*[local-name()="svg" or local-name()="img"][1]').click();
   await page.waitForTimeout(1500);
   return dialog(page);
 }
@@ -126,8 +142,8 @@ async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
   await page.waitForTimeout(1000);
-  const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
-  if (reason) await confirm.locator('textarea, input').first().fill(reason);
+  const confirm = await confirmBox(page, action);
+  if (reason) await reasonBox(page, confirm).fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
   return toastTexts(page, mark, 30_000, /Success|Approved|Rejected|Cancelled|Loss of Pay|error|fail/i);
 }
@@ -212,11 +228,32 @@ async function leaveWith(page, decision, opts = {}) {
   return r;
 }
 
-/** Clicks an action in the review and returns the confirmation dialog (not confirmed). */
+/**
+ * The confirmation of an action. On US13 3.7.19 it is not a dialog of its own: it sits inside the review window (or the
+ * page, for bulk actions), so "the last dialog" was the review window and its close button / first text box were used
+ * by mistake (E2E-LV-041, -043). Found by its own title: the deepest block holding the title and a Cancel / Close button.
+ */
+const CONFIRM_TITLE = { Approve: /Approve Leave Request|Approve Leaves/i, Reject: /Reject Leave Request|Reject Leaves|Enter Reason For Rejection/i,
+  Cancel: /Cancel Leave Request|cancel this leave request/i };
+async function confirmBox(page, action) {
+  const title = CONFIRM_TITLE[action];
+  if (title) {
+    const box = page.locator('div').filter({ has: page.getByText(title) }).filter({ has: page.getByRole('button', { name: /^\s*(Cancel|Close)\s*$/i }) }).last();
+    if (await box.waitFor({ timeout: 10_000 }).then(() => true).catch(() => false)) return box;
+  }
+  return page.locator('[role=dialog], [role=alertdialog]').last();
+}
+
+/** Clicks an action in the review and returns the confirmation (not confirmed). */
 async function openConfirm(page, dlg, action) {
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
   await page.waitForTimeout(1000);
-  return page.locator('[role=dialog], [role=alertdialog]').last();
+  return confirmBox(page, action);
+}
+
+/** The reason box of a rejection (labelled "Enter Reason For Rejection"), else the first text area of the confirmation. */
+function reasonBox(page, confirm) {
+  return page.getByRole('textbox', { name: /Enter Reason For Rejection/i }).last().or(confirm.locator('textarea').first()).first();
 }
 
 /** Leave Calendar (Admin View, All Employees) bars of the month of `date`, with their colours. */
@@ -236,9 +273,12 @@ async function dailyStatus(page, date) {
   await page.getByText('Daily Leave Status').first().click();
   await page.waitForTimeout(3000);
   const { pickDate } = require('../../utils/datePicker');
-  await pickDate(page, page.getByRole('button', { name: /Pick a date|\d{2}\/\d{2}\/\d{4}/i }).first(), date).catch(() => {});
+  // the pick is no longer swallowed silently: the failure says whether the report date could be set (E2E-LV-038)
+  const picked = await pickDate(page, page.getByRole('button', { name: /Pick a date|\d{2}\/\d{2}\/\d{4}/i }).first(), date).then(() => true).catch(() => false);
   await page.waitForTimeout(3000);
-  return (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0]));
+  const rows = (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0]));
+  rows.picked = picked;
+  return rows;
 }
 
 test.describe('E2E › Leave › Review actions', () => {
@@ -264,7 +304,8 @@ test.describe('E2E › Leave › Review actions', () => {
     await openAdminView(page);
     const stillPending = await new LeaveStatusPage(page).row(listFormat(r.date)).count();
     const barsAfter = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME().split(' ')[0]));
-    const report = (await dailyStatus(page, r.date)).join(' ');
+    const reportRows = await dailyStatus(page, r.date);
+    const report = reportRows.join(' ');
     await signIn(page, 'employee');
     const after = (await readBalances(page))[TYPE];
     actual(`Confirm: ${ctext}; "${msg}"; still in Pending ${stillPending}; balance ${JSON.stringify(before)} → ${JSON.stringify(after)}; bar colours ${barsBefore.map((b) => b.bg).join(',')} → ${barsAfter.map((b) => b.bg).join(',')}; report ${report || 'no row'}.`);
@@ -273,7 +314,7 @@ test.describe('E2E › Leave › Review actions', () => {
     expect(msg).toMatch(/Leave Approved Successfully/i);
     expect(stillPending).toBe(0);
     expect(after).toEqual(before);
-    expect(report).toMatch(/Approved/);
+    expect(report, report ? '' : `Reports > Leave Report > Daily Leave Status listed no row for ${listFormat(r.date)} (${reportRows.picked ? 'date picked; the report may not list future-dated leave - confirm' : 'the report date could not be picked'})`).toMatch(/Approved/);
   });
 
   test('E2E-LV-039 Bulk approve @e2e @leave', async ({ page }) => {
@@ -287,7 +328,7 @@ test.describe('E2E › Leave › Review actions', () => {
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
     // 2–3. Approve; read the dialog
     await page.getByRole('button', { name: /^Approve$/ }).first().click(); await page.waitForTimeout(1000);
-    const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
+    const confirm = await confirmBox(page, 'Approve');
     const ctext = await textOf(confirm);
     // 4. Confirm
     const mark = await startToasts(page);
@@ -368,7 +409,7 @@ test.describe('E2E › Leave › Review actions', () => {
     await page.keyboard.press('Escape').catch(() => {});
     dlg = await openReview(page, r.date);
     confirm = await openConfirm(page, dlg, 'Reject');
-    await confirm.locator('textarea, input').first().fill('QA Auto reject');
+    await reasonBox(page, confirm).fill('QA Auto reject');
     mark = await startToasts(page);
     await confirm.getByRole('button', { name: /^Reject$/ }).last().click();
     const msg = await toastTexts(page, mark, 30_000, /Rejected|error/i);
@@ -401,8 +442,8 @@ test.describe('E2E › Leave › Review actions', () => {
     const ls = await openAdminView(page);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
     await page.getByRole('button', { name: /^Reject$/ }).first().click(); await page.waitForTimeout(1000);
-    const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
-    await confirm.locator('textarea, input').first().fill('QA Auto bulk reject');
+    const confirm = await confirmBox(page, 'Reject');
+    await reasonBox(page, confirm).fill('QA Auto bulk reject');
     const mark = await startToasts(page);
     await confirm.getByRole('button', { name: /^Reject$/ }).last().click();
     const msg = await toastTexts(page, mark, 60_000, /Rejected|error/i);
@@ -521,7 +562,8 @@ test.describe('E2E › Leave › Review actions', () => {
     await adminList(page, ['Loss of pay']);
     const row = (await new LeaveStatusPage(page).row(listFormat(r.date)).innerText().catch(() => '')).replace(/\s+/g, ' ');
     const bars = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME().split(' ')[0]));
-    const report = (await dailyStatus(page, r.date)).join(' ');
+    const reportRows = await dailyStatus(page, r.date);
+    const report = reportRows.join(' ');
     await signIn(page, 'employee');
     const after = (await readBalances(page))[TYPE];
     saveState(S, { lopDate: r.date.toISOString() });
