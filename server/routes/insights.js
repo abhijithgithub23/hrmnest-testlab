@@ -62,13 +62,31 @@ function moduleTimes(build) {
 /**
  * Estimated duration (seconds) of every automated case:
  *   measured before  → the median of its past automated durations (any build, any server)
- *   never run        → the average of measured cases in the same module, else of the same testing type, else 60 s
+ *   never run        → spec case: the average of measured cases in the same module, else of the same testing type,
+ *                      else 60 s; case written in Test Lab (step runner): from its own steps (stepSeconds)
  * Returns Map(caseId → { sec, measured: true|false }).
  * Note: cases behind a yes / skipped for test data finish in seconds when skipped; the estimate is for a real run.
+ * 2-Dec-2026 (tester): cases that run from their steps were missing here (only spec files were read), so adding
+ * test cases did not change the estimate. Every runnable case is now included.
  */
+const STEP_SEC = 4;          // one ordinary step (click, type, check) with the runner's settle time
+const START_SEC = 15;        // browser start and sign-in
+/** Seconds a written case's steps take: waits as written, every other step STEP_SEC. */
+function stepSeconds(steps) {
+  const lines = String(steps || '').split(/\r?\n/).map((l) => l.replace(/^\s*\d+[.)]\s*/, '').trim()).filter((l) => l && !/^finally:?$/i.test(l));
+  let sec = START_SEC;
+  for (const l of lines) {
+    const s = l.match(/^wait\s+(\d+)\s+seconds?\b/i); const m = l.match(/^wait\s+(\d+)\s+minutes?\b/i);
+    if (s) sec += Number(s[1]);
+    else if (m) sec += Number(m[1]) * 60;
+    else if (/^wait until\b/i.test(l)) sec += 30 * 60;               // waiting for a branch clock: up to the next half hour or so
+    else sec += STEP_SEC;
+  }
+  return sec;
+}
 function caseEstimates() {
-  const { readAutomatedCases } = require('./automation');
-  const cases = readAutomatedCases();
+  const { runnableCases } = require('./automation');
+  const cases = runnableCases();                     // spec cases + cases whose steps run automatically
   const hist = new Map();
   for (const r of all("SELECT case_id, duration_sec FROM executions WHERE source = 'automation' AND duration_sec > 0")) {
     if (!hist.has(r.case_id)) hist.set(r.case_id, []);
@@ -80,6 +98,7 @@ function caseEstimates() {
   const out = new Map();
   for (const c of cases) {
     if (known.has(c.id)) { out.set(c.id, { sec: known.get(c.id), measured: true }); continue; }
+    if (c.stepRunner) { out.set(c.id, { sec: stepSeconds(c.steps), measured: false }); continue; }
     const est = avgOf((x) => x.module === c.module) ?? avgOf((x) => x.phase === c.phase) ?? avgOf(() => true) ?? 60;
     out.set(c.id, { sec: est, measured: false });
   }
@@ -114,7 +133,15 @@ route('GET', '/api/dashboard', 'dashboard.view', ({ res, query }) => {
   // The chosen environment's current (latest) build
   const build = query.env ? (builds.find((b) => b.environment === String(query.env).toUpperCase()) || null)
     : query.build ? get('SELECT * FROM builds WHERE id = ?', query.build) : (builds.find((b) => b.environment === 'US13') || builds[0] || null);
-  const suites = all('SELECT * FROM suites ORDER BY id').map((s) => ({ ...s, stats: suiteBreakdown(s.id, build?.id) }));
+  // automated = Active cases of the suite that ▶ Run runs (same rule as the suite page), shown next to the total (2-Dec-2026)
+  const { runnableCases, withStates } = require('./automation');
+  const activeRunnable = withStates(runnableCases()).filter((c) => c.state === 'active');
+  const suites = all('SELECT * FROM suites ORDER BY id').map((s) => {
+    const phase = s.kind.toLowerCase(); const stats = suiteBreakdown(s.id, build?.id);
+    const inSuite = new Set(all('SELECT case_id FROM suite_cases WHERE suite_id = ?', s.id).map((r) => r.case_id));
+    stats.automated = activeRunnable.filter((c) => inSuite.has(c.id) && (c.phases || [c.phase]).includes(phase)).length;
+    return { ...s, stats };
+  });
   const bugs = all('SELECT * FROM bugs').map((b) => ({ ...b, d: retestDecision(b) }));
   const verifiedBugs = get("SELECT COUNT(DISTINCT bug_id) AS n FROM retests WHERE result = 'Verified'").n;
   const regression = suites.find((s) => s.kind === 'Regression');

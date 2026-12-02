@@ -27,7 +27,7 @@ TL.views.dashboard = async (root) => {
     <div class="grid-2" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
       ${d.suites.map((s) => `
         <a class="panel suite-card" href="#/suite/${esc(s.kind)}">
-          <div class="row"><h2>${suiteIcon[s.kind] || '•'} ${esc(s.name)}</h2><span class="spacer"></span><span class="muted">${s.stats.total} cases</span></div>
+          <div class="row"><h2>${suiteIcon[s.kind] || '•'} ${esc(s.name)}</h2><span class="spacer"></span><span class="muted" title="▶ Run runs the automated ones; the others are run by hand or not automated yet">${s.stats.total} cases${s.stats.automated !== undefined ? ` · ${s.stats.automated} automated` : ''}</span></div>
           <div class="big">${s.stats.total ? Math.round(((s.stats.Pass) / s.stats.total) * 100) : 0}% <small class="muted" style="font-weight:400">passed in this build</small></div>
           ${stackBar(s.stats)}
         </a>`).join('')}

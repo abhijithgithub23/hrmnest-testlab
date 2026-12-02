@@ -57,7 +57,15 @@ async function caseTable(root, { suite, title, intro }) {
     if (suite) {
       const s = { total: rows.length, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0, Recorded: 0 };
       rows.forEach((r) => { s[r.status === 'Skipped' ? 'Not Run' : r.status] = (s[r.status] || 0) + 1; });
-      $('#suiteSummary').innerHTML = `<div class="row"><h2>${esc(suite.name)} · ${rows.length} cases</h2><span class="spacer"></span><small class="muted">${build ? esc(buildLabel(build)) : 'All builds'}</small></div><div style="margin-top:10px">${stackBar(s)}</div>`;
+      // how the total splits (tester, 2-Dec-2026: "▶ Run … (1539 automated)" next to "E2E · 1739 cases" looked like a mismatch)
+      const autoIds = new Set(runnable.map((c) => c.id));
+      const nAuto = rows.filter((r) => autoIds.has(r.case_id)).length;
+      const nHand = rows.filter((r) => !autoIds.has(r.case_id) && r.run_mode === 'manual').length;
+      const nOther = rows.length - nAuto - nHand;
+      const split = [`<span class="tag brand" title="Active cases with an automated test or steps that run automatically — what ▶ Run runs">${nAuto} automated</span>`,
+        nHand ? `<span class="tag" title="Marked Run by hand: tested with Execute, never in a run">${nHand} run by hand</span>` : '',
+        nOther ? `<span class="tag warn" title="Not automated yet, or not Active yet (Approvals)">${nOther} not automated yet</span>` : ''].join(' ');
+      $('#suiteSummary').innerHTML = `<div class="row"><h2>${esc(suite.name)} · ${rows.length} cases</h2>${split}<span class="spacer"></span><small class="muted">${build ? esc(buildLabel(build)) : 'All builds'}</small></div><div style="margin-top:10px">${stackBar(s)}</div>`;
     } else {
       $('#suiteSummary').innerHTML = `<div class="row"><h2>${rows.length} test cases</h2><span class="spacer"></span>${TL.suites.map((s) => `<span class="tag brand">${esc(s.name)}: ${s.cases}</span>`).join('')}</div>`;
     }
@@ -102,7 +110,7 @@ async function caseTable(root, { suite, title, intro }) {
   // tester) — not always the whole testing type (tester, 2-Dec-2026: the count did not follow the module filter).
   // Only Active cases run (Approvals); cases not yet approved run only from the Runs page, as a verification run.
   const phase = suite ? suite.kind.toLowerCase() : '';
-  const runnable = $('#runSuite')
+  const runnable = suite
     ? (await automatedCases()).filter((c) => (c.phases || [c.phase]).includes(phase) && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe))
     : [];
   let runIds = null;                                   // null = no filter: the whole testing type
@@ -118,8 +126,9 @@ async function caseTable(root, { suite, title, intro }) {
     const chosen = shown ? runnable.filter((c) => shown.has(c.id)) : runnable;
     runIds = shown ? chosen.map((c) => c.id) : null;
     const n = chosen.length;
+    const of = filtered ? list.length : rows.length;    // the cases in scope, automated or not — so the two numbers read together
     const what = st.module ? `${suite.name} · ${st.module}` : filtered ? `${suite.name} (filtered)` : suite.name;
-    btn.textContent = n ? `▶ Run ${what} on ${envName()} (${n} automated)` : `No automated ${what} cases yet`;
+    btn.textContent = n ? `▶ Run ${what} on ${envName()} (${n} of ${of} automated)` : `No automated ${what} cases yet`;
     btn.disabled = !n;
     btn.title = n ? `Starts a real run in a visible Chromium window${filtered ? ' — only the automated cases matching the module / search / status / priority filters' : ''}${st.tester ? ' (the Testers filter does not limit a run)' : ''}`
       : 'Automate approved cases and make them Active first — you can still execute cases by hand below';

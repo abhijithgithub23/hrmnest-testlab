@@ -188,7 +188,8 @@ Check that "Leave submitted" is visible</pre>
   { id: 'estimates', screen: null, title: 'How estimates work', body: `
     <ul>
       <li>A case that has run before is estimated with its usual (median) time.</li>
-      <li>A case that never ran takes the average of its module (or its testing type).</li>
+      <li>A case that never ran: a case written in Test Lab (runs from its steps) is estimated from its steps — about 4 seconds a step, plus any "Wait …" as written and 15 seconds to start; an automated test file case takes the average of its module (or its testing type).</li>
+      <li>So the estimates grow as cases are added or automated, and get exact once the cases have run.</li>
       <li>Cases that skip (waiting for a yes or test data) finish in seconds, so real runs are often shorter; midnight and Time Machine cases can take up to an hour each.</li>
       <li><b>Measured</b> = the latest automated result of each case on the current build. Manual results have no duration.</li>
     </ul>` },
