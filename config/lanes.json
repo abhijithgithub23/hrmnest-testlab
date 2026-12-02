@@ -500,6 +500,18 @@
     ],
     "why": "LP-RES-14, LP-RES-26 and LP-DEF-03 wait up to 30 min for an Advanced type to reach Leave Balance -> slow; they also apply leave and change the roster of the Run-as employee, so the slow lane should not run them beside employee-lane tests of the same login. LP-DEF-21 is read-only but reads the Run-as employee's weekends and Leave Calendar -> employee."
   },
+  "e2e/04-leave-lp-newemp.spec.js": {
+    "lane": "slow",
+    "chain": false,
+    "tests": {},
+    "touches": [
+      "Permanent QA employee per case (\"QA LP <case> <stamp>\") on the Run-as employee's branch, with the proposed QA auto ID (retried on \"already exists\"); logged under Clean-up, needsYes",
+      "One \"QA Auto LP-<case> <stamp>\" Advanced type per case on that branch, removed at the end",
+      "Waits up to 30 min for the new type / employee to reach Leave Balance (admin view)",
+      "Run-as employee's Active Employees card and Add Employee form lists (read, to find the branch)"
+    ],
+    "why": "LP-DEF-15, LP-EFF-07, LP-ELG-08, LP-HAC-06 and LP-HAC-21 each wait up to 30 min for an Advanced type to reach a new employee's Leave Balance -> slow, as 04-leave-lp-flows. They read the Run-as employee only (no leave applied), and a clashing auto ID is retried, so they need not run alone."
+  },
   "e2e/04-leave-lp-ui.spec.js": {
     "lane": "employee",
     "chain": false,
