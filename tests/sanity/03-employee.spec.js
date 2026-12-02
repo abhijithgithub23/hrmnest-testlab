@@ -8,6 +8,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts,
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { createInbox } = require('../../utils/tempMail');
+const { inActiveList } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
@@ -51,7 +52,12 @@ async function createEmployee(page, browser, label) {
       await form.save();
       const msg = await toastTexts(page, mark, 120_000, /Added Successfully|already exists|error/i);
       if (/Added Successfully/i.test(msg)) return { name: `QA ${lastName}`, email: inbox.address, id };
-      if (!/already exists/i.test(msg) || attempt === 3) throw new Error(`Employee not saved: ${msg || 'no message'}`);
+      // no success message caught: the Active Employees list decides (2-Dec-2026 — the message can be missed)
+      if (!/already exists/i.test(msg) && await inActiveList(page, `QA ${lastName}`)) {
+        test.info().annotations.push({ type: 'Note', description: `QA ${lastName} is on the Active list (added) — the success message was not caught ("${msg || 'none'}").` });
+        return { name: `QA ${lastName}`, email: inbox.address, id };
+      }
+      if (!/already exists/i.test(msg) || attempt === 3) throw new Error(`Employee not saved: not on the Active Employees list (message: ${msg || 'none'})`);
       await form.workEmail.fill(await inbox.renew());
     }
   } finally { await ctx.close(); }

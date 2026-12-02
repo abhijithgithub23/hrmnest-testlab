@@ -173,6 +173,11 @@ async function apiChecks() {
       // out of the Active count again (a later check compares it with the start)
       assert.equal((await call('POST', '/api/approvals', { caseIds: [id], to: 'retired', note: 'validation case' })).status, 200);
     });
+    await check('temp-mail windows open only for a run that is going (no window without the run key)', async () => {
+      assert.equal((await call('POST', '/api/temp-mail', { caseId: 'X' })).status, 403);
+      assert.equal((await call('POST', '/api/temp-mail', { token: 'not-a-run', caseId: 'X' })).status, 403);
+      assert.equal((await call('POST', '/api/temp-mail/subjects', { token: 'not-a-run', address: 'a@b.c' })).status, 403);
+    });
     await check('built-in converter: vague lines are never guessed (the case keeps its text)', async () => {
       const { convertCase, convertLine } = require('../utils/autoSteps');
       assert.equal(convertLine('Verify the leave is not displayed'), null);

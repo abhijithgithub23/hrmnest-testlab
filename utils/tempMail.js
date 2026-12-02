@@ -1,119 +1,97 @@
 // ------------------------------------------------------------------
-// Disposable e-mail inboxes for test employees, using temp-mail.org
-// in a second tab of the same (visible) browser.
-// Used ONLY for test accounts on test servers. The test reads only the
-// HRMNest welcome mail and never clicks links in it.
+// Disposable e-mail inboxes (temp-mail.org) for sign-up and Add Employee — test accounts on test servers only.
+//
+// Tester, 2-Dec-2026: "open temp-mail, copy the e-mail and use it; DON'T close it — I find the password manually;
+// if you need another e-mail, refresh — don't press Delete."
+//  • In a Test Lab run, Test Lab itself opens each address in its own NORMAL browser window (server/routes/tempMail.js).
+//    The window stays open after the run, so the tester can open the welcome mail there (temp-mail.org does not let
+//    an automated browser open mails). The run only uses the address and reads the inbox's subject list.
+//  • Another address = another window; Delete is never pressed, so every earlier inbox stays available.
+//  • Outside Test Lab (a terminal run) the inbox is a tab of the run's browser; a new address comes from a fresh
+//    browser context (no Delete either).
+// The run never opens a mail and never reads a password.
 // ------------------------------------------------------------------
 
-/**
- * Opens temp-mail.org in a new tab and returns
- * { address, waitForMail(subjectPattern), dispose() }
- * @param {import('@playwright/test').BrowserContext} context
- */
-async function createInbox(context, options = {}) {
+const viaTestLab = () => !!(process.env.TESTLAB_API && process.env.TESTLAB_RUN_TOKEN);
+
+function currentCaseId() {
+  try { const t = require('@playwright/test').test.info(); return (t.title.match(/^[A-Z0-9]+-[A-Z0-9]+-\d+/) || [''])[0]; } catch { return ''; }
+}
+
+async function callTestLab(path, body) {
+  const res = await fetch(`${process.env.TESTLAB_API}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: process.env.TESTLAB_RUN_TOKEN, ...body }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Test Lab temp-mail: ${data.error || res.status}`);
+  return data;
+}
+
+/** A tab with temp-mail.org in a browser context; resolves its address. */
+async function openTab(context) {
   const tab = await context.newPage();
   await tab.goto('https://temp-mail.org/en/', { waitUntil: 'domcontentloaded' });
-
-  // The address box shows "Loading…" until the inbox is ready
-  const mailBox = tab.locator('#mail');
   let address = '';
-  for (let i = 0; i < 30 && !/@/.test(address); i++) {
+  for (let i = 0; i < 45 && !/@/.test(address); i++) {   // the box shows "Loading…" until the inbox is ready
     await tab.waitForTimeout(1000);
-    address = (await mailBox.inputValue().catch(() => '')) || '';
+    address = (await tab.locator('#mail').inputValue().catch(() => '')) || '';
   }
   if (!/@/.test(address)) throw new Error('temp-mail.org did not give an address (page blocked or slow)');
+  return { tab, address };
+}
 
-  // temp-mail.org can hand back the same address as an earlier run (already used for an employee),
-  // so ask for a brand-new one: "Delete" drops the current address and issues another.
-  if (options.fresh !== false) {
-    const old = address;
-    await tab.getByText('Delete', { exact: true }).first().click().catch(() => {});
-    for (let i = 0; i < 30 && (address === old || !/@/.test(address)); i++) {
-      await tab.waitForTimeout(1000);
-      address = (await mailBox.inputValue().catch(() => '')) || '';
-    }
-    if (address === old || !/@/.test(address)) throw new Error('temp-mail.org did not give a new address after Delete');
-  }
-
-  /**
-   * Waits until a mail whose subject matches appears in the inbox list.
-   * Returns { subject, from } without opening it: temp-mail.org blocks automated
-   * browsers from opening mails (Cloudflare), and that block must not be bypassed.
-   */
-  async function waitForArrival(subjectPattern, timeoutMs = 180_000) {
-    const until = Date.now() + timeoutMs;
-    while (Date.now() < until) {
-      const item = tab.locator('.inbox-dataList li').filter({ hasText: subjectPattern }).first();
-      if (await item.count()) {
-        const text = (await item.innerText()).replace(/\s+/g, ' ').trim();
-        return { subject: (text.match(subjectPattern) || [text])[0], from: (text.match(/\S+@\S+/) || [''])[0] };
-      }
-      await tab.waitForTimeout(5000);
-      await tab.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    }
-    return null;
-  }
-
-  /** (Kept for reference — opening mails is blocked for automation.) Waits for a mail, opens it and returns its text. */
-  async function waitForMail(subjectPattern, timeoutMs = 180_000) {
-    const until = Date.now() + timeoutMs;
-    while (Date.now() < until) {
-      const item = tab.locator('.inbox-dataList li').filter({ hasText: subjectPattern }).first();
-      if (await item.count()) {
-        const subject = (await item.innerText()).replace(/\s+/g, ' ').trim();
-        // Open the mail by its own address. (Clicking the list link triggers the site's
-        // advertising script, which can open or close tabs.)
-        const href = await item.locator('a.viewLink').first().getAttribute('href');
-        await tab.goto(href, { waitUntil: 'domcontentloaded', referer: 'https://temp-mail.org/en/' });
-        await tab.waitForTimeout(3000);
-        if (!/\/view\//.test(tab.url())) {
-          // Fallback: click the subject like a person; close any advert tab the click opens
-          const closeAds = (p) => { if (p !== tab) p.close().catch(() => {}); };
-          tab.context().on('page', closeAds);
-          await tab.locator('.inbox-dataList li').filter({ hasText: subjectPattern }).first().locator('a.title-subject').click();
-          await tab.waitForURL(/\/view\//, { timeout: 20_000 }).catch(() => {});
-          tab.context().off('page', closeAds);
+/**
+ * Returns { address, renew(), waitForArrival(subjectPattern), dispose() }.
+ * `context` is used only outside Test Lab (a terminal run).
+ * @param {import('@playwright/test').BrowserContext} context
+ */
+async function createInbox(context) {
+  const caseId = currentCaseId();
+  if (viaTestLab()) {
+    const inbox = {
+      address: (await callTestLab('/api/temp-mail', { caseId })).address,
+      /** Another address: another window (the earlier one stays open with its inbox). */
+      async renew() { inbox.address = (await callTestLab('/api/temp-mail', { caseId })).address; return inbox.address; },
+      /** Waits until a mail whose subject matches is in the inbox LIST (the mail itself is never opened). */
+      async waitForArrival(subjectPattern, timeoutMs = 180_000) {
+        const until = Date.now() + timeoutMs;
+        while (Date.now() < until) {
+          const { subjects = [] } = await callTestLab('/api/temp-mail/subjects', { address: inbox.address }).catch(() => ({}));
+          const hit = subjects.find((s) => subjectPattern.test(s));
+          if (hit) return { subject: (hit.match(subjectPattern) || [hit])[0], from: (hit.match(/\S+@\S+/) || [''])[0] };
+          await new Promise((r) => setTimeout(r, 10_000));
         }
-        for (let i = 0; i < 15; i++) {
-          const text = await tab.locator('body').innerText().catch(() => '');
-          if (/Username\s*:/i.test(text) && /Password\s*:/i.test(text)) {
-            return { subject, from: (subject.match(/\S+@\S+/) || ['HRMNest'])[0], text };
-          }
-          await tab.waitForTimeout(2000);
+        return null;
+      },
+      dispose: async () => {},   // the window stays open for the tester
+    };
+    return inbox;
+  }
+  // terminal run: tabs in this run's browser; a new address = a fresh context (no Delete)
+  let { tab, address } = await openTab(context);
+  const inbox = {
+    address,
+    async renew() {
+      const fresh = await context.browser().newContext();
+      ({ tab, address } = await openTab(fresh));
+      inbox.address = address;
+      return address;
+    },
+    async waitForArrival(subjectPattern, timeoutMs = 180_000) {
+      const until = Date.now() + timeoutMs;
+      while (Date.now() < until) {
+        const item = tab.locator('.inbox-dataList li').filter({ hasText: subjectPattern }).first();
+        if (await item.count()) {
+          const text = (await item.innerText()).replace(/\s+/g, ' ').trim();
+          return { subject: (text.match(subjectPattern) || [text])[0], from: (text.match(/\S+@\S+/) || [''])[0] };
         }
-        // Diagnostics for the report (no mail content is recorded)
-        await tab.screenshot({ path: `${process.env.RUN_DIR || 'reports'}/tempmail-view.png`, fullPage: true }).catch(() => {});
-        const frames = tab.frames().map((f) => f.url().split('?')[0]).join(' | ');
-        throw new Error(`Welcome mail opened but its "Username/Password" text was not found. Frames: ${frames}. Screenshot: tempmail-view.png`);
+        await tab.waitForTimeout(10_000);
+        await tab.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
       }
-      await tab.waitForTimeout(5000);
-      await tab.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    }
-    return null;
-  }
-
-  /** Drops the current address and returns a new one (used when HRMNest says the e-mail already exists). */
-  async function renew() {
-    const old = address;
-    await tab.getByText('Delete', { exact: true }).first().click().catch(() => {});
-    for (let i = 0; i < 30 && (address === old || !/@/.test(address)); i++) {
-      await tab.waitForTimeout(1000);
-      address = (await mailBox.inputValue().catch(() => '')) || '';
-    }
-    if (address === old || !/@/.test(address)) throw new Error('temp-mail.org did not give a new address');
-    inbox.address = address;
-    return address;
-  }
-
-  const inbox = { address, renew, waitForArrival, waitForMail, dispose: () => tab.close().catch(() => {}) };
+      return null;
+    },
+    dispose: async () => {},     // never closed by the test
+  };
   return inbox;
 }
 
-/** Reads "Username : …" and "Password : …" from the HRMNest welcome mail. */
-function readWelcomeCredentials(text) {
-  const username = (text.match(/Username\s*:\s*(\S+)/i) || [])[1];
-  const password = (text.match(/Password\s*:\s*(\S+)/i) || [])[1];
-  return { username, password };
-}
-
-module.exports = { createInbox, readWelcomeCredentials };
+module.exports = { createInbox };

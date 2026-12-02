@@ -31,6 +31,7 @@ require('../server/routes/ado');         // each tester's own ADO connection; pu
 const automation = require('../server/routes/automation');
 // test data per tester + organisation ({data:…}) lives in data/test-data/ — on-demand: runs find or create it (server/routes/runData.js)
 require('../server/routes/runData');
+require('../server/routes/tempMail');    // temp-mail windows for sign-up / Add Employee, kept open for the tester
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
 const { dispatch, sendFile, safeDecode } = require('../server/http');
 const { importAll } = require('../server/importer');

@@ -12,6 +12,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { SignUpPage } = require('../../pages/SignUpPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
 const { addDays, pickDate } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
@@ -266,7 +267,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     expect(inlineDesig).toMatch(/Designation Added Successfully/i);
     expect(weekendDefault).not.toBe('');
     expect(tooYoung).toMatch(/Employee age is below the minimum allowed age \d+/i);
-    expect(added).toMatch(/Employee Added Successfully/i);
+    await expectEmployeeAdded(page, { message: added, name: fullName });
     if (branchOptions.filter((o) => o === M.branch).length > 1) test.info().annotations.push({ type: 'Note', description: 'Duplicate branch names are indistinguishable in the picker (record).' });
 
     // 3. Profile › Personal / Shift Preferences

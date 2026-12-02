@@ -13,6 +13,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { CheckInPage } = require('../../pages/AttendancePages');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 
@@ -275,6 +276,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
       await form.tickSupervisorNotApplicable(); await form.chooseFirst('Working hour').catch(() => {}); await form.choose('Work Permit', 'Not Required');
       const mark = await startToasts(page); await form.save(); r.add = await toastTexts(page, mark, 120_000, /Added Successfully|exists|error/i);
       test.info().annotations.push({ type: 'Created data', description: `QA ${last}` });
+      r.addName = `QA ${last}`;
     } finally { await ctx.close(); }
     // 3. Sign in as the employee (and check-in)
     r.login = await tryLogin(page, 'E2E_TOGGLE_EMPLOYEE');
@@ -284,7 +286,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     expect(r.disabledTab).toBe(true);
     expect(r.options).toEqual(expect.arrayContaining(['Terminate', 'Enable', 'Disable']));
     expect(r.leaveList).toBe(false);
-    expect(r.add).toMatch(/Employee Added Successfully/i);
+    await expectEmployeeAdded(page, { message: r.add, name: r.addName });
     expect(r.login.msg).not.toBe('signed in');
     expect(r.login.msg).not.toBe('');
     expect(r.login.seconds).toBeLessThan(60);

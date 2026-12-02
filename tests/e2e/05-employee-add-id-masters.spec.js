@@ -9,6 +9,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -112,7 +113,7 @@ test.describe('E2E › Employee Profile › Add Employee: Auto-ID and inline mas
       const [p, code, s] = id.split('-');
       actual(`Assigned ${id}; boxes ${boxes.join(' / ')}; save "${msg}"; card shows ${card.includes(id.replace(/-/g, '')) ? id.replace(/-/g, '') : 'NOT the hyphen-less ID'}; next proposal ${next}.`);
       expect(boxes).toEqual([p, code, s || '']);
-      expect(msg).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: msg, name: `QA ${last}` });
       expect(card).toContain(id.replace(/-/g, ''));
       expect(next.split('-')[1]).toBe(String(+code + 1).padStart(code.length, '0'));
     } finally { await ctx.close(); }

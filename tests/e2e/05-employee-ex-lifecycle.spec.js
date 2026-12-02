@@ -13,6 +13,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
@@ -257,7 +258,7 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
       const active = await onTab(page, exName);
       const stillEx = await onEx(page, exName);
       actual(`Old e-mail: "${reuse}"; new record "${r.msg}" (ID ${r.id}); on Active ${active}; old record on Ex-Employees ${stillEx}.`);
-      expect(r.msg).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: r.msg, name: exName });
       expect(active).toBe(true);
       expect(stillEx).toBe(true);
       if (oldMail) expect(reuse).toMatch(/Email already exists/i);
@@ -301,13 +302,13 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
       const inbox2 = await createInbox(ctx);
       steps.rehire = (await addEmployee(page, last, inbox2.address)).msg;
       actual(Object.entries(steps).map(([k, v]) => `${k}: ${v}`).join('; '));
-      expect(steps.add).toMatch(/Employee Added Successfully/i); expect(steps.active).toBe(true);
+      if (!steps.active) await expectEmployeeAdded(page, { message: steps.add, name }); expect(steps.active).toBe(true);
       expect(steps.disable).toMatch(/Employee moved to Disabled/i); expect(steps.onDisabled).toBe(true);
       expect(steps.backActive).toBe(true);
       expect(steps.terminate).toMatch(/Employee moved to On Notice Period/i); expect(steps.onNotice).toBe(true);
       expect(steps.onEx).toBeTruthy();
       if (!/^not run/.test(steps.login)) expect(steps.login).toMatch(/Login Failed[\s\S]*Invalid User Credentials/i);
-      expect(steps.rehire).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: steps.rehire, name });
     } finally { await ctx.close(); }
   });
 });

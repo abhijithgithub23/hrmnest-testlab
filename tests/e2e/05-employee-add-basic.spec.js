@@ -13,6 +13,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { AllocationPage } = require('../../pages/ShiftPages');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 
@@ -328,7 +329,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     try {
       const mail = (await createInbox(ctx)).address;
       const form = await openAdd(page);
-      await fillValid(form, { lastName: `Auto Sup ${stamp()}`, email: mail, supervisorNA: false });
+      const supLast = `Auto Sup ${stamp()}`; await fillValid(form, { lastName: supLast, email: mail, supervisorNA: false });
       // 1. Add with Not Applicable unticked
       await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await page.waitForTimeout(2000);
       const flagged = await requiredLabels(page);
@@ -338,7 +339,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       test.info().annotations.push({ type: 'Created data', description: `QA Auto Sup employee (${mail})` });
       actual(`Step 1 flagged: ${flagged.join(', ') || 'none'}; step 2 "${msg || 'none'}" (OI-495).`);
       expect(flagged.some((f) => /^Supervisor/i.test(f))).toBe(true);
-      expect(msg).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: msg, name: `QA ${supLast}` });
     } finally { await ctx.close(); }
   });
 
@@ -423,7 +424,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       await openEdit(page, sub);
       const supervisor = (await (await form.dropdown('Supervisor')).innerText().catch(() => '')).trim();
       actual(`Save "${msg}"; edit: Middle "${middle}", Extension "${ext}", Tag "${tag}" ${text.includes(tag) ? 'shown' : 'not shown'}, Weekend "${weekend}" ${text.includes(weekend) ? 'shown' : 'not shown'}; ${sub}'s Supervisor "${supervisor}".`);
-      expect(msg).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: msg, name: last });
       expect(middle).toBe('Middle');
       expect(ext).toBe('321');
       if (tag) expect(text).toContain(tag);
@@ -456,7 +457,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       const card = (await cardOf(page, `QA ${last}`).innerText().catch(() => '')).trim();
       actual(`Step 2: requests ${sentStep2}, message "${msg1 || 'none'}" (OI-467); step 3: "${msg2 || 'none'}"; card: ${card.replace(/\n+/g, ' | ')}.`);
       expect(sentStep2).toBe(0);
-      expect(msg2).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: msg2, name: `QA ${last}` });
       expect(card).toContain(manualId);
     } finally { await ctx.close(); }
   });
@@ -521,7 +522,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       await page.getByPlaceholder(/Search/i).first().fill(`QA ${last}`).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
       const balance = (await page.locator('main tbody tr').filter({ hasText: last }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       actual(`Toast "${msg}"; URL after save ${url}; ID ${id}; card: ${card.replace(/\n+/g, ' | ')}; total ${before} → ${after}; Leave Balance: ${balance || 'not read'}.`);
-      expect(msg).toMatch(/Success[\s\S]*Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: msg, name: `QA ${last}` });
       expect(url).toMatch(/\/activeemployee\/?$/);
       expect(card).toContain(id.replace(/-/g, ''));
       expect(after).toBe(before + 1);
@@ -625,7 +626,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       expect(options).toEqual([]);
       expect(flagged).toMatch(/Working hour/i);
       expect(selected).toMatch(/QA Auto WH/);
-      expect(added).toMatch(/Employee Added Successfully/i);
+      await expectEmployeeAdded(page, { message: added, name: `QA ${last}` });
     } finally { await ctx.close(); }
   });
 

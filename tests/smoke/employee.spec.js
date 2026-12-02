@@ -13,6 +13,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { accounts, envKey } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
+const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, failureType } = require('../../utils/testCase');
 
@@ -66,6 +67,7 @@ test.describe('Smoke › Employee', () => {
     mailContext = await browser.newContext();
     inbox = await createInbox(mailContext);
   });
+  // in a Test Lab run the temp-mail window belongs to Test Lab and stays open for the tester (2-Dec-2026)
   test.afterAll(async () => { if (mailContext) await mailContext.close(); });
 
   test('SMK-EMP-01 Admin adds a new employee @smoke @employee', async ({ page }) => {
@@ -97,13 +99,13 @@ test.describe('Smoke › Employee', () => {
       actual(`Not saved: server ${res.status()} "${reason}"; message on screen "${toasts || 'none'}"`);
       failureType(/limit|plan|subscription|already exists/i.test(reason + toasts) ? 'Test-data issue' : 'Application defect (to confirm)', `save refused: ${reason || toasts}`);
     }
-    // US13 can take a minute or more to answer the save
-    // the toast text and its container both match: take the first one (Playwright "strict mode", 1-Dec-2026 run)
-    await expect(page.getByText(/Employee Added Successfully/i).first().or(page.locator('.rnc__notification-item').filter({ hasText: /Employee Added/i }).first()).first())
-      .toBeVisible({ timeout: 120_000 });
+    // US13 can take a minute or more to answer the save. The proof is the Active Employees list (2-Dec-2026: on 1-Dec
+    // the employee WAS added and "Employee Added Successfully" shown, but the message check itself broke)
+    if (!/Employee Added Successfully/i.test(toasts)) toasts = [toasts, ...(await toastsSince(page, 0, 60_000, /Employee Added|error|fail/i).catch(() => []))].filter(Boolean).join(' / ');
+    const proof = await expectEmployeeAdded(page, { message: toasts, name: `QA ${lastName}` });
     await expect(page).toHaveURL(/activeemployee/, { timeout: 60_000 });
     e1 = { name: `QA ${lastName}`, email: inbox.address, employeeId };
-    actual(`Employee "${e1.name}" added with ID ${employeeId}; returned to the Active list.`);
+    actual(`Employee "${e1.name}" added with ID ${employeeId}; on the Active Employees list; message "${proof.byMessage ? 'Employee Added Successfully' : (toasts || 'not caught')}"; returned to the Active list.`);
     test.info().annotations.push({ type: 'Created data', description: `Employee ${e1.name} (${employeeId}), temp-mail inbox` });
   });
 
