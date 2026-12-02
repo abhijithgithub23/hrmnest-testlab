@@ -8,6 +8,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, tableHeaders } = require('../../utils/sanity');
 const { addDays, listFormat } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
+F.useFlowLeaveTypes(test);   // F.CASUAL / F.SICK: the organisation's own leave types
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;

@@ -19,6 +19,7 @@ const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { ensureLeaveTypeWithoutHalfDay } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
@@ -770,6 +771,8 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
   test('E2E-LP-050 Allow Half Day offers half-day durations @e2e @org-leave-policy', async ({ page }) => {
     expected('LP-042 offers half-day durations; a type without Allow Half Day offers full days only (effect in chapter C4, Unverified).');
     const type = testData('E2E_LP_BASIC_TYPE', 'basicType', 'QA Auto LP-042 (Allow Half Day on)');
+    // a type without Allow Half Day: Test Data "Leave type without half day", else a QA Basic type is created (2-Dec-2026: never a fixed name)
+    const fullDays = await ensureLeaveTypeWithoutHalfDay(page.context().browser());
     await signIn(page, 'employee');
     const day = weekday(addDays(today(), 21));
     const durations = async (t) => {
@@ -780,10 +783,10 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
       await pause(page, 1500);
       return { first: await page.getByText(/^\s*First Half\s*$/i).count(), second: await page.getByText(/^\s*Second Half\s*$/i).count() };
     };
-    // 1. LP-042 duration — 2. Casual Leave (half day off); nothing submitted
+    // 1. LP-042 duration — 2. a type without Allow Half Day; nothing submitted
     const withHalf = await durations(type);
-    const without = await durations('Casual Leave');
-    actual(`${type}: First Half ${withHalf.first}, Second Half ${withHalf.second}; Casual Leave: ${without.first}/${without.second}. Nothing submitted.`);
+    const without = await durations(fullDays);
+    actual(`${type}: First Half ${withHalf.first}, Second Half ${withHalf.second}; ${fullDays}: ${without.first}/${without.second}. Nothing submitted.`);
     expect(withHalf.first + withHalf.second).toBeGreaterThan(0);
     expect(without.first + without.second).toBe(0);
   });

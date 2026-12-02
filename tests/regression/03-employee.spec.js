@@ -19,13 +19,16 @@ const { createInbox } = require('../../utils/tempMail');
 const { accounts, env } = require('../../config/environments');
 const { dayLabel, addDays } = require('../../utils/datePicker');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { tenantMasters, noteTestData } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
-const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
+const MASTERS = { jobType: '', branch: '', designation: '', department: '' };
+// the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
+// (Organization lists; created when a list is empty) - never a fixed name (tester, 2-Dec-2026)
+test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser, 'qaAdmin'); for (const k of Object.keys(MASTERS)) if (!MASTERS[k]) MASTERS[k] = own[k]; });
 /** Notes which options were used, and which preferred QA option this organisation did not have (1-Dec-2026). */
 function noteMasters() {
-  const used = Object.entries(MASTERS).map(([k, v]) => `${k} "${v}"${PREFERRED_MASTERS[k] !== v ? ` (no "${PREFERRED_MASTERS[k]}" here)` : ''}`).join(', ');
-  require('../../utils/testCase').actual(`Options used: ${used}.`);   // shown with the result
+  // a note, not the result (the result says what happened): which of the organisation's own options were used
+  noteTestData(Object.entries(MASTERS).map(([k, v]) => `${k} "${v}"`).join(', '));
 }
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
@@ -564,7 +567,7 @@ test.describe('Regression › Employee', () => {
     const branchB = process.env.REG_EMP_BRANCH_B;
     needsYes('REG-EMP-015', `moves the time zones of ${MASTERS.branch} and ${branchB || 'a second QA branch'} (QA Auto) so their midnights are minutes away (two closes); moves the QA Auto employee to the second branch and back; the employee checks in/out on both days`);
     const k = (f) => process.env[`${envKey.toUpperCase()}_QAEMP_${f}`] || '';
-    test.skip(!k('USER') || !k('PASSWORD') || !k('NAME') || !branchB, 'Test data: set <ENV>_QAEMP_USER / _PASSWORD / _NAME (QA Auto employee login, on QA Branch Kochi) and REG_EMP_BRANCH_B=<second QA branch> in .env.');
+    test.skip(!k('USER') || !k('PASSWORD') || !k('NAME') || !branchB, 'Test data: set <ENV>_QAEMP_USER / _PASSWORD / _NAME (QA Auto employee login, on your QA branch) and REG_EMP_BRANCH_B=<second QA branch> in .env.');
     expected('Old days keep old branch clock/date; new days use new zone');
     test.setTimeout(130 * 60_000);
     const who = k('NAME');

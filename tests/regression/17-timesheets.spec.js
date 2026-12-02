@@ -24,6 +24,8 @@ const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, TimesheetEntryForm, dialogOrMain,
 } = require('../../pages/TimesheetPages');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const S = 'regression-ts';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
@@ -108,7 +110,7 @@ async function weekCell(page, date, label = /In Office/i) {
 async function applyLeaveOn(page, date) {
   await signIn(page, 'employee');
   const apply = new ApplyLeavePage(page); await apply.open();
-  await apply.chooseType('Casual Leave'); await apply.chooseDates(date); await apply.reason.fill('QA Auto timesheet leave day');
+  await apply.chooseType(TENANT.leaveType); await apply.chooseDates(date); await apply.reason.fill('QA Auto timesheet leave day');
   const m = await startToasts(page); await apply.submit();
   const msg = await toastTexts(page, m, 30_000, /submitted|error|already|balance|cannot/i);
   if (/submitted/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME()}` });

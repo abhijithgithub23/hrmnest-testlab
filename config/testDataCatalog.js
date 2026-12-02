@@ -65,8 +65,11 @@ const CATALOG = {
   // a leave goes Supervisor → HR (N57); HR's approval is final and can skip a pending supervisor (N56) (2-Dec-2026)
   // every branch: the applicant is the tester's own Run-as employee, whatever their branch
   'Two-level leave type': { kind: 'leaveType', qaName: 'QA Two Level All', unit: 'days', amount: 20, levels: true },
-  'Casual leave type': { kind: 'read', read: 'casualLeaveType' },
-  'Casual leave entitlement': { kind: 'read', read: 'casualLeaveEntitlement' },
+  // a Day-based leave type of the organisation (2-Dec-2026: never a fixed name): the tester's Test Data "Leave type",
+  // else the first Days policy with leaves on Organization > Leave Policy; its "Total No Of Leaves"; the list's last type
+  'Leave type': { kind: 'read', read: 'orgLeaveType' },
+  'Leave type entitlement': { kind: 'read', read: 'orgLeaveTypeEntitlement' },
+  'Last leave type': { kind: 'read', read: 'lastLeaveType' },
 
   // ---- QA employees (PERMANENT: created only after the tester confirms the run) ----
   'Fixed employee': { kind: 'employee', qaName: 'QA Fixed', role: 'Fixed', shiftType: 'Fixed', branch: 'IST branch', workingHours: 'IST night working hours',
@@ -94,7 +97,7 @@ const CATALOG = {
   'Hours-policy employee balance after one day': { kind: 'field', of: 'Hours-policy employee', read: 'balanceMinusDays', days: 1 },
   'Hours-policy employee 3-day hours': { kind: 'field', of: 'UK day working hours', read: 'hoursTimes', times: 3 },
   'Hours-policy employee balance after 3 days': { kind: 'field', of: 'Hours-policy employee', read: 'balanceMinusDays', days: 3 },
-  'Hours-policy employee casual balance': { kind: 'field', of: 'Hours-policy employee', read: 'balance', leaveType: 'Casual leave type' },
+  'Hours-policy employee leave balance': { kind: 'field', of: 'Hours-policy employee', read: 'balance', leaveType: 'Leave type' },
   'Hours-policy employee days-type balance': { kind: 'field', of: 'Hours-policy employee', read: 'balance', leaveType: 'Days leave type' },
   'Hours-policy employee total days balance': { kind: 'field', of: 'Hours-policy employee', read: 'totalDaysBalance' },
   'Run-as employee weekly-hours balance': { kind: 'history' },
@@ -156,12 +159,13 @@ const CATALOG = {
   // tenant … do not hard code anything") — QA branches, holiday branches and employees without a Working hour.
   // Holidays themselves are added and removed by each case's own steps (Organization › Holiday Policy).
   'Joiner 05-Jan': { kind: 'employee', qaName: 'QA LP Join0105', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-05' },
-  'Holiday branch A': { kind: 'branch', qaName: 'QA LP Holidays A', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
-  'Holiday branch B': { kind: 'branch', qaName: 'QA LP Holidays B', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
-  'Empty branch': { kind: 'branch', qaName: 'QA LP Empty', zone: { offset: '+05:30', label: /UTC\+05:30/ } },   // never given an employee
-  'No-default branch': { kind: 'branch', qaName: 'QA LP NoDefault', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
+  // zone 'own' = the time zone of the tester's own branch, read in the run (2-Dec-2026: nothing fixed)
+  'Holiday branch A': { kind: 'branch', qaName: 'QA LP Holidays A', zone: 'own' },
+  'Holiday branch B': { kind: 'branch', qaName: 'QA LP Holidays B', zone: 'own' },
+  'Empty branch': { kind: 'branch', qaName: 'QA LP Empty', zone: 'own' },   // never given an employee
+  'No-default branch': { kind: 'branch', qaName: 'QA LP NoDefault', zone: 'own' },
   'H-BR working hours': { kind: 'workingHours', qaName: 'QA LP H-BR 0800-1630', start: '08:00', end: '16:30' },
-  'H-BR branch': { kind: 'branch', qaName: 'QA LP H-BR Branch', zone: { offset: '+05:30', label: /UTC\+05:30/ }, defaultWorkingHours: 'H-BR working hours' },
+  'H-BR branch': { kind: 'branch', qaName: 'QA LP H-BR Branch', zone: 'own', defaultWorkingHours: 'H-BR working hours' },
   'DH employee A': { kind: 'employee', qaName: 'QA LP DHA', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Holiday branch A', gender: 'Female', joinDate: '2026-01-01' },
   'DH employee B': { kind: 'employee', qaName: 'QA LP DHB', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Holiday branch B', gender: 'Male', joinDate: '2026-01-01' },
   'H-BR': { kind: 'employee', qaName: 'QA LP HBR', role: 'Hourly', shiftType: 'Fixed', branch: 'H-BR branch' },              // no Working hour

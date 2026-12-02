@@ -4,7 +4,7 @@
 // Read-only, your organisation: Admin = 'admin', Employee = the Run-as employee ('employee').
 // Cases that need the day close (RPT-003/004/007/008/012) use the tester's branch-midnight method:
 // the QA branch is moved so its midnight is minutes away (needs yes). RPT-004 skips unless it is the
-// last day of a month somewhere; RPT-007 writes its holiday in the QA Auto organisation (QA Branch Kochi).
+// last day of a month somewhere; RPT-007 writes its holiday in the QA Auto organisation (your QA branch).
 // Exports are file downloads → only with the tester's yes.
 // Many part-B retests are "parked" (N39) — they still assert the CORRECT behaviour and
 // mark a still-present defect as "Known defect".
@@ -19,11 +19,13 @@ const { listFormat, pickDate, addDays } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'report rows are found by it');
 const BRANCH = employeeFact('BRANCH');
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const ATTENDANCE = AttendanceReportPage.URL;
 const LEAVE = LeaveReportPage.URL;
 const EMPLOYEE = EmployeeReportPage.URL;
@@ -248,7 +250,7 @@ test.describe('Regression › Reports', () => {
     const { moved } = await crossBranchMidnight(page, {
       branch: QA_BRANCH, signInAdmin: () => signIn(page, 'qaAdmin'), minMinutes: 10,
       before: async (m) => {
-        // The closing weekday becomes a QA holiday on QA Branch Kochi
+        // The closing weekday becomes a QA holiday on your QA branch
         day = branchDate(m);
         await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
         await page.getByRole('button', { name: /Add Holiday/i }).first().click();
@@ -353,7 +355,7 @@ test.describe('Regression › Reports', () => {
         // Employee applies a full-day leave on the closing day; Admin approves
         await signIn(page, 'employee');
         const apply = new ApplyLeavePage(page); await apply.open();
-        await apply.chooseType('Casual Leave'); await apply.chooseDates(day); await apply.reason.fill('QA Auto report cancel');
+        await apply.chooseType(TENANT.leaveType); await apply.chooseDates(day); await apply.reason.fill('QA Auto report cancel');
         const t = await startToasts(page); await apply.submit(); msg = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
         test.skip(!/submitted/i.test(msg), `Test data: could not apply a leave for ${day.toDateString()} ("${msg}").`);
         test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME()}, approved then cancelled` });

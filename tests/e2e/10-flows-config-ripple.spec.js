@@ -13,6 +13,7 @@ const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePi
 const { logCleanup } = require('../../utils/timeTravel');
 const { employeeFact } = require('../../config/environments');
 const F = require('./10-flows-helpers');
+F.useFlowLeaveTypes(test);   // F.CASUAL / F.SICK: the organisation's own leave types
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;

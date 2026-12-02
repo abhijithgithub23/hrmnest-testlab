@@ -24,6 +24,8 @@ const { employeeFact, needEmployee } = require('../../config/environments');
 const { logCleanup } = require('../../utils/timeTravel');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -201,7 +203,7 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     const D = weekdayAhead(17);
     await allocateStaff(page, QA_SHIFT, D, D, [F.name]);
     await signIn(page, 'employee');                                       // 1. First Half leave on D
-    const ap = new ApplyLeavePage(page); await ap.open(); await ap.chooseType('Casual Leave'); await ap.chooseDates(D);
+    const ap = new ApplyLeavePage(page); await ap.open(); await ap.chooseType(TENANT.leaveType); await ap.chooseDates(D);
     await page.getByText('First Half', { exact: true }).first().click();
     await ap.reason.fill('QA Auto E2E shift');
     let m = await startToasts(page); await ap.submit();
@@ -212,7 +214,7 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     const atApply = await listRow(page, QA_SHIFT, D);                     // 2. still there
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);   // 3. approve
     await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
-    await ls.row(listFormat(D), 'Casual Leave').click();
+    await ls.row(listFormat(D), TENANT.leaveType).click();
     m = await startToasts(page);
     await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Approve|Yes|Confirm|Proceed)$/i }).last().click().catch(() => {});

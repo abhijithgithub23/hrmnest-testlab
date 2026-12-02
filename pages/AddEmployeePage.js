@@ -17,6 +17,9 @@ class AddEmployeePage {
 
   /** Active Employees › + Add Employee › Add Employee */
   async open() {
+    // an organisation with an empty Job Type / Branch / Designation / Department list gets one QA item first (once
+    // per run), so the form can always be filled with the organisation's own data (2-Dec-2026: nothing fixed)
+    await require('../utils/orgOptions').ensureListsNotEmpty(this.page).catch(() => {});
     await this.page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
     await this.page.getByRole('button', { name: /Add Employee/ }).first().click();
     await this.page.getByRole('menuitem', { name: 'Add Employee' }).click();
@@ -67,7 +70,7 @@ class AddEmployeePage {
   /**
    * A master list (Job Type, Branch, Designation, Department): the preferred QA option when this organisation has it,
    * else the first real option (never "Add New"). Returns the text actually chosen. Every tester's organisation has
-   * its own masters (US13 1-Dec-2026: "QA Full Time" exists only in the organisation the tests were written for).
+   * its own masters, so no name is fixed in the code (2-Dec-2026): the tester's Test Data or the organisation's own list.
    */
   async chooseMaster(label, preferred) {
     await this.page.keyboard.press('Escape');
@@ -77,7 +80,7 @@ class AddEmployeePage {
     await items.first().waitFor({ timeout: 15_000 }).catch(() => {});
     const exact = preferred ? items.filter({ hasText: new RegExp(`^\\s*${String(preferred).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`) }) : null;
     const pick = exact && (await exact.count()) ? exact.first() : items.first();
-    if (!(await pick.count())) throw new Error(`The "${label}" list has no option to choose (only "Add New") — add one in Organization first`);
+    if (!(await pick.count())) throw new Error(`Test-data issue: the "${label}" list has no option to choose (only "Add New"), and Test Lab could not create one`);
     const text = (await pick.innerText()).trim();
     await pick.click();
     return text;

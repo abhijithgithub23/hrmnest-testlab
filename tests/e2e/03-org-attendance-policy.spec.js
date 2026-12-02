@@ -30,6 +30,8 @@ const { hasAccount, needEmployee, orgName } = require('../../config/environments
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const ROUTE = '/app/organization/attendancepolicy';
 /** The Run-as employee (name / branch); skips the test as test data when not set. */
@@ -690,7 +692,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
 
   test('E2E-ORGP-070 Balance only changes on admin action; dashboard count @e2e @org-attendance-policy', async ({ page }) => {
     const half = process.env.E2E_AP_HALF_DATE; const abs = process.env.E2E_AP_ABSENCE_DATE;
-    const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+    const LEAVE = process.env.E2E_LEAVE_TYPE || TENANT.leaveType;
     test.skip(!half || !abs, 'Test data: E2E_AP_HALF_DATE / E2E_AP_ABSENCE_DATE (YYYY-MM-DD of a Half and an Absence Unapproved of the Run-as employee) not set in .env.');
     expected(`Before admin action no balance change; after Approve (Half, ${LEAVE}) 0.5 is deducted and after LOP (Absence) 1.0 LOP is recorded; Dashboard "Unapproved Leaves (This Year)" = Leave Status Unapproved for the year.`);
     const balance = async () => {
