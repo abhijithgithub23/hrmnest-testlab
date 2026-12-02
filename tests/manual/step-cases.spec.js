@@ -343,7 +343,73 @@ async function leaveStatusFilter(page, status) {
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
 // steps that act on the page: the messages (toasts) shown after them are "the last message"
 const ACTIONS = new Set(['click', 'clickIcon', 'clickRowIcon', 'clickIconNear', 'press', 'enter', 'choose', 'searchChoose', 'pickDate', 'pickTime',
-  'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance']);
+  'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance', 'dialogButton', 'profileMenu', 'branchZone']);
+
+// "Confirm the dialog" / "Cancel the dialog" (2-Dec-2026): the open confirmation's own buttons, whatever they are
+// called — the confirmation texts differ per screen (Yes / Remove / Delete / Confirm / OK; No / Cancel)
+const CONFIRM_WORDS = /^\s*(yes|remove|delete|confirm|ok|okay|continue|proceed|submit|disable|enable|deactivate|activate|approve|reject|recall|yes,?\s.*)\s*$/i;
+const CANCEL_WORDS = /^\s*(no|cancel|close|back|not now|keep)\s*$/i;
+async function dialogButton(page, which) {
+  const dlg = page.locator('[role="alertdialog"], [role="dialog"]').filter({ visible: true }).last();
+  await expect(dlg, 'An open confirmation dialog').toBeVisible({ timeout: 20_000 });
+  const buttons = dlg.getByRole('button').filter({ visible: true });
+  const names = (await buttons.allInnerTexts()).map((t) => t.trim());
+  const re = which === 'confirm' ? CONFIRM_WORDS : CANCEL_WORDS;
+  // the matching button; when several, the last one (confirmations put the confirm button on the right)
+  let i = -1; names.forEach((n, k) => { if (re.test(n)) i = k; });
+  if (i < 0 && which === 'cancel') { await page.keyboard.press('Escape'); say('Dialog', `no Cancel/No button (${names.join(' | ') || 'no buttons'}): pressed Escape`); return; }
+  if (i < 0) throw new Error(`The open dialog has no confirm button (its buttons: ${names.join(' | ') || 'none'})`);
+  say('Dialog', `${which === 'confirm' ? 'confirmed' : 'cancelled'} with "${names[i]}" (buttons: ${names.join(' | ')})`);
+  await buttons.nth(i).click();
+}
+
+/** The sum of a table column, over all rows or the rows that show a text. */
+async function columnSum(page, column, rowsWith) {
+  const header = page.locator('th, [role="columnheader"]').filter({ hasText: exactText(column) }).filter({ visible: true }).first();
+  await expect(header, `The "${column}" column`).toBeVisible({ timeout: 20_000 });
+  const index = await header.evaluate((h) => [...h.parentElement.children].indexOf(h));
+  const table = header.locator('xpath=ancestor::*[self::table or @role="table" or @role="grid"][1]');
+  let rows = table.locator('tbody tr, [role="row"]:not(:has([role="columnheader"]))').filter({ visible: true });
+  if (rowsWith) rows = rows.filter({ hasText: rowsWith });
+  const cells = await rows.evaluateAll((trs, ix) => trs.map((tr) => (tr.querySelectorAll('td, [role="cell"], [role="gridcell"]')[ix]?.innerText || '').trim()), index);
+  // numbers, or hours written h:mm (summed as hours, 2 decimals)
+  const num = (t) => { const hm = t.match(/^(-?)(\d+):(\d{2})/); if (hm) return (hm[1] ? -1 : 1) * (Number(hm[2]) + Number(hm[3]) / 60); const n = parseFloat(t.replace(/[^\d.-]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const sum = Math.round(cells.reduce((t, c) => t + num(c), 0) * 100) / 100;
+  return { sum, count: cells.length };
+}
+
+/** Every option a list (combobox / select) offers; the list is closed again without choosing. */
+async function listOptions(page, field) {
+  const el = await findField(page, field);
+  if (await el.evaluate((e) => e.tagName === 'SELECT')) return el.evaluate((e) => [...e.options].map((o) => o.text.trim()).filter((t) => t && !/^select/i.test(t)));
+  await el.click(); await page.waitForTimeout(800);
+  const opts = (await page.locator('[cmdk-item], [role="option"]').filter({ visible: true }).allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+  await page.keyboard.press('Escape').catch(() => {});
+  return opts;
+}
+
+/** A branch on a NAMED zone ("Europe/London", "(UTC+12:00) Fiji"): the first option that contains the text. */
+async function setBranchZone(page, s, changes) {
+  await signIn(page, 'admin');
+  const { dlg, tz } = await openBranchForm(page, s.branch);
+  const original = (await tz.innerText()).trim();
+  await tz.click();
+  const options = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+  await page.keyboard.press('Escape');
+  const want = String(s.zone).toLowerCase();
+  const option = options.find((o) => o.toLowerCase() === want) || options.find((o) => o.toLowerCase().includes(want));
+  if (!option) { failureType('Test-data issue', `the Time Zone list has no option with "${s.zone}"`); throw new Error(`No time zone option with "${s.zone}"`); }
+  if (option === original) { say('Branch zone', `"${s.branch}" is already on ${original}`); return; }
+  // never take a branch back into a day that has closed (tester's method, 23-Nov): run it later the same day instead
+  if (offsetOf(option) !== null && offsetOf(original) !== null && restoreGoesBack(offsetOf(option), offsetOf(original))) {
+    failureType('Test-data issue', `${option} is on an earlier date than ${original} right now (moving "${s.branch}" there re-opens a closed day) — run the case again later the same day`);
+    throw new Error(`Moving "${s.branch}" to ${option} now would take it back a day`);
+  }
+  const msg = await saveBranchZone(page, dlg, tz, option);
+  changes.push({ kind: 'zone', branch: s.branch, original, chosen: option, offset: offsetOf(option) });
+  say('Branch zone', `"${s.branch}": ${original} → ${option}. Message: "${msg || 'none'}".`);
+  logCleanup(`Branch "${s.branch}" time zone set from "${original}" to "${option}" by a case. Restored at the end of the case when safe.`);
+}
 
 /** The message(s) shown since the last action step (or the one a page-object step kept). */
 async function lastMessageOf(page, ctx) {
@@ -560,6 +626,12 @@ async function runStep(page, s, ctx = {}) {
       return expect.poll(() => isOn(el), { timeout: 20_000, message: `"${s.label}" should be ${s.on ? 'on' : 'off'}` }).toBe(s.on);
     }
     case 'remember': {
+      if (s.what === 'options') {
+        const opts = await listOptions(page, v(s.field));
+        vars[s.name.toLowerCase()] = opts.join(', ');
+        say('Remembered', `{${s.name}} = ${opts.length} option(s): ${opts.join(', ')}`);
+        return;
+      }
       const value = s.column ? await cellText(page, v(s.row), v(s.column))
         : await (await findField(page, v(s.field))).evaluate((e) => ('value' in e && e.value !== undefined && e.tagName !== 'BUTTON' ? e.value : e.innerText) || '');
       vars[s.name.toLowerCase()] = String(value).trim();
@@ -665,7 +737,8 @@ async function runStep(page, s, ctx = {}) {
           await expect.poll(() => loadedItems(responses, v(s.source), v(s.who)).length, { timeout: 15_000 }).toBeGreaterThan(0).catch(() => {});
           const vals = [...new Set(loadedItems(responses, v(s.source), v(s.who)).map((x) => fieldOf(x, s.field)))];
           value = vals.length ? vals.join(' / ') : `(no "${s.source}" data for "${s.who}" was loaded)`;
-        } else if (s.what === 'visible') value = (await (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
+        } else if (s.what === 'options') value = (await listOptions(page, v(s.field))).join(', ') || '(no options)';
+        else if (s.what === 'visible') value = (await (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
         else if (s.what === 'state') {
           const t = v(s.text);
           const el = await firstThere([page.getByRole('button', { name: exactText(t) }), page.getByRole('switch', { name: t }), page.getByRole('checkbox', { name: t }), ...fieldCandidates(page, t)], `"${t}"`);
@@ -811,6 +884,32 @@ async function runStep(page, s, ctx = {}) {
     }
     case 'branchTime': return setBranchTime(page, { ...s, branch: v(s.branch) }, changes);
     case 'moveEmployee': return moveEmployee(page, { ...s, branch: v(s.branch) }, changes);
+    // ---- general forms (2-Dec-2026) ----
+    case 'dialogButton': return dialogButton(page, s.which);
+    case 'branchZone': return setBranchZone(page, { ...s, branch: v(s.branch), zone: v(s.zone) }, changes);
+    case 'profileMenu': {
+      // the arrow next to the signed-in user's name and e-mail (top right), as "Switch the language" opens it
+      const email = page.locator('p').filter({ hasText: /^\S+@\S+\.\S+$/ }).first();
+      const arrow = email.locator('xpath=../following-sibling::*[1]');
+      await ((await arrow.count()) ? arrow : email.locator('xpath=../..')).click();
+      const items = (await page.getByRole('menuitem').filter({ visible: true }).allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+      say('Profile menu', items.join(' | ') || '(no items seen)');
+      return;
+    }
+    case 'rememberSum': {
+      const { sum, count } = await columnSum(page, v(s.column), s.rows ? v(s.rows) : '');
+      vars[s.name.toLowerCase()] = String(sum);
+      say('Remembered', `{${s.name}} = ${sum} (sum of "${s.column}" over ${count} row(s)${s.rows ? ` with "${v(s.rows)}"` : ''})`);
+      return;
+    }
+    case 'conditional': {
+      // the condition is a check that is allowed to be false: only then is the step left out
+      let holds = true;
+      try { await runStep(page, s.cond, ctx); } catch { holds = false; }
+      say('If', `${s.cond.line} → ${holds ? 'yes' : 'no'}${holds ? `; doing: ${s.step.line}` : '; step left out'}`);
+      if (holds) return runStep(page, s.step, ctx);
+      return;
+    }
     default: throw new Error(`Unknown step: ${s.line}`);
   }
 }

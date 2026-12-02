@@ -34,7 +34,7 @@ const SCREENS = [
   '/app/employeeprofile/activeemployee',
 ];
 // buttons that open a form or panel (opened, read, closed — never saved)
-const OPENER = /^\s*(\+\s*)?(add|create|new)\b/i;
+const OPENER = /^\s*(\+\s*)?(add|create|new)\b|^\s*\+\s*\w+/i;
 const ASSIGN = /^\s*(\+\s*)?assign\b/i;   // only on Rotation (elsewhere "Assign" may act at once)
 // never clicked by this run, whatever screen they are on
 const NEVER = /save|update|submit|delete|remove|approve|reject|generate|auto|confirm|check\s*-?\s*(in|out)|clock|punch|apply|sync|upload|import|export|download|send|invite|log\s*out|sign\s*out|cancel leave|claim|publish|deactivat|activat|resend|reset|clear|yes|ok\b/i;
@@ -89,6 +89,18 @@ async function controls(page) {
       const row = el.closest('tr, [role="row"]'); if (row) o.row = txt(row).slice(0, 60);
       out.push(o);
     }
+    // clickable icons that are not buttons (e.g. calendar week arrows): the icon, and the text next to it (2-Dec-2026)
+    const iconsSeen = new Set(out.filter((o) => o.icon).map((o) => o.icon + '|' + (o.card || '')));
+    for (const svg of scope.querySelectorAll('svg[class*="lucide"]')) {
+      if (!vis(svg) || svg.closest(sel) || (svg.closest('nav, aside') && scope === document.body)) continue;
+      const host = svg.parentElement; if (!host) continue;
+      if (getComputedStyle(svg).cursor !== 'pointer' && getComputedStyle(host).cursor !== 'pointer') continue;
+      const name = icon(svg); const c = card(svg); const key = name + '|' + c; if (iconsSeen.has(key)) continue; iconsSeen.add(key);
+      out.push({ role: 'clickable icon', name: '', icon: name, near: txt(host.parentElement || host).slice(0, 50), ...(c ? { card: c } : {}) });
+    }
+    // short status words on chips / badges / legends (e.g. "Off Duty", "Logged in") — labels only, no long text
+    const chips = [...new Set([...scope.querySelectorAll('[class*="badge" i], [class*="chip" i], [class*="legend" i], [class*="status" i], [class*="tag" i]')]
+      .filter(vis).map(txt).filter((t) => t && t.length <= 30 && !/@|\d{5,}/.test(t)))].slice(0, 40);
     // tables: headers and the icon buttons of the first rows
     const tables = [...scope.querySelectorAll('table, [role="grid"], [role="table"]')].filter(vis).slice(0, 6).map((t) => ({
       card: card(t),
@@ -97,7 +109,7 @@ async function controls(page) {
       rowCount: t.querySelectorAll('tbody tr, [role="row"]').length,
     }));
     const headings = [...scope.querySelectorAll('h1, h2, h3, h4, h5, h6')].filter(vis).map(txt).filter(Boolean).slice(0, 30);
-    return { inDialog: scope !== document.body, dialogTitle: scope !== document.body ? txt(scope.querySelector('h1, h2, h3, h4, h5, h6') || scope).slice(0, 60) : '', headings, controls: out.slice(0, 250), tables };
+    return { chips, inDialog: scope !== document.body, dialogTitle: scope !== document.body ? txt(scope.querySelector('h1, h2, h3, h4, h5, h6') || scope).slice(0, 60) : '', headings, controls: out.slice(0, 250), tables };
   });
 }
 
@@ -147,7 +159,11 @@ test.describe('Screen map (discovery, read only)', () => {
     MAP.build = await dash.readBuildNumber().catch(() => '');
 
     const ONLY = String(process.env.TESTLAB_DISCOVERY_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
-    for (const url of SCREENS.filter((u) => !ONLY.length || ONLY.some((o) => u.includes(o)))) {
+    // every page of the sidebar too (2-Dec-2026: Leave Calendar, Workforce Availability …), except Time Machine and edit pages
+    const sidebar = await page.locator('nav a[href^="/app"], aside a[href^="/app"]').evaluateAll((as) => as.map((a) => a.getAttribute('href'))).catch(() => []);
+    const extra = [...new Set(sidebar.map((h) => h.split('?')[0]))].filter((h) => !SCREENS.includes(h) && !/time-?machine|edit|complete|logout|signout/i.test(h));
+    MAP.sidebarExtra = extra;
+    for (const url of [...SCREENS, ...extra].filter((u) => !ONLY.length || ONLY.some((o) => u.includes(o)))) {
       current = url;
       const screen = { url, notes: [] };
       MAP.screens.push(screen);
@@ -173,6 +189,27 @@ test.describe('Screen map (discovery, read only)', () => {
           current = url;
           if (tabs.length) { await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page); }
           await openers(page, url, screen, '', async () => {});
+
+          // views that only change what is shown (2-Dec-2026): opened one by one, read, then the screen is reloaded
+          const VIEW = /^\s*(switch to (user|admin|employee) view|daily|weekly|monthly|summary|day|week|month|list|calendar|grid)\s*$/i;
+          screen.views = [];
+          for (const name of [...new Set((screen.main.controls || []).filter((c) => c.role === 'button' && VIEW.test(c.name) && !c.disabled).map((c) => c.name))].slice(0, 6)) {
+            current = `${url} › view ${name}`;
+            const b = page.getByRole('button', { name, exact: true }).first();
+            if (!(await b.isVisible().catch(() => false))) continue;
+            await b.click().catch(() => {}); await settle(page);
+            screen.views.push({ view: `view "${name}"`, ...(await controls(page)) });
+            await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page);
+          }
+          // the first date picker: its calendar's controls (opened and closed, nothing chosen)
+          const picker = page.getByRole('button', { name: /^\s*(Pick a Date|\d{2}\/\d{2}\/\d{4}|.*\d{4})\s*$/i }).filter({ has: page.locator('svg.lucide-calendar') }).first();
+          if (await picker.isEnabled().catch(() => false) && await picker.isVisible().catch(() => false)) {
+            current = `${url} › date picker`;
+            await picker.click().catch(() => {}); await page.waitForTimeout(1000);
+            const pop = page.locator('[data-radix-popper-content-wrapper], [role="dialog"]').filter({ visible: true }).last();
+            screen.datePicker = await pop.evaluate((p) => ({ text: (p.innerText || '').replace(/\s+/g, ' ').slice(0, 160), buttons: [...p.querySelectorAll('button, [role="button"]')].slice(0, 12).map((b) => ({ name: (b.getAttribute('aria-label') || b.innerText || '').trim().slice(0, 30), icon: [...(b.querySelector('svg')?.classList || [])].find((c) => c.startsWith('lucide-')) || '' })), selects: [...p.querySelectorAll('select, [role="combobox"]')].length })).catch(() => null);
+            await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(500);
+          }
 
           // the Edit (pencil) form of the first QA row, if the screen has one — opened and closed, never saved
           const qaRow = page.locator('tr, [role="row"]').filter({ hasText: /\bQA\b/ }).first();
@@ -358,13 +395,15 @@ async function openers(page, url, screen, where, reopenView) {
 function toMarkdown(m) {
   const L = [`# Screen map — ${m.server.toUpperCase()} ${m.organisation ? `· ${m.organisation} ` : ''}· build ${m.build || '?'} · ${m.started.slice(0, 16)}`, '',
     'Read-only discovery run. Names are as the browser exposes them to the steps (accessible name; icon = lucide name).', ''];
-  const list = (v) => (v.controls || []).filter((c) => c.role !== 'option').map((c) => `- ${c.role} **${c.name || '(no name)'}**${c.icon ? ` icon \`${c.icon}\`` : ''}${c.label ? ` label "${c.label}"` : ''}${c.placeholder ? ` placeholder "${c.placeholder}"` : ''}${c.card ? ` — in "${c.card}"` : ''}${c.row ? ` — row "${c.row}"` : ''}${c.disabled ? ' (disabled)' : ''}`);
+  const list = (v) => [...(v.chips && v.chips.length ? [`- status words: ${v.chips.join(' · ')}`] : []), ...(v.controls || []).filter((c) => c.role !== 'option').map((c) => `- ${c.role} **${c.name || '(no name)'}**${c.near ? ` near "${c.near}"` : ''}${c.icon ? ` icon \`${c.icon}\`` : ''}${c.label ? ` label "${c.label}"` : ''}${c.placeholder ? ` placeholder "${c.placeholder}"` : ''}${c.card ? ` — in "${c.card}"` : ''}${c.row ? ` — row "${c.row}"` : ''}${c.disabled ? ' (disabled)' : ''}`)];
   const tables = (v) => (v.tables || []).map((t) => `- table${t.card ? ` in "${t.card}"` : ''}: ${t.headers.join(' | ')} (${t.rowCount} rows; row icons: ${[...new Set(t.rows.flatMap((r) => r.icons))].join(', ') || 'none'}${t.rows.some((r) => r.checkbox) ? '; row tick boxes' : ''})`);
   for (const s of m.screens) {
     L.push(`## ${s.url}${s.landedOn && s.landedOn !== s.url ? ` → ${s.landedOn}` : ''}`, ...s.notes.map((n) => `> ${n}`));
     if (s.main) L.push(`Headings: ${s.main.headings.join(' · ')}`, ...tables(s.main), ...list(s.main));
     for (const t of s.tabs || []) L.push('', `### Tab "${t.tab}"`, `Headings: ${t.headings.join(' · ')}`, ...tables(t), ...list(t));
     for (const f of s.forms || []) L.push('', `### Form behind "${f.opener}"${f.where ? ` (${f.where})` : ''}${f.dialogTitle ? ` — "${f.dialogTitle}"` : ''}${f.landedOn !== s.url ? ` → ${f.landedOn}` : ''}`, ...tables(f), ...list(f));
+    for (const v of (s.views || []).filter((x) => x.controls)) L.push('', `### ${v.view}`, `Headings: ${(v.headings || []).join(' · ')}`, ...tables(v), ...list(v));
+    if (s.datePicker) L.push('', `### Date picker: "${s.datePicker.text}"`, `- buttons: ${s.datePicker.buttons.map((b) => b.name || b.icon).join(' | ')}${s.datePicker.selects ? ` · ${s.datePicker.selects} list(s)` : ''}`);
     if (s.editForm) L.push('', `### Edit form of row "${s.editForm.row}"${s.editForm.dialogTitle ? ` — "${s.editForm.dialogTitle}"` : ''}`, ...tables(s.editForm), ...list(s.editForm));
     for (const v of s.views || []) L.push('', `### ${v.view}`, ...list(v), ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${o.join(' | ') || '(no options)'}`));
     if (s.headerButtons) L.push(`Header buttons: ${JSON.stringify(s.headerButtons.map((b) => b.name || b.icon || (b.img ? 'img' : '?')))}`, `Menu: ${JSON.stringify(s.menu || [])}`, `Language menu: ${JSON.stringify(s.languageMenu || [])}`, `Language items: ${JSON.stringify(s.languageItems || [])}`);

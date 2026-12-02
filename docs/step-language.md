@@ -14,6 +14,21 @@ Text in quotes is matched against the screen. Placeholders are filled when the c
 | `{data:Name}` | the tester's own test data for this server + organisation (see test-data catalog) — found, read or created before the case |
 | `{name}` | a value remembered / recorded / counted / calculated by an earlier step |
 | `{name:lower}` `{name:upper}` | a remembered value in lower / upper case |
+| `{saturday}` `{monday+7}` | the first Saturday / Monday AFTER today (+N days) — for weekend and weekday cases |
+| `{month-start}` `{month-end}` `{last-month-start}` `{last-month-end}` `{next-month-start}` | this run's month boundaries |
+| `{today:weekday}` | "Wednesday" (e.g. a weekend policy's Day list); other formats: `:dd mon yyyy` "03 Dec 2026", `:d mon` "3 Dec", `:mon yyyy` "Dec 2026", `:month yyyy` "December 2026" |
+
+## General forms (no exact label needed — 2-Dec-2026)
+- `Confirm the dialog` · `Cancel the dialog` — the open confirmation's own button, whatever it is called
+  (Yes / Remove / Delete / Confirm / OK; No / Cancel). Use these after a delete icon instead of guessing "Yes".
+- `If <check without "Check that">, <step>` — the step runs only when the condition holds, e.g.
+  `If the last message contains "Success", click the 2nd icon in the row with "QA Dup {random}"` ·
+  `If "{n}" is greater than "0", confirm the dialog`
+- `Set the "{data:UK branch}" branch time zone to "Europe/London"` — a NAMED zone (put back at the end; refused
+  when it would take the branch back into a closed day)
+- `Record the options of the "Employee" field as "offered"` · `Remember the options of … as "x"` — a whole list
+- `Remember the sum of the "Hours" column as "h"` · `… column of the rows with "{data:PST employee}" as "h"` (h:mm counts as hours)
+- `Open the profile menu` — the menu behind the signed-in user's name (then e.g. `Click "My Profile"`)
 
 ## Signing in and moving around
 - `Sign in as Admin` · `Sign in as Employee` (the tester's Run-as logins)

@@ -48,6 +48,23 @@ const re = (source) => new RegExp(source, 'i');
 
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
+  // ---- general forms that need no exact label (2-Dec-2026, "automate the remaining cases") ----
+  // the open confirmation's own button, whatever it is called (Yes / Remove / Delete / Confirm / OK …), or its way out
+  [/^confirm the (?:open\s+)?(?:dialog|confirmation|pop-?up)\.?$/i, () => ({ action: 'dialogButton', which: 'confirm' })],
+  [/^cancel the (?:open\s+)?(?:dialog|confirmation|pop-?up)\.?$/i, () => ({ action: 'dialogButton', which: 'cancel' })],
+  // a step that runs only when a condition holds, e.g.
+  //   If the last message contains "Success", click the 2nd icon in the row with "QA Dup {random}"
+  [/^if\s+(.+)$/i, (m, known) => conditional(m[1], known)],
+  // a branch on a NAMED time zone (the zone itself is the point, e.g. Europe/London, Fiji); put back at the end
+  [/^set (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+time\s*zone\s+to\s+"([^"]+)"\.?$/i, (m) => ({ action: 'branchZone', branch: m[1], zone: m[2] })],
+  // every option a list offers (results that are a whole list, e.g. who is offered for a shift)
+  [/^record the options of (?:the\s+)?"([^"]+)"\s+(?:field|list)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'options', field: m[1], name: m[2] })],
+  [/^remember the options of (?:the\s+)?"([^"]+)"\s+(?:field|list)\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'remember', what: 'options', field: m[1], name: m[2] })],
+  // the sum of a table column (all rows, or the rows that show a text)
+  [/^remember the sum of (?:the\s+)?"([^"]+)"\s+column(?:\s+(?:of|in) the rows? with\s+"([^"]+)")?\s+as\s+"([^"]+)"\.?$/i,
+    (m) => ({ action: 'rememberSum', column: m[1], rows: m[2] || '', name: m[3] })],
+  // the menu behind the signed-in user's name (top right): My Profile, Language, Log out …
+  [/^open the (?:profile|user|account) menu\.?$/i, () => ({ action: 'profileMenu' })],
   [/^sign in as (?:the |an? )?(admin|employee)\b\.?$/i, (m) => ({ action: 'signIn', role: ROLES[m[1].toLowerCase()] })],
   // one of the tester's saved logins by its HRMNest name, e.g. Sign in as "{data:Variable employee}" (My HRMNest logins)
   [/^sign in as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'signInNamed', name: m[1] })],
@@ -187,6 +204,21 @@ const FORMS = [
   [/^press\s+(?:the\s+)?(enter|escape|esc|tab)(?:\s+key)?\.?$/i, (m) => ({ action: 'press', key: { esc: 'Escape' }[m[1].toLowerCase()] || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() })],
 ];
 
+/** "If <condition>, <step>": the condition is any check step without its "Check that" (or a whole check step). */
+function conditional(rest, known = new Set()) {
+  // split at the first comma outside quotes
+  let q = false; let cut = -1;
+  for (let i = 0; i < rest.length; i++) { if (rest[i] === '"') q = !q; else if (rest[i] === ',' && !q) { cut = i; break; } }
+  if (cut < 0) return null;
+  const condText = rest.slice(0, cut).trim();
+  const stepText = rest.slice(cut + 1).trim().replace(/^then\s+/i, '');
+  const condLine = /^check that\b/i.test(condText) ? condText : `Check that ${condText}`;
+  const cond = parseStep(condLine, known);
+  const step = parseStep(stepText.charAt(0).toUpperCase() + stepText.slice(1), known);
+  if (!cond.ok || !(/^check/.test(cond.action) || ['compare', 'countRows'].includes(cond.action)) || !step.ok || step.action === 'conditional' || step.action === 'finally') return null;
+  return { action: 'conditional', cond, step };
+}
+
 /** What to write instead, by the first word of a step the runner did not understand. */
 const HINTS = {
   sign: 'Sign in as Admin   (or: Sign in as Employee)',
@@ -224,11 +256,14 @@ function stepLines(text) {
 const PLACEHOLDER = /\{([^}]*)\}/g;
 // {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
 // {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
-const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text'];
+const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy'];
+// date bases (2-Dec-2026): today, workday, a weekday name (the first such day AFTER today, e.g. {saturday},
+// {saturday+7}), month-start / month-end / last-month-start / last-month-end / next-month-start (this run's month)
+const DATE_BASES = 'today|workday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|month-start|month-end|last-month-start|last-month-end|next-month-start';
 // {data:Variable employee} — the server's own test data (data/test-data.json: one value per server), so the same case
 // runs on US3 and US13 (tester, 1-Dec-2026: "US3 and US13 equally important, every case exists in both")
 const DATA_PLACEHOLDER = /^data:\s*([^{}]+?)\s*$/i;
-const KNOWN_PLACEHOLDER = new RegExp(`^(today|workday)(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?$|^random$`, 'i');
+const KNOWN_PLACEHOLDER = new RegExp(`^(${DATE_BASES})(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?$|^random$`, 'i');
 
 /** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
 function placeholderProblem(line, known = new Set()) {
@@ -246,7 +281,7 @@ function parseStep(line, known = new Set()) {
   for (const [re, make] of FORMS) {
     const m = line.match(re);
     if (!m) continue;
-    const action = make(m);
+    const action = make(m, known);
     if (!action) break;
     const problem = placeholderProblem(line, known);
     return problem ? { line, ok: false, problem } : { line, ok: true, ...action };
@@ -268,7 +303,7 @@ function readiness(tc = {}) {
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
   const steps = lines.map((line) => { const s = parseStep(line, known);
-    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate'].includes(s.action)) known.add(s.name.toLowerCase());
+    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum'].includes(s.action)) known.add(s.name.toLowerCase());
     if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
@@ -294,9 +329,17 @@ function readiness(tc = {}) {
 // ---------- test data placeholders (used when the steps run) ----------
 const pad = (n) => String(n).padStart(2, '0');
 function dateFor(token, now = new Date()) {
-  const m = String(token).trim().replace(/\s*:.*$/, '').match(/^(today|workday)(?:\s*([+-])\s*(\d+))?$/i);
+  const m = String(token).trim().replace(/\s*:.*$/, '').match(new RegExp(`^(${DATE_BASES})(?:\\s*([+-])\\s*(\\d+))?$`, 'i'));
   if (!m) return null;
   const d = new Date(now); d.setHours(0, 0, 0, 0);
+  const base = m[1].toLowerCase();
+  const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  if (WEEKDAYS.includes(base)) { do d.setDate(d.getDate() + 1); while (d.getDay() !== WEEKDAYS.indexOf(base)); }
+  else if (base === 'month-start') d.setDate(1);
+  else if (base === 'month-end') d.setMonth(d.getMonth() + 1, 0);
+  else if (base === 'last-month-start') d.setMonth(d.getMonth() - 1, 1);
+  else if (base === 'last-month-end') d.setDate(0);
+  else if (base === 'next-month-start') d.setMonth(d.getMonth() + 1, 1);
   d.setDate(d.getDate() + (m[2] === '-' ? -1 : 1) * Number(m[3] || 0));
   if (/workday/i.test(m[1])) while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
   return d;
@@ -309,6 +352,11 @@ function formatDate(d, format = 'dd/mm/yyyy') {
     case 'dd-mm-yyyy': return `${dd}-${mm}-${yyyy}`;
     case 'yyyy-mm-dd': return `${yyyy}-${mm}-${dd}`;
     case 'dd/mm/yy': return `${dd}/${mm}/${String(yyyy).slice(2)}`;
+    case 'weekday': return d.toLocaleDateString('en-GB', { weekday: 'long' });                          // "Saturday"
+    case 'dd mon yyyy': return `${dd} ${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;   // "03 Dec 2026"
+    case 'd mon': return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;         // "3 Dec"
+    case 'mon yyyy': return `${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;             // "Dec 2026"
+    case 'month yyyy': return `${d.toLocaleDateString('en-GB', { month: 'long' })} ${yyyy}`;            // "December 2026"
     default: return `${dd}/${mm}/${yyyy}`;
   }
 }

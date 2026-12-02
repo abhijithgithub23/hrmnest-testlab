@@ -582,6 +582,18 @@ async function apiChecks() {
       assert.deepEqual((({ action, branch, time }) => ({ action, branch, time }))(parseStep('Wait until the "QA IST" branch time is "23:05"')), { action: 'waitBranchTime', branch: 'QA IST', time: '23:05' });
       assert.equal(parseStep('Check that "2" rows show "QA ISTVariable"').action, 'countRows');
       assert.deepEqual((({ action, why }) => ({ action, why }))(parseStep('This case needs the tester\'s yes: switches on night shifts')), { action: 'needsYes', why: 'switches on night shifts' });
+      // general forms (2-Dec-2026): confirmations by role, conditions, named zones, lists, sums, profile menu, dates
+      assert.equal(parseStep('Confirm the dialog').which, 'confirm');
+      assert.equal(parseStep('Cancel the dialog').which, 'cancel');
+      const iff = parseStep('If the last message contains "Success, saved", click the 2nd icon in the row with "QA X"');
+      assert.equal(iff.action, 'conditional'); assert.equal(iff.cond.action, 'checkMessage'); assert.equal(iff.step.action, 'clickRowIcon');
+      assert.equal(parseStep('If "Delete" is visible').ok, false, 'a condition needs a step after the comma');
+      assert.equal(parseStep('Set the "QA UK" branch time zone to "Europe/London"').action, 'branchZone');
+      assert.equal(parseStep('Record the options of the "Employee" field as "offered"').what, 'options');
+      assert.equal(parseStep('Remember the sum of the "Hours" column of the rows with "QA" as "h"').action, 'rememberSum');
+      assert.equal(parseStep('Open the profile menu').action, 'profileMenu');
+      const wed = new Date(2026, 11, 2);
+      assert.equal(require('../utils/caseSteps').fillPlaceholders('{saturday}|{today:weekday}|{month-start}|{last-month-end}|{today+1:dd mon yyyy}', wed), '05/12/2026|Wednesday|01/12/2026|30/11/2026|03 Dec 2026');
       assert.equal(parseStep('Remember the number in the "Remaining Leave" card as "left"').action, 'rememberCardNumber');
       assert.equal(parseStep('Calculate "3 - 0.33" as "after"').action, 'calculate');
       assert.equal(parseStep('Check that "4" is greater than "3"').op, 'is greater than');
