@@ -443,6 +443,21 @@ async function apiChecks() {
       const regressionId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
       assert.ok((await call('GET', `/api/cases?suite=${regressionId}&q=${caseId}`)).body.some((x) => x.case_id === caseId));
     });
+    await check('Bug Retesting: Dismiss removes bugs from every list but "Dismissed"; Restore brings them back; nothing is deleted', async () => {
+      const made = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: bug to dismiss', link_case_id: caseId, attachments: [PNG('dismiss.png')] });
+      assert.equal(made.status, 200, JSON.stringify(made.body));
+      const id = made.body.id;
+      const inView = async (view) => (await call('GET', `/api/bugs?view=${view}&q=bug%20to%20dismiss`)).body.some((b) => b.id === id);
+      assert.ok(await inView('all'), 'the new bug is not in All bugs');
+      assert.equal((await call('POST', '/api/bugs/dismiss', {})).status, 400, 'an empty Dismiss was accepted');
+      const d = await call('POST', '/api/bugs/dismiss', { ids: [id] });
+      assert.equal(d.status, 200, JSON.stringify(d.body)); assert.equal(d.body.dismissed, 1);
+      assert.ok(!(await inView('all')) && !(await inView('pending')) && !(await inView('new')), 'a dismissed bug is still listed');
+      assert.ok(await inView('dismissed'), 'the dismissed bug is not under Dismissed');
+      assert.equal((await call('GET', `/api/bugs/${id}`)).status, 200, 'the dismissed bug was deleted');
+      const r = await call('POST', '/api/bugs/restore', { ids: [id] });
+      assert.equal(r.body.restored, 1); assert.ok(await inView('all') && !(await inView('dismissed')), 'Restore did not bring the bug back');
+    });
     await check('existing test cases are still Active (only the validation cases changed)', async () => {
       const r = await call('GET', '/api/approvals?state=active');
       assert.equal(r.body.counts.active, activeBefore, 'the number of Active cases changed');

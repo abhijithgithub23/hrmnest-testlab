@@ -30,7 +30,7 @@ TL.views.retest = async (root, _rest, params) => {
     ${adoBanner(ado)}
     <div class="panel stack">
       <div class="row"><div class="tabs" id="views">
-        ${[['pending', 'Pending retests'], ['new', 'New (never retested)'], ['verified', 'Verified'], ['all', 'All bugs'], ['findings', 'Our findings (MON / US3 / PRD)']].map(([k, l]) => `<button data-v="${k}" class="${k === st.view ? 'on' : ''}">${l}</button>`).join('')}
+        ${[['pending', 'Pending retests'], ['new', 'New (never retested)'], ['verified', 'Verified'], ['all', 'All bugs'], ['dismissed', 'Dismissed'], ['findings', 'Our findings (MON / US3 / PRD)']].map(([k, l]) => `<button data-v="${k}" class="${k === st.view ? 'on' : ''}">${l}</button>`).join('')}
       </div></div>
       <div class="filters" id="bugFilters">
         <input type="search" id="bQ" placeholder="Search bug ID or title…">
@@ -46,17 +46,21 @@ TL.views.retest = async (root, _rest, params) => {
     const qs = new URLSearchParams({ view: st.view, ...(st.q ? { q: st.q } : {}), ...(st.module ? { module: st.module } : {}), ...(st.severity ? { severity: st.severity } : {}) });
     const bugs = await api('/api/bugs?' + qs);
     $('#bugList').innerHTML = `
-      <div class="row" style="margin-bottom:8px">${bugs.length ? `<button class="btn btn-sm" id="selectAllBtn">☑ Select all ${bugs.length}</button>` : ''}</div>
+      <div class="row" style="margin-bottom:8px">${bugs.length ? `<button class="btn btn-sm" id="selectAllBtn">☑ Select all ${bugs.length}</button>` : ''}
+        ${bugs.length && can('bugs.import') ? (st.view === 'dismissed'
+    ? `<button class="btn btn-sm" id="restoreAll" title="Puts every dismissed bug in this list back in Bug Retesting">↩ Restore all ${bugs.length}</button>`
+    : `<button class="btn btn-sm" id="dismissAll" title="Removes every bug in this list from Bug Retesting. Nothing is deleted: they stay under Dismissed and can be restored">✕ Dismiss all ${bugs.length}</button>`) : ''}</div>
       <div class="row hidden" id="bulkBar" style="background:var(--brand-soft);border-radius:10px;padding:8px 12px;margin-bottom:8px">
         <b id="bulkCount"></b><span class="spacer"></span>
         ${can('runs.start') ? '<button class="btn btn-sm btn-primary" id="bulkRun">▶ Run selected</button>' : ''}
         ${can('retest.execute') ? '<button class="btn btn-sm" id="bulkRetest">Retest selected…</button>' : ''}
         ${can('ado.write') ? '<button class="btn btn-sm" id="bulkPush">⬆ Push selected to ADO</button>' : ''}
+        ${can('bugs.import') ? (st.view === 'dismissed' ? '<button class="btn btn-sm" id="bulkRestore">↩ Restore selected</button>' : '<button class="btn btn-sm" id="bulkDismiss">✕ Dismiss selected</button>') : ''}
         <button class="btn btn-sm btn-ghost" id="bulkClear">Clear</button></div>
       <div class="table-wrap"><table class="t"><thead><tr><th><input type="checkbox" id="bugAll" style="width:auto" aria-label="Select all bugs"></th><th>Bug ID</th><th>Title</th><th>Module</th><th>Severity</th><th>Priority</th><th>Assigned to</th><th>ADO state</th><th>Build</th><th>Retest</th><th>Why</th></tr></thead><tbody>
       ${bugs.map((b) => `<tr class="clickable" data-id="${b.id}"><td><input type="checkbox" class="bugSel" value="${b.id}" style="width:auto" aria-label="Select bug ${esc(b.ado_id || b.id)}"></td><td class="cid">${esc(b.ado_id || 'L' + b.id)}</td><td class="wrap">${b.source === 'auto' ? `<span class="status s-Fail" title="Created automatically from a failed test case">Auto</span> ` : ''}${esc(b.title)}${b.source === 'auto' ? `<br><small class="muted">${esc(b.origin_case_id || '')} · failed ${b.occurrences || 1}× · last ${esc((b.last_failed_env || '').toUpperCase())} ${esc(b.last_failed_build || '')}${b.failure_type ? ' · ' + esc(b.failure_type) : ''}</small>` : ''}</td><td>${esc(b.module)}</td><td>${esc(b.severity)}</td><td>${esc(b.priority)}</td><td>${esc(b.assigned_to)}</td>
         <td>${b.ado_id ? `<span class="tag">${esc(b.ado_state || '—')}</span>${b.ado_sync_note ? `<br><small style="color:var(--fail)" title="${esc(b.ado_sync_note)}">⚠ not followed</small>` : ''}` : '<small class="muted">Not in ADO</small>'}</td><td class="mono">${esc(b.fixed_in_build || b.found_in_build || '')}</td>
-        <td>${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : '—'}</td><td><small class="muted">${esc(b.queue_reason)}</small></td></tr>`).join('') || `<tr><td colspan="11" class="empty">${st.view === 'pending' ? 'Nothing waits for a retest. 🎉' : 'No bugs here yet. Import an ADO CSV or add a bug.'}</td></tr>`}
+        <td>${b.pending ? badge('Pending') : b.verified_in ? badge('Verified') : '—'}</td><td><small class="muted">${esc(b.queue_reason)}</small></td></tr>`).join('') || `<tr><td colspan="11" class="empty">${st.view === 'dismissed' ? 'No dismissed bugs.' : st.view === 'pending' ? 'Nothing waits for a retest. 🎉' : 'No bugs here yet. Import an ADO CSV or add a bug.'}</td></tr>`}
       </tbody></table></div><small class="muted">${bugs.length} bug(s)</small>`;
     $$('#bugList tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => { if (e.target.closest('input')) return; TL.openBug(tr.dataset.id, load); }));
 
@@ -85,6 +89,23 @@ TL.views.retest = async (root, _rest, params) => {
     });
     $('#bulkRetest')?.addEventListener('click', () => openBulkRetest(selected(), load, ado));
     $('#bulkPush')?.addEventListener('click', () => openPushToAdo({ ids: selected().map((b) => b.id) }, load));
+
+    // ---- Dismiss / Restore (2-Dec-2026): a dismissed bug leaves Bug Retesting and its runs; nothing is deleted ----
+    const dismiss = async (list) => {
+      if (!list.length) return;
+      const ok = await askConfirm({ title: `Dismiss ${list.length} bug(s)?`, confirmLabel: `Dismiss ${list.length}`, danger: true,
+        message: `${list.length === bugs.length ? 'Every bug in this list' : 'The selected bugs'} will leave Bug Retesting and its retest runs. Nothing is deleted: retests, linked cases and ADO bugs stay, and the bugs are listed under "Dismissed", where they can be restored. A bug whose test case fails again comes back by itself.` });
+      if (!ok) return;
+      try { const r = await api('/api/bugs/dismiss', { ids: list.map((b) => b.id) }); toast(`${r.dismissed} bug(s) dismissed. They are under "Dismissed".`); load(); } catch (err) { toast(err.message, true); }
+    };
+    const restore = async (list) => {
+      if (!list.length) return;
+      try { const r = await api('/api/bugs/restore', { ids: list.map((b) => b.id) }); toast(`${r.restored} bug(s) restored to Bug Retesting.`); load(); } catch (err) { toast(err.message, true); }
+    };
+    $('#dismissAll')?.addEventListener('click', () => dismiss(bugs));
+    $('#restoreAll')?.addEventListener('click', () => restore(bugs));
+    $('#bulkDismiss')?.addEventListener('click', () => dismiss(selected()));
+    $('#bulkRestore')?.addEventListener('click', () => restore(selected()));
   }
 
   async function loadFindings() {

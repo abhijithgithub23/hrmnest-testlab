@@ -248,7 +248,7 @@ route('GET', '/api/builds/:id/summary', 'signed-in', ({ res, params }) => {
     build: b, previous: prev || null,
     newBugs: all('SELECT id, ado_id, title, ado_state FROM bugs WHERE datetime(created_at) >= datetime(?) ORDER BY id DESC', since),
     newCases: all('SELECT case_id, scenario, module FROM test_cases WHERE datetime(created_at) >= datetime(?) ORDER BY case_id', since),
-    retestQueue: all('SELECT * FROM bugs').map((bug) => ({ bug, d: retestDecision(bug) })).filter((x) => x.d.pending).map((x) => ({ id: x.bug.id, ado_id: x.bug.ado_id, title: x.bug.title, reason: x.d.reason })),
+    retestQueue: all('SELECT * FROM bugs WHERE dismissed_at IS NULL').map((bug) => ({ bug, d: retestDecision(bug) })).filter((x) => x.d.pending).map((x) => ({ id: x.bug.id, ado_id: x.bug.ado_id, title: x.bug.title, reason: x.d.reason })),
     regressionCases: get("SELECT COUNT(*) AS n FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE s.kind = 'Regression'").n,
   });
 });
