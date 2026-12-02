@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It downloads three report files (the tester's approval per file, name and size stated first) and compares the files' contents with the screen, which no step can read.",
+  "manual_reason": "It downloads three report files (each download needs the tester's approval with name and size stated first) and compares the files' contents with the screen, which no step can read.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

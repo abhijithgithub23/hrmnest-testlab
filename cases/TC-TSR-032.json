@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It submits the 01:30 draft made in TC-TSR-031, which the steps cannot create: the \"+ Timesheet\" form's per-day hour boxes and task picker are not on the new map.",
+  "manual_reason": "Submitting locks the signed-in person's current week for good: no step can pick another week (the \"+ Timesheet\" week chevrons are not on the map) and the Admin View approve / reject controls that would release it are not on the map, so every later timesheet case (TC-TSR-031 / 036) would fail for the rest of that week. It also needs the PST employee's membership from TC-TSR-029 (manual).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its allocations are on 26-Mar and 29-Mar-2027, beyond the about-6-weeks reach of Manual Allocation, and it allocates the Run-as employee on those dates; the Shift Calendar weeks of March 2027 are equally out of reach.",
+  "manual_reason": "Its allocations are on 26-Mar and 29-Mar-2027 (across the BST change), beyond the about-6-weeks reach of Manual Allocation, and the Shift Calendar weeks of March 2027 are equally out of reach.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

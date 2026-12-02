@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It creates a new employee (cases never create people) with a fresh temp-mail inbox and checks the Welcome e-mail in that inbox.",
+  "manual_reason": "It creates a new employee with a fresh temp-mail inbox and checks the Welcome e-mail in that inbox: people are never created by a case and no step reads a mail inbox.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

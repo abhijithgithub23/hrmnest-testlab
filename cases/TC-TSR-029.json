@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Control not on the new map: Timesheets › Projects › a project's Members tab and its add-member controls (Member Name, Member Role); the new map shows only the Add Project form (Project Name, Description, Start/End Date, Add). Without the member the case's point is lost.",
+  "manual_reason": "Control not on the explored map: the project page (Timesheets › Projects › a project) shows only the \"Project\" button and an info icon - no Members tab or add-member controls (Member Name, Member Role) - and the Add Project form has no member field. Without the member the case's point is lost; a created project also cannot be removed (no row icons on the Projects list).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

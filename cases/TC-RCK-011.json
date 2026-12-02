@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an additional login the catalog does not have: a new employee \"QA DOJ Past\" (DOJ yesterday) created with a fresh temp-mail inbox (people are never created by a case); its Advanced hours policy \"QA OT DOJ\" needs the Advanced Leave Builder, which the new screen map does not show on 3.7.19. Late-assignment result recorded for ruling Q-44.",
+  "manual_reason": "Part B needs a brand-new joiner \"QA DOJ Past\" whose joining date is yesterday - created each run (a fixed login's DOJ is not yesterday on later runs), with a fresh temp-mail inbox. Part A alone (existing balances on the IST hours past-days type) could run; splitting the case is the tester's call. Late-assignment result recorded for ruling Q-44.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

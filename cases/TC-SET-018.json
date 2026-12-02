@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Non-QA data and a login the catalog does not have: a staff member of the Admin's legacy branch (all its staff are affected) checking in at set local times on that branch, whose fixed +01:00 zone must never be moved by a run (so no branch-time step; real local times are more than 4 hours away from most start hours).",
+  "manual_reason": "Non-QA data and a login the catalog does not have: a staff member of the Admin's legacy branch (all its staff are affected) checking in at set local times on that branch, whose fixed +01:00 zone must never be moved by a run (so no branch-time step; real local times are more than 4 hours away from most start hours); its working hours are legacy history.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

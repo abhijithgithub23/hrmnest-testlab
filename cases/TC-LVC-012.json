@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LVC_LVB.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an additional login the catalog does not have: a new joiner \"QA IST Joiner\" added with a fresh temp-mail work e-mail who signs in from the invite — people are never created by a case.",
+  "manual_reason": "Needs a brand-new joiner (\"QA IST Joiner\", DOJ = run day) added with a fresh temp-mail work e-mail who signs in from the invite: people are never created by a case, and none of the additional logins (Supervisor, Second employee, No-hours employee, Second organisation Admin) is a joiner whose DOJ is the run day.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

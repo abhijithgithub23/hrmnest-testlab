@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The status it reads exists only in the /v4/allocation reply: the Shifts › Allocation list (screen map) has no Status column, and the loaded-data steps pick items by employee name, which allocation items are not known to carry. Its first reads are allocations on past days P1 / P2 (history of one organisation); whether an allocation's \"date passed\" follows a branch clock is not stated, so the later read cannot be placed by the branch method.",
+  "manual_reason": "The status it reads exists only in the /v4/allocation reply: the Shifts › Allocation list has no Status column and the loaded-data steps pick items by employee name, which allocation items are not known to carry. Its first reads are allocations on past days P1 / P2 (history of one organisation).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

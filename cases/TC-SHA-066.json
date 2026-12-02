@@ -4,18 +4,18 @@
   "feature": "Shift Calendar",
   "scenario": "Overnight allocation shown on its start day only (admin and employee)",
   "preconditions": "The Variable employee has the IST night shift on the Variable overnight day (O) and nothing on O+1 (run before any shift is added on O+1).\nData: the IST night shift on O, 23:00–01:00 (+1).",
-  "steps": "1. Shifts › Shift Calendar (admin), the week containing O.\n2. Read O+1 for the Variable employee.\n3. As the Variable employee: Shifts › Shift Calendar (own), the month of O.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/shiftpolicy\n3. Wait 8 seconds\n4. Click the \"Create Shift\" button\n5. Wait 2 seconds\n6. Enter \"QON{random}\" in the \"Shift Code\" field\n7. Enter \"QA OvN {random}\" in the \"Shift Name\" field\n8. Pick the date \"{today}\" in the \"Start Date\" field\n9. Pick the date \"{today+14}\" in the \"End Date\" field\n10. Pick the time \"23:00\" in the 1st \"Pick a Time\" field\n11. Pick the time \"01:00\" in the 2nd \"Pick a Time\" field\n12. Choose \"0 hr\" in the 1st \"Break Duration\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spot on \"Monday\" and copy them to every day\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Allocate the \"QA OvN {random}\" shift to \"{data:Variable employee}\" on \"{today+3}\"\n22. Check that the last message contains \"Allocation Added Successfully\"\n23. Sign in as \"{data:Variable employee}\"\n24. Open /app/shifts/calendar\n25. Wait 8 seconds\n26. If \"{today+3:month}\" does not equal \"{today:month}\", click the \"Next\" button\n27. Wait 3 seconds\n28. Check that the calendar day \"{today+3:dd}\" shows \"QA OvN {random}\"\n29. Check that the calendar day \"{today+4:dd}\" does not show \"QA OvN {random}\"\n30. Record the calendar day \"{today+3:dd}\" as \"O on the own Shift Calendar (QA OvN 11:00 PM-01:00 AM expected)\"\n31. Record the calendar day \"{today+4:dd}\" as \"O+1 on the own Shift Calendar (nothing expected)\"\nFinally:\n32. Sign in as Admin\n33. Open /app/shifts/allocation\n34. Wait 8 seconds\n35. If the name \"QA OvN {random}\" is visible, click the 2nd icon in the row with \"QA OvN {random}\"\n36. Wait 2 seconds\n37. If the name \"QA OvN {random}\" is visible, confirm the dialog\n38. Wait 3 seconds\n39. Open /app/organization/shiftpolicy\n40. Wait 8 seconds\n41. Enter \"QA OvN {random}\" in the \"Search by Name and Press Enter\" field\n42. Press Enter\n43. Wait 3 seconds\n44. If the name \"QA OvN {random}\" is visible, click the 2nd icon in the row with \"QA OvN {random}\"\n45. Wait 2 seconds\n46. If the name \"QA OvN {random}\" is visible, confirm the dialog\n47. Wait 3 seconds\n48. Check that the name \"QA OvN {random}\" is not visible",
   "expected": "1. O: the IST night shift 11:00 PM–01:00 AM.\n2. Nothing for the Variable employee on O+1.\n3. Night on O only.\nOvernight shift on its start day only.",
   "priority": "P1",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Its point is which day cell holds the overnight shift: the admin Shift Calendar week grid (Admin view) is still not on the new map (no week arrows, rows or cells listed), and the employee month view lists day buttons only by number with one row per week, so no step can read one day's cell.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

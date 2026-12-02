@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The direct /editemployee/<id> and /viewemployee/<uuid> addresses need the employee's internal id and uuid: no catalog value holds them and no step can read the current page address into a value or reload the page.",
+  "manual_reason": "No step reads the current page address into a value: the direct /editemployee/<id> and /viewemployee/<uuid> links need the Night employee (BKK)'s internal id and uuid, which no catalog value holds (the pencil and name clicks reach the pages, but the case's point is opening the address directly in a new tab).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

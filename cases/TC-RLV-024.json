@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It compares non-QA employees' balances at the start and at the end of the whole regression run, across many cases; a single case cannot hold a snapshot from before the other cases ran.",
+  "manual_reason": "It compares non-QA employees' balances at the start and at the end of the whole regression run, across many cases; one case cannot hold a snapshot taken before the other cases ran (a run-level check for the tester).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

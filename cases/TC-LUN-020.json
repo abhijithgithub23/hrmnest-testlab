@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "A person that would have to be created: a brand-new Variable employee with no working hours (welcome e-mail to a fresh temp-mail inbox); cases never create people and the catalog has no such login. It also needs reads on three set days over two weeks (V+1, V+2, U+1 with U more than 7 days after V).",
+  "manual_reason": "The No-hours employee login can now stand in for the new employee, but the case needs three day closes of her branch on set days: V (rostered), V + 1 (off day) and a day U more than 7 days after V, each read after its own midnight. A branch clock gives one midnight per branch per case (today or tomorrow only) and she is not the Run-as employee, so she cannot be moved to a second branch; U more than 7 days ahead is a calendar date no clock step reaches.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

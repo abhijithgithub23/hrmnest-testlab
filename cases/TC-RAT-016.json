@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It judges the labels of every no-punch day over past days (1-23 Nov) closed by two different backends in the tester's organisation; that past data exists only there.",
+  "manual_reason": "It judges the labels of every no-punch day over past days (1–23 Nov) closed by two different backends in the tester's organisation; that past data exists only there and cannot be made in a run (a new run day is closed by one backend only).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

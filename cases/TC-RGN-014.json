@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It needs a second organisation (tenant B), an employee login there and a temp-mail inbox, none of which a run can use.",
+  "manual_reason": "Still needs a temp-mail inbox (step 5: no new Welcome e-mail) and the work e-mail of an employee of the second organisation, which no catalog value holds. The {data:Second organisation Admin} login now covers signing in to tenant B, but if the defect lets the save through the case creates a new employee in your organisation (cases never create people) and may take over that tenant's login (MON-0046), which no step can put back.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

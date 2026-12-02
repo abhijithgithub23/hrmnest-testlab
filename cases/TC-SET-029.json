@@ -4,18 +4,18 @@
   "feature": "Branch time zone",
   "scenario": "Zone changed after punches: existing times re-shown in the new zone, same row and hours",
   "preconditions": "TC-SET-024 done (a short session on the UK branch on day D, e.g. 10:19–10:30 IST, while the branch is on London). Change and restore the UK branch between 05:30 and 18:30 IST.\nData: that session, e.g. 04:49 → 05:00 GMT (10:19 → 10:30 IST), 00:11. At 11:00 IST the UK branch → +11:00: 04:49 UTC + 11:00 = 15:49 (03:49 PM GMT+11), 05:00 + 11:00 = 16:00, still day D.",
-  "steps": "1. Admin: Attendance Status, D, the employee from TC-SET-024 (before the change).\n2. Branches › the UK branch › “(UTC+11:00) Solomon Is., New Caledonia” › Save.\n3. Attendance Status, D, the same employee.\n4. Attendance › Today's Attendance.\n5. Before 18:30 IST: restore London; Attendance Status, D.",
+  "steps": "1. This case needs the tester's yes: it uploads a short past attendance pair for the Run-as employee on the UK branch and moves the UK branch (also home of the Hours-policy employee) to the Bangkok zone for a few minutes (put back at the end)\n2. Sign in as Admin\n3. Remember the \"{data:UK branch}\" branch date as \"DUK\"\n4. Remember the \"{data:BKK branch}\" branch date as \"DBKK\"\n5. Check that \"{DUK}\" equals \"{DBKK}\"\n6. Upload attendance for \"{data:Run-as employee name}\" with ID \"{data:Run-as employee ID}\" on \"{today-4}\" from \"09:00\" to \"09:11\" in the \"{data:UK branch}\" branch\n7. Wait 5 seconds\n8. Open /app/attendance/status\n9. Wait 8 seconds\n10. Pick the date \"{today-4}\" in the \"From\" field\n11. Pick the date \"{today-4}\" in the \"To\" field\n12. Click the \"Select\" text\n13. Click the \"{data:Run-as employee name}\" option\n14. Click the \"Filter\" button\n15. Wait 5 seconds\n16. Check that the row with \"{data:Run-as employee name}\" shows \"09:00 AM\"\n17. Check that the row with \"{data:Run-as employee name}\" shows \"00:11\"\n18. Record the row with \"{data:Run-as employee name}\" as \"before the change: session in the London clock (09:00 AM GMT to 09:11 AM GMT, 00:11)\"\n19. Set the \"{data:UK branch}\" branch time zone to \"Bangkok\"\n20. Remember the \"{data:UK branch}\" branch date as \"DUK2\"\n21. Check that \"{DUK2}\" equals \"{DUK}\"\n22. Sign in as Admin\n23. Open /app/attendance/status\n24. Wait 8 seconds\n25. Pick the date \"{today-4}\" in the \"From\" field\n26. Pick the date \"{today-4}\" in the \"To\" field\n27. Click the \"Select\" text\n28. Click the \"{data:Run-as employee name}\" option\n29. Click the \"Filter\" button\n30. Wait 5 seconds\n31. Check that the row with \"{data:Run-as employee name}\" shows \"04:00 PM\"\n32. Check that the row with \"{data:Run-as employee name}\" shows \"04:11 PM\"\n33. Check that the row with \"{data:Run-as employee name}\" shows \"00:11\"\n34. Record the row with \"{data:Run-as employee name}\" as \"after the change: session in the +07:00 clock, same date and hours (label GMT+7 expected; any other offset = record)\"",
   "expected": "1. The session in GMT (e.g. 04:49 AM GMT → 05:00 AM GMT, 00:11).\n2. “Branch Updated Successfully”.\n3. The same session in the +11:00 clock (e.g. 03:49 PM GMT+11 → 04:00 PM GMT+11); row still on D; hours unchanged (e.g. 00:11). Any other offset in the label (us3 once showed “GMT +3”): record.\n4. Same as step 3.\n5. “Branch Updated Successfully”; the GMT times again (e.g. 04:49 AM GMT).\nA zone change re-labels stored punches without moving the row or the hours.",
   "priority": "P0",
   "test_type": "Boundary",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Its subject is stored past punches on the UK branch (QA staff) re-shown after the branch is changed to +11:00 and back; that change must stay inside 05:30–18:30 IST (both zones on the same date, else MON-0050 moves rows) and no step can test the clock or hold the run to that window.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

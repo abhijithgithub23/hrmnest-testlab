@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its point is a forward then BACKWARD zone move on the BKK branch's fixed bare +07:00 with an open session (MON-0050): the zone steps refuse to take a branch back into a closed day by design, and the original +07:00 with no zone name cannot be put back from the zone list. Needs the tester's yes; outcomes are records.",
+  "manual_reason": "Its point is a forward then BACKWARD zone move on the BKK branch with an open session (MON-0050): the zone steps refuse to take a branch back into a closed day by design, and the original fixed +07:00 with no zone name cannot be put back from the zone list. Needs the tester's yes; outcomes are records.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

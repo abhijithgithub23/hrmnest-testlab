@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LVC_LVB.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "One Time must be on the IST employees' own joining day and month: the \"Date of Join\" can be remembered from the profiles, but no step turns a remembered date into the Entitlement Day / Month list values (round-3 rule). The next-day re-read alone could now run by the branch method.",
+  "manual_reason": "One Time must fall on the IST employees' own joining day and month: the \"Date of Join\" can be remembered from the profile, but under the round-3 rule no step turns a remembered joining date into the Entitlement \"Day\" / \"Month\" list values (DOUBT for the tester: the runner already formats any remembered dd/mm/yyyy value with :day / :month, so if the profile shows the DOJ as dd/mm/yyyy, {doj:day} / {doj:month} would work). The D + 1 re-read alone could run by the branch method.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

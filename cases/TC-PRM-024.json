@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LOC_PRM.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The Add Role form (Organization › Roles and Permissions › Add Role) still shows its 21 permission tick boxes without names on the new screen map, so \"Shifts\" cannot be unticked by name; giving the role to the PST employee and putting the old role back uses the \"Roles\" field of Edit Employee, which the new map does not show. (The page refusal itself would be a Record step.)",
+  "manual_reason": "Controls the maps still do not show: Organization › Roles and Permissions › Add Role still lists its 21 permission tick boxes with no names on the explored map (View Permissions names only the Project / Timesheet boxes, not \"Shifts\"), so Shifts cannot be unticked by name; giving the role to the PST employee and putting the old role back needs the \"Roles\" field of Edit Employee, which no map shows.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

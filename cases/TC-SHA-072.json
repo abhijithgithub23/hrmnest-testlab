@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It reads a fixed past week of the Variable employee's two-shift day (history of one organisation) on Shift History, whose week arrows are still not on the new map; the result is \"record; ruling needed\".",
+  "manual_reason": "It reads a fixed past week of the Variable employee's two-shift day (history of one organisation) on Shift History, whose week arrows are still not on the explored map; the result is \"record; ruling needed\".",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

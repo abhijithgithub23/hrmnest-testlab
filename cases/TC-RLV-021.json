@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "A person that would have to be created: a brand-new joiner with DOJ = run day and a fresh temp-mail inbox (cases never create people; no such login in the catalog). The next-day read alone could now run by the branch method.",
+  "manual_reason": "Needs a brand-new joiner with DOJ = run day and a fresh temp-mail inbox: people are never created by a case and none of the additional logins joins on the run day. The next-day read alone could run by the branch method.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "A calendar-date read: day M comes from TC-LAP-009 and is about a month ahead ({monday+28}, the nearest roster-free day), and the case reads after the closes of M + 1 and M + 2. A branch clock can only reach today or tomorrow, and the two closes would also need two branches for the same Variable employee (not the Run-as employee).",
+  "manual_reason": "Calendar-date read: day M comes from TC-LAP-009 ({monday+28}, a roster-free day about a month ahead) and the case reads Attendance Status / Unapproved after the closes of M + 1 and M + 2. A branch clock can only bring today's or tomorrow's midnight, and the two closes would need two branches for the same Variable employee, who is not the Run-as employee and cannot be moved.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

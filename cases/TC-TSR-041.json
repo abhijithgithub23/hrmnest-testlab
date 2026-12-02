@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Non-QA data: the Admin's own employee record on the Admin's legacy branch (fixed +01:00, legacy working hours), whose zone must not be moved by a run, so its midnight close (04:30 IST D+1) cannot be brought near. The same check on a QA branch runs automatically as TC-TSR-012.",
+  "manual_reason": "Non-QA data: the Admin's own employee record on the Admin's legacy branch (fixed +01:00, legacy working hours), whose zone must not be moved by a run, so its midnight close (04:30 IST D+1) cannot be brought near; an upload cannot leave a check-in open. The same check on a QA branch runs automatically as TC-TSR-012.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

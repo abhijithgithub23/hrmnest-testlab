@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It approves the timesheet submitted in TC-TSR-032 (cannot be created by the steps), and the Admin View controls to open one employee's timesheet (eye icon › Edit Timesheet) and the \"Select\" with Approve / Reject are not on the new map.",
+  "manual_reason": "It approves a submitted timesheet (TC-TSR-032, manual), and the Admin View controls to open one employee's timesheet and approve it (eye icon › Edit Timesheet › Select › Approve) are not on the explored map (the Admin View table shows no row icons).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

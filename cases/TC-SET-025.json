@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs a punch on a London branch during British Summer Time (28-Mar to 31-Oct-2027), a date the run cannot reach without Time Machine.",
+  "manual_reason": "Needs a punch on a London branch during British Summer Time (28-Mar to 31-Oct-2027); named-zone steps cannot reach a summer date (Time Machine is not on US13).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

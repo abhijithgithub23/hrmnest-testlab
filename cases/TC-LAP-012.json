@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Controls the new map still does not show: Shifts › Shift Calendar in Admin View lists no week arrows (only \"Switch to User View\"), so the Admin week of the approved day cannot be reached; in User View the day cells are buttons named by a two-digit day number (\"06\", \"07\" …) while {today+N:day} gives \"6\" without the leading zero, and no step reads the text of one day cell (row steps read the whole week row), so the one day's \"Off Duty\" / empty wording cannot be read.",
+  "manual_reason": "Step 1 needs the Admin view of Shifts › Shift Calendar for the week of the approved day: the explored map still shows only \"Switch to User View\" there (no week / month controls, no day cells), so the admin side of the comparison cannot be read (brief, round 5: keep cases that need the admin Shift Calendar manual). The employee side alone could run (User View has Back / Next / Today and day buttons \"06\" …).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:21:05"
+  "updated_at": "2026-12-02 10:29:43"
 }

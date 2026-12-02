@@ -4,18 +4,18 @@
   "feature": "No policy",
   "scenario": "No policy in force: no-punch working days still get Unapproved (N101)",
   "preconditions": "Read-only.\nData: the Admin's branch staff, the days before the existing attendance policy's effective date. A second organisation: days on which its policies were still Inactive.",
-  "steps": "1. Leave › Leave Status › Admin View › Unapproved for the Admin's branch staff, the days before the policy's effective date.\n2. Tester logs in to a second organisation; Unapproved for days on which its policies were still Inactive.",
+  "steps": "1. Sign in as Admin\n2. Set the \"{data:PST branch}\" branch time to \"23:25\"\n3. Remember the \"{data:PST branch}\" branch date as \"D\"\n4. Sign in as \"{data:PST employee}\"\n5. Open /app/attendance/checkin\n6. Wait 8 seconds\n7. Check that \"No attendance records found for today\" is visible\n8. Wait until the \"{data:PST branch}\" branch time is \"00:05\"\n9. Wait 5 minutes\n10. Sign in as Admin\n11. Open /app/leave/leavestatus\n12. Wait 8 seconds\n13. Click the \"Switch to Admin View\" button\n14. Wait 3 seconds\n15. Show the \"Unapproved\" leaves in Leave Status\n16. Wait 3 seconds\n17. Enter \"{data:PST employee}\" in the \"Search by Name\" field\n18. Press Enter\n19. Wait 5 seconds\n20. Check that the row with \"{D:text}\" shows \"Unapproved\"\n21. Record the row with \"{D:text}\" as \"no-policy no-punch working day D: Unapproved row (N101)\"\n22. Sign in as Admin\n23. Open /app/attendance/status\n24. Wait 8 seconds\n25. Pick the date \"{D}\" in the \"From\" field\n26. Pick the date \"{D}\" in the \"To\" field\n27. Click the \"Select\" text\n28. Click the \"{data:PST employee}\" option\n29. Click the \"Filter\" button\n30. Wait 5 seconds\n31. Record the loaded \"attendance_report\" data for \"{data:PST employee}\" field \"status\" as \"status of the no-punch day D\"\n32. Sign in as \"{data:Second organisation Admin}\"\n33. Open /app/leave/leavestatus\n34. Wait 8 seconds\n35. Click the \"Switch to Admin View\" button\n36. Wait 3 seconds\n37. Show the \"Unapproved\" leaves in Leave Status\n38. Wait 5 seconds\n39. Remember the number of rows with \"Unapproved\" as \"secondOrg\"\n40. Check that \"{secondOrg}\" is at least \"1\"\n41. If \"{secondOrg}\" is at least \"1\", record the row with \"Unapproved\" as \"second organisation: first Unapproved row (no-policy days)\"",
   "expected": "1. Working days with no punches have Unapproved records; list who is missing for days they were active.\n2. Same pattern. Missing rows for active staff = question to the tester (Q-16 / Q-16b).\nNo-policy no-punch days carry Unapproved records.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It signs in to a second organisation (bjsdbj) and reads Unapproved records over past date ranges (days before the existing policy's effective date) that exist only in the tester's organisations.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

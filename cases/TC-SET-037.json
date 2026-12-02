@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "A person that would have to be created: a brand-new employee \"QA ZoneBack\" with a fresh temp-mail inbox, plus a new branch moved BACKWARD over an open session (the zone steps refuse backward moves into a closed day by design).",
+  "manual_reason": "A person that would have to be created: a brand-new employee \"QA ZoneBack\" with a fresh temp-mail inbox (no additional login fits: own hours 00:20-00:40 on a new branch), plus a branch added with an unfillable contact number and moved BACKWARD over an open session (the zone steps refuse backward moves into a closed day by design).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

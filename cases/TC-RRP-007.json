@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Non-QA data: the session belongs to a legacy staff member on the Admin's legacy branch (fixed +01:00, no zone name) whose zone must not move, and the point is the real IST midnight crossing (23:50 → 00:10 IST) on that branch; that person is not a catalog login.",
+  "manual_reason": "Non-QA data and the real IST midnight: the session belongs to a legacy staff member on the Admin's legacy branch (fixed +01:00, no zone name) whose zone must not move, and the point is the browser's 23:50 → 00:10 IST crossing on that branch; branch-time steps cannot move the browser clock.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

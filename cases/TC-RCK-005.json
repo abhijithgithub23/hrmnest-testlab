@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Part A reads the Run-as employee's past Fixed → Variable switch day V (history of one organisation); Part B needs a person that would have to be created (\"QA SwitchType\", fresh temp-mail inbox) whose Shift Type is switched between two closes.",
+  "manual_reason": "Part A reads the Run-as employee's past Fixed → Variable switch day V (history of one organisation); Part B needs a Fixed employee on the IST night working hours created on day D (\"QA SwitchType\", fresh inbox) and switched to Variable between two closes - no additional login fits, and only the Run-as Employee can be moved between branches for the two closes.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

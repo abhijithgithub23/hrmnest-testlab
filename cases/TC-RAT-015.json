@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It sums punch pairs per employee-day and looks for repeated employee-days over a week of past days closed by 3.7.14 / the new backend in the tester's organisation (history); steps cannot compare lists of rows.",
+  "manual_reason": "It sums punch pairs per employee-day and looks for repeated employee-days over a week of past days closed by 3.7.14 / the new backend in the tester's organisation (history data of one organisation); no step collects or compares lists of rows across a date range.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

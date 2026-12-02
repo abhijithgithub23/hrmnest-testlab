@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Deliberate manual twin of the converted TC-LAP-015 (same half day on the only catalog two-shift day); converting it would apply a second leave on the same shared roster day in the same run, which the overlap rule refuses.",
+  "manual_reason": "Deliberate manual twin of the converted TC-LAP-015: same IST days leave type, First Half, same catalog two-shift day, same 0.5 / both-shifts-kept / cancel checks. Converting it would only run TC-LAP-015 a second time on the same shared roster day; its result comes from that case.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }
