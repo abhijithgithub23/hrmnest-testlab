@@ -157,7 +157,7 @@ function leaveRow(page, who, date) {
  * Returns true when the filter was applied.
  */
 async function showStatus(page, status, who) {
-  const before = (await page.locator('main').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
+  const before = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
   const named = page.getByRole('button', { name: /^\s*filters?\s*$/i }).or(page.locator('[aria-label*="filter" i], button:has(svg[class*="funnel" i]), button:has(svg[class*="filter" i])')).first();
   const funnel = (await named.count()) ? named
     : page.getByRole('button', { name: /^\s*Approve\s*$/i }).first().locator('xpath=following::*[local-name()="svg" or local-name()="img"][1]');
@@ -178,7 +178,7 @@ async function showStatus(page, status, who) {
     const box = page.getByPlaceholder(/Search by Name/i).first();
     if (await box.count()) { await box.fill(who); await box.press('Enter'); await pause(page, 2500); }
   }
-  const after = (await page.locator('main').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
+  const after = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
   return !!after || after !== before;
 }
 
