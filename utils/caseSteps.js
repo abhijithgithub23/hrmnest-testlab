@@ -256,7 +256,7 @@ function stepLines(text) {
 const PLACEHOLDER = /\{([^}]*)\}/g;
 // {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
 // {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
-const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy'];
+const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy', 'day', 'month'];
 // date bases (2-Dec-2026): today, workday, a weekday name (the first such day AFTER today, e.g. {saturday},
 // {saturday+7}), month-start / month-end / last-month-start / last-month-end / next-month-start (this run's month)
 const DATE_BASES = 'today|workday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|month-start|month-end|last-month-start|last-month-end|next-month-start';
@@ -357,6 +357,8 @@ function formatDate(d, format = 'dd/mm/yyyy') {
     case 'd mon': return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;         // "3 Dec"
     case 'mon yyyy': return `${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;             // "Dec 2026"
     case 'month yyyy': return `${d.toLocaleDateString('en-GB', { month: 'long' })} ${yyyy}`;            // "December 2026"
+    case 'day': return String(d.getDate());                                                              // "2" (Day lists)
+    case 'month': return d.toLocaleDateString('en-GB', { month: 'long' });                               // "December" (Month lists)
     default: return `${dd}/${mm}/${yyyy}`;
   }
 }
