@@ -21,14 +21,14 @@ const envVal = (k) => (process.env[k] || '').trim();
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
   await pause(page, 2500);
 }
 async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
-function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
+function cardOf(page, name) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
   await openList(page); await search(page, 'QA Auto');
@@ -42,7 +42,7 @@ async function openTabOf(page, name, tab) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
-  await page.locator('main').getByText(tab, { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click();
   await pause(page, 2500);
   return new AddEmployeePage(page);
 }
@@ -61,7 +61,7 @@ async function sentWatch(page) {
   return sent;
 }
 async function requiredLabels(page) {
-  return page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.childElementCount === 0 && /This field is required/.test(e.textContent)).map((m) => {
+  return page.evaluate(() => [...document.querySelectorAll(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) *')].filter((e) => e.childElementCount === 0 && /This field is required/.test(e.textContent)).map((m) => {
     let box = m.parentElement; let label = '';
     for (let i = 0; i < 4 && box && !label; i++, box = box.parentElement) { const l = [...box.querySelectorAll('label, p, span, div')].find((x) => x.childElementCount === 0 && /\S/.test(x.textContent) && !/This field is required/.test(x.textContent)); if (l) label = l.textContent.replace('*', '').trim(); }
     return label;
@@ -184,9 +184,9 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     // 5. Reopen; clear DOB; Update
     form = await openTabOf(page, name, 'Personal');
     const text = await mainText(page);
-    const values = await page.locator('main input, main textarea').evaluateAll((els) => els.map((e) => e.value).join(' | '));
+    const values = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').evaluateAll((els) => els.map((e) => e.value).join(' | '));
     await (await form.controlUnder('Date of Birth', 'button, input')).hover();
-    await page.locator('main').getByRole('button', { name: /clear/i }).first().click().catch(async () => { const d = await form.controlUnder('Date of Birth', 'input'); await d.fill('').catch(() => {}); });
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /clear/i }).first().click().catch(async () => { const d = await form.controlUnder('Date of Birth', 'input'); await d.fill('').catch(() => {}); });
     const sent = await sentWatch(page);
     await page.getByRole('button', { name: /^Update$/ }).last().click(); await pause(page, 2500);
     const flagged = await requiredLabels(page);
@@ -253,7 +253,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await signIn(page, 'qaAdmin');
     const name = envVal('E2E_EDIT_EMPLOYEE') || await qaEmployee(page);
     const form = await openTabOf(page, name, 'Personal');
-    const rows = async () => page.locator('main tbody tr').filter({ hasText: 'QA Passport' }).count();
+    const rows = async () => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: 'QA Passport' }).count();
     const before = await rows();
     // 1. + Add Identity info
     await page.getByRole('button', { name: /Add Identity info/i }).first().click();
@@ -269,10 +269,10 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('ID Type', 'input')).fill('QA Passport');
     await (await form.controlUnder('ID Number', 'input')).fill('QA123');
     await pickDate(page, await form.controlUnder('Expiry Date', 'button, input'), addDays(new Date(), 400)).catch(() => {}); await page.keyboard.press('Escape');
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-id.pdf', TINY_PDF));
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').last().setInputFiles(testFile('qa-auto-id.pdf', TINY_PDF));
     await pause(page, 2500);
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
-    const row = (await page.locator('main tbody tr').filter({ hasText: 'QA Passport' }).last().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const row = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: 'QA Passport' }).last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     test.info().annotations.push({ type: 'Created data', description: `Identity "QA Passport / QA123" on ${name}` });
     actual(`Form: ${['ID Type', 'ID Number', 'Expiry Date', 'Upload', 'Cancel'].filter((l) => formText.includes(l)).join(', ')}; blank + Add: "${blank || 'no toast'}", flagged ${blankFlags || 'none'} (OI-491); rows ${before} → ${afterCancel} after Cancel; valid add "${msg}", row: ${row}.`);
     expect(formText).toMatch(/ID Type[\s\S]*ID Number[\s\S]*Expiry Date[\s\S]*Upload/);
@@ -289,7 +289,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     const name = needData('E2E_ELIGIBILITY_EMPLOYEE', 'QA Auto employee with Gender empty');
     const femaleType = needData('E2E_FEMALE_LEAVE_TYPE', 'QA Auto leave type eligible for Female / Married only');
     const allType = needData('E2E_ALL_LEAVE_TYPE', 'QA Auto leave type eligible for All');
-    const balance = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator('main').innerText()).replace(/\s+/g, ' '); };
+    const balance = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' '); };
     // 1. Gender empty → Leave Balance
     const b1 = await balance();
     // 2. Gender Female, Marital Married → Leave Balance
@@ -309,7 +309,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await signIn(page, 'qaAdmin');
     const name = needData('E2E_NO_DOB_EMPLOYEE', 'QA Auto employee without Date of Birth');
     const type = needData('E2E_BIRTHDAY_LEAVE_TYPE', 'QA Auto leave type anchored on Date of Birth');
-    const credit = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return ((await page.locator('main').innerText()).replace(/\s+/g, ' ').match(new RegExp(`${type}[^0-9]*(\\d+(?:\\.\\d+)?)`)) || [])[1] || '0'; };
+    const credit = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ').match(new RegExp(`${type}[^0-9]*(\\d+(?:\\.\\d+)?)`)) || [])[1] || '0'; };
     // 1. Without DOB → Leave Balance
     const c1 = await credit();
     // 2. Add DOB → Leave Balance
@@ -337,13 +337,13 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('Specialization', 'input')).fill('Testing');
     await pickDate(page, await form.controlUnder('Completion', 'button, input'), new Date(2020, 4, 15)); await page.keyboard.press('Escape');
     // 3. Upload a PDF
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-degree.pdf', TINY_PDF));
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').last().setInputFiles(testFile('qa-auto-degree.pdf', TINY_PDF));
     await pause(page, 3000);
-    const view = await page.locator('main').getByText(/^View$/).first().isVisible().catch(() => false);
+    const view = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^View$/).first().isVisible().catch(() => false);
     // 4. + Add
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
-    const heads = (await page.locator('main thead').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
-    const row = (await page.locator('main tbody tr').filter({ hasText: degree }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const heads = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const row = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: degree }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     test.info().annotations.push({ type: 'Created data', description: `Education "${degree}" on ${name}` });
     actual(`Upload → View ${view}; toast "${msg}"; headers ${heads}; row ${row}.`);
     expect(view).toBe(true);
@@ -358,7 +358,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await signIn(page, 'qaAdmin');
     const name = await qaEmployee(page);
     const form = await openTabOf(page, name, 'Professional');
-    const rows = await page.locator('main tbody tr').count();
+    const rows = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     const writes = await sentWatch(page);                                 // read-only case: nothing may be saved
     // 1. Text fields, no file, + Add
     await page.getByRole('button', { name: /Add Education/i }).first().click();
@@ -369,7 +369,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     // 2. Blank all, + Add
     for (const l of ['Degree/Diploma', 'University', 'Specialization']) await (await form.controlUnder(l, 'input')).fill('');
     const blank = await press(page, /^\+?\s*Add$/, 10_000);
-    const after = await page.locator('main tbody tr').count();
+    const after = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     await page.getByRole('button', { name: /^Cancel$/ }).last().click().catch(() => {});
     actual(`No document: "${noDoc || 'none'}"; all blank: "${blank || 'none'}"; rows ${rows} → ${after}.`);
     expect(noDoc).toMatch(/Error[\s\S]*This field is required/i);
@@ -383,7 +383,7 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await signIn(page, 'qaAdmin');
     const name = await qaEmployee(page);
     const form = await openTabOf(page, name, 'Professional');
-    const rows = await page.locator('main tbody tr').count();
+    const rows = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     // 1. Fill, Cancel
     await page.getByRole('button', { name: /Add Education/i }).first().click();
     await (await form.controlUnder('Degree/Diploma', 'input')).fill('QA Auto Discard');
@@ -393,10 +393,10 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await page.getByRole('button', { name: /Add Education/i }).first().click();
     await (await form.controlUnder('Degree/Diploma', 'input')).fill('QA Auto Discard2');
     let prompt = false; page.once('dialog', async (d) => { prompt = true; await d.dismiss(); });
-    await page.locator('main').getByText('Personal', { exact: true }).first().click(); await pause(page, 1500);
-    await page.locator('main').getByText('Professional', { exact: true }).first().click(); await pause(page, 1500);
-    const afterSwitch = await page.locator('main input').evaluateAll((els) => els.some((e) => e.value === 'QA Auto Discard2'));
-    const after = await page.locator('main tbody tr').count();
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Personal', { exact: true }).first().click(); await pause(page, 1500);
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Professional', { exact: true }).first().click(); await pause(page, 1500);
+    const afterSwitch = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.some((e) => e.value === 'QA Auto Discard2'));
+    const after = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     actual(`After Cancel the text is ${afterCancel ? 'still shown' : 'gone'}; tab switch: prompt ${prompt}, form value ${afterSwitch ? 'kept' : 'discarded'} (OI-482); rows ${rows} → ${after}.`);
     expect(afterCancel).toBe(false);
     expect(after).toBe(rows);
@@ -417,13 +417,13 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     const ups = [];
     for (let i = 1; i <= 4; i++) {
       const mark = await startToasts(page);
-      await page.locator('main input[type=file]').last().setInputFiles(testFile(`qa-auto-edu-${i}.pdf`, TINY_PDF.replace('200 200', `20${i} 200`)));
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').last().setInputFiles(testFile(`qa-auto-edu-${i}.pdf`, TINY_PDF.replace('200 200', `20${i} 200`)));
       ups.push(await toastTexts(page, mark, 8000) || 'no message'); await page.waitForTimeout(1500);
     }
     // 2. + Add  3. View Document
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
     test.info().annotations.push({ type: 'Created data', description: `Education "${degree}" on ${name}` });
-    const row = page.locator('main tbody tr').filter({ hasText: degree }).first();
+    const row = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: degree }).first();
     const [popup] = await Promise.all([page.waitForEvent('popup', { timeout: 20_000 }).catch(() => null), row.getByText(/View Document/i).first().click().catch(() => {})]);
     const url = popup ? popup.url() : '';
     if (popup) await popup.close();
@@ -447,9 +447,9 @@ test.describe('E2E › Employee Profile › Personal and Professional', () => {
     await (await form.controlUnder('Designation', 'input')).fill('QA Analyst');
     await pickDate(page, await form.controlUnder('From Date', 'button, input'), new Date(2018, 0, 8)); await page.keyboard.press('Escape');
     await pickDate(page, await form.controlUnder('To Date', 'button, input'), new Date(2020, 11, 31)); await page.keyboard.press('Escape');
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-employment.pdf', TINY_PDF)); await pause(page, 2500);
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').last().setInputFiles(testFile('qa-auto-employment.pdf', TINY_PDF)); await pause(page, 2500);
     const msg = await press(page, /^\+?\s*Add$/, 30_000);
-    const row = (await page.locator('main tbody tr').filter({ hasText: company }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const row = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: company }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     test.info().annotations.push({ type: 'Created data', description: `Employment "${company}" on ${name}` });
     actual(`Required marks: ${[...new Set(fields.map((f) => f.trim()))].join(', ')}; blank add "${blank || 'none'}" (OI-491); save "${msg}"; row ${row}.`);
     expect(row).toContain(company);

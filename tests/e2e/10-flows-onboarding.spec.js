@@ -36,7 +36,7 @@ async function addNewInline(page, label) {
   const form = new AddEmployeePage(page);
   await page.keyboard.press('Escape');
   await (await form.dropdown(label)).click();
-  await page.locator('[cmdk-item], [role=option]').filter({ hasText: /Add New/i }).first().click();
+  await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click();
   await pause(page, 1200);
   return dialog(page);
 }
@@ -416,7 +416,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     await pause(page, 3000);
     const marker = `QA Auto ${stamp()}`;
     await page.getByText('Personal', { exact: true }).first().click().catch(() => {});
-    await fill(page.locator('main'), /Address|Current Address/i, marker).catch(() => {});
+    await fill(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Address|Current Address/i, marker).catch(() => {});
     const own = await F.updateMain(page);
     F.handOver(3, `own edit "${own}"`);
     expect(own).toMatch(/Success/i);

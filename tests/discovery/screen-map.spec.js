@@ -367,6 +367,8 @@ test.describe('Screen map (discovery, read only)', () => {
     if (TOK.includes('deep')) await deepPass(page, (c) => { current = c; });
     if (TOK.includes('deep2')) await deepPass2(page, (c) => { current = c; });
     if (TOK.includes('deep3')) await deepPass3(page, (c) => { current = c; });
+    if (TOK.includes('dom')) await domPass(page, (c) => { current = c; });
+    if (TOK.includes('dom2')) await domPass2(page, (c) => { current = c; });
 
     // profile menu and its Language sub-menu (read only — no language is chosen)
     await test.step('Profile menu and Language', async () => {
@@ -467,7 +469,7 @@ async function leaves(page) {
       else { const p = el.parentElement?.parentElement; o.near = mask(p ? p.innerText : '').slice(0, 50); }
       out.push(o);
     }
-    const text = mask((scope === document.body ? (document.querySelector('main') || document.body) : scope).innerText).slice(0, 900);
+    const text = mask((scope === document.body ? (document.querySelector(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))') || document.body) : scope).innerText).slice(0, 900);
     const checks = [...scope.querySelectorAll('input[type="checkbox"], [role="checkbox"], [role="switch"], button[role="switch"]')].filter((c) => vis(c) || c.tagName === 'INPUT').slice(0, 40)
       .map((c) => { let p = c.parentElement; for (let i = 0; i < 4 && p && !mask(p.innerText); i++) p = p.parentElement; return { role: c.getAttribute('role') || c.type, state: c.getAttribute('aria-checked') || c.getAttribute('data-state') || String(!!c.checked), context: mask(p ? p.innerText : '').slice(0, 70) }; });
     return { leaves: out, text, checks };
@@ -619,7 +621,7 @@ async function deepPass2(page, setCurrent) {
     await rows.first().locator(PENCIL).first().click(); await settle(page, 2500);
     await record(`${name} — Edit (pencil)`);
     for (let i = 1; i <= 4; i++) {                    // wizard pages: Next only
-      const next = page.locator('[role="dialog"]:visible, main').last().getByRole('button', { name: /^\s*Next\s*$/i }).first();
+      const next = page.locator('[role="dialog"]:visible, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').last().getByRole('button', { name: /^\s*Next\s*$/i }).first();
       if (!(await next.isVisible().catch(() => false)) || await next.isDisabled().catch(() => true)) break;
       await next.click().catch(() => {}); await settle(page, 1500);
       await record(`${name} — Edit, after Next ×${i}`);
@@ -646,6 +648,110 @@ async function deepPass2(page, setCurrent) {
     // the "1 Week" list: its options (closed again unchosen)
     const wk = page.getByText(/^\s*1\s*Week\s*$/i).first();
     if (await wk.isVisible().catch(() => false)) { await wk.click().catch(() => {}); await settle(page, 1000); await record('Shift Calendar — "1 Week" list open'); await page.keyboard.press('Escape').catch(() => {}); }
+  });
+}
+
+/** DOM pass (2-Dec-2026, Sanity failures on 3.7.19): the page layout around the content (is there a <main>?), where the
+ *  "Search by Name" box sits, the Quick Links card, the Job Type list of Add Employee and its labels, a card click.
+ *  Read only: lists are opened and closed, nothing is typed into a form, nothing is saved. Names and e-mails masked. */
+async function domPass(page, setCurrent) {
+  const dp = { url: 'dom pass (layout, Quick Links, Job Type list)', notes: [], views: [] }; MAP.screens.push(dp);
+  const clean = (html) => String(html || '').replace(/<path[^>]*>/g, '').replace(/\s(d|style|viewBox|xmlns|fill|stroke[\w-]*)="[^"]*"/g, '')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').slice(0, 5000);
+  const put = (view, text) => dp.views.push({ view, controls: [], tables: [], headings: [], text });
+  const layout = async () => page.evaluate(() => {
+    const desc = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${el.getAttribute('role') ? `[role=${el.getAttribute('role')}]` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).slice(0, 4).join('.')}` : ''}`;
+    const h = [...document.querySelectorAll('h1, h2, h3, p, span, div')].find((e) => /^(Active Employees|Ex-Employees|Dashboard)$/.test((e.innerText || '').trim()));
+    const chain = []; for (let p = h; p && p !== document.body; p = p.parentElement) chain.push(desc(p));
+    const search = [...document.querySelectorAll('input')].filter((i) => /search/i.test(i.placeholder || '')).map((i) => {
+      const inHeader = !!i.closest('header'); const r = i.getBoundingClientRect();
+      return `placeholder "${i.placeholder}" top ${Math.round(r.top)} left ${Math.round(r.left)} inHeader ${inHeader}`; });
+    return { main: document.querySelectorAll(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').length, roleMain: document.querySelectorAll('[role="main"]').length, header: document.querySelectorAll('header').length,
+      nav: document.querySelectorAll('nav').length, aside: document.querySelectorAll('aside').length, headingChain: chain.join(' < '), search };
+  });
+  await test.step('DOM: layout of three pages', async () => {
+    setCurrent('dom layout');
+    for (const url of ['/app/dashboard', '/app/employeeprofile/activeemployee', '/app/employeeprofile/exemployee']) {
+      try { await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, 4000); put(`layout ${url}`, JSON.stringify(await layout(), null, 1)); }
+      catch (e) { dp.notes.push(`${url}: ${e.message.split('\n')[0]}`); }
+    }
+  });
+  await test.step('DOM: Quick Links card', async () => {
+    setCurrent('dom quick links');
+    try {
+      await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await settle(page, 4000);
+      const t = page.getByText(/^\s*Quick Links\s*$/i).first();
+      put('Quick Links card (4 levels up)', clean(await t.evaluate((el) => { let p = el; for (let i = 0; i < 4 && p.parentElement; i++) p = p.parentElement; return p.outerHTML; })));
+    } catch (e) { dp.notes.push(`quick links: ${e.message.split('\n')[0]}`); }
+  });
+  await test.step('DOM: Add Employee Job Type list and labels', async () => {
+    setCurrent('dom add employee');
+    try {
+      await page.goto('/app/employeeprofile/addemployee', { waitUntil: 'domcontentloaded' }); await settle(page, 5000);
+      put('Add Employee — every label', JSON.stringify(await page.evaluate(() => [...new Set([...document.querySelectorAll('label, p, span')].filter((e) => e.children.length === 0 && e.getBoundingClientRect().width > 0)
+        .map((e) => e.innerText.trim()).filter((t) => t && t.length < 40))]).catch(() => [])));
+      const jt = page.getByText(/^\s*Job Type\s*\*?\s*$/).first().locator('xpath=following::*[@role="combobox" or self::button][1]');
+      await jt.click(); await settle(page, 1200);
+      const pop = page.locator('[data-radix-popper-content-wrapper], [role="listbox"], [role="dialog"]').filter({ visible: true }).last();
+      put('Add Employee — Job Type list open', clean(await pop.evaluate((e) => e.outerHTML)));
+      await page.keyboard.press('Escape').catch(() => {});
+    } catch (e) { dp.notes.push(`add employee: ${e.message.split('\n')[0]}`); }
+  });
+  await test.step('DOM: open an employee from the Active list', async () => {
+    setCurrent('dom open employee');
+    try {
+      await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await settle(page, 4000);
+      const card = page.locator('div').filter({ has: page.locator('svg.lucide-pencil, svg.lucide-qr-code, svg[class*="qr"]') }).filter({ hasText: /Branch/ }).last();
+      put('Active list — first card HTML', clean(await page.evaluate(() => { const b = [...document.querySelectorAll('div')].find((d) => /Department/.test(d.innerText) && /Branch/.test(d.innerText) && d.innerText.length < 250); return b ? b.outerHTML : 'no card'; })));
+      const before = page.url();
+      await card.getByText(/Branch/).first().click().catch(() => {}); await settle(page, 3000);
+      put('Active list — after clicking a card body', `from ${new URL(before).pathname} to ${new URL(page.url()).pathname}`);
+    } catch (e) { dp.notes.push(`open employee: ${e.message.split('\n')[0]}`); }
+  });
+}
+
+/** DOM pass 2: which element holds the page content now that 3.7.19 has no <main>; the Quick Links card; the Add
+ *  Employee form reached through its button (its old address gives 404) and its Job Type list. Read only. */
+async function domPass2(page, setCurrent) {
+  const dp = { url: 'dom pass 2 (content container, Quick Links, Add Employee)', notes: [], views: [] }; MAP.screens.push(dp);
+  const clean = (html) => String(html || '').replace(/<path[^>]*>|<\/path>/g, '').replace(/\s(d|style|viewBox|xmlns|fill|stroke[\w-]*)="[^"]*"/g, '')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').slice(0, 4000);
+  const put = (view, text) => dp.views.push({ view, controls: [], tables: [], headings: [], text });
+  await test.step('DOM 2: content container', async () => {
+    setCurrent('dom2 container');
+    for (const url of ['/app/employeeprofile/activeemployee', '/app/dashboard']) {
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, 4000);
+        put(`children of the app frame on ${url}`, JSON.stringify(await page.evaluate(() => {
+          const desc = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).join('.')}` : ''}`;
+          const walk = (el, depth) => (depth > 3 ? [] : [...el.children].map((c) => ({ el: desc(c).slice(0, 140), navs: c.querySelectorAll('nav').length, text: (c.innerText || '').replace(/\s+/g, ' ').slice(0, 90), kids: c.children.length < 6 ? walk(c, depth + 1) : `${c.children.length} children` })));
+          return walk(document.getElementById('root'), 0);
+        }), null, 1).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').slice(0, 6000));
+      } catch (e) { dp.notes.push(`${url}: ${e.message.split('\n')[0]}`); }
+    }
+  });
+  await test.step('DOM 2: Quick Links card', async () => {
+    setCurrent('dom2 quick links');
+    try {
+      await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await settle(page, 4000);
+      put('Quick Links card', clean(await page.evaluate(() => { const p = [...document.querySelectorAll('p')].find((x) => /^\s*Quick Links\s*$/.test(x.innerText)); const c = p && p.closest('.rounded-xl'); return c ? c.outerHTML : 'not found'; })));
+    } catch (e) { dp.notes.push(`quick links: ${e.message.split('\n')[0]}`); }
+  });
+  await test.step('DOM 2: Add Employee through its button', async () => {
+    setCurrent('dom2 add employee');
+    try {
+      await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await settle(page, 4000);
+      await page.getByRole('button', { name: /Add Employee/i }).first().click(); await settle(page, 1500);
+      const item = page.getByRole('menuitem', { name: /^\s*Add Employee\s*$/i }).first();
+      if (await item.isVisible().catch(() => false)) { put('Add Employee menu', (await page.locator('[role="menu"]').first().innerText().catch(() => '')).replace(/\s+/g, ' ')); await item.click(); await settle(page, 4000); }
+      put('Add Employee address', new URL(page.url()).pathname.replace(/[0-9a-f-]{20,}/g, ':id'));
+      put('Add Employee — every label', JSON.stringify(await page.evaluate(() => [...new Set([...document.querySelectorAll('label, p, span')].filter((e) => e.children.length === 0 && e.getBoundingClientRect().width > 0)
+        .map((e) => e.innerText.trim()).filter((t) => t && t.length < 40))])));
+      const jt = page.getByText(/^\s*Job Type\s*\*?\s*$/).first().locator('xpath=following::*[@role="combobox" or self::button][1]');
+      await jt.click(); await settle(page, 1200);
+      put('Job Type list open', clean(await page.locator('[data-radix-popper-content-wrapper], [role="listbox"], [role="dialog"]').filter({ visible: true }).last().evaluate((e) => e.outerHTML).catch((e) => `not found: ${e.message}`)));
+      await page.keyboard.press('Escape').catch(() => {});
+    } catch (e) { dp.notes.push(`add employee: ${e.message.split('\n')[0]}`); }
   });
 }
 

@@ -82,8 +82,19 @@ async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
+}
+
+/** The name on the first card of this organisation's Active Employees (never a fixed name: every tester has other people). */
+async function someEmployee(page) {
+  const list = new EmployeeListPage(page);
+  await list.open();
+  const card = page.locator('[data-testid="card"]').first();
+  await card.waitFor({ timeout: 30_000 });
+  const name = (await card.locator('p.font-semibold').first().innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+  if (!name) throw new Error('No employee card on the Active Employees list of this organisation');
+  return name;
 }
 
 test.describe('Sanity › Employee', () => {
@@ -101,21 +112,28 @@ test.describe('Sanity › Employee', () => {
   test('SAN-EMP-002 Search by name @sanity @employee @prod-safe', async ({ page }) => {
     expected('Only matching cards.');
     await signIn(page, 'qaAdmin');
+    // a person of this organisation (the first card), searched by the first word of the name
+    const who = await someEmployee(page);
+    const word = who.split(' ')[0];
     const list = new EmployeeListPage(page);
-    await list.open();
-    await list.searchFor('QA Auto');
-    const cards = await page.getByText(/QA Auto/).count();
-    const others = await page.locator('main').innerText();
-    actual(`${cards} card text(s) with "QA Auto" after search.`);
-    expect(cards).toBeGreaterThan(0);
-    expect(others).toMatch(/QA Auto/);
+    await list.searchFor(word);
+    // the list reloads after Enter (a spinner first): wait for cards or "No data found!" before counting
+    await page.locator('[data-testid="card"], tbody tr').first().or(page.getByText(/No data found/i).first()).waitFor({ timeout: 30_000 }).catch(() => {});
+    await pause(page, 1500);
+    const cards = page.locator('[data-testid="card"], tbody tr');
+    const n = await cards.count();
+    const texts = await cards.allInnerTexts();
+    const matching = texts.filter((t) => t.toLowerCase().includes(word.toLowerCase())).length;
+    actual(`Searched "${word}" (from "${who}"): ${n} card(s), ${matching} with "${word}".`);
+    expect(n, 'cards after the search').toBeGreaterThan(0);
+    expect(matching, 'every card matches the search').toBe(n);
   });
 
   test('SAN-EMP-003 Ex-Employees page @sanity @employee @prod-safe', async ({ page }) => {
     expected('List or "No data found!".');
     await signIn(page, 'qaAdmin');
     await openMenu(page, 'Employee Profile', 'Ex-Employee', '/app/employeeprofile/exemployee');
-    const text = await page.locator('main').innerText();
+    const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
     actual(`Ex-Employee page: ${text.replace(/\s+/g, ' ').slice(0, 160)}`);
     expect(text).toMatch(/No data found|Ex-Employee|\d+ to \d+ of \d+/i);
   });
@@ -139,7 +157,7 @@ test.describe('Sanity › Employee', () => {
     await form.save();
     await pause(page, 2500);
     const required = await page.getByText('This field is required').count();
-    actual(`"This field is required" ×${required}; red fields ${await redFields(page.locator('main'))}; still on ${new URL(page.url()).pathname}.`);
+    actual(`"This field is required" ×${required}; red fields ${await redFields(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'))}; still on ${new URL(page.url()).pathname}.`);
     await expect(page).toHaveURL(/addemployee/);
     expect(required).toBeGreaterThan(0);
   });
@@ -198,31 +216,42 @@ test.describe('Sanity › Employee', () => {
     const form = new AddEmployeePage(page);
     await form.open();
     await (await form.dropdown('Job Type')).click();
-    await page.locator('[cmdk-item]').filter({ hasText: /Add New/i }).first().click();
-    const dlg = page.locator('[role=dialog]').last();
+    await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click();
+    // 3.7.19 (Sanity run 2-Dec-2026): the "Add Job Type" window is not a [role=dialog] — it is the innermost block that
+    // holds both its title and its Add button; its fields are found by their placeholders
+    const title = page.getByText(/^\s*Add Job Type\s*$/).filter({ visible: true }).first();
+    const dlg = (await title.count()) ? page.locator('div').filter({ has: title }).filter({ has: page.getByRole('button', { name: /^Add$/ }) }).last() : page.locator('[role=dialog]').last();
     await expect(dlg).toBeVisible();
     const name = `QA Auto JT ${stamp()}`;
-    await dlg.locator('input').first().fill(name);
+    const jobType = dlg.getByPlaceholder(/Enter Job Type/i);
+    await ((await jobType.count()) ? jobType : dlg.locator('input').first()).fill(name);
+    // Description* is a multi-line box and required: Add stays disabled without it
+    for (const box of await dlg.locator('textarea:visible').all()) if (!(await box.inputValue())) await box.fill('QA automation check');
+    // Series Format: Prefix, Format* (the number part), Suffix — Result is read-only
+    const fillIf = async (ph, value) => { const b = dlg.getByPlaceholder(new RegExp(`^${ph}$`, 'i')).first(); if (await b.count() && await b.isEditable().catch(() => false) && !(await b.inputValue())) await b.fill(value); };
+    await fillIf('Prefix', 'QJ'); await fillIf('Format', '001');
     const inputs = dlg.locator('input:visible');
-    for (let i = 1; i < await inputs.count(); i++) if (!(await inputs.nth(i).inputValue())) await inputs.nth(i).fill(i === 1 ? 'QA auto' : 'QJ');
+    for (let i = 1; i < await inputs.count(); i++) if (await inputs.nth(i).isEditable().catch(() => false) && !(await inputs.nth(i).inputValue())) await inputs.nth(i).fill('QJ');
     const mark = await startToasts(page);
-    await dlg.getByRole('button', { name: /^(Add|Save|Create)$/ }).first().click();
+    const add = dlg.getByRole('button', { name: /^(Add|Save|Create)$/ }).first();
+    if (await add.isDisabled().catch(() => false)) throw new Error(`The "Add" button of the Add Job Type window stays disabled after every field was filled (${(await dlg.innerText()).replace(/\s+/g, ' ').slice(0, 160)})`);
+    await add.click();
     const msg = await toastTexts(page, mark, 30_000);
     const selected = await (await form.dropdown('Job Type')).innerText();
     actual(`Modal saved: "${msg || 'none'}"; Job Type now "${selected.trim()}".`);
-    test.info().annotations.push({ type: 'Created data', description: `Job Type ${name} in QA Auto` });
+    test.info().annotations.push({ type: 'Created data', description: `Job Type ${name} in the run's organisation` });
     expect(selected).toContain(name);
   });
 
   test('SAN-EMP-010 Other profile tabs open @sanity @employee @prod-safe', async ({ page }) => {
     expected('Personal, Professional, Shift Preferences, Employee Documents, Dependents, Emergency Contacts, Separation each render.');
     await signIn(page, 'qaAdmin');
-    await openEmployee(page, 'QA Auto');
+    await openEmployee(page, await someEmployee(page));   // any person of this organisation (read only: tabs are only opened)
     const seen = [];
     for (const tab of ['Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation']) {
       await page.getByText(tab, { exact: true }).first().click();
       await pause(page, 1500);
-      seen.push(`${tab}: ${(await page.locator('main label').count())} fields`);
+      seen.push(`${tab}: ${(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) label').count())} fields`);
     }
     actual(seen.join('; '));
     await expect(page.getByText(/Oops|went wrong/i)).toHaveCount(0);

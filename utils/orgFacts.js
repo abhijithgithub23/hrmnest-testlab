@@ -17,7 +17,7 @@ async function employeeCard(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name); await settle(page, 1500);
   const want = plainName(name);
-  const cards = await page.locator('main').locator('div').filter({ hasText: /Branch/ }).evaluateAll((els) => els
+  const cards = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('div').filter({ hasText: /Branch/ }).evaluateAll((els) => els
     .filter((el) => el.querySelectorAll('div').length < 40)            // the card itself, not the whole grid
     .map((el) => el.innerText));
   for (const text of cards) {
@@ -34,7 +34,7 @@ async function employeeCard(page, name) {
 async function weekendDayOf(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name); await settle(page, 1500);
-  const card = page.locator('main').locator('div').filter({ hasText: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }).filter({ hasText: /Branch/ }).last();
+  const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('div').filter({ hasText: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }).filter({ hasText: /Branch/ }).last();
   const pencil = card.locator('svg.lucide-pencil, svg[class*="pen" i]').first();
   if (!(await pencil.count())) return '';
   await (await pencil.evaluateHandle((s) => s.closest('button, a, [class*="cursor"]') || s)).asElement().click();
@@ -123,8 +123,8 @@ const READERS = {
   async projectIdPrefix(page) { const r = (await listRows(page, '/app/timesheets/projects'))[0]; return r ? (String(r[0]).match(/^[A-Za-z]+/) || [''])[0] : ''; },
   async disabledQaEmployee(page) {
     const list = new EmployeeListPage(page); await list.open();
-    await page.locator('main').getByText('Disabled', { exact: true }).first().click(); await settle(page, 2000);
-    const names = (await page.locator('main').innerText()).split('\n').map(clean).filter((l) => /^QA\s/i.test(l));
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Disabled', { exact: true }).first().click(); await settle(page, 2000);
+    const names = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).split('\n').map(clean).filter((l) => /^QA\s/i.test(l));
     return names[0] || '';
   },
 };

@@ -101,7 +101,8 @@ class AddEmployeePage {
   async options(label) {
     await this.page.keyboard.press('Escape');
     await (await this.dropdown(label)).click();
-    const texts = (await this.page.locator('[cmdk-item]').allInnerTexts()).map((t) => t.trim());
+    // only the OPEN list (a closed list's items can stay in the page: 2-Dec-2026, Work Permit read Title's options too)
+    const texts = (await this.page.locator('[cmdk-item]').filter({ visible: true }).allInnerTexts()).map((t) => t.trim());
     await this.page.keyboard.press('Escape');
     return texts;
   }

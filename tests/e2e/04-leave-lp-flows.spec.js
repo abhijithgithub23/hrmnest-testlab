@@ -599,7 +599,7 @@ async function weekendDaysOf(page, name) {
   await list.open();
   await list.searchFor(name);
   await pause(page, 1500);
-  const card = page.locator('main').locator('div').filter({ hasText: new RegExp(esc(name), 'i') }).filter({ hasText: /Branch/ }).last();
+  const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('div').filter({ hasText: new RegExp(esc(name), 'i') }).filter({ hasText: /Branch/ }).last();
   const pencil = card.locator('svg.lucide-pencil, svg[class*="pen" i]').first();
   if (!(await pencil.count())) return { days: [], policies: [], types: [] };
   await (await pencil.evaluateHandle((s) => s.closest('button, a, [class*="cursor"]') || s)).asElement().click();
@@ -623,17 +623,17 @@ async function weekendDaysOf(page, name) {
 /** The month shown on the Leave Calendar, e.g. "December 2026". */
 async function monthHeading(page) {
   const label = page.locator('.rbc-toolbar-label').first();
-  const t = (await label.count()) ? await textOf(label) : await textOf(page.locator('main').first());
+  const t = (await label.count()) ? await textOf(label) : await textOf(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first());
   return (t.match(new RegExp(`(${MONTHS.join('|')}) \\d{4}`)) || [''])[0];
 }
 
 /** The month arrow (named Next/Back when it has a name, else a chevron icon, else the button beside the heading). */
 async function monthArrow(page, dir) {
-  const named = page.locator('main').getByRole('button', { name: dir === 'next' ? /^(Next|›|>|Next month)$/i : /^(Back|Previous|‹|<|Previous month)$/i }).first();
+  const named = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: dir === 'next' ? /^(Next|›|>|Next month)$/i : /^(Back|Previous|‹|<|Previous month)$/i }).first();
   if (await named.count()) return named;
-  const icon = page.locator('main').locator(dir === 'next' ? 'button:has(svg[class*="chevron-right" i]), button:has(svg[class*="arrow-right" i])' : 'button:has(svg[class*="chevron-left" i]), button:has(svg[class*="arrow-left" i])').first();
+  const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator(dir === 'next' ? 'button:has(svg[class*="chevron-right" i]), button:has(svg[class*="arrow-right" i])' : 'button:has(svg[class*="chevron-left" i]), button:has(svg[class*="arrow-left" i])').first();
   if (await icon.count()) return icon;
-  return page.locator('main').getByText(new RegExp(`^\\s*(${MONTHS.join('|')}) \\d{4}\\s*$`)).first().locator(dir === 'next' ? 'xpath=following::button[1]' : 'xpath=preceding::button[1]');
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(new RegExp(`^\\s*(${MONTHS.join('|')}) \\d{4}\\s*$`)).first().locator(dir === 'next' ? 'xpath=following::button[1]' : 'xpath=preceding::button[1]');
 }
 
 /** Moves the Leave Calendar to the month of `date`; true when that month is shown. */
@@ -718,8 +718,8 @@ test.describe('E2E › Organization › Leave Policy › Leave Test Cases v4 flo
         route = 'Upload Document window';
         await modal.locator('input[type=file]').first().setInputFiles(pdf);
         await modal.getByRole('button', { name: /^\s*(Submit|Upload|Save|Done)\s*$/i }).last().click();
-      } else if (await page.locator('main input[type=file]').count()) {
-        await page.locator('main input[type=file]').first().setInputFiles(pdf);
+      } else if (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').count()) {
+        await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').first().setInputFiles(pdf);
         await apply.submit();
       } else route = 'no file control found';
       const t2 = route === 'no file control found' ? '' : await toastTexts(page, mark, 30_000, MSG);

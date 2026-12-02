@@ -63,7 +63,16 @@ route('GET', '/api/bugs/:id', 'bugs.view', ({ res, params }) => {
   const bug = get('SELECT * FROM bugs WHERE id = ? OR ado_id = ?', params.id, params.id);
   if (!bug) throw new HttpError(404, 'Bug not found.');
   const out = withStatus(bug);
-  out.caseDetails = all('SELECT tc.case_id, tc.scenario, tc.module FROM bug_cases bc JOIN test_cases tc ON tc.case_id = bc.case_id WHERE bc.bug_id = ?', bug.id);
+  // the linked test cases in full (tester, 2-Dec-2026: "full details about the test case and bug"), with their last results
+  out.caseDetails = all(`SELECT tc.case_id, tc.module, tc.feature, tc.scenario, tc.preconditions, tc.steps, tc.expected, tc.priority, tc.test_type,
+    tc.state, tc.run_mode, tc.manual_reason, tc.automation_ref FROM bug_cases bc JOIN test_cases tc ON tc.case_id = bc.case_id WHERE bc.bug_id = ?`, bug.id);
+  for (const c of out.caseDetails) {
+    c.lastResults = all(`SELECT e.status, e.environment, e.created_at, b.build_number FROM executions e LEFT JOIN builds b ON b.id = e.build_id
+      WHERE e.case_id = ? ORDER BY e.id DESC LIMIT 5`, c.case_id);
+  }
+  // the failure the bug came from (Failed cases › Create bug): what the run did, step by step, and where it stopped
+  out.failure = get(`SELECT id, case_id, environment, build, run_id, actual, expected, failure_type, steps, browser, run_logins, occurrences, last_seen_at
+    FROM failure_reviews WHERE bug_id = ? ORDER BY datetime(last_seen_at) DESC, id DESC LIMIT 1`, bug.id) || null;
   out.retests = all(`SELECT r.*, b.build_number, u.name AS tester FROM retests r LEFT JOIN builds b ON b.id = r.build_id LEFT JOIN users u ON u.id = r.tester_id
                      WHERE r.bug_id = ? ORDER BY r.id DESC`, bug.id);
   for (const r of out.retests) r.attachments = all("SELECT id, original_name FROM attachments WHERE owner_type = 'retest' AND owner_id = ?", r.id);

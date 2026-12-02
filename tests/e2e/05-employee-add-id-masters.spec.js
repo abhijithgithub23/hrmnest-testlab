@@ -26,7 +26,7 @@ test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser,
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
@@ -64,7 +64,7 @@ async function addNew(page, form, label) {
   const box = await field.boundingBox();
   const n = await link.count(); let best = null; let bestD = Infinity;
   for (let i = 0; i < n; i++) { const b = await link.nth(i).boundingBox(); if (b && box && b.y <= box.y && box.y - b.y < bestD) { bestD = box.y - b.y; best = link.nth(i); } }
-  if (best) await best.click(); else { await field.click(); await page.locator('[cmdk-item]').filter({ hasText: /Add New/i }).first().click(); }
+  if (best) await best.click(); else { await field.click(); await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click(); }
   const dlg = page.locator('[role=dialog]').last(); await dlg.waitFor({ timeout: 20_000 });
   return dlg;
 }
@@ -175,7 +175,7 @@ test.describe('E2E › Employee Profile › Add Employee: Auto-ID and inline mas
     const held = new Set();
     const grab = async () => { for (const l of (await mainText(page)).split('\n')) if (/^[A-Z0-9]{3,}$/.test(l.trim())) held.add(l.trim()); };
     await grab();
-    for (const tab of ['Notice Period', 'Disabled']) { await page.locator('main').getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); await grab(); }
+    for (const tab of ['Notice Period', 'Disabled']) { await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); await grab(); }
     // 1. Choose the Job Type  2. Compare proposal with issued IDs
     const form = await openAdd(page);
     const id = await proposalFor(page, form, jobType);

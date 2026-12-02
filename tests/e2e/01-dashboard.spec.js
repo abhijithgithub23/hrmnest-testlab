@@ -63,7 +63,7 @@ const toUserView = (page) => page.getByRole('button', { name: /Switch to User Vi
 
 /** Help text of the page ⓘ (tooltip on hover). */
 async function helpText(page) {
-  await page.locator('main svg.lucide-info, main [aria-label*="info" i]').first().hover().catch(() => {});
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').first().hover().catch(() => {});
   await page.waitForTimeout(800);
   return (await page.locator('[role=tooltip]').first().innerText().catch(() => '')).trim();
 }
@@ -182,7 +182,7 @@ test.describe('E2E › Dashboard', () => {
   test('E2E-DSH-004 No attendance / Notification / Document widget @e2e @dashboard @prod-safe', async ({ page }) => {
     expected('No attendance widget (checked in, absent, late) in either view (DSH-BR-009); Notification and Document widgets not shown (record, OI-036).');
     const read = async () => {
-      const cards = page.locator('main').getByText(/Checked In|Absent|Late|Attendance|Notification|Document/i);
+      const cards = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/Checked In|Absent|Late|Attendance|Notification|Document/i);
       return (await cards.allInnerTexts()).map((s) => s.trim()).filter((s) => s.length < 40);
     };
     // 1. Admin: both views
@@ -369,7 +369,7 @@ test.describe('E2E › Dashboard', () => {
     await page.getByPlaceholder('Enter Quick Links').fill('not a url qa auto');
     // 3. Save icon
     const mark = await startToasts(page);
-    await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::button[1]').click();
+    await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::*[self::button or (self::div and contains(@class, "cursor-pointer"))][1]').click();
     const msg = await toastTexts(page, mark, 10_000);
     await pause(page, 2000);
     const after = await widget(page, /Quick Links/i);
@@ -391,7 +391,7 @@ test.describe('E2E › Dashboard', () => {
     expected('Record behaviour (OI-035); intended: blank entries not saved; count unchanged.');
     await signIn(page, 'admin');
     const q = (await widget(page, /Quick Links/i)).number;
-    const save = () => page.getByPlaceholder('Enter Quick Links').locator('xpath=following::button[1]').click();
+    const save = () => page.getByPlaceholder('Enter Quick Links').locator('xpath=following::*[self::button or (self::div and contains(@class, "cursor-pointer"))][1]').click();
     const results = [];
     for (const [label, n, l] of [['both empty', '', ''], ['name only', `QA Auto NoLink ${stamp()}`, ''], ['link only', '', 'https://example.com/qa-auto']]) {
       // 1–3. Fill as listed, save
@@ -576,7 +576,7 @@ test.describe('E2E › Dashboard', () => {
     const name = `QA Auto Link ${stamp()}`;
     await page.getByPlaceholder('Enter Name').fill(name);
     await page.getByPlaceholder('Enter Quick Links').fill('https://example.com/qa-auto');
-    await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::button[1]').click();
+    await page.getByPlaceholder('Enter Quick Links').locator('xpath=following::*[self::button or (self::div and contains(@class, "cursor-pointer"))][1]').click();
     await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `Quick link ${name} for the E2E_NO_LINKS user` });
     d = await openWidget(page, /Quick Links/i);
@@ -644,7 +644,7 @@ async function setDateOfBirth(page, name, value) {
   const { pickDate } = require('../../utils/datePicker');
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 4000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
   for (const tab of ['Basic', 'Personal']) {
@@ -660,7 +660,7 @@ async function setDateOfBirth(page, name, value) {
     ? new Date(oy || 1995, today.getMonth(), today.getDate())
     : (() => { const [d, m, y] = value.match(/(\d{2})\/(\d{2})\/(\d{4})/).slice(1).map(Number); return new Date(y, m - 1, d); })();
   await pickDate(page, opener, target);
-  const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
   test.info().annotations.push({ type: 'Created data', description: `Date of birth of ${name}: ${original || `${od}/${om}/${oy}`} → ${target.toDateString()} ("${msg || 'none'}")` });
   return original;
 }

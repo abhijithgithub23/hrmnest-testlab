@@ -38,18 +38,18 @@ test.describe('E2E › Organization › Workflows (part 2)', () => {
     const login = new LoginPage(page); await login.open(); await login.login(user, pass);
     await pause(page, 8000);
     // 1. Complete Profile with "Add New" masters (weekend policy inline) — fields recorded as found
-    const profile = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const profile = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const onProfile = /Complete (your )?Profile/i.test(profile);
     const weekendName = `QA Auto WF Weekend ${s}`;
     if (onProfile) {
       await page.getByText('Weekend Holidays').first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-      await page.locator('[cmdk-item], [role=option]').filter({ hasText: /Add New/i }).first().click().catch(() => {});
+      await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click().catch(() => {});
       const d = dialog(page);
       if (await d.isVisible().catch(() => false)) {
         await fill(d, /Name/i, weekendName); await choose(d, /^Type/i, 'All'); await choose(d, /^Day/i, 'Sunday');
         await clickAndRead(d, /^(Add|Save)$/i);
       }
-      await clickAndRead(page.locator('main'), /^(Save|Submit|Update|Continue)$/i).catch(() => '');
+      await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Save|Submit|Update|Continue)$/i).catch(() => '');
     }
     // 2. masters and policies
     const made = {};

@@ -200,7 +200,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(A);
         await page.getByText(A).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(p.name);
-        await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+        await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${p.name}" ticked on ${A} (QA Auto) — remove when done.`);
       },
       check: async () => { await signIn(page, 'qaAdmin'); const r = await statusRow(page, day, A); return r && !/updating|checked.?in/i.test(r) ? r : null; },
@@ -381,7 +381,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp);
         await page.getByText(emp).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(p.name);
-        await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+        await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${p.name}" ticked on ${emp} (QA Auto) — remove when done.`);
       },
       check: async () => { await signIn(page, 'qaAdmin'); const r = await statusRow(page, day, emp); return r && !/updating|checked.?in/i.test(r) ? r : null; },
@@ -470,7 +470,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
       const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp);
       await page.getByText(emp).first().click(); await pause(page, 3000);
       await new WeekendHolidaysField(page).tick(p.name);
-      await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+      await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
       await wk.open();
     }
     const r = rowLoc(page, p.name);

@@ -151,7 +151,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 

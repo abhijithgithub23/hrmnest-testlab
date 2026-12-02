@@ -212,7 +212,15 @@ TL.openBug = async (id, onChange, { synced = false } = {}) => {
       ${rep ? '' : `<section><h3>Steps to reproduce</h3><div class="pre">${esc(b.repro_steps) || '<span class="muted">—</span>'}</div></section>`}
       ${b.source === 'auto' || (b.evidence || []).length ? `<section><h3>Evidence (${(b.evidence || []).length})</h3>${evidenceHtml(b.evidence) || '<p class="evidence-missing">No screenshot or recording saved with this bug.</p>'}</section>` : ''}
       <section><div class="row"><h3 style="margin:0">Related test cases</h3><span class="spacer"></span>${can('bugs.import') ? '<button class="btn btn-sm" id="linkCase">+ Link case</button>' : ''}</div>
-        ${b.caseDetails.map((c) => `<div class="row" style="margin-top:6px"><span class="cid">${esc(c.case_id)}</span><span>${esc(c.scenario)}</span></div>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
+        ${b.caseDetails.map((c, i) => `<details ${i === 0 ? 'open' : ''} style="margin-top:8px"><summary><span class="cid">${esc(c.case_id)}</span> ${esc(c.scenario)}
+          <small class="muted">${esc(c.module || '')}${c.run_mode === 'manual' ? ' · by hand' : ' · automatic'}</small></summary><div style="margin-top:6px">${caseDetailsHtml(c)}</div></details>`).join('') || '<p class="muted">No linked case yet — press Retest and Test Lab creates one from this bug (or link an existing case).</p>'}</section>
+      ${b.failure ? `<section><h3>The failure this bug came from</h3>
+        <div class="plain-box"><div><b>What went wrong</b>${esc(plainFailure(b.failure.actual) || b.failure.actual || '—')}</div>
+          <div><b>What this kind of failure means</b>${esc(failureHelp(b.failure.failure_type).what)}</div>
+          <div><b>Where</b>${esc(b.failure.case_id)} on ${esc(String(b.failure.environment || '').toUpperCase())} ${esc(b.failure.build || '')}${b.failure.browser ? ` · ${esc(b.failure.browser)}` : ''} · failed ${b.failure.occurrences}× (last ${esc(fmtDate(b.failure.last_seen_at))})${b.failure.run_id ? ` · run <span class="mono">${esc(b.failure.run_id)}</span>` : ''}</div>
+          ${b.failure.run_logins ? `<div><b>Ran as</b>${loginTags(b.failure.run_logins)}</div>` : ''}</div>
+        <div class="exp-act" style="margin-top:10px"><div><h4>Expected</h4><div class="pre">${esc(b.failure.expected || '—')}</div></div><div class="act"><h4>Actual</h4><div class="pre">${esc(b.failure.actual || '—')}</div></div></div>
+        <h4 style="margin:10px 0 4px">What the run did</h4>${runStepsHtml(b.failure.steps)}</section>` : ''}
       <section><h3>Retest history (${b.retests.length}) — never overwritten</h3><div class="history">${b.retests.map((r, i) => `
         <div class="h"><div class="row">${badge(r.result === 'Unable to Test' ? 'Unable to Test' : r.result)}<b>${esc(r.environment || '')} ${esc(r.build_number || '')}</b><span class="spacer"></span><small class="muted">${fmtDate(r.created_at)}</small></div>
           <small class="muted">${esc(r.tester || (r.result === 'Verified' && String(r.ado_update || '').includes('verified in ADO') ? 'Verified in ADO' : ''))} · cases ${esc(r.case_id || '—')} · ADO rev ${r.ado_rev_at_retest}</small>

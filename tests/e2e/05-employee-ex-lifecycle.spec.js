@@ -35,19 +35,19 @@ test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser,
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
   await pause(page, 2500);
-  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
+  if (tab) { await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 }
 async function openEx(page) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await pause(page, 4000); }
 async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 async function onTab(page, name, tab = 'Active') { await openList(page, tab === 'Active' ? null : tab); await search(page, name); return (await mainText(page)).includes(name); }
 async function onEx(page, name) { await openEx(page); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 2500); return (await mainText(page)).includes(name); }
-function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
+function cardOf(page, name) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 
 async function openSeparation(page, name, tab = null) {
@@ -55,7 +55,7 @@ async function openSeparation(page, name, tab = null) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await pause(page, 3000);
-  await page.locator('main').getByText('Separation', { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).first().click();
   await pause(page, 1500);
 }
 async function submitSeparation(page) {
@@ -77,7 +77,7 @@ async function terminate(page, name, date, { tab = null, notes = 'QA Auto Leavin
 async function setStatus(page, name, option, notes, tab = null) {
   await openSeparation(page, name, tab);
   await page.getByText(option, { exact: true }).first().click();
-  const n = page.locator('main textarea').first(); if (await n.isVisible().catch(() => false)) await n.fill(notes);
+  const n = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').first(); if (await n.isVisible().catch(() => false)) await n.fill(notes);
   return submitSeparation(page);
 }
 
@@ -124,7 +124,7 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     await openEx(page);
     const url = page.url();
     // 2. Hover ⓘ
-    const title = page.locator('main').getByText(/^Ex-Employees?$/).first();
+    const title = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^Ex-Employees?$/).first();
     await title.locator('xpath=following-sibling::*[1]').hover().catch(() => {});
     const tip = await page.getByText(/View records of employees who have exited the organization/i).first().isVisible({ timeout: 8000 }).catch(() => false);
     // 3. Read a card  (4. empty state when the organisation has none)
@@ -143,12 +143,12 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     const name = envVal('E2E_EX_EMPLOYEE');
     await openEx(page);
     // 1. Click the card (the named ex-employee, else the first card)
-    const card = name ? page.locator('main').getByText(name, { exact: true }).first() : page.locator('main').getByText(/Separation Date/).first();
+    const card = name ? page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first() : page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/Separation Date/).first();
     test.skip(!(await card.isVisible({ timeout: 10_000 }).catch(() => false)), 'Test data: no ex-employee in the organisation.');
     await card.click(); await pause(page, 5000);
-    const editable = await page.locator('main input:not([disabled]):not([readonly]), main textarea:not([disabled])').count();
+    const editable = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:not([disabled]):not([readonly]), :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea:not([disabled])').count();
     // 2. Open Separation tab
-    await page.locator('main').getByText('Separation', { exact: true }).first().click().catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).first().click().catch(() => {});
     await pause(page, 1500);
     const activate = page.getByText('Activate Employee', { exact: true }).first();
     const shown = await activate.isVisible().catch(() => false);
@@ -206,10 +206,10 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     const status = new LeaveStatusPage(page); await status.open();
     await status.switchToAdmin.click().catch(() => {});
     await status.search.fill(name).catch(() => {}); await status.search.press('Enter').catch(() => {}); await pause(page, 3000);
-    statusText = (await page.locator('main tbody').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    statusText = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody').innerText().catch(() => '')).replace(/\s+/g, ' ');
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000);
-    balance = (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    balance = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Terminate "${term}"; leave after exit: "${refused}"; on Ex-Employees after midnight: ${result}; Leave Status rows: ${statusText.slice(0, 400) || 'none'}; Leave Balance: ${balance || 'not shown'}.`);
     expect(result).toBeTruthy();
     expect(refused).not.toMatch(/Success/i);
@@ -224,8 +224,8 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     // 1. Look for Search, filter icon and table toggle; use each present
     const box = page.getByPlaceholder(/Search/i).first();
     const hasSearch = await box.isVisible().catch(() => false);
-    const hasFilter = await page.locator('main').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first().isVisible().catch(() => false);
-    const toggle = page.locator('main').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i]').first();
+    const hasFilter = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first().isVisible().catch(() => false);
+    const toggle = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i]').first();
     const hasToggle = await toggle.isVisible().catch(() => false);
     let searchWorks = null; let tableWorks = null;
     if (hasSearch) {
@@ -235,7 +235,7 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
       await box.fill(first); await box.press('Enter'); await pause(page, 2500);
       searchWorks = none && (!first || (await mainText(page)).includes(first));
     }
-    if (hasToggle) { await toggle.click(); await pause(page, 2500); tableWorks = (await page.locator('main thead').count()) > 0; }
+    if (hasToggle) { await toggle.click(); await pause(page, 2500); tableWorks = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead').count()) > 0; }
     actual(`Search ${hasSearch ? `present (works: ${searchWorks})` : 'absent'}; filter ${hasFilter ? 'present' : 'absent'}; table toggle ${hasToggle ? `present (table shown: ${tableWorks})` : 'absent'} (OI-462 record).`);
     if (hasSearch) expect(searchWorks).toBe(true);
     if (hasToggle) expect(tableWorks).toBe(true);

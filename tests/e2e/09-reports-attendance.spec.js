@@ -29,7 +29,7 @@ const CARDS = ['Daily Attendance', 'Monthly Attendance', 'Attendance Summary'];
 
 // ---------------- helpers for this file ----------------
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 async function rowsAsObjects(scope) {
   const headers = await scope.locator('thead th, [role=columnheader]').evaluateAll((h) => h.map((x) => x.innerText.trim()).filter(Boolean));
   const cells = await scope.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
@@ -66,7 +66,7 @@ async function statusRows(page, from, to, name = NAME()) {
   await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
   const all = [];
   for (let guard = 0; guard < 10; guard++) {
-    all.push(...await rowsAsObjects(page.locator('main')));
+    all.push(...await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')));
     const next = page.getByRole('button', { name: /next/i }).last();
     if (!(await next.isEnabled().catch(() => false))) break;
     await next.click(); await page.waitForTimeout(1500);
@@ -278,7 +278,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), day); await pickDate(page, pickers.nth(1), day);
     await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
-    const worked = (await rowsAsObjects(page.locator('main'))).filter((r) => toMin(col(r, /Hours/i)) > 0 || /\d{1,2}:\d{2}/.test(col(r, /Check.?in/i) || '')).length;
+    const worked = (await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'))).filter((r) => toMin(col(r, /Hours/i)) > 0 || /\d{1,2}:\d{2}/.test(col(r, /Check.?in/i) || '')).length;
     // 3. A day without data (a future day)
     await open(page, null);
     await pickDate(page, rep.dailyDatePicker, addDays(new Date(), 20)).catch(() => {});

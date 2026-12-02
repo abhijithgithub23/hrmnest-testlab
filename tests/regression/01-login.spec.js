@@ -76,7 +76,7 @@ test.describe('Regression › Login / Session', () => {
       const mark = await startToasts(page);
       await signUp.submit();
       const msg = await toastTexts(page, mark, 8000);
-      const inline = (await page.locator('form, main, body').first().innerText()).match(/[^\n]*(company|name)[^\n]*(required|must|invalid|between|allowed)[^\n]*/i);
+      const inline = (await page.locator('form, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))), body').first().innerText()).match(/[^\n]*(company|name)[^\n]*(required|must|invalid|between|allowed)[^\n]*/i);
       const created = /Account Created Successfully/i.test(msg);
       results.push({ label, created, message: msg || (inline ? inline[0].trim() : '') });
     }
@@ -172,8 +172,8 @@ test.describe('Regression › Login / Session', () => {
       { name: 'Shift Calendar week', go: async () => { await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await pause(page, 4000); await page.getByRole('button', { name: /next|›|>/i }).first().click().catch(() => {}); } },
       { name: 'Edit Employee', go: async () => {
         await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
-        await waitOrGiveUp(page.locator('main').getByText(/\S+ \S+/).nth(5), 60_000);
-        await page.locator('main [class*="card" i], main tbody tr').first().click().catch(() => {});
+        await waitOrGiveUp(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/\S+ \S+/).nth(5), 60_000);
+        await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [class*="card" i], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').first().click().catch(() => {});
         await pause(page, 3000);
         await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
       } },
@@ -182,11 +182,11 @@ test.describe('Regression › Login / Session', () => {
       await s.go();
       await pause(page, 4000);
       const before = page.url();
-      const heading = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 60);
+      const heading = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 60);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await pause(page, 8000);
       const loggedOut = await new LoginPage(page).usernameInput.isVisible().catch(() => false);
-      const text = (await page.locator('main').innerText().catch(() => '')).trim();
+      const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).trim();
       results.push({ name: s.name, sameRoute: page.url() === before, loggedOut, blank: text.length < 20, before, after: page.url(), heading });
     }
     actual(results.map((r) => `${r.name}: ${r.loggedOut ? 'LOGGED OUT' : 'signed in'}, route ${r.sameRoute ? 'same' : `CHANGED (${r.before} → ${r.after})`}, page ${r.blank ? 'BLANK' : 'shown'}`).join('; '));

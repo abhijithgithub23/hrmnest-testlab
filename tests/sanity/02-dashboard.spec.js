@@ -12,6 +12,35 @@ async function widgetNumber(page, title) {
   return { text: txt.replace(/\s+/g, ' ').trim(), number: Number((txt.replace(title, '').match(/\d+(\.\d+)?/) || [NaN])[0]) };
 }
 
+/**
+ * The Quick Links card: its count ("3 Links Added") and the list of links behind its ↗ icon. On 3.7.19 the card shows
+ * only the count, not the link names (Sanity run 2-Dec-2026), so a saved link is proven by the list or by the count.
+ */
+async function quickLinks(page) {
+  const title = page.getByText(/^\s*Quick Links\s*$/).first();
+  await title.waitFor({ timeout: 30_000 });
+  await pause(page, 2500);   // the count arrives a moment after the card (it read 0 before the data came)
+  const count = (await widgetNumber(page, /Quick Links/i)).number;
+  const before = page.url();
+  let list = '';
+  const open = title.locator('xpath=ancestor::div[1]').locator('div.cursor-pointer, button').first();
+  if (await open.isVisible().catch(() => false)) {
+    await open.click().catch(() => {}); await pause(page, 2500);
+    const dlg = page.locator('[role="dialog"]').filter({ visible: true }).last();
+    list = (await dlg.count().catch(() => 0)) ? await dlg.innerText().catch(() => '') : page.url() !== before ? await page.locator('body').innerText().catch(() => '') : '';
+    if (page.url() !== before) await page.goto(before, { waitUntil: 'domcontentloaded' }); else await page.keyboard.press('Escape').catch(() => {});
+    await pause(page, 1500);
+  }
+  return { count, list: list.replace(/\s+/g, ' ') };
+}
+/** Types a Quick Link into the card and presses its save icon (a clickable picture on 3.7.19, a button before). */
+async function addQuickLink(page, name, url) {
+  const box = page.getByText(/^\s*Quick Links\s*$/).first().locator('xpath=ancestor::div[2]');
+  await box.getByPlaceholder(/Enter Name/i).or(box.locator('input').nth(0)).first().fill(name);
+  await box.getByPlaceholder(/Enter Quick Links/i).or(box.locator('input').nth(1)).first().fill(url);
+  await box.locator('button, div.cursor-pointer:has(svg)').last().click();
+}
+
 test.describe('Sanity › Dashboard', () => {
 
   test('SAN-DASH-001 User-view widgets render @sanity @dashboard @prod-safe', async ({ page }) => {
@@ -60,30 +89,36 @@ test.describe('Sanity › Dashboard', () => {
     expected('"QA Auto Link" listed under Quick Links after reload.');
     await signIn(page, 'employee');
     const name = `QA Auto Link ${stamp()}`;
-    const box = page.getByText(/Quick Links/i).first().locator('xpath=ancestor::div[3]');
-    await box.locator('input').nth(0).fill(name);
-    await box.locator('input').nth(1).fill('https://example.com');
-    await box.locator('button').last().click();
-    await pause(page, 3000);
+    const start = await quickLinks(page);
+    const mark = await startToasts(page);
+    await addQuickLink(page, name, 'https://example.com');
+    const msg = await toastTexts(page, mark);
+    await pause(page, 2000);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.getByText(name).first()).toBeVisible({ timeout: 60_000 });
-    actual(`"${name}" still listed after reload.`);
+    const end = await quickLinks(page);
+    const listed = end.list.includes(name);
+    actual(`Message "${msg || 'none'}"; links ${start.count} → ${end.count} after reload; "${name}" in the Quick Links list: ${end.list ? (listed ? 'yes' : 'no') : 'list not readable'}.`);
     test.info().annotations.push({ type: 'Created data', description: `Quick Link ${name} on the Employee dashboard` });
+    if (end.list) expect(listed, `"${name}" in the Quick Links list after reload`).toBe(true);
+    else expect(end.count, 'one more Quick Link after reload').toBe(start.count + 1);
   });
 
   test('SAN-DASH-006 Invalid Quick Link URL refused @sanity @dashboard @negative', async ({ page }) => {
     expected('"not a url" refused with a message (rule not documented; recorded).');
     await signIn(page, 'employee');
-    const box = page.getByText(/Quick Links/i).first().locator('xpath=ancestor::div[3]');
+    const name = `QA Auto Bad ${stamp()}`;
+    const start = await quickLinks(page);
     const mark = await startToasts(page);
-    await box.locator('input').nth(0).fill('QA Auto Bad');
-    await box.locator('input').nth(1).fill('not a url');
-    await box.locator('button').last().click();
+    await addQuickLink(page, name, 'not a url');
     const msg = await toastTexts(page, mark);
+    await pause(page, 2000);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const saved = await page.getByText('QA Auto Bad').count();
-    actual(`Message "${msg || 'none'}"; saved after reload: ${saved ? 'YES' : 'no'}.`);
-    expect(saved, 'invalid link not saved').toBe(0);
+    const end = await quickLinks(page);
+    // saved = in the list (when it can be read) or one more in the count (2-Dec-2026: the count went up although the
+    // card no longer shows names — the earlier check looked for the name on the card and passed wrongly)
+    const saved = end.list ? end.list.includes(name) : end.count > start.count;
+    actual(`Message "${msg || 'none'}"; links ${start.count} → ${end.count} after reload; saved: ${saved ? 'YES' : 'no'}.`);
+    expect(saved, 'invalid link not saved').toBe(false);
   });
 
   test('SAN-DASH-007 Employees Directory columns @sanity @dashboard @prod-safe', async ({ page }) => {

@@ -17,6 +17,7 @@ class SignUpPage {
     this.firstName = page.getByPlaceholder('First Name');
     this.lastName = page.getByPlaceholder('Last Name');
     this.email = page.locator('input[type="email"], input[placeholder="Email"], input[aria-label="Email"]').first();
+    this.visibleEmail = page.locator('input[type="email"]:visible, input[placeholder="Email"]:visible, input[aria-label="Email"]:visible').first();
     this.signUpButton = page.getByRole('button', { name: 'Sign Up' });
   }
 
@@ -34,7 +35,7 @@ class SignUpPage {
     await this.companyDomain.fill(domain);
     await this.firstName.fill(first);
     await this.lastName.fill(last);
-    await this.email.fill(email);
+    await this.visibleEmail.fill(email);
   }
 
   async submit() {

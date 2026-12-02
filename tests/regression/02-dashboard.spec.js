@@ -176,7 +176,7 @@ test.describe('Regression › Dashboard', () => {
     await list.open();
     await page.getByText('Disabled', { exact: true }).first().click();
     await pause(page, 3000);
-    const disabled = (await page.locator('main').innerText()).match(/QA Auto[^\n]*/);
+    const disabled = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/QA Auto[^\n]*/);
     test.skip(!disabled, 'Test data: no disabled QA Auto employee in the QA organisation.');
     const name = disabled[0].trim();
     // Dashboard › Employees Directory

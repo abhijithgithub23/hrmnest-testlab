@@ -16,7 +16,7 @@ const { pause } = require('../../utils/settle');   // waits for the app, not the
 
 // ---------------- helpers for this file ----------------
 
-const bodyText = async (page) => (await page.locator('main').innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+const bodyText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 const usOnly3 = (what) => test.skip(envKey !== 'us3', `US3 only: ${what}`);
 const maskMail = (m) => String(m || '').replace(/^(.).*(@.*)$/, '$1***$2');
 const url = (item) => `/app/billing/${item.toLowerCase().replace(/\s+/g, '')}`;
@@ -109,7 +109,7 @@ test.describe('E2E › Billing', () => {
     // 1. Overview  2. Each row; ⓘ
     await openBilling(page, 'Overview');
     const o = await overview(page);
-    const info = await page.locator('main svg.lucide-info, main [aria-label*="info" i]').count();
+    const info = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').count();
     const buttons = { plan: await page.getByRole('button', { name: /Change Plan/i }).count(), mail: await page.getByRole('button', { name: /Change Email/i }).count() };
     actual(`${o.text.replace(/[\w.+-]+@[\w.-]+/g, (m) => maskMail(m)).slice(0, 400)}; ⓘ ${info}; Change Plan ${buttons.plan}; Change Email ${buttons.mail}.`);
     for (const label of ['Overview', 'Staff currently in contract:', 'Licenses:', 'Subscription Effective Date', 'Status', 'Billing Cycle', 'Next Renewal Date', 'Next Invoice Amount', 'Preferred Payment Method', 'Billing Email']) expect(o.text).toContain(label);
@@ -153,7 +153,7 @@ test.describe('E2E › Billing', () => {
       await form.firstName.fill('QA Auto');
       await form.lastName.fill(last);
       await form.workEmail.fill(inbox.address);
-      for (const combo of await page.locator('main [role=combobox], main button:has-text("Select")').all()) {
+      for (const combo of await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=combobox], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) button:has-text("Select")').all()) {
         await combo.click().catch(() => {});
         await page.locator('[cmdk-item], [role=option]').filter({ hasNotText: /Add New/i }).first().click().catch(() => {});
         await page.keyboard.press('Escape').catch(() => {});
@@ -378,7 +378,7 @@ test.describe('E2E › Billing', () => {
     const add = await page.getByRole('button', { name: /Add Payment Method/i }).isVisible().catch(() => false);
     const sw = await page.getByText(/Switch to Card Payment/i).first().isVisible().catch(() => false);
     const rows = await page.getByText(/Set as default|•{2,}|\*{4}\s?\d{4}/i).count();
-    const info = await page.locator('main svg.lucide-info, main [aria-label*="info" i]').count();
+    const info = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').count();
     // 3. Compare with Overview
     await page.goto(url('Overview'), { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const method = (await overview(page)).method;

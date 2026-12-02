@@ -148,7 +148,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 
@@ -243,8 +243,8 @@ async function bars(page) {
 
 /** Ticks / unticks a checkbox in the left panel by its label. */
 async function setBox(page, label, on) {
-  const box = page.locator('main').getByRole('checkbox', { name: new RegExp(`^\\s*${label}\\s*$`, 'i') }).first()
-    .or(page.locator('main label').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, 'i') }).locator('xpath=preceding-sibling::*[1] | descendant::*[@role="checkbox"]').first());
+  const box = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('checkbox', { name: new RegExp(`^\\s*${label}\\s*$`, 'i') }).first()
+    .or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) label').filter({ hasText: new RegExp(`^\\s*${label}\\s*$`, 'i') }).locator('xpath=preceding-sibling::*[1] | descendant::*[@role="checkbox"]').first());
   const checked = (await box.getAttribute('aria-checked').catch(() => null)) === 'true' || (await box.getAttribute('data-state').catch(() => null)) === 'checked' || await box.isChecked().catch(() => false);
   if (checked !== on) { await box.click(); await pause(page, 1500); }
   return checked;
@@ -263,7 +263,7 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     const t = await mainText(page);
     const ticks = {};
     for (const l of ['Approved', 'Rejected', 'Pending', 'Cancelled']) {
-      const box = page.locator('main').getByRole('checkbox', { name: new RegExp(`^\\s*${l}\\s*$`) }).first();
+      const box = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('checkbox', { name: new RegExp(`^\\s*${l}\\s*$`) }).first();
       ticks[l] = (await box.getAttribute('aria-checked').catch(() => null)) === 'true' || (await box.getAttribute('data-state').catch(() => null)) === 'checked' || await box.isChecked().catch(() => false);
     }
     const days = await page.locator('.rbc-header').allInnerTexts();
@@ -276,7 +276,7 @@ test.describe('E2E › Leave › Leave Calendar', () => {
     await page.getByRole('button', { name: /^(Back|Previous|‹|<)$/ }).first().click(); await pause(page, 1500);
     const dec = await heading(page);
     // 5. Calendar icon → current month
-    await page.getByRole('button', { name: /today|calendar/i }).first().click().catch(() => page.locator('main button:has(svg)').first().click());
+    await page.getByRole('button', { name: /today|calendar/i }).first().click().catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) button:has(svg)').first().click());
     await pause(page, 1500);
     const back = await heading(page);
     const own = new Set((await bars(page)).map((b) => b.t));

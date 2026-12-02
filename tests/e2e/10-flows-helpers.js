@@ -96,7 +96,7 @@ async function visit(page, route) {
 
 /** Text of the main area. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 /** Opens the bell; returns the item texts and closes it again (nothing marked read). */
@@ -293,7 +293,7 @@ async function employeeNames(page, search, tab = null) {
   await list.open();
   if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2500); }
   await list.searchFor(search);
-  const text = await page.locator('main').innerText();
+  const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
   return [...new Set(text.split('\n').map((l) => l.trim()).filter((l) => l.toLowerCase().includes(search.toLowerCase())))];
 }
 
@@ -302,14 +302,14 @@ async function openEmployee(page, name, tab = null) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click({ timeout: 5000 }).catch(() => {});
   if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 1500); }
 }
 
 /** Update / Save on the current page; returns the toast text. */
-async function updateMain(page) { return clickAndRead(page.locator('main'), /^(Update|Save)$/i); }
+async function updateMain(page) { return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i); }
 
 /** Opens a list page and returns the "No Of Employees" (or similar count) of the row with `name`. */
 async function rowCount(page, name, header = /No\.? ?Of Employees|Employees|Count/i) {
@@ -346,7 +346,7 @@ async function addOnList(page, { group, item, url, button = /^\s*(\+\s*)?(Add|Cr
   await openMenu(page, group, item, url);
   await page.getByRole('button', { name: button }).first().click();
   await pause(page, 1500);
-  const d = dialog(page).or(page.locator('main')).first();
+  const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
   const { fill: fillField, choose } = require('../../utils/sanity');
   for (const [label, value] of Object.entries(fill)) await fillField(d, label, value).catch(() => {});
   for (const [label, value] of Object.entries(pick)) await choose(d, label, value).catch(() => {});

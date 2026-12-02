@@ -315,7 +315,7 @@ class LeavePolicyPage extends OrgListScreen {
     await this.builderButton.click();
     await pause(this.page, 2000);
     const d = dialog(this.page);
-    return (await d.isVisible().catch(() => false)) ? d : this.page.locator('main');
+    return (await d.isVisible().catch(() => false)) ? d : this.page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
   }
 
   /** "Advanced" choice inside the builder. */

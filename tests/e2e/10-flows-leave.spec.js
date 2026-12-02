@@ -172,7 +172,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await page.getByText('Leave Builder', { exact: true }).first().click().catch(() => {});
     await page.getByText(/Advanced/i).first().click();
     await pause(page, 2000);
-    const main = page.locator('main');
+    const main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     const { fill, choose } = require('../../utils/sanity');
     await fill(main, /Leave Type Name|Name/i, name);
     await fill(main, /Code/i, 'QABD').catch(() => {});
@@ -499,7 +499,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'admin');
     await F.openEmployee(page, NAME());
     const { choose } = require('../../utils/sanity');
-    await choose(page.locator('main'), /^Supervisor/, newManager);
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Supervisor/, newManager);
     const saved = await F.updateMain(page);
     await F.openEmployee(page, newManager);
     const roles = await F.mainText(page);
@@ -531,7 +531,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     } finally {
       await signIn(page, 'admin');
       await F.openEmployee(page, NAME());
-      await choose(page.locator('main'), /^Supervisor/, oldManager).catch(() => {});
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Supervisor/, oldManager).catch(() => {});
       await F.updateMain(page).catch(() => {});
     }
   });
@@ -591,7 +591,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'admin');
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     await page.getByRole('button', { name: /Add|Create/i }).first().click();
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     const { fill, choose } = require('../../utils/sanity');
     await fill(d, /Holiday Name|Name/i, `QA Auto Optional ${stamp()}`);
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).first(), day);

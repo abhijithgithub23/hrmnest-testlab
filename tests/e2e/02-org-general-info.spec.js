@@ -84,7 +84,7 @@ async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
@@ -350,7 +350,7 @@ test.describe('E2E › Organization › General Info', () => {
       await openEmployee(page, emp);
       await page.getByText(/Shift Preferences/i).first().click().catch(() => {});
       await pause(page, 2000);
-      const m = page.locator('main');
+      const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
       await fill(m, /^Contract Hours/i, '75').catch(() => fill(m, /Contract Hours/i, '75'));
       const empMsg = await clickAndRead(m, /^(Save|Update)$/i);
       // 2–3. Manual allocation for one week and the weekly total
@@ -387,7 +387,7 @@ test.describe('E2E › Organization › General Info', () => {
       await openEmployee(page, emp);
       await page.getByText(/Shift Preferences/i).first().click().catch(() => {});
       await pause(page, 2000);
-      const m = page.locator('main');
+      const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
       await fill(m, MAX, '45'); const m45 = await clickAndRead(m, /^(Save|Update)$/i);
       await fill(m, MAX, '40'); const m40 = await clickAndRead(m, /^(Save|Update)$/i);
       actual(`Org 40: "${org}". Employee 45: "${m45}". Employee 40: "${m40}".`);
@@ -420,10 +420,10 @@ test.describe('E2E › Organization › General Info', () => {
         await page.getByText(/^Personal$/i).first().click().catch(() => {});
         await pause(page, 1500);
         const dob = new Date(); dob.setFullYear(dob.getFullYear() - age); dob.setDate(dob.getDate() - 10);
-        const opener = page.locator('main').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]');
+        const opener = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]');
         await pickDate(page, opener, dob);
         await page.keyboard.press('Escape').catch(() => {});
-        res[age] = await clickAndRead(page.locator('main'), /^(Save|Update)$/i);
+        res[age] = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Save|Update)$/i);
       }
       actual(`Org min/max: "${org}". DOB on Add Employee ×${dobOnAdd}. Age 45: "${res[45]}"; 19: "${res[19]}"; 30: "${res[30]}".`);
       expect(dobOnAdd).toBe(0);
@@ -450,9 +450,9 @@ test.describe('E2E › Organization › General Info', () => {
         await page.getByText(/^Personal$/i).first().click().catch(() => {});
         await pause(page, 1500);
         const dob = new Date(); dob.setFullYear(dob.getFullYear() - age); dob.setDate(dob.getDate() - 10);
-        await pickDate(page, page.locator('main').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]'), dob);
+        await pickDate(page, page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]'), dob);
         await page.keyboard.press('Escape').catch(() => {});
-        res[age] = await clickAndRead(page.locator('main'), /^(Save|Update)$/i);
+        res[age] = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Save|Update)$/i);
       }
       actual(`Cleared: "${org}". Age 17: "${res[17]}"; age 60: "${res[60]}".`);
       expect(org).toMatch(/Successfully updated/i);
@@ -594,7 +594,7 @@ test.describe('E2E › Organization › General Info', () => {
       const { AttendanceStatusPage } = require('../../pages/AttendancePages');
       await signIn(page, 'admin');
       const st = new AttendanceStatusPage(page); await st.open();
-      const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+      const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
       actual(`Moved ${moved.original} → ${moved.chosen}. Employee history: ${String(result).slice(0, 300)}. Status page (${name}): ${text.slice(0, 400)}.`);
       expect(text).toContain(name);
     } finally {
@@ -667,7 +667,7 @@ test.describe('E2E › Organization › General Info', () => {
       const { AttendanceStatusPage } = require('../../pages/AttendancePages');
       await signIn(page, 'admin');
       const st = new AttendanceStatusPage(page); await st.open();
-      const rec = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+      const rec = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
       const hrMark = /HR|auto/i.test(rec);
       actual(`Setting: "${set}". Before 19:00 (${moved.chosen}): ${before}. After 19:00 (${moved2.chosen}): ${closed ? `closed — ${String(closed).slice(0, 200)}` : 'still open'}. Admin record marked for HR: ${hrMark}.`);
       expect(before).toBe('active');

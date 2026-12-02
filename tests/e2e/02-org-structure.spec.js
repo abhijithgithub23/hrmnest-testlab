@@ -37,7 +37,7 @@ const scaleOf = (t) => Number((String(t).match(/scale\(([\d.]+)\)/) || [])[1] ||
 /** Opens an employee profile by name. */
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
-  await list.open(); await list.searchFor(name); await list.entry(name).click();
+  await list.open(); await list.searchFor(name); await list.openProfile(name);
   await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
@@ -93,7 +93,7 @@ test.describe('E2E › Organization › Structure', () => {
     const after = await nodes(page).count();
     // 2. Employee record
     await openEmployee(page, emp);
-    const prof = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const prof = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const pick = (re) => (prof.match(re) || [])[1]?.trim() || '';
     const rec = { designation: pick(/Designation\s*:?\s*([A-Za-z][\w .-]{1,40}?)(?=\s+(Department|Branch|Job|Email|$))/), department: pick(/Department\s*:?\s*([A-Za-z][\w .-]{1,40}?)(?=\s+(Designation|Branch|Job|Email|$))/) };
     actual(`Card "${text}"; icons ${icons}; "Undefined Undefined" ×${undef}; nodes before/after click ${before}/${after}; record ${JSON.stringify(rec)}.`);
@@ -144,7 +144,7 @@ test.describe('E2E › Organization › Structure', () => {
     const b1 = await pos(boss); const s1 = await pos(sub);
     // 2. Sub's supervisor = Boss
     await openEmployee(page, sub);
-    const m = page.locator('main');
+    const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     await m.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});
     await choose(m, /Supervisor/i, boss).catch(() => choose(m, /Reporting/i, boss));
     const msg = await clickAndRead(m, /^(Save|Update)$/i);
@@ -183,7 +183,7 @@ test.describe('E2E › Organization › Structure', () => {
     const row = (await page.locator('tbody tr').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.locator('tbody tr').first().click().catch(() => {});
     await pause(page, 2000);
-    const detail = (await page.locator('[role=dialog], main').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const detail = (await page.locator('[role=dialog], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     // Cancel the QA leave
     await page.getByRole('button', { name: /^Cancel( Leave)?$/i }).first().click().catch(() => {});
     await page.getByRole('button', { name: /^(Yes|Confirm)$/i }).last().click().catch(() => {});

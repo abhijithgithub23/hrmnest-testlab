@@ -114,7 +114,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     await page.locator('tbody tr').first().click().catch(() => {});
     await page.getByRole('button', { name: /permission|edit/i }).first().click().catch(() => {});
     await pause(page, 2500);
-    const text = (await dialog(page).innerText().catch(() => page.locator('main').innerText())).replace(/\s+/g, ' ');
+    const text = (await dialog(page).innerText().catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText())).replace(/\s+/g, ' ');
     const groups = text.match(/Shift[\w ]{0,20}/g) || [];                  // 2. Shift groups
     actual(`Shift groups: ${[...new Set(groups)].join(', ') || 'none'}.`);
     if (!/Shift Allocation/i.test(text) && /Shift Policy/i.test(text)) failureType('Known defect', 'E2-SHF-01 still present (only Shift Policy group)');
@@ -156,7 +156,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
       const cal = new ShiftCalendarPage(page); await cal.open();          // 5. calendar filter By Shift
       await page.locator('button:has(svg[class*="filter" i]), button[aria-label*="filter" i]').first().click().catch(() => {});
       await pause(page, 1000);
-      seen.filter = (await page.locator('main').innerText()).includes(QA_SHIFT);
+      seen.filter = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).includes(QA_SHIFT);
       seen.cell = await calendarCell(page, day);                          // 6. existing allocation still shown
       const list = new ShiftListPage(page); await list.open();
       seen.listed = (await list.allRows()).some((r) => r.includes(QA_SHIFT));   // 7. still listed

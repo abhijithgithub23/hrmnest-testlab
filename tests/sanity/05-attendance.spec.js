@@ -123,7 +123,7 @@ test.describe('Sanity › Attendance', () => {
     const s = new AttendanceStatusPage(page); await s.open();
     await s.filterButton.click(); await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    const red = await page.locator('main button, main input').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
+    const red = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) button, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
     actual(`Filter without dates: ${rows.length} rows; ${red} field(s) marked.`);
     expect(rows.length).toBe(0);
   });

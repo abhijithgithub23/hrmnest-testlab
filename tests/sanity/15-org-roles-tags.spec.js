@@ -118,7 +118,7 @@ test.describe('Sanity › Organization › Roles & Tags', () => {
     await page.getByText('Tags').first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: name }).first().click();
     await page.keyboard.press('Escape');
-    await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const chip = await page.getByText(name).count();
     actual(`"${msg || 'none'}"; chip on employee after reload: ${chip ? 'yes' : 'NO'}.`);

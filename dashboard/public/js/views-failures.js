@@ -40,10 +40,11 @@ TL.views.failures = async (root, _rest, params) => {
       <thead><tr>${view === 'open' ? '<th></th>' : ''}<th>Case</th><th>Scenario</th><th>Server · build</th><th>What happened</th><th>Proof</th><th>Failure type</th><th>Times</th><th>Status</th>${view === 'open' ? '<th></th>' : '<th>Decided</th>'}</tr></thead>
       <tbody>${list.map((r) => `<tr>
         ${view === 'open' ? `<td><input type="checkbox" class="failSel" value="${r.id}" style="width:auto" ${r.status === 'reproducing' ? 'disabled' : ''}></td>` : ''}
-        <td class="cid">${esc(r.case_id)}</td>
+        <td><a href="#" class="cid" data-details="${r.id}" title="Full details of this failure and its test case">${esc(r.case_id)}</a></td>
         <td class="wrap">${esc(r.scenario || '')}<br><small class="muted">${esc(r.module || '')}${r.source === 'manual' ? ' · manual' : ''}</small></td>
         <td><b>${esc(String(r.environment || '').toUpperCase())}</b><br><small class="mono">${esc(r.build || '')}</small></td>
-        <td class="wrap"><small>${esc((r.actual || '').slice(0, 220))}</small>
+        <td class="wrap">${plainFailure(r.actual) ? `<div>${esc(plainFailure(r.actual))}</div><small class="muted">${esc((r.actual || '').slice(0, 140))}</small>` : `<small>${esc((r.actual || '').slice(0, 220))}</small>`}
+          <div><button class="btn btn-sm btn-ghost" data-details="${r.id}" style="padding:2px 8px;margin-top:4px">ⓘ Details</button></div>
           ${r.run_logins ? `<div style="margin-top:4px"><small class="muted">Ran as:</small>${loginTags(r.run_logins)}</div>` : ''}
           ${r.repro_result === 'reproduced' ? '<div><small class="muted">↻ Shows the rerun that reproduced it.</small></div>' : ''}${earlierRunsHtml(r)}</td>
         <td style="white-space:nowrap">${(r.evidence || []).map((a) => `<a href="/api/attachments/${a.id}" target="_blank" title="${esc(a.original_name)}">${a.kind === 'video' ? '🎥' : '📷'}</a>`).join(' ')
@@ -137,6 +138,7 @@ TL.views.failures = async (root, _rest, params) => {
       await TL.views.failures(root, _rest, params);
     } catch (err) { toast(err.message, true); }
   }
+  $$('[data-details]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openFailureDetails(Number(b.dataset.details), (act) => decide([Number(b.dataset.details)], act)); }));
   $$('#failBar button').forEach((b) => b.addEventListener('click', () => decide(selected(), b.dataset.act)));
   $$('[data-one]').forEach((b) => b.addEventListener('click', () => decide([Number(b.dataset.id)], b.dataset.one)));
 
@@ -167,6 +169,49 @@ TL.views.failures = async (root, _rest, params) => {
     if (location.hash.startsWith('#/failures')) await TL.views.failures(root, _rest, params);
   }
 };
+
+/**
+ * One failure in full (tester, 2-Dec-2026: "I need full details about the test case … the current description is not
+ * enough or user friendly"): what went wrong in plain words, what the failure type means and what to do, where the run
+ * stopped, expected vs actual, the screenshot / recording, the run, and the whole test case.
+ */
+async function openFailureDetails(id, decide) {
+  let r;
+  try { r = await api(`/api/failures/${id}/full`); } catch (err) { return toast(err.message, true); }
+  const help = failureHelp(r.failure_type);
+  const plain = plainFailure(r.actual);
+  const open = ['new', 'reproducing'].includes(r.status);
+  const f = (label, value) => `<div class="field"><span>${label}</span><span>${value || '<span class="muted">—</span>'}</span></div>`;
+  openDrawer(`
+    <div class="d-head"><div><div class="cid">${esc(r.case_id)} · failed ${r.occurrences}×</div><h2>${esc(r.scenario || r.case_id)}</h2>
+      <div class="row" style="margin-top:6px"><span class="status s-Fail">Failed</span><span class="tag">${esc(String(r.failure_type || '').split(':')[0])}</span>
+        <small class="muted">${esc(String(r.environment || '').toUpperCase())} ${esc(r.build || '')} · ${esc(fmtDate(r.last_seen_at))}</small></div></div><span class="spacer"></span>
+      ${open && r.status !== 'reproducing' ? `<button class="btn btn-sm btn-primary" data-act="bug">🐞 Create bug</button><button class="btn btn-sm" data-act="reproduce">↻ Reproduce</button><button class="btn btn-sm" data-act="dismiss">✕ Dismiss</button>` : ''}
+      <button class="btn btn-ghost btn-sm" data-close-drawer>✕</button></div>
+    <div class="d-body">
+      <section class="plain-box"><div><b>What went wrong</b>${esc(plain || r.actual || 'No message was recorded.')}</div>
+        <div><b>What this kind of failure means</b>${esc(help.what)}</div>
+        <div><b>What to do next</b>${esc(help.next)}</div>
+        ${r.bug ? `<div><b>Bug</b>This failure became bug <a href="#" id="openItsBug">${esc(r.bug.ado_id ? `#${r.bug.ado_id}` : `L${r.bug.id}`)}</a> — ${esc(r.bug.title)}</div>` : ''}
+        ${r.status === 'dismissed' ? `<div><b>Dismissed</b>${esc(r.decided_by || '')} · ${esc(fmtDate(r.decided_at))}${r.decision_note ? ` — ${esc(r.decision_note)}` : ''}</div>` : ''}</section>
+      <section><h3>Expected and actual (this run)</h3><div class="exp-act">
+        <div><h4>Expected</h4><div class="pre">${esc(r.expected || r.case?.expected || '—')}</div></div>
+        <div class="act"><h4>Actual</h4><div class="pre">${esc(r.actual || '—')}</div></div></div></section>
+      <section><h3>What the run did</h3>${runStepsHtml(r.steps)}</section>
+      <section><h3>Screenshot and recording (${(r.evidence || []).length})</h3>${evidenceHtml(r.evidence) || '<p class="evidence-missing">No screenshot or recording yet — add one with 📎 on the list before Create bug.</p>'}</section>
+      <section class="stack"><h3 style="margin:0">The run</h3>
+        ${f('Server · build', `${esc(String(r.environment || '').toUpperCase())} · ${esc(r.build || '—')}`)}
+        ${f('Browser', esc(r.browser || ''))}
+        ${f('Run', `<span class="mono">${esc(r.run_id || '—')}</span>`)}
+        ${f('Ran as', r.run_logins ? loginTags(r.run_logins) : '')}
+        ${f('First and last seen', `${esc(fmtDate(r.created_at))} → ${esc(fmtDate(r.last_seen_at))} (${r.occurrences}×)`)}
+        ${r.repro_result ? f('Rerun', esc(r.repro_result)) : ''}${earlierRunsHtml(r)}</section>
+      <section><h3>The test case ${esc(r.case_id)}</h3>${caseDetailsHtml(r.case)}</section>
+      <details><summary class="muted">Technical message (for the script author)</summary><div class="pre mono" style="margin-top:6px;font-size:12px">${esc(r.actual || '')}\n\nFailure type: ${esc(r.failure_type || '')}</div></details>
+    </div>`);
+  $$('#drawer [data-act]').forEach((b) => b.addEventListener('click', () => { closeDrawer(); decide(b.dataset.act); }));
+  $('#openItsBug')?.addEventListener('click', (e) => { e.preventDefault(); TL.openBug(r.bug.id); });
+}
 
 /** Menu counter + a message when new failures arrive (checked every 20 s). */
 let lastFailureCount = null;

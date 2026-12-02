@@ -98,14 +98,14 @@ async function listLayout(page, k) {
 
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
-  await list.open(); await list.searchFor(name); await list.entry(name).click();
+  await list.open(); await list.searchFor(name); await list.openProfile(name);
   await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
 /** Assigns a designation / department to a QA employee on the profile; returns the toast. */
 async function assign(page, emp, k, value) {
   await openEmployee(page, emp);
-  const m = page.locator('main');
+  const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
   await m.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});
   await choose(m, KINDS[k].label, value);
   const msg = await clickAndRead(m, /^(Save|Update)$/i);
@@ -250,7 +250,7 @@ test.describe('E2E › Organization › Designation', () => {
     const inline = `QA Auto Desig Inline ${stamp()}`;
     const form = new AddEmployeePage(page); await form.open();
     await (await form.dropdown('Designation')).click();
-    await page.locator('[cmdk-item], [role=option]').filter({ hasText: /Add New/i }).first().click();
+    await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click();
     const d = dialog(page);
     await fill(d, KINDS.desig.label, inline); await fill(d, /Description/i, 'QA Auto').catch(() => {});
     const inlineMsg = await clickAndRead(d, /^(Add|Save|Submit)$/i);

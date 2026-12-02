@@ -370,7 +370,7 @@ async function createLeaveType(page, req, data) {
 // ---------------- QA employees (permanent) ----------------
 async function verifyEmployee(page, req, name) {
   const list = new EmployeeListPage(page); await list.open(); await list.searchFor(name); await pause(page, 2000);
-  return (await page.locator('main').getByText(exact(name)).count()) > 0;
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(exact(name)).count()) > 0;
 }
 async function createEmployee(page, req, data, say, logCleanup) {
   if (process.env.TESTLAB_ALLOW_EMPLOYEES !== '1') {
@@ -508,7 +508,7 @@ async function findExisting(page, req, skip) {
   let names = [];
   if (req.kind === 'employee') {
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor(req.qaName); await pause(page, 2000);
-    names = (await page.locator('main').innerText().catch(() => '')).split('\n').map((l) => l.trim())
+    names = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).split('\n').map((l) => l.trim())
       .filter((l) => l.toLowerCase().startsWith(req.qaName.toLowerCase()));
   } else if (LIST_OF[req.kind]) {
     await page.goto(LIST_OF[req.kind], { waitUntil: 'domcontentloaded' });

@@ -514,7 +514,7 @@ test.describe('E2E › ATS › Applicants', () => {
     test.skip(!(await link.isVisible().catch(() => false)), 'N/A: this organisation\'s Reports menu has no ATS Report (reference build 3.10.3).');
     await link.click(); await pause(page, 5000);
     // 2. Compare
-    const report = await text(page.locator('main'));
+    const report = await text(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
     const nums = (report.match(/\b\d+\b/g) || []).map(Number);
     actual(`ATS pages: ${JSON.stringify(counts)}; report text ${report.slice(0, 300)}.`);
     for (const [k, v] of Object.entries(counts)) expect(nums, `${k} count ${v} shown in the report`).toContain(v);

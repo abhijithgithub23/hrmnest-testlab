@@ -92,7 +92,7 @@ async function assignWeekend(page, employee, policy) {
   const list = new EmployeeListPage(page); await list.open(); await list.searchFor(employee);
   await page.getByText(employee).first().click(); await pause(page, 3000);
   await new WeekendHolidaysField(page).tick(policy);
-  const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
   logCleanup(`Weekend policy "${policy}" assigned to ${employee} (QA Auto) — remove it when no longer needed.`);
   return msg;
 }

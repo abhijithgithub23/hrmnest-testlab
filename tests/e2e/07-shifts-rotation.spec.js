@@ -65,14 +65,14 @@ test.describe('E2E › Shifts › Rotation Patterns (SHF-P-08)', () => {
     await signIn(page, 'admin');
     await openRotation(page);                                             // 1.
     const route = new URL(page.url()).pathname;
-    await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
     await page.waitForTimeout(800);
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
     const def = (await page.locator('[role=tab][aria-selected=true], [data-state=active]').first().innerText().catch(() => '')).trim();
     const tabs = [];
     for (const t of ['Patterns', 'Employees', 'Generate Rota']) {        // 3.
       await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t, exact: true })).first().click(); await pause(page, 1500);
-      tabs.push(`${t}: ${(await page.locator('main').first().innerText()).replace(/\s+/g, ' ').length > 0}`);
+      tabs.push(`${t}: ${(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText()).replace(/\s+/g, ' ').length > 0}`);
     }
     await signIn(page, 'employee');                                       // 4.
     const nav = page.locator('nav, aside').first();
@@ -178,7 +178,7 @@ test.describe('E2E › Shifts › Rotation Patterns (SHF-P-08)', () => {
     test.info().annotations.push({ type: 'Created data', description: `Rotation pattern "${name}"` });
     saveState(S, { pattern: name });
     await openRotation(page, 'Patterns');                                 // 3.
-    const row = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const row = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     await openRotation(page, 'Generate Rota');                            // 4.
     await page.getByRole('combobox').first().click().catch(() => {}); await page.waitForTimeout(800);
     const offered = (await page.locator('[cmdk-item], [role=option], option').allInnerTexts()).join(' | ');
@@ -231,7 +231,7 @@ test.describe('E2E › Shifts › Rotation — Employees and Generate Rota (SHF-
     const msg = await toastTexts(page, m, 20_000);
     test.info().annotations.push({ type: 'Created data', description: `${F.name} placed on rotation "${pattern}"` });
     await openRotation(page, 'Employees');
-    const list = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const list = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     actual(`Dialog fields ${fields.slice(0, 200)}; message "${msg}"; Employees tab ${list.slice(0, 250)} (OI-746).`);
     expect(list).toContain(F.name);
   });
@@ -241,7 +241,7 @@ test.describe('E2E › Shifts › Rotation — Employees and Generate Rota (SHF-
     expected('Rotation Pattern "All patterns"; From/To empty (dd-mm-yyyy); note "Days that already have a shift or leave are skipped, never overwritten. Generated shifts appear in the Shift Calendar."; Preview and Generate disabled until From and To given, then enabled.');
     await signIn(page, 'admin');
     await openRotation(page, 'Generate Rota');                            // 1.
-    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const btn = (n) => page.getByRole('button', { name: n, exact: true });
     const dates = page.locator('input[type=date], input[placeholder*="dd-mm-yyyy" i]');
     const e0 = [await btn('Preview').isDisabled(), await btn('Generate').isDisabled()];   // 2.
@@ -277,7 +277,7 @@ test.describe('E2E › Shifts › Rotation — Employees and Generate Rota (SHF-
     const dates = page.locator('input[type=date], input[placeholder*="dd-mm-yyyy" i]');
     for (const [i, d] of [[0, from], [1, to]]) { const el = dates.nth(i); if ((await el.getAttribute('type')) === 'date') await el.fill(d.toISOString().slice(0, 10)); else await el.fill(dmy(d)); }
     await page.getByRole('button', { name: 'Preview', exact: true }).click(); await pause(page, 4000);   // 2.
-    const preview = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const preview = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const m = await startToasts(page);
     await page.getByRole('button', { name: 'Generate', exact: true }).click();   // 3.
     const msg = await toastTexts(page, m, 60_000);

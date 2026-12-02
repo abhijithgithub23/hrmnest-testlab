@@ -87,7 +87,7 @@ test.describe('E2E › Organization › Working hours', () => {
     const box = wh.searchBox;
     await box.fill('QA Auto'); await box.press('Enter'); await pause(page, 3000);
     const qa = await tableRows(page);
-    const body = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const body = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const lastCell = wh.lastCell(wh.rows.first());
     const icons = await lastCell.locator('button, svg').count();
     actual(`Headers ${heads.join(' | ')}; rows ${rows.length}; not 24-hour: ${notH24.map((c) => `${c[0]} ${c[1]}/${c[2]}`).join(', ') || 'none'}; undefined: ${undef.map((c) => c[0]).join(', ') || 'none'} (OI-136 for old records); search "QA Auto" ${qa.length}; icons ${icons}; pager ${(body.match(/\d+ to \d+ of \d+/) || ['none'])[0]}.`);
@@ -278,7 +278,7 @@ test.describe('E2E › Organization › Working hours', () => {
     };
     const verdict = (dayRef) => async () => {
       const st = new AttendanceStatusPage(page); await st.open(); await st.filter(dayRef.day, name).catch(() => {});
-      const t = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+      const t = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
       return /Half Day|Full Day|Absent|Present/i.test(t) ? t : null;
     };
     const day1 = {}; const day2 = {};

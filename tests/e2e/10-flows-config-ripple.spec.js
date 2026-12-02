@@ -17,7 +17,7 @@ F.useFlowLeaveTypes(test);   // F.CASUAL / F.SICK: the organisation's own leave 
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
-const form = (page) => dialog(page).or(page.locator('main')).first();
+const form = (page) => dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
 
 function branchToday(moved) {
   const d = new Date(Date.now() + moved.offset * 60_000);
@@ -141,7 +141,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
         added = await clickAndRead(d, /^(Add|Save|Submit)$/i);
         logCleanup(`Weekend policy "${pname} ${weekday}" added by E2E-FLOW-034 and assigned to ${NAME()} — remove both after the run`);
         await F.openEmployee(page, NAME());
-        await choose(page.locator('main'), /Weekend Holidays/i, `${pname} ${weekday}`).catch(() => {});
+        await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Weekend Holidays/i, `${pname} ${weekday}`).catch(() => {});
         await F.updateMain(page);
       },
       check: async () => { const r = await F.attendanceRows(page, day); return r.length ? r : null; },
@@ -169,8 +169,8 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
 
     // 1. Move the Run-as employee to branch 2 and working hour QA Auto 10-7
     await F.openEmployee(page, NAME());
-    await choose(page.locator('main'), /^Branch/i, branch2);
-    await choose(page.locator('main'), /Working hour/i, wh2).catch(() => {});
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Branch/i, branch2);
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Working hour/i, wh2).catch(() => {});
     const moved = await F.updateMain(page);
     logCleanup(`${NAME()} moved to "${branch2}" / "${wh2}" by E2E-FLOW-035 — restored to "${branch1}" / "${wh1}" in finally`);
     try {
@@ -193,8 +193,8 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     } finally {
       await signIn(page, 'admin').catch(() => {});
       await F.openEmployee(page, NAME()).catch(() => {});
-      await choose(page.locator('main'), /^Branch/i, branch1).catch(() => {});
-      await choose(page.locator('main'), /Working hour/i, wh1).catch(() => {});
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Branch/i, branch1).catch(() => {});
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Working hour/i, wh1).catch(() => {});
       await F.updateMain(page).catch(() => {});
     }
   });
@@ -208,7 +208,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
 
     // 1. General Info: working age 18–40, Maximum Contract Hours 30, Contract Hours 20 (old values kept for restore)
     await openMenu(page, 'Organization', 'General Info', '/app/organization/generalinfo');
-    const main = page.locator('main');
+    const main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     const box = (re) => main.getByText(re).first().locator('xpath=following::input[1]');
     const old = { min: await box(/Minimum.*Age|Working Age/i).inputValue().catch(() => ''), max: await box(/Maximum.*Age/i).inputValue().catch(() => ''), maxCh: await box(/Maximum Contract Hours/i).inputValue().catch(() => ''), ch: await box(/^Contract Hours/i).inputValue().catch(() => '') };
     await box(/Maximum.*Age/i).fill('40').catch(() => {});

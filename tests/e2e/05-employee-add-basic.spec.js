@@ -33,7 +33,7 @@ const REQUIRED_14 = ['Job Type', 'Title', 'First Name', 'Last Name', 'Full Name'
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 const exampleMail = () => `qa.auto.e2e.${stamp().toLowerCase()}@example.com`;
 
 async function signInAs(page, key, what) {
@@ -50,7 +50,7 @@ async function openList(page) {
 }
 async function total(page) { const m = (await mainText(page)).match(/\d+\s*to\s*\d+\s*of\s*(\d+)/i); return m ? +m[1] : null; }
 async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
-function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
+function cardOf(page, name) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
   await openList(page); await search(page, 'QA Auto');
@@ -103,7 +103,7 @@ async function blockWrites(page) {
 async function requiredLabels(page) {
   return page.evaluate(() => {
     const out = [];
-    for (const m of [...document.querySelectorAll('main *')].filter((e) => e.childElementCount === 0 && /This field is required/.test(e.textContent))) {
+    for (const m of [...document.querySelectorAll(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) *')].filter((e) => e.childElementCount === 0 && /This field is required/.test(e.textContent))) {
       let box = m.parentElement; let label = '';
       for (let i = 0; i < 4 && box && !label; i++, box = box.parentElement) {
         const l = [...box.querySelectorAll('label, p, span, div')].find((x) => x.childElementCount === 0 && /\S/.test(x.textContent) && !/This field is required/.test(x.textContent));
@@ -127,10 +127,10 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     // 3. Click each other tab
     const moved = [];
     for (const tab of ['Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation', 'Notes']) {
-      const t = page.locator('main').getByText(tab, { exact: true }).first();
+      const t = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first();
       if (!(await t.isVisible().catch(() => false))) {
         // 4. Use the › scroll arrow
-        await page.locator('main').getByRole('button', { name: /›|next|scroll/i }).first().click().catch(() => {});
+        await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /›|next|scroll/i }).first().click().catch(() => {});
         await page.waitForTimeout(500);
       }
       await t.click({ timeout: 3000, force: true }).catch(() => {});
@@ -362,7 +362,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     await page.getByRole('button', { name: 'Add', exact: true }).last().click(); await pause(page, 2500);
     const msg = (await requiredLabels(page)).join(', ');
     // 3. Attach a PDF; switch to Not Required
-    await page.locator('main input[type=file]').last().setInputFiles(testFile('qa-auto-permit.pdf', TINY_PDF)).catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').last().setInputFiles(testFile('qa-auto-permit.pdf', TINY_PDF)).catch(() => {});
     await form.choose('Work Permit', 'Not Required'); await page.waitForTimeout(800);
     const hidden = !/Upload Document/i.test(await mainText(page));
     actual(`Upload Document before ${before}, with Required ${shown}; Add without file: requests ${sent.length}, required messages "${msg || 'none'}" (OI-472); Not Required hides upload ${hidden}.`);
@@ -380,11 +380,11 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
     await openAdd(page);
     // 1. Read the hint
     const text = await mainText(page);
-    const input = page.locator('main input[type=file]').first();
+    const input = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').first();
     // 2. Valid PNG < 5 MB
     const mark = await startToasts(page);
     await input.setInputFiles(testFile('qa-auto-photo.png', TINY_PNG)); await pause(page, 1500);
-    const preview = await page.locator('main img[src^="blob:"], main img[src^="data:"]').count();
+    const preview = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) img[src^="blob:"], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) img[src^="data:"]').count();
     // 3. .gif, 6 MB JPEG, renamed .txt → .png
     const res = {};
     for (const [n, c] of [['qa-auto.gif', Buffer.from('GIF89a\x01\x00\x01\x00\x00\x00\x00;', 'latin1')], ['qa-auto-big.jpg', Buffer.alloc(6 * 1024 * 1024, 0xff)], ['qa-auto-text.png', 'not an image']]) {
@@ -525,7 +525,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       const card = (await cardOf(page, `QA ${last}`).innerText().catch(() => '')).trim();
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
       await page.getByPlaceholder(/Search/i).first().fill(`QA ${last}`).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000);
-      const balance = (await page.locator('main tbody tr').filter({ hasText: last }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const balance = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: last }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       actual(`Toast "${msg}"; URL after save ${url}; ID ${id}; card: ${card.replace(/\n+/g, ' | ')}; total ${before} → ${after}; Leave Balance: ${balance || 'not read'}.`);
       await expectEmployeeAdded(page, { message: msg, name: `QA ${last}` });
       expect(url).toMatch(/\/activeemployee\/?$/);
@@ -619,7 +619,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       const blocked = await save(page);
       const flagged = (await requiredLabels(page)).join(', ');
       // 3. + Add New → "QA Auto WH" and save the employee
-      await (await form.dropdown('Working hour')).click(); await page.locator('[cmdk-item]').filter({ hasText: /Add New/i }).first().click();
+      await (await form.dropdown('Working hour')).click(); await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click();
       const dlg = page.locator('[role=dialog]').last();
       await dlg.locator('input').first().fill(`QA Auto WH ${stamp()}`);
       const mark = await startToasts(page); await dlg.getByRole('button', { name: /^(Add|Save|Submit)$/i }).last().click();

@@ -160,7 +160,7 @@ async function availableOnApply(page, type) {
   const apply = new ApplyLeavePage(page);
   await apply.open(); await apply.chooseType(type);
   await pause(page, 1500);
-  return Number(((await page.locator('main').innerText()).match(/Available[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
+  return Number(((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/Available[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
 }
 
 /** Opens Leave Calendar on the month of `date`; returns the event texts of that month. */
@@ -238,7 +238,7 @@ async function openLedger(page, who = NAME(), type = null) {
     await pause(page, 3000);
   }
   if (type) { await page.getByText(type, { exact: true }).first().click().catch(() => {}); await pause(page, 2000); }
-  return (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
 }
 const ledgerBalance = (text) => Number((text.match(/Balance[^\d-]*(-?\d+(\.\d+)?)/i) || [])[1] ?? NaN);
 
@@ -527,7 +527,7 @@ test.describe('Regression › Leave', () => {
     const prType = dataType('REG_LV_PR_TYPE', 'a QA leave type configured with Person Responsible');
     await signIn(page, 'employee');
     const r = await applyLeave(page, { type: prType });          // PR left empty
-    const red = await page.locator('main').locator('input, button, textarea').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
+    const red = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('input, button, textarea').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
     const inline = await page.getByText(/person responsible.*required|required/i).count();
     actual(`Message "${r.message || 'none'}"; red fields ${red}; inline "required" ×${inline}.`);
     expect(r.message).not.toMatch(/submitted/i);
@@ -619,7 +619,7 @@ test.describe('Regression › Leave', () => {
     us3Only('Leave Calendar legend and holiday marking are US3 features.');
     await signIn(page, 'employee');
     await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leavecalendar');
-    const legend = await page.locator('main').innerText();
+    const legend = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
     const holiday = await page.locator('[class*=holiday i], [title*=holiday i]').count() + (/Holiday/i.test(legend) ? 1 : 0);
     const weekend = await page.locator('[class*=weekend i], [class*=off-day i]').count() + (/Weekend/i.test(legend) ? 1 : 0);
     const events = await page.locator('.rbc-event').allInnerTexts();
@@ -845,7 +845,7 @@ test.describe('Regression › Leave', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open();
     // Admin Apply Leave: choose the employee when the form has an Employee field
-    await choose(page.locator('main'), /^Employee/i, NAME()).catch(() => {});
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, NAME()).catch(() => {});
     await apply.chooseType(prType); await pause(page, 1500);
     await field(page, /Person responsible/i).click().catch(() => {});
     await pause(page, 1000);
@@ -854,7 +854,7 @@ test.describe('Regression › Leave', () => {
     // Submit without a PR
     const date = await freeDay(page);
     await apply.open();
-    await choose(page.locator('main'), /^Employee/i, NAME()).catch(() => {});
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, NAME()).catch(() => {});
     await apply.chooseType(prType); await apply.chooseDates(date);
     const mark = await startToasts(page);
     await apply.submit();
@@ -884,7 +884,7 @@ test.describe('Regression › Leave', () => {
     us3Only('D-13 is a US3 finding.');
     await signIn(page, 'admin');
     const terms = new Set();
-    const collect = async () => { for (const m of (await page.locator('main').innerText()).matchAll(/Reporting Manager|Supervisor|Admin Status/gi)) terms.add(m[0].toLowerCase()); };
+    const collect = async () => { for (const m of (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).matchAll(/Reporting Manager|Supervisor|Admin Status/gi)) terms.add(m[0].toLowerCase()); };
     // Leave (Admin View + a review), Employee list, Roles & Permissions
     await openAdminView(page, { allStatuses: true }); await collect();
     await openMenu(page, null, 'Employee', '/app/employee'); await collect();

@@ -152,7 +152,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 // ======================= LEV-P-01 Leave Status =======================
@@ -178,7 +178,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     const url = page.url();
     const text = await mainText(page);
     // 5. Hover the ⓘ icon
-    const icon = page.locator('main svg').first();
+    const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg').first();
     await page.getByRole('heading', { name: /Leave Status/ }).first().locator('xpath=following::*[name()="svg"][1]').hover().catch(() => icon.hover().catch(() => {}));
     const tip = await page.getByText('Track the status of your leave requests').first().isVisible().catch(() => false);
     // 6. Tab to the icon (recorded only)
@@ -294,7 +294,7 @@ test.describe('E2E › Leave › Leave Status', () => {
       const apply = new ApplyLeavePage(page);
       await apply.open();
       await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
-      await choose(page.locator('main'), /^Employee/i, NAME());
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, NAME());
       await apply.chooseType(TYPE); await apply.chooseDates(date);
       await apply.reason.fill('QA Auto stale pending');
       const m = await startToasts(page); await apply.submit();
@@ -455,7 +455,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     const date = await freeDay(page);
     const apply = new ApplyLeavePage(page); await apply.open();
     await apply.chooseType(type); await apply.chooseDates(date);
-    await choose(page.locator('main'), /Person responsible/i, colleague).catch(() => {});
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Person responsible/i, colleague).catch(() => {});
     await apply.reason.fill('QA Auto PR step');
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000, /submitted|error|required/i);

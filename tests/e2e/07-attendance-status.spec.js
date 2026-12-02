@@ -119,7 +119,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     await signIn(page, 'admin');
     await openMenu(page, 'Attendance', 'Attendance Status', '/app/attendance/status');   // 1. open
     const s = new AttendanceStatusPage(page); await s.open();
-    const icon = page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first();
+    const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first();
     await icon.hover().catch(() => {}); await page.waitForTimeout(800);   // 2. ⓘ
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
     await seeTexts(page, [/No data found!/i, 'Upload Attendance', 'Pick a Date']);   // 3. table empty
@@ -201,7 +201,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const first = isoDay(dataValue('E2E_ORG_FIRST_DAY', 'the organisation\'s first processing day (YYYY-MM-DD)'));
     await signIn(page, 'admin');
     const { rows } = await statusTable(page, addDays(first, -10), addDays(first, -1));   // 1–2. range before
-    const text = await page.locator('main').first().innerText();
+    const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText();
     const after = await statusTable(page, first, addDays(first, 2));
     actual(`Before ${listFormat(first)}: ${rows.length} rows ("No data found!" ${/No data found!/i.test(text)}); from that day: ${after.rows.length} rows.`);
     expect(rows).toEqual([]);

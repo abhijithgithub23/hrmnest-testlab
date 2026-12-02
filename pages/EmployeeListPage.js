@@ -29,6 +29,25 @@ class EmployeeListPage {
   entry(text) {
     return this.page.getByText(text, { exact: true }).first();
   }
+
+  /** The employee's card (US13 3.7.19: data-testid="card"), else the row. */
+  card(text) {
+    return this.page.locator('[data-testid="card"], tbody tr').filter({ hasText: text }).first();
+  }
+
+  /**
+   * Opens the employee's profile. Until 3.7.18 a click on the name opened it; on 3.7.19 the card itself opens nothing
+   * (screen map, 2-Dec-2026) and the profile opens with the card's pencil — the last icon at the top of the card (the
+   * first is the QR code). Tries the name first, so both kinds of build work.
+   */
+  async openProfile(text) {
+    const before = this.page.url();
+    await this.entry(text).click();
+    await this.page.waitForURL((u) => u.toString() !== before, { timeout: 4000 }).catch(() => {});
+    if (this.page.url() !== before) return;
+    await this.card(text).locator('div.cursor-pointer:has(svg), button:has(svg)').last().click();
+    await this.page.waitForURL((u) => u.toString() !== before, { timeout: 20_000 });
+  }
 }
 
 module.exports = { EmployeeListPage };

@@ -220,7 +220,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     for (const [label, route] of lists) {
       await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
       if (/leavestatus/.test(route)) { await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {}); await pause(page, 3000); }
-      const total = async () => Number((((await page.locator('main').innerText()).match(/of (\d+)/) || [])[1]) || 0);
+      const total = async () => Number((((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/of (\d+)/) || [])[1]) || 0);
       const walk = async () => {
         const seen = [];
         for (let i = 0; i < 30; i++) {
@@ -391,7 +391,7 @@ test.describe('Regression › General / Cross-cutting', () => {
       await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
       const name = `QA Auto Twice ${stamp()}`;
       await page.getByRole('button', { name: /Leave Builder/i }).first().click();
-      const f = dialog(page).or(page.locator('main')).first();
+      const f = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
       await f.getByText(/Advanced/i).first().click().catch(() => {});
       await fill(f, /Leave Name|Policy Name|^Name/i, name); await fill(f, /Code/i, `TW${stamp().slice(-2)}`).catch(() => {});
       await f.getByText(/^Entitlement$/i).first().click().catch(() => {});
@@ -427,13 +427,13 @@ test.describe('Regression › General / Cross-cutting', () => {
     const apply = new ApplyLeavePage(page); await apply.open();
     let mark = await startToasts(page);
     await apply.submit();
-    results.push({ form: 'Apply Leave', red: await redFields(page.locator('main')), text: await page.getByText(/required/i).count(), toast: await toastTexts(page, mark, 5000) });
+    results.push({ form: 'Apply Leave', red: await redFields(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')), text: await page.getByText(/required/i).count(), toast: await toastTexts(page, mark, 5000) });
     // Organisation forms (QA Auto): Add Employee, Add Holiday, Add Branch — Add with everything empty
     if (hasAccount('QAADMIN')) {
       await signIn(page, 'qaAdmin');
       const form = new AddEmployeePage(page); await form.open();
       mark = await startToasts(page); await form.save();
-      results.push({ form: 'Add Employee', red: await redFields(page.locator('main')), text: await page.getByText(/required/i).count(), toast: await toastTexts(page, mark, 5000) });
+      results.push({ form: 'Add Employee', red: await redFields(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')), text: await page.getByText(/required/i).count(), toast: await toastTexts(page, mark, 5000) });
       for (const [label, group, item, url, btn] of [['Add Holiday', 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy', /Add Holiday/i], ['Add Branch', 'Organization', 'Branch', '/app/organization/branches', /Add Branch|Add/i]]) {
         await openMenu(page, group, item, url);
         await page.getByRole('button', { name: btn }).first().click();

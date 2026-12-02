@@ -17,7 +17,7 @@ async function open(page, item, { login = true } = {}) {
   await pause(page, 4000);
 }
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 
 /** True when the page is blocked for this user (redirected, denied or 404). */
 async function blocked(page, route) {
@@ -36,7 +36,7 @@ test.describe('Regression › Billing', () => {
     const text = await mainText(page);
     const seats = Number((text.match(/(Seats?|Employees?|Users?)\D{0,15}(\d+)/i) || [])[2]);
     await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
-    const active = Number(((await page.locator('main').innerText()).match(/\d+ to \d+ of (\d+)/) || [])[1]);
+    const active = Number(((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/\d+ to \d+ of (\d+)/) || [])[1]);
     actual(`Billing seats ${seats}; Active Employees ${active}. (After a QA employee is added / disabled elsewhere, re-run to see the count follow.)`);
     test.skip(Number.isNaN(seats) || Number.isNaN(active), 'Seat count or active count not readable on this build.');
     expect(seats).toBe(active);

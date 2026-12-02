@@ -72,7 +72,7 @@ async function qaEmployeeName(page) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor('QA Auto');
-  const names = (await page.locator('main').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim());
+  const names = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim());
   test.skip(!names.length, 'Test data: no QA Auto employee exists yet (run Sanity › Employee first).');
   return names[0];
 }
@@ -80,7 +80,7 @@ async function qaEmployeeName(page) {
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
 }
 
@@ -183,7 +183,7 @@ test.describe('Regression › Organization › General Info', () => {
     expected('Logo URL host = the environment\'s own host (General Info and header).');
     const main = await openGeneralInfo(page);
     const own = new URL(env.baseUrl).hostname.split('.').slice(-2).join('.');
-    const srcs = await page.locator('main img, header img').evaluateAll((imgs) => imgs.map((i) => i.currentSrc || i.src).filter((s) => /^https?:/.test(s)));
+    const srcs = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) img, header img').evaluateAll((imgs) => imgs.map((i) => i.currentSrc || i.src).filter((s) => /^https?:/.test(s)));
     const hosts = [...new Set(srcs.map((s) => new URL(s).hostname))];
     const foreign = hosts.filter((h) => !h.endsWith(own));
     actual(`Environment host ${new URL(env.baseUrl).hostname}; logo hosts: ${hosts.join(', ') || 'none'}.`);
@@ -259,7 +259,7 @@ test.describe('Regression › Organization › General Info', () => {
     await signIn(page, 'qaAdmin');
     const name = await qaEmployeeName(page);
     await openEmployee(page, name);
-    const input = page.locator('main input[type=file]').first();
+    const input = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=file]').first();
     let mark = await startToasts(page);
     await input.setInputFiles(testFile('qa-auto-photo.gif', TINY_GIF));
     const gif = await toastTexts(page, mark, 20_000);
@@ -281,14 +281,14 @@ test.describe('Regression › Organization › General Info', () => {
     test.skip(!max, 'Test data: Max Contract Hours not set in QA Auto.');
     const name = await qaEmployeeName(page);
     await openEmployee(page, name);
-    const hours = field(page.locator('main'), /Contract Hours/i);
+    const hours = field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Contract Hours/i);
     test.skip(!(await hours.count()), 'No Contract Hours field on the employee profile in this build.');
     const original = await hours.inputValue();
     await hours.fill(String(max + 5));
-    const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i, 30_000);
+    const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i, 30_000);
     await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
-    const stored = await field(page.locator('main'), /Contract Hours/i).inputValue();
-    if (stored !== original) { await field(page.locator('main'), /Contract Hours/i).fill(original); await clickAndRead(page.locator('main'), /^(Update|Save)$/i); }
+    const stored = await field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Contract Hours/i).inputValue();
+    if (stored !== original) { await field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Contract Hours/i).fill(original); await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i); }
     actual(`Org Max ${max}; ${name}: tried ${max + 5} → "${msg || 'none'}", stored ${stored}; original ${original} restored.`);
     if (Number(stored) > max) failureType('Known defect', 'MON-0020 / MON-0031 employee contract hours above org maximum saved — still present (awaiting rule)');
     expect(Number(stored)).toBeLessThanOrEqual(max);

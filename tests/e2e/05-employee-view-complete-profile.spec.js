@@ -23,7 +23,7 @@ const ORG_MAX = +(envVal('E2E_ORG_MAX_CONTRACT_HOURS') || 72);
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 const sidebar = async (page) => (await page.locator('nav, aside').first().innerText().catch(() => '')).replace(/\s+\n/g, '\n');
 async function signInAs(page, key, what, { waitDashboard = true } = {}) {
   const user = envVal(`${key}_USER`); const pass = envVal(`${key}_PASSWORD`);
@@ -46,12 +46,12 @@ async function qaEmployee(page, n = 0) {
 }
 async function openView(page, name) {
   await openList(page); await search(page, name);
-  await page.locator('main').getByText(name, { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().click();
   await page.waitForURL(/viewemployee/, { timeout: 120_000 }).catch(() => {});
   await pause(page, 5000);
 }
-async function openTab(page, t) { await page.locator('main').getByText(t, { exact: true }).first().click().catch(() => {}); await pause(page, 1500); }
-const editableCount = (page) => page.locator('main input:not([disabled]):not([readonly]):not([type=hidden]), main textarea:not([disabled]):not([readonly]), main [role="combobox"]:not([disabled]):not([aria-disabled="true"])').count();
+async function openTab(page, t) { await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(t, { exact: true }).first().click().catch(() => {}); await pause(page, 1500); }
+const editableCount = (page) => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:not([disabled]):not([readonly]):not([type=hidden]), :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea:not([disabled]):not([readonly]), :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role="combobox"]:not([disabled]):not([aria-disabled="true"])').count();
 async function openCompleteProfile(page) { await openMenu(page, null, 'Complete Profile', null); await pause(page, 5000); }
 /** Avatar (top right) → View Profile. */
 async function openOwnProfile(page) {
@@ -81,7 +81,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const editable = {};
     for (const t of TABS) { await openTab(page, t); editable[t] = await editableCount(page); }
     // 3. Notes / QR
-    const notes = await page.getByRole('button', { name: /^Notes$/ }).count(); const qr = await page.locator('main [class*="qr" i], main [aria-label*="qr" i]').count();
+    const notes = await page.getByRole('button', { name: /^Notes$/ }).count(); const qr = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [class*="qr" i], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="qr" i]').count();
     actual(`URL ${page.url()}; title ${/View Employee Profile/.test(text) ? 'shown' : 'missing'}; tabs ${TABS.filter((t) => text.includes(t)).length}/8; editable controls per tab ${Object.entries(editable).map(([k, v]) => `${k} ${v}`).join(', ')}; Notes ${notes ? 'present' : 'absent'}, QR ${qr ? 'present' : 'absent'} (OI-487).`);
     expect(page.url()).toMatch(/\/viewemployee\/[^/]+/);
     expect(text).toMatch(/View Employee Profile/);
@@ -98,10 +98,10 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const url = page.url();
     // 1. Refresh
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(12_000);
-    const refreshed = (await page.locator('main input').count()) > 3;
+    const refreshed = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').count()) > 3;
     // 2. Open the URL directly
     const tab = await context.newPage(); await tab.goto(url, { waitUntil: 'domcontentloaded' }); await tab.waitForTimeout(12_000);
-    const direct = (await tab.locator('main input').count()) > 3; await tab.close();
+    const direct = (await tab.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').count()) > 3; await tab.close();
     actual(`${url}: after refresh form ${refreshed ? 'shown' : 'NOT shown'}; direct URL form ${direct ? 'shown' : 'NOT shown'} (OI-476).`);
     if (!refreshed || !direct) failureType('Known defect', 'OI-476 still present (view page shows only breadcrumb and title)');
     expect(refreshed).toBe(true);
@@ -118,9 +118,9 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const form = new AddEmployeePage(page);
     const firstRO = await form.firstName.evaluate((e) => e.readOnly || e.disabled).catch(() => null);
     const formatEditable = await (await form.controlUnder('Format', 'input')).evaluate((e) => !e.readOnly && !e.disabled).catch(() => null);
-    const editable = await page.locator('main input:not([disabled]):not([readonly]):not([type=hidden])').count();
+    const editable = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:not([disabled]):not([readonly]):not([type=hidden])').count();
     // 4. Look for Notes
-    const notes = await page.getByRole('button', { name: /^Notes$/ }).count() + await page.locator('main').getByText('Notes', { exact: true }).count();
+    const notes = await page.getByRole('button', { name: /^Notes$/ }).count() + await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Notes', { exact: true }).count();
     actual(`URL ${page.url()}; breadcrumb ${/Complete Profile\s*[›>\/]\s*Edit Employee/i.test(text) ? 'ok' : 'not found'}; tabs ${TABS.filter((t) => text.includes(t)).length}/8; First Name read-only ${firstRO}; Format editable ${formatEditable}; editable inputs ${editable}; Notes ${notes ? 'present' : 'absent'}.`);
     expect(page.url()).toMatch(/\/app\/completeprofile\/editemployee\/[^/]+/);
     expect(text).toMatch(/Complete Profile\s*[›>\/]\s*Edit Employee/i);
@@ -140,7 +140,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     // 1. Open Personal  2. Try typing in Age  3. Fill fields; Add
     await openTab(page, 'Personal');
     const form = new AddEmployeePage(page);
-    const buttons = (await page.locator('main').getByRole('button').allInnerTexts()).map((t) => t.trim());
+    const buttons = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button').allInnerTexts()).map((t) => t.trim());
     const age = await form.controlUnder('Age', 'input');
     const ageLocked = await age.evaluate((e) => e.readOnly || e.disabled).catch(() => null);
     const insurer = `QA Auto Insurer ${stamp()}`;
@@ -149,7 +149,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     // Admin view of the record
     await page.goto(ownUrl.replace('/completeprofile/editemployee/', '/employeeprofile/activeemployee/viewemployee/'), { waitUntil: 'domcontentloaded' });
     await pause(page, 6000); await openTab(page, 'Personal');
-    const seen = await page.locator('main input').evaluateAll((els, v) => els.some((e) => e.value === v), insurer);
+    const seen = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els, v) => els.some((e) => e.value === v), insurer);
     test.info().annotations.push({ type: 'Changed data', description: `QA Auto Admin own Insurance Provider = ${insurer}` });
     actual(`Buttons ${buttons.filter((b) => /Add|Update/.test(b)).join(', ')}; Age locked ${ageLocked}; save "${msg}"; Admin view shows the value ${seen}.`);
     expect(buttons).toContain('Add');
@@ -189,7 +189,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const s = stamp(); const made = {};
     for (const label of ['Job Type', 'Branch', 'Designation', 'Department', 'Working hour', 'Weekend Holidays']) {
       await (await form.dropdown(label)).click().catch(() => {});
-      await page.locator('[cmdk-item]').filter({ hasText: /Add New/i }).first().click().catch(() => {});
+      await page.locator('[cmdk-item], [role=option], button').filter({ hasText: /^\s*\+?\s*Add New\s*$/i }).filter({ visible: true }).first().click().catch(() => {});
       const dlg = page.locator('[role=dialog]').last();
       if (!(await dlg.isVisible().catch(() => false))) { made[label] = 'no Add New'; await page.keyboard.press('Escape'); continue; }
       const inputs = dlg.locator('input:not([type=checkbox]):not([type=file])');
@@ -273,12 +273,12 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const form = new AddEmployeePage(page);
     const contract = await form.controlUnder('Contract Hours', 'input'); const max = await form.controlUnder('Max Contract Hours', 'input');
     const before = { contract: await contract.inputValue(), max: await max.inputValue() };
-    const saveBtn = (await page.locator('main').getByRole('button').allInnerTexts()).map((t) => t.trim()).find((t) => /Save|Update|Submit/i.test(t)) || 'Save';
+    const saveBtn = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button').allInnerTexts()).map((t) => t.trim()).find((t) => /Save|Update|Submit/i.test(t)) || 'Save';
     // 3. Max ORG_MAX + 8 → save
     await max.fill(String(ORG_MAX + 8));
     const sent = []; page.on('request', (r) => { if (['POST', 'PUT'].includes(r.method()) && /\/v4\//.test(r.url())) sent.push(r.url()); });
     await page.getByRole('button', { name: saveBtn, exact: true }).last().click(); await pause(page, 2000);
-    const tip = await page.locator('main input:invalid').first().evaluate((e) => e.validationMessage).catch(() => '');
+    const tip = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:invalid').first().evaluate((e) => e.validationMessage).catch(() => '');
     const sentBad = sent.length;
     // 4. Contract 30, Max 40, Preferred Holiday Monday → save
     await contract.fill('30'); await max.fill('40');
@@ -287,10 +287,10 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     // 5. Admin opens the record's Shift Preferences
     await signIn(page, 'qaAdmin');
     await openList(page); await search(page, me);
-    await page.locator('main').getByText(me, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click();
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(me, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click();
     await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {}); await pause(page, 4000);
     await openTab(page, 'Shift Preferences');
-    const adminText = await page.locator('main input').evaluateAll((els) => els.map((e) => e.value).join(' | '));
+    const adminText = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.map((e) => e.value).join(' | '));
     const adminDays = await mainText(page);
     actual(`Before ${before.contract}/${before.max}; Max ${ORG_MAX + 8}: tooltip "${tip}", requests ${sentBad}; save label "${saveBtn}" (OI-489), valid save "${msg}"; Admin sees ${adminText}${/Monday/.test(adminDays) ? ' + Monday' : ''}.`);
     expect(tip).toMatch(new RegExp(`Value must be (at most|less than or equal to) ${ORG_MAX}`));

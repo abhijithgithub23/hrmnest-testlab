@@ -368,7 +368,7 @@ async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }
   await d.getByRole('button', { name: /Generate Ledger/i }).click();
   await waitOrGiveUp(page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first(), 120_000);
   await pause(page, 1500);
-  const text = squash(await page.locator('main').innerText());
+  const text = squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText());
   const num = (label) => { const m = text.match(new RegExp(`${label}\\s*([-+]?\\d+(?:\\.\\d+)?)`, 'i')); return m ? Number(m[1]) : null; };
   return { text, rows: await tableRows(page), tiles: { earned: num('TOTAL EARNED'), used: num('TOTAL USED'), available: num('AVAILABLE BALANCE') } };
 }
@@ -385,7 +385,7 @@ const credits = (lg, re = /Accrual|Opening/i) => lg.rows.filter((r) => re.test(r
 async function balanceOf(page, type) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
   await pause(page, 3000);
-  const t = squash(await page.locator('main').innerText());
+  const t = squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText());
   const i = t.indexOf(type);
   return i < 0 ? '' : t.slice(i, i + type.length + 80);
 }
@@ -405,7 +405,7 @@ async function offeredTypes(page) {
 async function applyLeave(page, type, start, end = start, { half = null, file = null, forEmployee = null } = {}) {
   const apply = new ApplyLeavePage(page);
   await apply.open();
-  if (forEmployee) await pickSearch(page.locator('main'), /Employee/i, forEmployee.split(/\s+/)[0], forEmployee).catch(() => {});
+  if (forEmployee) await pickSearch(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Employee/i, forEmployee.split(/\s+/)[0], forEmployee).catch(() => {});
   await apply.chooseType(type);
   await apply.chooseDates(start, end);
   if (half) await page.getByText(half, { exact: true }).first().click();
@@ -525,9 +525,9 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     await page.locator('tbody tr').filter({ hasText: emp }).first().click();
     await pause(page, 3000);
     await page.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});
-    await pick(page.locator('main'), /^Branch/i, y).catch(() => {});
-    await pickIn(page.locator('main'), /Effective/i, D(YEAR, 8, 1)).catch(() => {});
-    const saved = await clickRead(page.locator('main'), /^(Save|Update)$/i, 30_000);
+    await pick(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Branch/i, y).catch(() => {});
+    await pickIn(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Effective/i, D(YEAR, 8, 1)).catch(() => {});
+    const saved = await clickRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Save|Update)$/i, 30_000);
     logCleanup(`Employee "${emp}" branch changed ${x} → ${y} (E2E-LP-102) — restore if needed.`);
     // 2. Ledger / Leave Balance for A and B
     await openLP(page);
@@ -1184,8 +1184,8 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     await page.locator('tbody tr').filter({ hasText: emp }).first().click();
     await pause(page, 3000);
     await page.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});
-    await pickIn(page.locator('main'), /Date of Joining/i, newDoj);
-    const saved = await clickRead(page.locator('main'), /^(Save|Update)$/i, 30_000);
+    await pickIn(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Date of Joining/i, newDoj);
+    const saved = await clickRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Save|Update)$/i, 30_000);
     logCleanup(`Employee "${emp}" Date of Joining changed to ${newDoj.toDateString()} (E2E-LP-128).`);
     // 2. Ledger and Leave Balance
     await openLP(page);

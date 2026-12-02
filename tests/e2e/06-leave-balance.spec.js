@@ -151,7 +151,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 
@@ -314,7 +314,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     await signIn(page, 'employee');
     const rows = await readBalances(page);
     const toAdmin = await page.getByRole('button', { name: 'Switch to Admin View' }).count();
-    const controls = await page.locator('main input[placeholder*="Search" i], main [role=combobox]:not(:has-text("10"))').count();
+    const controls = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[placeholder*="Search" i], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=combobox]:not(:has-text("10"))').count();
     const c = await caption(page);
     actual(`Types ${JSON.stringify(rows)}; Switch to Admin View ${toAdmin}; search/selectors ${controls}; caption ${c}.`);
     expect(Object.keys(rows)).toEqual(expect.arrayContaining(['Casual Leave', 'Sick Leave']));

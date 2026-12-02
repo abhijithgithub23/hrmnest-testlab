@@ -118,7 +118,7 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     const alloc = new AllocationPage(page); await alloc.openList();       // 1.
     const rows = await tableRows(page);
     test.skip(!rows.length || /No allocations/i.test(rows[0]), 'Test data: no allocation exists.');
-    await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2. ⓘ
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2. ⓘ
     await page.waitForTimeout(800);
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
     const headers = await tableHeaders(page);                             // 3. row
@@ -348,7 +348,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const duration = await page.getByPlaceholder(/Duration/i).inputValue().catch(() => '');
     const durationDisabled = await page.getByPlaceholder(/Duration/i).isDisabled().catch(() => null);
     await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);   // 5.
-    const demand = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const demand = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const allocEnabled = await page.getByRole('button', { name: 'Allocate', exact: true }).isEnabled().catch(() => null);   // 6. OI-660
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();   // 7.
     await pause(page, 3000);
@@ -388,7 +388,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     test.skip(!(await listRow(page, QA_SHIFT, a)), 'Test data: E2E-SHF-021 allocation not present.');
     const before = (await new AllocationPage(page).openList().then(() => tableRows(page))).length;
     const t = await allocateStaff(page, QA_SHIFT, a, b, [F.name]).catch((e) => `no demand row (${String(e.message).split('\n')[0]})`);   // 1–2.
-    const screen = (await page.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 120);
+    const screen = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ').slice(0, 120);
     const after = (await new AllocationPage(page).openList().then(() => tableRows(page))).length;
     actual(`Toast "${t}"; screen after "${screen}"; rows ${before} → ${after}.`);
     expect(t).toMatch(/Allocation for this date already exists/i);
@@ -489,7 +489,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     await panel.getByRole('tab').nth(1).click({ force: true }).catch(() => {});
     const day2ReOn = (await panel.innerText()).includes(F.name);
     await panel.getByRole('button', { name: 'Done' }).click();            // 4. demand row
-    const demand = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const demand = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     actual(`Tabs greyed when ON ${tabsDisabled}; day 2 after OFF has staff ${day2Off}; after re-ON ${day2ReOn}; demand ${demand.slice(0, 250)}.`);
     if (!day2ReOn) failureType('Known defect', 'Apply to all dates re-ON does not copy again (recorded in the case)');
     expect(tabsDisabled, 'tabs greyed').not.toBe(false);
@@ -501,7 +501,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     await signIn(page, 'admin');
     const s = weekdayAhead(30);
     await filterManual(page, QA_SHIFT, s, addDays(s, 2));
-    const demand = async () => (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const demand = async () => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const d0 = await demand();
     const add = async (btn) => {
       await page.getByRole('button', { name: /Add Staff/i }).first().click();

@@ -509,7 +509,7 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     const required2 = await page.getByText(/This field is required/i).count();
     // 3. Fill all required Basic fields incl. Working hour (choose the first option in each list), Save
     await page.getByPlaceholder(/First Name/i).first().fill('QA');
-    for (const combo of await page.locator('main [role=combobox]').all()) {
+    for (const combo of await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=combobox]').all()) {
       if ((await combo.innerText().catch(() => '')).trim().length > 0 && !/Select/i.test(await combo.innerText())) continue;
       await combo.click().catch(() => {});
       await page.locator('[cmdk-item], [role=option]').filter({ hasNotText: /Add New/i }).first().click().catch(() => {});

@@ -49,7 +49,7 @@ async function openList(page) {
 async function readProfile(page, name) {
   await openList(page);
   await new EmployeeListPage(page).searchFor(name); await pause(page, 1500);
-  const card = page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
+  const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
   await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await page.getByPlaceholder('Enter First Name').waitFor({ timeout: 120_000 });

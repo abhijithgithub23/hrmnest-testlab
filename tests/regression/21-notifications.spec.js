@@ -154,7 +154,7 @@ test.describe('Regression › Notifications', () => {
     test.skip(!(await add.count()), 'No announcement creation page on this build.');
     const title = `QA Auto Announcement ${stamp()}`;
     await add.click();
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     await fill(d, /Title|Subject/i, title);
     await fill(d, /Description|Message|Content/i, 'QA auto regression announcement — please ignore.').catch(() => {});
     const msg = await clickAndRead(d, /^(Add|Save|Create|Publish|Submit)$/i);
@@ -182,7 +182,7 @@ test.describe('Regression › Notifications', () => {
     const empBefore = await bell(page);
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByRole('button', { name: /\+ ?Timesheet|Add Timesheet/i }).first().click();
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     await page.getByText(/Project/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: project }).first().click().catch(() => {});
     await d.locator('input[placeholder*="00" i], input[type=number], input[placeholder*=Hour i]').first().fill('01:00');
@@ -194,7 +194,7 @@ test.describe('Regression › Notifications', () => {
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
     await pause(page, 2500);
     await page.locator('tbody tr').filter({ hasText: NAME() }).filter({ hasText: /Pending/ }).first().click();
-    const approved = await clickAndRead(dialog(page).or(page.locator('main')).first(), /^Approve$/i);
+    const approved = await clickAndRead(dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first(), /^Approve$/i);
     await signIn(page, 'employee');
     const empAfter = await bell(page);
     const toAdmin = fresh(adminBefore, adminAfter).join(' | ');

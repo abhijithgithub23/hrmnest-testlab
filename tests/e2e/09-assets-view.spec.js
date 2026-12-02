@@ -42,7 +42,7 @@ async function openAssets(page, who = 'qaAdmin') {
   await new ViewAssetsPage(page).open();
 }
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 
 /** Table rows as objects keyed by column header. */
 async function rowsAsObjects(page) {

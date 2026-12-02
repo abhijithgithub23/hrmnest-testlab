@@ -61,7 +61,7 @@ async function qaEmployees(page, tab = null) {
   await list.open();
   if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2500); }
   await list.searchFor('QA Auto');
-  const text = await page.locator('main').innerText();
+  const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
   return [...new Set(text.split('\n').map((l) => l.trim()).filter((l) => /^QA Auto \S+/.test(l)))];
 }
 
@@ -78,7 +78,7 @@ async function openEmployee(page, name, tab = null) {
   await list.open();
   if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2000); }
   await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
 }
 
@@ -96,7 +96,7 @@ async function openTab(page, name) {
 
 /** Update / Save on a profile page; returns the toast text. */
 async function update(page) {
-  return clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
 }
 
 /** Collects JSON answers of API calls whose address matches. */
@@ -168,14 +168,14 @@ test.describe('Regression › Employee', () => {
     for (const i of [0, 1]) {
       const list = new EmployeeListPage(page);
       await list.open();
-      await waitOrGiveUp(page.locator('main').getByText(/\S/).nth(10), 60_000);
-      const card = page.locator('main [class*="card" i], main tbody tr').nth(i);
+      await waitOrGiveUp(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/\S/).nth(10), 60_000);
+      const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [class*="card" i], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').nth(i);
       const name = (await card.innerText().catch(() => '')).split('\n').find((l) => /[A-Za-z]{2,} [A-Za-z]/.test(l)) || `employee ${i + 1}`;
       api.length = 0;
       await card.click();
       await pause(page, 4000);
       await openTab(page, 'Shift Preferences').catch(() => {});
-      const screen = (await page.locator('main').innerText()).match(/Shift Type\s*\*?\s*\n?\s*(\w+)/i);
+      const screen = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/Shift Type\s*\*?\s*\n?\s*(\w+)/i);
       seen.push({ name: name.trim(), screen: screen ? screen[1] : 'not read', api: apiValue(api, 'shift_type') });
     }
     actual(seen.map((s) => `${s.name}: screen "${s.screen}", API shift_type "${s.api}"`).join('; '));
@@ -218,12 +218,12 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'admin');
     const list = new EmployeeListPage(page);
     await list.open();
-    await waitOrGiveUp(page.locator('main').getByText(/\S/).nth(10), 60_000);
+    await waitOrGiveUp(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/\S/).nth(10), 60_000);
     // Look through the first cards for one whose Working hour is empty
     let found = null;
     for (let i = 0; i < 8 && !found; i++) {
       await list.open();
-      const card = page.locator('main [class*="card" i], main tbody tr').nth(i);
+      const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [class*="card" i], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').nth(i);
       if (!(await card.count())) break;
       await card.click(); await page.waitForTimeout(3500);
       await edit(page);
@@ -231,7 +231,7 @@ test.describe('Regression › Employee', () => {
       if (!wh.trim() || /^Select/i.test(wh.trim())) found = { index: i, first: await page.getByPlaceholder('Enter First Name').inputValue().catch(() => '') };
     }
     test.skip(!found, 'Test data: no legacy employee without a working hour among the first 8 cards.');
-    const filled = await page.locator('main input').evaluateAll((els) => els.filter((e) => e.value).length);
+    const filled = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.filter((e) => e.value).length);
     await page.getByRole('button', { name: /^Cancel$/i }).first().click().catch(() => {});
     actual(`Legacy employee (card ${found.index + 1}) Edit opened with ${filled} filled field(s); Working hour empty; cancelled (no save).`);
     expect(filled).toBeGreaterThan(3);
@@ -255,8 +255,8 @@ test.describe('Regression › Employee', () => {
       test.info().annotations.push({ type: 'Created data', description: `Employee ${name} (${id}) in QA Auto, disabled at the end` });
       await openEmployee(page, name);
       await openTab(page, 'Shift Preferences').catch(() => {});
-      const shift = ((await page.locator('main').innerText()).match(/Shift Type\s*\*?\s*\n?\s*(\w+)/i) || [])[1] || 'not read';
-      const shownId = (await page.locator('main').innerText()).includes(id);
+      const shift = ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/Shift Type\s*\*?\s*\n?\s*(\w+)/i) || [])[1] || 'not read';
+      const shownId = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).includes(id);
       await setEnabled(page, name, false);
       actual(`"${msg || 'none'}"; series ID ${id} shown on profile: ${shownId}; Shift Type "${shift}"; employee disabled.`);
       expect(msg).toMatch(/Added Successfully/i);
@@ -328,7 +328,7 @@ test.describe('Regression › Employee', () => {
       let picked = true;
       await pickDob(page, t.dob).catch(() => { picked = false; });
       await page.waitForTimeout(800);
-      const msg = (await page.locator('main').innerText()).match(/[^\n]*(age|Date of Birth)[^\n]*(must|between|minimum|maximum|not allowed|invalid)[^\n]*/i);
+      const msg = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/[^\n]*(age|Date of Birth)[^\n]*(must|between|minimum|maximum|not allowed|invalid)[^\n]*/i);
       results.push({ ...t, accepted: picked && !msg, message: msg ? msg[0].trim() : (picked ? '' : 'day not pickable') });
     }
     actual(results.map((r) => `${r.label} (${r.dob.toDateString()}): ${r.accepted ? 'accepted' : `refused "${r.message}"`}`).join('; ') + '. Not saved.');
@@ -380,7 +380,7 @@ test.describe('Regression › Employee', () => {
     test.skip(names.length < 2, 'Test data: needs at least two "QA Auto" employees (one is terminated and reactivated).');
     const name = names[names.length - 1];
     await openEmployee(page, name);
-    const before = (await page.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 300);
+    const before = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ').slice(0, 300);
     await edit(page);
     await openTab(page, 'Separation');
     await page.getByRole('button', { name: /Terminate/i }).first().click();
@@ -388,7 +388,7 @@ test.describe('Regression › Employee', () => {
     test.info().annotations.push({ type: 'Created data', description: `${name} terminated, then reactivated` });
     // Ex-Employees: read the date
     await openMenu(page, 'Employee Profile', 'Ex-Employee', '/app/employeeprofile/exemployee');
-    const row = (await page.locator('main').innerText()).split('\n').find((l) => l.includes(name)) || '';
+    const row = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).split('\n').find((l) => l.includes(name)) || '';
     const card = page.getByText(name).first().locator('xpath=ancestor::div[3]');
     const dateText = (await card.innerText().catch(() => row)).match(/\d{1,2}[ /-]\w{2,9}[ /-]\d{4,5}|\w{3} \w{3} \d{2} \d{4,5}|\d{4,5}-\d{2}-\d{2}/);
     const year = dateText ? Number((dateText[0].match(/\d{4,5}/g) || []).find((y) => y.length >= 4)) : NaN;
@@ -396,7 +396,7 @@ test.describe('Regression › Employee', () => {
     await card.getByRole('button', { name: /Re-?activate|Activate|Rejoin/i }).first().click().catch(() => page.getByRole('button', { name: /Re-?activate|Activate|Rejoin/i }).first().click());
     const react = await clickAndRead(page, /^(Yes|Confirm|Activate|Reactivate)$/i);
     await openEmployee(page, name);
-    const after = (await page.locator('main').innerText()).replace(/\s+/g, ' ').slice(0, 300);
+    const after = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ').slice(0, 300);
     actual(`Terminate "${term || 'none'}"; Ex-Employees date "${dateText ? dateText[0] : 'not read'}"; reactivate "${react || 'none'}"; back in Active with the same profile text: ${after === before ? 'yes' : 'differs'}.`);
     expect(year, 'date has a normal year').toBeLessThan(2200);
     expect(after).toContain(name);
@@ -737,7 +737,7 @@ test.describe('Regression › Employee', () => {
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: /India|United Kingdom/ }).first().click();
     await pause(page, 1000);
     const kept = (await phone.inputValue()).replace(/\D/g, '').includes(value);
-    const dial = ((await page.locator('main').innerText()).match(/\+\d{1,4}/) || [''])[0];
+    const dial = ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/\+\d{1,4}/) || [''])[0];
     const msg = await update(page);
     await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     await edit(page); await openTab(page, 'Personal');
@@ -764,9 +764,9 @@ test.describe('Regression › Employee', () => {
     for (const url of [...new Set([viewUrl, editUrl])]) {
       // Direct address in a fresh navigation, then F5
       await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 8000);
-      const direct = (await page.locator('main').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
+      const direct = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
       await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 8000);
-      const refresh = (await page.locator('main').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
+      const refresh = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).includes(name.replace(/^QA /, ''));
       results.push({ path: new URL(url).pathname, direct, refresh, undef: /undefined/.test(page.url()) });
     }
     actual(results.map((r) => `${r.path}: direct ${r.direct ? 'loads' : 'BLANK'}, refresh ${r.refresh ? 'loads' : 'BLANK'}${r.undef ? ', uuid=undefined' : ''}`).join('; '));
@@ -800,7 +800,7 @@ test.describe('Regression › Employee', () => {
     await openEmployee(page, name);
     await edit(page);
     await openTab(page, 'Separation');
-    const labels = (await page.locator('main label, main p, main span').allInnerTexts()).map((l) => l.trim());
+    const labels = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) label, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) p, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) span').allInnerTexts()).map((l) => l.trim());
     const reason = labels.find((l) => /^Reason/i.test(l)) || '';
     const date = labels.find((l) => /Termination Date/i.test(l)) || '';
     actual(`Labels: Reason "${reason || 'not found'}", Termination Date "${date || 'not found'}". (Enforcement not submitted: the save would terminate.)`);
@@ -871,7 +871,7 @@ test.describe('Regression › Employee', () => {
     expected('Reactivated');
     await signIn(page, 'qaAdmin');
     await openMenu(page, 'Employee Profile', 'Ex-Employee', '/app/employeeprofile/exemployee');
-    const line = ((await page.locator('main').innerText()).match(/QA Auto[^\n]*/) || [])[0];
+    const line = ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/QA Auto[^\n]*/) || [])[0];
     test.skip(!line, 'Test data: no QA Auto ex-employee in the QA organisation.');
     const name = line.trim();
     const card = page.getByText(name).first().locator('xpath=ancestor::div[3]');
@@ -890,7 +890,7 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'qaAdmin');
     // IDs already in use: Active, Notice Period, Disabled and Ex-Employees
     const ids = new Set();
-    const grab = async () => ((await page.locator('main').innerText()).match(/\b[A-Z]{1,6}[-_/]?\d{2,}\b/g) || []).forEach((x) => ids.add(x));
+    const grab = async () => ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/\b[A-Z]{1,6}[-_/]?\d{2,}\b/g) || []).forEach((x) => ids.add(x));
     const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000); await grab();
     for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); await grab(); }
     await openMenu(page, 'Employee Profile', 'Ex-Employee', '/app/employeeprofile/exemployee'); await grab();
@@ -950,7 +950,7 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'qaAdmin');
     const list = new EmployeeListPage(page); await list.open();
     await page.getByText('Notice Period', { exact: true }).first().click(); await pause(page, 3000);
-    const text = await page.locator('main').innerText();
+    const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
     test.skip(/No data/i.test(text) || !/QA Auto/.test(text), 'Test data: no QA Auto employee on notice.');
     const years = (text.match(/\b\d{4,5}\b/g) || []).map(Number).filter((y) => y > 1900);
     actual(`Years shown on the Notice Period tab: ${[...new Set(years)].join(', ') || 'none'}.`);
@@ -988,7 +988,7 @@ test.describe('Regression › Employee', () => {
     await page.keyboard.press('Escape');
     // Names without a middle name: look for double spaces on the Active list
     const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000);
-    const doubles = (await page.locator('main').evaluate((m) => m.innerText.split('\n').filter((l) => /[A-Za-z] {2,}[A-Za-z]/.test(l)))).length;
+    const doubles = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').evaluate((m) => m.innerText.split('\n').filter((l) => /[A-Za-z] {2,}[A-Za-z]/.test(l)))).length;
     actual(`QR panel Close button: ${close ? 'present' : 'MISSING'}; list names with a double space: ${doubles}.`);
     if (!close || doubles) failureType('Known defect', 'D-59 / PRD-0006 still present');
     expect(close).toBeGreaterThan(0);
@@ -1002,7 +1002,7 @@ test.describe('Regression › Employee', () => {
     await openEmployee(page, name);
     await openTab(page, 'Notes');
     await page.getByRole('button', { name: /Add|New Note/i }).first().click().catch(() => {});
-    const scope = page.locator('[role=dialog]').last().or(page.locator('main')).first();
+    const scope = page.locator('[role=dialog]').last().or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     const hint = (await scope.innerText()).match(/[^\n]*(jpg|png|pdf|image|logo|banner|size)[^\n]*/i);
     await scope.locator('textarea, input[type=text]').first().fill(`QA Auto note ${stamp()}`).catch(() => {});
     const mark = await startToasts(page);
@@ -1041,7 +1041,7 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'qaAdmin');
     const list = new EmployeeListPage(page); await list.open(); await pause(page, 3000);
     const counts = {};
-    const total = async () => Number((((await page.locator('main').innerText()).match(/of (\d+)/) || [])[1]) || 0);
+    const total = async () => Number((((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/of (\d+)/) || [])[1]) || 0);
     counts.Active = await total();
     for (const tab of ['Notice Period', 'Disabled']) { await page.getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); counts[tab] = await total(); }
     // A Locked tab or a Locked option in the status filter
@@ -1061,7 +1061,7 @@ test.describe('Regression › Employee', () => {
     await signIn(page, 'qaAdmin');
     const name = process.env.REG_QA_SUPERVISOR_NAME;
     await openEmployee(page, name);
-    const profile = (await page.locator('main').innerText()).split(/Subordinates/i)[1] || '';
+    const profile = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).split(/Subordinates/i)[1] || '';
     const subs = (profile.match(/QA Auto [^\n]+/g) || []).slice(0, 10);
     await edit(page);
     const editBox = (await (await under(page, 'Subordinates', '[role="combobox"], div')).innerText().catch(() => '')).trim();
@@ -1080,8 +1080,8 @@ test.describe('Regression › Employee', () => {
     await openEmployee(page, name);
     await edit(page);
     await openTab(page, 'Shift Preferences');
-    const contract = await under(page, 'Contract', 'input').catch(() => page.locator('main input[type=number]').nth(0));
-    const max = await under(page, 'Max', 'input').catch(() => page.locator('main input[type=number]').nth(1));
+    const contract = await under(page, 'Contract', 'input').catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=number]').nth(0));
+    const max = await under(page, 'Max', 'input').catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=number]').nth(1));
     const old = [await contract.inputValue(), await max.inputValue()];
     await contract.fill('-5'); await max.fill('-1');
     const msg = await update(page);
@@ -1111,7 +1111,7 @@ test.describe('Regression › Employee', () => {
       fs.writeFileSync(same, TINY_PDF.replace('200 200', `20${i} 200`));
       const mark = await startToasts(page);
       await page.locator('input[type=file]').first().setInputFiles(same);
-      await clickAndRead(page.locator('main'), /^(Upload|Save|Add)$/i, 20_000).catch(() => '');
+      await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Upload|Save|Add)$/i, 20_000).catch(() => '');
       await toastTexts(page, mark, 20_000);
       await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       await openTab(page, 'Employee Documents');
@@ -1166,7 +1166,7 @@ test.describe('Regression › Employee', () => {
     await login.open();
     await login.login(process.env.SANITY_SIGNUP_USER, process.env.SANITY_SIGNUP_PASSWORD);
     await expect(page.getByText(/Complete your profile to continue/i).first()).toBeVisible({ timeout: 120_000 });
-    const label = (await page.locator('main').innerText()).match(/Working hour\s*\*?/i);
+    const label = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/Working hour\s*\*?/i);
     const form = new AddEmployeePage(page);
     const opts = (await form.options('Working hour').catch(() => [])).filter((o) => !/Add New/i.test(o));
     const mandatory = !!(label && /\*/.test(label[0]));

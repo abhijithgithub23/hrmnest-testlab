@@ -472,15 +472,15 @@ test.describe('E2E › Organization › Branch', () => {
     const target = a2 && (await tableRows(page)).some((r) => r.includes(a2)) ? a2 : await branchA(page);
     const countOf = async (n) => Number(((await tableRows(page)).find((r) => r.includes(n)) || '').match(/(\d+)\s*$/)?.[1] ?? NaN);
     // 1. Counts before (old branch read from the employee profile)
-    const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp); await list.entry(emp).click();
+    const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp); await list.openProfile(emp);
     await pause(page, 3000);
-    const profile = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const profile = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     const oldBranch = (profile.match(/Branch\s*:?\s*(QA[^|]+?)(?=\s{2}|Designation|Department|$)/) || [])[1]?.trim() || '';
     await openBranches(page);
     const before = { target: await countOf(target), old: oldBranch ? await countOf(oldBranch) : NaN };
     // 2–3. Change the branch: past date first, then today
-    await list.open(); await list.searchFor(emp); await list.entry(emp).click(); await pause(page, 3000);
-    const m = page.locator('main');
+    await list.open(); await list.searchFor(emp); await list.openProfile(emp); await pause(page, 3000);
+    const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     await m.getByRole('button', { name: /Edit|Change/i }).first().click().catch(() => {});
     await choose(m, /^Branch/i, target);
     const { pickDate, addDays } = require('../../utils/datePicker');
@@ -522,7 +522,7 @@ test.describe('E2E › Organization › Branch', () => {
     logCleanup(`E2E-ORG-038 uploaded attendance for ${name} on ${day.toDateString()} (09:30–17:00 branch ${branch}).`);
     // 2. View as IST user
     await st.open(); await st.filter(day, name).catch(() => {});
-    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     actual(`Upload: ${JSON.stringify(up).slice(0, 200)}. Record: ${text.slice(0, 300)}.`);
     expect(text).toMatch(/02:00\s*PM/i);
   });

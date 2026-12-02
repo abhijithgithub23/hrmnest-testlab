@@ -20,6 +20,24 @@ function withCase(r) {
   return { ...r, scenario: tc.scenario || '', module: tc.module || '', priority: tc.priority || '', evidence: evidenceOf('failure', r.id) };
 }
 
+/** Everything about a test case a tester needs to judge a failure (tester, 2-Dec-2026: "full details about the test case"). */
+function caseFull(caseId) {
+  const tc = get(`SELECT case_id, module, feature, scenario, preconditions, steps, expected, priority, test_type, state, run_mode, manual_reason,
+    automation_ref, source, updated_at FROM test_cases WHERE case_id = ?`, caseId);
+  if (!tc) return null;
+  tc.suites = all('SELECT s.name FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = ?', caseId).map((x) => x.name);
+  tc.lastResults = all(`SELECT e.status, e.environment, e.created_at, b.build_number FROM executions e LEFT JOIN builds b ON b.id = e.build_id
+    WHERE e.case_id = ? ORDER BY e.id DESC LIMIT 5`, caseId);
+  return tc;
+}
+
+/** One failure in full: the line, its test case and the bug it became (if any). */
+route('GET', '/api/failures/:id/full', 'bugs.view', ({ res, params }) => {
+  const r = get('SELECT * FROM failure_reviews WHERE id = ?', params.id); if (!r) throw new HttpError(404, 'Failed case not found.');
+  const bug = r.bug_id ? get('SELECT id, ado_id, title, ado_state, ado_url FROM bugs WHERE id = ?', r.bug_id) : null;
+  sendJson(res, 200, { ...withCase(r), case: caseFull(r.case_id), bug });
+});
+
 /** Adds a screenshot or recording to a failure (required before "Create bug" when the run kept none). */
 route('POST', '/api/failures/:id/evidence', 'bugs.view', ({ res, params, body, user }) => {
   const r = get('SELECT * FROM failure_reviews WHERE id = ?', params.id); if (!r) throw new HttpError(404, 'Failed case not found.');

@@ -142,7 +142,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const required = await page.getByText('This field is required', { exact: true }).count();
     const msg = await toastTexts(page, mark, 4000);
     // 2. Phone field before a country is chosen
-    const phone = (await page.locator('main').innerText()).match(/\+\d{1,4}/);
+    const phone = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/\+\d{1,4}/);
     // 3. Cancel (leave the page)
     await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
     actual(`"This field is required" ×${required}; phone code "${phone ? phone[0] : 'not read'}"; toast "${msg || 'none'}".`);
@@ -188,7 +188,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. Holiday Policy › funnel
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     const all = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    await page.locator('main svg.lucide-filter, main svg.lucide-funnel, [aria-label*="filter" i]').first().click();
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-filter, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-funnel, [aria-label*="filter" i]').first().click();
     const panel = dialog(page).or(page.locator('[data-state=open]').last()).first();
     const labels = (await panel.locator('label').allInnerTexts()).map((s) => s.trim()).filter(Boolean);
     // 2. A QA Auto branch
@@ -204,7 +204,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const filtered = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     // 4. Clear the filter
     await page.getByRole('button', { name: /Clear|Reset/i }).first().click().catch(async () => {
-      await page.locator('main svg.lucide-filter, main svg.lucide-funnel, [aria-label*="filter" i]').first().click();
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-filter, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-funnel, [aria-label*="filter" i]').first().click();
       await page.getByRole('button', { name: /Clear|Reset/i }).first().click();
     });
     await pause(page, 3000);
@@ -320,12 +320,12 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. Typed address of a QA Auto employee View / Edit; reload
     const list = new EmployeeListPage(page);
     await list.open(); await list.searchFor('QA Auto');
-    await page.locator('main').getByText(/^QA Auto\s/).first().click().catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^QA Auto\s/).first().click().catch(() => {});
     await pause(page, 4000);
     const recordUrl = page.url();
     await page.goto(recordUrl, { waitUntil: 'domcontentloaded' });
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(10_000);
-    const recordLoaded = (await page.locator('main').innerText().catch(() => '')).length > 50;
+    const recordLoaded = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).length > 50;
     // 2. /app/billing/paymentmethod
     const pmOpen = !(await blocked(page, '/app/billing/paymentmethod'));
     // 3. Add Shift dialog: Esc inside a picker
@@ -409,7 +409,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const text = await bodyText(page);
     const tabs = (await page.getByRole('tab').allInnerTexts()).map((s) => s.trim()).filter(Boolean);
     // 3. Basic fields (do not save)
-    const inputs = await page.locator('main input').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => ({ ph: e.placeholder, disabled: e.disabled })));
+    const inputs = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.filter((e) => e.offsetParent).map((e) => ({ ph: e.placeholder, disabled: e.disabled })));
     const enabled = inputs.filter((i) => !i.disabled).map((i) => i.ph);
     actual(`Address ${path}; title ${/Complete Profile/.test(text)}; breadcrumb ${/Complete Profile\s*>\s*Edit Employee/i.test(text)}; tabs ${tabs.join(', ')}; enabled Basic inputs: ${enabled.join(', ') || 'none'} (OI-026).`);
     expect(path).toMatch(/\/app\/completeprofile\/editemployee\/.+/);
@@ -436,7 +436,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     let restored = false;
     try {
       // 2. Add
-      const msg = await clickAndRead(page.locator('main'), /^(Add|Save|Update)$/i);
+      const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Add|Save|Update)$/i);
       // 3. Active Employee › own record (same id as the Complete Profile address)
       const id = new URL(page.url()).pathname.split('/').pop();
       const ownUrl = `/app/employeeprofile/activeemployee/editemployee/${id}`;
@@ -454,7 +454,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
         await page.getByRole('tab', { name: /Personal/i }).click().catch(() => {});
         await page.getByText(/Marital Status/i).first().locator('xpath=following::*[@role="combobox" or self::button][1]').click().catch(() => {});
         await page.locator('[cmdk-item], [role=option]').filter({ hasText: new RegExp(`^\\s*${original}\\s*$`) }).first().click().catch(() => {});
-        restored = /Success/i.test(await clickAndRead(page.locator('main'), /^(Add|Save|Update)$/i).catch(() => ''));
+        restored = /Success/i.test(await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Add|Save|Update)$/i).catch(() => ''));
       }
       test.info().annotations.push({ type: 'Clean-up', description: `Own Marital Status restored to "${original}": ${restored}` });
     }
@@ -472,10 +472,10 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const text = await bodyText(page);
     const starred = /Reason\s*\*|Termination Date\s*\*/.test(text);
     // 2. Reason "QA Auto", a date; save
-    await page.getByPlaceholder(/Reason/i).first().fill('QA Auto').catch(() => page.locator('main textarea').first().fill('QA Auto'));
+    await page.getByPlaceholder(/Reason/i).first().fill('QA Auto').catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').first().fill('QA Auto'));
     await page.getByRole('button', { name: /Pick a Date|Termination Date|\d{2}\/\d{2}\/\d{4}/ }).first().click().catch(() => {});
     await page.locator('[role=gridcell] button:not([disabled])').first().click().catch(() => {});
-    const msg = await clickAndRead(page.locator('main'), /^(Add|Save|Update|Submit)$/i);
+    const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Add|Save|Update|Submit)$/i);
     test.info().annotations.push({ type: 'Created data', description: 'Owner of the throw-away QA Auto organisation separated (own record)' });
     // 3. Ex-Employee and log in again
     await page.goto('/app/employeeprofile/exemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
@@ -546,7 +546,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. Search Active Employee for the Run-as employee
     const list = new EmployeeListPage(page);
     await list.open(); await list.searchFor(name);
-    const inList = await page.locator('main').getByText(nameRe).count();
+    const inList = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(nameRe).count();
     // 2. Dashboard directory
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
     await new DashboardPage(page).waitUntilLoaded();

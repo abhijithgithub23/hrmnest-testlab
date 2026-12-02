@@ -87,7 +87,7 @@ async function tidyCheckOut(page) {
 /** What the widget shows now. */
 async function widget(page) {
   const ci = new CheckInPage(page);
-  const text = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   return {
     state: await ci.state(), timer: (text.match(/\b\d{2}:\d{2}:\d{2}\b/) || [''])[0],
     inEnabled: await ci.checkInButton.isEnabled().catch(() => false),
@@ -450,7 +450,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     await signIn(page, 'employee');
     const c2 = new CheckInPage(page); await c2.open();                    // 3. CheckIn
     const after = await c2.checkInButton.isDisabled().catch(() => false);
-    const reason = (await page.locator('main').innerText()).match(/[^\n]*leave[^\n]*/i);
+    const reason = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/[^\n]*leave[^\n]*/i);
     actual(`Apply "${sub}"; pending: Check In enabled ${pending}; approve "${ok}"; after approval disabled ${after}; leave text on page: ${reason ? reason[0] : 'none'}.`);
     expect(pending, 'pending leave: still enabled').toBe(true);
     expect(after, 'approved full day: disabled').toBe(true);
@@ -500,7 +500,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     await signInAs(page, 'NO_EMPLOYEE', 'admin-only user without an employee record');
     await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' });   // 2. open the address
     await pause(page, 8000);
-    const text = (await page.locator('main, body').first().innerText()).replace(/\s+/g, ' ');
+    const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))), body').first().innerText()).replace(/\s+/g, ' ');
     const can = await page.getByRole('button', { name: 'Check In', exact: true }).isEnabled().catch(() => false);
     actual(`Page: ${text.slice(0, 200)}; Check In enabled ${can}.`);
     expect(text).toMatch(/Unable to identify employee\. Please contact your administrator\./);
@@ -625,7 +625,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const seen = await withTravel(page, target, async () => {             // 1. travel
       await signIn(page, 'employee');
       const ci = new CheckInPage(page); await ci.open();                  // 2. CheckIn
-      const text = await page.locator('main').first().innerText();
+      const text = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText();
       await signIn(page, 'admin');                                        // 3. OFF (finally)
       return text;
     });
@@ -750,9 +750,9 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const st = await statusRows(page, day);
     test.skip(!/\d{1,2}:\d{2}\s*(AM|PM)/i.test(st.join(' ')), `Test data: ${NAME()} has no punches on ${listFormat(day)}.`);
     await openMenu(page, 'Reports', 'Attendance Report', '/app/reports/attendance');   // 1. Attendance Report
-    const report = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const report = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await openMenu(page, null, 'Timesheets', '/app/timesheets');                // 2. Timesheets
-    const ts = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const ts = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Status ${listFormat(day)}: ${st.join(' || ')}; report page: ${report.slice(0, 200)}; timesheets page: ${ts.slice(0, 200)}.`);
     expect(report.length, 'Attendance Report opens').toBeGreaterThan(0);
     expect(report, 'no policy verdict words on the raw report').not.toMatch(/Unapproved leave/i);

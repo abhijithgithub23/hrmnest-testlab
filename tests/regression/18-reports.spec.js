@@ -94,7 +94,7 @@ async function open(page, item, url, { who = 'admin', login = true } = {}) {
 /** Clicks a view / tab / section by its text (Daily, Monthly, Summary, QR …). */
 const view = (page, name) => new ReportPage(page).view(name);
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 
 /** The number shown right after a label in the page text (e.g. "Logged in 12"), or NaN. */
 function numberAfter(text, label) {
@@ -536,7 +536,7 @@ test.describe('Regression › Reports', () => {
     const reported = numberAfter(await mainText(page), 'Pending Approvals?');
     const ls = new LeaveStatusPage(page); await ls.open();
     await ls.switchToAdmin.click().catch(() => {}); await pause(page, 3000);
-    const total = (await page.locator('main').innerText()).match(/\d+ to \d+ of (\d+)/);
+    const total = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/\d+ to \d+ of (\d+)/);
     const pending = total ? Number(total[1]) : (await tableRows(page)).filter((r) => /Pending/.test(r)).length;
     actual(`Report Pending Approvals ${reported}; Leave Status Pending ${pending}.`);
     if (reported === 0 && pending > 0) failureType('Known defect', 'D-71 / ADO 8611 Pending Approvals 0 while leaves are pending — still present (parked)');

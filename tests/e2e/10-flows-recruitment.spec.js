@@ -10,7 +10,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { pickDate, addDays } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
 
-const form = (page) => dialog(page).or(page.locator('main')).first();
+const form = (page) => dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
 
 /** Options of a drop-down under a label inside a form (closed again). */
 async function optionsOf(page, d, label) {

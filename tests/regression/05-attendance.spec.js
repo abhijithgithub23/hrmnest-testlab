@@ -248,7 +248,7 @@ async function selfPair(page, waitMs = 65_000) {
 /** Zone offset shown on Today's Attendance (admin signed in); null when no label. */
 async function todaysZoneOffset(page) {
   const t = new TodaysAttendancePage(page); await t.open();
-  return zoneOffset(await page.locator('main, body').first().innerText());
+  return zoneOffset(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))), body').first().innerText());
 }
 
 // ---------------- +T helpers (branch midnight minutes away; always behind needsYes) ----------------
@@ -300,7 +300,7 @@ async function tidyCheckOut(page) {
 async function widgetNow(page, reload) {
   const ci = new CheckInPage(page);
   if (reload) await ci.open();
-  const text = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   const date = (text.match(/\b\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+,?\s+\d{4}|[A-Z][a-z]{2,8},?\s+[A-Z][a-z]{2,8}\s+\d{1,2},?\s+\d{4}|\d{2}[/-]\d{2}[/-]\d{4}/) || [''])[0];
   return { state: await ci.state(), timer: (text.match(/\b\d{2}:\d{2}:\d{2}\b/) || [''])[0], date, inEnabled: await ci.checkInButton.isEnabled().catch(() => false), text };
 }
@@ -412,7 +412,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     const ci = new CheckInPage(page); await ci.open();
     await pause(page, 8000);   // re-check rule: look again after ≥ 8 s
     await seeTexts(page, [/Total Working Hours Today/i, /Check-?in Time/i, /Check-?out Time/i, "Today's Attendance History"]);
-    const main = await page.locator('main').first().innerText().catch(() => '');
+    const main = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '');
     const shiftWords = main.match(/[^\n]*\bshift\b[^\n]*/gi) || [];
     actual(`State ${await ci.state()}; shift wording: ${shiftWords.join(' | ') || 'none'}; API errors: ${bad.join(', ') || 'none'}.`);
     expect(shiftWords, 'no shift wording on the widget').toEqual([]);
@@ -515,7 +515,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     const t = new TodaysAttendancePage(page); await t.open();
     const cells = await t.rowOf(NAME());
     const row = cells ? cells.join(' · ') : '';
-    const offset = zoneOffset(row) ?? zoneOffset(await page.locator('main, body').first().innerText());
+    const offset = zoneOffset(row) ?? zoneOffset(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))), body').first().innerText());
     const shownMin = firstMinutes(cells ? cells.slice(2).join(' ') : '');
     const expectMin = offset === null ? null : branchMinutes(offset) - Math.round((Date.now() - at) / 60_000);
     actual(`Row: ${row || 'not found'}; zone offset ${offset} min; shown ${shownMin === null ? 'none' : hhmmss(shownMin)}; branch clock at check-in ${expectMin === null ? '?' : hhmmss((expectMin + 1440) % 1440)}.`);

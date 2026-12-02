@@ -213,9 +213,9 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
         const s = await statusFor(page, day);
         if (!/^\d{2}:\d{2}$/.test(s.label)) return null;
         await openMenu(page, 'Reports', 'Attendance Report', '/app/reports/attendance');
-        const report = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+        const report = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
         await openMenu(page, null, 'Timesheets', '/app/timesheets');
-        const ts = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+        const ts = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
         return { s, report, ts };
       },
     });

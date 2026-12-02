@@ -34,7 +34,7 @@ test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser,
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 async function signInAs(page, key, what) {
   const user = envVal(`${key}_USER`); const pass = envVal(`${key}_PASSWORD`);
   test.skip(!user || !pass, `Test data: ${what} login (.env ${key}_USER / ${key}_PASSWORD).`);
@@ -58,12 +58,12 @@ async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
   await pause(page, 2500);
-  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
+  if (tab) { await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 }
 async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 async function onTab(page, name, tab = null) { await openList(page, tab); await search(page, name); return (await mainText(page)).includes(name); }
 async function onEx(page, name) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await pause(page, 3000); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 2500); return (await mainText(page)).includes(name); }
-function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
+function cardOf(page, name) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
   await openList(page); await search(page, 'QA Auto');
@@ -81,7 +81,7 @@ async function openEdit(page, name, tab = null) {
 }
 async function openSeparation(page, name, tab = null) {
   const form = await openEdit(page, name, tab);
-  await page.locator('main').getByText('Separation', { exact: true }).first().click(); await pause(page, 1500);
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).first().click(); await pause(page, 1500);
   return form;
 }
 async function submit(page, waitMs = 60_000) {
@@ -99,7 +99,7 @@ async function fillTerminate(page, form, { reason = /Resigned.{1,3}Self/, date =
 async function setStatus(page, name, option, notes, tab = null) {
   await openSeparation(page, name, tab);
   await page.getByText(option, { exact: true }).first().click();
-  const n = page.locator('main textarea').first(); if (await n.isVisible().catch(() => false)) await n.fill(notes);
+  const n = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').first(); if (await n.isVisible().catch(() => false)) await n.fill(notes);
   return submit(page);
 }
 const options = async (page) => (await mainText(page)).match(/Terminate Employee|Disable Employee|Activate Employee|\bEnable\b|\bDisable\b|\bTerminate\b/g) || [];
@@ -180,7 +180,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     // 3. Reopen Separation
     await openSeparation(page, name, 'Notice Period');
     const sep = await mainText(page);
-    const notes = await page.locator('main textarea').first().inputValue().catch(() => '');
+    const notes = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').first().inputValue().catch(() => '');
     // 4. Check lists
     const active = await onTab(page, name);
     await openList(page, 'Notice Period'); await search(page, name);
@@ -303,7 +303,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await signIn(page, 'qaAdmin');
     const name = needData('E2E_TOGGLE_EMPLOYEE', 'the disabled QA Auto employee ("QA Auto Toggle", after E2E-EMP-121)');
     const rolesBefore = envVal('E2E_TOGGLE_EMPLOYEE_ROLES');           // noted before disable, e.g. "Employee"
-    const leaveBal = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' '); };
+    const leaveBal = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' '); };
     const balBefore = await leaveBal();
     // 1. Open from Disabled  2. Separation › Enable › Submit
     const msg = await setStatus(page, name, 'Enable', 'QA enable', 'Disabled');
@@ -367,7 +367,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     let state = 'no Employee list for this role';
     if (name) {
       const form = await openSeparation(page, name).catch(() => null);
-      const tab = await page.locator('main').getByText('Separation', { exact: true }).count();
+      const tab = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).count();
       const terminate = await page.getByText('Terminate Employee', { exact: true }).count();
       let msg = '';
       if (form && terminate) { await fillTerminate(page, form, { notes: 'QA permission check' }); const sent = []; page.on('request', (r) => { if (['POST', 'PUT'].includes(r.method())) sent.push(r.url()); }); const sub = page.getByRole('button', { name: /^Submit$/ }).last(); msg = (await sub.isEnabled().catch(() => false)) ? 'Submit enabled — NOT clicked' : 'Submit disabled'; }
@@ -384,9 +384,9 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     const name = envVal('E2E_NEW_EMPLOYEE') || await qaEmployee(page);
     await openEdit(page, name);
     // 1. Click Notes
-    await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator('main').getByText('Notes', { exact: true }).first().click());
+    await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Notes', { exact: true }).first().click());
     await pause(page, 2000);
-    const panel = page.locator('[role=dialog]').last().or(page.locator('main')).first();
+    const panel = page.locator('[role=dialog]').last().or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     const empty = /No notes found/i.test(await panel.innerText());
     // 2. + Add Note  3. Read form
     await panel.getByRole('button', { name: /Add Note/i }).first().click();
@@ -409,7 +409,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await signIn(page, 'qaAdmin');
     const name = envVal('E2E_EDIT_EMPLOYEE') || await qaEmployee(page);
     const note = `QA Auto note ${stamp()}`;
-    const openNotes = async () => { await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator('main').getByText('Notes', { exact: true }).first().click()); await pause(page, 2000); return page.locator('[role=dialog]').last().or(page.locator('main')).first(); };
+    const openNotes = async () => { await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Notes', { exact: true }).first().click()); await pause(page, 2000); return page.locator('[role=dialog]').last().or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first(); };
     await openEdit(page, name);
     let panel = await openNotes();
     // 1. Save blank

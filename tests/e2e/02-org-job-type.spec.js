@@ -115,7 +115,7 @@ async function addEmployee(page, browser, jobType, label) {
 
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
-  await list.open(); await list.searchFor(name); await list.entry(name).click();
+  await list.open(); await list.searchFor(name); await list.openProfile(name);
   await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
@@ -294,7 +294,7 @@ test.describe('E2E › Organization › Job Type', () => {
     // 1–3. First employee
     const one = await addEmployee(page, browser, a, 'IdOne');
     await openEmployee(page, one.name);
-    const prof1 = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const prof1 = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     // 4. Second employee
     const two = await addEmployee(page, browser, a, 'IdTwo');
     saveState(S, { idOne: one.name, idTwo: two.name });
@@ -395,7 +395,7 @@ test.describe('E2E › Organization › Job Type', () => {
     saveState(S, { b: jtB });
     // 1. Edit the employee, change Job Type
     await openEmployee(page, emp);
-    const m = page.locator('main');
+    const m = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     const idField = field(m, /Employee ID/i);
     const oldId = await idField.inputValue().catch(() => '');
     await m.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});

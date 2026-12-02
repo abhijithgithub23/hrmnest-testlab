@@ -160,7 +160,7 @@ test.describe('Regression › ATS', () => {
     }
     await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const search = page.getByPlaceholder(/Search by Name/i); await search.fill(name); await search.press('Enter'); await pause(page, 3000);
-    const copies = await page.locator('main').getByText(name).count();
+    const copies = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name).count();
     test.info().annotations.push({ type: 'Created data', description: `On-boarding draft from applicant ${name}` });
     actual(`Push 1 "${pushes[0] || 'none'}"; push 2 "${pushes[1] || 'none'}"; employee entries named "${name}": ${copies}.`);
     expect(pushes[0]).toMatch(/Success/i);
@@ -235,7 +235,7 @@ test.describe('Regression › ATS', () => {
     let text = await f.form.innerText().catch(() => '');
     await page.keyboard.press('Escape');
     await page.goto('/app/ats/requisition', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
-    text += ` ${await page.locator('main').innerText().catch(() => '')}`;
+    text += ` ${await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')}`;
     await page.getByRole('button', { name: /Add|Requisition/i }).first().click().catch(() => {});
     await pause(page, 2000);
     text += ` ${await f.form.innerText().catch(() => '')}`;

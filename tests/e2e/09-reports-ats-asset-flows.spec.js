@@ -26,7 +26,7 @@ const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
 
 // ---------------- helpers for this file ----------------
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 async function rowsAsObjects(scope) {
   const headers = await scope.locator('thead th, [role=columnheader]').evaluateAll((h) => h.map((x) => x.innerText.trim()).filter(Boolean));
   const cells = await scope.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
@@ -37,7 +37,7 @@ const num = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, '')) || 0;
 const norm = (s) => String(s || '').replace(/[\s-]/g, '').toLowerCase();
 const toMin = (t) => { const m = String(t || '').match(/(\d{1,4}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
 async function helpText(page) {
-  await page.locator('main').locator('svg.lucide-info, [class*=info i], [aria-label*=info i]').first().hover().catch(() => {});
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg.lucide-info, [class*=info i], [aria-label*=info i]').first().hover().catch(() => {});
   await page.waitForTimeout(800);
   return (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ').replace(/\s+/g, ' ');
 }
@@ -46,7 +46,7 @@ const reportMenu = async (page) => {
   await nav.getByRole('button', { name: /^\s*Reports\s*$/i }).first().click().catch(() => {}); await page.waitForTimeout(800);
   return (await nav.getByRole('link').allInnerTexts()).map((t) => t.trim()).filter((t) => /Report$/.test(t));
 };
-const card = (page, title) => page.locator('main').getByText(title, { exact: true }).first().locator('xpath=ancestor::div[.//*[name()="svg"]][2]');
+const card = (page, title) => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(title, { exact: true }).first().locator('xpath=ancestor::div[.//*[name()="svg"]][2]');
 async function expanded(page, title) {
   await card(page, title).locator('button, svg').last().click().catch(() => {}); await pause(page, 3000);
   const d = dialog(page);
@@ -112,7 +112,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     const help = await helpText(page);
     const text = await mainText(page);
     const headers = await tableHeaders(page);
-    actual(`Reports menu ${menu.join(' · ')}; Asset Management ${assetMenu.join(' · ')}; help "${help}"; Asset QR ${/Asset QR/.test(text)}; columns ${headers.join(' | ')}; statuses ${[...new Set((await rowsAsObjects(page.locator('main'))).map((r) => col(r, /^Status$/i)))].join(', ')}.`);
+    actual(`Reports menu ${menu.join(' · ')}; Asset Management ${assetMenu.join(' · ')}; help "${help}"; Asset QR ${/Asset QR/.test(text)}; columns ${headers.join(' | ')}; statuses ${[...new Set((await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'))).map((r) => col(r, /^Status$/i)))].join(', ')}.`);
     expect(menu[1]).toBe('Asset Report');
     expect(assetMenu).toEqual(['View Assets', 'Category', 'Vendors']);
     expect(help).toMatch(/View asset inventory reports and manage QR code downloads/i);
@@ -126,7 +126,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     await signIn(page, 'qaAdmin');
     // 1. Report rows per status
     await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
-    const report = await rowsAsObjects(page.locator('main'));
+    const report = await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
     // 2. View Assets and Category page
     await openMenu(page, 'Asset Management', 'View Assets', VIEW); await pause(page, 3000);
     const assets = await rowsAsObjects(page);
@@ -149,7 +149,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
       await clickAndRead(d, /^Update$/i);
       test.info().annotations.push({ type: 'Changed data', description: `Asset ${col(free, /Asset ID/i)} assigned to ${EMP1} (QA Auto org)` });
       await openMenu(page, 'Reports', 'Asset Report', ASSET_REPORT); await pause(page, 5000);
-      after = col((await rowsAsObjects(page.locator('main'))).find((r) => col(r, /Asset ID/i) === col(free, /Asset ID/i)), /^Status$/i);
+      after = col((await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'))).find((r) => col(r, /Asset ID/i) === col(free, /Asset ID/i)), /^Status$/i);
     }
     actual(`Report ${report.length}, View Assets ${assets.length}; status count differences (report vs Category): ${diffs.map((x) => x.join(' ')).join('; ') || 'none'}; after assign: "${after}".`);
     expect(report.length).toBe(assets.length);
@@ -175,10 +175,10 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     }
     await page.keyboard.press('Escape');
     // 2. Actions icons: hover only (recorded)
-    const icons = await page.locator('main tbody tr').first().locator('td').last().locator('button, svg').count();
+    const icons = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').first().locator('td').last().locator('button, svg').count();
     // 3. Asset QR download
-    const rows = await rowsAsObjects(page.locator('main'));
-    const qrSection = page.locator('main').getByText('Asset QR').first().locator('xpath=ancestor::div[2]');
+    const rows = await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
+    const qrSection = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Asset QR').first().locator('xpath=ancestor::div[2]');
     const [qr] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }).catch(() => null), qrSection.getByRole('button', { name: /Download/i }).first().click().catch(() => {})]);
     // 4. Download Report
     const [rep] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }).catch(() => null), page.getByRole('button', { name: /Download Report/i }).first().click()]);
@@ -200,7 +200,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     await pickDate(page, pick.nth(0), monthStart()); await pickDate(page, pick.nth(1), new Date());
     await page.getByRole('combobox').first().click(); await page.locator('[cmdk-item]').filter({ hasText: NAME() }).first().click();
     await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
-    const recs = await rowsAsObjects(page.locator('main'));
+    const recs = await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
     const punched = recs.filter((r) => toMin(col(r, /Hours/i)) > 0);
     const hours = punched.reduce((s, r) => s + toMin(col(r, /Hours/i)), 0);
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
@@ -230,7 +230,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     await signIn(page, 'qaAdmin');
     // 1. Employee Report; 2. header icon
     await openMenu(page, 'Reports', 'Employee Report', EMPLOYEE); await pause(page, 5000);
-    await page.locator('main').getByText('Employee Report Preview').first().locator('xpath=following::*[self::button or name()="svg"][1]').click().catch(() => page.goto(DETAILED));
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Employee Report Preview').first().locator('xpath=following::*[self::button or name()="svg"][1]').click().catch(() => page.goto(DETAILED));
     await pause(page, 5000);
     // 3. Customize Table: add Date of Joining, Job Type
     await page.getByRole('button', { name: /Customize Table/i }).first().click(); await pause(page, 1000);
@@ -246,7 +246,7 @@ test.describe('E2E › Reports › ATS, Asset Report and cross-report flows', ()
     const rows = [];
     let pages = 0;
     for (let guard = 0; guard < 100; guard++) {
-      const pageRows = await rowsAsObjects(page.locator('main')); rows.push(...pageRows); pages += 1;
+      const pageRows = await rowsAsObjects(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')); rows.push(...pageRows); pages += 1;
       if (pageRows.length > 10) break;
       const next = page.getByRole('button', { name: /next|›|>/i }).last();
       if (!(await next.isEnabled().catch(() => false))) break;

@@ -131,7 +131,7 @@ test.describe('E2E › Shifts › Shift History (SHF-P-07)', () => {
       await page.goto('/app/shifts/history', { waitUntil: 'domcontentloaded' });   // 1.
       await expect(page.getByText(/Shift History/).first()).toBeVisible({ timeout: 120_000 });
       await pause(page, 3000);
-      await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
       await page.waitForTimeout(800);
       const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
       const headers = await tableHeaders(page);

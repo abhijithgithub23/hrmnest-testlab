@@ -21,7 +21,7 @@ class OrgTablePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.rows = page.locator('tbody tr');
     this.firstRowLastCell = page.locator('tbody tr').first().locator('td').last();
     this.firstCell = page.locator('tbody tr td').first();
@@ -81,7 +81,7 @@ class GeneralInfoPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page, { exactUpdate = false } = {}) {
     this.page = page;
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.updateButton = page.getByRole('button', { name: exactUpdate ? /^\s*Update\s*$/i : /Update/i }).first();
     this.updateButtons = this.main.getByRole('button', { name: /^\s*Update\s*$/i });
     this.logoInput = this.main.locator('input[type=file]').first();
@@ -202,7 +202,7 @@ class StructurePage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.canvas = page.locator('.react-flow, [class*="react-flow"]').first();
     // same element; the selector is kept as the Sanity / Regression specs wrote it (unquoted attribute value)
     this.canvasUnquoted = page.locator('.react-flow, [class*=react-flow]').first();
@@ -214,7 +214,7 @@ class StructurePage {
     this.minimaps = page.locator('.react-flow__minimap');
     this.minimapMask = page.locator('.react-flow__minimap-mask, .react-flow__minimap path');
     this.viewport = page.locator('.react-flow__viewport').first();
-    this.heading = page.locator('main').getByText(/^Structure$/).first();
+    this.heading = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^Structure$/).first();
     this.nodeMenuItems = page.locator('[role=menu] [role=menuitem], [role=menuitem]');
   }
 
@@ -399,8 +399,8 @@ class OrganizationMenu {
     this.groupButton = this.nav.getByRole('button', { name: /^\s*Organization\s*$/i }).first();
     this.generalInfoLink = this.nav.getByRole('link', { name: /^\s*General Info\s*$/i }).first();
     this.itemLinks = this.nav.locator('a[href*="/organization/"]');
-    this.pageTitle = page.locator('main h1, main h2, main h3').first();
-    this.helpIcon = page.locator('main').locator('h1, h2, h3').first().locator('xpath=following::*[name()="svg" or self::button][1]');
+    this.pageTitle = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h1, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h2, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h3').first();
+    this.helpIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('h1, h2, h3').first().locator('xpath=following::*[name()="svg" or self::button][1]');
     this.tooltip = page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').first();
     this.oops = page.getByText(/Oops/i).first();
   }

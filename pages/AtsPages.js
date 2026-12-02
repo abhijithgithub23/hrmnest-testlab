@@ -31,7 +31,7 @@ class JobsPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.helpIcon = page.locator('main svg').first();
+    this.helpIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg').first();
     this.helpText = page.getByText(/Create, manage, and track job postings and openings/i);
     this.addJobButtons = page.getByRole('button', { name: /Add Job/i });
     this.addJobButton = this.addJobButtons.first();
@@ -118,7 +118,7 @@ class AddJobForm {
   constructor(page) {
     this.page = page;
     /** The Add Job form: a dialog, or the page itself. */
-    this.form = dialog(page).or(page.locator('main')).first();
+    this.form = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     this.datePickers = this.form.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     this.openingDate = this.datePickers.nth(0);
     this.closingDate = this.datePickers.nth(1);
@@ -195,8 +195,8 @@ class EditJobPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
-    this.form = dialog(page).or(page.locator('main')).first();
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
+    this.form = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     this.jobDescriptionTab = page.getByText(/^Job Description$/).first();
     this.jobSettingsTab = page.getByText(/Job Settings/i).first();
     this.selectionProcessTab = page.getByText(/Selection Process/i).first();
@@ -239,7 +239,7 @@ class AtsPolicyPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.helpIcon = page.locator('main svg').first();
+    this.helpIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg').first();
     this.helpText = page.getByText(/Manage applicant tracking policies and configure hiring pipeline stages/i);
     /** Label of the mail auto-upload toggle. The toggle itself is NEVER clicked. */
     this.mailToggleLabel = page.getByText(/Enable Email for auto upload of applicants from mail/i).first();
@@ -284,11 +284,11 @@ class ApplicantsPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
-    this.helpIcon = page.locator('main svg').first();
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
+    this.helpIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg').first();
     this.helpText = page.getByText(/View and manage all applicant profiles and job applications/i);
     /** The Add Applicant form: a dialog, or the page itself. */
-    this.form = dialog(page).or(page.locator('main')).first();
+    this.form = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     this.fileInput = this.form.locator('input[type=file]').first();
     /** "Select" placeholder still shown after the Applying For label. */
     this.applyingForSelect = this.form.getByText(/Applying For/i).first().locator('xpath=following::*[contains(normalize-space(.),"Select")][1]');

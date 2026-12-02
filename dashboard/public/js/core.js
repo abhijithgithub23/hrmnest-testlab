@@ -350,6 +350,82 @@ function evidenceHtml(list) {
     : `<figure><a href="/api/attachments/${a.id}" target="_blank" title="Open full size"><img src="/api/attachments/${a.id}" alt="Screenshot ${esc(a.original_name)}" loading="lazy"></a><figcaption>📷 ${esc(a.original_name)}</figcaption></figure>`)).join('')}</div>`;
 }
 
+// ---------- failures in plain words (tester, 2-Dec-2026: "the description is not enough or user friendly") ----------
+/** "getByText(/Quick Links/i).first().locator('xpath=…')" → '"Quick Links"': what a person would call the thing. */
+function plainThing(loc) {
+  const s = String(loc || '');
+  if (/^\s*locator\('(:is\()?main/.test(s) && !/getBy|hasText/.test(s)) return 'the page content';
+  const role = (s.match(/getByRole\('(\w+)'/) || [])[1];
+  const names = [...s.matchAll(/(?:name:\s*|hasText:\s*|getByText\(|getByPlaceholder\(|getByLabel\()\s*(?:\/(?:\^\\s\*)?((?:[^/\\]|\\.)+?)(?:\\s\*\$)?\/[a-z]*|'([^']+)'|"([^"]+)")/g)]
+    .map((m) => (m[1] || m[2] || m[3] || '').replace(/\\[sdwb][*+?]?/g, ' ').replace(/\\/g, '').replace(/[\^$?*+()]/g, '').replace(/\|/g, ' / ')
+      .replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const kind = /getByPlaceholder/.test(s) ? 'box' : /cmdk-item|role=option|'option'/.test(s) ? 'list option' : role === 'link' ? 'link' : role === 'tab' ? 'tab'
+    : role === 'menuitem' ? 'menu item' : role === 'checkbox' ? 'tick box' : role === 'switch' ? 'switch' : /locator\('button'\)|getByRole\('button'|button/.test(s) ? 'button' : '';
+  // getByText("Area")….locator('button') = a button somewhere INSIDE the area named by the text
+  const inside = /getByText\(/.test(s) && /\.locator\('(button|input|[^x'][^']*)'\)/.test(s.slice(s.indexOf('getByText(') + 10));
+  if (names.length && inside) return `a ${kind || 'control'} in the "${names[0]}" area`;
+  if (names.length) return `the ${names.map((n) => `"${n}"`).join(' › ')}${kind ? ` ${kind}` : ''}`;
+  if (/^"[^"]+"$/.test(s.trim())) return s.trim();
+  return kind ? `a ${kind} the script looks for` : 'an element the script looks for';
+}
+/** A run's technical failure text, as one or two sentences a tester can read. '' when it is already plain. */
+function plainFailure(text) {
+  const t = String(text || '');
+  let m = t.match(/Could not (click|read|fill|choose|find|check|open|hover|type in|press)\s+(.+?):\s*it did not appear within (\d+) seconds/i);
+  if (m) return `The test wanted to ${m[1].toLowerCase()} ${plainThing(m[2])}, but it did not appear on the page within ${m[3]} seconds.`;
+  if (/texts not found on the page/i.test(t)) {
+    // the received list is printed one item per "+   "…"," line
+    const words = [...t.matchAll(/^\+\s+"(.+?)",?\s*$/gm)].map((x) => x[1]);
+    return `These words were expected on the page but were not found: ${words.length ? words.map((w) => `"${w}"`).join(', ') : '(see the technical message)'}.`;
+  }
+  m = t.match(/(?:^|\s)(.+?) was not found on the page/);
+  if (m) return `The test could not find ${m[1].replace(/^(The|A)\s/, (x) => x.toLowerCase())} on the page.`;
+  m = t.match(/Timeout (\d+)ms exceeded[\s\S]*?waiting for (.+)/);
+  if (m) return `The test waited ${Math.round(Number(m[1]) / 1000)} seconds for ${plainThing(m[2])}, but it never appeared.`;
+  m = t.match(/Expected(?: value)?:\s*(.+)\s*Received(?: value)?:\s*(.+)/);
+  if (m) return `The test expected ${m[1].trim()} but found ${m[2].trim()}.`;
+  if (/net::ERR|ECONNREFUSED|ENOTFOUND|5\d\d\b.*(Bad Gateway|Service Unavailable)/i.test(t)) return 'The HRMNest server did not answer (network or server problem).';
+  return '';
+}
+/** What a failure type means and what to do next. */
+const FAILURE_TYPE_HELP = [
+  [/automation script/i, 'The test script could not do one of its steps — usually a button, field or text it looks for is named or placed differently in this build. The application itself may be fine.',
+    'Look at the screenshot. If the page is correct, it is a script fix (not a bug): Dismiss it with a note. If the page is wrong, Create bug.'],
+  [/application defect/i, 'The application did something different from the expected result.',
+    'Compare Expected and Actual below with the screenshot. If HRMNest is wrong, Create bug; if the case\'s expectation is outdated, Dismiss and update the case.'],
+  [/environment/i, 'The server, network or browser did not answer in time — not a result about the feature.', 'Try to reproduce later; Dismiss if the rerun passes.'],
+  [/test-data/i, 'The data the case needs (a login, employee, branch, leave type …) is missing or different for this tester or organisation.', 'Check My HRMNest logins and the test data, then Try to reproduce.'],
+  [/known defect/i, 'A defect that is already known is still there.', 'Link it to the existing bug instead of creating a new one.'],
+];
+function failureHelp(type) {
+  const h = FAILURE_TYPE_HELP.find(([re]) => re.test(String(type || '')));
+  return h ? { what: h[1], next: h[2] } : { what: 'The case did not pass.', next: 'Look at the screenshot and the steps below.' };
+}
+/** A test case in full: module, feature, priority, preconditions, numbered steps, expected result, latest results. */
+function caseDetailsHtml(c) {
+  if (!c) return '<p class="muted">This test case is no longer in Test Lab.</p>';
+  const f = (label, value, pre) => `<div class="field"><span>${label}</span><span class="${pre ? 'pre' : ''}">${value ? esc(value) : '<span class="muted">—</span>'}</span></div>`;
+  const steps = String(c.steps || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  return `<div class="case-full">
+    ${f('Module › Feature', [c.module, c.feature].filter(Boolean).join(' › '))}
+    ${f('Priority · Type', [c.priority, c.test_type].filter(Boolean).join(' · '))}
+    ${f('State', `${CASE_STATE_LABELS?.[c.state] || c.state || ''}${c.run_mode === 'manual' ? ' · run by hand' : ' · runs automatically'}${(c.suites || []).length ? ` · in ${c.suites.join(', ')}` : ''}`)}
+    ${c.run_mode === 'manual' && c.manual_reason ? f('Why by hand', c.manual_reason, true) : ''}
+    ${f('Preconditions / test data', c.preconditions, true)}
+    <div class="field"><span>Steps (${steps.length})</span><span>${steps.length ? `<ol class="case-steps">${steps.map((l) => (/^Finally:?$/i.test(l) ? '</ol><b>Finally (clean-up):</b><ol class="case-steps">' : `<li>${esc(l.replace(/^\d+[.)]\s*/, ''))}</li>`)).join('')}</ol>` : '<span class="muted">—</span>'}</span></div>
+    ${f('Expected result', c.expected, true)}
+    ${(c.lastResults || []).length ? `<div class="field"><span>Latest results</span><span>${c.lastResults.map((r) => `${badge(r.status)} <small class="muted">${esc(String(r.environment || '').toUpperCase())} ${esc(r.build_number || '')} · ${esc(fmtDate(r.created_at))}</small>`).join('<br>')}</span></div>` : ''}
+  </div>`;
+}
+/** A run's own steps (what the script did), the failed one marked, in plain words where possible. */
+function runStepsHtml(stepsJson) {
+  let steps = []; try { steps = JSON.parse(stepsJson || '[]'); } catch { steps = String(stepsJson || '').split('\n').filter(Boolean); }
+  if (!steps.length) return '<p class="muted">The run did not record its steps.</p>';
+  const plain = (s) => String(s).replace(/(Click|Enter "[^"]*" in|Read|Press [\w ]+ in|Check that|Choose "[^"]*" in)\s+((?:getBy|locator)\S.*?)(?=$|\s+←)/, (all, verb, loc) => `${verb} ${plainThing(loc)}`);
+  return `<ol class="run-steps">${steps.map((s) => { const failed = /←\s*failed here/.test(s);
+    return `<li class="${failed ? 'failed' : ''}">${esc(plain(s.replace(/\s*←\s*failed here/, '')))}${failed ? ' <b class="failed-mark">← stopped here</b>' : ''}</li>`; }).join('')}</ol>`;
+}
+
 /** Options for a <select> from rows. */
 function options(rows, valueKey, labelFn, selected, emptyLabel) {
   return (emptyLabel !== undefined ? `<option value="">${esc(emptyLabel)}</option>` : '') +

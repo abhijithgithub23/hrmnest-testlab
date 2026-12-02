@@ -24,7 +24,7 @@ async function separate(page, name, action, exitDate = null) {
   await F.openEmployee(page, name, 'Separation');
   await page.getByText(new RegExp(`^\\s*${action}\\s*$`, 'i')).first().click();
   await pause(page, 1500);
-  const box = dialog(page).or(page.locator('main')).first();
+  const box = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
   const warning = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ');
   if (exitDate) await pickDate(page, box.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).first(), exitDate);
   await fill(box, /Reason|Remarks|Notes/i, 'QA Auto flow').catch(() => {});

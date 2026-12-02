@@ -92,7 +92,7 @@ async function cardLines(page, name) {
   await list.open();
   await list.searchFor(name);
   await page.waitForTimeout(1500);
-  const hit = page.locator('main').getByText(name, { exact: true }).first();
+  const hit = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first();
   if (!(await hit.count())) return [];
   const near = await hit.locator('xpath=ancestor::div[3]').innerText().catch(() => '');
   return near.split('\n').map(squash).filter(Boolean);
@@ -628,7 +628,7 @@ async function ledger(page, { type, emp, start, end }) {
   await d.getByRole('button', { name: /Generate Ledger/i }).click();
   await page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first().waitFor({ timeout: 120_000 }).catch(() => {});
   await page.waitForTimeout(1500);
-  return { picked: pickedType && pickedEmp, text: squash(await page.locator('main').innerText().catch(() => '')), rows: await tableRows(page) };
+  return { picked: pickedType && pickedEmp, text: squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')), rows: await tableRows(page) };
 }
 
 /** How the ledger writes a date, e.g. "01 Jan 2027". */

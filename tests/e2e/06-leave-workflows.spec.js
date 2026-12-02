@@ -148,7 +148,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 
@@ -305,7 +305,7 @@ test.describe('E2E › Leave › Workflows', () => {
       await signIn(page, 'employee');
       const d = await freeDay(page);
       const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(type); await apply.chooseDates(d);
-      await choose(page.locator('main'), /Person responsible/i, colleague).catch(() => {});
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Person responsible/i, colleague).catch(() => {});
       await apply.reason.fill(reason);
       const m = await startToasts(page); await apply.submit();
       await toastTexts(page, m, 30_000, /submitted|error/i);

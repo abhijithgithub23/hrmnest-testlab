@@ -163,11 +163,11 @@ test.describe('Regression › Organization › Working Hours', () => {
     const form = new AddEmployeePage(page);
     const original = (await (await form.dropdown('Working Hours')).innerText().catch(() => '')).trim();
     await form.choose('Working Hours', name);
-    const save = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    const save = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
-    const profile = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const profile = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     // restore the employee's original working hours
-    if (original) { await form.choose('Working Hours', original).catch(() => {}); await clickAndRead(page.locator('main'), /^(Update|Save)$/i).catch(() => {}); }
+    if (original) { await form.choose('Working Hours', original).catch(() => {}); await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i).catch(() => {}); }
     actual(`List row: ${r.row}. Profile save "${save}"; profile shows ${name}: ${profile.includes(name)}; times on profile: ${(profile.match(/09:30[^|]{0,20}18:30/) || ['not shown'])[0]}. Check-In page: not checked (no QA Auto employee login). Restored to "${original}".`);
     expect(profile).toContain(name);
   });

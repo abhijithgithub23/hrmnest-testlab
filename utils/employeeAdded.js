@@ -26,7 +26,7 @@ async function inActiveList(page, who, timeoutMs = 90_000) {
       await waitOrGiveUp(tab.getByText('Active Employees').first(), 60_000);
       await new EmployeeListPage(tab).searchFor(who).catch(() => {});
       await tab.waitForTimeout(2500);
-      if (await tab.locator('main').getByText(who, { exact: false }).first().isVisible().catch(() => false)) return true;
+      if (await tab.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(who, { exact: false }).first().isVisible().catch(() => false)) return true;
       await tab.waitForTimeout(5000);
     }
     return false;

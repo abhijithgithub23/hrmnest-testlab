@@ -121,7 +121,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const tagsPath = new URL(page.url()).pathname;
     await openMenu(page, 'Organization', 'Shifts', '/app/organization/shiftpolicy');
     const shiftsPath = new URL(page.url()).pathname;
-    const shiftTitle = (await page.locator('main h1, main h2, main h3').first().innerText().catch(() => '')).trim();
+    const shiftTitle = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h1, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h2, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) h3').first().innerText().catch(() => '')).trim();
     const org = ['General Info', 'Branch', 'Structure', 'Job Type', 'Designation', 'Department', 'Working hours', 'Shifts', 'Leave Policy', 'Weekend Policy', 'Attendance Policy', 'Holiday Policy', 'Roles and Permissions', 'Tags'];
     const groups = ['Dashboard', 'Organization', 'Complete Profile', 'Employee Profile', 'Leave', 'Attendance', 'Asset Management', 'ATS', 'Shifts', 'Timesheets', 'Reports'];
     if (env.name === 'US3') groups.push('Time Machine');
@@ -182,7 +182,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
       await page.goto(p.url, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const titleShown = await page.getByText(new RegExp(`^\\s*${p.title}s?\\s*$`, 'i')).first().isVisible().catch(() => false);
       // 2. Point at ⓘ
-      const info = page.locator('main svg.lucide-info, main [aria-label*="info" i]').first();
+      const info = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').first();
       await info.hover().catch(() => {});
       await page.waitForTimeout(800);
       const help = (await page.locator('[role=tooltip]').first().innerText().catch(() => '')).trim();

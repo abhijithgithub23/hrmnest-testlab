@@ -148,7 +148,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 
@@ -448,7 +448,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page); await apply.open();
     await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
-    await choose(page.locator('main'), /^Employee/i, NAME());
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, NAME());
     await page.getByRole('combobox').nth(1).click();
     await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${type}\\s*$`) }).first().click();
     await apply.chooseDates(back(5)); await apply.reason.fill('QA Auto past on behalf');
@@ -494,7 +494,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const onBehalf = async (date) => {
       const apply = new ApplyLeavePage(page); await apply.open();
       await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
-      const ok = await choose(page.locator('main'), /^Employee/i, emp).then(() => true).catch(() => false);
+      const ok = await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, emp).then(() => true).catch(() => false);
       if (!ok) return 'employee not offered';
       await page.getByRole('combobox').nth(1).click();
       await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${TYPE}\\s*$`) }).first().click();
@@ -554,7 +554,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(type);
     let d = addDays(new Date(), 21); while (!isWeekday(d)) d = addDays(d, 1);
     await apply.chooseDates(d);
-    const state = await page.locator('main [role=radio], main input[type=radio]').evaluateAll((els) => els.map((e) => ({ v: e.getAttribute('value') || e.id, off: e.disabled || e.getAttribute('aria-disabled') === 'true' || e.hasAttribute('data-disabled') })));
+    const state = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=radio], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=radio]').evaluateAll((els) => els.map((e) => ({ v: e.getAttribute('value') || e.id, off: e.disabled || e.getAttribute('aria-disabled') === 'true' || e.hasAttribute('data-disabled') })));
     const halves = await page.getByText(/^(First|Second) Half$/).count();
     const usable = state.filter((s) => !s.off).map((s) => s.v);
     actual(`Duration options ${JSON.stringify(state)}; half labels ${halves}.`);

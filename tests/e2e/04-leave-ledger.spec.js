@@ -370,7 +370,7 @@ async function ledger(page, { type, employee = FIRST(), start, end, plans = [] }
   await d.getByRole('button', { name: /Generate Ledger/i }).click();
   await waitOrGiveUp(page.getByText(/TOTAL EARNED|Ineligibility|Probation Transition/i).first(), 120_000);
   await pause(page, 1500);
-  const text = squash(await page.locator('main').innerText());
+  const text = squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText());
   const num = (label) => { const m = text.match(new RegExp(`${label}\\s*([-+]?\\d+(?:\\.\\d+)?)`, 'i')); return m ? Number(m[1]) : null; };
   return { text, rows: await tableRows(page), tiles: { earned: num('TOTAL EARNED'), used: num('TOTAL USED'), available: num('AVAILABLE BALANCE') } };
 }
@@ -387,7 +387,7 @@ const credits = (lg, re = /Accrual|Opening/i) => lg.rows.filter((r) => re.test(r
 async function balanceOf(page, type) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
   await pause(page, 3000);
-  const t = squash(await page.locator('main').innerText());
+  const t = squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText());
   const i = t.indexOf(type);
   return i < 0 ? '' : t.slice(i, i + type.length + 80);
 }
@@ -407,7 +407,7 @@ async function offeredTypes(page) {
 async function applyLeave(page, type, start, end = start, { half = null, file = null, forEmployee = null } = {}) {
   const apply = new ApplyLeavePage(page);
   await apply.open();
-  if (forEmployee) await pickSearch(page.locator('main'), /Employee/i, forEmployee.split(/\s+/)[0], forEmployee).catch(() => {});
+  if (forEmployee) await pickSearch(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /Employee/i, forEmployee.split(/\s+/)[0], forEmployee).catch(() => {});
   await apply.chooseType(type);
   await apply.chooseDates(start, end);
   if (half) await page.getByText(half, { exact: true }).first().click();

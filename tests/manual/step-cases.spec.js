@@ -175,7 +175,7 @@ async function openEmployeeEdit(page, name) {
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
   await new EmployeeListPage(page).searchFor(name);
   await pause(page, 1500);
-  const card = page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
+  const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
   await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 });
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
@@ -241,6 +241,9 @@ async function rowOrCard(page, text) {
   const rows = page.locator('tr, [role="row"], li').filter({ hasText: text });
   if (await rows.filter({ visible: true }).count().catch(() => 0)) return rows.filter({ visible: true }).first();
   const label = await firstThere([page.getByText(exactText(text)), page.getByText(text)], `A row or card with "${text}"`);
+  // the whole card when the page marks it (US13 3.7.19 employee cards: data-testid="card", with the icons at the top)
+  const card = label.locator('xpath=ancestor::*[@data-testid="card"][1]');
+  if (await card.count().catch(() => 0)) return card;
   return label.locator('xpath=ancestor::div[3]');
 }
 
@@ -259,7 +262,7 @@ async function findField(page, field, nth = 0) {
   // the open window first, then the main area, then the page: a sidebar item with the same text (e.g. "Branch")
   // must not be taken for a field of the open form (US13 Add Shift, 1-Dec-2026)
   const dlg = await topDialog(page);
-  const scopes = [...(dlg ? [dlg] : []), page.locator('main'), page];
+  const scopes = [...(dlg ? [dlg] : []), page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), page];
   return firstThere(scopes.flatMap((sc) => fieldCandidates(sc, field)), `The ${nth ? `${nth + 1}. ` : ''}"${field}" field`, nth);
 }
 
@@ -530,7 +533,7 @@ async function runStep(page, s, ctx = {}) {
       // The open window and the main area are searched first, so a sidebar item with the same name is not taken.
       const value = v(s.value);
       const dlg = await topDialog(page);
-      const scopes = [...(dlg ? [dlg] : []), page.locator('main'), page];
+      const scopes = [...(dlg ? [dlg] : []), page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), page];
       let el = null;
       for (const sc of scopes) { el = await firstThere(fieldCandidates(sc, s.field), `The "${s.field}" field`, s.nth || 0).catch(() => null); if (el) break; }
       if (!el) el = await findField(page, s.field, s.nth || 0);
@@ -818,8 +821,12 @@ async function runStep(page, s, ctx = {}) {
       // an icon with no text: the lucide icon class (e.g. lucide-pencil), else its tooltip / accessible name
       const scope = s.within ? await rowOrCard(page, v(s.within)) : page;
       const icon = String(s.icon).toLowerCase().replace(/\s+/g, '-');
+      // US13 3.7.19 (2-Dec-2026): an employee card's icons are plain pictures with no name — the QR code first, the
+      // pencil (Edit / open the profile) last; they are only found by their place in the card
+      const cardIcons = s.within ? scope.locator('div.cursor-pointer:has(svg), button:has(svg)') : null;
+      const byPlace = cardIcons && /^(pencil|edit|square-pen|pen)$/.test(icon) ? [cardIcons.last()] : cardIcons && /^qr/.test(icon) ? [cardIcons.first()] : [];
       const el = await firstThere([scope.locator(`svg[class*="lucide-${icon}" i]`), scope.locator(`[aria-label*="${s.icon}" i], [title*="${s.icon}" i]`),
-        scope.getByRole('button', { name: exactText(s.icon) }), scope.locator(`[class*="${icon}" i]`)], `The "${s.icon}" icon${s.within ? ` in the row with "${s.within}"` : ''}`);
+        scope.getByRole('button', { name: exactText(s.icon) }), scope.locator(`[class*="${icon}" i]`), ...byPlace], `The "${s.icon}" icon${s.within ? ` in the row with "${s.within}"` : ''}`);
       return el.click();
     }
     case 'addSpots': {

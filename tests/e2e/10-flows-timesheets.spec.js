@@ -11,7 +11,7 @@ const F = require('./10-flows-helpers');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
-const form = (page) => dialog(page).or(page.locator('main')).first();
+const form = (page) => dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
 
 /** Adds a member with a role to the open project; returns the toast. */
 async function addMember(page, who, role) {

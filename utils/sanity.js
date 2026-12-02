@@ -136,7 +136,8 @@ async function openMenu(page, group, item, fallbackUrl) {
 async function seeTexts(page, texts, { soft = false } = {}) {
   const missing = [];
   for (const t of texts) {
-    const loc = typeof t === 'string' ? page.getByText(t, { exact: false }).first() : page.getByText(t).first();
+    // the first VISIBLE match (2-Dec-2026: "Roles" matched the collapsed sidebar's "Roles and Permissions" first)
+    const loc = (typeof t === 'string' ? page.getByText(t, { exact: false }) : page.getByText(t)).filter({ visible: true }).first();
     const ok = await loc.isVisible({ timeout: 0 }).catch(() => false) || await loc.waitFor({ timeout: 15_000 }).then(() => true).catch(() => false);
     if (!ok) missing.push(String(t));
   }

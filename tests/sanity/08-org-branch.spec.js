@@ -134,11 +134,11 @@ test.describe('Sanity › Organization › Branches', () => {
     const form = new AddEmployeePage(page);
     const originalBranch = (await (await form.dropdown('Branch')).innerText()).trim();
     await form.choose('Branch', name);
-    await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await openBranches(page); const moved = await count();
     await list.open(); await list.searchFor('QA Auto'); await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     await form.choose('Branch', originalBranch);
-    await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await openBranches(page); const back = await count();
     actual(`Counter ${before} → ${moved} → ${back}.`);
     expect(moved).toBe(before + 1);

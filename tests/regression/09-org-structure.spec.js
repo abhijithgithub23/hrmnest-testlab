@@ -35,7 +35,7 @@ async function qaEmployees(page, n) {
   const list = new EmployeeListPage(page);
   await list.open();
   await list.searchFor('QA Auto');
-  const names = [...new Set((await page.locator('main').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim()))];
+  const names = [...new Set((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim()))];
   test.skip(names.length < n, `Test data: needs ${n} QA Auto employees (found ${names.length}).`);
   return names.slice(0, n);
 }
@@ -43,7 +43,7 @@ async function qaEmployees(page, n) {
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
 }
 
@@ -62,7 +62,7 @@ async function setOnProfile(page, name, label, option) {
     if (await na.locator('xpath=preceding::*[@role="checkbox"][1]').getAttribute('aria-checked').catch(() => null) === 'true') await na.click();
   }
   if (option) await form.choose(label, option); else await form.chooseFirst(label);
-  return clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
 }
 
 test.describe('Regression › Organization › Structure', () => {
@@ -120,7 +120,7 @@ test.describe('Regression › Organization › Structure', () => {
     const aNow = await profileValue(page, 'Supervisor');
     if (aNow.includes(b)) {
       if (aOld && !/Select|Not Applicable/i.test(aOld)) await setOnProfile(page, a, 'Supervisor', aOld).catch(() => {});
-      else { await page.getByText('Not Applicable', { exact: true }).first().click().catch(() => {}); await clickAndRead(page.locator('main'), /^(Update|Save)$/i).catch(() => {}); }
+      else { await page.getByText('Not Applicable', { exact: true }).first().click().catch(() => {}); await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i).catch(() => {}); }
     }
     actual(`${b} → supervisor ${a}; then ${a} → supervisor ${b}: "${second || 'no message'}"; ${a}'s supervisor now "${aNow}".`);
     expect(aNow).not.toContain(b);
@@ -166,7 +166,7 @@ test.describe('Regression › Organization › Structure', () => {
     test.skip(!desigOpts.length || !deptOpts.length, 'Test data: QA Auto needs a second designation and department.');
     await form.choose('Designation', desigOpts[0]);
     await form.choose('Department', deptOpts[0]);
-    const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await openStructure(page, null);
     const card = (await nodeOf(page, emp).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await setOnProfile(page, emp, 'Designation', oldDesig).catch(() => {});

@@ -655,7 +655,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const st = new AttendanceStatusPage(page); await st.open();
     const row = (await st.filter(D, NAME()))[0] || '';
     await openMenu(page, 'Reports', 'Attendance Report', '/app/reports/attendance').catch(() => {});
-    const report = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const report = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const un = await unapprovedOn(page, D);
     actual(`Attendance Status ${D.toDateString()}: "${row}". Attendance report mentions Half Day ${/Half Day/i.test(report)}. Unapproved: ${un.join(' || ') || 'none'}.`);
     expect(row).not.toMatch(/Half Day|Absence|Unapproved/i);
@@ -698,7 +698,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const balance = async () => {
       await signIn(page, 'employee');
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-      const t = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const t = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
       const m = t.match(new RegExp(`${LEAVE}[^0-9]*(\\d+(?:\\.\\d+)?)`));
       return m ? Number(m[1]) : NaN;
     };
@@ -750,7 +750,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
       const box = page.getByText(/^Working Hours?$/).first().locator('xpath=following::*[@role="combobox"][1]');
       const was = (await box.innerText()).trim();
       await box.click(); await page.locator('[cmdk-item], [role=option]').filter({ hasText: value }).first().click();
-      await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+      await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
       return was;
     };
     let original = '';

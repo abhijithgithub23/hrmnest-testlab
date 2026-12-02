@@ -171,7 +171,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     // 1. A second policy for the same branch
     await openMenu(page, 'Organization', 'Attendance Policy', '/app/organization/attendancepolicy');
     await page.getByRole('button', { name: /Add|Create/i }).first().click();
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     await fill(d, /Policy Name|Name/i, `QA Auto Dup ${stamp()}`).catch(() => {});
     await choose(d, /Branch/i, FACT.branch).catch(() => {});
     const dup = await clickAndRead(d, /^(Next|Add|Save|Submit)$/i, 30_000);
@@ -353,7 +353,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await signIn(page, 'qaAdmin');
     const historyBefore = (await F.attendanceRows(page, addDays(new Date(), -1), '')).length;
     await openMenu(page, 'Organization', 'General Info', '/app/organization/generalinfo');
-    const main = page.locator('main');
+    const main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     const was = await setSwitch(main, 'Enable Attendance App', false);
     await F.updateMain(page);
     logCleanup(`QA Auto organisation "Enable Attendance App" switched by E2E-FLOW-021 (was ${was ? 'ON' : 'OFF'}) — restored in finally`);
@@ -393,7 +393,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
 
     // 1. General Info: night shifts ON, automatic check-out ON with grace minutes
     await openMenu(page, 'Organization', 'General Info', '/app/organization/generalinfo');
-    const main = page.locator('main');
+    const main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     const wasNight = await setSwitch(main, 'Enable night shifts', true);
     const wasAuto = await setSwitch(main, 'automatic check', true);
     await fill(main, /Grace/i, '5').catch(() => {});
@@ -577,7 +577,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await page.getByText(/Affected Shifts/i).first().click().catch(() => {});
     await page.getByRole('combobox').last().click().catch(() => {});
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: colleague }).first().click().catch(() => {});
-    const req = await clickAndRead(page.locator('main'), /^(Request|Send Request|Submit)$/i, 20_000).catch(() => '');
+    const req = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Request|Send Request|Submit)$/i, 20_000).catch(() => '');
     await F.signInWith(page, 'E2E_SECOND_EMPLOYEE', 'QA colleague');
     const cb = await F.bell(page);
     F.handOver(1, `apply "${apply.message}"; request "${req}"; colleague bell: ${cb.slice(0, 160)}`);
@@ -661,7 +661,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     // 1. Rotation Patterns: new pattern; day options
     await openMenu(page, 'Shifts', 'Shift Rotation', '/app/shifts/rotation');
     await page.getByRole('button', { name: /Add|Create|New/i }).first().click();
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     await fill(d, /Pattern Name|Name/i, `QA Auto Rota ${stamp()}`).catch(() => {});
     await d.getByRole('combobox').first().click();
     const opts = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((t) => t.trim());
@@ -681,7 +681,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), addDays(leaveDay, -3)).catch(() => {});
     await pickDate(page, pickers.nth(1), addDays(leaveDay, 10)).catch(() => {});
-    const gen = await clickAndRead(page.locator('main'), /^(Generate|Generate Rota)$/i, 60_000);
+    const gen = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Generate|Generate Rota)$/i, 60_000);
     test.info().annotations.push({ type: 'Created data', description: `Rota generated for ${NAME()} ${listFormat(addDays(leaveDay, -3))}–${listFormat(addDays(leaveDay, 10))}` });
     F.handOver(2, `note shown ${/Days that already have a shift or leave are skipped, never overwritten\. Generated shifts appear in the Shift Calendar\./.test(note)}; generate "${gen}"`);
     expect(note).toMatch(/Days that already have a shift or leave are skipped, never overwritten\. Generated shifts appear in the Shift Calendar\./);

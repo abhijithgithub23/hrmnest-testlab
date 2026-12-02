@@ -405,7 +405,7 @@ const closeApplyList = (page) => page.getByText(/^\s*Apply Leave\s*$/i).first().
 
 /** Every input of the Apply Leave form with its label text and placeholder. */
 async function formBoxes(page) {
-  return page.locator('main input, main textarea').evaluateAll((els) => els.map((e) => {
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').evaluateAll((els) => els.map((e) => {
     let lab = e.id ? document.querySelector(`label[for="${CSS.escape(e.id)}"]`) : null;
     for (let p = e.parentElement, i = 0; !lab && p && i < 3; p = p.parentElement, i++) lab = p.querySelector('label');
     return { label: lab ? lab.innerText.replace(/\s+/g, ' ').replace(/\s*\*\s*$/, '').trim() : '', placeholder: (e.getAttribute('placeholder') || '').trim(), value: e.value };
@@ -439,7 +439,7 @@ async function removePendingChip(page) {
 
 /** "x to y of n" caption on the page, or ''. */
 async function caption(page) {
-  return (squash(await page.locator('main').first().innerText().catch(() => '')).match(/\d+\s*to\s*\d+\s*of\s*\d+/i) || [''])[0];
+  return (squash(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => '')).match(/\d+\s*to\s*\d+\s*of\s*\d+/i) || [''])[0];
 }
 
 /** Table rows as text, without the "No data" row. */
@@ -508,7 +508,7 @@ function similarPair(rows) {
  */
 async function remainingCard(page) {
   return page.evaluate(() => {
-    const title = [...document.querySelectorAll('main *')].find((e) => e.children.length === 0 && /^\s*Remaining Leave\s*$/i.test(e.textContent || ''));
+    const title = [...document.querySelectorAll(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) *')].find((e) => e.children.length === 0 && /^\s*Remaining Leave\s*$/i.test(e.textContent || ''));
     if (!title) return null;
     let card = title.parentElement;
     for (let i = 0; i < 6 && card && card.parentElement; i++) {

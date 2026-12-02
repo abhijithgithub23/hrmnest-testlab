@@ -66,7 +66,7 @@ async function addTag(page, name) {
 async function qaEmployeeName(page) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor('QA Auto');
-  const names = (await page.locator('main').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim());
+  const names = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(/^QA Auto\s/).allInnerTexts()).map((s) => s.trim());
   test.skip(!names.length, 'Test data: no QA Auto employee exists yet (run Sanity › Employee first).');
   return names[0];
 }
@@ -74,7 +74,7 @@ async function qaEmployeeName(page) {
 async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 3000);
 }
 
@@ -83,7 +83,7 @@ async function toggleProfileOption(page, label, option) {
   await page.getByText(label, { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').click();
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: option }).first().click();
   await page.keyboard.press('Escape');
-  return clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
 }
 
 /** Logs in as the QA role employee (QA_ROLE_USER / QA_ROLE_PASSWORD). */
@@ -121,10 +121,10 @@ test.describe('Regression › Organization › Roles & Tags', () => {
     expected('Employee form, Leave approval and Roles & Permissions use the same meaning for Supervisor / Reporting Manager (wording recorded).');
     await signIn(page, 'qaAdmin');
     const form = new AddEmployeePage(page); await form.open();
-    const formText = await page.locator('main').innerText();
+    const formText = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
     const onForm = (formText.match(/Supervisor|Reporting Manager/gi) || []).map((s) => s.toLowerCase());
     await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
-    const leaveText = await page.locator('main').innerText();
+    const leaveText = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText();
     const onLeave = (leaveText.match(/Supervisor|Reporting Manager|Approver/gi) || []).map((s) => s.toLowerCase());
     await openRoles(page, { login: false });
     const onRoles = (await tableRows(page)).filter((r) => /Supervisor|Reporting Manager/i.test(r)).map((r) => r.split(' ').slice(0, 2).join(' '));
@@ -266,7 +266,7 @@ test.describe('Regression › Organization › Roles & Tags', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /Apply|Filter/i }).last().click().catch(() => {});
     await pause(page, 3000);
-    const stillShown = await page.locator('main').getByText(emp, { exact: true }).count();
+    const stillShown = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(emp, { exact: true }).count();
     actual(`Tag "${tag}" removed from ${emp}; ${emp} returned by the tag filter: ${stillShown > 0}.`);
     test.info().annotations.push({ type: 'Created data', description: `Tag ${tag}` });
     expect(stillShown).toBe(0);

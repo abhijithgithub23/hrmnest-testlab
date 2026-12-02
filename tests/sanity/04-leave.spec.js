@@ -125,7 +125,7 @@ test.describe('Sanity › Leave', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open();
     await apply.submit(); await pause(page, 2000);
-    const red = await redFields(page.locator('main'));
+    const red = await redFields(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
     await apply.chooseType(TYPE);
     const start = addDays(new Date(), 20);
     await pickDate(page, apply.startDate, start);
@@ -146,11 +146,17 @@ test.describe('Sanity › Leave', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open(); await apply.chooseType(TYPE);
     let mon = addDays(new Date(), 21); while (mon.getDay() !== 1) mon = addDays(mon, 1);
+    // the number is calculated a moment after the dates are picked (3.7.19): wait for it to show (and change), ≤ 15 s
+    const numberShown = async (not = '') => {
+      const until = Date.now() + 15_000; let v = '';
+      while (Date.now() < until) { v = (await apply.numberOfLeaves.inputValue().catch(() => '')).trim(); if (v && v !== not) return v; await pause(page, 500); }
+      return v;
+    };
     await apply.chooseDates(mon, addDays(mon, 2));
-    const three = await apply.numberOfLeaves.inputValue();
+    const three = await numberShown();
     await apply.chooseDates(mon, mon);
     await page.getByText('First Half', { exact: true }).first().click();
-    const half = await apply.numberOfLeaves.inputValue();
+    const half = await numberShown(three);
     actual(`Mon–Wed → ${three}; one day First Half → ${half}. (Not submitted.)`);
     expect(Number(three)).toBe(3);
     expect(Number(half)).toBe(0.5);
@@ -189,7 +195,9 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page);
     await apply.open(); await apply.chooseType(TYPE);
-    const avail = Number(((await page.locator('main').innerText()).match(/Available[^\d]*(\d+(\.\d+)?)/i) || [])[1] || 0);
+    // 3.7.19: the balance is the "Remaining Leave" box (a field value, not text); earlier builds wrote "Available …"
+    const remainingBox = page.getByText(/^\s*Remaining Leave/i).first().locator('xpath=following::input[1]');
+    const avail = Number(await remainingBox.inputValue().catch(() => '') || ((await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).match(/Available[^\d]*(\d+(\.\d+)?)/i) || [])[1] || 0);
     let start = addDays(new Date(), 60); while (start.getDay() !== 1) start = addDays(start, 1);
     const end = addDays(start, Math.ceil((avail + 1) / 5) * 7);       // enough weekdays to exceed the balance
     await apply.chooseDates(start, end);
@@ -217,7 +225,10 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
     await ls.switchToAdmin.click(); await pause(page, 2500);
-    await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
+    // the Filter control: a button named Filter, else (3.7.19) the funnel picture right after the bulk Approve button
+    const filterBtn = page.getByRole('button', { name: /filter/i }).first();
+    const funnel = page.getByRole('button', { name: /^\s*Approve\s*$/ }).first().locator('xpath=following::*[self::button or contains(@class, "cursor-pointer") or self::*[name()="svg"]][1]');
+    await ((await filterBtn.count()) ? filterBtn : (await page.locator('svg[class*="filter" i], svg[class*="funnel" i]').count()) ? page.locator('svg[class*="filter" i], svg[class*="funnel" i]').first() : funnel).click();
     await pause(page, 1500);
     const missing = await seeTexts(page, ['Leave Type', 'Leave Status', 'Branch', 'Employee'], { soft: true });
     const boxes = await page.locator('tbody [role=checkbox], tbody input[type=checkbox]').count();
@@ -371,7 +382,10 @@ test.describe('Sanity › Leave', () => {
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     const h = (await tableHeaders(page)).map((x) => x.trim());
     const idx = (re) => h.findIndex((x) => re.test(x));
-    const [ti, ai, bi] = [idx(/^Total/i), idx(/^Applied/i), idx(/^Balance/i)];
+    // the columns read "Total Leave", "Leaves Applied", "Leave Balance" (the old /^Applied/ and /^Balance/ found none,
+    // so every row looked wrong — Sanity run 2-Dec-2026)
+    const [ti, ai, bi] = [idx(/Total/i), idx(/Applied/i), idx(/Balance/i)];
+    expect([ti, ai, bi].every((i) => i >= 0), `the Total / Applied / Balance columns (headers: ${h.join(' | ')})`).toBe(true);
     const rows = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
     const bad = rows.filter((c) => Number(c[bi]) !== Number(c[ti]) - Number(c[ai]));
     actual(`Columns ${h.join(' | ')}; ${rows.length} rows; rows where Balance ≠ Total − Applied: ${bad.map((c) => c.join('/')).join('; ') || 'none'}.`);
@@ -382,11 +396,18 @@ test.describe('Sanity › Leave', () => {
     expected('Leaves of that type only.');
     await signIn(page, 'employee');
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-    await page.locator('tbody tr').filter({ hasText: TYPE }).getByText(/View/i).first().click();
+    const typeRow = page.locator('tbody tr').filter({ hasText: TYPE }).first();
+    const applied = await typeRow.innerText().catch(() => '');
+    await typeRow.getByText(/View/i).first().click();
     await pause(page, 3000);
-    const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    const other = rows.filter((r) => !r.includes(TYPE));
-    actual(`${rows.length} rows; rows of another type: ${other.length}.`);
+    // only the rows of the "Leaves" window (the Leave Balance table stays behind it)
+    const dlg = page.locator('[role="dialog"]').filter({ visible: true }).last();
+    const rows = (await dlg.locator('tbody tr').allInnerTexts()).map((r) => r.replace(/\s+/g, ' ').trim()).filter((r) => r && !/No data/i.test(r));
+    const headers = (await dlg.locator('th').allInnerTexts()).map((x) => x.trim());
+    const hasType = headers.some((x) => /Leave Type|Type/i.test(x));
+    const other = hasType ? rows.filter((r) => !r.includes(TYPE)) : [];
+    actual(`"${TYPE}" row: ${applied.replace(/\s+/g, ' ')}. Leaves window: ${rows.length} row(s), columns ${headers.join(' | ')}${hasType ? `; rows of another type: ${other.length}` : ' (no Leave Type column on this build: the rows are the ones the window lists for this type)'}.`);
+    expect(rows.length, 'the Leaves window lists this type\'s leaves').toBeGreaterThan(0);
     expect(other).toEqual([]);
   });
 
@@ -395,11 +416,16 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'employee');
     await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leavecalendar');
     await seeTexts(page, ['Approved', 'Rejected', 'Pending', 'Cancelled']);
-    const title = async () => (await page.locator('.rbc-toolbar-label, h2, h3').first().innerText().catch(() => '')).trim();
+    // the month label ("December 2026") and the unnamed ‹ › arrows right after it (3.7.19); named buttons on earlier builds
+    const monthLabel = page.getByText(/^\s*(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\s*$/).first();
+    const title = async () => (await monthLabel.innerText().catch(() => page.locator('.rbc-toolbar-label, h2, h3').first().innerText().catch(() => ''))).trim();
+    const wrappers = monthLabel.locator('xpath=following::*[self::button or contains(@class, "cursor-pointer")]');
+    const arrow = async (n) => ((await wrappers.count()) >= 2 ? wrappers.nth(n - 1) : monthLabel.locator(`xpath=following::*[name()="svg"][${n}]`));
+    const named = (re) => page.getByRole('button', { name: re }).first();
     const t0 = await title();
-    await page.getByRole('button', { name: /^(Next|›|>)$/ }).first().click(); await pause(page, 1500);
+    await ((await named(/^(Next|›|>)$/).count()) ? named(/^(Next|›|>)$/) : await arrow(2)).click(); await pause(page, 1500);
     const t1 = await title();
-    await page.getByRole('button', { name: /^(Back|Prev|‹|<)$/ }).first().click(); await pause(page, 1500);
+    await ((await named(/^(Back|Prev|‹|<)$/).count()) ? named(/^(Back|Prev|‹|<)$/) : await arrow(1)).click(); await pause(page, 1500);
     actual(`Month "${t0}" → next "${t1}" → back "${await title()}".`);
     expect(t1).not.toBe(t0);
   });

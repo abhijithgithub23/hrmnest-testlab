@@ -96,7 +96,7 @@ test.describe('E2E › Shifts › Shift Calendar — Admin View (SHF-P-05)', () 
     expected('Breadcrumb "Shifts > Shift Calendar"; ⓘ "Admin view — manage and view shift allocations for all employees"; Switch to User View, ‹, calendar icon, Week, range text, ›, All Employees, Select, funnel. Rows = employee (name, designation); cells "<Shift> 09:00 AM – 06:00 PM" or grey "Off Duty". Intended week Sunday → Saturday; currently Saturday → Friday on 3.10.3 (E2-SHF-03, OI-743) — record.');
     await signIn(page, 'admin');
     const cal = new ShiftCalendarPage(page); await cal.open();            // 1.
-    await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
     await page.waitForTimeout(800);
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
     const range = await rangeText(page);                                  // 3.
@@ -411,7 +411,7 @@ test.describe('E2E › Shifts › Shift Calendar — User View and Claim Shift (
     await signIn(page, 'employee');
     const cal = new ShiftCalendarPage(page); await cal.open();            // 1.
     const now = new Date(); const title = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-    await page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg').first().hover().catch(() => {});   // 2.
     await page.waitForTimeout(800);
     const tip = (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ');
     const firstHead = (await page.locator('.rbc-header').first().innerText().catch(() => '')).trim();

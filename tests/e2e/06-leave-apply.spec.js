@@ -151,7 +151,7 @@ async function readBalances(page) {
 
 /** Text of the whole main area, whitespace collapsed. */
 async function mainText(page) {
-  return (await page.locator('main').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
+  return (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().innerText().catch(() => page.locator('body').innerText())).replace(/\s+/g, ' ');
 }
 
 
@@ -223,14 +223,14 @@ const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for th
 
 /** Value of a read-only figure on Apply Leave (Available Leave / Number of Leaves / Remaining Leave / Leave Description). */
 async function figure(page, label) {
-  const f = field(page.locator('main'), label);
+  const f = field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), label);
   const v = await f.inputValue().catch(async () => (await f.innerText().catch(() => '')));
   return String(v).trim();
 }
 
 /** Labels of the Apply Leave form, in order. */
 async function formLabels(page) {
-  return page.locator('main label').evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean));
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) label').evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean));
 }
 
 /** Clicks a Leave Duration option (Full Day / First Half / Second Half) for the start (0) or end (1) date; returns false when disabled/absent. */
@@ -284,7 +284,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     await apply.chooseType(TYPE); await pause(page, 1500);
     const avail = Number(await figure(page, 'Available Leave'));
     const desc = await figure(page, 'Leave Description');
-    const ro = await field(page.locator('main'), 'Available Leave').evaluate((e) => e.readOnly || e.disabled).catch(() => true);
+    const ro = await field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), 'Available Leave').evaluate((e) => e.readOnly || e.disabled).catch(() => true);
     actual(`Offered for "Cas": ${offered.join(', ')}; Available ${avail}; Leave Balance ${JSON.stringify(bal)}; description "${desc}"; read-only ${ro}.`);
     expect(offered.every((o) => /cas/i.test(o))).toBe(true);
     expect(avail).toBe(bal.balance);
@@ -328,7 +328,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     // 2. Single day
     let d = addDays(new Date(), 21); while (!isWeekday(d)) d = addDays(d, 1);
     await apply.chooseDates(d);
-    const radios = async () => page.locator('main [role=radio], main input[type=radio]').evaluateAll((els) => els.map((e) => `${(e.getAttribute('value') || e.id || '').trim()}:${e.disabled || e.getAttribute('aria-disabled') === 'true' || e.hasAttribute('data-disabled') ? 'off' : 'on'}${e.getAttribute('aria-checked') === 'true' || e.checked ? '*' : ''}`));
+    const radios = async () => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=radio], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[type=radio]').evaluateAll((els) => els.map((e) => `${(e.getAttribute('value') || e.id || '').trim()}:${e.disabled || e.getAttribute('aria-disabled') === 'true' || e.hasAttribute('data-disabled') ? 'off' : 'on'}${e.getAttribute('aria-checked') === 'true' || e.checked ? '*' : ''}`));
     const single = await radios();
     // 3. Range
     let e = addDays(d, 1); while (!isWeekday(e)) e = addDays(e, 1);
@@ -485,7 +485,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     const apply = new ApplyLeavePage(page); await apply.open();
     const mark = await startToasts(page);
     await apply.submit(); await pause(page, 1500);
-    const red = await redFields(page.locator('main'));
+    const red = await redFields(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'));
     const toasts = await toastTexts(page, mark, 3000);
     actual(`Red fields ${red}; toasts "${toasts}".`);
     expect(red).toBeGreaterThanOrEqual(3);
@@ -568,7 +568,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     const picker = (await formLabels(page)).some((l) => /^Employee\b/.test(l));
     await apply.chooseType(TYPE);
     const durBefore = await duration(page, 'First Half');
-    const ro = await field(page.locator('main'), 'Number of Leaves').evaluate((e) => e.readOnly || e.disabled).catch(() => true);
+    const ro = await field(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), 'Number of Leaves').evaluate((e) => e.readOnly || e.disabled).catch(() => true);
     const r = await applyLeave(page, { reason: 'QA Auto own apply' });
     actual(`Switch ${toAdmin}; Employee picker ${picker}; duration before date ${durBefore}; figures read-only ${ro}; "${r.message}".`);
     expect(toAdmin).toBe(0);
@@ -599,7 +599,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     for (let i = 0; i < 4; i++) {
       await apply.open();
       await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
-      await choose(page.locator('main'), /^Employee/i, NAME());
+      await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Employee/i, NAME());
       await page.getByRole('combobox').nth(1).click();
       await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${TYPE}\\s*$`) }).first().click();
       await page.waitForTimeout(1500);

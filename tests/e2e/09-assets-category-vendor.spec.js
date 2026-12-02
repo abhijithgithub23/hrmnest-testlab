@@ -17,7 +17,7 @@ const CAT_COLUMNS = ['Category', 'Total', 'Instock', 'Assigned', 'Defect', 'Repa
 
 // ---------------- helpers for this file ----------------
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 async function rowsAsObjects(page) {
   const headers = await tableHeaders(page);
   const cells = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));

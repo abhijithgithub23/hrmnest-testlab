@@ -135,7 +135,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
     // 1. Assign subordinate (the Run-as employee's Supervisor = QA manager); manager's roles
     await signIn(page, 'admin');
     await F.openEmployee(page, NAME());
-    await choose(page.locator('main'), /^Supervisor/, manager);
+    await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Supervisor/, manager);
     await F.updateMain(page);
     logCleanup(`${NAME()}'s Supervisor set to "${manager}" by E2E-FLOW-038 — restored to "${original || 'previous value'}" in finally`);
     try {
@@ -158,7 +158,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
       await signIn(page, 'admin');
       await F.openEmployee(page, NAME());
       await page.getByText('Not Applicable', { exact: true }).first().click().catch(() => {});
-      if (original) await choose(page.locator('main'), /^Supervisor/, original).catch(() => {});
+      if (original) await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Supervisor/, original).catch(() => {});
       await F.updateMain(page);
       await F.signInWith(page, 'E2E_SUPERVISOR', 'QA manager');
       await F.leaveAdminView(page, NAME(), { allStatuses: true });
@@ -169,7 +169,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
       if (original) {
         await signIn(page, 'admin').catch(() => {});
         await F.openEmployee(page, NAME()).catch(() => {});
-        await choose(page.locator('main'), /^Supervisor/, original).catch(() => {});
+        await choose(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^Supervisor/, original).catch(() => {});
         await F.updateMain(page).catch(() => {});
       }
     }
@@ -204,7 +204,7 @@ test.describe('E2E › Business flows › Roles & access', () => {
     const text = `QA Auto announcement ${stamp()}`;
     await openMenu(page, 'Announcements', 'Announcements', '/app/announcements');
     await page.getByRole('button', { name: /Compose|Add|New/i }).first().click().catch(() => {});
-    const d = dialog(page).or(page.locator('main')).first();
+    const d = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     await fill(d, /Title|Subject/i, text).catch(() => {});
     await fill(d, /Message|Description|Content/i, 'QA Auto flow check').catch(() => {});
     await choose(d, /To|Recipients|Employees/i, emp).catch(() => {});

@@ -21,7 +21,7 @@ const ddmmyy = (d) => [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map
 
 /** Hovers the ⓘ next to the title and returns the tooltip text. */
 async function infoTip(page) {
-  const icon = page.locator('main').first().locator('svg[class*="info" i], [class*="info" i] svg, [aria-label*="info" i]').first();
+  const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').first().locator('svg[class*="info" i], [class*="info" i] svg, [aria-label*="info" i]').first();
   await icon.hover().catch(() => {});
   await page.waitForTimeout(800);
   return (await page.locator('[role=tooltip], [data-radix-popper-content-wrapper]').allInnerTexts().catch(() => [])).join(' ').replace(/\s+/g, ' ');

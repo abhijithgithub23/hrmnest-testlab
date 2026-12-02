@@ -31,7 +31,7 @@ test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser,
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
 function needData(key, what) { const v = envVal(key); test.skip(!v, `Test data: ${what} (.env ${key}).`); return v; }
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 const today = () => new Date().toLocaleDateString('en-GB');            // DD/MM/YYYY
 const exampleMail = (tag) => `qa.auto.up.${tag.toLowerCase()}.${stamp().toLowerCase()}@example.com`;
 
@@ -228,18 +228,18 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       // 4. Open Active  5. Open the first new employee (pencil) Basic / Personal / Shift Preferences
       await openList(page); await new EmployeeListPage(page).searchFor(`QA Auto ${names[0]}`);
       const onActive = (await mainText(page)).includes(`QA Auto ${names[0]}`);
-      await page.locator('main').getByText(`QA Auto ${names[0]}`, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click().catch(() => {});
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(`QA Auto ${names[0]}`, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click().catch(() => {});
       await pause(page, 5000);
       const basic = await mainText(page);
-      await page.locator('main').getByText('Personal', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Personal', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
       const personal = await mainText(page);
-      await page.locator('main').getByText('Shift Preferences', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Shift Preferences', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
       const shiftPref = await mainText(page);
       // 6. Leave Balance for them  7. Documents area (recorded)
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
       await page.getByPlaceholder(/Search/i).first().fill(`QA Auto ${names[0]}`).catch(() => {});
       await page.keyboard.press('Enter'); await pause(page, 3000);
-      const balance = (await page.locator('main tbody tr').filter({ hasText: names[0] }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const balance = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: names[0] }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       // 8. Each row of the file against the employee HRMNest stored (names, ID, masters, dates)
       const cmp = await compareWithEmployees(page, rows);
       actual(`Stored data: ${compared(cmp)}.`);

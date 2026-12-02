@@ -30,7 +30,7 @@ const STATUS_RE = /Pending Submission|Pending Lead Approval|Pending Admin Approv
 
 /** The open dialog, else the main area (how the sanity / regression suites find a form). */
 function dialogOrMain(page) {
-  return dialog(page).or(page.locator('main')).first();
+  return dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
 }
 
 // ---------------- TMS-P-01 Projects list ----------------
@@ -40,7 +40,7 @@ class TimesheetProjectsPage {
   constructor(page) {
     this.page = page;
     this.url = TimesheetProjectsPage.URL;
-    this.infoIcon = page.locator('main').locator('svg, [class*=info i], [aria-label*=info i]').first();
+    this.infoIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg, [class*=info i], [aria-label*=info i]').first();
     this.helpText = page.getByText(/Manage projects for timesheet tracking and task assignment/i);
     this.searchBoxes = page.getByPlaceholder(/Search/i);
     this.searchBox = this.searchBoxes.first();
@@ -185,8 +185,8 @@ class ProjectDetailPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
-    this.headerPencils = page.locator('main').locator('svg[class*=pencil i], svg[class*=edit i], button[aria-label*=edit i]');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
+    this.headerPencils = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg[class*=pencil i], svg[class*=edit i], button[aria-label*=edit i]');
     this.totalCounter = page.getByText(/\d+\s*Total/i).first();
     this.rows = page.locator('tbody tr');
     /** The open modal (Edit Project / Add Member / Update Member / Add Tasks). */
@@ -317,8 +317,8 @@ class TimesheetListPage {
   constructor(page) {
     this.page = page;
     this.url = TimesheetListPage.URL;
-    this.main = page.locator('main');
-    this.infoIcon = page.locator('main svg').first();
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
+    this.infoIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg').first();
     this.helpText = page.getByText(/Track your work hours and submit time entries/i);
     this.addTimesheetButtons = page.getByRole('button', { name: /\+\s*Timesheet/i });
     this.addTimesheetButton = this.addTimesheetButtons.first();
@@ -334,8 +334,8 @@ class TimesheetListPage {
     this.rows = page.locator('tbody tr');
     this.recallButtons = page.getByRole('button', { name: /Recall/i });
     /** Lead View date filters (Start / End). */
-    this.dateFilters = page.locator('main').getByRole('button', { name: /Pick a Date|Start|End|\d{2}\/\d{2}\/\d{4}/i });
-    this.otherFilters = page.locator('main select, main [role=combobox], main input[placeholder*=Search i]');
+    this.dateFilters = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /Pick a Date|Start|End|\d{2}\/\d{2}\/\d{4}/i });
+    this.otherFilters = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) select, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=combobox], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input[placeholder*=Search i]');
     this.clearFiltersButton = page.getByRole('button', { name: /Clear|Reset/i }).first();
     this.noDataFound = page.getByText('No data found!');
     /** Recall dialog (TMS-P-04-M1) and other confirmations. */
@@ -431,15 +431,15 @@ class WeeklyTimesheetPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.weekLabelText = page.getByText(/Week \d+\s*·/).first();
     this.previousWeekButton = page.getByRole('button', { name: /‹|Previous/ }).first();
     this.nextWeekButton = page.getByRole('button', { name: /›|Next/ }).first();
-    this.columnHeaders = page.locator('main thead th, main [role=columnheader]');
-    this.head = page.locator('main thead');
-    this.inputs = page.locator('main input');
-    this.textareas = page.locator('main textarea');
-    this.editableFields = page.locator('main input:not([type=hidden]), main textarea');
+    this.columnHeaders = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead th, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [role=columnheader]');
+    this.head = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead');
+    this.inputs = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input');
+    this.textareas = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea');
+    this.editableFields = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:not([type=hidden]), :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea');
     this.userCommentsInput = page.getByLabel(/User Comments/i).first();
     this.adminCommentsLabels = page.getByText(/Admin Comments/i);
     this.saveTimesheetButtons = page.getByRole('button', { name: /Save Timesheet/i });
@@ -448,7 +448,7 @@ class WeeklyTimesheetPage {
     this.saveButtons = page.getByRole('button', { name: /^Save$/i });
     this.exportButtons = page.getByRole('button', { name: /Export/i });
     /** Admin status control: a native select, or a "Select" dropdown. */
-    this.statusSelects = page.locator('main select');
+    this.statusSelects = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) select');
     this.selectLabels = page.getByText('Select', { exact: true });
     this.options = page.locator('[cmdk-item], [role=option]');
     this.noActiveProjects = page.getByText('No active projects assigned for this period.');
@@ -467,16 +467,16 @@ class WeeklyTimesheetPage {
   }
 
   /** A project row of the grid. */
-  projectRow(project) { return this.page.locator('main tr').filter({ hasText: project }).first(); }
+  projectRow(project) { return this.page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tr').filter({ hasText: project }).first(); }
 
   /** Add Task (⊕) controls on a project row. */
   addTaskButtons(project) { return this.projectRow(project).getByRole('button'); }
 
   /** The last grid row showing `task` (text or RegExp). */
-  taskRow(task) { return this.page.locator('main tr').filter({ hasText: task }).last(); }
+  taskRow(task) { return this.page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tr').filter({ hasText: task }).last(); }
 
   /** A grid row found by its label ("In Office Hours", "Overtime", …). */
-  labelRow(label) { return this.page.locator('main tr').filter({ hasText: label }).first(); }
+  labelRow(label) { return this.page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tr').filter({ hasText: label }).first(); }
 
   /** Cell texts of a labelled grid row. */
   async labelRowCells(label) {
@@ -491,7 +491,7 @@ class WeeklyTimesheetPage {
 
   /** A comment box (User / Project Lead / Admin Comments) by its label. */
   commentBox(label) {
-    return this.page.getByLabel(label).first().or(this.page.locator('main').getByText(label).locator('xpath=following::textarea[1]')).first();
+    return this.page.getByLabel(label).first().or(this.page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(label).locator('xpath=following::textarea[1]')).first();
   }
 
   /** Is a comment box editable? (null when it cannot be read) */

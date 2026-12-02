@@ -34,7 +34,7 @@ async function signInAs(page, key, what) {
   await new DashboardPage(page).waitUntilLoaded();
 }
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
@@ -42,14 +42,14 @@ async function openList(page, tab = null) {
   await pause(page, 2500);
   if (tab) await selectTab(page, tab);
 }
-async function selectTab(page, tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
+async function selectTab(page, tab) { await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 async function pager(page) {
   const m = (await mainText(page)).match(/(\d+)\s*to\s*(\d+)\s*of\s*(\d+)/i);
   return m ? { from: +m[1], to: +m[2], total: +m[3] } : { from: null, to: null, total: null };
 }
 async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 const listed = async (page, name) => (await mainText(page)).includes(name);
-function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
+function cardOf(page, name) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 const qrIcon = (card) => card.locator('[class*="qr" i], [aria-label*="qr" i], button:has(svg)').first();
 
@@ -62,14 +62,14 @@ async function qaEmployee(page, n = 0, tab = null) {
 
 /** The card / table view toggle on the list toolbar. */
 function viewToggle(page) {
-  return page.locator('main').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
     .or(page.getByRole('button', { name: /Add Employee/ }).first().locator('xpath=preceding-sibling::*[1]')).first();
 }
-async function tableView(page) { if (!(await page.locator('main thead').count())) { await viewToggle(page).click(); await pause(page, 2500); } }
+async function tableView(page) { if (!(await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead').count())) { await viewToggle(page).click(); await pause(page, 2500); } }
 /** Value of a column in the table row of an employee. */
 async function cellOf(page, name, column) {
   const heads = await tableHeaders(page); const i = heads.findIndex((h) => new RegExp(`^${column}`, 'i').test(h));
-  const row = page.locator('main tbody tr').filter({ hasText: name }).first();
+  const row = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: name }).first();
   return i < 0 ? '' : (await row.locator('td').nth(i).innerText().catch(() => '')).trim();
 }
 
@@ -79,14 +79,14 @@ async function openSeparation(page, name, tab = null) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await pause(page, 3000);
-  await page.locator('main').getByText('Separation', { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).first().click();
   await pause(page, 1500);
 }
 /** Separation › option (Disable Employee / Enable / Activate Employee …) › Notes › Submit; returns the toast. */
 async function separationAction(page, name, option, { notes = 'QA disable', tab = null } = {}) {
   await openSeparation(page, name, tab);
   await page.getByText(option, { exact: true }).first().click();
-  const n = page.locator('main textarea').first();
+  const n = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) textarea').first();
   if (await n.isVisible().catch(() => false)) await n.fill(notes);
   const mark = await startToasts(page);
   await page.getByRole('button', { name: /^Submit$/ }).last().click();
@@ -104,7 +104,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     // 1. Open Active  2. Table view, read Status
     await openList(page); await tableView(page);
     const heads = await tableHeaders(page); const si = heads.findIndex((h) => /^Status/i.test(h));
-    const statuses = si < 0 ? [] : await page.locator('main tbody tr').evaluateAll((rows, i) => rows.map((r) => (r.children[i] || {}).innerText || ''), si);
+    const statuses = si < 0 ? [] : await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').evaluateAll((rows, i) => rows.map((r) => (r.children[i] || {}).innerText || ''), si);
     let off = ''; let on = ''; let afterOff = true; let afterOn = false;
     try {
       // 3. Disable  4. Re-open Active
@@ -132,7 +132,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     const card = (await cardOf(page, name).innerText().catch(() => '')).trim();
     const date = (card.match(/Separation Date\s*:?\s*(\S+)/i) || [])[1] || '';
     // 3. Click the card, then the pencil
-    await page.locator('main').getByText(name, { exact: true }).first().click();
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().click();
     await page.waitForURL(/viewemployee/, { timeout: 120_000 }).catch(() => {});
     const view = page.url();
     await openList(page, 'Notice Period'); await search(page, name);
@@ -188,7 +188,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {});
     await page.keyboard.press('Enter'); await pause(page, 3000);
-    const balance = (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+    const balance = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Apply "${applied || 'none'}"; approve "${approved || 'none'}"; Leave Balance row: ${balance || 'not read'} (accrual to Date of Exit re-checked after the next accrual date).`);
     expect(applied).toMatch(/Success|applied/i);
     expect(approved).toMatch(/Success|approved/i);
@@ -313,7 +313,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     await signIn(page, 'qaAdmin');
     await openList(page);
     // 1. Click the filter icon
-    const icon = page.locator('main').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
+    const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
     test.skip(!(await icon.isVisible({ timeout: 5000 }).catch(() => false)), 'Filter icon absent on this server (environment difference OI-452, see E2E-EMP-011).');
     const total = (await pager(page)).total;
     await icon.click(); await pause(page, 1500);
@@ -343,7 +343,7 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     expected('"No data found!"; clearing restores the full list; filter works together with Search');
     await signIn(page, 'qaAdmin');
     await openList(page);
-    const icon = page.locator('main').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
+    const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
     test.skip(!(await icon.isVisible({ timeout: 5000 }).catch(() => false)), 'Filter icon absent on this server (environment difference OI-452).');
     const total = (await pager(page)).total;
     // 1. Branch + Department with no employees (last options of each list)
@@ -389,12 +389,12 @@ test.describe('E2E › Employee Profile › Tabs, Filter, Table view, QR', () =>
     expected('Name, Employee ID, Branch, Job Type sort ascending then descending (server sort, whole list); sorted header\'s chevron turns orange; Designation / Department / Status are not sortable');
     await signIn(page, 'qaAdmin');
     await openList(page); await tableView(page);
-    const col = async (i) => page.locator('main tbody tr').evaluateAll((rows, i) => rows.map((r) => ((r.children[i] || {}).innerText || '').trim().toLowerCase()), i);
+    const col = async (i) => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').evaluateAll((rows, i) => rows.map((r) => ((r.children[i] || {}).innerText || '').trim().toLowerCase()), i);
     const heads = await tableHeaders(page);
     const result = {};
     for (const h of ['Name', 'Employee ID', 'Branch', 'Job Type', 'Designation', 'Department', 'Status']) {
       const i = heads.findIndex((x) => x.startsWith(h)); if (i < 0) { result[h] = 'missing'; continue; }
-      const header = page.locator('main thead th').nth(i);
+      const header = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead th').nth(i);
       const before = await col(i);
       await header.click(); await pause(page, 2500); const asc = await col(i);
       const orange = await header.locator('svg').evaluateAll((s) => s.some((e) => /249, 115, 22|234, 88, 12|251, 146, 60|orange/i.test(getComputedStyle(e).color + getComputedStyle(e).stroke))).catch(() => false);

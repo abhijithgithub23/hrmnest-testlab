@@ -94,13 +94,13 @@ async function tick(container, label) {
 async function toggleRole(page, name, role) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
-  await list.entry(name).click();
+  await list.openProfile(name);
   await pause(page, 4000);
   await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
   await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').click();
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: role }).first().click();
   await page.keyboard.press('Escape');
-  return clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+  return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
 }
 
 async function blocked(page, route) {
@@ -188,7 +188,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await openRoles(page);
     // 2. Address, header, ⓘ, columns, rows, pager
     const path = new URL(page.url()).pathname;
-    await page.locator('main svg.lucide-info, main [aria-label*="info" i]').first().hover().catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').first().hover().catch(() => {});
     await page.waitForTimeout(800);
     const help = (await page.locator('[role=tooltip]').first().innerText().catch(() => '')).trim();
     const headers = await tableHeaders(page);
@@ -247,7 +247,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const roleColumn = listHeaders.some((h) => /^Roles?$/i.test(h));
     // 3. Employee Basic tab
     await list.searchFor(name);
-    await list.entry(name).click(); await pause(page, 4000);
+    await list.openProfile(name); await pause(page, 4000);
     const chips = (await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox" or self::div][1]').innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Roles list columns ${headers.join(' | ')} (members ${members}); Active Employee columns ${listHeaders.join(' | ') || '(card view)'} (role column ${roleColumn}); ${name} Basic tab roles "${chips}".`);
     expect(members).toBe(false);
@@ -588,20 +588,20 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const list = new EmployeeListPage(page);
     const rolesOf = async (name) => {
       await list.open(); await list.searchFor(name);
-      await list.entry(name).click(); await pause(page, 4000);
+      await list.openProfile(name); await pause(page, 4000);
       return (await page.getByText('Roles', { exact: true }).first().locator('xpath=following::*[@role="combobox"][1]').innerText().catch(() => '')).replace(/\s+/g, ' ');
     };
     // 1. A's roles
     const before = await rolesOf(a);
     // 2. A as B's reporting manager
     await list.open(); await list.searchFor(b);
-    await list.entry(b).click(); await pause(page, 4000);
+    await list.openProfile(b); await pause(page, 4000);
     await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
     await page.getByRole('tab', { name: /Professional|Basic/i }).first().click().catch(() => {});
     await page.getByText(/Reporting Manager|Supervisor/i).first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: a }).first().click();
     await page.keyboard.press('Escape');
-    const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     test.info().annotations.push({ type: 'Created data', description: `${a} set as reporting manager of ${b} (QA Auto organisation)` });
     // 3. A's Basic tab
     const after = await rolesOf(a);
@@ -715,12 +715,12 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
       await signIn(page, 'qaAdmin');
       const list = new EmployeeListPage(page);
       await list.open(); await list.searchFor(name);
-      await list.entry(name).click(); await pause(page, 4000);
+      await list.openProfile(name); await pause(page, 4000);
       await page.getByRole('button', { name: /^Edit$/i }).first().click().catch(() => {});
       await page.getByText(/^Job Type\s*\*?$/).first().locator('xpath=following::*[@role="combobox" or self::button][1]').click();
       await page.locator('[cmdk-item], [role=option]').filter({ hasText: jt }).first().click();
       await page.keyboard.press('Escape');
-      return clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+      return clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     };
     const checkInButton = async () => {
       await signInWith(page, emp);

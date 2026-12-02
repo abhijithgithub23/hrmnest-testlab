@@ -25,7 +25,7 @@ const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
 
 // ---------------- helpers for this file ----------------
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
 async function rowsAsObjects(scope) {
   const page = scope.page ? scope.page() : scope;
   const headers = await scope.locator('thead th, [role=columnheader]').evaluateAll((h) => h.map((x) => x.innerText.trim()).filter(Boolean));
@@ -563,7 +563,7 @@ test.describe('E2E › Asset Management › Edit Asset, History, QR', () => {
     await signIn(page, 'qaAdmin');
     // 1. Start termination from Employee Management
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor(holder);
-    await list.entry(holder).click(); await pause(page, 3000);
+    await list.openProfile(holder); await pause(page, 3000);
     await page.getByRole('button', { name: /Terminat/i }).first().click().catch(async () => {
       await page.getByRole('button', { name: /More|Actions|⋮/i }).first().click().catch(() => {});
       await page.getByRole('menuitem', { name: /Terminat/i }).first().click();

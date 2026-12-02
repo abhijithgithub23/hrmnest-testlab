@@ -781,7 +781,7 @@ test.describe('Regression › Shifts', () => {
     const { CheckInPage } = require('../../pages/AttendancePages');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
+    const text = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText()).replace(/\s+/g, ' ');
     // restore
     await signIn(page, 'admin');
     const d2 = await openShift(page, sh.code);
@@ -796,7 +796,7 @@ test.describe('Regression › Shifts', () => {
     await signIn(page, 'admin');
     await openMenu(page, 'Shifts', 'Shift Rotation', '/app/shifts/rotation');
     await page.getByRole('button', { name: /Add|Create|Rotation/i }).first().click().catch(() => {});
-    const box = dialog(page).or(page.locator('main')).first();
+    const box = dialog(page).or(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))')).first();
     const len = box.getByLabel(/Cycle Length/i).or(box.getByPlaceholder(/Cycle Length/i)).first();
     test.skip(!(await len.isVisible().catch(() => false)), 'Test data: no Rotation Cycle Length field on this build.');
     await box.getByLabel(/Name/i).or(box.getByPlaceholder(/Name/i)).first().fill(`QA Reg Rota ${stamp()}`).catch(() => {});

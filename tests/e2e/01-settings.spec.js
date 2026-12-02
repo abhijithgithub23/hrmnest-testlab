@@ -87,7 +87,7 @@ test.describe('E2E › Settings and Time Machine', () => {
     // 1. Title, ⓘ, intro, card
     await openMenu(page, 'Settings', 'Integration', '/app/settings/integration');
     test.skip(!page.url().includes('/settings/integration'), 'Page not reachable (menu or address) on this organisation — see E2E-SET-001.');
-    await page.locator('main svg.lucide-info, main [aria-label*="info" i]').first().hover().catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').first().hover().catch(() => {});
     await page.waitForTimeout(800);
     const help = (await page.locator('[role=tooltip]').first().innerText().catch(() => '')).trim();
     const text = await bodyText(page);
@@ -133,7 +133,7 @@ test.describe('E2E › Settings and Time Machine', () => {
     // 2. Page and ⓘ
     const sw = page.getByRole('switch').first();
     const state = await sw.getAttribute('aria-checked');
-    await page.locator('main svg.lucide-info, main [aria-label*="info" i]').first().hover().catch(() => {});
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) svg.lucide-info, :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) [aria-label*="info" i]').first().hover().catch(() => {});
     await page.waitForTimeout(800);
     const help = (await page.locator('[role=tooltip]').first().innerText().catch(() => '')).trim();
     const topBar = await page.locator('[aria-label*="otification" i], svg.lucide-bell').count();

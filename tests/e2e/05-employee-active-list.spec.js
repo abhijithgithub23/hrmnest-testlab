@@ -32,7 +32,7 @@ async function signInAs(page, key, what) {
   await new DashboardPage(page).waitUntilLoaded();
 }
 
-const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
+const mainText = async (page) => (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/[ \t]+\n/g, '\n');
 
 /** Opens Active Employees from the sidebar (US3 "Employee Profile › Active Employee", US13 "Employee › Active Employees"). */
 async function openList(page, tab = null) {
@@ -43,7 +43,7 @@ async function openList(page, tab = null) {
 }
 
 async function selectTab(page, tab) {
-  await page.locator('main').getByText(tab, { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(tab, { exact: true }).first().click();
   await pause(page, 3000);
 }
 
@@ -57,12 +57,12 @@ async function search(page, text) { await new EmployeeListPage(page).searchFor(t
 
 /** The card (a few levels above the name) of an employee on the list. */
 function cardOf(page, name) {
-  return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
 }
 
 /** Cards shown on the list (cards carry "Department" and "Branch" labels). */
 async function cardCount(page) {
-  return page.locator('main div').filter({ has: page.getByText('Department', { exact: true }) }).filter({ has: page.getByText('Branch', { exact: true }) })
+  return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) div').filter({ has: page.getByText('Department', { exact: true }) }).filter({ has: page.getByText('Branch', { exact: true }) })
     .evaluateAll((els) => els.filter((e) => ![...e.children].some((c) => /Department/.test(c.innerText) && /Branch/.test(c.innerText))).length);
 }
 
@@ -87,7 +87,7 @@ async function openSeparation(page, name, tab = null) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await pause(page, 3000);
-  await page.locator('main').getByText('Separation', { exact: true }).first().click();
+  await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Separation', { exact: true }).first().click();
   await pause(page, 1500);
 }
 
@@ -118,14 +118,14 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     // 1. Sidebar Employee Profile › Active Employee
     await openList(page);
     // 2. Hover the ⓘ beside the title
-    const title = page.locator('main').getByText('Active Employees', { exact: true }).first();
+    const title = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText('Active Employees', { exact: true }).first();
     await title.locator('xpath=following-sibling::*[1]').hover().catch(() => title.locator('xpath=..//*[name()="svg"]').first().hover().catch(() => {}));
     const tip = await page.getByText(/Search, filter, and manage all currently active employee profiles/i).first().isVisible({ timeout: 8000 }).catch(() => false);
     // 3. Breadcrumb, tab strip, view mode, route
     const text = await mainText(page);
     const crumb = /Employee\s*[›>\/]\s*Active Employee/i.test(text);
     const cards = await cardCount(page);
-    const tableRows = await page.locator('main tbody tr').count();
+    const tableRows = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     actual(`URL ${page.url()}; tooltip ${tip ? 'shown' : 'NOT shown'}; breadcrumb ${crumb ? 'Employee › Active Employee' : 'not found'}; tabs Active/Notice Period/Disabled ${/Active[\s\S]*Notice Period[\s\S]*Disabled/.test(text) ? 'present' : 'missing'}; ${cards} card(s), ${tableRows} table row(s).`);
     expect(page.url()).toContain('/app/employeeprofile/activeemployee');
     expect(tip).toBe(true);
@@ -167,7 +167,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     const form = new AddEmployeePage(page);
     const rec = {};
     for (const f of ['Branch', 'Designation', 'Department']) rec[f] = (await (await form.dropdown(f)).innerText().catch(() => '')).trim();
-    const boxes = await page.locator('main input').evaluateAll((els) => els.slice(0, 6).map((e) => e.value).filter(Boolean));
+    const boxes = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input').evaluateAll((els) => els.slice(0, 6).map((e) => e.value).filter(Boolean));
     const idOnCard = lines[0] || '';
     const doubleSpace = /[A-Za-z] {2}[A-Za-z]/.test(cardText);
     actual(`Card: ${lines.join(' | ')} (${icons} icon/button(s)). Record: Branch "${rec.Branch}", Designation "${rec.Designation}", Department "${rec.Department}", first inputs ${boxes.join(', ')}. Double space in name: ${doubleSpace ? 'yes (observation)' : 'no'}.`);
@@ -290,7 +290,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     const cards = await cardCount(page);
     let next = null;
     if (p.total > p.to) {
-      await page.locator('main').getByRole('button', { name: /next|›|>/i }).last().click().catch(() => {});
+      await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /next|›|>/i }).last().click().catch(() => {});
       await pause(page, 3000);
       next = await pager(page);
     }
@@ -307,7 +307,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     await signIn(page, 'qaAdmin');
     const name = await qaEmployee(page);
     // 1. Click the card body
-    await page.locator('main').getByText(name, { exact: true }).first().click();
+    await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().click();
     await page.waitForURL(/viewemployee/, { timeout: 120_000 }).catch(() => {});
     const viewUrl = page.url();
     const viewTitle = await page.getByText('View Employee Profile').first().isVisible({ timeout: 60_000 }).catch(() => false);
@@ -332,18 +332,18 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     expected('First click shows the table (EMP-P-01-M2); second click returns to cards; record whether the mode persists across tabs');
     await signIn(page, 'qaAdmin');
     await openList(page);
-    const toggle = page.locator('main').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
+    const toggle = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="view" i], [aria-label*="list" i], [aria-label*="grid" i], [title*="view" i]').first()
       .or(page.getByRole('button', { name: /Add Employee/ }).first().locator('xpath=preceding-sibling::*[1]')).first();
     // 1. Click the list/grid icon
     await toggle.click(); await pause(page, 2500);
-    const rows1 = await page.locator('main tbody tr').count();
+    const rows1 = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     // 3. Switch tab while in table view (record)
     await selectTab(page, 'Disabled');
-    const rowsOtherTab = await page.locator('main thead').count();
+    const rowsOtherTab = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead').count();
     await selectTab(page, 'Active');
     // 2. Click it again
     await toggle.click(); await pause(page, 2500);
-    const rows2 = await page.locator('main tbody tr').count();
+    const rows2 = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').count();
     const cards2 = await cardCount(page);
     actual(`After 1st click: ${rows1} table row(s); on Disabled tab the table ${rowsOtherTab ? 'persists' : 'is not shown'} (recorded); after 2nd click: ${rows2} row(s), ${cards2} card(s).`);
     expect(rows1).toBeGreaterThan(0);
@@ -355,7 +355,7 @@ test.describe('E2E › Employee Profile › Active Employees list', () => {
     await signIn(page, 'qaAdmin');
     await openList(page);
     // 1. Look for the funnel icon on the toolbar
-    const icon = page.locator('main').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
+    const icon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('[aria-label*="filter" i], [title*="filter" i], svg[class*="filter" i]').first();
     const present = await icon.isVisible({ timeout: 5000 }).catch(() => false);
     // 2. Click it
     let panel = false;

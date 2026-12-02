@@ -24,7 +24,7 @@ class ReportPage {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.infoIcon = this.main.locator('svg.lucide-info, [class*=info i], [aria-label*=info i]').first();
     this.tooltips = page.locator('[role=tooltip], [data-radix-popper-content-wrapper]');
     this.datePickers = this.main.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
@@ -166,7 +166,7 @@ class EmployeeReportPage extends ReportPage {
     this.preview = this.previewTitle.locator('xpath=ancestor::div[.//table][1]');
     /** Header icon beside "Employee Report Preview" → Detailed Employee Report. */
     this.previewHeaderIcon = this.previewTitle.locator('xpath=following::*[self::button or name()="svg"][1]');
-    this.rows = page.locator('main tbody tr');
+    this.rows = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr');
     this.firstRow = this.rows.first();
     this.chartTooltip = page.locator('.recharts-tooltip-wrapper, [role=tooltip]').first();
     this.roleTooltips = page.locator('[role=tooltip]');
@@ -217,8 +217,8 @@ class DetailedEmployeeReportPage extends ReportPage {
   constructor(page) {
     super(page);
     this.nextButton = page.getByRole('button', { name: /next|›|>/i }).last();
-    this.rowCheckboxes = page.locator('main tbody input[type=checkbox], main tbody [role=checkbox]');
-    this.nameHeader = page.locator('main thead th').filter({ hasText: /Employee Name|^Name$/ }).first();
+    this.rowCheckboxes = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody input[type=checkbox], :is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody [role=checkbox]');
+    this.nameHeader = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) thead th').filter({ hasText: /Employee Name|^Name$/ }).first();
     this.downloadAllButton = page.getByRole('button', { name: /Download All/i }).first();
     this.columnCheckboxes = this.columnsPanel.getByRole('checkbox');
   }

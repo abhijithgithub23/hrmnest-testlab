@@ -103,7 +103,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor('QA Auto');
     await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     await new WeekendHolidaysField(page).tick(weekend);
-    const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+    const msg = await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
     await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const chip = await page.getByText(weekend).count();
     actual(`"${msg || 'none'}"; chip after reload: ${chip ? 'yes' : 'NO'}.`);
@@ -135,7 +135,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(who);
         await page.getByText(who).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(name);
-        await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
+        await clickAndRead(page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${name}" (Second Saturday) assigned to ${who} (QA Auto).`);
       },
       // 2. After this Saturday closes, read its label

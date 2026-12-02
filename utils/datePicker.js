@@ -16,6 +16,11 @@ function dayLabel(date) {
 }
 
 async function pickDate(page, opener, date) {
+  // the box already shows this day (dd/mm/yyyy): leave it — on 3.7.19 clicking the chosen day again CLEARS it, which
+  // emptied Apply Leave's Start Date and locked End Date (SAN-LV-005, 2-Dec-2026)
+  const pad = (n) => String(n).padStart(2, '0');
+  const shown = `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+  if ((await opener.innerText().catch(() => '')).includes(shown)) return;
   await opener.click();
   const calendar = page.locator('[role="dialog"]').last();
   await calendar.waitFor();

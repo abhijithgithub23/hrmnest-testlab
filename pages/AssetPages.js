@@ -35,7 +35,7 @@ class AssetScreen {
   /** @param {import('@playwright/test').Page} page */
   constructor(page) {
     this.page = page;
-    this.helpIcon = page.locator('main').locator('svg.lucide-info, [class*=info i], [aria-label*=info i]').first();
+    this.helpIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg.lucide-info, [class*=info i], [aria-label*=info i]').first();
     this.tooltips = page.locator('[role=tooltip], [data-radix-popper-content-wrapper]');
     this.rows = page.locator('tbody tr');
     this.dialog = page.locator('[role=dialog]').last();
@@ -61,8 +61,8 @@ class ViewAssetsPage extends AssetScreen {
     this.addAssetButton = page.getByRole('button', { name: /Add Asset/i }).first();
     this.addAssetButtons = page.getByRole('button', { name: /Add Asset/i });
     this.dataRows = this.rows.filter({ hasNotText: /No data/i });
-    this.deleteIcons = page.locator('main').locator('svg.lucide-trash, svg.lucide-trash-2, [aria-label*=delete i], [title*=delete i]');
-    this.filterIcon = page.locator('main').locator('svg.lucide-filter, svg.lucide-funnel, [aria-label*=filter i], button:has(svg.lucide-filter)').first();
+    this.deleteIcons = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg.lucide-trash, svg.lucide-trash-2, [aria-label*=delete i], [title*=delete i]');
+    this.filterIcon = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').locator('svg.lucide-filter, svg.lucide-funnel, [aria-label*=filter i], button:has(svg.lucide-filter)').first();
     this.filterPanel = page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last();
     this.filterFirstField = this.filterPanel.getByRole('combobox').first();
     this.filterApplyButton = this.filterPanel.getByRole('button', { name: /Apply|Filter|Search/i }).first();
@@ -313,7 +313,7 @@ class AssetQrPopup {
 class CategoryPage extends AssetScreen {
   constructor(page) {
     super(page);
-    this.addButton = page.locator('main').getByRole('button', { name: /^\s*\+?\s*Category\s*$/i }).first();
+    this.addButton = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /^\s*\+?\s*Category\s*$/i }).first();
   }
 
   /** Sidebar Asset Management › Category, then a settle wait. */
@@ -373,7 +373,7 @@ class CategoryDialog extends MasterDialog {
 class VendorsPage extends AssetScreen {
   constructor(page) {
     super(page);
-    this.addButton = page.locator('main').getByRole('button', { name: /^\s*\+?\s*Vendor\s*$/i }).first();
+    this.addButton = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button', { name: /^\s*\+?\s*Vendor\s*$/i }).first();
     this.confirmDialog = page.locator('[role=dialog], [role=alertdialog]').last();
   }
 
@@ -420,7 +420,7 @@ class VendorDialog extends MasterDialog {
 class AssetReportPage extends AssetScreen {
   constructor(page) {
     super(page);
-    this.main = page.locator('main');
+    this.main = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))');
     this.customizeTableButton = page.getByRole('button', { name: /Customize Table/i }).first();
     this.downloadReportButton = page.getByRole('button', { name: /Download Report/i }).first();
     this.customizePanel = page.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').last();

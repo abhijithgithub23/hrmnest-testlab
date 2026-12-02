@@ -332,7 +332,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const readBalance = async () => {
       await signIn(page, 'employee');
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-      const t = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const t = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').innerText().catch(() => '')).replace(/\s+/g, ' ');
       const m = t.match(new RegExp(`${lt}[^0-9]*(\\d+(?:\\.\\d+)?)`));
       return m ? Number(m[1]) : NaN;
     };
