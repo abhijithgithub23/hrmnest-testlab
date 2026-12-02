@@ -376,6 +376,10 @@ async function runStep(page, s, ctx = {}) {
       failureType('Test-data issue', `no value for "${missing}" for ${column}`);
       throw new Error(`No value for {data:${missing}} for ${column}`);
     }
+    // a value an earlier step should have remembered but did not (e.g. the run stopped before it): never type the
+    // placeholder itself into HRMNest — above all in a put-back step after "Finally:" (2-Dec-2026)
+    const unset = (String(out).match(/\{([^{}]+)\}/) || [])[1];
+    if (unset) throw new Error(`No value for {${unset}}: the step that remembers it did not run, so this step was not done`);
     return out;
   };
   switch (s.action) {
@@ -679,6 +683,7 @@ async function runStep(page, s, ctx = {}) {
     }
     case 'checkUrl': return expect(page).toHaveURL(new RegExp(String(v(s.text)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     case 'wait': return page.waitForTimeout(s.seconds * 1000);
+    case 'needsYes': return say('Tester\'s yes', `given for this run (${s.why})`);
     case 'press': return page.keyboard.press(s.key);
     case 'clickIcon': {
       // an icon with no text: the lucide icon class (e.g. lucide-pencil), else its tooltip / accessible name
@@ -806,6 +811,12 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       if (!r.ready) {
         failureType('Test-data issue', `the case's steps cannot run automatically: ${r.problems.map((p) => (p.step ? `step ${p.step}: ` : '') + p.message).join(' ')}`);
         throw new Error('The steps need details before they can run automatically (see the case in Test Lab).');
+      }
+      // "This case needs the tester's yes: …" — runs only when the run carries the tester's yes for this case
+      const gate = r.steps.find((x) => x.action === 'needsYes');
+      if (gate) {
+        const yes = [process.env.RUN_YES, process.env.SANITY_YES].filter(Boolean).join(',').split(',').map((x) => x.trim().toUpperCase());
+        test.skip(!(yes.includes('ALL') || yes.includes(c.id.toUpperCase())), `Runs only with the tester's yes for this run: ${gate.why}`);
       }
       // On-demand test data (1-Dec-2026): find, check and — only if missing — create what this case needs, before
       // its steps; it runs only when every {data:…} name has a value for this tester, server and organisation

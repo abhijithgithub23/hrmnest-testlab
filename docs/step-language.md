@@ -1,0 +1,83 @@
+# Step language (Test Lab step runner) — 2-Dec-2026
+
+A case runs automatically when every step line is one of these forms. One step per line, numbered `1.`, `2.` …
+A line `Finally:` starts the put-back steps: they **always** run at the end, also after a failure.
+Text in quotes is matched against the screen. Placeholders are filled when the case runs.
+
+## Placeholders
+| Placeholder | Value |
+|---|---|
+| `{today}` `{today+7}` `{today-3}` | a date, dd/mm/yyyy (for date pickers) |
+| `{workday+7}` | the first Monday–Friday at least 7 days ahead |
+| `{today+7:text}` | "Mon Dec 07 2026" (as Leave Status lists dates); other formats `:dd-mm-yyyy` … |
+| `{random}` | 4 digits, the same in the whole case (unique QA names: `QA Shift {random}`) |
+| `{data:Name}` | the tester's own test data for this server + organisation (see test-data catalog) — found, read or created before the case |
+| `{name}` | a value remembered / recorded / counted / calculated by an earlier step |
+| `{name:lower}` `{name:upper}` | a remembered value in lower / upper case |
+
+## Signing in and moving around
+- `Sign in as Admin` · `Sign in as Employee` (the tester's Run-as logins)
+- `Sign in as "QA ISTVariable"` (one of the tester's saved logins, by its HRMNest name)
+- `Open /app/leave/applyleave` · `Open Leave → Apply Leave` (sidebar path)
+- `This case needs the tester's yes: it switches on night shifts for the whole organisation` (first step of a case that
+  changes an organisation-wide setting or a non-QA employee: the case is skipped unless the run carries the tester's yes)
+- `Switch the language to "Español"` (profile menu › Language; put back with `Finally:` `Switch the language to "English"`)
+
+## Clicking and typing
+- `Click the "Submit" button` · `Click "Casual Leave"` · `Click the "Entitlement" text` · `Click the 2nd "Pick a Date" button`
+  (the open window / dialog is searched first; partial text matches are tried after exact ones)
+- `Click the "pencil" icon` · `Click the "trash-2" icon in the row with "QA X"` (lucide icon names)
+- `Click the 1st icon in the row with "QA X"` · `Click the last icon in the row with "QA X"` (unnamed row icons: on US13
+  lists the **1st = Edit, 2nd = Delete**)
+- `Click the 2nd icon next to "Monday"` (unnamed icons beside a heading)
+- `Enter "QA demo" in the "Reason" field` · `Enter "" in the "Name" field` (clear) · `Enter "x" in the 2nd "Count" field`
+- `Choose "Casual Leave" in the "Leave Type" field` · `Choose any option in the "Job Type" field` (first real option → `{Job Type}`)
+- `Search for "QA PSTDay" in the "Employee" field and choose it`
+- `Pick the date "{workday+7}" in the "Start Date" field` · `Pick the time "09:00" in the 1st "Pick a Time" field`
+- `Tick the "Non-Expiring" box` · `Untick …` · `Switch on the "Enable" switch` · `Switch off …`
+- `Press Enter` · `Press Escape` · `Wait 3 seconds` (≤ 60) · `Wait 10 minutes` (≤ 240)
+
+## Checks (pass / fail)
+- `Check that "Leave submitted" is visible` · `… is not visible`
+- `Check that the name "QA ISTNightFix" is not visible` (whole text only — not "QA ISTNightFix3")
+- `Check that the "Number of Leaves" field shows "1"` · `Check that the 2nd "Count" field shows "0"`
+- `Check that the page address contains "/leave/leavestatus"`
+- `Check that the "Generate" button is disabled` · `… is enabled`
+- `Check that the "Non-Expiring" box is on` · `… is off`
+- `Check that the row with "Hshift" shows "00:00"` · `… does not show …`
+- `Check that "Spots" of the row with "QA X" shows "2"` (a column of one row)
+- `Check that the last message contains "Shift Added Successfully"` · `… does not contain "Success"` (toasts after the last action)
+- `Check that the loaded "branches" data contains "Europe/London"` (data the page loaded)
+- `Check that the loaded "attendance_report" data for "QA PSTDay" has "auto_checkout" "true"` (one field of one employee's
+  loaded data; Attendance Status › dates › Employee › Filter loads attendance_report: status, hours (seconds), check_in,
+  check_out, auto_checkout, attendance_list, shift_time, branch.time_zone_code …)
+- `Check that the date "{today+30}" cannot be picked in the "Start Date" field` · `… can be picked …`
+- `Check that "2" rows show "QA ISTVariable"`
+- `Check that "{a}" equals "{b}"` · `does not equal` · `is greater than` · `is less than` · `is at least` · `is at most`
+
+## Remembering, counting, calculating
+- `Remember "Spots" of the row with "QA X" as "spots"` · `Remember the "Shift Code" field as "code"`
+- `Remember the number of rows with "Unapproved" as "n"`
+- `Remember the number in the "Remaining Leave" card as "left"`
+- `Calculate "{left} - 0.33" as "expected"` (numbers, + − × ÷, brackets; 2 decimals)
+
+## Record (no pass / fail yet — result waits for a ruling)
+- `Record the last message as "duplicate code result"`
+- `Record "Spots" of the row with "QA X" as "spots"` · `Record the row with "QA X" as "row"` · `Record the "Name" field as "name"`
+- `Record the loaded "attendance_report" data for "QA PSTDay" field "hours" as "closed hours"`
+- `Record whether "(+1)" is visible as "plus one"` · `Record whether the name "QA X" is visible as "listed"`
+- `Record whether the "Check In" button is enabled as "check-in allowed"`
+A case with Record steps and no failed check ends **"Recorded – awaiting ruling"**.
+
+## Clock (attendance follows the employee's BRANCH time zone — no waiting for IST)
+- `Set the "QA IST" branch time to "08:30"` (the branch gets the zone where it is ≈08:30 now, ±20 min; put back at the end)
+- `Move the Employee to the "QA IST" branch` (the Run-as employee; put back at the end)
+- `Wait until the "QA IST" branch time is "23:05"` (exact to the minute, ≤ 4 h; use after Set the … branch time)
+
+## Page-object steps
+- `Allocate the "QA IST Morning" shift to "QA ISTVariable" on "{today+3}"` · `Try to allocate …` (keeps the refusal message)
+- `Check that "QA ISTFixed" is offered for the "QA IST Morning" shift on "{today+3}"` · `… is not offered …`
+- `Add "1" spot on "Monday"` · `Add "2" spots on "Monday" for "IT" / "Designer" and copy them to every day` (Create Shift form)
+- `Show the "Unapproved" leaves in Leave Status` · `Show the leaves of every status in Leave Status`
+- `Upload attendance for "{data:Run-as employee name}" with ID "{data:Run-as employee ID}" on "{today}" from "09:00" to "17:00" in the "{data:IST branch}" branch`
+  (downloads that branch's template, fills only the times of the real employee row; a wrong ID / name is never uploaded)

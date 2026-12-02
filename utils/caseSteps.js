@@ -180,6 +180,10 @@ const FORMS = [
   [/^calculate\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'calculate', expr: m[1], name: m[2] })],
   [/^check that\s+"([^"]*)"\s+(equals|is equal to|does not equal|is greater than|is less than|is at least|is at most)\s+"([^"]*)"\.?$/i,
     (m) => ({ action: 'compare', left: m[1], op: m[2].toLowerCase(), right: m[3] })],
+  // a case that changes an organisation-wide setting or a non-QA employee runs only with the tester's yes for that
+  // run (2-Dec-2026); without it the case is skipped, never half-run:
+  //   This case needs the tester's yes: it switches on night shifts for the whole organisation
+  [/^this case needs the tester(?:'|’)?s yes(?:\s*[:\-–—]\s*(.+?))?\.?$/i, (m) => ({ action: 'needsYes', why: (m[1] || 'organisation-wide change').trim() })],
   [/^press\s+(?:the\s+)?(enter|escape|esc|tab)(?:\s+key)?\.?$/i, (m) => ({ action: 'press', key: { esc: 'Escape' }[m[1].toLowerCase()] || m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() })],
 ];
 
