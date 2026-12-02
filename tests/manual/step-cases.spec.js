@@ -14,6 +14,7 @@ const { accounts, hasAccount } = require('../../config/environments');
 const { pickDate, dateDisabled } = require('../../utils/datePicker');
 const { readiness, fillPlaceholders, dateValue, dataKeys } = require('../../utils/caseSteps');
 const { resolveCaseData, DataIssue } = require('../../utils/testDataResolver');
+const { CATALOG } = require('../../config/testDataCatalog');
 // names already checked in the tenant during this run (each item is checked once per run, not once per case)
 const CHECKED_DATA = new Set();
 const { pickZone, offsetOf, restoreGoesBack } = require('../../utils/branchTime');
@@ -608,6 +609,19 @@ async function runStep(page, s, ctx = {}) {
       // pages/ShiftPages.js AllocationPage — the flow the shift smoke tests ran on US13 (28-Nov-2026)
       const date = dateValue(v(s.date)) || dateValue(s.date);
       if (!date) throw new Error(`"${s.date}" is not a date`);
+      // General guard (tester, 2-Dec-2026 — every tester has their own organisation and dates): never add a shift on
+      // a day that THIS tester's test data keeps as a prepared roster day for the same employee (the "… day" names of
+      // kind rosterDay); other cases rely on those days exactly as they are
+      const who = v(s.employee).trim().toLowerCase();
+      for (const [name, entry] of Object.entries(CATALOG)) {
+        if (entry.kind !== 'rosterDay') continue;
+        const emp = String(TEST_DATA[String(entry.employee || '').toLowerCase()] || '').trim().toLowerCase();
+        const day = dateValue(String(TEST_DATA[name.toLowerCase()] || ''));
+        if (emp && emp === who && day && day.toDateString() === date.toDateString()) {
+          failureType('Test-data issue', `${date.toDateString()} is "${name}" in your test data — a prepared roster day other cases rely on; this case must allocate on another day (run it another day)`);
+          throw new Error(`Not allocated: ${date.toDateString()} is your prepared roster day "${name}" for ${v(s.employee)}`);
+        }
+      }
       const alloc = new AllocationPage(page);
       await alloc.openManual();
       await alloc.filter(v(s.shift), date);
