@@ -22,9 +22,13 @@ const { createInbox } = require('../../utils/tempMail');
 const { logCleanup } = require('../../utils/timeTravel');
 const { JobTypePage } = require('../../pages/OrganizationSetupPages');
 const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const S = 'e2e-org-jobtype';
-const MASTERS = { branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
+const MASTERS = { branch: '', designation: '', department: '' };
+// the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
+// (Organization lists; created when a list is empty) - never a fixed name (tester, 2-Dec-2026)
+test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser, 'qaAdmin'); for (const k of Object.keys(MASTERS)) if (!MASTERS[k]) MASTERS[k] = own[k]; });
 
 // ---------------- helpers (only for this file) ----------------
 

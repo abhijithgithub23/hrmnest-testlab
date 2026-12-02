@@ -18,14 +18,19 @@ const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes, tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
 const envVal = (k) => (process.env[k] || '').trim();
 const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
+  jobType: envVal('E2E_QA_JOBTYPE'), branch: envVal('E2E_QA_BRANCH'),
+  designation: envVal('E2E_QA_DESIGNATION'), department: envVal('E2E_QA_DEPARTMENT'),
 };
+// the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
+// (Organization lists; created when a list is empty) - never a fixed name (tester, 2-Dec-2026)
+test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser, 'qaAdmin'); for (const k of Object.keys(MASTERS)) if (!MASTERS[k]) MASTERS[k] = own[k]; });
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 
@@ -174,7 +179,7 @@ test.describe('E2E › Employee Profile › Ex-Employees and lifecycle', () => {
     needsYes('E2E-EMP-044', 'terminates a QA Auto employee with today\'s date + branch time-zone move (midnight)');
     expected('Leave after exit refused; leave already applied for dates after exit cancelled on the exit date and balance returned; past leave records retained; positive balance frozen for final settlement');
     const name = needData('E2E_EXIT2_EMPLOYEE', 'QA Auto employee "QA Auto Exit2" with a balance and an approved leave dated after today');
-    const leaveType = envVal('E2E_NOTICE_LEAVE_TYPE') || 'Casual Leave';
+    const leaveType = envVal('E2E_NOTICE_LEAVE_TYPE') || TENANT.leaveType;
     let after = addDays(new Date(), 3); while ([0, 6].includes(after.getDay())) after = addDays(after, 1);
     let term = ''; let refused = ''; let statusText = ''; let balance = '';
     const { result } = await crossBranchMidnight(page, {

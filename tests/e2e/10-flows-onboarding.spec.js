@@ -16,6 +16,8 @@ const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
 const { addDays, pickDate } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
+// HRMNest's built-in leave types (system generated in every organisation): the requirement these checks test
+const BUILT_IN = { CASUAL: 'Casual Leave', SICK: 'Sick Leave' };
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // QA Auto masters (names from the approved flows; override in .env when the QA organisation uses others)
@@ -188,7 +190,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     expect(lp).toMatch(/Casual Leave/); expect(lp).toMatch(/Sick Leave/);
     if (roles.length === 9 && roles.join(' ').includes('Asset')) failureType('Known defect', 'seeded roles = 9 incl. Asset Manager (intended 8) still present');
     expect(roles.length).toBe(8);
-    for (const t of [F.CASUAL, F.SICK]) expect(bal[t]).toEqual({ total: 12, applied: 0, balance: 12 });
+    for (const t of [BUILT_IN.CASUAL, BUILT_IN.SICK]) expect(bal[t]).toEqual({ total: 12, applied: 0, balance: 12 });
 
     // 11. Billing › Overview and Invoice
     const bill = await F.billingOverview(page);
@@ -427,8 +429,8 @@ test.describe('E2E › Business flows › Onboarding', () => {
     const assets = await F.mainText(page);
     F.handOver(4, `sidebar: ${side.slice(0, 250)}; balances ${F.showBalances(bal)}; Check In enabled ${ci.checkInEnabled}; assets page: ${assets.slice(0, 120)}`);
     expect(side).not.toMatch(/Roles and Permissions|Billing|General Info/);
-    expect(bal[F.CASUAL]?.balance).toBe(12);
-    expect(bal[F.SICK]?.balance).toBe(12);
+    expect(bal[BUILT_IN.CASUAL]?.balance).toBe(12);
+    expect(bal[BUILT_IN.SICK]?.balance).toBe(12);
     if (F.flowEnv('E2E_NEW_EMPLOYEE_REMOTE') === 'yes') expect(ci.checkInEnabled).toBe(true);
     else expect(ci.checkInEnabled).toBe(false);
 

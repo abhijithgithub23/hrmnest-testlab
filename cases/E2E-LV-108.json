@@ -3,8 +3,8 @@
   "module": "Leave",
   "feature": "LEV-P-03-T2 Admin View",
   "scenario": "Apply on behalf, end to end",
-  "preconditions": "Admin with Assign Leave; the Run-as employee has the Casual leave type at 10 / 0 / 10\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
-  "steps": "1. Switch to Admin View.\n2. Try Leave Type before choosing.\n3. Search Employee (the Run-as employee's first name, then the full name with a space).\n4. Choose the Run-as employee; choose the Casual leave type.\n5. One full day › Submit.\n6. Repeat three more single days.\n7. Check Leave Status, the Run-as employee's bell.",
+  "preconditions": "Admin with Assign Leave; the Run-as employee has the organisation's leave type (\"Leave type\" in Test Data) at 10 / 0 / 10\nData: QA writes: your organisation / the Run-as employee\nServers: US13, US3, PROD-SKIP",
+  "steps": "1. Switch to Admin View.\n2. Try Leave Type before choosing.\n3. Search Employee (the Run-as employee's first name, then the full name with a space).\n4. Choose the Run-as employee; choose the organisation's leave type (\"Leave type\" in Test Data).\n5. One full day › Submit.\n6. Repeat three more single days.\n7. Check Leave Status, the Run-as employee's bell.",
   "expected": "Employee at the top (required, no *); Leave Type disabled until chosen; labels Start date\\* / End date\\*; Description pre-filled; Available 10, Number 1, Remaining 9, then Available 9, 8, 7. \"Leave submitted\" (US13 also \"You have successfully applied leave on behalf of <Run-as employee name>.\"); every request Pending (US13 3.7.11 stored Approved — E4); the Run-as employee notified \"<admin> has applied leave on your behalf…\". US13: search with a space gave \"No data\" (record)",
   "priority": "P1",
   "test_type": "Positive",
@@ -17,5 +17,5 @@
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:18:40"
+  "updated_at": "2026-12-02 12:03:01"
 }

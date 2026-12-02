@@ -20,6 +20,16 @@ Text in quotes is matched against the screen. Placeholders are filled when the c
 | `{data:Name:d mon yyyy}` `{data:Name+3:dd}` | a test-data DATE (dd/mm/yyyy) with days and / or a format, like `{today+3:dd}` |
 | `{sunday-7:d mon yyyy} - {sunday-1:d mon yyyy}` | this week's label on Shift History and the admin Shift Calendar (Sunday – Saturday, "29 Nov 2026 - 5 Dec 2026"); `{monday-7:timesheet}` = this week's Monday column of a timesheet ("NOV 30 MON") |
 
+## A new employee made by the case (2-Dec-2026)
+- `Add a new employee as "J" with branch "{data:IST branch}", joining date "{today}", working hour "…", shift type "Variable"`
+  — Employee › Add Employee. Other options: `confirmation date`, `supervisor`, `title`, `first name`, `work e-mail`.
+  Later steps use `{J}` (the full name, e.g. "QAJ Auto bcd") and `{J email}`. Without a work e-mail a fresh temp-mail inbox
+  is used and its window stays open (the tester opens the welcome mail there). The proof of "added" is the Active
+  Employees list. A person cannot be removed again, so the case must say `This case needs the tester's yes: …` first
+  (the case is not ready without it). With a given `work e-mail` (duplicate e-mail cases) a refusal is not an error: check
+  the last message after it. Gender and Marital Status are not on the Add form: set them with Edit Employee
+  (`Choose "Female" in the "Gender" field` after `If "Gender" is not visible, click the "Personal" text`).
+
 ## Controls found by the deep discovery passes (US13 3.7.19, 2-Dec-2026)
 - **Week arrows** (Shift History, admin Shift Calendar): `Click the "angle-left" icon` / `Click the "angle-right" icon`
   (Font Awesome icons; any icon class works in `Click the "…" icon`). **+ Timesheet** form: `"chevron-left"` / `"chevron-right"`.

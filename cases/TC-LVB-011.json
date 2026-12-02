@@ -4,7 +4,7 @@
   "feature": "Leave Report",
   "scenario": "Leave Report column for an hours policy is titled \"(hours)\"",
   "preconditions": "The weekly hours leave type assigned (also the IST hours leave type and the IST hours (past days) leave type).\nData: Reports › Leave Report, a month with hours leaves.",
-  "steps": "1. Sign in as Admin\n2. Open /app/reports/leavereport\n3. Wait 8 seconds\n4. Check that \"Employee Leave Applied/Leave Balance\" is visible\n5. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible\n6. Check that \"{data:Hours leave type (IST)} (hours)\" is visible\n7. Check that \"{data:Hours leave type (IST, past days)} (hours)\" is visible\n8. Check that \"{data:Days leave type} (hours)\" is not visible\n9. Check that \"{data:Casual leave type} (hours)\" is not visible",
+  "steps": "1. Sign in as Admin\n2. Open /app/reports/leavereport\n3. Wait 8 seconds\n4. Check that \"Employee Leave Applied/Leave Balance\" is visible\n5. Check that \"{data:Hours leave type (weekly)} (hours)\" is visible\n6. Check that \"{data:Hours leave type (IST)} (hours)\" is visible\n7. Check that \"{data:Hours leave type (IST, past days)} (hours)\" is visible\n8. Check that \"{data:Days leave type} (hours)\" is not visible\n9. Check that \"{data:Leave type} (hours)\" is not visible",
   "expected": "1. Page loads with no error.\n2. \"<weekly hours leave type name> (hours)\" (and \"<IST hours leave type name> (hours)\", \"<IST hours (past days) leave type name> (hours)\" where assigned); days policies without the suffix.\nEvery hours policy column carries \"(hours)\".",
   "priority": "P1",
   "test_type": "Positive",
@@ -17,5 +17,5 @@
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:18:40"
+  "updated_at": "2026-12-02 12:03:03"
 }

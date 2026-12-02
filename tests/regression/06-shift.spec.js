@@ -22,13 +22,15 @@ const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../ut
 const { employeeFact, envKey, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const S = 'regression-shift';
 const F = { name: employeeFact('NAME'), branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const OTHER = process.env[`${envKey.toUpperCase()}_OTHER_BRANCH_EMPLOYEE`] || '';
 const VARIABLE = process.env[`${envKey.toUpperCase()}_VARIABLE_EMPLOYEE`] || '';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const LEAVE_TYPE = 'Casual Leave';
+let LEAVE_TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { LEAVE_TYPE = t; });
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -568,7 +570,7 @@ test.describe('Regression › Shifts', () => {
     expected('A QA holiday on a QA branch is marked on that day of the Shift Calendar week for the branch\'s staff.');
     // Holiday writes are allowed only in the QA Auto organisation → the whole case runs there.
     await signIn(page, 'qaAdmin');
-    await ensureQaMastersOn(page, { branch: qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi') });   // created when missing
+    await ensureQaMastersOn(page, { branch: qaMaster('branch', 'E2E_QA_BRANCH') });   // created when missing
     await openMenu(page, 'Organization', 'Holiday Policy', '/app/organization/holidaypolicy');
     const name = `QA Reg Holiday ${stamp()}`;
     const date = weekdayAhead(24);
@@ -578,7 +580,7 @@ test.describe('Regression › Shifts', () => {
     await pickDate(page, d.getByRole('button', { name: /Pick a Date|Date/ }).first(), date);
     await d.getByText(/Branch/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     // the tester's own QA branch (test data "QA branch"); never another branch — the holiday changes its employees' days
-    await pickQaOption(page, qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi'));
+    await pickQaOption(page, qaMaster('branch', 'E2E_QA_BRANCH'));
     await page.keyboard.press('Escape').catch(() => {});
     const msg = await clickAndRead(d, /^(Add|Save)$/i);
     if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Holiday ${name} on ${date.toDateString()} (QA Auto)` });

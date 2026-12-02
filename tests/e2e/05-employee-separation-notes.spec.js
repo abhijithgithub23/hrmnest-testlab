@@ -17,15 +17,19 @@ const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
 const REASONS = ['Contract Not Renewed', 'Deceased', 'Dismissed', 'Resigned – Company Requested', 'Resigned – Self', 'Retired', 'Laid Off'];
 const envVal = (k) => (process.env[k] || '').trim();
 const MASTERS = {
-  jobType: envVal('E2E_QA_JOBTYPE') || 'QA Full Time', branch: envVal('E2E_QA_BRANCH') || 'QA Branch Kochi',
-  designation: envVal('E2E_QA_DESIGNATION') || 'QA Engineer', department: envVal('E2E_QA_DEPARTMENT') || 'QA Department',
+  jobType: envVal('E2E_QA_JOBTYPE'), branch: envVal('E2E_QA_BRANCH'),
+  designation: envVal('E2E_QA_DESIGNATION'), department: envVal('E2E_QA_DEPARTMENT'),
 };
+// the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
+// (Organization lists; created when a list is empty) - never a fixed name (tester, 2-Dec-2026)
+test.beforeAll(async ({ browser }) => { const own = await tenantMasters(browser, 'qaAdmin'); for (const k of Object.keys(MASTERS)) if (!MASTERS[k]) MASTERS[k] = own[k]; });
 
 // ---------------- helpers (kept in this file: shared files are not edited) ----------------
 

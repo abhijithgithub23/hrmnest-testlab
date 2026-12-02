@@ -96,30 +96,74 @@ async function branchZoneText(page, name) {
   if (!text) throw new Error(`the branch "${name}" is in the list, but its time zone could not be read`);
   return text;
 }
-async function verifyBranch(page, req, name) { const z = await branchZoneText(page, name); return !!z && req.zone.label.test(z); }
+/**
+ * Facts of the tester's OWN branch (the Run-as Employee's), read from its edit form: time zone, country, city,
+ * state. A QA branch Test Lab creates copies them, so nothing about a place is fixed in the code (tester,
+ * 2-Dec-2026: "do not hard code anything"). Read once per run.
+ */
+let OWN_BRANCH = null;
+async function ownBranchFacts(page) {
+  if (OWN_BRANCH) return OWN_BRANCH;
+  const data = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
+  let name = String(data['run-as employee branch'] || readRunFile()['run-as employee branch'] || '').trim();
+  if (!name && data['run-as employee name']) name = String(await READERS.runAsEmployeeBranch(page, data).catch(() => '') || '').trim();
+  const facts = { zone: '', country: '', city: '', state: '', branch: name };
+  const br = new BranchPage(page);
+  await br.open();
+  if (name) await search(page, name);
+  const row = name ? page.locator('tbody tr').filter({ has: page.locator('td').first().filter({ hasText: exact(name) }) }).first() : page.locator('tbody tr').first();
+  if (await row.count()) {
+    const edit = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)').first();
+    await ((await edit.count()) ? edit : row).click(); await pause(page, 1500);
+    const d = dialog(page);
+    facts.zone = (await br.timeZoneCombo.innerText({ timeout: 15_000 }).catch(() => '')).trim();
+    facts.country = (await d.getByRole('combobox').filter({ hasNotText: /Time Zone|Working Hours|^\s*\+\d/i }).filter({ hasText: /\S/ }).allInnerTexts().catch(() => []))
+      .map((t) => t.trim()).find((t) => t && !/^Select|UTC|GMT|\(|:\d/.test(t)) || '';
+    facts.city = await d.getByRole('textbox', { name: /^City$/i }).first().inputValue().catch(() => '');
+    facts.state = await d.getByRole('textbox', { name: /^State\/Province$/i }).first().inputValue().catch(() => '');
+    await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));
+  }
+  OWN_BRANCH = facts;
+  return facts;
+}
+/** A catalog zone of 'own' = the tester's own branch's time zone (no fixed zone). */
+async function realZone(page, req) {
+  if (req.zone && req.zone !== 'own' && req.zone.label) return req.zone;
+  const z = (await ownBranchFacts(page)).zone;
+  if (!z) throw new DataIssue(`the time zone of your own branch could not be read, so the QA branch "${req.qaName}" cannot copy it`);
+  return { label: exact(z), text: z };
+}
+async function verifyBranch(page, req, name) { const zone = await realZone(page, req); const z = await branchZoneText(page, name); return !!z && zone.label.test(z); }
 async function createBranch(page, req, data = {}) {
   const br = new BranchPage(page);
+  await br.open();
+  const zone = await realZone(page, req);
+  const own = await ownBranchFacts(page);
   await br.open();
   const name = await freeName(page, req.qaName);
   await br.openAddForm();
   const d = dialog(page);
   await fill(d, /Branch Name/i, name);
-  await fill(d, /Address/i, 'QA Test Street 1');
+  await fill(d, /Address/i, `${name} address`);
   await field(d, /Time Zone/i).click(); await page.waitForTimeout(600);
   const zones = page.locator('[cmdk-item], [role=option]');
   const all = (await zones.allInnerTexts()).map((t) => t.trim());
-  const pick = all.find((t) => req.zone.label.test(t));
-  if (!pick) throw new DataIssue(`no time zone option matches ${req.zone.label} for the branch "${name}"`);
+  const pick = all.find((t) => zone.label.test(t));
+  if (!pick) throw new DataIssue(`no time zone option matches ${zone.label} for the branch "${name}"`);
   await zones.filter({ hasText: exact(pick) }).first().click();
   // US3 trial 1-Dec: "Country*" is not linked to its list, and the phone number has its own "Country selector"
   // (+376 by default) — so both are found by what the form shows (Add Branch snapshot), never by the label alone
-  await pickInList(page, d.getByRole('combobox').filter({ hasText: /^\s*Select Country\s*$/ }).first(), 'India');
+  // country, city and state copied from the tester's own branch (2-Dec-2026: nothing fixed); without them the
+  // list's first country is taken
+  const countryBox = d.getByRole('combobox').filter({ hasText: /^\s*Select Country\s*$/ }).first();
+  if (own.country) await pickInList(page, countryBox, own.country);
+  else { await countryBox.click(); await page.locator('[cmdk-item], [role=option]').first().click(); }
   const dial = d.getByRole('combobox', { name: /Country selector/i }).first();
-  if (await dial.count()) await pickInList(page, dial, 'India').catch(() => {});
+  if (own.country && await dial.count()) await pickInList(page, dial, own.country).catch(() => {});
   const phone = dial.locator('xpath=following::input[1]');
-  await phone.fill(''); await phone.fill('9876543210');
-  await d.getByRole('textbox', { name: /^City$/i }).first().fill('Kochi');
-  await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill('Kerala');
+  await phone.fill(''); await phone.fill(`9${String(Date.now()).slice(-9)}`);
+  await d.getByRole('textbox', { name: /^City$/i }).first().fill(own.city || `${name} city`);
+  await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill(own.state || `${name} state`);
   // Default Working Hours (Add Branch form, combobox "Select Default Working Hours") when the catalog names one —
   // the hourly day-cost cases' branch fallback (LP-HDC-05: employee without a Working hour, 2-Dec-2026)
   if (req.defaultWorkingHours) {
@@ -267,7 +311,7 @@ async function createLeaveType(page, req, data) {
     const expiry = dlg.getByRole('button', { name: /Select Expiry Date|\d{2}\/\d{2}\/\d{4}/ }).first();
     if (await expiry.count()) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); await pickDate(page, expiry, d); }
     await dlg.getByLabel(/^Yes$/).first().check({ force: true }).catch(() => dlg.getByText(/^\s*Yes\s*$/).first().click());   // Visible to Employee
-    await tick(dlg, 'Allow Half Day');                       // as the existing QA days types (QA IST Days 5, QA Days 5)
+    if (!req.noHalfDay) await tick(dlg, 'Allow Half Day');   // as the existing QA days types; off for a full-days-only type
     await applicable();
     await builderSave(page, dlg, 'Add');
     return name;
@@ -332,54 +376,76 @@ async function createEmployee(page, req, data, say, logCleanup) {
   if (process.env.TESTLAB_ALLOW_EMPLOYEES !== '1') {
     throw new DataIssue(`it needs a QA employee ("${req.name}") that does not exist yet — start the run again and confirm "Create if needed"`);
   }
-  const mailContext = await page.context().browser().newContext();
-  let address;
-  try { address = (await createInbox(mailContext)).address; } finally { await mailContext.close().catch(() => {}); }
-  const first = req.qaName.replace(/\s+/g, ''); const last = `Auto ${letters()}`;
+  let sup = '';
+  if (req.supervisor) {
+    sup = data[req.supervisor.toLowerCase()];
+    if (!sup) throw new DataIssue(`the supervisor "${req.supervisor}" of "${req.name}" has no value yet`);
+  }
+  const r = await addEmployee(page, {
+    first: req.qaName.replace(/s+/g, ''), title: req.gender === 'Male' ? 'Mr.' : 'Ms.', branch: data[req.branch.toLowerCase()],
+    joinIso: req.joinDate, confirmIso: req.confirmDate, supervisor: sup, roles: req.roles, shiftType: req.shiftType,
+    workingHour: req.workingHours ? data[req.workingHours.toLowerCase()] : '',
+  }, say);
+  if (!r.added) throw new DataIssue(`the QA employee "${r.name}" was not added: "${r.message || 'no message'}" and not on the Active Employees list`);
+  say('Created QA employee', `${r.name} (${r.email}) — its temp-mail window stays open: open the welcome mail there, note the password and save the login in My HRMNest logins, so cases can sign in as it`);
+  logCleanup(`QA employee created (permanent): ${r.name}, ${r.email} — save its login (password from the welcome mail in its temp-mail window) in My HRMNest logins.`);
+  return r.name;
+}
+
+/**
+ * Fills and saves Employee › Add Employee (shared by the test data above and the case step "Add a new employee as …",
+ * 2-Dec-2026). o: first (first name, letters), title, branch (as the list writes it), joinIso / confirmIso (YYYY-MM-DD;
+ * default today / the 15th three months on), supervisor (name; default Not Applicable), roles, shiftType ('Variable' or
+ * Fixed), workingHour (as the list writes it), workEmail (default: a fresh temp-mail inbox, its window left open).
+ * Returns { name, email, message, added } — added = on the Active Employees list (the proof, 2-Dec-2026).
+ * The last name is "Auto" + letters (names take no digits), so every run makes a new person.
+ */
+async function addEmployee(page, o, say = () => {}) {
+  let address = o.workEmail;
+  if (!address) {
+    const mailContext = await page.context().browser().newContext();
+    try { address = (await createInbox(mailContext)).address; } finally { await mailContext.close().catch(() => {}); }
+  }
+  const first = String(o.first).replace(/[^A-Za-z]/g, '') || 'QA'; const last = `Auto ${letters()}`;
   const name = `${first} ${last}`;
   const form = new AddEmployeePage(page); await form.open();
   await form.chooseFirst('Job Type');
   await form.acceptAutoGeneratedId().catch(() => {});
-  await form.choose('Title', req.gender === 'Male' ? 'Mr.' : 'Ms.').catch(() => {});
+  await form.choose('Title', o.title || 'Ms.').catch(() => {});
   await form.firstName.fill(first); await form.lastName.fill(last); await form.workEmail.fill(address);
-  await form.choose('Branch', data[req.branch.toLowerCase()]);
+  if (o.branch) await form.choose('Branch', o.branch); else await form.chooseFirst('Branch');
   await form.chooseFirst('Designation'); await form.chooseFirst('Department');
-  // a fixed joining / confirmation date when the catalog gives one (leave cases: credits depend on it), else today / +3 months
-  if (req.joinDate) await form.pickExactDate('Date of Join', req.joinDate);
+  // a fixed joining / confirmation date when given (leave cases: credits depend on it), else today / +3 months
+  if (o.joinIso) await form.pickExactDate('Date of Join', o.joinIso);
   else await form.pickDate('Date of Join', { day: new Date().getDate() });
-  if (req.confirmDate) await form.pickExactDate('Confirmation Date', req.confirmDate);
+  if (o.confirmIso) await form.pickExactDate('Confirmation Date', o.confirmIso);
   else await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 });
-  // approval chains (2-Dec-2026): the QA Supervisor (= Reporting Manager, N1) when the catalog names one, else none
-  if (req.supervisor) {
-    const sup = data[req.supervisor.toLowerCase()];
-    if (!sup) throw new DataIssue(`the supervisor "${req.supervisor}" of "${req.name}" has no value yet`);
-    await form.choose('Supervisor', sup).catch(async () => {
+  // approval chains (2-Dec-2026): the QA Supervisor (= Reporting Manager, N1) when one is named, else none
+  if (o.supervisor) {
+    await form.choose('Supervisor', o.supervisor).catch(async () => {
       // a long list may need the name typed first
-      await (await form.dropdown('Supervisor')).click(); await page.keyboard.type(sup); await pause(page, 1500);
-      await page.locator('[cmdk-item]').filter({ hasText: sup }).first().click();
+      await (await form.dropdown('Supervisor')).click(); await page.keyboard.type(o.supervisor); await pause(page, 1500);
+      await page.locator('[cmdk-item]').filter({ hasText: o.supervisor }).first().click();
     });
   } else await form.tickSupervisorNotApplicable().catch(() => {});
   // roles such as "Reporting Manager" for the QA Supervisor (only those this organisation offers)
-  for (const role of req.roles || []) {
+  for (const role of o.roles || []) {
     const offered = await form.options('Roles').catch(() => []);
-    if (offered.some((o) => o.trim().toLowerCase() === role.toLowerCase())) await form.choose('Roles', role).catch(() => {});
-    else say('Role not offered', `"${role}" is not in this organisation's Roles list — ${req.name} is created without it`);
+    if (offered.some((x) => x.trim().toLowerCase() === role.toLowerCase())) await form.choose('Roles', role).catch(() => {});
+    else say('Role not offered', `"${role}" is not in this organisation's Roles list — ${name} is created without it`);
     await page.keyboard.press('Escape').catch(() => {});
   }
   await form.choose('Work Permit', 'Not Required').catch(() => {});
-  await form.choose('Shift Type', req.shiftType === 'Variable' ? 'Variable (roster)' : 'Fixed').catch(() => {});
+  await form.choose('Shift Type', /variable/i.test(o.shiftType || '') ? 'Variable (roster)' : 'Fixed').catch(() => {});
   // the form writes "Working hour" (screen map; label matching ignores case since 2-Dec-2026)
-  if (req.workingHours) await form.choose('Working hour', data[req.workingHours.toLowerCase()]).catch(() => form.choose('Working Hours', data[req.workingHours.toLowerCase()]));
+  if (o.workingHour) await form.choose('Working hour', o.workingHour).catch(() => form.choose('Working Hours', o.workingHour));
   const mark = await startToastLog(page);
   await form.save();
-  const msg = (await toastsSince(page, mark, 60_000, /Success|error|exists|limit/i)).join(' / ');
+  const message = (await toastsSince(page, mark, 60_000, /Success|error|exists|limit|already|use/i)).join(' / ');
   // the proof is the Active Employees list (2-Dec-2026): a missed message must not count as "not added"
-  if (!/Success/i.test(msg) && (/exists|limit|error/i.test(msg) || !(await inActiveList(page, name)))) {
-    throw new DataIssue(`the QA employee "${name}" was not added: "${msg || 'no message'}" and not on the Active Employees list`);
-  }
-  say('Created QA employee', `${name} (${address}) — its temp-mail window stays open: open the welcome mail there, note the password and save the login in My HRMNest logins, so cases can sign in as it`);
-  logCleanup(`QA employee created (permanent): ${name}, ${address} — save its login (password from the welcome mail in its temp-mail window) in My HRMNest logins.`);
-  return name;
+  const refused = /exists|limit|error|already|in use/i.test(message);
+  const added = !refused && (/Success/i.test(message) || await inActiveList(page, name));
+  return { name, email: address, message, added };
 }
 
 // ---------------- roster days (allocations, counted from the run day) ----------------
@@ -540,4 +606,13 @@ async function resolveCaseData(page, names, data, opts) {
   }
 }
 
-module.exports = { resolveCaseData, DataIssue, zoneLabel, createBranch };
+/**
+ * A Day-based QA leave type for the spec files (utils/tenantData.js), Basic builder, `amount` days, every branch.
+ * Reused when this organisation already has one with that name (an earlier run made it). Returns its name.
+ */
+async function createLeaveTypeForTests(page, { qaName, amount = 24, noHalfDay = false }) {
+  if (await leavePolicyRow(page, qaName).then((r) => !!r).catch(() => false)) return qaName;
+  return createLeaveType(page, { qaName, amount, noHalfDay }, {});
+}
+
+module.exports = { resolveCaseData, DataIssue, zoneLabel, createBranch, createLeaveTypeForTests, ownBranchFacts, addEmployee };

@@ -15,7 +15,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
-const { addDays, isWeekday } = require('../../utils/datePicker');
+const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
@@ -121,24 +121,73 @@ function nextWorkday(ahead = 7) {
   return d;
 }
 
+/**
+ * The Run-as employee applies one day. Leave Status has no Reason column, so the leave is found later by its DATE and
+ * the employee's name: a date that already has leave (an earlier run's) is skipped for the next workday (2-Dec-2026,
+ * E2E-RP-019 found no row "QA Auto chain …"). Returns { message, date }.
+ */
 async function applyQaLeave(page, date, reason) {
-  const apply = new ApplyLeavePage(page);
-  await apply.open();
-  await apply.leaveType.click();
-  await page.locator('[cmdk-item]').first().click();
-  await apply.chooseDates(date);
-  await apply.reason.fill(reason);
-  const mark = await startToasts(page);
-  await apply.submit();
-  return toastTexts(page, mark, 30_000, /Success|Error|exceed|balance|already/i);
+  let message = '';
+  for (let tries = 0; tries < 8; tries++) {
+    const apply = new ApplyLeavePage(page);
+    await apply.open();
+    await apply.leaveType.click();
+    await page.locator('[cmdk-item]').first().click();
+    await apply.chooseDates(date);
+    await apply.reason.fill(reason);
+    const mark = await startToasts(page);
+    await apply.submit();
+    message = await toastTexts(page, mark, 30_000, /Success|submitted|Error|exceed|balance|already/i);
+    if (!/already/i.test(message)) break;
+    date = addDays(date, 1); while (!isWeekday(date)) date = addDays(date, 1);
+  }
+  return { message, date };
 }
 
-/** Leave Status: approve the row with this reason (admin = switch to Admin View first). */
-async function approveLeave(page, reason, { admin = false } = {}) {
+/** The Leave Status row of this employee's leave on this date (Leave Status lists dates as "Mon Dec 21 2026"). */
+function leaveRow(page, who, date) {
+  return page.locator('tr').filter({ hasText: listFormat(date) }).filter({ hasText: who }).first();
+}
+
+/**
+ * Leave Status (Admin View): adds a status to the filter's "Leave Status" field (the preset "Pending" stays — the
+ * field takes several values, so nothing has to be removed), applies it and searches the employee's name, so the
+ * leave shows with its real status. The filter is an unlabelled funnel icon on US13 3.7.19 (2-Dec-2026: removing the
+ * "Pending" tag did not work, so an approved leave stayed hidden). Never presses Escape inside the form.
+ * Returns true when the filter was applied.
+ */
+async function showStatus(page, status, who) {
+  const before = (await page.locator('main').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
+  const named = page.getByRole('button', { name: /^\s*filters?\s*$/i }).or(page.locator('[aria-label*="filter" i], button:has(svg[class*="funnel" i]), button:has(svg[class*="filter" i])')).first();
+  const funnel = (await named.count()) ? named
+    : page.getByRole('button', { name: /^\s*Approve\s*$/i }).first().locator('xpath=following::*[local-name()="svg" or local-name()="img"][1]');
+  await funnel.click().catch(() => {});
+  const applyBtn = page.getByRole('button', { name: /^\s*Apply Filters?\s*$/i }).first();
+  if (!(await applyBtn.waitFor({ timeout: 10_000 }).then(() => true).catch(() => false))) return false;
+  // the panel: the smallest block holding "Apply Filters" and a "Leave Status" label
+  const panel = page.locator('div').filter({ has: applyBtn }).filter({ has: page.getByText('Leave Status', { exact: true }) }).last();
+  const field = panel.getByText('Leave Status', { exact: true }).last().locator('xpath=following::*[@role="combobox" or self::button][1]');
+  await field.click().catch(() => {});
+  await pause(page, 800);
+  const option = page.locator('[cmdk-item], [role="option"]').filter({ hasText: new RegExp(`^\\s*${status}\\s*$`, 'i') }).first();
+  if (!(await option.click().then(() => true).catch(() => false))) return false;
+  await panel.getByText('Leave Status', { exact: true }).last().click().catch(() => {});   // closes the list (no Escape)
+  await applyBtn.click().catch(() => {});
+  await pause(page, 2500);
+  if (who) {
+    const box = page.getByPlaceholder(/Search by Name/i).first();
+    if (await box.count()) { await box.fill(who); await box.press('Enter'); await pause(page, 2500); }
+  }
+  const after = (await page.locator('main').innerText().catch(() => '')).match(/\d+ to \d+ of \d+/)?.[0] || '';
+  return !!after || after !== before;
+}
+
+/** Leave Status: approve this employee's leave on this date (admin = switch to Admin View first). */
+async function approveLeave(page, { who, date }, { admin = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   if (admin) { await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500); }
-  const row = page.locator('tr').filter({ hasText: reason }).first();
+  const row = leaveRow(page, who, date);
   const mark = await startToasts(page);
   // a Supervisor's "Sub" row may carry Approve; in Admin / HR View the rows have none (US13 3.7.19, E2E-RP-019):
   // then the leave is opened (Review Leave Request) and approved there, and the confirmation's own Approve is pressed
@@ -617,7 +666,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     // 1. The Run-as employee applies a QA Auto leave
     await signIn(page, 'employee');
     const reason = `QA Auto sup ${stamp()}`;
-    const applied = await applyQaLeave(page, nextWorkday(16), reason);
+    const { message: applied, date: appliedOn } = await applyQaLeave(page, nextWorkday(16), reason);
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${empName} (${orgName()}), approved by the supervisor` });
     // 2. Supervisor opens Leave Status
     await signInWith(page, sup);
@@ -625,10 +674,10 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await ls.open();
     await pause(page, 3000);
     const rows = await tableRows(page);
-    const sub = rows.find((r) => r.includes(reason)) || '';
+    const sub = rows.find((r) => r.includes(listFormat(appliedOn)) && r.includes(empName)) || '';   // no Reason column: by date + name
     const otherPeople = rows.filter((r) => !/Sub/.test(r) && !r.includes(empName)).length;
     // 3. Approve
-    const msg = await approveLeave(page, reason);
+    const msg = await approveLeave(page, { who: empName, date: appliedOn });
     actual(`Apply "${applied || 'none'}"; supervisor row "${sub.slice(0, 100)}"; rows not own / not subordinate ${otherPeople} (record); approve "${msg || 'none'}".`);
     expect(sub).toMatch(/Sub/);
     expect(sub).toMatch(/Approve/);
@@ -642,15 +691,20 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
       // 1 / 2. Run-as employee leave pending at the supervisor step; admin approves
       await signIn(page, 'employee');
       const reason = `QA Auto chain ${stamp()}`;
-      await applyQaLeave(page, nextWorkday(label.startsWith('Admin') ? 18 : 20), reason);
+      const { message: applied, date } = await applyQaLeave(page, nextWorkday(label.startsWith('Admin') ? 18 : 20), reason);
       test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_LABEL()} (${orgName()}), approved by ${label}` });
       await signIn(page, 'admin');
-      const msg = await approveLeave(page, reason, { admin: true });
-      const status = (await tableRows(page)).find((r) => r.includes(reason)) || '';
-      results.push({ label, msg, approved: /Approved/.test(status) && !/Unapproved/.test(status) });
+      const msg = await approveLeave(page, { who: EMP_NAME(), date }, { admin: true });
+      // the status of that leave, with every status listed (the list shows only Pending at first)
+      await pause(page, 2000);
+      const filtered = await showStatus(page, 'Approved', EMP_NAME());
+      const status = (await tableRows(page)).find((r) => r.includes(listFormat(date)) && r.includes(EMP_NAME())) || '';
+      results.push({ label, applied, date: listFormat(date), msg, status: status.slice(0, 160), filtered, approved: /Approved/.test(status) && !/Unapproved/.test(status) });
     }
-    actual(results.map((r) => `${r.label}: "${r.msg || 'none'}", status Approved ${r.approved}`).join('; '));
-    for (const r of results) { expect(r.msg).toMatch(/Leaves Approved Successfully/i); expect(r.approved).toBe(true); }
+    actual(results.map((r) => `${r.label}: applied ${r.date} "${r.applied || 'none'}"; approve "${r.msg || 'none'}"; row "${r.status || (r.filtered ? 'not listed' : 'not listed (the status filter could not be opened)')}"`).join('; '));
+    // HRMNest 3.7.19 says "Leave Approved Successfully" for one leave (the case text has "Leaves …", the bulk wording):
+    // both are accepted and the exact words are in the result
+    for (const r of results) { expect(r.msg).toMatch(/Leaves? Approved Successfully/i); expect(r.approved, `${r.label}: the leave of ${r.date} with status Approved`).toBe(true); }
   });
 
   test('E2E-RP-020 Assign Leave = apply on behalf @e2e @leave', async ({ page }) => {

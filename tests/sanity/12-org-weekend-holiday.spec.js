@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // SANITY — 12. Organization › Weekend / Holiday Policy (SAN-WK-001…010), approved 28-Nov-2026.
 // Added, not yet run. QA Auto organisation only. WK-006 uses the tester's branch-midnight method
-// (QA Branch Kochi moved so its Saturday midnight is minutes away; needs yes; Saturdays only).
+// (your QA branch moved so its Saturday midnight is minutes away; needs yes; Saturdays only).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders, tableRows, redFields, needsYes, fill, choose, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
@@ -13,7 +13,7 @@ const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/or
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-weekend';
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 
 /** The day that would close now if a branch were moved so its midnight is 6–25 min away (null if no zone fits). */
 function dayClosingSomewhere(minMin = 6, maxMin = 25) {
@@ -115,7 +115,7 @@ test.describe('Sanity › Organization › Weekend / Holiday', () => {
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || closing.getDay() !== 6, 'Run when it is late Saturday evening in some time zone (about Sat 09:30 UTC – Sun 12:00 UTC).');
     const who = process.env.REG_WK_SECOND_SAT_EMPLOYEE;
-    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on QA Branch Kochi with no other Saturday weekend policy>.');
+    test.skip(!who, 'Test data: set REG_WK_SECOND_SAT_EMPLOYEE=<QA Auto employee on your QA branch with no other Saturday weekend policy>.');
     expected('Only the 2nd Saturday = Weekend.');
     test.setTimeout(60 * 60_000);
     let day;

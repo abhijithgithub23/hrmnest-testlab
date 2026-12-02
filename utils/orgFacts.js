@@ -82,14 +82,41 @@ async function zoneCodeOf(page, branchName) {
 }
 
 /** The facts the catalog's "read" values name (config/testDataCatalog.js read: '…'). data = the case's values so far. */
+/**
+ * The organisation's own Day-based leave type (2-Dec-2026: never a fixed name): the tester's Test Data "Leave type" (or
+ * the one the spec files found this run), else the first enabled policy on Organization > Leave Policy whose "Total No
+ * Of Leaves" is a plain number above 0. Returns { name, total }.
+ */
+async function orgLeaveTypeRow(page) {
+  const { fromTestData, fromRun } = require('./tenantData');
+  const want = fromTestData('Leave type') || fromRun('Leave type');
+  const url = '/app/organization/leavepolicy';
+  const rows = (await listRows(page, url, want || undefined)).filter((r) => r[0] && !/No data/i.test(r[0]) && !r.some((c) => /^(disabled|inactive)$/i.test(c)));
+  const num = (r) => { const m = String(r[2] || '').trim().match(/^(\d+(\.\d+)?)$/); return m ? Number(m[1]) : 0; };
+  const row = want ? rows.find((r) => clean(r[0]).toLowerCase() === clean(want).toLowerCase()) : rows.find((r) => num(r) > 0);
+  return row ? { name: clean(row[0]), total: String(num(row) || (String(row[2] || '').match(/\d+(\.\d+)?/) || [''])[0]) } : { name: '', total: '' };
+}
+/** The last leave type of Organization > Leave Policy (last page): one beyond the first page of any list. */
+async function lastLeaveTypeOf(page) {
+  await listRows(page, '/app/organization/leavepolicy');
+  for (let i = 0; i < 30; i++) {
+    const next = page.getByRole('button', { name: /next/i }).last();
+    if (!(await next.count()) || !(await next.isEnabled().catch(() => false))) break;
+    await next.click(); await settle(page, 1500);
+  }
+  const names = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => (r.querySelector('td')?.innerText || '').trim()).filter((t) => t && !/No data/i.test(t)));
+  return names.length ? clean(names[names.length - 1]) : '';
+}
+
 const READERS = {
   async adminEmployeeId(page, data) { return (await employeeCard(page, data["admin's employee name"])).id.replace(/^id\s*:?\s*/i, ''); },
   async adminBranch(page, data) { return (await employeeCard(page, data["admin's employee name"])).branch; },
   async runAsEmployeeId(page, data) { return (await employeeCard(page, data['run-as employee name'])).id.replace(/^id\s*:?\s*/i, ''); },
   async runAsEmployeeBranch(page, data) { return (await employeeCard(page, data['run-as employee name'])).branch; },
   async runAsEmployeeWeekendDay(page, data) { return weekendDayOf(page, data['run-as employee name']); },
-  async casualLeaveType(page) { const r = (await listRows(page, '/app/organization/leavepolicy', 'Casual')).find((x) => /casual/i.test(x[0] || '')); return r ? r[0] : ''; },
-  async casualLeaveEntitlement(page) { const r = (await listRows(page, '/app/organization/leavepolicy', 'Casual')).find((x) => /casual/i.test(x[0] || '')); return r ? (String(r[2] || '').match(/\d+(\.\d+)?/) || [''])[0] : ''; },
+  async orgLeaveType(page) { return (await orgLeaveTypeRow(page)).name; },
+  async orgLeaveTypeEntitlement(page) { return (await orgLeaveTypeRow(page)).total; },
+  async lastLeaveType(page) { return lastLeaveTypeOf(page); },
   async generalInfoEarlyMinutes(page) { return generalInfoNumber(page, 'Early check-in before shift start (minutes)'); },
   async generalInfoGraceMinutes(page) { return generalInfoNumber(page, 'Check-out grace after shift end (minutes)'); },
   async maxContractHours(page) { return generalInfoNumber(page, 'Maximum Contract Hours'); },

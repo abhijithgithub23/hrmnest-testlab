@@ -15,6 +15,8 @@ const { logCleanup } = require('../../utils/timeTravel');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
 const { employeeFact, orgName } = require('../../config/environments');
 const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -169,7 +171,7 @@ test.describe('E2E › Organization › Structure', () => {
     // 1. The Run-as employee applies one day QA leave
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
-    await apply.chooseType(process.env.E2E_QA_LEAVE_TYPE || 'Casual Leave').catch(() => {});
+    await apply.chooseType(process.env.E2E_QA_LEAVE_TYPE || TENANT.leaveType).catch(() => {});
     const day = new Date(); day.setDate(day.getDate() + 14);
     if (day.getDay() === 0) day.setDate(day.getDate() + 1); if (day.getDay() === 6) day.setDate(day.getDate() + 2);
     await apply.chooseDates(day);

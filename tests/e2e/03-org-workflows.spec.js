@@ -21,7 +21,7 @@ const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 
 test.describe('E2E › Organization › Workflows (part 2)', () => {
   // the tester's own QA items for this file — created (QA-named) only when this organisation does not have them

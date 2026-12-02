@@ -25,6 +25,8 @@ const { readState, saveState } = require('../../utils/runState');
 const { logCleanup } = require('../../utils/timeTravel');
 const { TimesheetProjectsPage, TimesheetListPage, WeeklyTimesheetPage } = require('../../pages/TimesheetPages');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const S = 'e2e-ts-week';
 const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
@@ -455,6 +457,8 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
   test('E2E-TS-052 Attendance-derived day labels @e2e @timesheets', async ({ page }) => {
     test.skip(!LABEL_WEEK, 'Test data: set E2E_TS_LABEL_WEEK (Monday, YYYY-MM-DD) to a week of the Run-as employee with a past weekend day, a missing-punch day and an approved Casual Leave.');
     expected('Day columns show "Weekend", "Missing Punch" and "Casual Leave" on the matching days; In Office Hours matches Attendance for each day (TMS-BR-012, DEP-402); a week with no labels at all is recorded (OI-551).');
+    // the leave type of that week's approved leave: E2E_TS_LABEL_LEAVE_TYPE, else the organisation's own leave type (never a fixed name)
+    const LABEL_LEAVE = process.env.E2E_TS_LABEL_LEAVE_TYPE || TENANT.leaveType;
     const target = new Date(`${LABEL_WEEK}T00:00:00`);
     const weeks = Math.round((monday(target) - monday(new Date())) / (7 * 864e5));
     // 1. That week's timesheet (by URL)
@@ -464,8 +468,8 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const heads = (await sheet.head.innerText().catch(() => '')).replace(/\s+/g, ' ');
     const grid = await text(sheet.main);
     const inOffice = await sheet.labelRowCells('In Office Hours');
-    actual(`Week ${await sheet.weekLabel()}; headers "${heads}"; labels: Weekend ${grid.includes('Weekend')}, Missing Punch ${grid.includes('Missing Punch')}, Casual Leave ${grid.includes('Casual Leave')}; In Office Hours ${inOffice.join(' | ')} (compare with Attendance; OI-551 if no labels).`);
-    for (const l of ['Weekend', 'Missing Punch', 'Casual Leave']) expect(grid).toContain(l);
+    actual(`Week ${await sheet.weekLabel()}; headers "${heads}"; labels: Weekend ${grid.includes('Weekend')}, Missing Punch ${grid.includes('Missing Punch')}, ${LABEL_LEAVE} ${grid.includes(LABEL_LEAVE)}; In Office Hours ${inOffice.join(' | ')} (compare with Attendance; OI-551 if no labels).`);
+    for (const l of ['Weekend', 'Missing Punch', LABEL_LEAVE]) expect(grid).toContain(l);
   });
 
   test('E2E-TS-053 Overtime and Total Work Hours @e2e @timesheets', async ({ page }) => {

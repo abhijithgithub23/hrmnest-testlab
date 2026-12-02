@@ -13,6 +13,14 @@ const { saveAttachments, buildForResult } = require('./testing');
 const { isEvidenceName, evidenceOf } = require('../evidence');
 const { sendRetestToAdo, isPushed, targetFor } = require('../adoRetest');
 
+// ---- Dismiss (tester, 2-Dec-2026: "add a dismiss option in bug retesting to remove all bug retesting") ----
+// A dismissed bug leaves Bug Retesting, its runs and the counts; nothing is deleted (retests, links and the ADO bug
+// stay), it is listed under "Dismissed" and can be restored. When its case fails again it comes back by itself.
+for (const sql of [
+  'ALTER TABLE bugs ADD COLUMN dismissed_at TEXT',
+  'ALTER TABLE bugs ADD COLUMN dismissed_by INTEGER',
+]) { try { run(sql); } catch { /* column already there */ } }
+
 function withStatus(bug) {
   const d = retestDecision(bug);
   const v = lastVerified(bug.id);
@@ -32,11 +40,34 @@ route('GET', '/api/bugs', 'bugs.view', ({ res, query }) => {
   if (query.state) { where.push('ado_state = ?'); args.push(query.state); }
   if (query.severity) { where.push('severity LIKE ?'); args.push(`%${query.severity}%`); }
   if (query.since) { where.push('datetime(created_at) >= datetime(?)'); args.push(query.since); }
+  where.push(query.view === 'dismissed' ? 'dismissed_at IS NOT NULL' : 'dismissed_at IS NULL');   // dismissed bugs only on their own tab
   let rows = all(`SELECT * FROM bugs ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY (source = 'auto') DESC, CAST(ado_id AS INTEGER) DESC, id DESC`, ...args).map(withStatus);
   if (query.view === 'pending') rows = rows.filter((b) => b.pending);
   if (query.view === 'verified') rows = rows.filter((b) => b.verified_in && !b.pending);
   if (query.view === 'new') rows = rows.filter((b) => !b.last_retest);
   sendJson(res, 200, rows);
+});
+
+/** Dismiss bugs: { ids: [...] }. They leave every list but "Dismissed"; nothing is deleted. */
+route('POST', '/api/bugs/dismiss', 'bugs.import', ({ res, body, user }) => {
+  const ids = [...new Set([].concat(body.ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!ids.length) throw new HttpError(400, 'Choose at least one bug to dismiss.');
+  let n = 0;
+  transaction(() => {
+    for (const id of ids) n += run("UPDATE bugs SET dismissed_at = datetime('now'), dismissed_by = ? WHERE id = ? AND dismissed_at IS NULL", user.id, id).changes;
+  });
+  audit(user, 'bug.dismiss', 'bug', ids.slice(0, 50).join(','), { count: n });
+  sendJson(res, 200, { dismissed: n });
+});
+
+/** Restore dismissed bugs: { ids: [...] }. */
+route('POST', '/api/bugs/restore', 'bugs.import', ({ res, body, user }) => {
+  const ids = [...new Set([].concat(body.ids || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+  if (!ids.length) throw new HttpError(400, 'Choose at least one bug to restore.');
+  let n = 0;
+  transaction(() => { for (const id of ids) n += run('UPDATE bugs SET dismissed_at = NULL, dismissed_by = NULL WHERE id = ? AND dismissed_at IS NOT NULL', id).changes; });
+  audit(user, 'bug.restore', 'bug', ids.slice(0, 50).join(','), { count: n });
+  sendJson(res, 200, { restored: n });
 });
 
 /** The bug in the team's report template (bug page and "Copy bug report"). */

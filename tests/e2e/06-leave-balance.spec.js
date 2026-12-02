@@ -13,8 +13,10 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const TYPE = 'Casual Leave';
+let TYPE = ''; let TYPE2 = '';   // two leave types the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type" / "Second leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 2, ([t, t2]) => { TYPE = t; TYPE2 = t2; });
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
 /** The Run-as employee's first name (searches use one word) and a case-insensitive RegExp for it. */
@@ -379,7 +381,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
   test('E2E-LV-063 Leaves Applied and Leave Balance arithmetic @e2e @leave', async ({ page }) => {
     expected('Applied = Pending + Approved + LOP; Rejected / Cancelled add 0; Balance = Total − Applied (e.g. 12 / 1.5 / 10.5 after step 2; LOP adds 1)');
     test.setTimeout(30 * 60_000);
-    const type = 'Sick Leave';
+    const type = TYPE2;
     await signIn(page, 'employee');
     const b0 = (await readBalances(page))[type];
     const steps = [];

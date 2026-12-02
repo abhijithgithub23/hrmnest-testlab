@@ -15,11 +15,13 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
 const { envKey, needEmployee } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); } };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
-const TYPE = 'Casual Leave';
+let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
 
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 function weekdayAhead(n) { let d = addDays(today(), n); while (!isWeekday(d)) d = addDays(d, 1); return d; }

@@ -6,7 +6,7 @@
 // Test data used: Category QA Auto Laptops (QA/001/L), QA Auto Monitors (QM/010/X), Vendor
 // QA Auto Vendor 1, Brand QA Auto Brand. Write cases create a missing master first (QA writes);
 // read-only cases skip ("Test data") until it exists.
-// .env: E2E_QA_AUTO_BRANCH (default "QA Branch Kochi"); E2E_EMPTY_ASSET_ORG_USER / _PASSWORD =
+// .env: E2E_QA_AUTO_BRANCH (else your Test Data "QA branch", else created); E2E_EMPTY_ASSET_ORG_USER / _PASSWORD =
 // admin of a QA org with no asset categories / vendors (E2E-AST-022).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, tableHeaders, tableRows, redFields, dialog, fill, choose, clickAndRead, stamp, testFile, TINY_PNG, TINY_PDF } = require('../../utils/sanity');
@@ -17,7 +17,7 @@ const { ViewAssetsPage, AssetForm, CategoryPage, CategoryDialog, VendorsPage, Ve
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
 const MONITORS = { name: 'QA Auto Monitors', prefix: 'QM', format: '010', suffix: 'X' };
 const VENDOR1 = 'QA Auto Vendor 1';

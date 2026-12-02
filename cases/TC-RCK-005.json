@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Part A is one-tenant HISTORY (the Run-as employee's past Fixed -> Variable switch day V); Part B needs a brand-new Fixed employee created on day D and switched between two closes (no additional login fits; only the Run-as Employee moves between branches). Result for ruling MON-0033.",
+  "manual_reason": "A new employee can now be added by a step (2-Dec-2026), but Part B needs two IST day closes in a row (D and D + 1, with a Shift Type change before 09:00 IST on D + 1) — more than 4 hours of waiting — and Part A reads one organisation's past Fixed → Variable switch day (history).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:17:41"
 }

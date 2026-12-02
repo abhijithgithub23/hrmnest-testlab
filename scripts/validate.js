@@ -443,6 +443,21 @@ async function apiChecks() {
       const regressionId = (await call('GET', '/api/suites')).body.find((s) => s.kind === 'Regression').id;
       assert.ok((await call('GET', `/api/cases?suite=${regressionId}&q=${caseId}`)).body.some((x) => x.case_id === caseId));
     });
+    await check('Bug Retesting: Dismiss removes bugs from every list but "Dismissed"; Restore brings them back; nothing is deleted', async () => {
+      const made = await call('POST', '/api/bugs', { ...manualBug, title: 'Validation: bug to dismiss', link_case_id: caseId, attachments: [PNG('dismiss.png')] });
+      assert.equal(made.status, 200, JSON.stringify(made.body));
+      const id = made.body.id;
+      const inView = async (view) => (await call('GET', `/api/bugs?view=${view}&q=bug%20to%20dismiss`)).body.some((b) => b.id === id);
+      assert.ok(await inView('all'), 'the new bug is not in All bugs');
+      assert.equal((await call('POST', '/api/bugs/dismiss', {})).status, 400, 'an empty Dismiss was accepted');
+      const d = await call('POST', '/api/bugs/dismiss', { ids: [id] });
+      assert.equal(d.status, 200, JSON.stringify(d.body)); assert.equal(d.body.dismissed, 1);
+      assert.ok(!(await inView('all')) && !(await inView('pending')) && !(await inView('new')), 'a dismissed bug is still listed');
+      assert.ok(await inView('dismissed'), 'the dismissed bug is not under Dismissed');
+      assert.equal((await call('GET', `/api/bugs/${id}`)).status, 200, 'the dismissed bug was deleted');
+      const r = await call('POST', '/api/bugs/restore', { ids: [id] });
+      assert.equal(r.body.restored, 1); assert.ok(await inView('all') && !(await inView('dismissed')), 'Restore did not bring the bug back');
+    });
     await check('existing test cases are still Active (only the validation cases changed)', async () => {
       const r = await call('GET', '/api/approvals?state=active');
       assert.equal(r.body.counts.active, activeBefore, 'the number of Active cases changed');
@@ -801,6 +816,13 @@ async function apiChecks() {
         '29 Nov 2026 - 5 Dec 2026|NOV 23 MON|28|25 Nov 2026|Wed Nov 25 2026|QA x');
       assert.deepEqual(require('../utils/caseSteps').dataKeys('{data:Day:d mon yyyy} {data:Day-2} {data:Variable two-shift day (row)}'), ['Day', 'Variable two-shift day (row)']);
       assert.equal(parseStep('Click the "angle-left" icon').action, 'clickIcon');
+      // round 8: a new employee made by a case — options parsed, unknown option refused, the tester's yes required first
+      const ne = parseStep('Add a new employee as "J" with branch "{data:IST branch}", joining date "{today}" and shift type "Variable"');
+      assert.deepEqual([ne.action, ne.name, ne.branch, ne.join, ne.shiftType], ['newEmployee', 'J', '{data:IST branch}', '{today}', 'Variable']);
+      assert.equal(parseStep('Add a new employee as "J" with colour "red"').ok, false);
+      const cs8 = require('../utils/caseSteps');
+      assert.equal(cs8.readiness({ steps: '1. Sign in as Admin\n2. Add a new employee as "J"\n3. Check that "{J}" is visible', expected: 'x' }).ready, false);
+      assert.equal(cs8.readiness({ steps: '1. This case needs the tester\'s yes: adds an employee\n2. Sign in as Admin\n3. Add a new employee as "J"\n4. Check that "{J email}" is visible', expected: 'x' }).ready, true);
       const wed = new Date(2026, 11, 2);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{saturday}|{today:weekday}|{month-start}|{last-month-end}|{today+1:dd mon yyyy}', wed), '05/12/2026|Wednesday|01/12/2026|30/11/2026|03 Dec 2026');
       assert.equal(parseStep('Remember the number in the "Remaining Leave" card as "left"').action, 'rememberCardNumber');

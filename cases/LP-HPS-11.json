@@ -4,7 +4,7 @@
   "feature": "Hourly leave – Hours – Policy set-up",
   "scenario": "Checks the Basic Leave Builder (the 'Leave Builder' button on Organization → Leave Policy, with its Bulk and Individual forms) for a 'Unit' field. Hours are offered only in the Advanced Leave Builder, so neither Basic form may show a 'Unit' field, and policies made in the Basic builder are Days policies. Nothing is saved.",
   "preconditions": "Logged in to the tenant on US3 as Admin.\n\nRule reference: Manual 3.1",
-  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Check that \"Leave Name\" is visible\n5. Check that \"Unit\" is not visible\n6. Switch on the \"Individual\" switch\n7. Check that \"Leave Name\" is visible\n8. Check that \"Unit\" is not visible\n9. Click the \"Cancel\" button\n10. Enter \"Casual Leave\" in the \"Search by Name and Press Enter\" field\n11. Press Enter\n12. Click \"Casual Leave\"\n13. Record whether \"Unit\" is visible as \"Unit shown on the Casual Leave view\"\n14. Record whether \"Days\" is visible as \"Days shown on the Casual Leave view\"",
+  "steps": "1. Sign in as Admin\n2. Open Organization → Leave Policy\n3. Click the \"Leave Builder\" button\n4. Check that \"Leave Name\" is visible\n5. Check that \"Unit\" is not visible\n6. Switch on the \"Individual\" switch\n7. Check that \"Leave Name\" is visible\n8. Check that \"Unit\" is not visible\n9. Click the \"Cancel\" button\n10. Enter \"{data:Leave type}\" in the \"Search by Name and Press Enter\" field\n11. Press Enter\n12. Click \"{data:Leave type}\"\n13. Record whether \"Unit\" is visible as \"Unit shown on the leave type view\"\n14. Record whether \"Days\" is visible as \"Days shown on the leave type view\"",
   "expected": "No Unit field; its policies are Days.",
   "priority": "P3",
   "test_type": "Positive",
@@ -17,5 +17,5 @@
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:05:54"
+  "updated_at": "2026-12-02 12:03:02"
 }

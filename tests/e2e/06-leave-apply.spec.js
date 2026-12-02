@@ -13,8 +13,10 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
-const TYPE = 'Casual Leave';
+let TYPE = ''; let TYPE2 = '';   // two leave types the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type" / "Second leave type", else found / created) - never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 2, ([t, t2]) => { TYPE = t; TYPE2 = t2; });
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
 /** The Run-as employee's first name (searches use one word) and a case-insensitive RegExp for it. */
@@ -497,11 +499,11 @@ test.describe('E2E › Leave › Apply Leave', () => {
     saveState(S, { used: [...(readState(S).used || []), listFormat(D1)] });
     await leaveWith(page, null, { date: D1, half: 'First Half', reason: 'QA Auto first half' });
     // 1. D again (Sick Leave)
-    const r1 = await applyLeave(page, { type: 'Sick Leave', date: D, reason: 'QA Auto dup full' });
+    const r1 = await applyLeave(page, { type: TYPE2, date: D, reason: 'QA Auto dup full' });
     // 2. D+1 First Half again
     const r2 = await applyLeave(page, { date: D1, half: 'First Half', reason: 'QA Auto dup half' });
     // 3. D+1 Second Half, other type
-    const r3 = await applyLeave(page, { type: 'Sick Leave', date: D1, half: 'Second Half', reason: 'QA Auto other half' });
+    const r3 = await applyLeave(page, { type: TYPE2, date: D1, half: 'Second Half', reason: 'QA Auto other half' });
     actual(`Same day: "${r1.message}"; same half: "${r2.message}"; other half: "${r3.message}".`);
     stillPresent(/already applied on the date/i.test(r1.message), 'E2-C4-16 (message wording)');
     expect(r1.message).toMatch(/already applied/i);

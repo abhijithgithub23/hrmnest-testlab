@@ -13,6 +13,8 @@ const { LeaveStatusPage, ApplyLeavePage } = require('../../pages/LeavePages');
 const { LeaveReportPage } = require('../../pages/ReportPages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const TENANT = useTenantLeaveTypes(test);   // TENANT.leaveType: a leave type the Run-as Employee holds a balance in (Test Data "Leave type", else found / created)
 
 const NAME = () => needEmployee('NAME', 'report rows are read for the Run-as employee');
 const BALANCE = '/app/leave/leavebalance';
@@ -44,7 +46,7 @@ async function futureApprovedLeave(page) {
   let day = addDays(new Date(), 7); while (!isWeekday(day)) day = addDays(day, 1);
   await signIn(page, 'employee');
   const apply = new ApplyLeavePage(page); await apply.open();
-  await apply.chooseType('Casual Leave'); await apply.chooseDates(day); await apply.reason.fill('QA Auto E2E leave report');
+  await apply.chooseType(TENANT.leaveType); await apply.chooseDates(day); await apply.reason.fill('QA Auto E2E leave report');
   const t = await startToasts(page); await apply.submit();
   const msg = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
   test.skip(!/submitted/i.test(msg), `Test data: could not apply a QA leave for ${day.toDateString()} ("${msg}").`);

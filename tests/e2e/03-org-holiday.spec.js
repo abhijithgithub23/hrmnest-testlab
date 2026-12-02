@@ -4,7 +4,7 @@
 // Reference: UserManual/Manual/B01_Organization_Setup.md (line 1960 onwards). Added, not run.
 //
 // Holiday writes only in the QA Auto organisation ('qaAdmin'), "QA Auto …" names on the QA branch
-// (E2E_QA_BRANCH, default "QA Branch Kochi"), dates far ahead unless the case needs this month.
+// (E2E_QA_BRANCH, default your QA branch), dates far ahead unless the case needs this month.
 // Leave / attendance / shift effects in your organisation (the Run-as employee) read QA holidays given in .env.
 // .env keys: E2E_QA_BRANCH, E2E_QA_BRANCH_2 (second QA Auto branch), E2E_COMPANY_HOLIDAY_DATE
 // (YYYY-MM-DD of a company holiday on the Run-as employee's branch), E2E_QA_SHIFT_OWN_ORG, E2E_OPTIONAL_HOLIDAY_DATE,
@@ -25,15 +25,17 @@ const { withTravel, logCleanup } = require('../../utils/timeTravel');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
 
 const ROUTE = '/app/organization/holidaypolicy';
-const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
+const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH');   // the tester's own QA branch (test data "QA branch")
 const QA_BRANCH_2 = process.env.E2E_QA_BRANCH_2 || '';
 /** The Run-as employee's name; skips the test as test data when not set. */
 const NAME = () => needEmployee('NAME', 'holiday effects are read on the Run-as employee');
 /** The Run-as employee's name for notes only (no skip). */
 const WHO = () => employeeFact('NAME') || 'the Run-as employee';
-const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
+let LEAVE = process.env.E2E_LEAVE_TYPE || '';   // else the organisation's own leave type (2-Dec-2026: never a fixed name)
+useTenantLeaveTypes(test, 1, ([t]) => { if (!LEAVE) LEAVE = t; });
 const isoDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 /** "Fri Nov 13 2026" as the list shows dates. */
 const listDate = (d) => d.toDateString();

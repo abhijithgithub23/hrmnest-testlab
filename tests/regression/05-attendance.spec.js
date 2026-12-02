@@ -42,7 +42,9 @@ const { employeeFact, hasAccount, envKey, needEmployee } = require('../../config
 const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const S = 'regression-attendance';
-const TYPE = 'Casual Leave';
+let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
+const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // the Run-as employee's working hours end (e.g. 23:00–00:30)
 const GRACE = Number(process.env.REG_ATT_AUTO_GRACE_MIN || 2);

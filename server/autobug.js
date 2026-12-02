@@ -285,6 +285,8 @@ function bugFromFailure(f) {
     f.build || '', f.caseId, when, f.environment || '', f.build || '', f.failureType || '');
     bugId = info.lastInsertRowid;
   }
+  // a dismissed bug whose case fails again is back in Bug Retesting (2-Dec-2026)
+  if (action !== 'created') run('UPDATE bugs SET dismissed_at = NULL, dismissed_by = NULL WHERE id = ? AND dismissed_at IS NOT NULL', bugId);
   // the data the bug was found with: set when the bug is created; an older bug without it gets it now
   if (f.logins) run("UPDATE bugs SET found_logins = ? WHERE id = ? AND COALESCE(found_logins, '') = ''", String(f.logins), bugId);
   // bug report template: Feature (from the test case), Browser (of the failing run), Reported By (the tester) — kept when already set

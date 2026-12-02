@@ -3,9 +3,9 @@
   "module": "Timesheets",
   "feature": "TMS-P-04 Add / Edit Timesheet",
   "scenario": "Attendance-derived day labels",
-  "preconditions": "The Run-as employee's week contains a past weekend day, a missing-punch day and an approved day of the Casual leave type (existing QA data or a QA leave applied and approved in your organisation)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
+  "preconditions": "The Run-as employee's week contains a past weekend day, a missing-punch day and an approved day of the organisation's leave type (\"Leave type\" in Test Data) (existing QA data or a QA leave applied and approved in your organisation)\nData: QA writes\nServers: US13, US3, PROD-SKIP",
   "steps": "1. As the Run-as employee, open that week's timesheet (by URL if needed).\n2. Read the day headers and the In Office Hours row.",
-  "expected": "The day columns show \"Weekend\", \"Missing Punch\" and the Casual leave type's name on the matching days. In Office Hours matches the Attendance hours for each day (TMS-BR-012, DEP-402). Record it if a week shows no labels at all (OI-551).",
+  "expected": "The day columns show \"Weekend\", \"Missing Punch\" and the leave type's name on the matching days. In Office Hours matches the Attendance hours for each day (TMS-BR-012, DEP-402). Record it if a week shows no labels at all (OI-551).",
   "priority": "P1",
   "test_type": "Positive",
   "automation_ref": "tests/e2e/08-timesheets-3-weekly.spec.js",
@@ -17,5 +17,5 @@
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:18:40"
+  "updated_at": "2026-12-02 12:03:01"
 }
