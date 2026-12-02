@@ -81,7 +81,7 @@ async function caseTable(root, { suite, title, intro }) {
         <td>${can('executions.record') ? '<button class="btn btn-sm exec">Execute</button>' : ''}</td>
       </tr>`).join('') || '<tr><td colspan="12" class="empty">No test cases match these filters.</td></tr>';
     $('#caseCount').textContent = `${list.length} shown${list.length > 500 ? ' (first 500 listed — narrow the filters)' : ''}`;
-    updateRunBtn(list);
+    updateRunBtn();
     $$('#caseRows tr.clickable').forEach((tr) => tr.addEventListener('click', (e) => {
       if (e.target.closest('input')) return updateAssignBtn();
       if (e.target.closest('.exec')) return openExecute(tr.dataset.id, suite, load);
@@ -106,9 +106,14 @@ async function caseTable(root, { suite, title, intro }) {
     ? (await automatedCases()).filter((c) => (c.phases || [c.phase]).includes(phase) && c.state === 'active' && (TL.env !== 'PRODUCTION' || c.prodSafe))
     : [];
   let runIds = null;                                   // null = no filter: the whole testing type
-  function updateRunBtn(list) {
+  // The Testers filter is NOT applied to runs (tester, 2-Dec-2026): assignment is about who executes a case by
+  // hand; picking a tester with no assigned cases turned ▶ Run off. Module, search, status and priority still apply.
+  function updateRunBtn() {
     const btn = $('#runSuite'); if (!btn) return;
-    const filtered = !!(st.q || st.module || st.status || st.priority || st.tester);
+    const filtered = !!(st.q || st.module || st.status || st.priority);
+    const q = st.q.toLowerCase();
+    const list = filtered ? rows.filter((r) => (!q || `${r.case_id} ${r.scenario} ${r.feature}`.toLowerCase().includes(q)) && (!st.module || r.module === st.module)
+      && (!st.status || r.status === st.status) && (!st.priority || r.priority === st.priority)) : [];
     const shown = filtered ? new Set(list.map((r) => r.case_id)) : null;
     const chosen = shown ? runnable.filter((c) => shown.has(c.id)) : runnable;
     runIds = shown ? chosen.map((c) => c.id) : null;
@@ -116,7 +121,7 @@ async function caseTable(root, { suite, title, intro }) {
     const what = st.module ? `${suite.name} · ${st.module}` : filtered ? `${suite.name} (filtered)` : suite.name;
     btn.textContent = n ? `▶ Run ${what} on ${envName()} (${n} automated)` : `No automated ${what} cases yet`;
     btn.disabled = !n;
-    btn.title = n ? `Starts a real run in a visible Chromium window${filtered ? ' — only the automated cases of the rows shown' : ''}`
+    btn.title = n ? `Starts a real run in a visible Chromium window${filtered ? ' — only the automated cases matching the module / search / status / priority filters' : ''}${st.tester ? ' (the Testers filter does not limit a run)' : ''}`
       : 'Automate approved cases and make them Active first — you can still execute cases by hand below';
   }
   $('#runSuite')?.addEventListener('click', () => startRun(runIds ? { phases: [phase], caseIds: runIds } : { phases: [phase] }));
