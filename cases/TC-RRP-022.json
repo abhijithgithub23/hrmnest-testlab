@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Controls the maps still do not show: Leave Report › Workforce Availability's date and branch filters and its Available / On leave counts are on no map (only the Leave Report tables; the explored map shows no extra report controls), and it depends on TC-RRP-021's leave on W4; the Variable off-day result is a record with no rule.",
+  "manual_reason": "Ruling needed: on this build Leave Report › Workforce Availability (mapped 2-Dec-2026) is a list of every staff member with \"Available\" / on-leave for TODAY only: it has no date or branch filter and no Available / On leave counts, so W4 and the IST-branch filter cannot be chosen. Should the case read today only?",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

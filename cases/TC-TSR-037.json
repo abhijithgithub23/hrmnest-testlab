@@ -4,18 +4,18 @@
   "feature": "Timesheet entry",
   "scenario": "Week chevrons move to the previous and next week",
   "preconditions": "Timesheet form open for week W+1.\nData: the PST employee.",
-  "steps": "1. Click “<”.\n2. Click “>”.",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Click the \"+ Timesheet\" button\n5. Wait 5 seconds\n6. Check that \"{monday-7:timesheet}\" is visible\n7. Click the \"chevron-left\" icon\n8. Wait 3 seconds\n9. Check that \"{monday-14:timesheet}\" is visible\n10. Click the \"chevron-right\" icon\n11. Wait 3 seconds\n12. Check that \"{monday-7:timesheet}\" is visible",
   "expected": "1. Week W opens.\n2. Week W+1 opens again. If nothing happens, ADO 10639 is still open.\nBoth chevrons change the week.",
   "priority": "P2",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not on the map: the week chevrons (< >) of the \"+ Timesheet\" form (only the lucide-info icon is listed there); round 6 added no step for them. ADO 10639 re-check.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

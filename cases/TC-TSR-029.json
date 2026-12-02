@@ -4,18 +4,18 @@
   "feature": "Projects",
   "scenario": "Create a QA project and add a member",
   "preconditions": "Admin logged in. No project named “QA Reg Project”.\nData: Project “QA Reg Project”, Start = the Monday of a recent week W (Sun–Sat), End = about five weeks later (E), member the PST employee. The Hours-policy employee only with the tester's OK.",
-  "steps": "1. Admin: Timesheets › Projects › Add Project.\n2. Name “QA Reg Project”; Start = W's Monday; End = E.\n3. Add member the PST employee; Save.\n4. Read the project row.",
+  "steps": "1. This case needs the tester's yes: it creates a QA project with one member (the PST employee), and a project cannot be removed again\n2. Sign in as Admin\n3. Open /app/timesheets/projects\n4. Wait 8 seconds\n5. Click the \"Project\" button\n6. Wait 2 seconds\n7. Enter \"QA Reg Project {random}\" in the \"Project Name\" field\n8. Pick the date \"{monday-14}\" in the \"Start Date\" field\n9. Pick the date \"{monday+21}\" in the \"End Date\" field\n10. Click the \"Add\" button\n11. Wait 3 seconds\n12. Record the last message as \"Add Project message\"\n13. Check that the last message contains \"Success\"\n14. Enter \"QA Reg Project {random}\" in the \"Search by Name and Press Enter\" field\n15. Press Enter\n16. Wait 3 seconds\n17. Click the \"QA Reg Project {random}\" button\n18. Wait 5 seconds\n19. Click the \"Members\" text\n20. Wait 3 seconds\n21. Click the \"Members\" button\n22. Wait 2 seconds\n23. Choose \"{data:PST employee}\" in the \"Member Name\" field\n24. Choose \"Employee\" in the \"Member Role\" field\n25. Click the \"Add\" button\n26. Wait 3 seconds\n27. Record the last message as \"Add Member message\"\n28. Check that the last message contains \"Success\"\n29. Check that \"{data:PST employee}\" is visible\n30. Open /app/timesheets/projects\n31. Wait 8 seconds\n32. Enter \"QA Reg Project {random}\" in the \"Search by Name and Press Enter\" field\n33. Press Enter\n34. Wait 3 seconds\n35. Check that \"Employee Count\" of the row with \"QA Reg Project {random}\" shows \"1\"\n36. Check that the row with \"QA Reg Project {random}\" shows \"{monday-14}\"\n37. Check that the row with \"QA Reg Project {random}\" shows \"{monday+21}\"\n38. Check that the row with \"QA Reg Project {random}\" shows \"Enabled\"",
   "expected": "1. Add Project form opens.\n2. Values accepted.\n3. Success toast; dialog closes.\n4. Row: ID auto (project ID prefix + number), “QA Reg Project”, Employee Count 1, start – end as entered, Enabled.\nQA Reg Project exists, enabled, with the PST employee as its only member.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not on the map: Timesheets > Projects > a project's Members tab / add-member controls (Member Name, Member Role); the project page shows only the \"Project\" button and an info icon and the Add Project form has no member field. A created project also cannot be removed (no row icons on the Projects list). Round 6 added no member step.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

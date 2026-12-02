@@ -359,6 +359,15 @@ test.describe('Screen map (discovery, read only)', () => {
       });
     }
 
+    // DEEP (2-Dec-2026, the 13 Master cases still by hand for "control not on the map"): records every CLICKABLE
+    // element (cursor: pointer — also divs, images and non-lucide icons the control list misses) on the screens those
+    // cases need, and opens only what is safe: "+N more", week arrows, a row's Edit / view / menu icon, the allocation
+    // Edit form and its Add Staff panel, the project Members tab. Never: save / delete / switches / NEVER words.
+    const TOK = ONLY2.split(',').map((x) => x.trim());
+    if (TOK.includes('deep')) await deepPass(page, (c) => { current = c; });
+    if (TOK.includes('deep2')) await deepPass2(page, (c) => { current = c; });
+    if (TOK.includes('deep3')) await deepPass3(page, (c) => { current = c; });
+
     // profile menu and its Language sub-menu (read only — no language is chosen)
     await test.step('Profile menu and Language', async () => {
       current = 'profile menu';
@@ -432,6 +441,243 @@ async function openers(page, url, screen, where, reopenView) {
   }
 }
 
+/** Every clickable element of the open dialog (or of the page outside the sidebar): what a step can name it by. */
+async function leaves(page) {
+  return page.evaluate(() => {
+    const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+    const mask = (t) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').replace(/\s+/g, ' ').trim();
+    const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper], .MuiDrawer-paper, .MuiDialog-paper')].filter(vis);
+    const scope = dialogs.length ? dialogs[dialogs.length - 1] : document.body;
+    const pointer = (el) => el && el.nodeType === 1 && getComputedStyle(el).cursor === 'pointer';
+    const out = [];
+    for (const el of scope.querySelectorAll('*')) {
+      if (out.length >= 150) break;
+      if (!vis(el) || !pointer(el) || pointer(el.parentElement)) continue;          // the outermost clickable only
+      if (scope === document.body && (el.closest('nav, aside, header') || el.getBoundingClientRect().top < 64)) continue;   // sidebar and top bar
+      const svg = el.matches('svg') ? el : el.querySelector('svg');
+      const img = el.matches('img') ? el : el.querySelector('img');
+      const o = { tag: el.tagName.toLowerCase(), role: el.getAttribute('role') || '', text: mask(el.innerText || '').slice(0, 50) };
+      for (const a of ['aria-label', 'title', 'data-testid', 'aria-checked', 'data-state', 'type']) { const v = el.getAttribute(a); if (v) o[a] = v.slice(0, 40); }
+      if (svg) o.svg = [...svg.classList].filter((c) => c !== 'lucide').join(' ').slice(0, 60) || svg.getAttribute('data-testid') || `svg(${(svg.querySelector('path')?.getAttribute('d') || '').slice(0, 24)})`;
+      if (svg && svg.getAttribute('data-testid')) o.svgTestId = svg.getAttribute('data-testid');
+      if (img) o.img = (img.getAttribute('alt') || '') + ' ' + String(img.getAttribute('src') || '').split('/').pop().split('?')[0].slice(0, 40);
+      o.cls = String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 80);
+      const row = el.closest('tr, [role="row"]');
+      if (row) { o.row = mask(row.innerText).slice(0, 60); o.inRow = [...row.querySelectorAll('*')].filter((x) => vis(x) && pointer(x) && !pointer(x.parentElement)).indexOf(el) + 1; }
+      else { const p = el.parentElement?.parentElement; o.near = mask(p ? p.innerText : '').slice(0, 50); }
+      out.push(o);
+    }
+    const text = mask((scope === document.body ? (document.querySelector('main') || document.body) : scope).innerText).slice(0, 900);
+    const checks = [...scope.querySelectorAll('input[type="checkbox"], [role="checkbox"], [role="switch"], button[role="switch"]')].filter((c) => vis(c) || c.tagName === 'INPUT').slice(0, 40)
+      .map((c) => { let p = c.parentElement; for (let i = 0; i < 4 && p && !mask(p.innerText); i++) p = p.parentElement; return { role: c.getAttribute('role') || c.type, state: c.getAttribute('aria-checked') || c.getAttribute('data-state') || String(!!c.checked), context: mask(p ? p.innerText : '').slice(0, 70) }; });
+    return { leaves: out, text, checks };
+  });
+}
+
+/** The deep pass (see the call): every step reads; it opens only what is safe and closes it unsaved. */
+async function deepPass(page, setCurrent) {
+  const UNSAFE = /trash|delete|bin|remove|switch|toggle|power|ban|archive|x-circle|circle-x|check\b|save|send|upload|download|copy|plus/i;
+  const SAFE_ICON = /pencil|edit|pen\b|square-pen|eye|view|ellipsis|more|dots|kebab|chevron|arrow|caret|calendar/i;
+  const leafSafe = (l) => !UNSAFE.test(`${l.svg || ''} ${l.svgTestId || ''} ${l['aria-label'] || ''} ${l.title || ''} ${l.cls || ''}`) && !NEVER.test(l.text || '') && !['switch', 'checkbox'].includes(l.role) && !l['aria-checked'];
+  const deep = { url: 'deep pass (13 by-hand cases)', notes: [], views: [] }; MAP.screens.push(deep);
+  const record = async (name) => { deep.views.push({ view: name, landedOn: new URL(page.url()).pathname, ...(await controls(page)), ...(await leaves(page)) }); };
+  const go = async (url, ms = 4000) => { await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, ms); };
+  const clickLeaf = async (l) => {
+    // the n-th outermost clickable whose text / icon / class matches (the page was reloaded, so look it up again)
+    const handle = await page.evaluateHandle((t) => {
+      const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const pointer = (el) => el && el.nodeType === 1 && getComputedStyle(el).cursor === 'pointer';
+      const dialogs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]')].filter(vis);
+      const scope = dialogs.length ? dialogs[dialogs.length - 1] : document.body;
+      return [...scope.querySelectorAll('*')].find((el) => vis(el) && pointer(el) && !pointer(el.parentElement) && !(scope === document.body && el.closest('nav, aside'))
+        && (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50) === t.text && String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 80) === t.cls
+        && (!t.row || (el.closest('tr, [role="row"]')?.innerText || '').replace(/\s+/g, ' ').includes(t.row.slice(0, 20)))) || null;
+    }, { text: (l.text || '').replace(/<e-mail>/g, ''), cls: l.cls, row: l.row || '' });
+    const el = handle.asElement(); if (!el) return false;
+    await el.click().catch(() => {}); await settle(page, 1500); return true;
+  };
+  const closeAll = async (url) => { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(500); await closeForm(page, url); };
+  const step = async (name, fn) => test.step(`Deep: ${name}`, async () => { setCurrent(`deep ${name}`); try { await fn(); } catch (e) { deep.notes.push(`${name}: ${String(e.message).split('\n')[0]}`); } });
+  const iconOnly = (l) => !l.text && (l.svg || l.img) && !/info/i.test(l.svg || '');
+
+  // 1. Admin Shift Calendar (TC-LAP-012, TC-SHA-067): the week grid, its arrows, a "+N more" entry
+  await step('Shift Calendar (Admin view)', async () => {
+    const url = '/app/shifts/calendar'; await go(url, 6000);
+    await record('Shift Calendar — Admin view (as it opens)');
+    const first = deep.views[deep.views.length - 1];
+    const more = first.leaves.find((l) => /^\+\s*\d+\s*more$/i.test(l.text));
+    if (more) { await clickLeaf(more); await record(`Shift Calendar — after "${more.text}"`); await closeAll(url); } else deep.notes.push('Shift Calendar: no "+N more" entry this week');
+    for (const l of first.leaves.filter((x) => iconOnly(x) && leafSafe(x)).slice(0, 4)) {
+      await go(url, 4000); if (!(await clickLeaf(l))) continue;
+      await record(`Shift Calendar — after icon ${l.svg || l.img} (near "${l.near || ''}")`);
+    }
+  });
+  // 2. Shift History (TC-SHA-071): week label and previous / next week arrows
+  await step('Shift History', async () => {
+    const url = '/app/shifts/history'; await go(url, 5000);
+    await record('Shift History (as it opens)');
+    const first = deep.views[deep.views.length - 1];
+    for (const l of first.leaves.filter((x) => (iconOnly(x) || /^\s*[<>‹›]\s*$/.test(x.text)) && leafSafe(x)).slice(0, 4)) {
+      await go(url, 3000); if (!(await clickLeaf(l))) continue;
+      await record(`Shift History — after ${l.svg || l.text} (near "${l.near || ''}")`);
+    }
+  });
+  // 3. Allocation › a row › Edit › Add Staff (TC-LAP-018, TC-SHA-051, TC-SHR-049) — closed unsaved
+  await step('Allocation row, Edit and Add Staff', async () => {
+    const url = '/app/shifts/allocation'; await go(url, 4000);
+    await record('Allocation list');
+    const rows = page.locator('tbody tr');
+    const row = (await rows.filter({ hasText: /\bQA\b/ }).count()) ? rows.filter({ hasText: /\bQA\b/ }).first() : rows.first();
+    if (!(await row.count())) { deep.notes.push('Allocation: no rows'); return; }
+    await row.locator('td').first().click().catch(() => {}); await settle(page, 2500);
+    await record('Allocation — after clicking a row');
+    const edit = page.getByRole('button', { name: /^\s*Edit\s*$/i }).first();
+    const editLeaf = (deep.views[deep.views.length - 1].leaves || []).find((l) => /^edit$/i.test(l.text) || /pencil|edit|square-pen/i.test(`${l.svg} ${l.svgTestId || ''}`));
+    if (await edit.isVisible().catch(() => false)) await edit.click(); else if (editLeaf) await clickLeaf(editLeaf); else { deep.notes.push('Allocation: no Edit after opening a row'); return; }
+    await settle(page, 2000); await record('Allocation — Edit');
+    const add = page.getByRole('button', { name: /^\s*\+?\s*Add Staff\s*$/i }).first();
+    const addLeaf = (deep.views[deep.views.length - 1].leaves || []).find((l) => /add staff/i.test(l.text));
+    if (await add.isVisible().catch(() => false)) await add.click(); else if (addLeaf) await clickLeaf(addLeaf); else { deep.notes.push('Allocation Edit: no "Add Staff"'); await closeAll(url); return; }
+    await settle(page, 2000); await record('Allocation — Edit › Add Staff');
+    await closeAll(url);
+  });
+  // 4. Attendance Policy row icons (TC-RAP-007 delete, TC-RAP-031 disable) — recorded, only Edit / view / menu opened
+  await step('Attendance Policy rows', async () => {
+    const url = '/app/organization/attendancepolicy'; await go(url, 4000);
+    await record('Attendance Policy list');
+    const rowLeaves = deep.views[deep.views.length - 1].leaves.filter((l) => l.row && /\bQA\b/.test(l.row));
+    for (const l of rowLeaves.filter((x) => x.text !== 'View Branches' && SAFE_ICON.test(`${x.svg} ${x.svgTestId || ''} ${x['aria-label'] || ''}`) && leafSafe(x)).slice(0, 3)) {
+      await go(url, 3000); if (!(await clickLeaf(l))) continue;
+      await record(`Attendance Policy — after row icon #${l.inRow} ${l.svg || ''}`); await closeAll(url);
+    }
+  });
+  // 5. Shift (Organization › Shifts) row 1st icon → Edit Shift and its Enable switch (TC-SHA-036) — closed unsaved
+  await step('Edit Shift form', async () => {
+    const url = '/app/organization/shiftpolicy'; await go(url, 4000);
+    await record('Shift list');
+    const rowLeaves = deep.views[deep.views.length - 1].leaves.filter((l) => l.row && /\bQA\b/.test(l.row));
+    const edit = rowLeaves.find((x) => /pencil|edit|square-pen|pen\b/i.test(`${x.svg} ${x.svgTestId || ''} ${x['aria-label'] || ''}`)) || rowLeaves.find((x) => x.inRow === 1 && leafSafe(x) && iconOnly(x));
+    if (!edit) { deep.notes.push(`Shift list: no edit icon in a QA row (row clickables: ${rowLeaves.slice(0, 6).map((x) => `#${x.inRow} ${x.svg || x.text}`).join(', ')})`); return; }
+    await clickLeaf(edit); await record('Edit Shift form'); await closeAll(url);
+  });
+  // 6. Roles › Add Role: the names of the permission tick boxes (TC-PRM-024) — closed unsaved
+  await step('Add Role tick boxes', async () => {
+    const url = '/app/organization/rolesandpermissions'; await go(url, 3000);
+    const b = page.getByRole('button', { name: /^\s*Add Role\s*$/i }).first();
+    if (!(await b.isVisible().catch(() => false))) { deep.notes.push('Roles: no Add Role'); return; }
+    await b.click(); await settle(page, 1500); await record('Add Role form'); await closeAll(url);
+  });
+  // 7. Leave Report › Workforce Availability (TC-RRP-022): its filters and counts
+  await step('Workforce Availability', async () => {
+    for (const url of ['/app/reports/leavereport', ...(MAP.sidebarExtra || []).filter((u) => /availability|workforce/i.test(u))]) {
+      await go(url, 4000); await record(`${url} (as it opens)`);
+      const wf = deep.views[deep.views.length - 1].leaves.find((l) => /workforce|availability/i.test(l.text) && leafSafe(l));
+      if (wf) { await clickLeaf(wf); await record(`${url} — after "${wf.text}"`); }
+    }
+  });
+  // 8. Timesheets › Projects › a project › Members (TC-TSR-029) — add-member form opened and closed unsaved
+  await step('Project members', async () => {
+    const url = '/app/timesheets/projects'; await go(url, 3000);
+    const proj = page.locator('tbody tr').first().getByRole('button').first();
+    if (!(await proj.isVisible().catch(() => false))) { deep.notes.push('Projects: no project row'); return; }
+    await proj.click(); await settle(page, 2500); const purl = new URL(page.url()).pathname;
+    await record('Project page');
+    const mem = deep.views[deep.views.length - 1].leaves.find((l) => /member/i.test(l.text) && leafSafe(l));
+    if (mem) { await clickLeaf(mem); await record(`Project page — after "${mem.text}"`); }
+    const addM = deep.views[deep.views.length - 1].leaves.find((l) => /^\s*(\+\s*)?(add|new)?\s*member/i.test(l.text) && !NEVER.test(l.text));
+    if (addM && addM !== mem) { await clickLeaf(addM); await record(`Project page — after "${addM.text}"`); await closeAll(purl); }
+  });
+  // 9. + Timesheet: the week chevrons (TC-TSR-037) — the page is read, nothing is saved
+  await step('+ Timesheet week chevrons', async () => {
+    const url = '/app/timesheets/timesheets'; await go(url, 3000);
+    const b = page.getByRole('button', { name: /^\s*\+\s*Timesheet\s*$/i }).first();
+    if (!(await b.isVisible().catch(() => false))) { deep.notes.push('Timesheets: no "+ Timesheet"'); return; }
+    await b.click(); await settle(page, 3000); const turl = new URL(page.url()).pathname;
+    await record('+ Timesheet form');
+    for (const l of deep.views[deep.views.length - 1].leaves.filter((x) => iconOnly(x) && leafSafe(x) && /chevron|arrow|caret|svg\(/i.test(`${x.svg} ${x.svgTestId || ''}`)).slice(0, 3)) {
+      await go(turl, 3000); if (!(await clickLeaf(l))) continue;
+      await record(`+ Timesheet — after icon ${l.svg} (near "${l.near || ''}")`);
+    }
+  });
+}
+
+/** Second deep pass: the Edit forms behind a row's unnamed pencil icon (the first deep pass found it: an svg whose
+ *  path starts "M19.0969", the 2nd unnamed icon "M11.8198" is delete and is never clicked), opened and closed unsaved;
+ *  a wizard's "Next" is followed (never Update / Save); and the Admin Shift Calendar's week bar as HTML structure. */
+async function deepPass2(page, setCurrent) {
+  const deep = { url: 'deep pass 2 (edit forms, calendar week bar)', notes: [], views: [] }; MAP.screens.push(deep);
+  const record = async (name) => { deep.views.push({ view: name, landedOn: new URL(page.url()).pathname, ...(await controls(page)), ...(await leaves(page)) }); };
+  const go = async (url, ms = 4000) => { await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, ms); };
+  const step = async (name, fn) => test.step(`Deep 2: ${name}`, async () => { setCurrent(`deep2 ${name}`); try { await fn(); } catch (e) { deep.notes.push(`${name}: ${String(e.message).split('\n')[0]}`); } });
+  const PENCIL = 'svg:has(path[d^="M19.0969"])';
+  const close = async (url) => { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(500); await closeForm(page, url); };
+  const editForm = async (url, name, rowFilter) => {
+    await go(url, 4000);
+    let rows = page.locator('tbody tr').filter({ has: page.locator(PENCIL) });
+    if (rowFilter && await rows.filter({ hasText: rowFilter }).count()) rows = rows.filter({ hasText: rowFilter });
+    if (!(await rows.count())) { deep.notes.push(`${name}: no row with the pencil icon`); return; }
+    await rows.first().locator(PENCIL).first().click(); await settle(page, 2500);
+    await record(`${name} — Edit (pencil)`);
+    for (let i = 1; i <= 4; i++) {                    // wizard pages: Next only
+      const next = page.locator('[role="dialog"]:visible, main').last().getByRole('button', { name: /^\s*Next\s*$/i }).first();
+      if (!(await next.isVisible().catch(() => false)) || await next.isDisabled().catch(() => true)) break;
+      await next.click().catch(() => {}); await settle(page, 1500);
+      await record(`${name} — Edit, after Next ×${i}`);
+    }
+    return true;
+  };
+
+  await step('Allocation Edit and Add Staff', async () => {
+    const url = '/app/shifts/allocation';
+    if (!(await editForm(url, 'Allocation', /\bQA\b/))) return;
+    const add = page.getByRole('button', { name: /Add Staff/i }).first();
+    const addText = page.getByText(/^\s*\+?\s*Add Staff\s*$/i).first();
+    if (await add.isVisible().catch(() => false)) await add.click(); else if (await addText.isVisible().catch(() => false)) await addText.click(); else deep.notes.push('Allocation Edit: no "Add Staff"');
+    await settle(page, 2000); await record('Allocation — Edit › Add Staff');
+    await close(url);
+  });
+  await step('Shift Edit', async () => { const url = '/app/organization/shiftpolicy'; if (await editForm(url, 'Shift', /\bQA\b/)) await close(url); });
+  await step('Attendance Policy Edit', async () => { const url = '/app/organization/attendancepolicy'; if (await editForm(url, 'Attendance Policy', /\bQA\b/)) await close(url); });
+  await step('Shift Calendar week bar', async () => {
+    await go('/app/shifts/calendar', 6000);
+    const bar = page.getByText(/^\s*\d+\s*Week\b/i).first();
+    deep.views.push({ view: 'Shift Calendar (Admin) — week bar HTML', landedOn: '/app/shifts/calendar', controls: [], tables: [], headings: [],
+      text: await bar.evaluate((el) => { let p = el; for (let i = 0; i < 3 && p.parentElement; i++) p = p.parentElement; return p.outerHTML.replace(/\s(d|style)="[^"]*"/g, '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').slice(0, 2500); }).catch((e) => `not found: ${e.message}`) });
+    // the "1 Week" list: its options (closed again unchosen)
+    const wk = page.getByText(/^\s*1\s*Week\s*$/i).first();
+    if (await wk.isVisible().catch(() => false)) { await wk.click().catch(() => {}); await settle(page, 1000); await record('Shift Calendar — "1 Week" list open'); await page.keyboard.press('Escape').catch(() => {}); }
+  });
+}
+
+/** Third deep pass: the Admin Shift Calendar in weeks that HAVE allocations — the week arrow (fa angle-left) back up to
+ *  6 weeks until a week shows shifts; its grid (HTML structure, names masked) and a "+N more" entry opened and closed. */
+async function deepPass3(page, setCurrent) {
+  const deep = { url: 'deep pass 3 (admin Shift Calendar grid)', notes: [], views: [] }; MAP.screens.push(deep);
+  setCurrent('deep3 calendar');
+  await test.step('Deep 3: Admin Shift Calendar grid', async () => {
+    try {
+      await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await settle(page, 6000);
+      for (let i = 1; i <= 6; i++) {
+        if (!(await page.getByText(/No Allocation This Week/i).first().isVisible().catch(() => false))) break;
+        await page.locator('svg[class*="fa-angle-left"]').first().click(); await settle(page, 3000);
+      }
+      const week = await page.getByText(/\d{1,2} \w{3} \d{4} - \d{1,2} \w{3} \d{4}/).first().innerText().catch(() => '?');
+      deep.views.push({ view: `Admin Shift Calendar, week ${week}`, landedOn: '/app/shifts/calendar', ...(await controls(page)), ...(await leaves(page)) });
+      const grid = page.getByText(/^\s*Sunday\s*$/).first();
+      deep.views.push({ view: 'Admin Shift Calendar — grid HTML', controls: [], tables: [], headings: [],
+        text: await grid.evaluate((el) => { let p = el; for (let i = 0; i < 6 && p.parentElement && p.innerText.length < 400; i++) p = p.parentElement;
+          const c = p.cloneNode(true); c.querySelectorAll('svg').forEach((s) => s.replaceWith(`[svg ${s.getAttribute('data-icon') || [...s.classList].join('.')}]`));
+          return c.outerHTML.replace(/\s(d|style|viewBox|xmlns|fill)="[^"]*"/g, '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<e-mail>').slice(0, 6000); }).catch((e) => `not found: ${e.message}`) });
+      const more = page.getByText(/^\s*\+\s*\d+\s*more\s*$/i).first();
+      if (await more.isVisible().catch(() => false)) {
+        await more.click(); await settle(page, 1500);
+        deep.views.push({ view: 'Admin Shift Calendar — after "+N more"', landedOn: '/app/shifts/calendar', ...(await controls(page)), ...(await leaves(page)) });
+        await page.keyboard.press('Escape').catch(() => {});
+      } else deep.notes.push('no "+N more" entry in that week');
+    } catch (e) { deep.notes.push(`error: ${String(e.message).split('\n')[0]}`); }
+  });
+}
+
 function toMarkdown(m) {
   const L = [`# Screen map — ${m.server.toUpperCase()} ${m.organisation ? `· ${m.organisation} ` : ''}· build ${m.build || '?'} · ${m.started.slice(0, 16)}`, '',
     'Read-only discovery run. Names are as the browser exposes them to the steps (accessible name; icon = lucide name).', ''];
@@ -446,7 +692,10 @@ function toMarkdown(m) {
     if (s.editForm) L.push('', `### Edit form of row "${s.editForm.row}"${s.editForm.dialogTitle ? ` — "${s.editForm.dialogTitle}"` : ''}`, ...tables(s.editForm), ...list(s.editForm));
     // views: screen views, explored clicks, Leave Builder tabs — headings and tables too when read
     for (const v of s.views || []) L.push('', `### ${v.view}`, ...(v.headings && v.headings.length ? [`Headings: ${v.headings.join(' · ')}`] : []), ...tables(v), ...list(v),
-      ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${(Array.isArray(o) ? o : [String(o)]).join(' | ') || '(no options)'}`));
+      ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${(Array.isArray(o) ? o : [String(o)]).join(' | ') || '(no options)'}`),
+      ...(v.leaves ? [`Clickable (cursor: pointer) — ${v.landedOn || ''}:`, ...v.leaves.map((l) => `- ${l.tag}${l.role ? `[${l.role}]` : ''} "${l.text}"${l.svg ? ` svg \`${l.svg}\`` : ''}${l.svgTestId ? ` testid ${l.svgTestId}` : ''}${l.img ? ` img ${l.img}` : ''}${l['aria-label'] ? ` aria "${l['aria-label']}"` : ''}${l.title ? ` title "${l.title}"` : ''}${l['data-state'] ? ` state ${l['data-state']}` : ''}${l.row ? ` — row "${l.row}" #${l.inRow}` : l.near ? ` — near "${l.near}"` : ''}`)] : []),
+      ...(v.checks && v.checks.length ? ['Tick boxes / switches:', ...v.checks.map((c) => `- ${c.role} ${c.state} — "${c.context}"`)] : []),
+      ...(v.text ? ['Text:', '```', v.text, '```'] : []));
     if (s.headerButtons) L.push(`Header buttons: ${JSON.stringify(s.headerButtons.map((b) => b.name || b.icon || (b.img ? 'img' : '?')))}`, `Menu: ${JSON.stringify(s.menu || [])}`, `Language menu: ${JSON.stringify(s.languageMenu || [])}`, `Language items: ${JSON.stringify(s.languageItems || [])}`);
     L.push('');
   }

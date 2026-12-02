@@ -16,7 +16,25 @@ Text in quotes is matched against the screen. Placeholders are filled when the c
 | `{name:lower}` `{name:upper}` | a remembered value in lower / upper case |
 | `{saturday}` `{monday+7}` | the first Saturday / Monday AFTER today (+N days) — for weekend and weekday cases |
 | `{month-start}` `{month-end}` `{last-month-start}` `{last-month-end}` `{next-month-start}` | this run's month boundaries |
-| `{today:weekday}` | "Wednesday" (e.g. a weekend policy's Day list); other formats: `:dd mon yyyy` "03 Dec 2026", `:d mon` "3 Dec", `:mon yyyy` "Dec 2026", `:month yyyy` "December 2026" |
+| `{today:weekday}` | "Wednesday" (e.g. a weekend policy's Day list); other formats: `:dd mon yyyy` "03 Dec 2026", `:d mon yyyy` "3 Dec 2026", `:d mon` "3 Dec", `:mon yyyy` "Dec 2026", `:month yyyy` "December 2026" |
+| `{data:Name:d mon yyyy}` `{data:Name+3:dd}` | a test-data DATE (dd/mm/yyyy) with days and / or a format, like `{today+3:dd}` |
+| `{sunday-7:d mon yyyy} - {sunday-1:d mon yyyy}` | this week's label on Shift History and the admin Shift Calendar (Sunday – Saturday, "29 Nov 2026 - 5 Dec 2026"); `{monday-7:timesheet}` = this week's Monday column of a timesheet ("NOV 30 MON") |
+
+## Controls found by the deep discovery passes (US13 3.7.19, 2-Dec-2026)
+- **Week arrows** (Shift History, admin Shift Calendar): `Click the "angle-left" icon` / `Click the "angle-right" icon`
+  (Font Awesome icons; any icon class works in `Click the "…" icon`). **+ Timesheet** form: `"chevron-left"` / `"chevron-right"`.
+- **Allocation › a row**: the 1st icon = Edit (opens the Manual Allocation page of that allocation), the last = delete.
+  On the Edit page: `Click the "Add Staff" button` → dialog "Add/Remove Staff" (field "Select Employee", an `"x"` icon
+  next to each assigned person, buttons Done / Cancel) → `Click the "Done" button` → `Click the "Allocate" button` saves.
+- **Organization › Shifts › a row**: the 1st icon = Edit Shift (switch "Enable/Disable Shift"), the 2nd = delete.
+- **Attendance Policy › a row**: one icon = Edit (switch "Enable", then Next › Preview › "Save Policy"); there is no delete.
+- **Roles and Permissions › Add Role**: 21 tick boxes named by the text beside them (Shift Policy, Holiday Policy,
+  Department, Leave, Projects, Widget, Leave Policy, Designation, General Info, Timesheets, Reports, Dashboard, Branches,
+  Attendance, Job Types, Weekend Policy, Employee Profile, Billing Info, Structure, Roles, Branchwise Permissions) — no "Shifts".
+- **Timesheets › Projects › a project**: tabs are text (`Click the "Members" text`); the "Members" button opens
+  "Add Member" (fields "Member Name", "Member Role": Project Lead / Employee).
+- **Leave Report › Workforce Availability**: today's list of staff with "Available" / on leave — no filters, no counts.
+- **Admin Shift Calendar**: one line per employee; each day shows "Off Duty" or "<shift> hh:mm AM - hh:mm PM".
 
 ## General forms (no exact label needed — 2-Dec-2026)
 - `Confirm the dialog` · `Cancel the dialog` — the open confirmation's own button, whatever it is called

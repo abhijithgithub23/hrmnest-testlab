@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LOC_PRM.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Controls the maps still do not show: Organization › Roles and Permissions › Add Role still lists its 21 permission tick boxes with no names on the explored map (View Permissions names only the Project / Timesheet boxes, not \"Shifts\"), so Shifts cannot be unticked by name; giving the role to the PST employee and putting the old role back needs the \"Roles\" field of Edit Employee, which no map shows.",
+  "manual_reason": "Ruling needed: Organization › Roles and Permissions › Add Role (mapped 2-Dec-2026) has 21 permission boxes — Shift Policy, Holiday Policy, Department, Leave, Projects, Widget, Leave Policy, Designation, General Info, Timesheets, Reports, Dashboard, Branches, Attendance, Job Types, Weekend Policy, Employee Profile, Billing Info, Structure, Roles, Branchwise Permissions — and none is \"Shifts\". Which box stands for the Shifts menu (Shift Policy?), so the case can untick it?",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

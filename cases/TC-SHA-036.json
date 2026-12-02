@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Control not on the map: the Enable switch of the Edit Shift form (Organization > Shifts > row 1st icon; the form lists only an unnamed button); step 3 is Rotation Patterns (deferred by the tester) and step 4 the ADMIN Shift Calendar week grid (not on the map). Calendar result for ruling CL-05.",
+  "manual_reason": "The Enable switch is mapped (2-Dec-2026: Edit Shift › \"Enable/Disable Shift\"), but step 3 is Rotation Patterns (deferred by the tester) and step 4 reads the admin Shift Calendar for a ruling (CL-05).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

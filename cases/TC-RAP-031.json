@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It disables and re-enables an attendance policy; that control is on no map (the explored /app/organization/attendancepolicy rows show only \"View Branches\"; the Create / Edit form has name, date, branch, thresholds and \"Next\" only).",
+  "manual_reason": "Depends on \"QA Reg AP\" from TC-RAP-007 (by hand: no delete, needs the tester's decision) and on two PST branch midnights (D, D+1). The disable control is mapped (2-Dec-2026): Edit icon › \"Enable\" switch › Next › Save Policy.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }
