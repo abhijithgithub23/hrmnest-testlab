@@ -48,6 +48,20 @@ const re = (source) => new RegExp(source, 'i');
 
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
+  // ---- round 5 (2-Dec-2026): table cells, calendar days, a second window, window width, drag, times, paging ----
+  // a box inside a table cell: the row with a text, the column whose header contains a text (e.g. a timesheet day)
+  [/^enter\s+"([^"]*)"\s+in the row with\s+"([^"]+)"\s+under\s+"([^"]+)"\.?$/i, (m) => ({ action: 'enterCell', value: m[1], row: m[2], column: m[3] })],
+  // a calendar day cell (Leave Calendar, Shift Calendar month view): the cell whose day button reads e.g. "02"
+  [/^check that the calendar day\s+"([^"]+)"\s+(shows|does not show)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkDay', day: m[1], text: m[3], present: !/not/i.test(m[2]) })],
+  [/^record the calendar day\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'record', what: 'day', day: m[1], name: m[2] })],
+  // two people at the same time: a second window has its own sign-in
+  [/^open a second window\.?$/i, () => ({ action: 'window', open: true, which: 2 })],
+  [/^switch to the (first|second|1st|2nd) window\.?$/i, (m) => ({ action: 'window', which: /^(first|1st)$/i.test(m[1]) ? 1 : 2 })],
+  [/^set the window width to\s+"(\d{3,4})"\.?$/i, (m) => ({ action: 'width', width: Number(m[1]) })],
+  [/^drag\s+"([^"]+)"\s+(?:to|onto)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'drag', from: m[1], to: m[2] })],
+  // times hh:mm(:ss) added / subtracted, the result as hh:mm:ss
+  [/^calculate the time\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'calculate', time: true, expr: m[1], name: m[2] })],
+  [/^go to the (next|previous) page\.?$/i, (m) => ({ action: 'page', dir: m[1].toLowerCase() })],
   // ---- general forms that need no exact label (2-Dec-2026, "automate the remaining cases") ----
   // the open confirmation's own button, whatever it is called (Yes / Remove / Delete / Confirm / OK …), or its way out
   [/^confirm the (?:open\s+)?(?:dialog|confirmation|pop-?up)\.?$/i, () => ({ action: 'dialogButton', which: 'confirm' })],
@@ -259,7 +273,7 @@ function stepLines(text) {
 const PLACEHOLDER = /\{([^}]*)\}/g;
 // {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
 // {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
-const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy', 'day', 'month'];
+const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy', 'day', 'month', 'dd', 'timesheet'];
 // date bases (2-Dec-2026): today, workday, a weekday name (the first such day AFTER today, e.g. {saturday},
 // {saturday+7}), month-start / month-end / last-month-start / last-month-end / next-month-start (this run's month)
 const DATE_BASES = 'today|workday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|month-start|month-end|last-month-start|last-month-end|next-month-start';
@@ -365,6 +379,8 @@ function formatDate(d, format = 'dd/mm/yyyy') {
     case 'month yyyy': return `${d.toLocaleDateString('en-GB', { month: 'long' })} ${yyyy}`;            // "December 2026"
     case 'day': return String(d.getDate());                                                              // "2" (Day lists)
     case 'month': return d.toLocaleDateString('en-GB', { month: 'long' });                               // "December" (Month lists)
+    case 'dd': return dd;                                                                                // "02" (calendar day buttons)
+    case 'timesheet': return `${d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase()} ${dd} ${d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}`;   // "DEC 02 WED"
     default: return `${dd}/${mm}/${yyyy}`;
   }
 }

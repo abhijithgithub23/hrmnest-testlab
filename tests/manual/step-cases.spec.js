@@ -10,7 +10,7 @@ const fs = require('fs');
 const { test, expect } = require('../../utils/fixtures');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
-const { accounts, hasAccount } = require('../../config/environments');
+const { accounts, hasAccount, env: currentEnv } = require('../../config/environments');
 const { pickDate, dateDisabled } = require('../../utils/datePicker');
 const { readiness, fillPlaceholders, dateValue, dataKeys } = require('../../utils/caseSteps');
 const { resolveCaseData, DataIssue } = require('../../utils/testDataResolver');
@@ -275,6 +275,14 @@ async function isOn(el) {
   return el.evaluate((e) => e.getAttribute('aria-checked') === 'true' || e.getAttribute('data-state') === 'checked' || (e.tagName === 'INPUT' && e.checked));
 }
 
+/** A calendar day's cell (Leave Calendar / Shift Calendar month view): the cell whose day button reads e.g. "02". */
+function dayCell(page, day) {
+  const d = String(day).trim();
+  const btn = page.locator('td, [role="gridcell"], [role="cell"]').filter({ visible: true })
+    .filter({ has: page.getByRole('button', { name: new RegExp(`^\\s*0?${Number(d) || d}\\s*$`) }) });
+  return btn.first();
+}
+
 /** The text in one column of the table row that shows `row` (or, in a card, next to the column's label). */
 async function cellText(page, row, column) {
   const header = page.locator('th, [role="columnheader"]').filter({ hasText: exactText(column) }).filter({ visible: true }).first();
@@ -343,7 +351,8 @@ async function leaveStatusFilter(page, status) {
 /** Runs one parsed step. ctx: { random, changes, vars, responses } — one per case. */
 // steps that act on the page: the messages (toasts) shown after them are "the last message"
 const ACTIONS = new Set(['click', 'clickIcon', 'clickRowIcon', 'clickIconNear', 'press', 'enter', 'choose', 'searchChoose', 'pickDate', 'pickTime',
-  'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance', 'dialogButton', 'profileMenu', 'branchZone']);
+  'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance', 'dialogButton', 'profileMenu', 'branchZone',
+  'enterCell', 'drag', 'page']);
 
 // "Confirm the dialog" / "Cancel the dialog" (2-Dec-2026): the open confirmation's own buttons, whatever they are
 // called — the confirmation texts differ per screen (Yes / Remove / Delete / Confirm / OK; No / Cancel)
@@ -431,6 +440,8 @@ function loadedItems(responses, source, who) {
 const fieldOf = (x, field) => { const val = field.split('.').reduce((o, k) => (o == null ? o : o[k]), x); return val === undefined ? '(no such field)' : JSON.stringify(val).replace(/^"|"$/g, ''); };
 
 async function runStep(page, s, ctx = {}) {
+  // "Switch to the second window": every later step works in that window until switched back (2-Dec-2026)
+  if (ctx.windows && ctx.window && ctx.windows[ctx.window] && s.action !== 'window') page = ctx.windows[ctx.window];
   const { random, changes = [], vars = {}, responses = [] } = ctx;
   if (ACTIONS.has(s.action)) { ctx.lastMessage = ''; ctx.actionMark = await startToastLog(page).catch(() => Date.now()); }
   // one {random} per case; remembered values as {name}; {data:…} = this server's value in data/test-data.json
@@ -607,6 +618,17 @@ async function runStep(page, s, ctx = {}) {
       return;
     }
     case 'calculate': {
+      if (s.time) {
+        // times hh:mm or hh:mm:ss (and plain seconds) with + and -: the result as hh:mm:ss (2-Dec-2026)
+        const expr = v(s.expr);
+        const secs = expr.replace(/(-?)(\d{1,3}):(\d{2})(?::(\d{2}))?/g, (all, sg, h, m, sec) => `${sg}${Number(h) * 3600 + Number(m) * 60 + Number(sec || 0)}`);
+        if (!/^[\d\s+\-()]+$/.test(secs)) throw new Error(`"${expr}" is not a sum of times`);
+        const total = Function(`"use strict"; return (${secs});`)();
+        const a = Math.abs(total); const hms = `${total < 0 ? '-' : ''}${String(Math.floor(a / 3600)).padStart(2, '0')}:${String(Math.floor(a % 3600 / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+        vars[s.name.toLowerCase()] = hms;
+        say('Calculated', `{${s.name}} = ${expr} = ${hms} (${total} s)`);
+        return;
+      }
       // numbers with + - * / and brackets only (e.g. "{left} - 0.33"); rounded to 2 decimals
       const expr = v(s.expr);
       if (!/^[\d\s.+\-*/()]+$/.test(expr)) throw new Error(`"${expr}" is not a sum of numbers`);
@@ -756,6 +778,7 @@ async function runStep(page, s, ctx = {}) {
           const vals = [...new Set(loadedItems(responses, v(s.source), v(s.who)).map((x) => fieldOf(x, s.field)))];
           value = vals.length ? vals.join(' / ') : `(no "${s.source}" data for "${s.who}" was loaded)`;
         } else if (s.what === 'options') value = (await listOptions(page, v(s.field))).join(', ') || '(no options)';
+        else if (s.what === 'day') value = ((await dayCell(page, v(s.day)).innerText()) || '').replace(/\s+/g, ' ').trim();
         else if (s.what === 'visible') value = (await (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first().isVisible({ timeout: 5000 }).catch(() => false)) ? 'visible' : 'not visible';
         else if (s.what === 'state') {
           const t = v(s.text);
@@ -904,6 +927,55 @@ async function runStep(page, s, ctx = {}) {
     case 'moveEmployee': return moveEmployee(page, { ...s, branch: v(s.branch) }, changes);
     // ---- general forms (2-Dec-2026) ----
     case 'dialogButton': return dialogButton(page, s.which);
+    // ---- round 5 (2-Dec-2026) ----
+    case 'enterCell': {
+      // the row with a text, the column whose header contains a text (e.g. "DEC 02 WED"), the box in that cell
+      const want = v(s.column).toLowerCase();
+      const header = page.locator('th, [role="columnheader"]').filter({ visible: true }).filter({ hasText: new RegExp(v(s.column).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') }).first();
+      await expect(header, `The column "${v(s.column)}"`).toBeVisible({ timeout: 20_000 });
+      const index = await header.evaluate((h) => [...h.parentElement.children].indexOf(h));
+      const table = header.locator('xpath=ancestor::*[self::table or @role="table" or @role="grid"][1]');
+      const tr = table.locator('tr, [role="row"]').filter({ hasText: v(s.row) }).filter({ visible: true }).first();
+      await expect(tr, `The row with "${v(s.row)}"`).toBeVisible({ timeout: 20_000 });
+      const box = tr.locator('td, [role="cell"], [role="gridcell"]').nth(index).locator('input, textarea, [contenteditable="true"]').first();
+      await expect(box, `A box in "${v(s.row)}" under "${v(s.column)}"`).toBeVisible({ timeout: 10_000 });
+      await box.fill(v(s.value));
+      say('Entered', `"${v(s.value)}" in the row with "${v(s.row)}" under "${want}"`);
+      return;
+    }
+    case 'checkDay': {
+      const cell = dayCell(page, v(s.day));
+      return s.present ? expect(cell).toContainText(v(s.text), { timeout: 20_000 }) : expect(cell).not.toContainText(v(s.text), { timeout: 20_000 });
+    }
+    case 'window': {
+      ctx.windows = ctx.windows || { 1: page };
+      if (s.open && !ctx.windows[2]) {
+        const context2 = await page.context().browser().newContext({ baseURL: currentEnv && currentEnv.baseUrl });
+        ctx.extraContexts = [...(ctx.extraContexts || []), context2];
+        const p2 = await context2.newPage();
+        await p2.goto('/app', { waitUntil: 'domcontentloaded' }).catch(() => {});
+        ctx.windows[2] = p2;
+      }
+      ctx.window = s.which;
+      say('Window', s.which === 2 ? 'second window (its own sign-in)' : 'first window');
+      return;
+    }
+    case 'width': await page.setViewportSize({ width: s.width, height: 900 }); return say('Window width', `${s.width} px`);
+    case 'drag': {
+      const from = page.getByText(v(s.from), { exact: false }).filter({ visible: true }).first();
+      const to = page.getByText(v(s.to), { exact: false }).filter({ visible: true }).first();
+      await from.dragTo(to);
+      return say('Dragged', `"${v(s.from)}" to "${v(s.to)}"`);
+    }
+    case 'page': {
+      // the list's own pager: a "Next" / "Previous" button, else the chevron icon of the pager
+      const named = page.getByRole('button', { name: s.dir === 'next' ? /^\s*(next|›|>)\s*$/i : /^\s*(previous|prev|back|‹|<)\s*$/i }).filter({ visible: true }).last();
+      if (await named.count()) { await named.click(); return say('Page', s.dir); }
+      const icon = page.locator(`button:has(svg.lucide-chevron-${s.dir === 'next' ? 'right' : 'left'}), [role="button"]:has(svg.lucide-chevron-${s.dir === 'next' ? 'right' : 'left'})`).filter({ visible: true }).last();
+      await expect(icon, `The ${s.dir} page control`).toBeVisible({ timeout: 10_000 });
+      await icon.click(); await page.waitForTimeout(1500);
+      return say('Page', s.dir);
+    }
     case 'branchZone': return setBranchZone(page, { ...s, branch: v(s.branch), zone: v(s.zone) }, changes);
     case 'profileMenu': {
       // the arrow next to the signed-in user's name and e-mail (top right), as "Switch the language" opens it
@@ -1009,6 +1081,7 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
           });
         }
         if (changes.length) await test.step('Put back the branch time zones and the employee\'s branch', () => restoreChanges(page, changes));
+        for (const c of ctx.extraContexts || []) await c.close().catch(() => {});   // the second window, if opened
         if (mainError) throw mainError;
         if (putBackError) {
           failureType('Test-data issue', 'the case passed, but putting back what it changed did not fully work — see the clean-up list');

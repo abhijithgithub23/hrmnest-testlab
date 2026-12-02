@@ -620,6 +620,16 @@ async function apiChecks() {
       assert.equal(parseStep('Set the "QA UK" branch time zone to "Europe/London"').action, 'branchZone');
       assert.equal(parseStep('Record the options of the "Employee" field as "offered"').what, 'options');
       assert.equal(parseStep('Remember the sum of the "Hours" column of the rows with "QA" as "h"').action, 'rememberSum');
+      // round 5: cells, calendar days, windows, width, drag, times, paging, branch date
+      assert.equal(parseStep('Enter "02:00" in the row with "Human development" under "{today:timesheet}"').action, 'enterCell');
+      assert.equal(parseStep('Check that the calendar day "{today:dd}" shows "Casual Leave"').action, 'checkDay');
+      assert.equal(parseStep('Open a second window').which, 2);
+      assert.equal(parseStep('Switch to the first window').which, 1);
+      assert.equal(parseStep('Set the window width to "400"').width, 400);
+      assert.equal(parseStep('Drag "QA A" to "Monday"').action, 'drag');
+      assert.equal(parseStep('Go to the next page').dir, 'next');
+      assert.equal(parseStep('Remember the "QA IST" branch date as "D"').action, 'branchDate');
+      assert.equal(require('../utils/caseSteps').fillPlaceholders('{today:dd}|{today:timesheet}|{D+1:text}', new Date(2026, 11, 2), '1', { d: '30/11/2026' }), '02|DEC 02 WED|Tue Dec 01 2026');
       assert.equal(parseStep('Open the profile menu').action, 'profileMenu');
       const wed = new Date(2026, 11, 2);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{saturday}|{today:weekday}|{month-start}|{last-month-end}|{today+1:dd mon yyyy}', wed), '05/12/2026|Wednesday|01/12/2026|30/11/2026|03 Dec 2026');

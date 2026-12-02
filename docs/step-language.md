@@ -29,6 +29,13 @@ Text in quotes is matched against the screen. Placeholders are filled when the c
 - `Record the options of the "Employee" field as "offered"` · `Remember the options of … as "x"` — a whole list
 - `Remember the sum of the "Hours" column as "h"` · `… column of the rows with "{data:PST employee}" as "h"` (h:mm counts as hours)
 - `Open the profile menu` — the menu behind the signed-in user's name (then e.g. `Click "My Profile"`)
+- `Enter "02:00" in the row with "<project / task>" under "{D:timesheet}"` — a box in a table cell (timesheet day
+  columns read "DEC 02 WED" = `{date:timesheet}`)
+- `Check that the calendar day "{D:dd}" shows "Casual Leave"` · `… does not show …` · `Record the calendar day "{D:dd}" as "x"`
+  (Leave Calendar / Shift Calendar month view; `:dd` = "02")
+- `Open a second window` (its own sign-in: two people at the same time) · `Switch to the first window` · `Switch to the second window`
+- `Set the window width to "400"` (phone width) · `Drag "QA Shift {random}" to "Monday"` · `Go to the next page` · `Go to the previous page`
+- `Calculate the time "{out} - {in}" as "worked"` — hh:mm / hh:mm:ss with + and −, result hh:mm:ss
 
 ## Signing in and moving around
 - `Sign in as Admin` · `Sign in as Employee` (the tester's Run-as logins)
