@@ -72,6 +72,41 @@ const test = base.test.extend({
     health.recordResult({ status: testInfo.status, errorText, failureType });
   }, { auto: true }],
 
+  // Phase 2 lanes (config/lanes.js): an "alone" case that must stay in its place waits until every running test has
+  // finished, and no test starts while it runs (utils/laneLocks.js); a case of the employee lane keeps an employee login
+  // for its whole run, so no other browser works on that employee's data at the same time
+  _lanes: [async ({}, use, testInfo) => {
+    const file = process.env.RUN_LANES_FILE;
+    if (!speedupsOn() || !file || ['all', 'start'].includes(testInfo.project.name)) return use();
+    let g; try { g = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return use(); }
+    const id = require('../config/lanes').idOf(testInfo.title);
+    let release = null;
+    if (g.inPlace?.length && testInfo.project.name !== 'alone') {
+      const locks = require('./laneLocks');
+      const begin = Date.now();
+      const note = (description) => testInfo.annotations.push({ type: 'Lane', description });
+      release = g.inPlace.includes(id)
+        ? await locks.exclusive(id, { onWait: () => note('Runs alone in its place: first waited for the running tests to finish') })
+        : await locks.shared(id, { onWait: () => note('Waited while another case ran alone') });
+      testInfo.setTimeout(testInfo.timeout + (Date.now() - begin));      // the waiting does not count against the test
+    }
+    // written cases (step runner) are not in the audit and often work on the Run-as employee (e.g. the LP leave cases):
+    // they keep the employee login too, as they ran with the employee cases on one browser before Phase 2
+    if (g.holdEmployee?.includes(id) || /manual[\\/]step-cases\.spec\.js$/.test(testInfo.file)) {
+      const { envKey } = require('../config/environments');
+      require('./loginPool').loginIndex(envKey.toUpperCase(), 'EMPLOYEE');   // handed back after the test (_loginPool)
+    }
+    try { await use(); } finally { release?.(); }
+  }, { auto: true }],
+
+  // Employee cases on several browsers (Phase 2): the facts of employee logins 2, 3 … are read once per run, before
+  // the first employee-lane test that could use them (utils/employeePool.js)
+  _employeeFacts: [async ({ browser }, use, testInfo) => {
+    const count = Number(process.env.RUN_EMPLOYEE_WORKERS) || 1;
+    if (count > 1 && testInfo.project.name === 'employee') await require('./employeePool').ensureFacts(browser, count);
+    await use();
+  }, { auto: true }],
+
   page: async ({ page }, use) => {
     track(page);                       // counts open requests from the first one (utils/settle.js)
     page.context().on('page', track);  // and a tab the test opens next to it (context.newPage(), a popup)

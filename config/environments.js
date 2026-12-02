@@ -59,6 +59,13 @@ function hasAccount(role) {
 /** Non-secret facts about the Employee login (name, branch, designation, department), from .env
  *  e.g. US13_EMPLOYEE_NAME. Empty string when not set. */
 function employeeFact(field) {
+  // Employee cases on several browsers (speed plan, Phase 2, 2-Dec-2026): a browser that signs in with employee
+  // login 2, 3 … uses that login's facts (utils/employeePool.js), never login 1's
+  if ((Number(process.env.RUN_EMPLOYEE_WORKERS) || 1) > 1) {
+    const { loginIndex } = require('../utils/loginPool');
+    const i = loginIndex(envKey.toUpperCase(), 'EMPLOYEE');
+    if (i > 0) return require('../utils/employeePool').factOf(i + 1, field);
+  }
   // The run's own Employee login decides (2-Dec-2026): when it is the tester's saved login, the facts in this
   // laptop's .env (e.g. "Neeraja ann") belong to another person and are never used — the name comes from the login,
   // the ID / branch from the tester's test data ("Run-as employee ID" / "Run-as employee branch").

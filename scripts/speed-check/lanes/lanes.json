@@ -1,0 +1,8 @@
+{
+  "a-par.spec.js": { "lane": "parallel", "chain": false },
+  "b-chain.spec.js": { "lane": "parallel", "chain": true, "tests": { "C-002": "alone" } },
+  "c-emp.spec.js": { "lane": "employee", "chain": false },
+  "d-team1.spec.js": { "lane": "parallel", "chain": true, "group": "t" },
+  "e-team2.spec.js": { "lane": "parallel", "chain": false, "group": "t" },
+  "f-alone.spec.js": { "lane": "alone", "chain": false }
+}

@@ -257,6 +257,7 @@ class SummaryReporter {
   }
 
   onTestEnd(test, result) {
+    if (test.parent?.project?.()?.name === 'start') return;     // the lanes' start marker (tests/_stages), never a case
     // Annotations can appear on both the test and the result: keep each text once
     const note = (type) => [...new Set(test.annotations.concat(result.annotations || [])
       .filter((a) => a.type === type).map((a) => a.description))].join(' | ');

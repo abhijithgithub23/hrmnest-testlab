@@ -1,4 +1,7 @@
 // ------------------------------------------------------------------
+// Since the speed plan's Phase 2 (2-Dec-2026) runs use lanes by what each test touches (config/lanes.js). This old
+// split by file-name words is used only with the speed-ups off (a run the old way, to compare before / after).
+//
 // Which spec files must run ONE AT A TIME when several browsers are used.
 // Shared by playwright.config.js (to split the run) and Test Lab (to estimate the time).
 //

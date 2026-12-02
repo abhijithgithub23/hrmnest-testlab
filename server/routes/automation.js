@@ -15,6 +15,7 @@ const { registerAutomatedCases, recordFailure, recordReproduce } = require('../a
 const { saveRunEvidence } = require('../evidence');
 const { moduleName, MODULE_NAMES } = require('../modules');
 const { runsOneAtATime } = require('../../config/parallel');
+const { laneOf } = require('../../config/lanes');   // speed plan, Phase 2: what each test touches
 const { readiness } = require('../../utils/caseSteps');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -66,7 +67,8 @@ function parseAutomatedCases() {
         phase: PHASES.find((p) => tags.includes(p.key))?.key || 'smoke',
         module, moduleName: moduleName(module),             // moduleName = as HRMNest shows it (server/modules.js)
         prodSafe: tags.includes('prod-safe'), file: path.relative(ROOT, file).replace(/\\/g, '/'),
-        oneAtATime: runsOneAtATime(path.relative(ROOT, file)),   // must not run beside other browsers
+        oneAtATime: runsOneAtATime(path.relative(ROOT, file)),   // the old split (speed-ups off)
+        lane: laneOf(path.relative(TESTS_DIR, file), id),        // parallel / employee / slow / alone / one (config/lanes.js)
         ...(yesWhy.has(id) ? { needsYes: true, yesWhy: yesWhy.get(id) } : {}) });
     }
   }
@@ -408,7 +410,12 @@ function testerLoginsFor(user, envKey, choice = {}) {
   // only logins of the SAME organisation as the chosen one (tests build on each other's data)
   const sameOrg = (a, b) => (a.tenant || '') === (b.tenant || '');
   if (admin) put('ADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
-  if (employee) put('EMPLOYEE', [employee, ...accs.filter((a) => !isAdmin(a) && a.id !== employee.id && sameOrg(a, employee))]);
+  if (employee) {
+    const employees = [employee, ...accs.filter((a) => !isAdmin(a) && a.id !== employee.id && sameOrg(a, employee))].slice(0, 6);
+    put('EMPLOYEE', employees);
+    // their HRMNest names, so a browser on employee login 2 uses login 2's facts (Phase 2; names only, never a password)
+    out.TESTLAB_EMPLOYEE_POOL = JSON.stringify(employees.map((a, i) => ({ index: i + 1, username: a.username, name: a.display_name || '' })));
+  }
   // Tester's rule, 1-Dec-2026: "use the tester's credentials (Run as)". The tests that sign in as the
   // "QA organisation Admin" (e.g. E2E) use the Run-as Admin too — never an organisation from .env.
   if (admin) put('QAADMIN', [admin, ...accs.filter((a) => isAdmin(a) && a.id !== admin.id && sameOrg(a, admin))]);
@@ -542,16 +549,21 @@ function startRun(user, body, opts = {}) {
   const admin = isTestLabAdmin(user.id);
   const askedSpeed = !admin && body.speed === 'watch' ? 'auto' : body.speed;     // pages before 2-Dec-2026 sent "watch" for every tester
   const speedups = !(body.speedups === false || body.speedups === 'off');       // off = a run the old way, to compare before / after
-  let workers = environment.needsConfirmation ? 1 : Math.min(6, Math.max(1, Number(body.workers) || 1));
-  if ((['fast', 'background'].includes(askedSpeed) || workers > 1 || !speedups) && !admin) {
-    throw new HttpError(403, 'Only a Test Lab Admin can choose the run speed, use more than one browser or run without the speed-ups.');
+  let workers = environment.needsConfirmation ? 1 : Math.min(16, Math.max(1, Number(body.workers) || 1));
+  // Phase 2 (2-Dec-2026): every browser may use the Run-as Admin login at once (after the tester checked it), and the
+  // Run-as employee's cases may run on one browser per employee login
+  // (speed-ups off = the old way: neither of them)
+  const shareAdmin = speedups && !environment.needsConfirmation && (body.shareAdmin === true || body.shareAdmin === 'on');
+  let employeeWorkers = environment.needsConfirmation || !speedups ? 1 : Math.min(6, Math.max(1, Number(body.employeeWorkers) || 1));
+  if ((['fast', 'background'].includes(askedSpeed) || workers > 1 || !speedups || shareAdmin || employeeWorkers > 1) && !admin) {
+    throw new HttpError(403, 'Only a Test Lab Admin can choose the run speed, use more than one browser, share the Admin login or run without the speed-ups.');
   }
   const speed = resolveSpeed({ asked: askedSpeed, production: environment.needsConfirmation, phases: usedPhases, cases: selected.length, speedups });
   const trace = !!body.trace;                       // traces only for "Try to reproduce" (server/routes/failures.js)
   // HRMNest allows one login in one browser at a time → one saved Admin login per browser
   // (a Run button on another page may carry a browser count from another server: use as many as there are logins)
   const workersAsked = workers;
-  workers = Math.max(1, Math.min(workers, adminLoginCount(user, body.env, body.adminAccountId)));
+  if (!shareAdmin) workers = Math.max(1, Math.min(workers, adminLoginCount(user, body.env, body.adminAccountId)));
   // Browser types: run one after another (never side by side — they would use the same logins and data).
   // Production: Chromium only.
   const browsers = environment.needsConfirmation ? ['chromium']
@@ -569,6 +581,12 @@ function startRun(user, body, opts = {}) {
     RUN_SPEED: speed, RUN_WORKERS: String(workers), RUN_BROWSER: browser, RUN_SPEEDUPS: speedups ? 'on' : 'off', RUN_TRACE: trace ? 'on' : 'off' };
   // who this run signs in as, per role, with the organisation (shown on the run and with each failure)
   const blankedLogins = onlyTesterLogins(childEnv, body.env, testerLogins);   // .env logins of other organisations: not used
+  // employee browsers: never more than browsers, nor than the employee logins this run has (login 1, 2 … of the role, after other organisations' .env logins were blanked)
+  const envPrefix = body.env === 'production' ? 'PRODUCTION' : String(body.env).toUpperCase();
+  const employeeLogins = [1, 2, 3, 4, 5, 6].filter((n) => childEnv[n === 1 ? `${envPrefix}_EMPLOYEE_USER` : `${envPrefix}_EMPLOYEE_${n}_USER`]).length;
+  employeeWorkers = Math.max(1, Math.min(employeeWorkers, workers, employeeLogins || 1));
+  childEnv.RUN_SHARE_ADMIN = shareAdmin ? 'on' : '';
+  childEnv.RUN_EMPLOYEE_WORKERS = String(employeeWorkers);
   const runLogins = runLoginsOf(user, body.env, childEnv);
   childEnv.TESTLAB_LOGINS = JSON.stringify(runLogins);       // usernames and organisations only: the report keeps them
   // the test data of the tester who starts the run ({data:…} in written cases) — their own file only, never another
@@ -611,7 +629,7 @@ function startRun(user, body, opts = {}) {
   const args = discovery
     ? ['test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
     : ['test', '--grep', selected.map((c) => c.id).join('|')];
-  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers, speedups, trace,
+  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers, speedups, trace, shareAdmin, employeeWorkers,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org,
     computer: runner ? runner.name : 'the Test Lab computer', runnerId: runner ? runner.id : null };
   run.addLog = (chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
@@ -673,11 +691,11 @@ function startRun(user, body, opts = {}) {
   runs.set(runId, run);
   notifyRuns();
   run.log.push(`Signs in as: ${run.logins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
-  run.log.push(`Speed: ${SPEED_NAMES[speed]}${['watch', 'fast', 'background'].includes(askedSpeed) && !environment.needsConfirmation ? ' (chosen by a Test Lab Admin)' : ' (automatic)'} · ${workers} browser(s) · speed-ups ${speedups ? 'on' : 'OFF (the old way, to compare)'} · traces ${trace || !speedups ? 'on' : 'off'}`);
+  run.log.push(`Speed: ${SPEED_NAMES[speed]}${['watch', 'fast', 'background'].includes(askedSpeed) && !environment.needsConfirmation ? ' (chosen by a Test Lab Admin)' : ' (automatic)'} · ${workers} browser(s)${workers > 1 ? `${shareAdmin ? ' sharing the Admin login' : ''} · employee cases on ${employeeWorkers} browser(s)` : ''} · speed-ups ${speedups ? 'on' : 'OFF (the old way, to compare)'} · traces ${trace || !speedups ? 'on' : 'off'}`);
   if (Object.keys(extra).length) run.log.push(`Additional logins: ${Object.entries(extra).map(([k, v]) => `${k} = ${v}`).join(' · ')}`);
   if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
-  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, speedups: speedups ? 'on' : 'off', trace: trace ? 'on' : undefined, browserType: browser, browsers: workers, computer: run.computer, yes: yes.join(', ') || undefined, logins: run.logins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
-  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs, computer: run.computer, onTesterComputer: !!runner, speed, speedups };
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, speedups: speedups ? 'on' : 'off', trace: trace ? 'on' : undefined, browserType: browser, browsers: workers, shareAdmin: shareAdmin || undefined, employeeBrowsers: employeeWorkers > 1 ? employeeWorkers : undefined, computer: run.computer, yes: yes.join(', ') || undefined, logins: run.logins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
+  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs, computer: run.computer, onTesterComputer: !!runner, speed, speedups, shareAdmin, employeeWorkers };
 }
 
 // ---------- browser types (server/browsers.js: also used by Test Lab Runner on a tester's computer) ----------
@@ -721,7 +739,7 @@ route('POST', '/api/stop', 'runs.start', ({ res, body, user }) => {
 
 /** Counts finished cases from the Playwright list output ("ok 3 …", "x 4 …", "- 5 …"). */
 function progressOf(run) {
-  const done = run.log.filter((l) => /^\s*(ok|x|✓|✘|-)\s+\d+\s/.test(l));
+  const done = run.log.filter((l) => /^\s*(ok|x|✓|✘|-)\s+\d+\s/.test(l) && !/\[start\]/.test(l));   // not the lanes' start marker
   return { done: done.length, passed: done.filter((l) => /^\s*(ok|✓)/.test(l)).length, failed: done.filter((l) => /^\s*(x|✘)/.test(l)).length, total: run.selected.length,
     current: run.status === 'running' ? run.selected[done.length] || null : null };
 }

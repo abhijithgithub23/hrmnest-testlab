@@ -2,6 +2,8 @@
 // Playwright settings for HRMNest.
 // Runs in a VISIBLE Chromium window (headed) so the tester can watch.
 // ------------------------------------------------------------------
+const fs = require('fs');
+const path = require('path');
 const { defineConfig } = require('@playwright/test');
 const { env, envKey } = require('./config/environments');
 
@@ -19,19 +21,20 @@ process.env.TESTLAB_OWN_RUN_DIR = givenRunDir ? '' : runDir;   // "this folder w
 //   RUN_SPEED   watch      = visible, 0.4 s pause between actions (default — the tester can follow)
 //               fast       = visible, no pauses
 //               background = no window, no pauses (overnight runs)
-//   RUN_WORKERS 1–6 browsers at the same time (default 1).
-// With more than one browser, tests are split in two groups:
-//   • "parallel"       — safe to run side by side, on up to RUN_WORKERS browsers
-//   • "one-at-a-time"  — tests that would clash if two ran together (the same employee checking in / applying
-//                        leave, the branch clock moved for midnight, organisation-wide settings, sign-in/out,
-//                        long business flows). They run on ONE browser, next to the parallel group.
+//   RUN_WORKERS 1–16 browsers at the same time (default 1; never more than the computer's processor cores).
+// With more than one browser, tests run in lanes by what they touch (config/lanes.js, see laneProjects below).
+// With the speed-ups off, the old split: "parallel" and "one-at-a-time" by file-name words (config/parallel.js).
 // Speed plan (user's decisions, 2-Dec-2026): "fast" is the default; "watch" only on request or for Smoke. Test Lab
 // sends the speed it chose (Runs page: Automatic = Smoke watch, big runs background, the rest fast). A run from a
 // terminal or VS Code without RUN_SPEED: watch for Smoke (--grep @smoke), fast otherwise.
 const grepAt = process.argv.findIndex((a) => a === '--grep' || a === '-g');
 const smokeOnly = grepAt >= 0 && /@smoke\b/.test(process.argv[grepAt + 1] || '');
 const SPEED = ['watch', 'fast', 'background'].includes(process.env.RUN_SPEED) ? process.env.RUN_SPEED : (smokeOnly ? 'watch' : 'fast');
-const WORKERS = Math.min(6, Math.max(1, Number(process.env.RUN_WORKERS) || 1));
+// Phase 2: up to 16 browsers, never more than this computer has processor cores (Test Lab Runner: the tester's own)
+const MAX_WORKERS = Math.max(1, Math.min(16, require('os').cpus().length || 1));
+const WORKERS = Math.min(MAX_WORKERS, Math.max(1, Number(process.env.RUN_WORKERS) || 1));
+// browsers for the Run-as employee's cases at the same time: one per employee login (Runs page, Test Lab Admin; 1 by default)
+const EMPLOYEE_WORKERS = Math.min(WORKERS, Math.max(1, Number(process.env.RUN_EMPLOYEE_WORKERS) || 1));
 // Speed-ups of Phase 1 (utils/settle.js, envHealth.js, signIn): on unless RUN_SPEEDUPS=off — a run the old way, to
 // compare before and after (Runs page › Speed-ups, Test Lab Admin). Traces: off by default (they slow every test and
 // can hold a typed password); on for "Try to reproduce" (RUN_TRACE=on) and in a run the old way.
@@ -40,7 +43,19 @@ const TRACE = String(process.env.RUN_TRACE || '').toLowerCase() === 'on' || !SPE
 process.env.RUN_SPEED = SPEED;                       // what this run uses, for the run summary (reporters/summary-reporter.js)
 process.env.RUN_SPEEDUPS = SPEEDUPS ? 'on' : 'off';
 process.env.RUN_TRACE = TRACE ? 'on' : 'off';
-const { ONE_AT_A_TIME } = require('./config/parallel');   // the list is shared with Test Lab's time estimate
+const { ONE_AT_A_TIME } = require('./config/parallel');   // the old split (file-name words): with the speed-ups off
+
+// ---------- Lanes (speed plan, Phase 2, 2-Dec-2026): config/lanes.js ----------
+// With several browsers, each test runs in the lane of what it touches:
+//   parallel / parallel-chain  shares all browsers (a "chain" file keeps its tests in order)
+//   employee                   the Run-as employee's own data: EMPLOYEE_WORKERS browsers, one per employee login
+//   one-at-a-time              slow tests (long server waits), files not audited yet, written cases, titles without an ID
+//   alone                      changes what everyone sees: at the very END, when every other lane has finished
+// "alone" needs the run's case list (Test Lab's --grep of IDs): Playwright runs a run-last ("teardown") project in
+// full, so its own filter is the chosen cases only. Without a case list (a terminal or VS Code run) those tests
+// run one at a time beside the others, as before. The main process works the lanes out once; its browsers (worker
+// processes) read the same result from RUN_LANES, so every process sees the same projects.
+const laneProjects = () => require('./config/lanes').playwrightProjects({ runDir, employeeWorkers: EMPLOYEE_WORKERS });
 
 // ---------- Browser type (Runs page; Test Lab runs each chosen type one after another) ----------
 //   RUN_BROWSER chromium = Playwright's own Chromium (default) · chrome = installed Google Chrome
@@ -61,14 +76,16 @@ module.exports = defineConfig({
   timeout: 300_000,                       // one test may take up to 5 min (HRMNest's first page load can be very slow)
   expect: { timeout: 15_000 },
   fullyParallel: false,                   // tests inside one file always run in order (their data chain)
-  workers: WORKERS,                       // 1 = one test at a time; 2–6 = several browsers (Admin choice)
+  workers: WORKERS,                       // 1 = one test at a time; more = several browsers (Admin choice)
   retries: 0,                             // failures are investigated, never hidden by a retry
-  projects: WORKERS > 1
-    ? [
-      { name: 'parallel', testIgnore: ONE_AT_A_TIME },
-      { name: 'one-at-a-time', testMatch: ONE_AT_A_TIME, workers: 1 },
-    ]
-    : [{ name: 'all' }],
+  projects: WORKERS <= 1
+    ? [{ name: 'all' }]
+    : SPEEDUPS
+      ? laneProjects()                    // Phase 2: lanes (config/lanes.js)
+      : [                                 // speed-ups off: the old split, for a before / after comparison
+        { name: 'parallel', testIgnore: ONE_AT_A_TIME },
+        { name: 'one-at-a-time', testMatch: ONE_AT_A_TIME, workers: 1 },
+      ],
 
   // Production safety: only tests tagged @prod-safe (read-only) can ever run there.
   grep: env.isProduction ? /@prod-safe/ : undefined,

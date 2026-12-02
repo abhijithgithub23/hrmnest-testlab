@@ -129,6 +129,8 @@ async function runnerChecks({ call, base, dir, reportsDir }) {
       const expectedSpeed = resolveSpeed({ asked: 'auto', production: false, phases: [...new Set(chosen.map((c) => c.phase))], cases: chosen.length, speedups: true });
       assert.equal(seen.settings?.RUN_SPEED, expectedSpeed, 'the automatic speed');
       assert.equal(seen.settings?.RUN_SPEEDUPS, 'on'); assert.equal(seen.settings?.RUN_TRACE, 'off');
+      // Phase 2: the Admin login is shared only when an Admin switched it on; employee cases on one browser by default
+      assert.equal(seen.settings?.RUN_SHARE_ADMIN || '', ''); assert.equal(seen.settings?.RUN_EMPLOYEE_WORKERS, '1');
       // the run-data call went: computer → sealed → shared Test Lab, which knew the run by its key: saved (200), or
       // refused only because the validation tester's logins have no organisation — never "Not a run that is going now"
       assert.ok(seen.forward?.status === 200 || (seen.forward?.status === 400 && /organisation/.test(seen.forward.error)), JSON.stringify(seen.forward));
@@ -1928,6 +1930,95 @@ async function ruleChecks() {
       assert.match(down.summary.tests[0].failureType, /^Environment issue: Not run – environment down: HRMNest did not answer before the run started/);
       const mid = run('midrun.check.js', { SELFCHECK_CLOSED_PORT: String(closed) });
       assert.deepEqual([mid.summary.totals.failed, mid.summary.totals.skipped], [3, 3], mid.out.slice(-400));
+    });
+    // ---------- speed plan, Phase 2 (2-Dec-2026): lanes, shared Admin login, employee browsers ----------
+    await check('Lanes: every spec file has a lane (config/lanes.json: parallel / employee / slow / alone); a per-test lane names a test of that file; in a file whose tests build on each other only "alone" (it then runs alone in its place)', () => {
+      const L = require('../config/lanes');
+      const missing = L.specFiles().filter((f) => !/^(manual|discovery)\//.test(f) && !L.MAP[f]);
+      assert.deepEqual(missing, [], 'spec files without a lane (they would run one at a time)');
+      for (const [f, v] of Object.entries(L.MAP)) {
+        assert.ok(fs.existsSync(path.join(ROOT, 'tests', f)), `${f} is in lanes.json but not in tests/`);
+        assert.ok(L.LANES.includes(v.lane), `${f}: unknown lane "${v.lane}"`);
+        const ids = new Set(L.idsIn(f));
+        for (const [id, lane] of Object.entries(v.tests || {})) {
+          assert.ok(L.LANES.includes(lane), `${f}: ${id} has unknown lane "${lane}"`);
+          assert.ok(ids.has(id), `${f}: ${id} is not a test of this file`);
+        }
+        if (v.chain) assert.deepEqual(Object.entries(v.tests || {}).filter(([, l]) => l !== 'alone'), [], `${f}: its tests build on each other, so only "alone" cases (run in their place) may differ`);
+        if (v.holdsEmployee !== undefined) assert.equal(typeof v.holdsEmployee, 'boolean', `${f}: holdsEmployee`);
+      }
+    });
+    await check('Lanes in Playwright (4 browsers): each chosen case runs in its lane; "alone" cases only the chosen ones, after every other lane; without a case list no "alone" stage; speed-ups off = the old split', () => {
+      const L = require('../config/lanes');
+      const ix = L.laneIndex();
+      const [team, teamIds] = Object.entries(ix.teams)[0] || ['', []];
+      const pick = (g, n = 1) => (g === 'team' ? teamIds : ix[g]).slice(0, n);
+      const chosen = [...pick('parallel'), ...pick('parallelChain'), ...pick('employee'), ...pick('slow'), ...pick('alone'), ...pick('team')];
+      const notChosenAlone = ix.alone[1];
+      const list = (extra, grep) => {
+        const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '--list', ...(grep ? ['--grep', grep] : ['tests/e2e/03-org-holiday.spec.js'])],
+          { cwd: ROOT, encoding: 'utf8', timeout: 180_000, env: { ...process.env, RUN_DIR: path.join(dir, 'lanes-list'), RUN_WORKERS: '4', RUN_LANES: '', RUN_SPEEDUPS: '', ...extra } });
+        const out = `${r.stdout || ''}${r.stderr || ''}`;
+        assert.equal(r.status, 0, out.split('\n').filter((l) => /Error/.test(l)).slice(0, 3).join(' | '));
+        const where = {};
+        for (const m of out.matchAll(/^\s+\[([\w-]+)\] › .* › ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+) /gm)) where[m[2]] = m[1];
+        return { out, where };
+      };
+      const { out, where } = list({}, chosen.join('|'));
+      const expect = { parallel: 'parallel', parallelChain: 'parallel-chain', employee: 'employee', slow: 'one-at-a-time', alone: 'alone', team: `team-${team}` };
+      for (const [g, project] of Object.entries(expect)) for (const id of pick(g)) assert.equal(where[id], project, `${id} (${g}) ran in ${where[id]}`);
+      if (pick('alone').length) assert.match(out, /\[start\] › _stages\/start\.setup\.js/, 'the "alone" lane needs the start marker');
+      if (notChosenAlone) assert.equal(where[notChosenAlone], undefined, `${notChosenAlone} ("alone", not chosen) would run`);
+      const old = list({ RUN_SPEEDUPS: 'off' }, chosen.join('|'));
+      assert.ok(!/\[start\]|\[employee\]|\[alone\]/.test(old.out), 'speed-ups off must use the old split');
+      const noList = list({}, '');
+      assert.ok(!/\[start\]|\[alone\]/.test(noList.out), 'a run without a case list must not have an "alone" stage');
+    });
+    await check('Lanes for real (4 browsers, stand-in cases, never HRMNest): side by side; an alone-in-place case overlaps nothing; a team keeps its file order; employee cases never share a login at once; "alone" only after everything else and only the chosen ones', async () => {
+      const runDir = path.join(dir, 'lanes-run');
+      fs.mkdirSync(runDir, { recursive: true });
+      const log = path.join(runDir, 'log.txt');
+      const port = await freePort();
+      const ids = ['P-001', 'P-002', 'P-003', 'P-004', 'P-005', 'P-006', 'C-001', 'C-002', 'C-003', 'E-001', 'E-002', 'E-003', 'E-004', 'T-001', 'T-002', 'T-003', 'A-001', 'A-002'];
+      const r = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js'), 'test', '-c', path.join(ROOT, 'scripts', 'speed-check', 'lanes.config.js'), '--grep', ids.join('|')],
+        { cwd: ROOT, encoding: 'utf8', timeout: 240_000, env: { ...process.env, RUN_DIR: runDir, RUN_WORKERS: '4', RUN_EMPLOYEE_WORKERS: '2', RUN_SPEEDUPS: '', RUN_SHARE_ADMIN: '', LANES_LOG: log, SELFCHECK_PORT: String(port),
+          US13_EMPLOYEE_USER: 'e1', US13_EMPLOYEE_PASSWORD: 'made-up-pw', US13_EMPLOYEE_2_USER: 'e2', US13_EMPLOYEE_2_PASSWORD: 'made-up-pw' } });
+      assert.equal(r.status, 0, `${r.stdout || ''}${r.stderr || ''}`.split('\n').filter((l) => /✘|Error|failed/.test(l)).slice(0, 4).join(' | '));
+      const iv = {};
+      for (const [kind, id, t, emp] of fs.readFileSync(log, 'utf8').trim().split('\n').map((l) => l.split(' '))) { iv[id] = iv[id] || { emp }; iv[id][kind] = Number(t); }
+      assert.deepEqual(Object.keys(iv).sort(), [...ids].sort(), 'cases that ran');
+      const overlap = (a, b) => a.start < b.end && b.start < a.end;
+      const others = (x) => Object.entries(iv).filter(([id]) => id !== x);
+      for (const [id, v] of others('C-002')) assert.ok(!overlap(iv['C-002'], v), `C-002 (alone in its place) overlapped ${id}`);
+      assert.ok(iv['T-001'].end <= iv['T-002'].start && iv['T-002'].end <= iv['T-003'].start, 'the team lost its file order');
+      for (const a of ['A-001', 'A-002']) for (const [id, v] of others(a).filter(([x]) => !x.startsWith('A-'))) assert.ok(iv[a].start >= v.end, `${a} started before ${id} ended`);
+      const emp = Object.entries(iv).filter(([id]) => id.startsWith('E-'));
+      for (const [a, x] of emp) for (const [b, y] of emp) if (a < b && overlap(x, y)) assert.notEqual(x.emp, y.emp, `${a} and ${b} used employee login ${x.emp} at the same time`);
+      const par = Object.entries(iv).filter(([id]) => id.startsWith('P-')).map(([, v]) => v);
+      assert.ok(par.some((a, i) => par.some((b, j) => i !== j && overlap(a, b))), 'the parallel cases never ran side by side');
+    });
+    await check('Logins: with the Admin login shared every browser uses login 1 and never waits; employee logins only as many as employee browsers; login 2\'s name, ID and branch are its own', () => {
+      const runDir = path.join(dir, 'pool-run');
+      const script = `
+        const assert = require('assert'); const fs = require('fs'); const path = require('path');
+        const { loginIndex, releaseLogins } = require(${JSON.stringify(path.join(ROOT, 'utils', 'loginPool.js'))});
+        assert.equal(loginIndex('US13', 'ADMIN'), 0); assert.equal(loginIndex('US13', 'QAADMIN'), 0);
+        assert.ok(!fs.existsSync(path.join(process.env.RUN_DIR, '.logins', 'ADMIN-1.lock')), 'a shared Admin login was locked');
+        const e = loginIndex('US13', 'EMPLOYEE'); assert.ok(e === 0 || e === 1, 'employee login ' + (e + 1) + ' of 2 allowed');
+        releaseLogins();
+        const p = require(${JSON.stringify(path.join(ROOT, 'utils', 'employeePool.js'))});
+        require(${JSON.stringify(path.join(ROOT, 'utils', 'runState.js'))}).saveState('employee-facts', { 2: { ID: 'E-0002', BRANCH: 'Read branch', readAt: 'x' } });
+        assert.equal(p.factOf(2, 'NAME'), 'Bala Two'); assert.equal(p.factOf(2, 'ID'), 'E-0002'); assert.equal(p.factOf(2, 'BRANCH'), 'QA Branch Two');
+        assert.equal(p.factOf(3, 'ID'), '');
+        console.log('ok');`;
+      const fake = { ENV: 'us13', RUN_DIR: runDir, RUN_WORKERS: '4', RUN_SHARE_ADMIN: 'on', RUN_EMPLOYEE_WORKERS: '2', TEST_PARALLEL_INDEX: '3',
+        TESTLAB_EMPLOYEE_POOL: JSON.stringify([{ index: 1, username: 'e1', name: 'Asha One' }, { index: 2, username: 'e2', name: 'Bala Two' }, { index: 3, username: 'e3', name: 'Chitra Three' }]),
+        TESTLAB_TEST_DATA: JSON.stringify({ 'employee 2 branch': 'QA Branch Two' }) };
+      for (const [k, n] of [['ADMIN', 1], ['ADMIN', 2], ['EMPLOYEE', 1], ['EMPLOYEE', 2], ['EMPLOYEE', 3]]) {
+        const key = n === 1 ? `US13_${k}_` : `US13_${k}_${n}_`; fake[`${key}USER`] = `${k.toLowerCase()}${n}`; fake[`${key}PASSWORD`] = 'made-up-pw';
+      }
+      const r = require('child_process').spawnSync(process.execPath, ['-e', script], { encoding: 'utf8', env: { PATH: process.env.PATH, ...fake } });
+      assert.equal(r.status, 0, `${r.stdout}${r.stderr}`.split('\n').filter(Boolean).slice(-3).join(' | '));
     });
     await check('ADO sync never runs by itself on a database copy, unless a check asks for it', () => {
       const { syncIntervalSeconds } = require('../server/adoSync');
