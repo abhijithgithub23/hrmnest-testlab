@@ -237,11 +237,11 @@ TL.views.runs = async (root) => {
   const extraDefs = () => TL.extraLoginDefs || [];
   const roleRe = (role) => new RegExp(/reporting\s*manager/i.test(role) ? 'reporting\\s*manager|supervisor' : role.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
   // the saved login a run takes by itself when none is picked: same organisation as the Run-as Admin, HRMNest role matches
-  const autoLogin = (d) => { const org = orgOf($('#asAdmin')?.value); return mine.find((a) => (a.tenant || '') === org && roleRe(d.role).test(a.hrm_role || '')); };
+  const autoLogin = (d) => { if (d.pickOnly) return null; const org = orgOf($('#asAdmin')?.value); return mine.find((a) => (a.tenant || '') === org && roleRe(d.role).test(a.hrm_role || '')); };
   function extraLoginsHtml(saved) {
     if (!extraDefs().length) return '';
     return `<details id="extraLogins" class="step-help" style="grid-column:1/-1"><summary><b>➕ Additional logins</b> <small class="muted">(optional — for cases that sign in as a third person)</small> <small id="extraNeed"></small></summary>
-      <div class="grid-2" style="margin-top:8px">${extraDefs().map((d) => `<label>${esc(d.name)} <small class="muted">· HRMNest role ${esc(d.role)}</small>
+      <div class="grid-2" style="margin-top:8px">${extraDefs().map((d) => `<label>${esc(d.name)} <small class="muted">· ${d.pickOnly ? esc(d.role) : `HRMNest role ${esc(d.role)}`}</small>
         <select data-extra="${esc(d.name)}"><option value="">— the saved login with this role (if any) —</option>${loginOptions(mine, saved.extraLogins?.[d.name], [])}</select></label>`).join('')}</div>
       <p class="muted" style="margin:6px 0 0;font-size:12.5px">Example: an approval chain — the Employee applies, the <b>Supervisor</b> approves, then the Admin. Pick your saved login of that person (same organisation as the Run-as logins). Left empty, Test Lab takes your saved login whose HRMNest role matches. Test Lab never creates these people.</p></details>`;
   }

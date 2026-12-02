@@ -319,6 +319,46 @@ test.describe('Screen map (discovery, read only)', () => {
       }
     });
 
+    // EXPLORE (2-Dec-2026, the controls 35 by-hand cases still need: calendar week arrows, timesheet hour boxes, report
+    // views, project members, policy rows, role permissions): on these screens every SAFE control is clicked one at a
+    // time — buttons, tabs, lists, arrow / calendar icons — and what appears is recorded; forms are closed unsaved and
+    // the screen is reloaded before the next click. Never: save / delete / approve / generate / … (NEVER), row icons.
+    const EXPLORE = ['/app/shifts/calendar', '/app/shifts/history', '/app/shifts/allocation', '/app/timesheets/timesheets', '/app/timesheets/projects',
+      '/app/reports/attendancereport', '/app/reports/leavereport', '/app/organization/attendancepolicy', '/app/organization/rolesandpermissions',
+      '/app/organization/weekendpolicy', ...(MAP.sidebarExtra || []).filter((u) => /calendar|availability/i.test(u))];
+    const ARROW = /chevron|arrow|calendar|caret/;
+    if (!ONLY2 || ONLY2.includes('explore')) for (const url of EXPLORE) {
+      await test.step(`Explore ${url}`, async () => {
+        const ex = { url: `${url} (explored)`, notes: [], views: [] }; MAP.screens.push(ex);
+        try {
+          current = `explore ${url}`;
+          await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, 2500);
+          const base = await controls(page);
+          const targets = [];
+          for (const c of base.controls || []) {
+            if (c.disabled) continue;
+            if (['button', 'tab', 'combobox'].includes(c.role) && c.name && !NEVER.test(c.name) && !/collapse sidebar|dashboard/i.test(c.name)) targets.push({ kind: c.role, name: c.name });
+            else if ((c.role === 'clickable icon' || (c.role === 'button' && !c.name)) && ARROW.test(c.icon || '')) targets.push({ kind: 'icon', name: c.icon, near: c.near || '' });
+          }
+          for (const t of targets.slice(0, 18)) {
+            await page.goto(url, { waitUntil: 'domcontentloaded' }); await settle(page, 2000);
+            let el;
+            if (t.kind === 'icon') el = page.locator(`svg.${t.name}`).filter({ visible: true }).first();
+            else el = page.getByRole(t.kind, { name: t.name, exact: true }).first();
+            if (!(await el.isVisible().catch(() => false))) { ex.notes.push(`${t.kind} "${t.name}" not visible on reload`); continue; }
+            current = `explore ${url} › ${t.kind} ${t.name}`;
+            await el.click().catch((e) => ex.notes.push(`click ${t.name}: ${String(e.message).split('\n')[0]}`));
+            await settle(page, 1500);
+            const opts = t.kind === 'combobox' ? await page.locator('[role="option"], [cmdk-item]').filter({ visible: true }).allInnerTexts().catch(() => []) : [];
+            ex.views.push({ view: `after ${t.kind} "${t.name}"${t.near ? ` (near "${t.near}")` : ''} → ${new URL(page.url()).pathname}`, ...(await controls(page)),
+              options: opts.length ? { list: opts.map((o) => o.replace(/\s+/g, ' ').trim()).slice(0, 40) } : {} });
+            await page.keyboard.press('Escape').catch(() => {});
+            await closeForm(page, url);
+          }
+        } catch (e) { ex.notes.push(`error: ${String(e.message).split('\n')[0]}`); }
+      });
+    }
+
     // profile menu and its Language sub-menu (read only — no language is chosen)
     await test.step('Profile menu and Language', async () => {
       current = 'profile menu';
@@ -402,10 +442,11 @@ function toMarkdown(m) {
     if (s.main) L.push(`Headings: ${s.main.headings.join(' · ')}`, ...tables(s.main), ...list(s.main));
     for (const t of s.tabs || []) L.push('', `### Tab "${t.tab}"`, `Headings: ${t.headings.join(' · ')}`, ...tables(t), ...list(t));
     for (const f of s.forms || []) L.push('', `### Form behind "${f.opener}"${f.where ? ` (${f.where})` : ''}${f.dialogTitle ? ` — "${f.dialogTitle}"` : ''}${f.landedOn !== s.url ? ` → ${f.landedOn}` : ''}`, ...tables(f), ...list(f));
-    for (const v of (s.views || []).filter((x) => x.controls)) L.push('', `### ${v.view}`, `Headings: ${(v.headings || []).join(' · ')}`, ...tables(v), ...list(v));
     if (s.datePicker) L.push('', `### Date picker: "${s.datePicker.text}"`, `- buttons: ${s.datePicker.buttons.map((b) => b.name || b.icon).join(' | ')}${s.datePicker.selects ? ` · ${s.datePicker.selects} list(s)` : ''}`);
     if (s.editForm) L.push('', `### Edit form of row "${s.editForm.row}"${s.editForm.dialogTitle ? ` — "${s.editForm.dialogTitle}"` : ''}`, ...tables(s.editForm), ...list(s.editForm));
-    for (const v of s.views || []) L.push('', `### ${v.view}`, ...list(v), ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${o.join(' | ') || '(no options)'}`));
+    // views: screen views, explored clicks, Leave Builder tabs — headings and tables too when read
+    for (const v of s.views || []) L.push('', `### ${v.view}`, ...(v.headings && v.headings.length ? [`Headings: ${v.headings.join(' · ')}`] : []), ...tables(v), ...list(v),
+      ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${(Array.isArray(o) ? o : [String(o)]).join(' | ') || '(no options)'}`));
     if (s.headerButtons) L.push(`Header buttons: ${JSON.stringify(s.headerButtons.map((b) => b.name || b.icon || (b.img ? 'img' : '?')))}`, `Menu: ${JSON.stringify(s.menu || [])}`, `Language menu: ${JSON.stringify(s.languageMenu || [])}`, `Language items: ${JSON.stringify(s.languageItems || [])}`);
     L.push('');
   }

@@ -280,7 +280,7 @@ const activeOn = (env) => [...runs.values()].find((r) => r.env === env && !r.clo
 // give it to the user"): test-data names of kind "login" beyond the Run-as Admin / Employee, e.g. Supervisor ----------
 const CATALOG = require('../../config/testDataCatalog').CATALOG;
 const EXTRA_LOGINS = Object.entries(CATALOG).filter(([, r]) => r.kind === 'login' && r.role && !/^(Admin|Employee)$/.test(r.role))
-  .map(([name, r]) => ({ name, role: r.role }));
+  .map(([name, r]) => ({ name, role: r.role, pickOnly: !!r.pickOnly }));
 function extraLoginsOf(steps) {
   const { dataKeys } = require('../../utils/caseSteps');
   const want = new Set(dataKeys(steps).map((k) => k.toLowerCase()));

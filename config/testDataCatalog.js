@@ -82,6 +82,11 @@ const CATALOG = {
   // is Reporting Manager / Supervisor, or the name written as "Supervisor" in the tester's test data. Never created.
   // The applicant is the Run-as Employee; their Supervisor in HRMNest must be that person (Supervisor = Reporting Manager, N1).
   'Supervisor': { kind: 'login', role: 'Reporting Manager' },
+  // more people the tester adds once (Runs › Run as › Additional logins), never created by a case (2-Dec-2026).
+  // pickOnly: not found by its role — only the login the tester picks.
+  'Second organisation Admin': { kind: 'login', role: 'Admin of ANOTHER organisation on the same server', pickOnly: true },
+  'Second employee': { kind: 'login', role: 'Employee (a second one, same organisation, not reporting to the Supervisor)', pickOnly: true },
+  'No-hours employee': { kind: 'login', role: 'Employee with no own Working hour (same organisation)', pickOnly: true },
   'Fixed employee ID': { kind: 'field', of: 'Fixed employee', read: 'employeeId' },
   'Hours-policy employee first name': { kind: 'field', of: 'Hours-policy employee', read: 'firstName' },
   'Hours-policy employee day hours': { kind: 'field', of: 'UK day working hours', read: 'hoursDecimal' },
