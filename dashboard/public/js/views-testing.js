@@ -9,10 +9,10 @@ const SUITE_TEXT = {
   Regression: 'Full coverage — includes cases added automatically from bug retests.',
 };
 
-/** Actual result of the latest execution: what happened; a pass without notes is "As expected". */
+/** Actual result of the latest execution: what happened; a pass without notes matched the expected result. */
 function actualCell(r) {
   if (r.actual) return esc(r.actual);
-  if (r.status === 'Pass') return '<span class="muted">As expected</span>';
+  if (r.status === 'Pass') return '<span class="muted">Same as the expected result</span>';
   return '<span class="muted">—</span>';
 }
 
@@ -145,7 +145,7 @@ async function caseTable(root, { suite, title, intro }) {
 
 TL.views.suite = async (root, kind) => {
   const suite = TL.suites.find((s) => s.kind === kind);
-  if (!suite) throw new Error('Unknown suite.');
+  if (!suite) throw new Error('This testing type does not exist. Pick Smoke, Sanity, Regression or E2E in the menu.');
   await caseTable(root, { suite, title: `${suite.name} ${kind === 'Regression' ? 'Suite' : 'Testing'}`, intro: SUITE_TEXT[kind] || '' });
 };
 
@@ -175,14 +175,14 @@ async function openCase(caseId, onChange, suite = null) {
           <p class="row"><button class="btn btn-sm ${c.autoRun.suggestion.ready ? 'btn-primary' : ''}" id="dUseSuggestion">Use these steps</button><small class="muted">The present steps stay in the case's history.</small></p></details>` : ''}</section>
       <section><h3>Suites</h3>${c.suites.map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag brand">${esc(s.name)}</span><small class="muted">${esc(s.reason_added)} · ${fmtDate(s.added_at)}</small></div>`).join('')}
         ${String(c.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => TL.suites.find((s) => s.id === id)).filter(Boolean).map((s) => `<div class="row" style="margin-bottom:4px"><span class="tag">${esc(s.name)}</span><small class="muted">Testing type chosen by the author — added here when the case is approved</small></div>`).join('')}
-        ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any suite.</p>' : ''}</section>
+        ${!c.suites.length && !c.requested_suites ? '<p class="muted">Not in any testing type yet.</p>' : ''}</section>
       <section><h3>Related bugs</h3>${c.bugs.map((b) => `<div class="row"><a href="#/retest" class="cid" data-bug="${b.id}">${esc(b.ado_id || 'L' + b.id)}</a><span>${esc(b.title)}</span><span class="tag">${esc(b.ado_state)}</span></div>`).join('') || '<p class="muted">None linked.</p>'}</section>
       <section><h3>Execution history (${c.executions.length})</h3><div class="history">${c.executions.map((e) => `
         <div class="h"><div class="row">${badge(e.status === 'Skipped' ? 'Not Run' : e.status)}<b>${esc(e.environment || '')} ${esc(e.build_number || '')}</b><span class="muted">${esc(e.suite || '')}</span><span class="spacer"></span><small class="muted">${fmtDate(e.created_at)}</small></div>
           <small class="muted">${esc(e.tester_label || '')}${e.source === 'automation' ? ' · automated' : e.source === 'import' ? ' · imported history' : ''}</small>
           ${e.actual_result ? `<div class="pre">${esc(e.actual_result)}</div>` : ''}${e.remarks ? `<small class="muted pre">${esc(e.remarks)}</small>` : ''}
           ${evidenceHtml(e.attachments)}
-          ${(e.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">Never executed.</p>'}</div></section>
+          ${(e.attachments || []).filter((a) => !isEvidenceFile(a.original_name)).map((a) => `<a href="/api/attachments/${a.id}" target="_blank">📎 ${esc(a.original_name)}</a>`).join(' ')}</div>`).join('') || '<p class="muted">No result recorded yet.</p>'}</div></section>
       ${c.versions.length ? `<section><h3>Edit history</h3>${c.versions.map((v) => `<small class="muted">Edited by ${esc(v.changed_by || '?')} · ${fmtDate(v.changed_at)}</small>`).join('<br>')}</section>` : ''}
       <section><h3>State history</h3>${(c.stateHistory || []).map((h) => `<small class="muted">${esc(CASE_STATE_LABELS[h.from_state] || h.from_state || 'New')} → <b>${esc(CASE_STATE_LABELS[h.to_state] || h.to_state)}</b> · ${esc(h.changed_by_name)} · ${fmtDate(h.created_at)}${h.note ? ` — ${esc(h.note)}` : ''}</small>`).join('<br>') || '<p class="muted">No state changes yet.</p>'}
         <p><a href="#/approvals?state=${esc(c.state || 'active')}">Change the state on the Approvals screen</a></p></section>
@@ -289,11 +289,11 @@ function openCaseForm(c, suite, onSaved) {
       <label>Module<input name="module" value="${v('module')}"></label>
       <label>Feature<input name="feature" value="${v('feature')}"></label>
     </div>
-    <label>Test scenario<input name="scenario" value="${v('scenario')}" required></label>
-    <label>Preconditions<textarea name="preconditions">${v('preconditions')}</textarea></label>
-    <label>Test steps<textarea name="steps" style="min-height:110px">${v('steps')}</textarea></label>
-    <label>Expected result<textarea name="expected">${v('expected')}</textarea></label>
-    <div id="stepCheck"></div>${stepFormsHelp()}
+    <label>Test scenario <small class="muted">(the title: what is tested and what should happen, in one line)</small><input name="scenario" value="${v('scenario')}" required placeholder="e.g. Apply Leave refuses a start date in the past"></label>
+    <label>Preconditions<textarea name="preconditions" placeholder="Who is signed in, on which server, and what data must exist before step 1.&#10;e.g. Signed in as Employee on US13. The employee has at least 1 day of Casual Leave.">${v('preconditions')}</textarea></label>
+    <label>Test steps<textarea name="steps" style="min-height:110px" placeholder="One action per numbered line, with the on-screen text in double quotes.&#10;1. Open Leave → Apply Leave&#10;2. Choose &quot;Casual Leave&quot; in the &quot;Leave Type&quot; field">${v('steps')}</textarea></label>
+    <label>Expected result<textarea name="expected" placeholder="What the tester sees: the message, the value or the state.&#10;e.g. The message &quot;Leave Applied Successfully&quot; shows and the leave is listed in Leave Status as &quot;Pending&quot;.">${v('expected')}</textarea></label>
+    <div id="stepCheck"></div><div id="wordingCheck"></div>${stepFormsHelp()}
     <label>Test type<input name="test_type" value="${v('test_type') || 'Positive'}" placeholder="Positive / Negative / Boundary…"></label>
     ${c ? '' : suite
     // created from a section (Smoke, Sanity …): it belongs to that section — no question asked
@@ -330,6 +330,23 @@ function openCaseForm(c, suite, onSaved) {
   };
   ['steps', 'expected'].forEach((n) => form.elements[n].addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(check, 400); }));
   check();
+  // live: is the case written so any tester can follow it? (docs/LANGUAGE-STANDARD.md; advice only, never blocks saving)
+  const wording = () => {
+    if (!window.TLLanguage || !$('#wordingCheck')) return;
+    const read = (n) => form.elements[n].value;
+    $('#wordingCheck').innerHTML = wordingHtml(TLLanguage.checkCase({ scenario: read('scenario'), preconditions: read('preconditions'), steps: read('steps'), expected: read('expected') }));
+  };
+  let wordTimer;
+  ['scenario', 'preconditions', 'steps', 'expected'].forEach((n) => form.elements[n].addEventListener('input', () => { clearTimeout(wordTimer); wordTimer = setTimeout(wording, 400); }));
+  wording();
+}
+
+/** Wording hints for a test case (language standard): what to improve so any tester can follow it. */
+function wordingHtml(found) {
+  if (!found.length) return '<div class="step-check ok">✔ <b>Wording</b>: the title, preconditions, numbered steps and expected result are clear.</div>';
+  const sorted = [...found].sort((a, b) => (a.level === b.level ? 0 : a.level === 'fix' ? -1 : 1));
+  return `<div class="step-check wording">✎ <b>Wording</b>: ${found.length} suggestion(s) so any tester can follow this case. They do not stop you saving.
+    <ul>${sorted.map((f) => `<li>${f.level === 'fix' ? '<b>Needed</b> · ' : ''}<b>${esc(TLLanguage.FIELD_LABEL[f.field] || f.field)}</b>: ${esc(f.message)}</li>`).join('')}</ul></div>`;
 }
 
 function openAddToSuite(suite, onDone) {
@@ -364,7 +381,7 @@ async function openExecute(caseId, suite, onDone) {
       ${c.preconditions ? `<div class="field"><span>Preconditions</span><span class="pre">${esc(c.preconditions)}</span></div>` : ''}
       <div class="field"><span>Steps</span><span class="pre">${esc(c.steps)}</span></div><div class="field"><span>Expected</span><span class="pre">${esc(c.expected)}</span></div></div></details>
     <div class="grid-2">
-      <div class="field" style="grid-template-columns:1fr"><span>Environment and build</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
+      <div class="field" style="grid-template-columns:1fr"><span>Server and build</span><b>${build ? esc(buildLabel(build)) : `<span style="color:var(--fail)">${esc(envName())} has no current build yet</span>`}</b></div>
       <label>Suite<select name="suite_id">${options(c.suites, 'id', (s) => s.name, (c.suites.some((s) => s.id === suite?.id) ? suite.id : null) ?? (c.suites.length === 1 ? c.suites[0].id : ''), '— none —')}</select></label>
     </div>
     <div><div class="muted" style="font-size:13px;margin-bottom:6px">Result</div><div class="choice-row" id="statusChoices">
@@ -394,7 +411,7 @@ TL.views.builds = async (root) => {
   await refreshBuilds();
   const builds = await api('/api/builds');
   root.innerHTML = `
-    <div class="page-head"><div><h1>Environments & Builds</h1><p>Every environment is tested on its <b>current (latest) build</b>. Automated runs update it automatically when they read a new build on screen; you can also set it here.</p></div></div>
+    <div class="page-head"><div><h1>Servers & Builds</h1><p>Every server is tested on its <b>current (latest) build</b>. Automated runs update it automatically when they read a new build on screen; you can also set it here.</p></div></div>
     <div class="grid-3">${TL.envs.map((e) => `
       <section class="panel env-card-big" style="${e.environment === 'PRODUCTION' ? 'border-color:#f3c9c4' : ''}">
         <div class="row"><h2>${e.environment === 'PRODUCTION' ? '🔒 ' : ''}${esc(e.name)}</h2><span class="spacer"></span>${e.environment === TL.env ? '<span class="tag brand">selected</span>' : `<button class="btn btn-sm" data-use="${e.environment}">Test here</button>`}</div>
@@ -431,4 +448,4 @@ async function openBuild(id) {
       <section><h3>Regression ready to execute</h3><p>${s.regressionCases} cases. <a href="#/suite/Regression">Open the Regression Suite</a> · <a href="#/suite/Sanity">Sanity</a> · <a href="#/runs">Automation Runs</a></p></section>
     </div>`);
 }
-
+

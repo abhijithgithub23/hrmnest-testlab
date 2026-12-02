@@ -3,7 +3,8 @@
 // never contacts HRMNest. It behaves like a run of the cases in --grep: prints list lines, writes live.json with a
 // failure and its screenshot, then summary.json, into RUN_DIR — the files Test Lab Runner sends to the shared Test Lab.
 //   FAKE_PW_MODE=wait, or a run label with "wait" in it → waits until it is stopped (SIGINT), then writes its
-//   summary like Playwright does
+//   summary like Playwright does — except on Windows, or with "hardstop" in the label: then Stop ends it at once,
+//   with no summary, as Windows does to real Playwright
 // It also writes env-seen.json: the NAMES (never the values) of the settings the run got, and whether a call to
 // Test Lab through TESTLAB_API reached the shared Test Lab.
 // ------------------------------------------------------------------
@@ -47,6 +48,9 @@ async function main() {
   if (process.env.FAKE_PW_MODE === 'wait' || /\bwait\b/i.test(process.env.PHASE || '')) {
     console.log('  waiting until stopped …');
     const keepAlive = setInterval(() => {}, 1000);      // like Playwright: the process stays until it is stopped
+    // Windows has no real signals: Stop ends Playwright at once, before its reporters write the summary. On Windows
+    // that happens by itself; a "hardstop" label does the same on other systems, so the checks cover that path too.
+    if (process.platform !== 'win32' && /\bhardstop\b/i.test(process.env.PHASE || '')) process.on('SIGINT', () => process.exit(130));
     await new Promise((resolve) => process.on('SIGINT', resolve));
     clearInterval(keepAlive);
     console.log('  stopped: writing the summary');

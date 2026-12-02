@@ -88,7 +88,7 @@ TL.views.runs = async (root) => {
       <div style="max-height:180px;overflow:auto;margin-top:6px">${waiting.slice(0, 200).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${c.problems} fix(es)</small></div>`).join('')}</div></details>` : '';
     // "Run by hand" cases of these types: never in a run — listed so they are tested by hand (1-Dec-2026)
     const byHand = TL.env === 'PRODUCTION' ? [] : (TL.byHand || []).filter((c) => c.phases.some((p) => picked().includes(p)));
-    if (byHand.length) $('#needsDetails').innerHTML += `<details class="banner" style="margin-top:10px"><summary>✍ <b>${byHand.length} test case(s)</b> in these testing types are <b>run by hand</b> (the step runner cannot do them). They are not in this run — test them in the suite with Execute.</summary>
+    if (byHand.length) $('#needsDetails').innerHTML += `<details class="banner" style="margin-top:10px"><summary>✍ <b>${byHand.length} test case(s)</b> in these testing types are <b>run by hand</b> (the step runner cannot do them). They are not in this run: test them by hand with Execute on their testing type's page (Smoke, Sanity, Regression or E2E).</summary>
       <div style="max-height:180px;overflow:auto;margin-top:6px">${byHand.slice(0, 500).map((c) => `<div class="row"><a href="javascript:void 0" class="cid" data-open="${esc(c.id)}">${esc(c.id)}</a><span>${esc(c.name)}</span><small class="muted">${esc(c.reason)}</small></div>`).join('')}</div></details>`;
     $$('#needsDetails [data-open]').forEach((a) => a.addEventListener('click', () => openCase(a.dataset.open, () => {})));
     updateHint();

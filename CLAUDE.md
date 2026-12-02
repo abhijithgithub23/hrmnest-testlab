@@ -82,6 +82,9 @@ Read first, in this order:
 9. **One run per environment at a time** (the server refuses a second one). Quote the build number
    with every finding.
 10. **Commits** end with the attribution line given in the session. Work is reviewed phase by phase.
+11. **Language** (2-Dec-2026): all text follows `docs/LANGUAGE-STANDARD.md` (glossary, plain specific messages,
+    numbered steps, separate expected / actual). `npm run language` checks it. Existing cases are never reworded
+    without the reviewer's approval (rule 4), and steps that run automatically keep the forms of `docs/step-language.md`.
 
 ## Approvals carried over from HRMNest Sanity (word for word)
 
@@ -167,6 +170,7 @@ references in `docs/reference-manual-gap-analysis.md`.
 npm run dev          # Test Lab at http://localhost:4600 (this computer only, unless shared in Settings);
                      # restarts by itself on code changes, never during a run (scripts/dashboard-watch.js)
 npm run validate     # checks on a database copy (and the fake ADO); run after every change
+npm run language     # language standard: screen/server text, plus test cases that miss it (-- --csv <file>)
 npm run list         # the automated tests Playwright sees
 npm run smoke        # Smoke from the command line (headed; logins from .env)
 npm run runner       # Test Lab Runner: a tester's computer runs their runs for the shared Test Lab

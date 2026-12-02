@@ -8,6 +8,7 @@
 // ------------------------------------------------------------------
 const fs = require('fs');
 const path = require('path');
+const { plainError } = require('../utils/plainError');
 
 function guessFailureType(errorText) {
   const e = (errorText || '').toLowerCase();
@@ -16,7 +17,7 @@ function guessFailureType(errorText) {
   if (/missing .* in \.env|test data|no such employee/.test(e)) return 'Test-data issue (to confirm)';
   if (/locator|waiting for get|strict mode violation|resolved to \d+ elements/.test(e)) return 'Automation script failure (to confirm)';
   if (/expect\(/.test(e)) return 'Application defect (to confirm)';
-  return 'Needs review';
+  return 'Not classified yet: look at the screenshot and the error to decide';
 }
 
 // ---------- readable reproduction steps for a failed test (30-Nov-2026) ----------
@@ -223,9 +224,11 @@ function failureDetails(result, error) {
   const received = pick(/^Received(?: string| value| array)?:\s*/i);
   const notFound = lines.some((l) => /element\(s\) not found/i.test(l));
   const locator = pick(/^Locator:\s*/i);
-  const actual = notFound ? `${describeLocator(locator) || 'The element'} was not found on the page`
+  // a plain sentence for the known kinds of error (timeouts, network, a value that differed …): utils/plainError.js
+  const plain = notFound ? '' : maskEmails(plainError(error, describeLocator));
+  const actual = plain || (notFound ? `${describeLocator(locator) || 'The element'} was not found on the page`
     : received ? `It was "${maskEmails(received.replace(/^"([\s\S]*)"$/, '$1'))}"`
-      : maskEmails(lines[0] || '').replace(/^Error:\s*/, '');
+      : maskEmails(lines[0] || '').replace(/^Error:\s*/, ''));
   return { expected: expected ? `${expected.charAt(0).toUpperCase()}${expected.slice(1)}` : '', actual: actual.slice(0, 500) };
 }
 

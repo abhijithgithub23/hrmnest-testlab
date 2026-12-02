@@ -8,6 +8,7 @@ You are extending **HRMNest Test Lab**, a QA application built **by a tester, fo
 
 ## 1. Who you are building for
 - **Testers, not developers.** Screens must be understandable without training. Use plain words ("Run", "Retest", "Verified"); avoid technical terms on screen.
+- **Language standard.** Every screen, message, test case, bug report and run report follows `docs/LANGUAGE-STANDARD.md`: one word for one thing (its glossary), say exactly what happened and what to do next, numbered steps, separate expected and actual results, no vague phrases ("something went wrong", "not working"). `npm run validate` fails on a vague phrase in screen or server text; `npm run language` lists the test cases that miss the standard, for the reviewer.
 - **Simple first.** Before adding a button, a screen or a setting, ask whether a tester really needs it. If a feature makes the screen busier, find a simpler way or ask the product owner (the tester who built this app).
 - **Every number must be real.** Dashboard figures, reports and run results come from stored data or real Playwright output. Never show sample, estimated or fake results.
 - **Testers must see what automation does.** Automated runs open a **visible (headed) Chromium window**. Never make headless the default for tests.

@@ -623,6 +623,12 @@ function startRun(user, body, opts = {}) {
     run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : code === null ? 'ended without a result' : 'finished with failures';
     run.finished = new Date().toISOString();
     try { importLiveResults(); } catch { /* the summary below has everything */ }
+    // no summary from Playwright: stopped on Windows (no real signals, so its reporters never reach onEnd), ended by
+    // an error, or a tester's computer that went silent — the summary is made from the results so far (live.json)
+    if (!run.runnerId || code === null) {
+      const why = run.status === 'stopped' ? 'Stopped: the summary was made from the results so far.' : 'Playwright ended without writing its summary: the summary was made from the results so far.';
+      if (writeSummaryFromLive(path.join(REPORTS_DIR, runId), why, { environment: body.env, phase: runLabel, started: run.started })) run.log.push(why);
+    }
     try { run.stored = (run.liveStored || 0) + storeRunResults(runId, user.name); }   // results stored while it ran + the rest
     catch (err) { run.stored = run.liveStored || 0; run.log.push(`Results not stored: ${err.message}`); }
     try { warnAboutCleanup(run, user); } catch (err) { console.error(`Clean-up check of run ${runId}:`, err.message); }
@@ -676,6 +682,7 @@ function startRun(user, body, opts = {}) {
 
 // ---------- browser types (server/browsers.js: also used by Test Lab Runner on a tester's computer) ----------
 const { BROWSER_NAMES, browserInstalled } = require('../browsers');
+const { writeSummaryFromLive } = require('../stoppedSummary');   // a stopped run without a summary (Windows)
 
 // the browser types of the computer the tester's runs go to (their own, when Test Lab Runner is connected)
 route('GET', '/api/browsers', 'signed-in', ({ res, user }) => {

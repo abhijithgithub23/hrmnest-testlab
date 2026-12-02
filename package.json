@@ -11,7 +11,8 @@
     "dev": "node scripts/dashboard-watch.js",
     "dashboard": "npm run dev",
     "dashboard:once": "node dashboard/server.js",
-    "validate": "node scripts/validate.js",
+    "validate": "node scripts/check-language.js --code-only && node scripts/validate.js",
+    "language": "node scripts/check-language.js",
     "runner": "node scripts/runner.js",
     "cases:merge": "node scripts/merge-cases.js",
     "list": "playwright test --list"

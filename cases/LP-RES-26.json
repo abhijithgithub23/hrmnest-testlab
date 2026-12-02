@@ -16,6 +16,8 @@
   "suites": [
     "E2E"
   ],
-  "requested_suites": [],
+  "requested_suites": [
+    "E2E"
+  ],
   "updated_at": "2026-12-02 10:24:11"
 }

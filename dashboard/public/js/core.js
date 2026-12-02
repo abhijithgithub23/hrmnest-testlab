@@ -28,11 +28,25 @@ async function api(path, body, method) {
   // Open access: the chosen tester and environment travel with every request
   const who = { 'X-Tester': localStorage.getItem('tl.tester') || '', 'X-Env': TL.env };
   const opts = body !== undefined ? { method: method || 'POST', headers: { 'Content-Type': 'application/json', ...who }, body: JSON.stringify(body) } : { method: method || 'GET', headers: who };
-  const res = await fetch(path, opts);
+  let res;
+  try { res = await fetch(path, opts); } catch {
+    // the browser could not reach Test Lab at all (stopped, restarting after a code change, or the network is down)
+    throw new Error('Test Lab is not answering. It may be restarting after a change or may have stopped. Wait a few seconds and try again; if it keeps happening, check that Test Lab is still running.');
+  }
   if (res.status === 401 && !path.startsWith('/api/login') && !path.startsWith('/api/setup')) { location.hash = ''; showAuth(); throw new Error('Please sign in.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error(data.error || noReasonMessage(res.status));
   return data;
+}
+
+/** A failed request whose answer gave no reason: say what the status means in plain words (language standard). */
+function noReasonMessage(status) {
+  if (status === 404) return 'Test Lab could not find this. It may have been removed, or the page is out of date: reload the page. (HTTP 404)';
+  if (status === 403) return 'You do not have permission for this. (HTTP 403)';
+  if (status === 413) return 'Not saved: what you sent is too large. Attach fewer or smaller files. (HTTP 413)';
+  if (status === 502 || status === 503 || status === 504) return `Test Lab did not answer in time. Wait a few seconds and try again. (HTTP ${status})`;
+  if (status >= 500) return `Test Lab could not finish this because of a fault in Test Lab itself. Reload the page and check whether your change was saved. (HTTP ${status})`;
+  return `Test Lab refused this request and gave no reason. Reload the page and try again. (HTTP ${status})`;
 }
 
 /** Escapes text for HTML. Use for every value that comes from data. */

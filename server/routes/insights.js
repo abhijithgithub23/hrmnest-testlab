@@ -183,7 +183,7 @@ const REPORTS = {
       const s = get('SELECT status FROM executions WHERE case_id = ? ORDER BY id DESC LIMIT 1', r.case_id)?.status || 'Not Run';
       const m = acc.get(r.module) || { n: 0, Pass: 0, Fail: 0, Blocked: 0, 'Not Run': 0 }; m.n++; m[s === 'Skipped' ? 'Not Run' : s] = (m[s === 'Skipped' ? 'Not Run' : s] || 0) + 1; acc.set(r.module, m); return acc;
     }, new Map()) },
-  suite: { title: 'Results by suite (all builds, latest result per case)', columns: ['Suite', 'Cases', 'Pass', 'Fail', 'Blocked', 'Not Run'],
+  suite: { title: 'Results by testing type (all builds, latest result per case)', columns: ['Suite', 'Cases', 'Pass', 'Fail', 'Blocked', 'Not Run'],
     rows: () => all('SELECT * FROM suites').map((s) => { const t = suiteBreakdown(s.id, null); return [s.name, t.total, t.Pass, t.Fail, t.Blocked, t['Not Run']]; }) },
   tester: { title: 'Tester-wise execution', columns: ['Tester', 'Role', 'Assigned', 'Executions', 'Pass', 'Fail', 'Blocked', 'Retests', 'Verified'],
     rows: () => all("SELECT u.*, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id ORDER BY u.name").map((u) => {

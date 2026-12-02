@@ -166,8 +166,13 @@ The user's decision: **test cases must be shared, the same for every tester**, a
 - Checks: `npm run validate` 117/117 (6 new runner checks with a stand-in for Playwright, `scripts/fake-playwright.js`;
   HRMNest never contacted). UI check in headless Chromium on a database copy: Runs line, code dialog, a computer
   connecting live, run card "💻 <computer>"; no page errors.
-- **Not verified yet:** a real run from a second computer over the network (needs the user), Windows testers'
-  computers (the runner uses only Node and Playwright; SIGINT on Windows ends Playwright at once, as on the hub).
+- **Not verified yet:** a real run from a second computer over the network (needs the user).
+- **Stop on Windows (tester's report, 2-Dec-2026):** Windows has no real signals, so Stop ends Playwright before its
+  reporters write `summary.json`; the stopped run never ended (validate's Stop check failed on Windows). Now a run
+  without a summary gets one made from `live.json` (`server/stoppedSummary.js`: `overall: interrupted`, `endedEarly`),
+  by the runner before sending and by `run.finish()` for runs on the hub's own computer. `scripts/fake-playwright.js`
+  ends at once on Stop on Windows, or with "hardstop" in the label, so `npm run validate` checks that path everywhere.
+  Not done: a gentler stop (a STOP file a fixture checks between tests) — the test that is running is still cut off.
 
 **Waiting for the user (shared Test Lab):**
 1. Choose the host computer (recommended: an always-on machine; otherwise the one whose database has the most
@@ -179,6 +184,27 @@ The user's decision: **test cases must be shared, the same for every tester**, a
    network that lets anyone start runs, connect a computer under another tester's name and so receive that tester's
    HRMNest logins in a job. Switching to the Test Lab sign-in (`access.mode = login`, "kept for later") is the
    user's decision; until then share the address only inside the team's network.
+
+## Language standard (2-Dec-2026)
+
+The user asked for one human-friendly language standard across Test Lab (bug reports, test cases, screen text,
+run reports, US3 and US13 alike). Done in this session, uncommitted:
+- `docs/LANGUAGE-STANDARD.md`: ten rules, the glossary (server, build, testing type, test case, run, proof, login …),
+  and the standard per area. Help has a new topic "Writing clear test cases and bugs" and a longer glossary.
+- `dashboard/public/js/language.js`: the rules as checks, shared by the case form (live **Wording** hints, advice
+  only), `npm run language` (`scripts/check-language.js`) and `npm run validate` (runs `--code-only` first: a vague
+  phrase in screen or server text fails validation; `language-ok` on a line opts out for HRMNest's own wording).
+- Unexpected server faults are no longer shown raw (`messageFor` in `server/http.js`); the page explains a request
+  with no reason or no answer (`core.js`); failed tests get a plain "Actual result" from `utils/plainError.js`
+  (timeouts, network, a value that differed, a covered button …); unclassified failures say what to do.
+- "Create bug": no vague fill-ins ("works as described …", "(not recorded)"); the description says what was tested,
+  where, and what went wrong. The `[Auto]` / `[Manual]` title stays (tester's decision, 30-Nov-2026).
+- Wording: "server" instead of "environment" (page "Servers & Builds"), "testing type" instead of "suite",
+  "proof" instead of "evidence" on screen.
+- **Not done, waiting for the user:** rewording the existing cases. `npm run language` found 759 of 3,096 cases
+  with something to look at (572 titles written as paragraphs, mostly the LP leave cases; 12 cases without steps or
+  expected result). Rule 4 needs the reviewer for that. The 3,656 `expected()` / `actual()` texts in the specs are not
+  reworded either. The "Regression Suite" menu label (the others say "… Testing") was left as it is.
 
 ## Run speed, Phases 0 + 1 (2-Dec-2026)
 

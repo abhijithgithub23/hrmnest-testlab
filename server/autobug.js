@@ -221,7 +221,7 @@ function existingBugFor(caseId) {
 function reproText(tc, f, where) {
   const written = String(tc.steps || '').trim();
   const recorded = Array.isArray(f.steps) ? f.steps.filter(Boolean) : [];
-  const steps = written || (recorded.length ? recorded.map((s, i) => (/^…/.test(s) ? s : `${i + 1}. ${s}`)).join('\n') : `Run test case ${f.caseId} (${tc.automation_ref || 'see the test case'}).`);
+  const steps = written || (recorded.length ? recorded.map((s, i) => (/^…/.test(s) ? s : `${i + 1}. ${s}`)).join('\n') : `1. Run test case ${f.caseId}${tc.automation_ref ? ` (its automated test: ${tc.automation_ref})` : ''}. The failing run recorded no individual steps.`);
   return [
     `Server: ${where || '—'}`,
     `Test case: ${f.caseId} — ${tc.scenario}`,
@@ -249,8 +249,11 @@ function bugFromFailure(f) {
   const found = existingBugFor(f.caseId);
   let bugId; let action;
 
-  const expected = String(f.expected || tc.expected || '').trim() || `${tc.scenario} works as described in test case ${f.caseId}.`;
-  const actual = String(f.actual || '').trim() || '(not recorded)';
+  // no vague fill-ins (language standard): say plainly what is missing and where to find the facts
+  const expected = String(f.expected || tc.expected || '').trim()
+    || `Not written yet: test case ${f.caseId} has no expected result. Add it here before the bug is pushed to ADO.`;
+  const actual = String(f.actual || '').trim()
+    || `Not recorded: the ${f.source === 'manual' ? 'tester' : 'automated test'} gave no actual result. The screenshot or recording shows what happened.`;
   if (found && found.state === 'open') {
     bugId = found.bug.id; action = 'updated';
     // keep the bug's actual result current (the latest failure); fill expected / steps when the bug had none
@@ -268,10 +271,13 @@ function bugFromFailure(f) {
     action = 'created';
     // the prefix says how the case failed: [Manual] for a tester's execution, [Auto] for an automated run (tester, 30-Nov-2026)
     const title = `${f.source === 'manual' ? '[Manual]' : '[Auto]'} ${f.caseId} failed — ${tc.scenario}`.slice(0, 250);
+    // what was tested, where, how it was found, and what went wrong (language standard, section 4)
     const description = [
-      `Test case ${f.caseId} failed on ${where} (${f.source === 'manual' ? `manual execution by ${f.userName || 'a tester'}` : `automated run ${f.runId || ''}`}).`,
+      `What was tested: ${tc.scenario} (test case ${f.caseId}${tc.module ? `, module ${tc.module}` : ''}).`,
+      `Where: ${where || 'server not recorded'}, ${f.source === 'manual' ? `run by hand by ${f.userName || 'a tester'}` : `automated run ${f.runId || ''}`.trim()}.`,
+      `What went wrong: ${actual}`,
       f.failureType ? `Failure type: ${f.failureType}` : '',
-      'Created by Test Lab when the tester chose "Create bug". Not sent to ADO — raise it there only with the tester\'s yes.',
+      `Created by Test Lab when ${f.userName || 'a tester'} chose "Create bug" on Failed cases. It is not in ADO yet: it goes there only when a tester pushes it.`,
     ].filter(Boolean).join('\n');
     const info = run(`INSERT INTO bugs (title, description, repro_steps, expected_result, actual_result, module, severity, priority, found_in_build, source, origin_case_id, occurrences, last_failed_at, last_failed_env, last_failed_build, failure_type)
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'auto', ?, 1, ?, ?, ?, ?)`,

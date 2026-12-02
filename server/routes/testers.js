@@ -129,7 +129,7 @@ function startImport(user, testerId, pairs, source, notes = []) {
     for (const [i, pair] of unique.entries()) {
       const item = job.items[i];
       if (item.status !== 'waiting') continue;
-      if (down.has(item.environment)) { item.status = 'skipped'; item.message = `${item.environment} did not load for an earlier login — try again later.`; continue; }
+      if (down.has(item.environment)) { item.status = 'skipped'; item.message = `${item.environment} did not load for an earlier login in this batch, so this login was not tried. Add it again in a few minutes.`; continue; }
       item.status = 'checking';
       let result;
       try { result = await hrmCheck(pair.environment, pair.username, pair.password); } catch (err) { result = { ok: false, message: `Check failed: ${err.message.split('\n')[0]}` }; }

@@ -12,7 +12,7 @@ const HOSTS = { US13: 'https://us13.hrmnest.com', US3: 'https://us3-test.hrmnest
 
 async function checkHrmLogin(environment, username, password) {
   const base = HOSTS[environment];
-  if (!base) return { ok: false, message: 'Unknown environment.' };
+  if (!base) return { ok: false, message: 'Unknown server: choose US13, US3 or Production.' };
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();

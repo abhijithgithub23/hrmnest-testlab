@@ -142,6 +142,35 @@ async function runnerChecks({ call, base, dir, reportsDir }) {
       assert.equal(done.status, 'stopped');
       assert.ok(fs.existsSync(path.join(reportsDir, r.body.runId, 'summary.json')));
     });
+    // Windows (report 2-Dec-2026): Stop ends Playwright at once and no summary is written; "hardstop" does the same here
+    await check('Test Lab Runner: Stop on a computer without real signals (Windows) — the run still ends, with a summary made from the results so far', async () => {
+      const r = await call('POST', '/api/run', { env: 'us13', caseIds: ids.slice(0, 1), label: 'Validation wait hardstop' });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      await wait('the run to wait', async () => (await call('GET', `/api/status?run=${r.body.runId}`)).body.log?.some((l) => /waiting until stopped/.test(l)));
+      assert.equal((await call('POST', '/api/stop', { runId: r.body.runId })).status, 200);
+      const done = await wait('the stopped run to end', async () => (await call('GET', '/api/runs')).body.find((x) => x.runId === r.body.runId && x.closed && x.summary));
+      assert.equal(done.status, 'stopped');
+      assert.equal(done.summary.overall, 'interrupted'); assert.match(done.summary.endedEarly, /results so far/);
+      assert.equal(done.summary.totals.failed, 1, 'the result before Stop is in the summary');
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try { assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(r.body.runId).n, 1, 'its result is stored'); } finally { copy.close(); }
+    });
+    await check('stopped run without a summary (Stop on Windows, on any computer): the summary is made from live.json once; a real summary is never replaced', () => {
+      const { writeSummaryFromLive } = require('../server/stoppedSummary');
+      const folder = fs.mkdtempSync(path.join(dir, 'stopped-'));
+      fs.writeFileSync(path.join(folder, 'live.json'), JSON.stringify({ environment: 'US13', phase: 'Smoke', started: '2026-12-02T10:00:00.000Z', live: true, updated: 'x',
+        tests: [{ id: 'SMK-X-1', status: 'Passed' }, { id: 'SMK-X-2', status: 'Failed' }] }));
+      assert.equal(writeSummaryFromLive(folder, 'Stopped.'), true);
+      const s = JSON.parse(fs.readFileSync(path.join(folder, 'summary.json'), 'utf8'));
+      assert.deepEqual([s.environment, s.overall, s.totals.passed, s.totals.failed, s.tests.length, 'live' in s], ['US13', 'interrupted', 1, 1, 2, false]);
+      assert.equal(writeSummaryFromLive(folder, 'Again.'), false, 'an existing summary is kept');
+      // stopped before the first test ended: an empty summary, so the run still ends
+      const empty = fs.mkdtempSync(path.join(dir, 'stopped-'));
+      assert.equal(writeSummaryFromLive(empty, 'Stopped.', { environment: 'us3', phase: 'Sanity' }), true);
+      const e = JSON.parse(fs.readFileSync(path.join(empty, 'summary.json'), 'utf8'));
+      assert.deepEqual([e.environment, e.phase, e.tests.length, e.totals.failed], ['US3', 'Sanity', 0, 0]);
+    });
     await check('Test Lab Runner: Disconnect — the computer\'s key stops working at once and it stops asking', async () => {
       const id = (await call('GET', '/api/runners')).body.runners[0].id;
       assert.equal((await call('DELETE', `/api/runners/${id}`)).status, 200);
