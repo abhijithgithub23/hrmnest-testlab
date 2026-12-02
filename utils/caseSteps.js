@@ -186,6 +186,9 @@ const FORMS = [
   // minutes for "read again after N minutes", a branch's midnight, an auto check-out (at most 240 = 4 hours; the case's
   // time limit grows with it — 2-Dec-2026, long-wait cases)
   [/^wait\s+(\d+)\s+minutes?\.?$/i, (m) => (Number(m[1]) >= 1 && Number(m[1]) <= 240 ? { action: 'wait', seconds: Number(m[1]) * 60 } : null)],
+  // the branch's OWN current date (after its clock was moved it may be today or tomorrow), kept as a date that later
+  // steps can use: {D}, {D+1}, {D-1}, {D:text}, {D+1:dd mon yyyy} … (2-Dec-2026, midnight cases by time zone)
+  [/^remember the\s+"([^"]+)"\s+branch(?:'s)?\s+date\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'branchDate', branch: m[1], name: m[2] })],
   // exactly to the minute on a branch's own clock (after "Set the … branch time"), at most 4 hours ahead:
   //   Wait until the "QA IST" branch time is "23:05"
   [/^wait until (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+(?:time|clock)\s+is\s+"(\d{1,2}):(\d{2})"\.?$/i,
@@ -267,7 +270,10 @@ const KNOWN_PLACEHOLDER = new RegExp(`^(${DATE_BASES})(?:\\s*([+-])\\s*(\\d+))?(
 
 /** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
 function placeholderProblem(line, known = new Set()) {
-  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !DATA_PLACEHOLDER.test(p) && !known.has(p.trim().toLowerCase()) && !known.has(p.trim().toLowerCase().replace(/:(lower|upper)$/, '')));
+  // a remembered date may carry days and a format too: {D+1}, {D:text}
+  const asDate = (p) => p.trim().toLowerCase().replace(/(?:\s*[+-]\s*\d+)?(?::\s*.+)?$/, '');
+  const bad = [...line.matchAll(PLACEHOLDER)].map((m) => m[1]).filter((p) => !KNOWN_PLACEHOLDER.test(p.trim()) && !DATA_PLACEHOLDER.test(p) && !known.has(p.trim().toLowerCase())
+    && !known.has(p.trim().toLowerCase().replace(/:(lower|upper)$/, '')) && !known.has(asDate(p)));
   return bad.length ? `Unknown test data {${bad.join('}, {')}}: use {today}, {today+7}, {workday+7}, {today+7:text}, {random}, {data:Name} (data/test-data.json), or a value remembered in an earlier step.` : '';
 }
 
@@ -303,7 +309,7 @@ function readiness(tc = {}) {
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
   const steps = lines.map((line) => { const s = parseStep(line, known);
-    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum'].includes(s.action)) known.add(s.name.toLowerCase());
+    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum', 'branchDate'].includes(s.action)) known.add(s.name.toLowerCase());
     if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];
@@ -377,6 +383,16 @@ function fillPlaceholders(text, now = new Date(), random = String(Math.floor(100
     if (cased && Object.prototype.hasOwnProperty.call(vars, cased[1].trim().toLowerCase())) {
       const val = String(vars[cased[1].trim().toLowerCase()]);
       return /^lower$/i.test(cased[2]) ? val.toLowerCase() : val.toUpperCase();
+    }
+    // a remembered date (dd/mm/yyyy) with days and / or a format: {D+1}, {D:text}, {D-1:dd mon yyyy}
+    const rd = key.match(/^(.+?)(?:\s*([+-])\s*(\d+))?(?::\s*(.+))?$/);
+    if (rd && Object.prototype.hasOwnProperty.call(vars, rd[1].trim().toLowerCase())) {
+      const m2 = String(vars[rd[1].trim().toLowerCase()]).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (m2) {
+        const base = new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]));
+        base.setDate(base.getDate() + (rd[2] === '-' ? -1 : 1) * Number(rd[3] || 0));
+        return formatDate(base, rd[4]);
+      }
     }
     const d = dateFor(key, now);
     return d ? formatDate(d, (key.match(/:\s*(.+)$/) || [])[1]) : all;

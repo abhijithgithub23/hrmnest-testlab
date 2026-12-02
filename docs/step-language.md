@@ -88,6 +88,14 @@ A case with Record steps and no failed check ends **"Recorded – awaiting rulin
 - `Set the "QA IST" branch time to "08:30"` (the branch gets the zone where it is ≈08:30 now, ±20 min; put back at the end)
 - `Move the Employee to the "QA IST" branch` (the Run-as employee; put back at the end)
 - `Wait until the "QA IST" branch time is "23:05"` (exact to the minute, ≤ 4 h; use after Set the … branch time)
+- `Remember the "{data:IST branch}" branch date as "D"` — the branch's OWN date now (today or tomorrow after its clock
+  moved); later steps use `{D}`, `{D+1}`, `{D-1}`, `{D:text}`, `{D+1:dd mon yyyy}` …
+
+**Midnight / day close without waiting for IST (tester, 2-Dec-2026):** any case that needs a branch's midnight (day
+close, Unapproved creation, next-day read) moves that QA branch to a zone where it is just before midnight NOW:
+`Set the "{data:IST branch}" branch time to "23:45"` → actions → `Wait until the "{data:IST branch}" branch time is
+"00:05"` (+ a few minutes for the close job) → reads. Zones only move FORWARD (a closed day is never re-opened), so one
+branch gives one midnight per case; a second midnight uses another QA branch. The zone is put back at the end.
 
 ## Page-object steps
 - `Allocate the "QA IST Morning" shift to "QA ISTVariable" on "{today+3}"` · `Try to allocate …` (keeps the refusal message)

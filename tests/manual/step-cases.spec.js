@@ -537,6 +537,24 @@ async function runStep(page, s, ctx = {}) {
       const opener = await findField(page, s.field, s.nth || 0);
       return pickDate(page, opener, date);
     }
+    case 'branchDate': {
+      // the branch's own date right now (its clock may have been moved past midnight): the zone this case set, else the
+      // branch's current zone read as the Admin; kept as dd/mm/yyyy so {D}, {D+1}, {D:text} work (2-Dec-2026)
+      const branch = v(s.branch);
+      let offset = [...changes].reverse().find((c) => c.kind === 'zone' && c.branch === branch)?.offset;
+      if (offset === undefined || offset === null) {
+        await signIn(page, 'admin');
+        const { tz } = await openBranchForm(page, branch);
+        offset = offsetOf((await tz.innerText()).trim());
+        await page.keyboard.press('Escape').catch(() => {});
+        if (offset === null) throw new Error(`The time zone of "${branch}" could not be read`);
+      }
+      const local = new Date(Date.now() + offset * 60_000);
+      const value = `${String(local.getUTCDate()).padStart(2, '0')}/${String(local.getUTCMonth() + 1).padStart(2, '0')}/${local.getUTCFullYear()}`;
+      vars[s.name.toLowerCase()] = value;
+      say('Remembered', `{${s.name}} = ${value} (the date at "${branch}" now)`);
+      return;
+    }
     case 'waitBranchTime': {
       // exactly to the minute on the branch's own clock: the zone this case set ("Set the … branch time"), else the
       // branch's current zone read as the Admin (2-Dec-2026, clock cases that need minutes, not ±20)
