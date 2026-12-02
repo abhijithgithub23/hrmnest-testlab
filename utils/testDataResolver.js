@@ -358,7 +358,8 @@ async function createEmployee(page, req, data, say, logCleanup) {
   }
   await form.choose('Work Permit', 'Not Required').catch(() => {});
   await form.choose('Shift Type', req.shiftType === 'Variable' ? 'Variable (roster)' : 'Fixed').catch(() => {});
-  if (req.workingHours) await form.choose('Working Hours', data[req.workingHours.toLowerCase()]).catch(() => form.choose('Working Hour', data[req.workingHours.toLowerCase()]));
+  // the form writes "Working hour" (screen map; label matching ignores case since 2-Dec-2026)
+  if (req.workingHours) await form.choose('Working hour', data[req.workingHours.toLowerCase()]).catch(() => form.choose('Working Hours', data[req.workingHours.toLowerCase()]));
   const mark = await startToastLog(page);
   await form.save();
   const msg = (await toastsSince(page, mark, 60_000, /Success|error|exists|limit/i)).join(' / ');

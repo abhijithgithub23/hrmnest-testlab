@@ -31,7 +31,7 @@ class AddEmployeePage {
    */
   async controlUnder(label, selector) {
     const index = await this.page.evaluate(({ label, selector }) => {
-      const pattern = new RegExp(`^${label}\\s*\\*?$`);
+      const pattern = new RegExp(`^${label}\\s*\\*?$`, 'i');   // "Working hour" = "Working Hour" (2-Dec-2026)
       const labelEl = [...document.querySelectorAll('div, span, label, p')]
         .find((e) => e.childElementCount === 0 && pattern.test(e.textContent.trim()) && e.offsetParent !== null
           && !e.closest('nav, aside, [role="dialog"]'));          // ignore the sidebar menu and open pop-ups
