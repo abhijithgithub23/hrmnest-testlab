@@ -1675,6 +1675,31 @@ async function ruleChecks() {
       assert.equal(state('E2E-VAL-901'), 'awaiting-approval');
       assert.match(get("SELECT note FROM case_state_history WHERE case_id = 'E2E-VAL-901'").note, /New automated test/);
     });
+    await check('shared case files: a pull that brings a spec and its newer case file keeps the file\'s version (start-up imports the files before it registers the tests)', () => {
+      // 2-Dec-2026: LP-DEF-15 was "Run by hand" and approved here; the teammate's newer file made it automated and the
+      // same pull brought its spec. Registering the spec first stamped the old copy Active "now", so the newer file lost.
+      process.env.TESTLAB_CASES_DIR = path.join(dir, 'cases');
+      fs.mkdirSync(process.env.TESTLAB_CASES_DIR, { recursive: true });
+      const caseFiles = require('../server/caseFiles');
+      const id = 'LP-VAL-950';
+      db.prepare(`INSERT INTO test_cases (case_id, module, scenario, state, run_mode, manual_reason, updated_at)
+                  VALUES (?, 'Validation', 'Validation shared case', 'approved', 'manual', 'Needs a new employee. Run by hand.', '2026-12-02 07:00:00')`).run(id);
+      const file = path.join(process.env.TESTLAB_CASES_DIR, `${id}.json`);
+      fs.writeFileSync(file, `${JSON.stringify({ case_id: id, module: 'Validation', scenario: 'Validation shared case', state: 'active', run_mode: '',
+        manual_reason: '', suites: [], requested_suites: [], updated_at: '2026-12-02 11:11:28' }, null, 2)}\n`);
+      // the start-up order of dashboard/server.js: case files, then the automated tests, then the export
+      caseFiles.importCases();
+      registerAutomatedCases([fake(id)]);
+      caseFiles.exportCases();
+      const row = get('SELECT state, run_mode, manual_reason FROM test_cases WHERE case_id = ?', id);
+      assert.deepEqual({ ...row }, { state: 'active', run_mode: '', manual_reason: '' }, 'the newer case file lost to the older copy');
+      assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).run_mode, '', 'the older copy was written back over the case file');
+      // and dashboard/server.js really reads the case files before the import that registers the tests
+      const src = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.js'), 'utf8');
+      assert.ok(src.indexOf('caseFiles.importCases()') > -1 && src.indexOf('caseFiles.importCases()') < src.indexOf('importAll('),
+        'dashboard/server.js must call caseFiles.importCases() before importAll()');
+      delete process.env.TESTLAB_CASES_DIR;
+    });
     await check('registering again changes nothing (no duplicates, no state change)', () => {
       registerAutomatedCases([fake(baselineId), fake('E2E-VAL-901')]);
       assert.equal(get("SELECT COUNT(*) n FROM test_cases WHERE case_id IN (?, 'E2E-VAL-901')", baselineId).n, 2);
