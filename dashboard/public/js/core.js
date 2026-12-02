@@ -483,7 +483,7 @@ async function startRun(what) {
     }
     const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode, allowEmployees });
     const where = r.onTesterComputer ? `your computer (${r.computer})` : 'this computer';
-    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). ${r.speed === 'background' ? `It runs in the background on ${where}, with no browser window` : `A browser opens on ${where}${r.speed === 'watch' ? ', with a short pause between steps' : ''}`}; follow it in Runs.`
+    toast(`▶ ${r.label} started on ${envName()}${r.cases.length ? ` — ${r.cases.length} case(s)` : ''}. ${r.speed === 'background' ? `It runs in the background on ${where}, with no browser window` : `A browser opens on ${where}${r.speed === 'watch' ? ', with a short pause between steps' : ''}`}; follow it in Runs.`
       + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();
   };

@@ -135,6 +135,25 @@ async function runnerChecks({ call, base, dir, reportsDir }) {
       // refused only because the validation tester's logins have no organisation — never "Not a run that is going now"
       assert.ok(seen.forward?.status === 200 || (seen.forward?.status === 400 && /organisation/.test(seen.forward.error)), JSON.stringify(seen.forward));
     });
+    await check('Prepare employee browsers (Phase 3): only a Test Lab Admin; a set-up run on one browser that runs only tests/setup/employee-clones.spec.js, with PREPARE_EMPLOYEES and permission to create QA employees', async () => {
+      const { DatabaseSync } = require('node:sqlite');
+      const me = (await call('GET', '/api/me')).body.id;
+      const adminOf = () => { const db = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true }); try { return db.prepare('SELECT testlab_admin AS a FROM users WHERE id = ?').get(me).a; } finally { db.close(); } };
+      const setAdmin = (v) => { const db = new DatabaseSync(path.join(dir, 'testlab.db')); try { db.prepare('UPDATE users SET testlab_admin = ? WHERE id = ?').run(v, me); } finally { db.close(); } };
+      const was = adminOf();
+      try {
+        setAdmin(0);
+        const refused = await call('POST', '/api/run', { env: 'us13', prepareEmployees: 2 });
+        assert.equal(refused.status, 403, JSON.stringify(refused.body));
+        setAdmin(1);
+        const { started, done } = await runAndWait({ env: 'us13', prepareEmployees: 2, workers: 6 });
+        assert.equal(started.label, 'Prepare 2 employee browser(s)'); assert.deepEqual(started.cases, []);
+        assert.equal(done.workers, 1, 'a set-up run uses one browser');
+        const seen = JSON.parse(fs.readFileSync(path.join(reportsDir, started.runId, 'env-seen.json'), 'utf8'));
+        assert.deepEqual(seen.args, ['test', 'tests/setup/employee-clones.spec.js', '--workers=1']);
+        assert.equal(seen.settings.PREPARE_EMPLOYEES, '2'); assert.ok(seen.names.includes('TESTLAB_ALLOW_EMPLOYEES'));
+      } finally { setAdmin(was); }
+    });
     await check('Test Lab Runner: Stop reaches the computer; Playwright stops there and still sends its summary', async () => {
       const r = await call('POST', '/api/run', { env: 'us13', caseIds: ids.slice(0, 1), label: 'Validation wait' });
       assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -1703,6 +1722,15 @@ async function ruleChecks() {
       const src = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.js'), 'utf8');
       assert.ok(src.indexOf('caseFiles.importCases()') > -1 && src.indexOf('caseFiles.importCases()') < src.indexOf('importAll('),
         'dashboard/server.js must call caseFiles.importCases() before importAll()');
+      // requested testing types travel only while a case waits for approval: a leftover on an approved case differs
+      // per Test Lab, and each one wrote its own, so the files showed as changed after every pull (LP-DEF-03 …)
+      const e2e = suiteOf('E2E');
+      db.prepare('UPDATE test_cases SET requested_suites = ? WHERE case_id = ?').run(String(e2e), id);
+      db.prepare(`INSERT INTO test_cases (case_id, module, scenario, state, requested_suites) VALUES ('LP-VAL-951', 'Validation', 'Validation waiting case', 'awaiting-approval', ?)`).run(String(e2e));
+      caseFiles.exportCases();
+      const fileOfCase = (c) => JSON.parse(fs.readFileSync(path.join(process.env.TESTLAB_CASES_DIR, `${c}.json`), 'utf8'));
+      assert.deepEqual(fileOfCase(id).requested_suites, [], 'an Active case shared its leftover requested testing type');
+      assert.deepEqual(fileOfCase('LP-VAL-951').requested_suites, ['E2E'], 'a waiting case lost its requested testing type');
       delete process.env.TESTLAB_CASES_DIR;
     });
     await check('registering again changes nothing (no duplicates, no state change)', () => {
@@ -1964,7 +1992,7 @@ async function ruleChecks() {
     // ---------- speed plan, Phase 2 (2-Dec-2026): lanes, shared Admin login, employee browsers ----------
     await check('Lanes: every spec file has a lane (config/lanes.json: parallel / employee / slow / alone); a per-test lane names a test of that file; in a file whose tests build on each other only "alone" (it then runs alone in its place)', () => {
       const L = require('../config/lanes');
-      const missing = L.specFiles().filter((f) => !/^(manual|discovery)\//.test(f) && !L.MAP[f]);
+      const missing = L.specFiles().filter((f) => !/^(manual|discovery|setup)\//.test(f) && !L.MAP[f]);
       assert.deepEqual(missing, [], 'spec files without a lane (they would run one at a time)');
       for (const [f, v] of Object.entries(L.MAP)) {
         assert.ok(fs.existsSync(path.join(ROOT, 'tests', f)), `${f} is in lanes.json but not in tests/`);
