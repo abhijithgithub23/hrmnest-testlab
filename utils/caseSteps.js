@@ -94,6 +94,24 @@ const FORMS = [
   [/^set (?:the\s+)?"([^"]+)"\s+branch(?:'s)?\s+(?:time|clock)\s+to\s+"(\d{1,2}):(\d{2})"\.?$/i,
     (m) => (Number(m[2]) < 24 && Number(m[3]) < 60 ? { action: 'branchTime', branch: m[1], time: `${m[2].padStart(2, '0')}:${m[3]}` } : null)],
   [/^move (?:the\s+)?employee\s+to\s+(?:the\s+)?"([^"]+)"\s+branch\.?$/i, (m) => ({ action: 'moveEmployee', branch: m[1] })],
+  // a NEW employee made by the case (2-Dec-2026: the 10 "new joiner / empty gender / duplicate e-mail" cases). Needs the
+  // tester's yes in the same case. Remembers {N} = the full name ("QAJoiner Auto xyz") and {N email}; without a work
+  // e-mail a fresh temp-mail inbox is used (its window stays open for the tester). Options, any order:
+  //   Add a new employee as "J" with branch "{data:IST branch}", joining date "{today}", working hour "…",
+  //   shift type "Variable", confirmation date "…", supervisor "…", work e-mail "{x}", title "Mr."
+  // With a given work e-mail (duplicate e-mail cases) a refusal is not an error: check the last message after it.
+  [/^add a new employee as\s+"([A-Za-z][\w-]*)"(?:\s+with\s+(.+?))?\.?$/i, (m) => {
+    const KEYS = { branch: 'branch', 'joining date': 'join', 'date of join': 'join', 'confirmation date': 'confirm', 'working hour': 'workingHour',
+      'working hours': 'workingHour', 'shift type': 'shiftType', supervisor: 'supervisor', 'work e-mail': 'workEmail', 'work email': 'workEmail', title: 'title', 'first name': 'first' };
+    const o = { action: 'newEmployee', name: m[1] };
+    let rest = String(m[2] || '').trim();
+    while (rest) {
+      const p = rest.match(/^(?:and\s+)?([a-z][a-z -]*?)\s+"([^"]*)"\s*(?:,\s*|\s+(?=and\s)|$)/i);
+      if (!p || !KEYS[p[1].toLowerCase()]) return null;
+      o[KEYS[p[1].toLowerCase()]] = p[2]; rest = rest.slice(p[0].length).trim();
+    }
+    return o;
+  }],
   [/^(?:open|go to)\s+(?:the\s+)?(.+?)\.?$/i, (m) => {
     const target = m[1].trim().replace(/^"|"$/g, '');
     if (/^(\/|https?:\/\/|\{[^}]+\})/i.test(target)) return { action: 'open', url: target };   // also a remembered address {url}
@@ -332,9 +350,16 @@ function readiness(tc = {}) {
   const known = new Set();
   const steps = lines.map((line) => { const s = parseStep(line, known);
     if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum', 'branchDate', 'rememberUrl', 'rowsAllPages'].includes(s.action)) known.add(s.name.toLowerCase());
-    if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
+    if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase());
+    if (s.ok && s.action === 'newEmployee') { known.add(s.name.toLowerCase()); known.add(`${s.name.toLowerCase()} email`); }
+    return s; });
   const problems = [];
   const warnings = [];
+  // a new employee is permanent: the case must ask the tester first (2-Dec-2026)
+  const firstNew = steps.findIndex((s) => s.ok && s.action === 'newEmployee');
+  if (firstNew >= 0 && !steps.slice(0, firstNew).some((s) => s.ok && s.action === 'needsYes')) {
+    problems.push({ step: firstNew + 1, line: steps[firstNew].line, message: 'A new employee cannot be removed again: put "This case needs the tester\'s yes: …" before this step.' });
+  }
   if (!lines.length) problems.push({ message: 'Write the test steps, one per line.', hint: 'Sign in as Employee\nOpen Leave → Apply Leave\nClick the "Submit" button\nCheck that "Leave submitted" is visible' });
   steps.forEach((s, i) => { if (!s.ok) problems.push({ step: i + 1, line: s.line, message: s.problem, hint: s.hint }); });
   // a Record step also counts: its case ends "Recorded – awaiting ruling" (results with no pass/fail yet)

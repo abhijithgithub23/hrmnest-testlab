@@ -801,6 +801,13 @@ async function apiChecks() {
         '29 Nov 2026 - 5 Dec 2026|NOV 23 MON|28|25 Nov 2026|Wed Nov 25 2026|QA x');
       assert.deepEqual(require('../utils/caseSteps').dataKeys('{data:Day:d mon yyyy} {data:Day-2} {data:Variable two-shift day (row)}'), ['Day', 'Variable two-shift day (row)']);
       assert.equal(parseStep('Click the "angle-left" icon').action, 'clickIcon');
+      // round 8: a new employee made by a case — options parsed, unknown option refused, the tester's yes required first
+      const ne = parseStep('Add a new employee as "J" with branch "{data:IST branch}", joining date "{today}" and shift type "Variable"');
+      assert.deepEqual([ne.action, ne.name, ne.branch, ne.join, ne.shiftType], ['newEmployee', 'J', '{data:IST branch}', '{today}', 'Variable']);
+      assert.equal(parseStep('Add a new employee as "J" with colour "red"').ok, false);
+      const cs8 = require('../utils/caseSteps');
+      assert.equal(cs8.readiness({ steps: '1. Sign in as Admin\n2. Add a new employee as "J"\n3. Check that "{J}" is visible', expected: 'x' }).ready, false);
+      assert.equal(cs8.readiness({ steps: '1. This case needs the tester\'s yes: adds an employee\n2. Sign in as Admin\n3. Add a new employee as "J"\n4. Check that "{J email}" is visible', expected: 'x' }).ready, true);
       const wed = new Date(2026, 11, 2);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{saturday}|{today:weekday}|{month-start}|{last-month-end}|{today+1:dd mon yyyy}', wed), '05/12/2026|Wednesday|01/12/2026|30/11/2026|03 Dec 2026');
       assert.equal(parseStep('Remember the number in the "Remaining Leave" card as "left"').action, 'rememberCardNumber');

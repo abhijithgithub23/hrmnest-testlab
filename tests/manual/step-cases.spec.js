@@ -13,7 +13,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount, env: currentEnv } = require('../../config/environments');
 const { pickDate, dateDisabled } = require('../../utils/datePicker');
 const { readiness, fillPlaceholders, dateValue, dataKeys } = require('../../utils/caseSteps');
-const { resolveCaseData, DataIssue } = require('../../utils/testDataResolver');
+const { resolveCaseData, DataIssue, addEmployee } = require('../../utils/testDataResolver');
 const { CATALOG } = require('../../config/testDataCatalog');
 // names already checked in the tenant during this run (each item is checked once per run, not once per case)
 const CHECKED_DATA = new Set();
@@ -353,7 +353,7 @@ async function leaveStatusFilter(page, status) {
 // steps that act on the page: the messages (toasts) shown after them are "the last message"
 const ACTIONS = new Set(['click', 'clickIcon', 'clickRowIcon', 'clickIconNear', 'press', 'enter', 'choose', 'searchChoose', 'pickDate', 'pickTime',
   'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance', 'dialogButton', 'profileMenu', 'branchZone',
-  'enterCell', 'drag', 'page', 'enterAfter', 'download']);
+  'enterCell', 'drag', 'page', 'enterAfter', 'download', 'newEmployee']);
 
 // "Confirm the dialog" / "Cancel the dialog" (2-Dec-2026): the open confirmation's own buttons, whatever they are
 // called — the confirmation texts differ per screen (Yes / Remove / Delete / Confirm / OK; No / Cancel)
@@ -925,6 +925,22 @@ async function runStep(page, s, ctx = {}) {
     }
     case 'branchTime': return setBranchTime(page, { ...s, branch: v(s.branch) }, changes);
     case 'moveEmployee': return moveEmployee(page, { ...s, branch: v(s.branch) }, changes);
+    case 'newEmployee': {
+      // Employee › Add Employee (utils/testDataResolver addEmployee): permanent — the case's needsYes step ran before this
+      const iso = (x) => { const m = String(v(x)).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!m) throw new Error(`"${v(x)}" is not a date (dd/mm/yyyy)`); return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`; };
+      const r = await addEmployee(page, {
+        first: s.first ? v(s.first) : `QA${s.name}`, title: s.title ? v(s.title) : 'Ms.', branch: s.branch ? v(s.branch) : '',
+        joinIso: s.join ? iso(s.join) : '', confirmIso: s.confirm ? iso(s.confirm) : '', supervisor: s.supervisor ? v(s.supervisor) : '',
+        shiftType: s.shiftType ? v(s.shiftType) : 'Fixed', workingHour: s.workingHour ? v(s.workingHour) : '', workEmail: s.workEmail ? v(s.workEmail) : '',
+      }, say);
+      vars[s.name.toLowerCase()] = r.name; vars[`${s.name.toLowerCase()} email`] = r.email;
+      ctx.lastMessage = r.message;
+      say('New employee', `{${s.name}} = ${r.name} (${r.email}) — "${r.message || 'no message'}"${r.added ? ', on the Active Employees list' : ', NOT added'}`);
+      if (r.added) logCleanup(`QA employee created by a case (permanent): ${r.name}, ${r.email}${s.workEmail ? '' : ' — its temp-mail window stays open for the welcome mail'}.`);
+      // a refusal is the point of a duplicate e-mail case (given work e-mail); otherwise the employee must be there
+      if (!r.added && !s.workEmail) { failureType('Application defect (to confirm)', `Add Employee did not add "${r.name}": "${r.message || 'no message'}"`); throw new Error(`"${r.name}" was not added: "${r.message || 'no message'}"`); }
+      return;
+    }
     // ---- general forms (2-Dec-2026) ----
     case 'dialogButton': return dialogButton(page, s.which);
     // ---- round 5 (2-Dec-2026) ----
