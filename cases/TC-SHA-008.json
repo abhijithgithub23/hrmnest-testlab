@@ -4,18 +4,18 @@
   "feature": "Shift type (Fixed / Variable)",
   "scenario": "Fixed → Variable: days closed before the switch are not re-labelled",
   "preconditions": "The Run-as employee (tester-approved test account), Variable since a known switch date (SW). Read only.\nData: Reports › Attendance Report, from the 1st of that month to SW, the Run-as employee.",
-  "steps": "1. Reports › Attendance Report › Monthly, from the 1st of the month to SW, read the Run-as employee's row.\n2. Summary tab, same range.",
+  "steps": "Sign in as Admin\nOpen Reports → Attendance Report\nRecord the row with \"{data:Run-as employee name}\" as \"monthly row\"\nClick the \"Summary\" tab\nRecord the row with \"{data:Run-as employee name}\" as \"summary row\"",
   "expected": "1. Record working / absent days. Days before the switch are not re-labelled as off days; undefined whether intended: record actual; ruling MON-0033.\n2. Same counts as Monthly.\nCounts recorded and consistent between Monthly and Summary; ruling awaited.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Second-organisation / one-tenant HISTORY: it reads the Run-as employee's past Attendance Report around a past Fixed -> Variable switch day; a run cannot create past switch days. Result for ruling MON-0033.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

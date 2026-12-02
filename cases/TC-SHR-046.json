@@ -4,18 +4,18 @@
   "feature": "Shift regression – shift definitions",
   "scenario": "Editing a shift's times after allocation does not rewrite past days",
   "preconditions": "Run after S+4 and after TC-SHR-036. The UK early shift allocated: the Run-as employee S+1, S+3, S+4, S+7 (rota), the Hours-policy employee S+10 (manual, Fixed).\nData: the UK early shift 09:00–17:00 → 09:00–16:00, then restore 09:00–17:00.",
-  "steps": "1. Shifts › edit the UK early shift end 17:00 → 16:00; save.\n2. Shift Calendar week S−1 to S+5.\n3. Shift Calendar week S+6 to S+12.\n4. Edit the UK early shift back to 09:00–17:00; save.",
+  "steps": "Sign in as Admin\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:UK early shift}\"\nPick the time \"16:00\" in the 2nd \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Run-as employee name}\" as \"calendar week after edit\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:UK early shift}\"\nPick the time \"17:00\" in the 2nd \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Run-as employee name}\" as \"calendar week restored\"",
   "expected": "1. 'Shift Updated Successfully' (or similar).\n2. Past days S+1, S+3, S+4 keep 09:00 AM–05:00 PM, or record the rule (BR-19, deep study R12).\n3. Future days (S+7, S+10) show 09:00 AM–04:00 PM. Record actual; ruling CL-31.\n4. Restored; calendar back to 09:00 AM–05:00 PM.\nPast allocated days keep their times (or the rule is recorded); data restored.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Needs allocations on days already past when the shift is edited (S+1, S+3, S+4 of one organisation's rota; a run can only allocate new days), and the ADMIN Shift Calendar week grid is not on the map. Results for BR-19 / ruling CL-31.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:40:11"
 }

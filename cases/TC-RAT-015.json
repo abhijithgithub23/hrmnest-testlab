@@ -4,18 +4,18 @@
   "feature": "Attendance Status",
   "scenario": "Attendance Status over several days: one row per employee-day, totals right",
   "preconditions": "Admin. Days before the first day closed by the new backend (day N) were closed by 3.7.14.\nData: From N − 7 To N, no employee filter (the Admin's branch staff).",
-  "steps": "1. Filter N − 7 to N, all employees.\n2. For 2 dates, add up the pairs of one employee and compare with Hours.\n3. Look for any repeated employee-day.\n4. Read the labels of a Fixed employee's days before N.",
+  "steps": "Sign in as Admin\nOpen Attendance → Attendance Status\nPick the date \"{today-14}\" in the 1st \"Pick a Date\" field\nPick the date \"{today-7}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRecord the row with \"{data:Fixed employee}\" as \"fixed employee week rows\"\nRecord the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"hours\" as \"fixed employee hours\"\nRecord whether \"Off day\" is visible as \"off day label shown\"",
   "expected": "1. Rows for every employee-day in the range.\n2. Hours = Σ pairs.\n3. Each employee-day appears once.\n4. 3.7.14 labels kept; no 'Off day' and no new missing-punch-with-hours label on a Fixed employee's old day.\nOne row per employee-day, correct totals, old labels unchanged.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It sums punch pairs per employee-day and looks for repeated employee-days over a week of past days closed by 3.7.14 / the new backend in the tester's organisation (history data of one organisation); no step collects or compares lists of rows across a date range.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

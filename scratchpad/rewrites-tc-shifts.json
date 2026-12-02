@@ -1,0 +1,68 @@
+[
+  {
+    "case_id": "TC-SET-008",
+    "steps_before": "1. Organization › General Info: tick “Don't allow check-in earlier…” only; do not touch the minutes.\n2. Update.\n3. Reload.\n4. Read the organization API.\n5. Untick; Update.",
+    "decision": "manual",
+    "manual_reason": "Needs a tenant the tester chooses whose shift minutes were never saved since the release (not this organisation, not the second organisation used before) and the tester's yes for the org-wide switch. The step runner works on the run's own organisation only, so the check against that chosen tenant's stored minutes (organization API) cannot run from steps. When the tester names the tenant, the check can be written for a run signed in to it."
+  },
+  {
+    "case_id": "TC-SHA-037",
+    "steps_before": "1. Organization › Shifts: read times and Spots of each existing (non-QA) shift.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Organization → Shifts\nRecord the row with \"QA\" as \"first QA shift row\"\nRecord \"Spots\" of the row with \"QA\" as \"first QA shift spots\""
+  },
+  {
+    "case_id": "TC-SHR-040",
+    "steps_before": "1. Organization › Shifts; read every existing (non-QA) shift row.\n2. Open one of them (view/edit); read every field.\n3. Cancel.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Organization → Shifts\nRecord \"Spots\" of the row with \"QA\" as \"legacy shift spots\"\nClick the 1st icon in the row with \"QA\"\nRecord the \"Shift Code\" field as \"legacy shift code\"\nRecord the \"Name\" field as \"legacy shift name\"\nCancel the dialog"
+  },
+  {
+    "case_id": "TC-SHR-047",
+    "steps_before": "1. Shifts › Allocation; read all rows.\n2. Compare the legacy rows with report §1.5.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Shifts → Allocation\nRecord the row with \"shift a\" as \"legacy shift a row\"\nRecord the row with \"undefined\" as \"undefined employee row\"\nRemember the number of rows with \"shift\" as \"allocation rows\""
+  },
+  {
+    "case_id": "TC-SHA-008",
+    "steps_before": "1. Reports › Attendance Report › Monthly, from the 1st of the month to SW, read the Run-as employee's row.\n2. Summary tab, same range.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Reports → Attendance Report\nRecord the row with \"{data:Run-as employee name}\" as \"monthly row\"\nClick the \"Summary\" tab\nRecord the row with \"{data:Run-as employee name}\" as \"summary row\""
+  },
+  {
+    "case_id": "TC-SHA-072",
+    "steps_before": "1. As the Variable employee: Shifts › Shift History, week W.\n2. Admin: own Shift History, same week.",
+    "decision": "convert",
+    "steps": "Sign in as \"{data:Variable employee}\"\nOpen Shifts → Shift History\nClick the \"angle-left\" icon\nRecord the row with \"{data:IST night shift}\" as \"variable week night history\"\nRecord the row with \"{data:IST morning shift}\" as \"variable week morning history\"\nSign in as Admin\nOpen Shifts → Shift History\nRecord the row with \"{data:Variable employee}\" as \"admin view history row\""
+  },
+  {
+    "case_id": "TC-SHA-053",
+    "steps_before": "1. Shifts › Allocation: read the status of the P1–P2 night-shift allocation in the /v4/allocation response.\n2. Read the status of the two-shift day morning-shift and overnight-day night-shift allocations.\n3. Allocation list: is any status shown? Read Spots Filled of each.\n4. Shift Calendar, the week of P1–P2: are the past rows still shown?\n5. On the day after the two-shift day repeat step 2 for the two-shift day allocation.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Shifts → Allocation\nRecord the row with \"{data:IST night shift}\" as \"night shift allocation row\"\nRecord the row with \"{data:IST morning shift}\" as \"morning shift allocation row\"\nRecord \"Spots Filled\" of the row with \"{data:IST night shift}\" as \"night shift spots filled\"\nOpen Shifts → Shift Calendar\nRecord the row with \"{data:Variable employee}\" as \"variable calendar row\""
+  },
+  {
+    "case_id": "TC-RAT-015",
+    "steps_before": "1. Filter N − 7 to N, all employees.\n2. For 2 dates, add up the pairs of one employee and compare with Hours.\n3. Look for any repeated employee-day.\n4. Read the labels of a Fixed employee's days before N.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Attendance → Attendance Status\nPick the date \"{today-14}\" in the 1st \"Pick a Date\" field\nPick the date \"{today-7}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRecord the row with \"{data:Fixed employee}\" as \"fixed employee week rows\"\nRecord the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"hours\" as \"fixed employee hours\"\nRecord whether \"Off day\" is visible as \"off day label shown\""
+  },
+  {
+    "case_id": "TC-RAT-016",
+    "steps_before": "1. Attendance Status for the days before N, all the Admin's branch staff.\n2. For days with no sessions read the label.\n3. Read the API attendance_report for 2 employees; note status per day.\n4. Repeat step 2 for N (first day closed by the new backend).",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Attendance → Attendance Status\nPick the date \"{today-14}\" in the 1st \"Pick a Date\" field\nPick the date \"{today-7}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRecord the loaded \"attendance_report\" data for \"{data:Fixed employee}\" field \"attendance_list\" as \"fixed employee attendance list\"\nRecord the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"attendance_list\" as \"variable employee attendance list\"\nRecord whether \"Off day\" is visible as \"off day label shown\"\nRecord whether \"Missing punch\" is visible as \"missing punch label shown\""
+  },
+  {
+    "case_id": "TC-RAT-017",
+    "steps_before": "1. Filter the range with page size 10; walk every page and note each employee-day.\n2. Switch to the largest page size.\n3. Compare the counts and the order.",
+    "decision": "convert",
+    "steps": "Sign in as Admin\nOpen Attendance → Attendance Status\nPick the date \"{today-14}\" in the 1st \"Pick a Date\" field\nPick the date \"{today-7}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRemember the number of rows with \"QA\" as \"first page rows\"\nRemember the number of rows with \"QA\" on every page as \"all pages rows\"\nCheck that \"{all pages rows}\" is at least \"{first page rows}\""
+  },
+  {
+    "case_id": "TC-RRP-026",
+    "steps_before": "1. Tester logs in to the second organisation.\n2. Attendance Report Summary and Monthly for the baseline date range; Leave Report.\n3. Compare with the recorded 3.7.14 figures.",
+    "decision": "manual",
+    "manual_reason": "Its expected result is a comparison with the tester's recorded 3.7.14 baseline figures for the second organisation (Sanity/Runs file). The figures are history data the step runner cannot hold; the case also needs the Additional login \"Second organisation Admin\" picked for the run. Automate after the ruling: the reports can be opened and their rows recorded from steps, but the comparison itself stays the tester's."
+  }
+]

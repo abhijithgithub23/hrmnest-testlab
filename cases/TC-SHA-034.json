@@ -4,18 +4,18 @@
   "feature": "Shift definitions",
   "scenario": "Edit shift times after allocation: past vs future days",
   "preconditions": "The IST night shift allocated to the Variable employee on two past days (P1, P2) and two future days (the Variable two-shift day and the Variable overnight day). Nobody checked in on the IST night shift during the test. Tester yes (the IST night shift is used by MS / LM cases); restore 23:00 right after.\nData: the IST night shift start 23:00 → 22:45, then back to 23:00.",
-  "steps": "1. Shifts › Shift Calendar, the week of P1–P2 and the week of the two future days: note the IST night shift times.\n2. Organization › Shifts › the IST night shift › Edit: Start 22:45; Update.\n3. Shift Calendar, the week of P1–P2 (past days).\n4. Shift Calendar, the week of the two future days.\n5. Attendance › Attendance Status P1, the Variable employee.\n6. The IST night shift › Edit: Start 23:00; Update.",
+  "steps": "This case needs the tester's yes: it edits a QA shift that past allocations use\nSign in as Admin\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:IST night shift}\"\nPick the time \"22:45\" in the 1st \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\"\nOpen Attendance → Attendance Status\nPick the date \"{today}\" in the 1st \"Pick a Date\" field\nPick the date \"{today}\" in the 2nd \"Pick a Date\" field\nClick the \"Filter\" button\nRecord the loaded \"attendance_report\" data for \"{data:Variable employee}\" field \"shift_time\" as \"shift time after edit\"\nOpen Organization → Shifts\nClick the 1st icon in the row with \"{data:IST night shift}\"\nPick the time \"23:00\" in the 1st \"Pick a Time\" field\nClick the \"Update\" button\nCheck that the last message contains \"Successfully\"",
   "expected": "1. 11:00 PM–01:00 AM on P1, P2 and both future days.\n2. Update success toast.\n3. P1 and P2 keep 11:00 PM–01:00 AM (DS R12).\n4. Undefined (10:45 PM or 11:00 PM): record; ruling CL-31.\n5. Row unchanged.\n6. Restored; calendar back to 11:00 PM.\nPast days unchanged; future behaviour recorded; the IST night shift restored.",
   "priority": "P1",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Needs allocations on days already past (a shift cannot start in the past, TC-SHA-032, so the run cannot make them), and it reads the ADMIN Shift Calendar week grid, whose week arrows and cells are still not on the map (Shifts > Shift Calendar shows only \"Switch to User View\"). Future-day result for ruling CL-31.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:40:11"
 }

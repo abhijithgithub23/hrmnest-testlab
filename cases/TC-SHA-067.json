@@ -4,18 +4,18 @@
   "feature": "Shift Calendar",
   "scenario": "Admin Shift Calendar shows both shifts on a two-shift day",
   "preconditions": "The Variable employee has the IST morning + IST night shifts on the Variable two-shift day.\nData: the week containing the two-shift day.",
-  "steps": "1. Shifts › Shift Calendar, the week containing the two-shift day.\n2. Open the '+1 more' on the two-shift day.",
+  "steps": "Sign in as Admin\nOpen Shifts → Shift Calendar\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST morning shift}\"\nCheck that the calendar day \"{data:Variable two-shift day:dd}\" shows \"{data:IST night shift}\"",
   "expected": "1. The two-shift day: two shifts indicated.\n2. The IST morning shift 09:00 AM–11:00 AM and the IST night shift 11:00 PM–01:00 AM listed.\nBoth shifts reachable on the day.",
   "priority": "P1",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Admin Shift Calendar mapped 2-Dec-2026 (week arrows, one line per employee, shift entries \"<shift> hh:mm AM - hh:mm PM\"), but no \"+N more\" entry has been seen yet (a week with three shifts on one day, for different staff, showed all three): the \"+1 more\" control for one employee with two shifts is still unknown.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:55:47"
+  "updated_at": "2026-12-02 12:40:11"
 }

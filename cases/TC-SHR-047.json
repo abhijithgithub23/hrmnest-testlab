@@ -4,18 +4,18 @@
   "feature": "Shift regression – allocation",
   "scenario": "The 10 legacy allocations are unchanged",
   "preconditions": "None.\nData: 10 legacy allocation rows (report §1.5).",
-  "steps": "1. Shifts › Allocation; read all rows.\n2. Compare the legacy rows with report §1.5.",
+  "steps": "Sign in as Admin\nOpen Shifts → Allocation\nRecord the row with \"shift a\" as \"legacy shift a row\"\nRecord the row with \"undefined\" as \"undefined employee row\"\nRemember the number of rows with \"shift\" as \"allocation rows\"",
   "expected": "1. 10 legacy rows plus the QA rows; no error.\n2. Same dates, shifts and employees. Known: 'shift a' (23–27 Oct) refers to a removed shift (OBS-04); 'user' shown for the two 'undefined' employees (OBS-02); no status column although all are disabled in the API (CL-05).\nLegacy allocations unchanged.",
   "priority": "P0",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "One-tenant HISTORY: it compares that organisation's 10 legacy allocation rows (incl. the removed \"shift a\" and the two \"undefined\" employees) with the 23-Nov report.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }

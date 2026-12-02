@@ -98,7 +98,7 @@ route('GET', '/api/cases', 'cases.view', ({ res, query }) => {
       (SELECT GROUP_CONCAT(s.name, ', ') FROM suite_cases sc JOIN suites s ON s.id = sc.suite_id WHERE sc.case_id = tc.case_id) AS suites,
       (SELECT GROUP_CONCAT(COALESCE(b.ado_id, 'L' || b.id), ', ') FROM bug_cases bc JOIN bugs b ON b.id = bc.bug_id WHERE bc.case_id = tc.case_id) AS bugs,
       (SELECT u.name FROM assignments a JOIN users u ON u.id = a.tester_id WHERE a.case_id = tc.case_id ${query.suite ? 'AND a.suite_id = ' + Number(query.suite) : ''} LIMIT 1) AS tester
-    FROM test_cases tc ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY tc.case_id LIMIT 2000`, ...args);
+    FROM test_cases tc ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY tc.case_id LIMIT 5000`, ...args);
   const buildId = query.build ? Number(query.build) : null;
   // status and actual result of the latest execution (in the chosen build, when one is given)
   const latest = buildId

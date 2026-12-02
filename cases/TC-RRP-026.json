@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The second organisation can now be signed in to ({data:Second organisation Admin}), but the case compares its Summary / Monthly / Leave Report figures for a past date range with a recorded 3.7.14 baseline file in Sanity/Runs: no step can read that file, the date range is that organisation's history, and the report range controls are on no map.",
+  "manual_reason": "Its expected result is a comparison with the tester's recorded 3.7.14 baseline figures for the second organisation (Sanity/Runs file). The figures are history data the step runner cannot hold; the case also needs the Additional login \"Second organisation Admin\" picked for the run. Automate after the ruling: the reports can be opened and their rows recorded from steps, but the comparison itself stays the tester's.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 12:35:47"
 }
