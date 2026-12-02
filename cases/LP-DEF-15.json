@@ -1,6 +1,6 @@
 {
   "case_id": "LP-DEF-15",
-  "module": "Leave",
+  "module": "Organization › Leave Policy",
   "feature": "Leave policy – Open defect re-tests",
   "scenario": "Re-test of Findings Register item LV-POL-02: a newly saved leave type took 20 to 30 minutes to reach employees' balances, and a newly created employee took about 11.5 minutes to get their leave types. A leave type for Gender All and all branches is saved and an existing employee's Leave Balance is opened at once; then a new employee (joining today) is created and their Leave Balance is opened at once. Both must show the leave type immediately, without waiting for an overnight job (LV-SYS-01).",
   "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: As in the steps, or the linked case's data.\n\nRule reference: LV-POL-02, LV-SYS-01\n\nRemarks: Re-test on the current US3 build. The defect was seen on build 3.9.4 (Sep–Oct 2026); the build has changed since. From 41 Leave Findings Register - US3 (status 🔴). Also covered by: LP-ELG-08. Pass = fixed; Fail = still there (add the build number).",
@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs a new employee created during the run through Add Employee (joining today) and the minutes until leave types reach them timed; cases never create employees. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:22"
+  "updated_at": "2026-12-02 11:11:28"
 }

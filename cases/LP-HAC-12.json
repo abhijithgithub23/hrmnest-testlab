@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a new employee created in the run with Contract Hours 36; the step runner does not create employees or set Contract Hours, and no additional login has them. Run by hand.",
+  "manual_reason": "Needs a brand-new employee created in each run (Add Employee); employees cannot be deleted (only terminated) and each one adds a licence, so a run must not create one; the catalog's QA employees already exist before the policy. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:23"
+  "updated_at": "2026-12-02 11:10:40"
 }

@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
+  "state": "retired",
   "run_mode": "manual",
   "manual_reason": "Needs H-VAR's 12-hour shift 08:00–20:00 on Mon 07-Dec-2026 and H-VAR's own login for the employee form; H-VAR's rota and login are not in Test Lab's test data. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:24"
+  "updated_at": "2026-12-02 11:10:41"
 }

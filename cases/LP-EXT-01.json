@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs an exit date (31-Dec-2026) set on the applying employee 'Leaver' (joined 01-Jan-2026), who then signs in; that would put a real login on notice, cases never edit those profiles, and no catalog 'Leaver' exists. Run by hand.",
+  "manual_reason": "The leaver must sign in and apply during notice; exit dates go only on QA leavers (Leaver B …), which have no saved login, and no additional login may be given an exit date. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:26"
+  "updated_at": "2026-12-02 11:10:42"
 }

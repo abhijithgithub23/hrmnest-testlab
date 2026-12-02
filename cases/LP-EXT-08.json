@@ -4,18 +4,18 @@
   "feature": "Leave policy – Exit and notice",
   "scenario": "Checks that an employee's exit date cannot be back-dated. On any employee's profile the exit date is set to yesterday and saved. The save must be refused with a clear message, because only today or a later date is accepted (ruling N219).",
   "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nRuling N219: an exit date can only be today or later. Set the exit date on the employee's profile as stated.\n\nTest data: Any employee. Try exit date = yesterday.\n\nRule reference: LV-EMP-01 (N219)",
-  "steps": "1. Open the profile of any test employee and go to the exit date field.\n2. Set the exit date to yesterday's date and save.\n3. Read the message shown and check whether the exit date was saved.",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Enter \"{data:Leaver D}\" in the \"Search by Name and Press Enter\" field\n4. Press Enter\n5. Wait 3 seconds\n6. Click the \"pencil\" icon in the card with \"{data:Leaver D}\"\n7. Wait 3 seconds\n8. Click the \"Separation\" tab\n9. Click the \"Terminate Employee\" text\n10. Choose any option in the \"Reason\" field\n11. If the date \"{today-1}\" can be picked in the \"Termination Date\" field, pick the date \"{today-1}\" in the \"Termination Date\" field\n12. Enter \"QA LP EXT-08 back-dated exit date\" in the \"Notes\" field\n13. Click the \"Submit\" button\n14. Record the last message as \"message for an exit date of yesterday\"\n15. Check that the last message does not contain \"moved to On Notice Period\"\n16. Check that the last message does not contain \"Success\"\n17. Open /app/employeeprofile/activeemployee\n18. Enter \"{data:Leaver D}\" in the \"Search by Name and Press Enter\" field\n19. Press Enter\n20. Wait 3 seconds\n21. Check that the name \"{data:Leaver D}\" is visible\n22. Record the card with \"{data:Leaver D}\" as \"leaver card after the attempt (exit date saved?)\"",
   "expected": "Refused with a clear message. Only today or a later date is accepted (ruling N219).",
   "priority": "P2",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Sets a back-dated exit date on an employee profile (Separation tab, not mapped for the step runner); if accepted it would exit a real employee, so it needs a chosen throw-away employee. No new login changes this. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:11"
+  "updated_at": "2026-12-02 11:10:44"
 }

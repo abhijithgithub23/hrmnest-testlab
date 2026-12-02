@@ -1,6 +1,6 @@
 {
   "case_id": "LP-ELG-08",
-  "module": "Leave",
+  "module": "Organization › Leave Policy",
   "feature": "Leave policy – Applicable to & Exceptions",
   "scenario": "Checks that a saved leave type reaches matching employees immediately, and that a newly created employee gets it immediately, without waiting for an overnight job. Leave type LP-ELG-08 applies to Gender = All and every branch. Straight after saving it, an existing employee's Leave Balance must list it, and straight after creating a new employee with today as the Date of Joining, that employee's Leave Balance must list it too.",
   "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave type for Gender All, Branch all. Then create a new employee (DOJ today).\n\nRule reference: LV-POL-02, LV-SYS-01",
@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Creates a new employee (DOJ today) and checks that employee's Leave Balance at once; cases never create employees. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:05"
+  "updated_at": "2026-12-02 11:11:26"
 }
