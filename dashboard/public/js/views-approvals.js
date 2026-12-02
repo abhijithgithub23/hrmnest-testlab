@@ -10,13 +10,14 @@
 //   → ✓ Approve → Active (runs) — or Approved when it has no automated test yet (Active once the test is added)
 //   → ↩ Send back (reason) → Proposed → the author fixes it → Send for approval again
 // ------------------------------------------------------------------
-const STATE_ORDER = ['awaiting-approval', 'proposed', 'approved', 'active', 'needs-maintenance', 'retired'];
+const STATE_ORDER = ['awaiting-approval', 'proposed', 'approved', 'active', 'needs-maintenance', 'deferred', 'retired'];
 const STATE_HELP = {
   'awaiting-approval': 'New test cases waiting for a reviewer. Click a case to read it, then tick it and press ✓ Approve, or ↩ Send back with a reason.',
   proposed: 'Sent back to its author (or not yet sent). Fix the case, then tick it and press Send for approval.',
   approved: 'Approved, but it has no automated test yet. It becomes Active by itself as soon as its automated test is added.',
   active: 'In the automated runs. Flag it for maintenance when it fails because the app changed (not because of a bug).',
   'needs-maintenance': 'Does not run until its automated test is fixed and sent for approval again.',
+  deferred: 'On hold by the tester\'s decision (for example rota testing, 2-Dec-2026). It does not run until it is made Active again.',
   retired: 'No longer used: the feature is gone or another case covers it.',
 };
 
@@ -27,7 +28,8 @@ function stateActionLabel(from, to) {
   if (from === 'awaiting-approval' && to === 'active') return 'Approve and make Active';
   if (from === 'needs-maintenance' && to === 'awaiting-approval') return 'Send for approval again';
   if (from === 'retired' && to === 'proposed') return 'Bring back as proposed';
-  return { 'awaiting-approval': 'Send for approval', approved: 'Approve', active: 'Make Active', proposed: 'Back to proposed', 'needs-maintenance': 'Flag for maintenance', retired: 'Retire' }[to] || to;
+  if (from === 'deferred' && to === 'active') return 'Bring back (make Active)';
+  return { 'awaiting-approval': 'Send for approval', approved: 'Approve', active: 'Make Active', proposed: 'Back to proposed', 'needs-maintenance': 'Flag for maintenance', deferred: 'Defer', retired: 'Retire' }[to] || to;
 }
 
 TL.views.approvals = async (root, _rest, params) => {

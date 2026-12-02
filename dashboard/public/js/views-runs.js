@@ -22,8 +22,8 @@ TL.views.runs = async (root) => {
   const sel = { modules: new Set(), unticked: new Set(), q: '', verify: false };   // what is chosen below the types
   // Approvals: only Active cases run; a verification run (tick below) also takes cases not yet approved (never Retired)
   const allowedHere = (c) => TL.env !== 'PRODUCTION' || c.prodSafe;
-  const inScope = (c) => allowedHere(c) && (sel.verify ? c.state !== 'retired' : c.state === 'active');
-  const notYetActive = cases.filter((c) => allowedHere(c) && c.state !== 'active' && c.state !== 'retired').length;
+  const inScope = (c) => allowedHere(c) && (sel.verify ? !['retired', 'deferred'].includes(c.state) : c.state === 'active');
+  const notYetActive = cases.filter((c) => allowedHere(c) && c.state !== 'active' && !['retired', 'deferred'].includes(c.state)).length;
   // a case written in Test Lab can be in several testing types (c.phases); a spec case has one (c.phase)
   const isType = (c, p) => (c.phases || [c.phase]).includes(p);
   const count = (p) => cases.filter((c) => isType(c, p) && inScope(c)).length;

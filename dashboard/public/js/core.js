@@ -352,7 +352,7 @@ function stackBar(s) {
 
 /** Automated cases (from the spec files), cached. */
 /** Test case lifecycle states (Approvals) as people read them. */
-const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired' };
+const CASE_STATE_LABELS = { proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved', active: 'Active', 'needs-maintenance': 'Needs maintenance', deferred: 'Deferred', retired: 'Retired' };
 
 /** A small tag for a case that is not Active (Active needs no tag in lists). */
 function stateTag(state) {

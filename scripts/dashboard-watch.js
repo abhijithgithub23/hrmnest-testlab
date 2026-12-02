@@ -37,6 +37,9 @@ function start() {
   restartAsked = false;
   const startedAt = Date.now();
   child = spawn(process.execPath, [SERVER], { cwd: ROOT, stdio: ['inherit', 'inherit', 'inherit', 'ipc'] });
+  // a message to a Test Lab that is already closing must not stop the watcher (2-Dec-2026: two quick saves →
+  // "Channel closed" crashed it); the 'exit' handler below starts Test Lab again
+  child.on('error', (err) => console.error(`Test Lab process: ${err.message}`));
   child.on('exit', (code, signal) => {
     child = null;
     if (stopping) return;
@@ -61,7 +64,8 @@ function onChange(file) {
     if (!child) { console.log(`\nCode changed (${list}): starting Test Lab …`); return start(); }
     if (!restartAsked) console.log(`\nCode changed (${list}): restarting Test Lab …`);
     restartAsked = true;
-    try { child.send({ type: 'restart' }); } catch { /* already on its way out */ }
+    // with a callback a closed channel is reported there, not thrown as an unhandled 'error' event
+    if (child.connected) child.send({ type: 'restart' }, () => { /* already on its way out */ });
   }, 400);
 }
 

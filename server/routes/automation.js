@@ -280,7 +280,7 @@ route('GET', '/api/options', 'signed-in', ({ res }) => {
   syncAutomatedCases();                              // keeps Test Lab's case list and suites in step with the spec files
   // written cases join the run list once their steps can run; the others are pointed out (Runs page)
   const written = stepCases();
-  const needsDetails = written.filter((c) => !c.ready && !c.manual && c.state !== 'retired').map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
+  const needsDetails = written.filter((c) => !c.ready && !c.manual && !['retired', 'deferred'].includes(c.state)).map((c) => ({ id: c.id, name: c.name, phases: c.phases, problems: c.problems.length }));
   const byHand = written.filter((c) => c.manual).map((c) => ({ id: c.id, name: c.name, phases: c.phases, reason: c.manualReason }));
   sendJson(res, 200, { environments, phases: PHASES, cases: withStates(withListedPhases([...readAutomatedCases(), ...written.filter((c) => c.ready)])), needsDetails, byHand });
 });
@@ -471,7 +471,7 @@ function startRun(user, body) {
     if (environment.needsConfirmation) selected = selected.filter((c) => c.prodSafe);
     if (!selected.length) throw new HttpError(400, 'No automated test cases match this selection yet.');
     // Approvals: only Active cases run; a verification run (ticked on the Runs page) also takes cases not yet approved
-    const runnable = selected.filter((c) => (body.includeUnapproved ? c.state !== 'retired' : c.state === 'active'));
+    const runnable = selected.filter((c) => (body.includeUnapproved ? !['retired', 'deferred'].includes(c.state) : c.state === 'active'));
     if (!runnable.length) {
       throw new HttpError(400, `None of these cases is Active yet (${[...new Set(selected.map((c) => c.stateLabel))].join(', ')}). Approve them on the Approvals screen, or tick "Include cases not yet approved" on the Runs page for a verification run.`);
     }

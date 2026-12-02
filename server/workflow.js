@@ -162,24 +162,26 @@ function latestStatus(caseId, buildId) {
 // active             in the automated runs (only Active cases run, unless a tester asks
 //                    for a verification run on the Runs page)
 // needs-maintenance  the app changed and the automated test must be fixed; it does not run
+// deferred           on hold by the tester's decision (e.g. rota, 2-Dec-2026); it does not run until made Active again
 // retired            the feature is gone or the case is covered elsewhere
 // Anyone may approve for now; every change is kept in case_state_history with the tester's name.
-const CASE_STATES = ['proposed', 'awaiting-approval', 'approved', 'active', 'needs-maintenance', 'retired'];
+const CASE_STATES = ['proposed', 'awaiting-approval', 'approved', 'active', 'needs-maintenance', 'deferred', 'retired'];
 const STATE_LABELS = {
   proposed: 'Proposed', 'awaiting-approval': 'Awaiting approval', approved: 'Approved',
-  active: 'Active', 'needs-maintenance': 'Needs maintenance', retired: 'Retired',
+  active: 'Active', 'needs-maintenance': 'Needs maintenance', deferred: 'Deferred', retired: 'Retired',
 };
 // The changes allowed from each state
 const STATE_TRANSITIONS = {
   proposed: ['awaiting-approval', 'retired'],
   'awaiting-approval': ['approved', 'active', 'proposed', 'retired'],
-  approved: ['active', 'needs-maintenance', 'retired'],
-  active: ['needs-maintenance', 'retired'],
-  'needs-maintenance': ['awaiting-approval', 'retired'],
+  approved: ['active', 'needs-maintenance', 'deferred', 'retired'],
+  active: ['needs-maintenance', 'deferred', 'retired'],
+  'needs-maintenance': ['awaiting-approval', 'deferred', 'retired'],
+  deferred: ['active', 'retired'],
   retired: ['proposed'],
 };
 // These changes need a reason, so the history explains them
-const NEEDS_REASON = ['proposed', 'needs-maintenance', 'retired'];
+const NEEDS_REASON = ['proposed', 'needs-maintenance', 'deferred', 'retired'];
 
 /**
  * Changes the state of one or more cases, all or nothing (call inside a transaction).

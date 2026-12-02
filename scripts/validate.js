@@ -175,6 +175,13 @@ async function apiChecks() {
       assert.deepEqual(r.body.byState, { active: 1 });
       assert.equal((await call('GET', '/api/cases/SMK-LGN-02')).body.state, 'active');
     });
+    await check('approvals: Defer needs a reason, and Bring back makes the case Active again', async () => {
+      assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'deferred' })).status, 400);
+      assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'deferred', note: 'validation: feature deferred' })).status, 200);
+      assert.equal((await call('GET', '/api/cases/SMK-LGN-02')).body.state, 'deferred');
+      assert.equal((await call('POST', '/api/approvals', { caseIds: ['SMK-LGN-02'], to: 'active' })).status, 200);
+      assert.equal((await call('GET', '/api/cases/SMK-LGN-02')).body.state, 'active');
+    });
     await check('a manual Fail without a screenshot or recording is refused (evidence is mandatory)', async () => {
       const r = await call('POST', '/api/executions', { case_id: caseId, environment: 'US13', status: 'Fail', actual_result: 'x' });
       assert.equal(r.status, 400); assert.match(r.body.error, /screenshot or a screen recording/);
