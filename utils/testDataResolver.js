@@ -21,6 +21,7 @@ const { AddEmployeePage } = require('../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../pages/EmployeeListPage');
 const { dialog, field, fill, choose } = require('./sanity');
 const { createInbox } = require('./tempMail');
+const { inActiveList } = require('./employeeAdded');
 const { startToastLog, toastsSince } = require('./toasts');
 const { pickDate } = require('./datePicker');
 
@@ -233,7 +234,8 @@ async function builderSave(page, dlg, button) {
  * Applicable to: all genders / marital statuses, the requirement's QA branch (else All). Visible to employees.
  */
 async function createLeaveType(page, req, data) {
-  const advanced = req.unit === 'hours' || !!req.advanced || !!req.pastDays || !!req.weeksOfContract;
+  // Levels of Approval is only in the Advanced builder (2-Dec-2026)
+  const advanced = req.unit === 'hours' || !!req.advanced || !!req.pastDays || !!req.weeksOfContract || !!req.levels;
   await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: /^\s*Leave Builder\s*$/i }).first().waitFor({ timeout: 120_000 });
   const name = await freeName(page, req.qaName);
@@ -277,6 +279,18 @@ async function createLeaveType(page, req, data) {
   }
   await dlg.getByPlaceholder('Enter description').first().fill('QA automation test data').catch(() => {});
   await pickDate(page, dlg.getByRole('button', { name: /Validity From|\d{2}\/\d{2}\/\d{4}/ }).first(), new Date());
+  if (req.levels) {
+    // Levels of Approval: one switch, OFF by default; ON = HR + Supervisor, both ticked and locked (KB, E2E-LP-073).
+    // The screen map shows it as the tab's one unnamed control; ON is confirmed by "Supervisor" appearing.
+    await dlg.getByText('Levels of Approval', { exact: true }).first().click(); await page.waitForTimeout(1200);
+    const sw = dlg.getByRole('switch').first();
+    if (await sw.count()) { if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click(); }
+    else await dlg.locator('button:not([aria-label]):not(:has-text("Close")):not(:has-text("Next"))').filter({ hasNotText: /\S/ }).first().click();
+    await page.waitForTimeout(1000);
+    if (!(await dlg.getByText(/Supervisor/).first().isVisible().catch(() => false))) {
+      throw new DataIssue('the Levels of Approval switch could not be turned on (no Supervisor level appeared) — the builder\'s switch needs mapping');
+    }
+  }
   await dlg.getByText('Entitlement', { exact: true }).first().click(); await page.waitForTimeout(1000);
   // as the existing QA Advanced types (screen map of QA Reg Adv Days / QA IST Hours / QA Hours Weeks, 2-Dec-2026):
   // eligible from day 0 of joining; ONE credit of the whole amount today; reset yearly on 31 December
@@ -325,16 +339,35 @@ async function createEmployee(page, req, data, say, logCleanup) {
   await form.chooseFirst('Designation'); await form.chooseFirst('Department');
   await form.pickDate('Date of Join', { day: new Date().getDate() });
   await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 });
-  await form.tickSupervisorNotApplicable().catch(() => {});
+  // approval chains (2-Dec-2026): the QA Supervisor (= Reporting Manager, N1) when the catalog names one, else none
+  if (req.supervisor) {
+    const sup = data[req.supervisor.toLowerCase()];
+    if (!sup) throw new DataIssue(`the supervisor "${req.supervisor}" of "${req.name}" has no value yet`);
+    await form.choose('Supervisor', sup).catch(async () => {
+      // a long list may need the name typed first
+      await (await form.dropdown('Supervisor')).click(); await page.keyboard.type(sup); await page.waitForTimeout(1500);
+      await page.locator('[cmdk-item]').filter({ hasText: sup }).first().click();
+    });
+  } else await form.tickSupervisorNotApplicable().catch(() => {});
+  // roles such as "Reporting Manager" for the QA Supervisor (only those this organisation offers)
+  for (const role of req.roles || []) {
+    const offered = await form.options('Roles').catch(() => []);
+    if (offered.some((o) => o.trim().toLowerCase() === role.toLowerCase())) await form.choose('Roles', role).catch(() => {});
+    else say('Role not offered', `"${role}" is not in this organisation's Roles list — ${req.name} is created without it`);
+    await page.keyboard.press('Escape').catch(() => {});
+  }
   await form.choose('Work Permit', 'Not Required').catch(() => {});
   await form.choose('Shift Type', req.shiftType === 'Variable' ? 'Variable (roster)' : 'Fixed').catch(() => {});
   if (req.workingHours) await form.choose('Working Hours', data[req.workingHours.toLowerCase()]).catch(() => form.choose('Working Hour', data[req.workingHours.toLowerCase()]));
   const mark = await startToastLog(page);
   await form.save();
   const msg = (await toastsSince(page, mark, 60_000, /Success|error|exists|limit/i)).join(' / ');
-  if (!/Success/i.test(msg)) throw new DataIssue(`the QA employee "${name}" was not added: "${msg || 'no message'}"`);
-  say('Created QA employee', `${name} (${address}) — paste its welcome mail in My HRMNest logins → "Paste welcome e-mails" so cases can sign in as it`);
-  logCleanup(`QA employee created (permanent): ${name}, ${address} — paste its welcome mail in My HRMNest logins.`);
+  // the proof is the Active Employees list (2-Dec-2026): a missed message must not count as "not added"
+  if (!/Success/i.test(msg) && (/exists|limit|error/i.test(msg) || !(await inActiveList(page, name)))) {
+    throw new DataIssue(`the QA employee "${name}" was not added: "${msg || 'no message'}" and not on the Active Employees list`);
+  }
+  say('Created QA employee', `${name} (${address}) — its temp-mail window stays open: open the welcome mail there, note the password and save the login in My HRMNest logins, so cases can sign in as it`);
+  logCleanup(`QA employee created (permanent): ${name}, ${address} — save its login (password from the welcome mail in its temp-mail window) in My HRMNest logins.`);
   return name;
 }
 

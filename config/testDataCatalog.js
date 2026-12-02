@@ -61,6 +61,9 @@ const CATALOG = {
   'Days leave type (3)': { kind: 'leaveType', qaName: 'QA Reg Days 3', unit: 'days', amount: 3, branch: 'IST branch' },
   'Advanced days leave type': { kind: 'leaveType', qaName: 'QA Reg Adv Days', unit: 'days', amount: 6, advanced: true },
   'Overnight control leave type': { kind: 'leaveType', qaName: 'QA IST Overnight Ctrl', unit: 'days', amount: 1, branch: 'IST branch' },
+  // Levels of Approval switched ON = Supervisor + HR, both locked (KB: Leave Builder; Owner = HR = Admin for now) —
+  // a leave goes Supervisor → HR (N57); HR's approval is final and can skip a pending supervisor (N56) (2-Dec-2026)
+  'Two-level leave type': { kind: 'leaveType', qaName: 'QA Two Level', unit: 'days', amount: 20, branch: 'IST branch', levels: true },
   'Casual leave type': { kind: 'read', read: 'casualLeaveType' },
   'Casual leave entitlement': { kind: 'read', read: 'casualLeaveEntitlement' },
 
@@ -73,6 +76,12 @@ const CATALOG = {
   'Night employee (BKK)': { kind: 'employee', qaName: 'QA NightBKK', role: 'Night', shiftType: 'Fixed', branch: 'BKK branch', workingHours: 'BKK night working hours' },
   'Hours-policy employee': { kind: 'employee', qaName: 'QA HoursPolicy', role: 'Hours-policy', shiftType: 'Fixed', branch: 'UK branch', workingHours: 'UK day working hours',
     leaveTypes: ['Hours leave type (weekly)', 'Days leave type'] },
+  // approval chains (2-Dec-2026): the Approval employee's Supervisor (= Reporting Manager, N1) is the QA Supervisor;
+  // the tester saves both logins once (their temp-mail windows stay open) — the Run-as employee is not changed
+  'Supervisor': { kind: 'employee', qaName: 'QA Supervisor', role: 'Supervisor', shiftType: 'Fixed', branch: 'IST branch',
+    workingHours: 'IST night working hours', roles: ['Reporting Manager'] },
+  'Approval employee': { kind: 'employee', qaName: 'QA Approval', role: 'Approval', shiftType: 'Fixed', branch: 'IST branch',
+    workingHours: 'IST night working hours', supervisor: 'Supervisor', leaveTypes: ['Two-level leave type'] },
   'Fixed employee ID': { kind: 'field', of: 'Fixed employee', read: 'employeeId' },
   'Hours-policy employee first name': { kind: 'field', of: 'Hours-policy employee', read: 'firstName' },
   'Hours-policy employee day hours': { kind: 'field', of: 'UK day working hours', read: 'hoursDecimal' },
@@ -141,6 +150,7 @@ function dependenciesOf(req) {
   if (req.branch) d.push(req.branch);
   if (req.workingHours) d.push(req.workingHours);
   for (const l of req.leaveTypes || []) d.push(l);
+  if (req.supervisor) d.push(req.supervisor);   // the supervisor exists before the employee who reports to them
   if (req.employee) d.push(req.employee);
   for (const s of req.shifts || []) d.push(s);
   if (req.of) d.push(req.of);
