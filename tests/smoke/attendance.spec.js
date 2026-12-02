@@ -16,6 +16,8 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { accounts, hasAccount, employeeFact } = require('../../config/environments');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 const { readState, saveState } = require('../../utils/runState');
+const { fillAttendanceTemplate, splitCsv } = require('../../utils/attendanceTemplate');
+const { needsYes } = require('../../utils/sanity');
 
 const NAME = employeeFact('NAME');
 const BRANCH = employeeFact('BRANCH');
@@ -59,7 +61,7 @@ const shown = (r) => `server ${r.status || 'no call'} "${r.serverMessage || ''}"
 test.describe('Smoke › Attendance', () => {
   test.beforeAll(() => {
     test.skip(!hasAccount('EMPLOYEE'), 'Test-data issue: no Employee login for this server.');
-    test.skip(!NAME || !BRANCH, 'Test-data issue: <ENV>_EMPLOYEE_NAME / _BRANCH missing in .env.');
+    test.skip(!NAME || !BRANCH, 'Test-data issue: the name or branch of the Run-as employee is not known (test data "Run-as employee branch", or <ENV>_EMPLOYEE_NAME / _BRANCH in .env for .env logins).');
   });
 
   test('SMK-ATT-01 Employee checks in @smoke @attendance', async ({ page }) => {
@@ -169,7 +171,7 @@ test.describe('Smoke › Attendance', () => {
     await signIn(page, 'admin');
     const id = await employeeId(page);
     test.skip(!id, `Test-data issue: ${NAME} not found on Today's Attendance (Employee ID unknown).`);
-    const file = csv('att05-today.csv', ['Date,Employee Name,Employee ID,Check-In,Check-Out', `${ddmmyy(today())},${NAME},${id},09:00:00,17:00:00`]);
+    const file = await templateFile(page, 'att05-today.csv', { id, from: '09:00', to: '17:00' });
     const status = new AttendanceStatusPage(page);
     await status.open();
     const res = await status.upload({ date: today(), branch: BRANCH, file });
@@ -185,13 +187,31 @@ test.describe('Smoke › Attendance', () => {
 });
 
 test.describe('Smoke › Attendance › Bad uploads', () => {
-  test.beforeAll(() => { test.skip(!NAME || !BRANCH, 'Test-data issue: <ENV>_EMPLOYEE_NAME / _BRANCH missing in .env.'); });
+  test.beforeAll(() => { test.skip(!NAME || !BRANCH, 'Test-data issue: the name or branch of the Run-as employee is not known (test data "Run-as employee branch", or <ENV>_EMPLOYEE_NAME / _BRANCH in .env for .env logins).'); });
+
+  /**
+   * The branch's OWN template (tester, 1-Dec-2026): its row for ${NAME} with today's date and the given times.
+   * change: { headers: [...] } replaces the header names; { id: 'X' } replaces only the Employee ID — negative cases
+   * change exactly one thing of a real row, nothing is made up.
+   */
+  async function templateFile(page, name, { id, from, to, change = {} }) {
+    const status = new AttendanceStatusPage(page);
+    await status.open();
+    const tpl = await status.downloadTemplate({ date: today(), branch: BRANCH });
+    const filled = fillAttendanceTemplate(tpl.text, { date: today(), name: NAME, id, from, to });
+    let [head, row] = filled.csv.replace(/\r\n$/, '').split('\r\n');
+    if (change.headers) head = change.headers.join(',');
+    if (change.id) { const h = splitCsv(head); const r = splitCsv(row); const i = splitCsv(filled.csv.split('\r\n')[0]).findIndex((x) => /(employee\s*)?(id|code)\b/i.test(x)); r[i] = change.id; row = r.join(','); void h; }
+    test.info().annotations.push({ type: 'Note', description: `Template "${tpl.name}": ${filled.row.id} ${filled.row.name}, ${from} → ${to}${Object.keys(change).length ? ` (changed: ${Object.keys(change).join(', ')})` : ''}` });
+    return csv(name, [head, row]);
+  }
 
   async function tryUpload(page, name, rows) {
     test.slow();   // US13 answers uploads slowly
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const file = csv(name, rows(id));
+    const made = await rows(id);
+    const file = typeof made === 'string' ? made : csv(name, made);
     const status = new AttendanceStatusPage(page);
     await status.open();
     const res = await status.upload({ date: today(), branch: BRANCH, file });
@@ -201,20 +221,23 @@ test.describe('Smoke › Attendance › Bad uploads', () => {
 
   test('SMK-ATT-06 Upload with wrong column headers is refused @smoke @attendance @negative', async ({ page }) => {
     expected('"Error — Column not contain required fields". Nothing imported.');
-    const msg = await tryUpload(page, 'att06-bad-headers.csv', (id) => ['Day,Name,Code,In,Out', `${ddmmyy(today())},${NAME},${id},09:00:00,17:00:00`]);
+    const msg = await tryUpload(page, 'att06-bad-headers.csv', (id) => templateFile(page, 'att06-bad-headers.csv', { id, from: '09:00', to: '17:00', change: { headers: ['Day', 'Name', 'Code', 'In', 'Out'] } }));
     expect(msg).not.toMatch(/File Uploaded Successfully/i);
     expect(msg).toMatch(/Column not contain required fields/i);
   });
 
   test('SMK-ATT-07 Upload with an unknown Employee ID is refused @smoke @attendance @negative', async ({ page }) => {
+    needsYes('SMK-ATT-07', 'uploads a row with a wrong Employee ID — US13 accepted it on 1-Dec-2026, which creates invalid attendance');
     expected('"Employee ID is wrong" (row error). No record created.');
-    const msg = await tryUpload(page, 'att07-unknown-id.csv', () => ['Date,Employee Name,Employee ID,Check-In,Check-Out', `${ddmmyy(today())},${NAME},QAX999,09:00:00,17:00:00`]);
+    const msg = await tryUpload(page, 'att07-unknown-id.csv', (id) => templateFile(page, 'att07-unknown-id.csv', { id, from: '09:00', to: '17:00', change: { id: 'QAX999' } }));
+    if (/File Uploaded Successfully/i.test(msg) && !/Employee ID is wrong/i.test(msg)) failureType('Application defect (to confirm)', 'a row with an unknown Employee ID was accepted');
     expect(msg).toMatch(/Employee ID is wrong/i);
   });
 
   test('SMK-ATT-08 Upload with check-out earlier than check-in is refused @smoke @attendance @negative', async ({ page }) => {
+    needsYes('SMK-ATT-08', 'uploads a real row with Check-Out before Check-In — US13 accepted it on 1-Dec-2026, which creates invalid attendance');
     expected('"CheckOut is Less than CheckIn". No record changed.');
-    const msg = await tryUpload(page, 'att08-out-before-in.csv', (id) => ['Date,Employee Name,Employee ID,Check-In,Check-Out', `${ddmmyy(today())},${NAME},${id},17:00:00,09:00:00`]);
+    const msg = await tryUpload(page, 'att08-out-before-in.csv', (id) => templateFile(page, 'att08-out-before-in.csv', { id, from: '17:00', to: '09:00' }));
     if (/File Uploaded Successfully/i.test(msg) && !/CheckOut is Less/i.test(msg)) failureType('Application defect (to confirm)', 'a row with Check-Out before Check-In was accepted');
     expect(msg).toMatch(/CheckOut is Less than CheckIn/i);
   });
