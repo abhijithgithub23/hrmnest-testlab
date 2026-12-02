@@ -210,6 +210,15 @@ async function builderPick(page, dlg, label, option, nth = 0) {
   await item.click(); await page.waitForTimeout(400);
   if (await items.count()) await dlg.getByText(new RegExp(`^\\s*${label}`)).nth(nth).click({ force: true }).catch(() => {});   // multi-select: close it
 }
+/** Ticks a builder tick box by its label when it is not ticked yet (it may be greyed out until its row is filled). */
+async function tick(dlg, label) {
+  const box = dlg.getByLabel(new RegExp(`^\\s*${label}\\s*$`)).first();
+  if (!(await box.count())) return;
+  for (let i = 0; i < 6 && await box.isDisabled().catch(() => false); i++) await dlg.page().waitForTimeout(500);
+  const on = await box.evaluate((e) => e.getAttribute('aria-checked') === 'true' || e.getAttribute('data-state') === 'checked' || e.checked).catch(() => false);
+  if (!on && !(await box.isDisabled().catch(() => true))) await box.click({ force: true }).catch(() => {});
+}
+
 /** The builder's message after Add / Submit. */
 async function builderSave(page, dlg, button) {
   const mark = await startToastLog(page);
@@ -249,6 +258,7 @@ async function createLeaveType(page, req, data) {
     const expiry = dlg.getByRole('button', { name: /Select Expiry Date|\d{2}\/\d{2}\/\d{4}/ }).first();
     if (await expiry.count()) { const d = new Date(); d.setFullYear(d.getFullYear() + 1); await pickDate(page, expiry, d); }
     await dlg.getByLabel(/^Yes$/).first().check({ force: true }).catch(() => dlg.getByText(/^\s*Yes\s*$/).first().click());   // Visible to Employee
+    await tick(dlg, 'Allow Half Day');                       // as the existing QA days types (QA IST Days 5, QA Days 5)
     await applicable();
     await builderSave(page, dlg, 'Add');
     return name;
@@ -268,15 +278,22 @@ async function createLeaveType(page, req, data) {
   await dlg.getByPlaceholder('Enter description').first().fill('QA automation test data').catch(() => {});
   await pickDate(page, dlg.getByRole('button', { name: /Validity From|\d{2}\/\d{2}\/\d{4}/ }).first(), new Date());
   await dlg.getByText('Entitlement', { exact: true }).first().click(); await page.waitForTimeout(1000);
-  // one credit of the whole amount, from the date of joining, on the policy date
-  await dlg.getByLabel('Count').first().fill('1').catch(() => {});
-  await builderPick(page, dlg, 'Unit', 'Year(s)');
+  // as the existing QA Advanced types (screen map of QA Reg Adv Days / QA IST Hours / QA Hours Weeks, 2-Dec-2026):
+  // eligible from day 0 of joining; ONE credit of the whole amount today; reset yearly on 31 December
+  const today = new Date();
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  await dlg.getByLabel('Count').first().fill('0');
+  await builderPick(page, dlg, 'Unit', 'Day(s)');
   await builderPick(page, dlg, 'Status', 'Date of Joining');
+  await tick(dlg, 'Accrual');
   await builderPick(page, dlg, 'Accrual', 'One Time');
-  await builderPick(page, dlg, 'Day', 'Policy Date').catch(() => builderPick(page, dlg, 'Day', '1'));
-  await builderPick(page, dlg, 'Month', 'Policy Month').catch(() => builderPick(page, dlg, 'Month', 'January'));
-  const count = dlg.getByLabel(/^No\.?\s*of\s*(Leaves|hours|weeks)/i).first();
-  await count.fill(amount);
+  await builderPick(page, dlg, 'Day', String(today.getDate()));
+  await builderPick(page, dlg, 'Month', MONTHS[today.getMonth()]);
+  await dlg.getByLabel(/^No\.?\s*of\s*(Leaves|hours|weeks)/i).first().fill(amount);
+  await tick(dlg, 'Reset');
+  await builderPick(page, dlg, 'Reset', 'Yearly');
+  await builderPick(page, dlg, 'Day', '31', 1);
+  await builderPick(page, dlg, 'Month', 'December', 1);
   await dlg.getByText('Applicable to', { exact: true }).first().click(); await page.waitForTimeout(1000);
   await applicable();
   await dlg.getByText('Restrictions', { exact: true }).first().click(); await page.waitForTimeout(1000);
