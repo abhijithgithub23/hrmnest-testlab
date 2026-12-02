@@ -1,0 +1,23 @@
+{
+  "case_id": "BUG-L1",
+  "module": "Test",
+  "feature": "",
+  "scenario": "Bug L1 does not happen again: Test-Lab ADO Connection Test",
+  "preconditions": "",
+  "steps": "1. test\n2. test 2\n3. test 3",
+  "expected": "This should be seen in ADO",
+  "priority": "P2",
+  "test_type": "Bug retest",
+  "automation_ref": "",
+  "source": "Created from bug 1",
+  "state": "awaiting-approval",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [
+    "Regression"
+  ],
+  "updated_at": "2026-11-30 10:45:31"
+}

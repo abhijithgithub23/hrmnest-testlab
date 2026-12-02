@@ -1,0 +1,23 @@
+{
+  "case_id": "HJJ654",
+  "module": "ygybunin",
+  "feature": "",
+  "scenario": "efcefcef",
+  "preconditions": "edcedcedcedc",
+  "steps": "edcedcedcedc",
+  "expected": "edcedcedc",
+  "priority": "P1",
+  "test_type": "Positive",
+  "automation_ref": "",
+  "source": "manual",
+  "state": "awaiting-approval",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [
+    "Regression"
+  ],
+  "requested_suites": [
+    "Smoke"
+  ],
+  "updated_at": "2026-11-30 11:42:49"
+}
