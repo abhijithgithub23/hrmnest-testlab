@@ -79,6 +79,9 @@ function importCases() {
         }
         for (const sid of ids(c.suites)) run('INSERT OR IGNORE INTO suite_cases (suite_id, case_id, reason_added) VALUES (?, ?, ?)', sid, c.case_id, 'From the shared case files');
         res.updated += 1;
+      } else if (c.updated_at && String(c.updated_at) > String(row.updated_at || '')) {
+        // same content, newer time in the file: take the time too, so the export does not write the older one back
+        run('UPDATE test_cases SET updated_at = ? WHERE case_id = ?', c.updated_at, row.case_id);
       }
     });
   }
