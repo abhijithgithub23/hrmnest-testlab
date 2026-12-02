@@ -88,11 +88,14 @@ function importCases() {
   return res;
 }
 
-/** On start: import, then export; afterwards export every minute (only files that changed are written). */
-function startCaseFiles(log = console.log) {
+/**
+ * On start: import, then export; afterwards export every minute (only files that changed are written).
+ * dashboard/server.js imports before it registers the automated tests and passes the result as `imported`.
+ */
+function startCaseFiles(log = console.log, { imported = null } = {}) {
   if (!ENABLED) return;
   try {
-    const r = importCases();
+    const r = imported || importCases();
     const n = exportCases();
     log(`Shared case files (cases/): ${r.added} added, ${r.updated} updated from GitHub; ${n} file(s) written`);
   } catch (e) { log(`Shared case files: ${e.message}`); }

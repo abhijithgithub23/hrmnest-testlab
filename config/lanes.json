@@ -1,0 +1,2263 @@
+{
+  "e2e/01-billing.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-BIL-003": "alone",
+      "E2E-BIL-004": "alone",
+      "E2E-BIL-005": "alone",
+      "E2E-BIL-006": "alone",
+      "E2E-BIL-008": "alone",
+      "E2E-BIL-010": "alone"
+    },
+    "touches": [
+      "QA Auto org billing pages (read)",
+      "QA Auto org headcount vs Staff / Licenses (003, 005, 006)",
+      "new QA employee + headcount (004, needsYes)",
+      "subscription plan (008, needsYes)",
+      "billing e-mail (010, needsYes)",
+      "Run-as employee login (001, blocked-page check only)"
+    ],
+    "why": "Most cases only read Billing pages (US3 only). 003/005/006 compare Staff/Licences with the QA org employee count that other parallel files change (employee adds) and 004/008/010 change org billing (plan, e-mail, headcount), so they go alone."
+  },
+  "e2e/01-dashboard.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-DSH-005": "alone",
+      "E2E-DSH-007": "alone",
+      "E2E-DSH-008": "alone",
+      "E2E-DSH-013": "alone",
+      "E2E-DSH-009": "employee",
+      "E2E-DSH-010": "employee",
+      "E2E-DSH-015": "employee",
+      "E2E-DSH-016": "employee",
+      "E2E-DSH-017": "employee",
+      "E2E-DSH-019": "employee",
+      "E2E-DSH-021": "employee"
+    },
+    "touches": [
+      "admin / employee dashboard widgets (read; view switch is React state)",
+      "admin quick links (011 adds, 012 counts; only REG-DSH-005 elsewhere, which logs out)",
+      "permissions of the shared 'QA Auto Role Viewer' role (005, not restored)",
+      "Company holidays this month on E2E_QA_BRANCH_A/B + holiday count (007, not removed)",
+      "date of birth of shared QA employee E2E_QA_EMP_NAME (008)",
+      "QA org directory vs Active Employee count (013)",
+      "Run-as employee leaves, Remaining Leave, Unapproved / on-leave counts (009-010, 015-017, 019, 021)"
+    ],
+    "why": "Widget layout checks are read-only. 005 edits a role other files' users hold, 007 adds this-month holidays on a QA employee's branch and counts them, 008 changes a shared QA employee's DOB, 013 compares two QA-org employee counts others change (alone); leave-driven widgets read or change the Run-as employee's leaves (employee)."
+  },
+  "e2e/01-roles.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "E2E-RP-016": "alone",
+      "E2E-RP-022": "alone"
+    },
+    "touches": [
+      "QA Auto roles (own 'QA Auto Role Viewer/Copy of Employee <stamp>')",
+      "role chips of shared QA employee E2E_QA_EMP_NAME (016)",
+      "job type of E2E_QA_EMP_NAME (022, needsYes)",
+      "reporting manager of E2E_QA_EMP_A/B (017)",
+      "Run-as employee leaves approved by supervisor/admin, on-behalf leave, bells (018-020)",
+      "Run-as employee attendance page (021), timesheets via project lead (023)"
+    ],
+    "why": "Chained: E2E-RP-016 reads the copied role saved by E2E-RP-014 (readState 'e2e-roles'). Strictest test is RP-016 (adds/removes a role on the shared QA employee used by dashboard, shell and roles cases; RP-022 also changes that employee's job type), so the whole file is alone; RP-018-021/023 alone would otherwise be employee."
+  },
+  "e2e/01-settings.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-SET-001": "parallel",
+      "E2E-SET-002": "parallel",
+      "E2E-SET-004": "parallel",
+      "E2E-SET-007": "parallel",
+      "E2E-SET-011": "parallel"
+    },
+    "touches": [
+      "Time Machine (server-wide) via withTravel/travelTo/stopTravel (005, 006, 008, 009, 010)",
+      "organisation integration (003)",
+      "Settings/Time Machine pages and menus (read: 001, 002, 004, 007, 011)",
+      "Run-as employee balances / leave during travel (006, 009, 010)"
+    ],
+    "why": "All needsYes cases travel with the server-wide Time Machine (006 also waits 60 min) or connect an org integration, so alone. 001/002/004/007/011 only read pages and menus (004/007 read the switch without touching it)."
+  },
+  "e2e/01-shell-frame.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-SHL-023": "alone",
+      "E2E-SHL-031": "alone",
+      "E2E-SHL-035": "alone",
+      "E2E-SHL-038": "alone",
+      "E2E-SHL-039": "slow",
+      "E2E-SHL-026": "employee",
+      "E2E-SHL-027": "employee",
+      "E2E-SHL-028": "employee",
+      "E2E-SHL-029": "employee",
+      "E2E-SHL-030": "employee",
+      "E2E-SHL-032": "employee"
+    },
+    "touches": [
+      "sidebar/top bar/profile menu (read)",
+      "QA org Active Employee pager total (023)",
+      "admin bell badge counts driven by the Run-as employee's leaves (026-030)",
+      "Run-as employee leaves, on-behalf leave, shift cover/swap requests (028-030, 032)",
+      "Auto Allocate for all staff (031, needsYes)",
+      "announcement to QA org staff (035, needsYes)",
+      "admin log out (038)",
+      "admin idle 15 min / 60 min / 3 h (039, E2E_LONG_WAITS)",
+      "asset assigned to shared QA employee + its badge (033)",
+      "interface language (037, localStorage only)"
+    ],
+    "why": "Shell layout checks are read-only. 023 compares the QA-org employee pager total before/after (others add employees), 031 runs Auto Allocate, 035 broadcasts an announcement, 038 logs out the shared admin (alone); 039 idles for hours (slow); notification-count cases depend on the Run-as employee's leave activity (employee)."
+  },
+  "e2e/01-shell-login.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "E2E-SHL-005": "alone",
+      "E2E-SHL-007": "alone"
+    },
+    "touches": [
+      "Login / Sign Up / Forgot password forms (no session)",
+      "WRONG password on the Run-as employee login (005, needsYes, lock-out risk)",
+      "disable / enable shared QA employee E2E_QA_EMP (007, needsYes)",
+      "new QA Auto organisations from sign-up (012, 014)",
+      "throw-away sign-up org: guard, masters, first profile (016-019, needsYes)"
+    ],
+    "why": "Chained: SHL-019 needs the masters SHL-017 creates in the sign-up org and lifts the Complete Profile guard that SHL-016/017/018 expect, so 016->019 must run in order. Strictest tests are 005 (wrong password on the shared employee login) and 007 (disables a shared QA employee) -> alone; without the chain the rest would be parallel."
+  },
+  "e2e/01-shell-patterns.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "E2E-SHL-042": "alone",
+      "E2E-SHL-054": "alone",
+      "E2E-SHL-055": "alone",
+      "E2E-SHL-059": "alone"
+    },
+    "touches": [
+      "QA org designations (043 adds, 045 deletes it, needsYes)",
+      "QA org designation pager total, read twice while other files add designations (042)",
+      "qaAdmin's own Marital Status (054, restored)",
+      "admin log out (059, @prod-safe, always runs)",
+      "throw-away sign-up org Owner separated — the E2E_SIGNUP login that shell-login 016-019 and E2E-BIL-005 use (055, needsYes)",
+      "Run-as employee pages read (048, 052)",
+      "report downloads / timesheet export (047, needsYes)"
+    ],
+    "why": "Chained: E2E-SHL-045 deletes the designation saved by E2E-SHL-043 (readState 'e2e-shell'). Alone: SHL-059 logs out the shared admin, SHL-054 edits the shared QA admin's own profile, SHL-055 separates the sign-up org Owner whose login other files use, SHL-042 compares a QA-org designation total others change; the rest only read or touch their own designation (parallel)."
+  },
+  "e2e/02-org-branch.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "E2E-ORG-037": "alone"
+    },
+    "touches": [
+      "own 'QA Auto Branch … <stamp>' branches in QA Auto (add/edit/duplicate)",
+      "branch of QA employee E2E_BRANCH_EMPLOYEE + No Of Employees of its old branch (037, needsYes)",
+      "attendance upload for the Run-as employee on E2E_CET_BRANCH (038, needsYes)",
+      "delete attempt on the first 'QA Auto Branch' with employees (039, needsYes)"
+    ],
+    "why": "Chained via readState 'e2e-org-branch' (ORG-035 needs the duplicate from ORG-033; 034/036/037 reuse branch A/A2). Strictest is ORG-037 (moves an employee and asserts -1 on its old branch, which may be a shared QA branch other files add employees to), so alone; ORG-038 (Run-as employee attendance upload) makes the rest employee. ORG-039's delete attempt on an in-use QA Auto branch expects a refusal and is not counted as alone (same as the other files' in-use delete checks)."
+  },
+  "e2e/02-org-designation-department.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "group": "e2e-org-jobtype",
+    "touches": [
+      "own 'QA Auto Desig/Dept … <stamp>' records in QA Auto",
+      "designation / department of QA employee 'QA Auto IdOne' (idOne from 02-org-job-type runState, or E2E_ID_EMPLOYEE / E2E_DEPT_EMPLOYEE) (063, 068, needsYes)",
+      "delete attempt on a used 'QA Auto Desig' (064, expected refused)"
+    ],
+    "why": "Chained via readState 'e2e-org-desig-dept' (ORG-064 needs ORG-063's assignment; 062/063/067/068 reuse A/B). Every write is to its own uniquely named records; 063/068 edit QA employee idOne, which is created by 02-org-job-type ORG-053 (cross-file runState dependency, and ORG-056 there edits the same employee)."
+  },
+  "e2e/02-org-general-info.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-ORG-006": "parallel"
+    },
+    "touches": [
+      "QA Auto General Info: name, address, website, logo, contract hours, min/max age, Enable Attendance App, shift switches (007-020, restored)",
+      "QA employees' contract hours / DOB / shift allocation (014-017)",
+      "job type Remote (019)",
+      "your organisation's night-shift / early check-in / auto check-out switches + Run-as employee's branch time-zone moves and check-ins (021-023, 023 waits up to 15 min)"
+    ],
+    "why": "Every case except ORG-006 writes organisation-wide General Info (incl. Enable Attendance App and min/max age) and 021-023 move the Run-as employee's branch clock, so alone; ORG-006 only reads the page."
+  },
+  "e2e/02-org-job-type.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "group": "e2e-org-jobtype",
+    "touches": [
+      "own 'QA Auto JT … <stamp>' job types in QA Auto",
+      "new QA employees on own job type, using shared masters QA Branch Kochi / QA Engineer / QA Department (052, 053, 057, needsYes)",
+      "job type + ID of 'QA Auto IdOne' (056, needsYes)",
+      "Remote switch of own JT A or E2E_JT_REMOTE_TEST and check-in of E2E_JT_EMPLOYEE logins (055)",
+      "delete attempt on a used 'QA Auto JT' (058, expected refused)"
+    ],
+    "why": "Chained via readState 'e2e-org-jobtype' (055 needs JT A from 049, 056 needs idOne from 053, 057/058 need 053's employees). All writes are to its own uniquely named job types and employees; it only adds employees to the shared QA masters (counts read by alone tests elsewhere)."
+  },
+  "e2e/02-org-module.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "Organization menu, routes and help texts (read)",
+      "Admin role permission list (read)",
+      "own 'QA Auto Branch PerOrg <stamp>' + second org read (004)",
+      "own branch/JT/designation/department/WH chain + one QA employee (005, needsYes)"
+    ],
+    "why": "Read-only menu checks plus creation of its own uniquely named masters and one employee on those masters; counts read are of its own records."
+  },
+  "e2e/02-org-structure.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORG-044": "employee"
+    },
+    "touches": [
+      "QA Auto Structure chart (read; node counts are DOM-only, no reload)",
+      "supervisor of QA employees E2E_SUB_EMPLOYEE -> E2E_BOSS_EMPLOYEE (043)",
+      "Run-as employee applies and cancels a leave (044)"
+    ],
+    "why": "Chart and card checks are read-only and 043 only edits the two QA employees named for it; 044 applies/cancels the Run-as employee's leave."
+  },
+  "e2e/02-org-working-hours.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORG-076": "alone"
+    },
+    "touches": [
+      "own 'QA Auto WH … <stamp>' working hours in QA Auto (plus fixed name 'QA1' in 074)",
+      "delete attempt on a used 'QA Auto WH' (077, expected refused)",
+      "Run-as employee's branch midnight moved twice, attendance uploads, working hour E2E_LRN_WORKING_HOUR edited (076, needsYes)"
+    ],
+    "why": "saveState/readState is used but ORG-075's wh95() recreates its own 9-5 when the state is missing, so no test needs another (chain false). Only ORG-076 moves the Run-as employee's branch clock across midnight (alone)."
+  },
+  "e2e/03-org-attendance-policy.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORGP-057": "alone",
+      "E2E-ORGP-063": "alone",
+      "E2E-ORGP-064": "alone",
+      "E2E-ORGP-065": "alone",
+      "E2E-ORGP-066": "alone",
+      "E2E-ORGP-068": "alone",
+      "E2E-ORGP-071": "alone",
+      "E2E-ORGP-072": "alone",
+      "E2E-ORGP-073": "alone",
+      "E2E-ORGP-067": "employee",
+      "E2E-ORGP-069": "employee",
+      "E2E-ORGP-070": "employee"
+    },
+    "touches": [
+      "attendance policy list / wizard (open + Cancel, page-1 row counts)",
+      "own policies on E2E_AP_FREE_BRANCH (049, 062) and branchless (058)",
+      "policy on ALL uncovered QA Auto branches (057)",
+      "E2E_AP_POLICY of the Run-as employee's branch + its midnight moved, punches uploaded (063-066, 071)",
+      "branch E2E_AP_NO_POLICY_BRANCH midnight moved (068)",
+      "shared QA Auto policy E2E_AP_QA_AUTO_POLICY edited / disabled (072, 073)",
+      "Run-as employee Unapproved, balance, dashboard count, uploads (067, 069, 070)"
+    ],
+    "why": "Wizard/preview cases save nothing; 049/058/062 save policies only on a dedicated free branch or none. 057 covers every uncovered QA branch, the day-close cases move a shared branch's clock and edit the Run-as employee's policy, 072/073 edit a shared QA policy (alone); 067/069/070 read or act on the Run-as employee's Unapproved days (employee)."
+  },
+  "e2e/03-org-holiday.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORGP-085": "alone",
+      "E2E-ORGP-088": "alone",
+      "E2E-ORGP-080": "employee",
+      "E2E-ORGP-082": "employee",
+      "E2E-ORGP-083": "employee",
+      "E2E-ORGP-084": "employee"
+    },
+    "touches": [
+      "own 'QA Auto … <stamp>' holidays on the QA branch (QA Branch Kochi) in QA Auto, mostly 60-120 days ahead",
+      "this-month QA-branch holidays + qaAdmin Dashboard 'Holidays This Month' (079, 087, 094)",
+      "Optional holiday for ALL branches (088)",
+      "company holidays on the Run-as employee's branch + their Deductible balance (085, needsYes)",
+      "Run-as employee attendance, shift allocation, leave on holiday, Optional Holiday leave (080, 082-084)",
+      "ensureQaMasters QA branch (beforeAll)"
+    ],
+    "why": "Admin adds/edits/deletes its own uniquely named holidays on the QA branch (as in the rubric example); 088 adds a holiday for All branches and 085 adds/removes holidays on the Run-as employee's branch (alone); 080/082-084 use the Run-as employee's attendance, shifts and leave (employee). 079/087/094 count this-month holidays: the only other writer of those in the QA org found is E2E-DSH-007 (alone)."
+  },
+  "e2e/03-org-shifts.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORGP-017": "alone",
+      "E2E-ORGP-021": "alone",
+      "E2E-ORGP-011": "employee",
+      "E2E-ORGP-016": "employee",
+      "E2E-ORGP-025": "employee",
+      "E2E-ORGP-027": "employee",
+      "E2E-ORGP-029": "employee",
+      "E2E-ORGP-116": "employee"
+    },
+    "touches": [
+      "own 'QA Auto … <stamp>' shifts in QA Auto (QA branch / QA dept / QA designation)",
+      "total shift count of the read org, all pages (005, 014, 015, 023)",
+      "own QA shifts on the Run-as employee's branch in your organisation + Run-as employee allocations / leave (011, 016, 025, 027, 029, 116)",
+      "Run-as employee's branch midnight moved + check-in/out (017, needsYes)",
+      "Auto Allocate for the whole org (021, needsYes)",
+      "ensureQaMasters QA branch / department (beforeAll)"
+    ],
+    "why": "Shift-definition cases create only their own coded QA shifts in QA Auto; 017 moves the Run-as employee's branch clock and 021 runs Auto Allocate (alone); the 'own' cases create shifts on the Run-as employee's branch and allocate / leave / delete for that employee (employee)."
+  },
+  "e2e/03-org-tags.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "own 'QA Auto Tag <stamp>' tags in QA Auto",
+      "Tags page, 404 route, roles permission drawer (read)"
+    ],
+    "why": "Read-only checks plus creation of its own uniquely named tags; nothing shared is changed."
+  },
+  "e2e/03-org-weekend.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORGP-033": "alone",
+      "E2E-ORGP-040": "alone",
+      "E2E-ORGP-042": "alone",
+      "E2E-ORGP-035": "employee"
+    },
+    "touches": [
+      "own 'QA Auto … <stamp>' weekend policies on the QA branch (QA Branch Kochi), not ticked for anyone (039, 041, 043, 044)",
+      "own policy ticked on QA employee E2E_QA_EMPLOYEE_A then deleted (046, needsYes)",
+      "weekend policy for ALL branches (040)",
+      "QA branch midnight moved + policy ticked on QA employees (033, 042, needsYes)",
+      "Run-as employee leave on a Sunday (035)",
+      "admin Leave Calendar (036, read)",
+      "ensureQaMasters QA branch (beforeAll)"
+    ],
+    "why": "List/form cases are read-only and the add/edit cases create their own uniquely named policies on the QA branch without ticking them (weekend applies per ticked employee), treated like the QA-branch holidays. 040 targets All branches and 033/042 move the shared QA branch's clock (alone); 035 applies leave as the Run-as employee (employee)."
+  },
+  "e2e/03-org-workflows.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ORGP-115": "alone"
+    },
+    "touches": [
+      "fresh QA Auto organisation E2E_NEW_ORG_USER: profile + own masters (114, needsYes)",
+      "QA Branch Kochi midnight moved + holiday on its closing day (115, needsYes)",
+      "ensureQaMasters QA branch (beforeAll)"
+    ],
+    "why": "ORGP-114 works only in its own brand-new organisation; ORGP-115 moves the shared QA branch's clock across midnight (alone)."
+  },
+  "e2e/04-leave-builder-advanced.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-067": "alone"
+    },
+    "touches": [
+      "Leave Policy list of your organisation (Run-as Admin): new 'QA Auto LP-0xx <stamp>' Advanced types applicable to the Run-as employee's branch (never deleted)",
+      "Leave Policy list footer count before/after (LP-055, 057, 064, 076)",
+      "Duplicate-name / code attempts on the shared list ('SICK LEAVE', code 'cl1') (LP-064)",
+      "Run-as employee's Leave Balance, Apply Leave and new leave applications (LP-058, 066, 068-072, 074)",
+      "Admin approves the Run-as employee's leave for today (LP-071; today's attendance)",
+      "Time Machine, server-wide, with an 8-minute wait inside the travel (LP-067)",
+      "Run state 'e2e-lp': saves advancedType (LP-057) and futureType (LP-066), read by this file and by ledger, restrictions and policy-list files"
+    ],
+    "why": "Chained: LP-058 and LP-068 read the type LP-057 saves (saveState/readState 'advancedType'), so the file keeps one lane and takes its strictest test: LP-067 travels with the Time Machine (server-wide) -> alone. Without the chain the rest would be employee (QA types on the Run-as employee's branch, list counts, their balances/applications) or parallel (builder UI only). Caution: advancedType/futureType feed other files, which skip as test data if this file runs last."
+  },
+  "e2e/04-leave-builder-basic.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-044": "alone"
+    },
+    "touches": [
+      "Leave Policy list of your organisation: new 'QA Auto LP-0xx <stamp>' Basic types on the Run-as employee's branch (LP-042, 046, 049, 051, 052, 054; never deleted)",
+      "Leave Policy list footer count before/after (LP-038, 039, 041, 042, 047, 048, 053)",
+      "Duplicate attempts 'casual leave' / code 'cl1' that create a duplicate in the shared list if the defect lets them save (LP-047, 048)",
+      "Run-as employee's Leave Balance and Apply Leave (LP-042, 049, 050, 052, 054)",
+      "Run-as employee's leave for today applied and approved by Admin (LP-051; today's attendance / check-in)",
+      "Time Machine, server-wide (LP-044)",
+      "Organisation master lists read (Branch, Job Type, Designation, Department, Roles) (LP-045)",
+      "Run state 'e2e-lp': saves basicType (LP-042), deletableType (LP-046), hiddenBasicType (LP-049), read by this file and by policy-list / restrictions files"
+    ],
+    "why": "Chained: LP-044 and LP-050 read the type LP-042 saves (readState 'basicType'), so the file keeps one lane at its strictest test: LP-044 travels with the Time Machine -> alone. Unchained, the creators/readers would be employee and LP-040/043/045 parallel. Caution: basicType/deletableType feed policy-list (LP-010, 013, 014, 016) and restrictions (LP-127), which skip as test data if this file runs last."
+  },
+  "e2e/04-leave-builder-period.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-lp",
+    "touches": [
+      "Advanced builder Entitlement Period form and Prorate panel, nothing saved (LP-079-088, 093, 094)",
+      "New 'QA Auto LP-0xx <stamp>' Advanced types on the Run-as employee's branch or the engine branch (default the same) (LP-089-092, 095, 096 x12, 098, 099)",
+      "Run-as employee's Leave Balance and Apply Leave available figure (LP-092, 097)",
+      "Leave Ledger (calculated in the browser) for the Run-as / engine employee",
+      "Run state 'e2e-lp': lp096MaxDay / lp096MinQuarter (LP-096 -> LP-097), maxBalanceType (LP-092 -> engine-reset LP-159)"
+    ],
+    "why": "Chained: LP-097 reads the two types LP-096 saves. Strictest test is employee: new QA types for the Run-as employee's branch and reads of their balance / Apply Leave. No Time Machine or midnight; the 90-minute timeout of LP-096 is UI work, not a server wait."
+  },
+  "e2e/04-leave-builder-restrictions.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-100": "parallel",
+      "E2E-LP-103": "parallel",
+      "E2E-LP-105": "parallel",
+      "E2E-LP-107": "parallel",
+      "E2E-LP-126": "alone",
+      "E2E-LP-127": "alone"
+    },
+    "touches": [
+      "New 'QA Auto LP-1xx <stamp>' Advanced types on the Run-as employee's branch (typeWith waits 60 s each)",
+      "Run-as employee's leave applications on many future dates, balances and Apply Leave calendar (LP-104, 106, 108-123)",
+      "Admin applies for the Run-as employee and for self; Shift Calendar Edit Shift > Apply Leave for the Run-as employee (LP-109, 113)",
+      "Leave Status admin approval of the Run-as employee's pending leave and edit of the dedicated type E2E_LP_PENDING_TYPE (LP-124)",
+      "Edit of the run's shared types: advancedType No.of Leaves 1 -> 2 (LP-126), basicType No of Leaves 10 -> 12 (LP-127)",
+      "Dedicated QA test-data employees changed: branch move X -> Y (LP-102), Date of Joining (LP-128)",
+      "Leave Policy list footer count vs Leave Type options (LP-123)",
+      "Organisation master lists read (LP-103); builder UI only (LP-100, 105, 107)"
+    ],
+    "why": "Most cases create their own QA types for the Run-as employee and apply leave as them -> employee. LP-126/127 edit advancedType/basicType that other tests assert on (LP-125 expects 1/2, LP-068, LP-044, ledger LP-019, policy-list LP-010 expect the original figures) -> alone, and must run after those readers. LP-100/103/105/107 open the builder and save nothing -> parallel. Cross-file: LP-114, 125, 126, 127 need advancedType/basicType from builder-advanced LP-057 / builder-basic LP-042 earlier in the run."
+  },
+  "e2e/04-leave-engine-reset.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-148": "alone",
+      "E2E-LP-149": "alone",
+      "E2E-LP-152": "alone",
+      "E2E-LP-160": "alone",
+      "E2E-LP-158": "parallel"
+    },
+    "touches": [
+      "New 'QA Auto LP-1xx <stamp>' Advanced types on the engine branch (default the Run-as employee's branch)",
+      "Leave Ledger (calculated in the browser) for the engine employee / Run-as employee (LP-159 reads maxBalanceType from builder-period LP-092)",
+      "Run-as employee's branch time zone moved to cross midnight, up to 75 min (crossBranchMidnight: LP-148, 149)",
+      "Time Machine, server-wide, with a 15-minute wait (LP-152)",
+      "Run-as employee's leave applied and approved by Admin, balance read (LP-149, 152)",
+      "Terminate and re-hire of a QA Auto test-data employee (LP-160)",
+      "Run state 'e2e-lp': saves resetType (LP-148), read by ledger LP-021"
+    ],
+    "why": "Ledger/engine cases create their own QA types for the engine branch (by default the Run-as employee's) -> employee. LP-148/149 move the Run-as employee's branch to midnight and LP-152 uses the Time Machine -> alone. LP-160 terminates an employee, which changes employee counts others read while it lasts -> alone (stricter choice). LP-158 only inspects the period form -> parallel. LP-162 is classified by its code (no holiday change, despite its needsYes text)."
+  },
+  "e2e/04-leave-engine.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-lp",
+    "touches": [
+      "About 35 new 'QA Auto LP-1xx <stamp>' Advanced types for the engine branch (default the Run-as employee's branch), never deleted",
+      "Leave Ledger (calculated in the browser) for engine employees 1 and 2",
+      "Run-as employee's Apply Leave list (LP-132, when the engine employee is the Employee login)",
+      "Admin Leave Balance view (LP-145)",
+      "Run state 'e2e-lp': lp129c (LP-129 -> LP-132)"
+    ],
+    "why": "Chained: LP-132 reads the type LP-129 saves. Every case adds its own QA types on the Run-as employee's branch (by default) and reads ledgers, so the strictest lane is employee. The 60/90-minute timeouts are UI work (many types and ledgers), not server waits; no Time Machine or midnight."
+  },
+  "e2e/04-leave-ledger.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-026": "alone",
+      "E2E-LP-024": "parallel",
+      "E2E-LP-025": "parallel",
+      "E2E-LP-032": "parallel",
+      "E2E-LP-033": "parallel",
+      "E2E-LP-035": "parallel",
+      "E2E-LP-036": "parallel",
+      "E2E-LP-037": "parallel"
+    },
+    "touches": [
+      "Leave Ledger (calculated in the browser) of the Run-as employee on the run's QA types advancedType / resetType / test-data types",
+      "Run-as employee's Leave Balance, Apply Leave available figure and own Leave Status row count (LP-020, 027, 034)",
+      "Time Machine, server-wide, with a wait of up to 20 min (LP-026)",
+      "Ledger of a dedicated QA probation employee (LP-024, 025)",
+      "Ledger criteria lists, validation and the Run-as employee's name search (LP-032, 033, 035-037)",
+      "Ledger PDF download (LP-030)"
+    ],
+    "why": "Ledger statements of the Run-as employee and their balances / Leave Status -> employee; LP-026 travels with the Time Machine -> alone. Criteria-dialog checks and ledgers of a dedicated probation employee read nothing others change -> parallel. Cross-file: most cases need advancedType (builder-advanced LP-057), resetType (engine-reset LP-148) or futureType (LP-066) from earlier in the run, else they skip as test data."
+  },
+  "e2e/04-leave-lp-flows.spec.js": {
+    "lane": "slow",
+    "chain": false,
+    "tests": {
+      "LP-DEF-21": "employee"
+    },
+    "holdsEmployee": true,
+    "touches": [
+      "One 'QA Auto LP-<case> <stamp>' Advanced type per case on the Run-as employee's branch, removed at the end",
+      "Waits up to 30 min for the new Advanced type to reach Leave Balance (waitForBalance)",
+      "Run-as employee's leave applications (cancelled at the end) and Leave Status admin view",
+      "Shift Calendar Edit Shift Full Day leave removes the Run-as employee's shift on those days (not restored, D-44); may allocate E2E_QA_SHIFT to them (LP-RES-26, LP-DEF-03)",
+      "Holiday Policy, Weekend Policy, the Run-as employee's profile (opened, not saved) and Leave Calendar admin view, read only (LP-DEF-21)"
+    ],
+    "why": "LP-RES-14, LP-RES-26 and LP-DEF-03 wait up to 30 min for an Advanced type to reach Leave Balance -> slow; they also apply leave and change the roster of the Run-as employee, so the slow lane should not run them beside employee-lane tests of the same login. LP-DEF-21 is read-only but reads the Run-as employee's weekends and Leave Calendar -> employee."
+  },
+  "e2e/04-leave-lp-newemp.spec.js": {
+    "lane": "slow",
+    "chain": false,
+    "tests": {},
+    "touches": [
+      "Permanent QA employee per case (\"QA LP <case> <stamp>\") on the Run-as employee's branch, with the proposed QA auto ID (retried on \"already exists\"); logged under Clean-up, needsYes",
+      "One \"QA Auto LP-<case> <stamp>\" Advanced type per case on that branch, removed at the end",
+      "Waits up to 30 min for the new type / employee to reach Leave Balance (admin view)",
+      "Run-as employee's Active Employees card and Add Employee form lists (read, to find the branch)"
+    ],
+    "why": "LP-DEF-15, LP-EFF-07, LP-ELG-08, LP-HAC-06 and LP-HAC-21 each wait up to 30 min for an Advanced type to reach a new employee's Leave Balance -> slow, as 04-leave-lp-flows. They read the Run-as employee only (no leave applied), and a clashing auto ID is retried, so they need not run alone."
+  },
+  "e2e/04-leave-lp-ui.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "LP-HAP-01": "slow",
+      "LP-VAL-20": "slow",
+      "LP-HDS-09": "parallel",
+      "LP-MEP-06": "parallel"
+    },
+    "holdsEmployee": true,
+    "touches": [
+      "QA Auto Advanced types on the Run-as employee's branch, saved only when validation fails to refuse and deleted at once (LP-DEF-17, LP-VAL-03)",
+      "Hours type for the Run-as employee H-FIX8 (LP-HAP-01) and 300-character type (LP-VAL-20), deleted at the end; both wait up to 35 min for Apply Leave",
+      "Leave Status admin view of all employees' leaves (LP-HDS-12)",
+      "Leave Balance admin view paging under sort (LP-DEF-20)",
+      "Admin's own Dashboard Remaining Leave card at phone width (LP-HDS-09)",
+      "Builder with 20 periods, nothing saved (LP-MEP-06)"
+    ],
+    "why": "LP-HAP-01 and LP-VAL-20 wait up to 35 min for a new Advanced type -> slow (they also use the Run-as employee). LP-DEF-17 / LP-VAL-03 may briefly add a type to the Run-as employee's branch, and LP-HDS-12 / LP-DEF-20 read leave lists other files change -> employee. LP-HDS-09 and LP-MEP-06 save nothing and read nothing shared -> parallel."
+  },
+  "e2e/04-leave-policy-list.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-lp",
+    "tests": {
+      "E2E-LP-001": "parallel",
+      "E2E-LP-005": "parallel",
+      "E2E-LP-007": "parallel",
+      "E2E-LP-008": "parallel",
+      "E2E-LP-010": "parallel",
+      "E2E-LP-012": "parallel",
+      "E2E-LP-013": "parallel",
+      "E2E-LP-015": "parallel"
+    },
+    "touches": [
+      "Leave Policy list of your organisation and its footer count before/after (LP-002, 003, 006, 009, 011, 014, 016, 018)",
+      "Deletes QA Auto type deletableType from builder-basic LP-046 (LP-016) and E2E_LP_USED_BASIC_TYPE holding an approved leave of the Run-as employee (LP-017)",
+      "Run-as employee's Leave Balance, Apply Leave and Leave Status (LP-004, 017)",
+      "Read-only views of Casual Leave, basicType, advancedType (LP-009, 010, 012-015)",
+      "Filter by the Run-as employee's branch vs Organization > Branch list (LP-018)",
+      "Employee login menu / URL check, nothing read or saved (LP-005)"
+    ],
+    "why": "Cases that compare the list's record count before and after break when other files add or delete leave types at the same time, so they share the employee lane with the creators (leave data); LP-004/017 read or change the Run-as employee's leave. The rest only view rows or dialogs -> parallel. Cross-file: LP-010 and LP-012-016 need basicType / advancedType / deletableType from builder files earlier in the run."
+  },
+  "e2e/05-employee-active-list.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-004": "alone",
+      "E2E-EMP-006": "alone",
+      "E2E-EMP-012": "alone"
+    },
+    "touches": [
+      "QA org Active / Notice Period / Disabled lists and pager totals (read)",
+      "first 'QA Auto' employee on Active (read; card vs Basic record in 003)",
+      "E2E_NOTICE_EMPLOYEE on Notice Period (007, read)",
+      "E2E_TERMINATE_FUTURE_EMPLOYEE terminated with +10 days (012)",
+      "E2E_QA_EMPLOYEE login sidebar (013, read)"
+    ],
+    "why": "List, card, tab, search and view checks as qaAdmin are read-only. 004 and 006 assert the QA-org Active total is identical before and after a re-fetch, and 012 terminates a QA Auto employee and asserts Active N-1 / Notice +1; QA-org employee totals move whenever a parallel file adds or terminates an employee, so these three run alone."
+  },
+  "e2e/05-employee-add-basic.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-056": "alone",
+      "E2E-EMP-057": "alone",
+      "E2E-EMP-060": "alone",
+      "E2E-EMP-062": "alone",
+      "E2E-EMP-064": "alone",
+      "E2E-EMP-066": "alone",
+      "E2E-EMP-068": "alone"
+    },
+    "touches": [
+      "Add Employee form (no save / writes blocked)",
+      "QA org Active total before vs after (056, 062, 064)",
+      "QA Full Time auto-generated Employee ID series (057, 060, 064, 066, 068 create employees with the proposed ID)",
+      "first 'QA Auto' employee's supervisor (060 makes it the new employee's subordinate)",
+      "fixed manual ID QAA901 (061 creates it, 062 reuses it)",
+      "E2E_NEW_ORG own organisation working hour + employee (067)",
+      "E2E_EMP1_EMPLOYEE in pickers / Structure / Employee Report, Billing seats (065, read)"
+    ],
+    "why": "Most cases only fill the Add form. 056/062/064 assert the QA-org Active total before vs after; 057/060/064/066/068 create employees by accepting the proposed QA Full Time auto ID, and two creators at once can be handed the same ID ('Employee id already exists'); 060 also rewires the supervisor of the first QA Auto employee that other files edit. Those run alone. 061 (manual ID), 065 (read) and 067 (its own new org) stay parallel; 062 skips until 061's QAA901 exists, and parallel runs before alone so the order holds."
+  },
+  "e2e/05-employee-add-id-masters.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-070": "alone"
+    },
+    "touches": [
+      "Add Employee form and Auto-Generate ID popup (read)",
+      "QA Full Time ID series (070 creates an employee and asserts the next proposal is code+1)",
+      "own stamp()-named QA Auto masters: designation, job type with series QZ, branch, department, working hour, weekend, tag (074, 075)",
+      "E2E_SERIES_JOBTYPES proposals (072, read)"
+    ],
+    "why": "Popup and validation cases save nothing; 074/075 create only stamp()-named masters. 070 creates an employee and asserts the next proposed ID is exactly code+1, which breaks if any other QA-org employee is created in between, so it runs alone."
+  },
+  "e2e/05-employee-edit-basic.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-078": "alone",
+      "E2E-EMP-081": "alone",
+      "E2E-EMP-084": "alone",
+      "E2E-EMP-088": "alone"
+    },
+    "touches": [
+      "first 'QA Auto' employee / E2E_EDIT_EMPLOYEE Basic tab: designation + weekend (081), job type + Employee ID (086), ID format restored (087)",
+      "first QA Auto employee's Shift Preferences Contract Hours (078, restored)",
+      "E2E_MGR_EMPLOYEE subordinates and Reporting Manager role, E2E_MGR login (084, 088)",
+      "E2E_EMP1_EMPLOYEE supervisor link, Organization > Structure",
+      "E2E_REPORTING_CHAIN, E2E_DISABLED_EMPLOYEE (read)"
+    ],
+    "why": "Read and validation cases are parallel. 078 writes the first QA Auto employee's Contract Hours, which edit-shift-docs 104/106/107 also write and read back; 081 changes that employee's designation, which active-list 003 and tabs-filter-qr 025 compare between card and record; 084/088 change the subordinates and Reporting Manager role of the shared E2E_MGR login that view-complete-profile 135 reads. Those four run alone (084 still before 088). 086/087 change only the ID and job type, which no other file compares."
+  },
+  "e2e/05-employee-edit-personal-professional.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-093": "alone",
+      "E2E-EMP-094": "alone"
+    },
+    "touches": [
+      "QA org General Info Minimum / Maximum Age (093, 094; restored in finally)",
+      "E2E_EDIT_EMPLOYEE / first QA Auto employee Personal tab, identity, education and employment rows (stamp() names)",
+      "E2E_ELIGIBILITY_EMPLOYEE / E2E_NO_DOB_EMPLOYEE Personal + QA-org Leave Balance (096, 097, US3 only)"
+    ],
+    "why": "Personal and Professional edits on QA Auto employees with stamp()-named rows, and 096/097 on dedicated employees, stay parallel. 093/094 change the QA organisation's minimum and maximum age in General Info, an organisation-wide setting that validates every employee save in the QA org, so they run alone."
+  },
+  "e2e/05-employee-edit-shift-docs.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-108": "alone"
+    },
+    "touches": [
+      "first QA Auto employee / E2E_QA_EMPLOYEE_NAME Shift Preferences (104 sets 40/48 + Mon/Sun; 105-107 restored)",
+      "E2E_EDIT_EMPLOYEE documents, dependents, emergency contacts (stamp() names)",
+      "E2E_QA_EMPLOYEE login View Profile > Preferences (104, read)",
+      "Run-as employee Maximum Contract Hours + Auto Allocate of a whole week in the Run-as organisation (108)"
+    ],
+    "why": "QA-org shift preferences and stamp()-named rows. The other writers of the same values (edit-basic 078, view-complete-profile 137) are the ones made alone, so 104-107 can stay parallel and keep their in-file order. 108 changes the Run-as employee's hours and confirms Auto Allocate, which allocates shifts for every employee of the Run-as organisation for that week, so it runs alone."
+  },
+  "e2e/05-employee-ex-lifecycle.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-044": "alone",
+      "E2E-EMP-046": "alone",
+      "E2E-EMP-138": "alone"
+    },
+    "touches": [
+      "QA org Ex-Employees list (read)",
+      "ex-employee login E2E_EX_EMPLOYEE (failed sign-in, 043)",
+      "QA Branch Kochi time zone moved past midnight (044, 138, crossBranchMidnight)",
+      "E2E_EXIT2_EMPLOYEE terminated today + QA-org leave (044, US3)",
+      "own 'QA Auto Life' employee disabled / enabled / terminated, then re-hired (138)",
+      "QA Full Time auto-ID series (046, 138 create employees)"
+    ],
+    "why": "041/042/043/045 only read. 044 and 138 move QA Branch Kochi, the QA masters branch other files use, to just before midnight and wait up to about 45 minutes; 046 creates an employee with a proposed auto ID (the same ID race as add-basic). All three run alone."
+  },
+  "e2e/05-employee-separation-notes.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "E2E-EMP-117": "alone",
+      "E2E-EMP-118": "alone",
+      "E2E-EMP-119": "alone",
+      "E2E-EMP-120": "alone",
+      "E2E-EMP-121": "alone",
+      "E2E-EMP-122": "alone",
+      "E2E-EMP-123": "alone"
+    },
+    "touches": [
+      "E2E_TOGGLE_EMPLOYEE disabled (121), then enabled (122)",
+      "E2E_TERMINATE_NOTICE / _TODAY / _PAST_EMPLOYEE terminated, E2E_ACTIVATE_NOTICE_EMPLOYEE activated, E2E_DISABLED2_EMPLOYEE terminated",
+      "QA Branch Kochi time zone moved past midnight (118)",
+      "QA org Active / Notice Period / Disabled lists",
+      "throwaway organisation Owner disabled and re-enabled (124)",
+      "note on E2E_EDIT_EMPLOYEE / first QA Auto employee (127)",
+      "QA Full Time auto-ID series (121 creates an employee)"
+    ],
+    "why": "122 only works after 121 has disabled QA Auto Toggle in the same run, so the file is chained. 117-123 terminate, disable, enable or activate QA Auto employees that other files list (qaEmployee() picks from Active; E2E_DISABLED_EMPLOYEE and Notice tab readers), and 118 moves QA Branch Kochi past midnight. The chained file therefore runs alone; 115/116/124-127 would otherwise be parallel."
+  },
+  "e2e/05-employee-tabs-filter-qr.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-014": "alone",
+      "E2E-EMP-019": "alone",
+      "E2E-EMP-024": "alone"
+    },
+    "touches": [
+      "E2E_TOGGLE_EMPLOYEE disabled and re-enabled (014)",
+      "QA org tab totals vs Billing seat count (019)",
+      "QA org Active total before vs after clearing filters (024)",
+      "E2E_NOTICE_EMPLOYEE applies leave, qaAdmin approves (017, US3, QA org)",
+      "E2E_DISABLED_EMPLOYEE, E2E_LOCKED_EMPLOYEE, first QA Auto employee, shift / leave / project pickers (read)",
+      "QR and attendance-template downloads"
+    ],
+    "why": "Lists, filters, table view and QR are read-only, and 017 uses a dedicated QA-org employee. 014 deactivates the shared QA Auto Toggle employee (also used by separation-notes and the E2E_DISABLED_EMPLOYEE readers); 019 compares tab totals with Billing seats and 024 needs the Active total unchanged after clearing filters, and QA-org totals move while parallel files add employees. All three run alone."
+  },
+  "e2e/05-employee-upload.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-029": "parallel",
+      "E2E-EMP-030": "parallel",
+      "E2E-EMP-034": "parallel",
+      "E2E-EMP-035": "parallel",
+      "E2E-EMP-037": "parallel"
+    },
+    "touches": [
+      "Upload Employee Profile dialog and template download",
+      "QA Full Time auto-ID series: next free IDs read from the Add form and written into the CSV",
+      "QA org employees created by upload (031, 032, 036, 039, 040)",
+      "QA org Active total before vs after (033, 038)",
+      "E2E_SECOND_JOBTYPE series (037)"
+    ],
+    "why": "031/032/036/039/040 read the next free IDs of the shared QA Full Time series and upload rows with them up to a minute later; any employee created meanwhile takes an ID and the row is refused. 033/038 assert the Active total is unchanged. Those run alone. 029/030 are read-only, and 034/035/037 expect every row refused (a taken ID only adds a reason), so they stay parallel. TEMPLATE and mastersResolved are per-worker caches, not a chain."
+  },
+  "e2e/05-employee-view-complete-profile.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-EMP-131": "alone",
+      "E2E-EMP-137": "alone"
+    },
+    "touches": [
+      "first QA Auto employee View page (read)",
+      "qaAdmin's own Complete Profile (130/132 read; 131 saves Insurance Provider)",
+      "E2E_FRESH_ORG brand-new organisation masters + owner record (133, own org)",
+      "E2E_QA_EMPLOYEE login sidebar (134, 136) and own Preferences 30 / 40 / Monday (137)",
+      "E2E_MGR login View Profile and subordinates (135, read)"
+    ],
+    "why": "Read-only views run parallel, and 133 works in its own fresh organisation. 131 changes the shared qaAdmin login's own profile. 137 rewrites E2E_QA_EMPLOYEE's shift preferences, which edit-shift-docs 104 sets to other values and reads back (10-flows-config-ripple edits them too). Both run alone."
+  },
+  "e2e/06-leave-actions.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-050": "alone",
+      "E2E-LV-051": "alone",
+      "E2E-LV-052": "alone",
+      "E2E-LV-053": "alone",
+      "E2E-LV-054": "alone",
+      "E2E-LV-055": "alone"
+    },
+    "touches": [
+      "Run-as employee's leave: apply / approve / reject / cancel / Loss of Pay, single and bulk",
+      "Run-as employee's Leave Balance, Leave Calendar, Daily Leave Status",
+      "Run-as employee's branch moved past midnight to create Unapproved records (050-055)",
+      "E2E_LV_ROSTER_DATE shift; E2E_SECOND_EMPLOYEE cover requests (056, 057)",
+      "run state e2e-leave: used days and lopDate (047 -> 048)"
+    ],
+    "why": "048 reuses the LOP leave that 047 saved in run state (lopDate is not keyed by employee login, so if they ran on different employee logins 048 would look for the other employee's date and skip). That makes the file chained, and 050-055 move the Run-as employee's branch past midnight (crossBranchMidnight), so the chained file must run alone. Without the chain, everything except 050-055 would be employee lane."
+  },
+  "e2e/06-leave-apply.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-073": "parallel",
+      "E2E-LV-082": "alone"
+    },
+    "touches": [
+      "Run-as employee's leave applications, Apply Leave figures and Leave Balance",
+      "Admin on-behalf applications for the Run-as employee (108)",
+      "Admin's notification bell unread count (082)",
+      "QA Auto leave types / holiday dates from .env (078, 079, 086)",
+      "run state e2e-leave used days (collision registry only)"
+    ],
+    "why": "Every case applies leave or reads the Run-as employee's leave or balance, so the file is employee lane. 073 only reads the Admin's own Apply Leave form, so it runs parallel. 082 asserts the shared Admin's unread bell count rises by exactly 1, but leave applied from any other lane or employee login also notifies the Admin, so it runs alone."
+  },
+  "e2e/06-leave-balance.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-058": "parallel",
+      "E2E-LV-070": "alone"
+    },
+    "touches": [
+      "Run-as employee's Leave Balance (User and Admin View), Dashboard Remaining Leave, Leave Report matrix",
+      "Run-as employee's leave for the arithmetic cases (approve / cancel / reject / LOP)",
+      "Time Machine travel + 8-minute wait (070, US3)",
+      "QA Auto types / new employee / holiday from .env (066, 067, 071)"
+    ],
+    "why": "Balances and arithmetic of the Run-as employee, so the file is employee lane. 058 reads only the Admin's own balance page and runs parallel. 070 uses withTravel (Time Machine, server-wide), so it runs alone."
+  },
+  "e2e/06-leave-calendar.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-110": "parallel",
+      "E2E-LV-112": "parallel"
+    },
+    "touches": [
+      "Run-as employee's leave bars (113, 114 apply / approve / LOP)",
+      "Admin View All Employees calendar (111, 117, 118)",
+      "Admin's own User View calendar (110, 112)",
+      "branch holiday date from .env (115)"
+    ],
+    "why": "The Run-as employee's calendar and the all-employees Admin View (leave data that other leave tests change), so the file is employee lane. 110/112 only navigate the Admin's own User View and run parallel."
+  },
+  "e2e/06-leave-report.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-119": "parallel",
+      "E2E-LV-122": "parallel",
+      "E2E-LV-123": "parallel",
+      "E2E-LV-130": "parallel"
+    },
+    "touches": [
+      "Leave Report tiles, matrix, Daily Leave Status, Workforce Availability, Leave Status Detail (org-wide leave data)",
+      "Run-as employee's balance and future approved leave (read)",
+      "CSV downloads compared with the on-screen rows (125, 127, 129)"
+    ],
+    "why": "Report figures are compared with the Run-as employee's balance and with org-wide leave counts and rows (Pending tile vs Leave Status, CSV vs table, search/clear totals) that leave tests change, so the file is employee lane. 119/122/123/130 read only labels, columns, an empty year and column toggles, so they run parallel."
+  },
+  "e2e/06-leave-restrictions.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-105": "alone"
+    },
+    "touches": [
+      "Run-as employee's leave applications against QA Auto restriction types (US3, .env)",
+      "Admin on-behalf leave for the Run-as employee and a notice-period QA employee (098, 100)",
+      "Shift Calendar roster day E2E_LV_ROSTER_DATE (106, approved at once)",
+      "Run-as employee's branch moved past midnight (105)",
+      "run state e2e-leave used days (collision registry only)"
+    ],
+    "why": "All cases apply leave as or for the Run-as employee, so the file is employee lane. 105 creates an engine Unapproved record by moving the Run-as employee's branch past midnight, so it runs alone."
+  },
+  "e2e/06-leave-review.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-037": "alone"
+    },
+    "touches": [
+      "Run-as employee's leave reviews and decisions (approve / reject / cancel)",
+      "Adjacent Leave Pattern days and balance block",
+      "Shift Calendar roster E2E_LV_ROSTER_DATE (033, 035 cover request)",
+      "Run-as employee's attendance and Check In today (034 approves a full-day leave for today)",
+      "supervisor login (036)",
+      "Run-as employee's branch moved past midnight (037)"
+    ],
+    "why": "Review dialogs and decisions on the Run-as employee's leave, so the file is employee lane. 037 uses ensureUnapproved (crossBranchMidnight on the Run-as branch), so it runs alone."
+  },
+  "e2e/06-leave-status.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-002": "parallel",
+      "E2E-LV-003": "parallel",
+      "E2E-LV-007": "parallel"
+    },
+    "touches": [
+      "Leave Status Admin View lists, filters and totals of all employees",
+      "Run-as employee's leave (apply / approve / cancel; past-dated pending in 005)",
+      "supervisor and PR logins (010, 011, 017)",
+      "Dashboard Unapproved Leaves widget (023)",
+      "Admin's own User View rows (007)"
+    ],
+    "why": "Org-wide leave lists and counts (search/clear totals, union, sort, Unapproved count) and decisions on the Run-as employee's leave, so the file is employee lane. 002/003/007 only check the view toggle, a no-match search and the Admin's own rows, so they run parallel."
+  },
+  "e2e/06-leave-workflows.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-leave",
+    "tests": {
+      "E2E-LV-139": "alone",
+      "E2E-LV-140": "alone",
+      "E2E-LV-141": "alone",
+      "E2E-LV-142": "alone",
+      "E2E-LV-143": "alone",
+      "E2E-LV-145": "alone"
+    },
+    "touches": [
+      "Run-as employee's leave through supervisor / PR / HR chains (supervisor, supervisor B and second-employee logins)",
+      "Run-as employee's branch moved past midnight: engine Unapproved records, web check-in (139-143)",
+      "Admin's notification bell unread count (145)"
+    ],
+    "why": "Approval-chain cases act on the Run-as employee's leave, so the file is employee lane. 139-143 run the attendance engine by moving the Run-as branch past midnight (up to 75 minutes), so they run alone. 145 asserts the shared Admin's unread count drops by exactly 1, and any notification from another lane breaks that, so it runs alone."
+  },
+  "e2e/07-attendance-checkin.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "E2E-ATT-002": "alone",
+      "E2E-ATT-011": "alone",
+      "E2E-ATT-012": "alone",
+      "E2E-ATT-018": "alone",
+      "E2E-ATT-019": "alone",
+      "E2E-ATT-023": "alone"
+    },
+    "touches": [
+      "Run-as employee's check-in / check-out sessions today (Web Check-In)",
+      "Today's attendance upload for the Run-as employee (E2E-ATT-010, E2E-ATT-020)",
+      "Casual Leave applied and approved for today for the Run-as employee (013/014/015)",
+      "Owner / Admin's own punches (E2E-ATT-017)",
+      "QA Auto organisation General Info save (E2E-ATT-002)",
+      "QA Auto job type E2E_QA_JOB_TYPE Remote switch, all staff of that job type (E2E-ATT-011/012)",
+      "QA Auto employee E2E_DISABLE_EMPLOYEE_NAME disabled and re-enabled (E2E-ATT-018)",
+      "Time Machine travel, server-wide, US3 (E2E-ATT-019)",
+      "Run-as employee's branch time zone moved to just before midnight (E2E-ATT-023)",
+      "General Info Attendance App / early check-in settings (read only, 001/024)"
+    ],
+    "why": "Chained: E2E-ATT-021 skips unless E2E-ATT-020's 09:30-19:00 upload for today is stored ('run E2E-ATT-020 first'). 005/006 also need no punch yet today, so order matters. The strictest tests are alone: 002 saves General Info, 011/012 switch a shared job type's Remote, 018 disables an employee, 019 uses Time Machine, 023 moves the Run-as employee's branch clock. Unchained, most tests would be employee and 001/004/016 parallel."
+  },
+  "e2e/07-attendance-midnight.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-ATT-078": "employee"
+    },
+    "touches": [
+      "Run-as employee's branch time zone moved to just before midnight (crossBranchMidnight, 073-077)",
+      "Run-as employee's check-in sessions left open over the branch midnight",
+      "Leave Status Unapproved rows and Attendance Status of the Run-as employee",
+      "General Info night shifts / automatic check-out (read only)",
+      "Attendance upload 45 days back for the Run-as employee (078)"
+    ],
+    "why": "073-077 move the Run-as employee's branch (EMPLOYEE_BRANCH) to a zone a few minutes before midnight and wait up to 60-120 min for the day close, so they must run alone. 078 only uploads a past day (today minus 45) for the Run-as employee and reads it back."
+  },
+  "e2e/07-attendance-status.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-ATT-035": "parallel",
+      "E2E-ATT-036": "parallel",
+      "E2E-ATT-038": "parallel",
+      "E2E-ATT-039": "alone",
+      "E2E-ATT-042": "alone",
+      "E2E-ATT-043": "alone",
+      "E2E-ATT-044": "alone",
+      "E2E-ATT-046": "alone"
+    },
+    "touches": [
+      "Run-as employee's Attendance Status rows and labels on past days (E2E_HOLIDAY_DATE, E2E_MISSING_PUNCH_DATE, E2E_ATT_MULTI_DAY, last 14 days)",
+      "Casual Leave applied / approved / rejected for the Run-as employee",
+      "Attendance upload on E2E_HOLIDAY_DATE for the Run-as employee (045)",
+      "Run-as employee's branch time zone moved (039, 042, 043, 044, 046)"
+    ],
+    "why": "Most tests filter, read or change the Run-as employee's attendance or leave. 045 applies and approves leave and uploads a holiday pair; its yes-text mentions a zone move, but the code makes none. 048 compares rows with the Run-as employee's name, so it needs that login. 039/042/043/044/046 call crossBranchMidnight on the employee's branch (alone). 035/036/038 only read the page or the all-employee list, with assertions that do not depend on changing data."
+  },
+  "e2e/07-attendance-today.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-ATT-028": "parallel",
+      "E2E-ATT-030": "parallel"
+    },
+    "touches": [
+      "Today's Attendance: Total Checked In counter, row order, the Run-as employee's row",
+      "Run-as employee's self check-in / check-out pairs today (027, 031)",
+      "Today's attendance upload for the Run-as employee (032)",
+      "Employee Management list (read only, 028)"
+    ],
+    "why": "027/031 punch as the Run-as employee and 032 uploads today's pair. 026/034 assert the organisation-wide checked-in total is 0, and 029's default order depends on who has checked in, both of which check-ins change. 033 compares rows with the Run-as employee's name. 028 (population) and 030 (paging of 10) only read things check-ins do not change."
+  },
+  "e2e/07-attendance-upload.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-ATT-051": "parallel",
+      "E2E-ATT-053": "parallel",
+      "E2E-ATT-054": "parallel",
+      "E2E-ATT-064": "alone",
+      "E2E-ATT-065": "alone"
+    },
+    "touches": [
+      "Attendance uploads for the Run-as employee, each case on its own past weekday (pastWeekday(k)) and today (052, 062, 068), replacing that day's punches",
+      "Run-as employee's Today's Attendance row and Web Check-In history (062, 068)",
+      "Leave Status approved-leave row (063, read)",
+      "Run-as employee's branch time zone moved (064)",
+      "Bulk 2,400 / 5,900-row uploads for every employee on Today's page 1, non-QA staff included (065)"
+    ],
+    "why": "Uploads replace a day's punches for the Run-as employee and are read back, so they belong in the employee lane. 064 crosses the employee branch's midnight, and 065 bulk-uploads for all listed employees: both alone. 051/053/054 only open the dialog or download the template and save nothing."
+  },
+  "e2e/07-shifts-allocation.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "E2E-SHF-019": "alone",
+      "E2E-SHF-024": "alone",
+      "E2E-SHF-031": "alone",
+      "E2E-SHF-032": "alone",
+      "E2E-SHF-033": "alone",
+      "E2E-SHF-034": "alone",
+      "E2E-SHF-035": "alone",
+      "E2E-SHF-036": "alone",
+      "E2E-SHF-037": "alone"
+    },
+    "touches": [
+      "Manual allocations of QA shift E2E_QA_SHIFT for the Run-as employee and E2E_SECOND_EMPLOYEE (weekdayAhead 13-32)",
+      "Allocation list rows and counts (read before/after in 018, 020, 022)",
+      "Casual Leave applied and approved for the Run-as employee (015)",
+      "Every shift in the organisation disabled and re-enabled (019, 024)",
+      "Auto Allocate preview (saves a draft roster) and Confirm for all eligible staff (031-037)",
+      "Bell notifications (032)"
+    ],
+    "why": "Chained: 022/023 skip unless E2E-SHF-021's allocation exists. The strictest tests are alone: 019/024 disable every shift organisation-wide, and 031-037 run Auto Allocate, whose preview saves a draft roster and whose Confirm touches all staff. Unchained, 011/012/016/017 would be parallel or employee and 013-030 employee."
+  },
+  "e2e/07-shifts-calendar.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-SHF-038": "parallel",
+      "E2E-SHF-039": "parallel",
+      "E2E-SHF-040": "parallel",
+      "E2E-SHF-041": "parallel",
+      "E2E-SHF-042": "parallel",
+      "E2E-SHF-043": "parallel",
+      "E2E-SHF-045": "parallel",
+      "E2E-SHF-051": "parallel"
+    },
+    "touches": [
+      "Run-as employee's Shift Calendar cells (allocate, bulk delete, leave from calendar, transfer, assign, claim; weekdayAhead 36-42)",
+      "Open spots of E2E_QA_SHIFT and the 00-12 / 12-00 / 06-14 QA shifts, claimed by the Run-as employee and E2E_SECOND_EMPLOYEE",
+      "Leave applied from the calendar for the Run-as employee (048)",
+      "Admin week view of the current week (read only)"
+    ],
+    "why": "046-050 and 052-055 allocate, delete, transfer or claim the Run-as employee's shifts or apply their leave. 047 reads their rostered cell and 044 compares exact row counts of this week's roster, which those tests can change. 038-043, 045 and 051 only read calendar layout, navigation and selection mode (no Delete), with assertions independent of roster data."
+  },
+  "e2e/07-shifts-history.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-SHF-056": "parallel"
+    },
+    "touches": [
+      "Allocations of E2E_QA_SHIFT for the Run-as employee (weekdayAhead 22-25, Monday 28+ days ahead)",
+      "Casual Leave applied by the Run-as employee and reviewed / approved by Admin",
+      "Coverage requests sent to, accepted or rejected by E2E_SECOND_EMPLOYEE",
+      "Bell notifications of Admin, the Run-as employee and the second employee"
+    ],
+    "why": "057-061 roster the Run-as employee, apply and review their leave, and send coverage requests to the second QA employee, then read calendars and bells (waits of at most 60 s, not slow). 056 only checks the Shift History layout and week arrows for both roles."
+  },
+  "e2e/07-shifts-rotation.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Own rotation pattern 'QA Auto Rotation 4on3off <stamp>' (066)",
+      "Rotation Patterns list count (064 before/after)",
+      "Run-as employee placed on the rotation (068)",
+      "Rota generated into the Run-as employee's Shift Calendar (070)"
+    ],
+    "why": "Chained: 066 saves the new pattern with saveState, and 068/070 read it with readState. 064's 'nothing saved' row count also clashes with 066 if they run at once. The strictest tests are employee: 068 places the Run-as employee on the rotation and 070 generates their rota. US3 only; nothing organisation-wide."
+  },
+  "e2e/07-shifts-rules.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-SHF-001": "parallel",
+      "E2E-SHF-002": "parallel",
+      "E2E-SHF-005": "parallel",
+      "E2E-SHF-007": "parallel",
+      "E2E-SHF-004": "alone",
+      "E2E-SHF-009": "alone"
+    },
+    "touches": [
+      "Shared QA shift E2E_QA_SHIFT disabled then re-enabled (004; also used by 04-leave, 05-employee, 07-shifts-*, 10-flows)",
+      "Own uniquely named shift 'QA Auto Shift Day <stamp>' on the Run-as employee's branch / designation / department; whole shift list compared before/after (003)",
+      "E2E_QA_EDITABLE_SHIFT start time edited 09:00 -> 10:00 (008, only this file uses it)",
+      "Allocations of E2E_QA_SHIFT / E2E_QA_NIGHT_SHIFT / editable shift for the Run-as employee (004, 006, 008, 010)",
+      "Run-as employee's branch time zone moved (009) and their overnight check-in",
+      "Roles drawer and General Info night-shift setting (read only)"
+    ],
+    "why": "006/008/010 allocate shifts to the Run-as employee and read their calendar. 003 creates its own shift but asserts no other row of the whole shift list changed, so it must not run while other shift edits happen (008 edits a shift). 004 disables the shared QA shift other files allocate from, and 009 crosses the employee branch's midnight: both alone. 001/002/005/007 only read menus, the roles drawer, a date picker or the staff offered."
+  },
+  "e2e/08-ats-1-jobs.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "group": "e2e-ats",
+    "tests": {
+      "E2E-ATS-013": "alone",
+      "E2E-ATS-014": "alone"
+    },
+    "touches": [
+      "QA Auto org ATS jobs (own 'QA Auto Job – … <stamp>' jobs, created / paused / expired)",
+      "ATS Job ID series (ATS-013 expects the next proposal = created ID + 1)",
+      "job count across all Jobs tabs (ATS-014 before / after Cancel)",
+      "run state e2e-ats (job, addedRound) — also read by 08-ats-3",
+      "Applying For options (Active jobs)",
+      "rounds of the run job (add / edit / delete with yes)"
+    ],
+    "why": "Chained: ATS-015/018/020 need the job noted by ATS-012 and ATS-018 the round from ATS-019 (run state e2e-ats). ATS-013 needs the Job ID series to move by exactly 1 and ATS-014 an unchanged job count, so any QA Auto job created at the same time (regression/16-ats, 08-ats-3, FLOW-027) fails them; the chain puts the whole file alone. ATS-004 also pauses a job with a future closing date, which the server sets back to Active."
+  },
+  "e2e/08-ats-2-policy.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-ATS-024": "alone"
+    },
+    "touches": [
+      "QA Auto ATS Policy rows (read; ATS-022/023 compare the row count before / after)",
+      "permanent 'Part Time' / QAPT-00 series row (ATS-024, yes)",
+      "ATS Job Type options and Job ID popup (ATS-024)",
+      "mail auto-upload toggle (state read only, never clicked)"
+    ],
+    "why": "021–023 read the page or open / cancel the modal without saving. ATS-024 (needsYes) permanently adds an organisation-wide ATS series that changes the Job Type options and the policy row count 022/023 compare → alone."
+  },
+  "e2e/08-ats-3-applicants.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "group": "e2e-ats",
+    "tests": {
+      "E2E-ATS-032": "alone",
+      "E2E-ATS-035": "alone",
+      "E2E-ATS-037": "alone",
+      "E2E-ATS-040": "alone",
+      "E2E-ATS-041": "alone"
+    },
+    "touches": [
+      "QA Auto applicants (fixed 'QA Auto Applicant One', ZIP applicants, temp-mail addresses)",
+      "every Active QA Auto job paused and restored (ATS-037)",
+      "applicant row count before / after (ATS-035)",
+      "job and applicant counts vs ATS Report (ATS-041, US3)",
+      "Applicants Customize Table: Phone Number column hidden / restored (ATS-040)",
+      "Push to On-Boarding creates a QA Auto employee (ATS-030, yes)",
+      "run state e2e-ats (job from 08-ats-1)",
+      "Run-as employee login (ATS-027, ATS menu absence only)"
+    ],
+    "why": "Chained: ATS-030 needs the applicant moved to Shortlists by ATS-029 (which needs ATS-033's applicant). ATS-037 pauses every Active QA Auto job (seen by 08-ats-1 and any ATS test; the server re-activates paused jobs with a future closing date), ATS-035/041 compare counts other files change and ATS-030 adds an employee → the chained file goes alone."
+  },
+  "e2e/08-timesheets-1-projects.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "timesheet projects in your org: fixtures 'QA Auto TS Project A / B', own 'QA Auto TS Dup / Disabled <stamp>' projects",
+      "Project ID sequence (TS-005 / TS-009 expect the next P-numbers) and project list counts (TS-002/010/012)",
+      "run state e2e-ts (dupProject)",
+      "Run-as employee added to a disabled project and her weekly grid (TS-014)"
+    ],
+    "why": "TS-007 needs the Dup projects noted by TS-005 (run state e2e-ts) → chained. TS-005/009 expect consecutive Project IDs and TS-002/010/012 compare project counts, so they must not overlap the other project creators (all timesheet files, employee lane); TS-014 makes the Run-as employee a member and opens her weekly grid → employee."
+  },
+  "e2e/08-timesheets-2-project-detail.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-TS-015": "parallel",
+      "E2E-TS-018": "parallel",
+      "E2E-TS-020": "parallel",
+      "E2E-TS-026": "parallel"
+    },
+    "touches": [
+      "QA Auto TS Project A / B: members, tasks, header description (TS-016 and 08-timesheets-1 TS-006 both edit B's description)",
+      "Run-as employee's membership and role on Project A / B (Employee ↔ Project Lead, Switch to Lead View)",
+      "Project A member / task totals compared before / after (TS-017/021/022/023/027/029)",
+      "Run-as employee's weekly grid (TS-019)"
+    ],
+    "why": "Adds, promotes, demotes and removes the Run-as employee on the shared fixture projects and checks her Timesheets view, and compares Project A totals that other timesheet files change → employee. TS-015/018/020/026 only read layouts and option lists → parallel."
+  },
+  "e2e/08-timesheets-3-weekly.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "e2e-ts-week",
+    "touches": [
+      "Run-as employee's timesheets: last week's chain (save → submit → Admin edit → reject → resubmit → approve), current week, 2 and 3 weeks back",
+      "Admin View › Pending Approval count (TS-046, TS-057)",
+      "run state e2e-ts-week (also read by 08-timesheets-4)",
+      "Admin View of Timesheets (remembered for the session)",
+      "QA Auto TS Project A tasks"
+    ],
+    "why": "TS-038 needs the edit URL noted by TS-037 and TS-046…050 follow the week saved by TS-045 (run state e2e-ts-week) → chained. Everything is the Run-as employee's timesheets plus the Admin pending count → employee."
+  },
+  "e2e/08-timesheets-4-list.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "e2e-ts-week",
+    "touches": [
+      "Run-as employee's timesheet list, statuses and Recall",
+      "Run-as employee's role on QA Auto TS Project A (Lead cases, restored to Employee)",
+      "Admin's own timesheet on Project A (TS-040 submits one)",
+      "Admin View / Pending Approval count vs rows (TS-036)",
+      "run state e2e-ts-week from 08-timesheets-3 (read only)"
+    ],
+    "why": "Reads and changes the Run-as employee's timesheets and Project A role, and compares the Admin pending count with its rows while other timesheet files submit; the Admin View switch is remembered for the session → employee. Its run-state reads come from another file, so no in-file chain."
+  },
+  "e2e/09-assets-add.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-AST-012": "alone",
+      "E2E-AST-014": "alone",
+      "E2E-AST-018": "alone",
+      "E2E-AST-020": "alone",
+      "E2E-AST-024": "alone"
+    },
+    "touches": [
+      "QA Auto org assets (unique QA-AUTO-SN-<stamp> serials; assets cannot be deleted)",
+      "QA Auto Laptops / Monitors category counts and Asset ID series",
+      "View Assets row count and first row",
+      "Category / Vendor pages vs Add Asset dropdowns",
+      "own 'QA Auto Brand <stamp>' brands",
+      "ensureQaMasters (QA Branch Kochi), QA Auto Laptops / Vendor 1 created when missing"
+    ],
+    "why": "Most cases open the form without saving or add their own uniquely-serialled asset / brand → parallel. AST-012 (Laptops Total / Instock +1, new row first), AST-024 (laptop series +1), AST-014 / 020 (View Assets count unchanged) and AST-018 (dropdowns equal the Category / Vendor pages) read counts and lists other asset files change at the same time → alone."
+  },
+  "e2e/09-assets-category-vendor.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-AST-044": "alone",
+      "E2E-AST-047": "alone",
+      "E2E-AST-048": "alone",
+      "E2E-AST-054": "alone"
+    },
+    "touches": [
+      "QA Auto categories (own twins 'QA Auto Monitors / Laptops <stamp>')",
+      "QA Auto vendors: Vendor 1 contact name edited, Vendor 2 deleted (yes), own new vendors",
+      "QA Auto Laptops counts vs View Assets (AST-044)",
+      "category and vendor row counts before / after (AST-047/048/054)"
+    ],
+    "why": "Adds and edits its own uniquely named categories / vendors and only changes Vendor 1's contact name (others read it by name only); Vendor 2 is this file's own fixture → parallel. AST-044 reconciles QA Auto Laptops counts with View Assets and AST-047/048/054 compare category / vendor row counts that other asset files change → alone."
+  },
+  "e2e/09-assets-edit-qr.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-AST-025": "parallel",
+      "E2E-AST-038": "parallel",
+      "E2E-AST-039": "parallel",
+      "E2E-AST-040": "parallel",
+      "E2E-AST-041": "parallel",
+      "E2E-AST-042": "parallel"
+    },
+    "touches": [
+      "QA Auto Laptops category counts (Instock / Assigned / Repair / Defect / Decomissioned / Stolen deltas)",
+      "own fresh QA assets: assign, return, repair, Defect / Decomission / Stolen (yes, irreversible)",
+      "first in-stock / in-use asset listed in View Assets (AST-026/028/030/033/037)",
+      "QA Auto Employee 1: assignments and own-asset view (own login)",
+      "active Employee list vs Assign dropdown (AST-029)",
+      "termination dialog of E2E_ASSET_HOLDER_EMPLOYEE (opened, never confirmed)"
+    ],
+    "why": "AST-027/031/032/034/035/036 compare QA Auto Laptops counts before / after, AST-029 compares the active-employee list with the Assign dropdown while other files add QA Auto employees, and 026/028/030/033/037 act on whichever in-stock / in-use asset is listed first (often another test's fresh asset that is about to change) → alone. 025 works only on its own asset; 038–042 read history / QR, download, or only open the termination dialog → parallel."
+  },
+  "e2e/09-assets-report.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-AST-056": "alone",
+      "E2E-AST-057": "alone",
+      "E2E-AST-058": "alone"
+    },
+    "touches": [
+      "Asset Report vs View Assets (whole asset set and count)",
+      "Asset Report Customize Table: one column hidden and shown again (persistence unknown, OI-727)",
+      "Download Report vs on-screen rows (yes)",
+      "own 'QA Auto Phones' category, vendor and asset assigned to / returned from QA Auto Employee 1 (AST-059)"
+    ],
+    "why": "AST-055 reads the layout and AST-059 works only on its own new category / vendor / asset → parallel. AST-056 and AST-058 compare the whole asset set while other files add assets, and AST-057 hides a report column that AST-055 / RPT-048 assert on if the choice is stored server-side → alone."
+  },
+  "e2e/09-assets-view.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-AST-006": "alone",
+      "E2E-AST-011": "alone"
+    },
+    "touches": [
+      "View Assets list of the QA Auto org (read: columns, sort, filter, statuses)",
+      "QA Auto Laptops Instock count vs filtered list (AST-011)",
+      "QA Auto Employee 1 / no-asset employee / Asset Manager logins (read-only views)"
+    ],
+    "why": "Read-only checks of the list, sorting and role views from single snapshots → parallel (AST-010's yes covers a role-holder login; the test changes nothing). AST-006 (rows before filter = after clear) and AST-011 (Instock count = filtered rows, total unchanged) compare counts other asset files change → alone."
+  },
+  "e2e/09-reports-ats-asset-flows.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-RPT-049": "alone",
+      "E2E-RPT-050": "alone",
+      "E2E-RPT-051": "employee"
+    },
+    "touches": [
+      "ATS Report menu / route / tiles (QA Auto, read)",
+      "Asset Report vs View Assets vs Category counts; assigns any in-stock QA asset to QA Auto Employee 1 (RPT-049)",
+      "Asset Report Customize Table: every column toggled, QR and report downloads (RPT-050, yes)",
+      "Run-as employee's punches and approved leave this month vs Attendance / Leave Report (RPT-051)",
+      "Detailed Employee Report Customize Table: Date of Joining / Job Type added (RPT-052)"
+    ],
+    "why": "046/047/048/052 read menus, layouts and reports → parallel. RPT-049 reconciles whole-asset counts and assigns whichever in-stock QA asset it finds; RPT-050 toggles every Asset Report column other report tests assert on → alone. RPT-051 reconciles the Run-as employee's punches and leave with the reports → employee."
+  },
+  "e2e/09-reports-attendance.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "E2E-RPT-019": "parallel",
+      "E2E-RPT-021": "parallel",
+      "E2E-RPT-036": "parallel",
+      "E2E-RPT-023": "alone",
+      "E2E-RPT-032": "slow"
+    },
+    "holdsEmployee": true,
+    "touches": [
+      "Run-as employee's punches, check-ins and Attendance Status this month",
+      "Run-as employee's approved QA Casual Leave (applied + approved when missing)",
+      "Today's Attendance / Daily Leave Status totals vs the Daily Attendance donut",
+      "Run-as employee's branch time zone moved past midnight (RPT-023, yes)",
+      "10-minute check-in / check-out pair (RPT-032)",
+      "empty-attendance org login (RPT-021)"
+    ],
+    "why": "Reconciles the Run-as employee's punches, leave and today's check-ins with the report and adds her check-ins / approved leaves → employee. RPT-023 moves her branch clock past midnight (needsYes) → alone; RPT-032 waits 10 minutes between her check-in and check-out → slow (it is still her attendance and must not overlap her other tests). 019/021/036 read the layout, an empty org, or one row's own figures → parallel."
+  },
+  "e2e/09-reports-employee.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-RPT-002": "alone",
+      "E2E-RPT-003": "alone",
+      "E2E-RPT-004": "alone",
+      "E2E-RPT-005": "alone",
+      "E2E-RPT-006": "alone",
+      "E2E-RPT-016": "alone",
+      "E2E-RPT-017": "alone",
+      "E2E-RPT-018": "alone"
+    },
+    "touches": [
+      "QA Auto Employee Report cards (headcount, diversity, distribution, addition, attrition)",
+      "QA Auto Active / Ex-employee list totals",
+      "Detailed Employee Report rows, downloads and Customize Table (every column toggled, RPT-018)",
+      "new 'QA Auto Employee R<stamp>' employee (RPT-006, yes)",
+      "Employee Details modal / PDFs of a QA Auto employee"
+    ],
+    "why": "Layout, preview, QR and detail checks read single snapshots → parallel. RPT-002…005, 016 and 017 reconcile QA Auto headcount / additions / attrition / row totals with the Employee lists, RPT-006 adds an employee and expects +1, and RPT-018 counts columns while toggling them, all while other files create QA Auto employees (05-employee-*) or add report columns (RPT-052) → alone."
+  },
+  "e2e/09-reports-leave.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Run-as employee's Leave Balance vs the Leave Report matrix",
+      "all Leave Status rows (pending / approved counts) vs the tiles",
+      "Run-as employee's future approved QA Casual Leave (RPT-042 applies + approves; RPT-043 reads it)",
+      "Leave Report sub-pages, Customize Table and CSV exports (yes)"
+    ],
+    "why": "RPT-043 reads the future approved leave made by RPT-042 → chained. The file reconciles the Run-as employee's leave (and the organisation's pending / approved leave counts) with Leave Status / Balance and RPT-042 applies and approves her leave → employee."
+  },
+  "e2e/10-flows-access.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-FLOW-039": "parallel"
+    },
+    "touches": [
+      "new 'QA Auto Role <stamp>' with Reports / Billing / Asset / ATS grants, assigned to and removed from E2E_ROLE_EMPLOYEE (FLOW-037, yes)",
+      "Run-as employee's Supervisor changed and restored; her pending leave (FLOW-038, yes)",
+      "own browser session cleared (local only) and reloaded; announcement to a QA Auto employee (FLOW-039)"
+    ],
+    "why": "FLOW-037 creates a QA Auto role and edits its permissions (organisation-wide roles) and FLOW-038 changes the Run-as employee's Supervisor, which decides who sees and approves her leave → alone. FLOW-039 clears only its own browser storage, reloads, and sends one announcement → parallel."
+  },
+  "e2e/10-flows-assets.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "own 'QA Auto Laptop / Vendor / Asset <stamp>' category, vendor and asset (QA Auto org)",
+      "asset assigned to E2E_QA_EMPLOYEE (own asset only)",
+      "Separation tab of E2E_QA_EMPLOYEE opened and cancelled (nothing terminated)",
+      "Asset Manager / QA employee logins (sidebar only)"
+    ],
+    "why": "Creates its own stamped category, vendor and asset, assigns it, and checks only that category's own count and its own listing; the termination is opened and cancelled → parallel."
+  },
+  "e2e/10-flows-attendance-shifts.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "E2E-FLOW-016": "alone",
+      "E2E-FLOW-017": "alone",
+      "E2E-FLOW-018": "alone",
+      "E2E-FLOW-021": "alone",
+      "E2E-FLOW-022": "alone",
+      "E2E-FLOW-023": "alone",
+      "E2E-FLOW-024": "alone"
+    },
+    "touches": [
+      "Remote switch on the Run-as employee's job type (FLOW-016, all staff of the type)",
+      "Run-as employee's branch moved to midnight (FLOW-017/018/022/023)",
+      "her working hour edited (FLOW-018); attendance policy duplicate attempt (FLOW-017)",
+      "General Info: Enable Attendance App (QA Auto org, FLOW-021), night shifts / automatic check-out (your org, FLOW-022)",
+      "Auto Allocate for all staff, a QA shift disabled (FLOW-024)",
+      "Run-as employee's Unapproved days, balances, uploads, shifts, cover requests (019/020/025/026)"
+    ],
+    "why": "FLOW-019 needs the Unapproved days produced by FLOW-017 → chained. Most flows move the Run-as employee's branch to midnight, switch Remote on her job type, edit her working hour, toggle General Info settings or run Auto Allocate for all staff → alone; as the file is chained, 019/020/025/026 (her leave, uploads, shifts) go alone with it."
+  },
+  "e2e/10-flows-config-ripple.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "touches": [
+      "holidays on the Run-as employee's QA branch + branch midnight (FLOW-033)",
+      "new weekend policy assigned to the Run-as employee + branch midnight (FLOW-034)",
+      "Run-as employee moved to another branch / working hour + midnight on that branch (FLOW-035)",
+      "QA Auto General Info: maximum age, Maximum Contract Hours, Contract Hours (FLOW-036)"
+    ],
+    "why": "Every flow changes a policy or setting other tests depend on (holiday / weekend on the Run-as employee's branch, her branch and working hour, QA Auto General Info limits) and three move a branch clock past midnight → alone."
+  },
+  "e2e/10-flows-leave.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-FLOW-008": "employee",
+      "E2E-FLOW-011": "employee",
+      "E2E-FLOW-012": "employee"
+    },
+    "touches": [
+      "Run-as employee's leaves, approvals, balances, ledger and calendar",
+      "Run-as employee's branch moved to midnight (FLOW-006/009/010)",
+      "new Advanced leave type on the QA branch (FLOW-007, US3)",
+      "Run-as employee's Supervisor changed and restored (FLOW-013)",
+      "Time Machine travel, server-wide (FLOW-014)",
+      "optional holiday on the Run-as employee's branch (FLOW-015)",
+      "her shift allocations (FLOW-008/009)",
+      "run state e2e-flows (used dates, shared de-duplication only)"
+    ],
+    "why": "006/009/010 move the Run-as employee's branch to midnight, 007 adds an Advanced leave type for her branch, 013 changes her Supervisor, 014 uses Time Machine and 015 adds a holiday on her branch → alone. 008, 011 and 012 only apply / approve her leaves and allocate her shift (their yes reasons mention policy / midnight but the code does neither) → employee."
+  },
+  "e2e/10-flows-onboarding.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "E2E-FLOW-001": "parallel",
+      "E2E-FLOW-004": "parallel"
+    },
+    "touches": [
+      "brand-new 'QA Auto Flow Co' organisation via Sign Up and its own masters (FLOW-001)",
+      "new QA Auto employees (FLOW-002) and bulk-uploaded employees (FLOW-003) with licence / branch counters",
+      "duplicate attempts of shared QA masters 'QA Auto Kochi' / 'QA Auto Tester' (FLOW-002)",
+      "delete / disable attempts on shared QA Auto masters and an unused department (FLOW-005)",
+      "new employee's own profile (FLOW-004)"
+    ],
+    "why": "FLOW-002 and 003 create QA Auto employees and expect licences / branch counters +1 / +3 (002 also tries duplicate shared masters), FLOW-005 tries to delete or disable the shared QA Auto masters → alone. FLOW-001 works in an organisation of its own and FLOW-004 edits only the new employee's own profile → parallel."
+  },
+  "e2e/10-flows-recruitment.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "touches": [
+      "new ATS Policy series 'QA Auto Contract <stamp>' (organisation-wide ATS setting)",
+      "new QA Auto job (job counts / ID series read by 08-ats-1) and applicant",
+      "applicant pushed to On-Boarding → new QA Auto employee; billing licences +1",
+      "Recruiter-only and Employee-role logins (access only)"
+    ],
+    "why": "FLOW-027 (yes) adds an organisation-wide ATS series, creates a job and an employee, and expects billing licences +1, which any concurrent QA Auto employee creation breaks → alone."
+  },
+  "e2e/10-flows-reports.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "E2E-FLOW-040": "employee",
+      "E2E-FLOW-041": "alone"
+    },
+    "touches": [
+      "Run-as employee's last week: Attendance Status, Unapproved / LOP rows, balances, dashboards and reports (FLOW-040)",
+      "QA Auto active + notice headcount vs Billing licences / invoice (FLOW-041)",
+      "all assets vs Asset Report; jobs vs ATS Report on US3 (FLOW-042)"
+    ],
+    "why": "FLOW-042 reads the lists first and the reports afterwards, so records added meanwhile show in both → parallel. FLOW-040 reconciles the Run-as employee's data and the Unapproved counts → employee. FLOW-041 compares QA Auto headcount with billing licences, which concurrent employee creation changes → alone."
+  },
+  "e2e/10-flows-separation.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "touches": [
+      "'QA Auto Leaver' terminated (notice period → ex-employee) and its leave (FLOW-030)",
+      "'QA Auto Disabled' disabled and re-enabled, login attempts (FLOW-031)",
+      "'QA Auto Backdate' terminated with a past exit date (FLOW-032)",
+      "QA Auto Active / Notice / Disabled / Ex-employee lists and billing licences"
+    ],
+    "why": "Terminates (030, 032) and disables / re-enables (031) QA Auto employees, changing headcount, list membership and billing licences that other tests reconcile, and 030 / 032 compare licences before / after → alone."
+  },
+  "e2e/10-flows-timesheets.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "touches": [
+      "new 'QA Auto Project <stamp>' (Project ID sequence checked by 08-timesheets-1)",
+      "Run-as employee, a QA lead and a notice employee as project members",
+      "Run-as employee's current-week timesheet: save, submit, recall, submit; lead approval",
+      "Admin View timesheet rows; Run-as employee's attendance today (read)"
+    ],
+    "why": "Creates a stamped project, adds the Run-as employee and saves / submits / recalls her current week for the lead to approve → employee (also keeps project creation serial with the other timesheet files)."
+  },
+  "regression/01-login.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-LGN-004": "alone",
+      "REG-LGN-005": "alone",
+      "REG-LGN-007": "alone",
+      "REG-LGN-008": "alone"
+    },
+    "touches": [
+      "Sign-up form (refused cases on example.com; 001 creates its own new tenant, needs yes)",
+      "Run-as Admin login: Log out clicked by 007 / 008 (DashboardPage.logout)",
+      "QA Auto employee REG_QA_EMP_NAME disabled and re-enabled by 004 (also used by REG-EMP-013)",
+      "Fresh sign-ins as admin / qaAdmin (009, 012, 013), reloads of deep routes (006, 011)"
+    ],
+    "why": "Mostly negative sign-up checks and read-only session checks. 007 and 008 log the shared Admin login out (the server ends that session, which other tests reuse from .auth), 004 disables a QA employee login that REG-EMP-013 also signs in with; 004 and 005 also assert an answer within 10 s, which parallel load could break, so they run alone."
+  },
+  "regression/02-dashboard.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "REG-DSH-002": "parallel",
+      "REG-DSH-004": "parallel",
+      "REG-DSH-005": "alone",
+      "REG-DSH-008": "parallel",
+      "REG-DSH-009": "parallel"
+    },
+    "touches": [
+      "Run-as employee's Remaining Leave widget vs Leave Balance (001)",
+      "Org-wide leave counts: Employees on Leave Today, Unapproved widget vs Leave Status (003, 006, 007)",
+      "Admin Quick Links (own unique link) + Admin Log out (005)",
+      "Rig B login balances (002), QA Auto disabled employee in Employees Directory (008), holiday widget vs Holiday Policy (009)"
+    ],
+    "why": "001/003/006/007 compare widgets with leave lists that the leave / attendance tests change at the same time, so they share the employee lane. 005 logs the shared Admin login out and back in (alone); 002, 008 and 009 are reads of data no other file changes during the run."
+  },
+  "regression/03-employee.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "mutex": "qa-employee-ids",
+    "tests": {
+      "REG-EMP-009": "alone",
+      "REG-EMP-013": "alone",
+      "REG-EMP-014": "alone",
+      "REG-EMP-015": "alone",
+      "REG-EMP-017": "alone",
+      "REG-EMP-022": "alone",
+      "REG-EMP-024": "alone",
+      "REG-EMP-026": "alone",
+      "REG-EMP-042": "alone"
+    },
+    "touches": [
+      "First 'QA Auto' employee of the Active list (shared with 07, 09, 10, 11, 15): read by many, phone (002, restored), shift prefs (040, only saved on defect), notes/documents/education rows with unique names (010, 036, 041)",
+      "Disable / re-enable of the first QA Auto employee (014, 024); terminate of the last QA Auto employee (009, 026)",
+      "Working hour of the first QA Auto employee cleared then restored (042); phone + Country changed, Country not restored (022)",
+      "Marital status of REG_QA_EMP_NAME (013, that login is also used by REG-LGN-004)",
+      "QA Branch Kochi + REG_EMP_BRANCH_B time-zone moves, QA employee branch change (015, 130 min)",
+      "Own new QA employees / CSV import / tenant-B e-mail (004, 005, 011, 017, all need yes)"
+    ],
+    "why": "Most cases read or edit the shared first QA Auto employee without touching what other tests assert, or create their own uniquely named employees. Alone: 014/024 disable and 009/026 terminate employees others pick by position, 042 clears the working hour REG-EMP-002 asserts unchanged, 022 races REG-EMP-002 on the same phone field and leaves Country changed, 013 changes the profile of a shared QA login, 015 moves QA Branch Kochi's clock, and 017 can overwrite a login in the other tenant."
+  },
+  "regression/04-leave.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "REG-LV-005": "alone",
+      "REG-LV-008": "alone",
+      "REG-LV-009": "alone",
+      "REG-LV-055": "alone"
+    },
+    "touches": [
+      "Run-as employee's Casual Leave and QA leave types: apply, approve, LOP, cancel, balances, Leave Calendar, Ledger",
+      "Admin View of Leave Status (all employees: Unapproved filter, paging, LOP under Approved, Balance Admin View paging)",
+      "Run-as employee's branch time zone (crossBranchMidnight in 008, 009, 055; needs yes, up to 60 min)",
+      "Non-QA employees' balances: snapshot in beforeAll, compared by 005",
+      "runState 'regression-leave' (dates already used; not a dependency between tests)"
+    ],
+    "why": "Nearly every case applies, reviews or reads the Run-as employee's leave, or reads org-wide leave lists that other leave tests change. 008/009/055 move the Run-as employee's branch to just before midnight (alone). REG-LV-005 is a run-wide after-check ('kept last so it compares after every other leave case'); alone puts it at the end of the run, which is what it needs."
+  },
+  "regression/05-attendance.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "REG-ATT-003": "alone",
+      "REG-ATT-004": "alone",
+      "REG-ATT-005": "alone",
+      "REG-ATT-008": "alone",
+      "REG-ATT-012": "alone",
+      "REG-ATT-013": "alone",
+      "REG-ATT-015": "alone",
+      "REG-ATT-016": "alone",
+      "REG-ATT-017": "alone",
+      "REG-ATT-018": "alone",
+      "REG-ATT-019": "alone",
+      "REG-ATT-020": "alone",
+      "REG-ATT-021": "alone",
+      "REG-ATT-023": "alone",
+      "REG-ATT-025": "alone",
+      "REG-ATT-027": "alone",
+      "REG-ATT-036": "alone",
+      "REG-ATT-037": "alone",
+      "REG-ATT-039": "alone",
+      "REG-ATT-040": "alone",
+      "REG-ATT-057": "alone",
+      "REG-ATT-058": "alone",
+      "REG-ATT-028": "parallel",
+      "REG-ATT-030": "parallel",
+      "REG-ATT-032": "parallel",
+      "REG-ATT-035": "parallel",
+      "REG-ATT-055": "parallel",
+      "REG-ATT-061": "parallel"
+    },
+    "touches": [
+      "Run-as employee's check-in / check-out widget, Today's Attendance, Attendance Status, Unapproved records, Casual Leave balance",
+      "Attendance uploads for the Run-as employee on past weekdays and today (replace that day's punches)",
+      "Run-as employee's branch time zone (closeDay = crossBranchMidnight; 21 cases, all need yes, 60-120 min)",
+      "QA job type REG_QA_JOBTYPE Remote switch off/on (023)",
+      "Bulk uploads of ~1,188-2,420 rows for throwaway QA employees (025, 057, need yes)",
+      "Separate logins QAEMPLOYEE / QAREMOTE / QAVARIABLE and a throwaway QA employee (028, 030, 032, 035)",
+      "runState 'regression-attendance' (cached Employee ID of the Run-as employee)"
+    ],
+    "why": "The file is built on the Run-as employee's punches, uploads and leave, so it lives in the employee lane. Every closeDay case moves the Run-as employee's branch clock (alone); 023 edits a QA job-type master, 025/057 are bulk uploads with a 5-min timing assertion (alone). The extra-login cases and the template download use data nothing else touches (parallel). Note: the cached Employee ID in runState is per run, not per login, so with several Run-as employees in a login pool the upload cases would reuse the first employee's ID."
+  },
+  "regression/06-shift.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "REG-SHF-010": "alone",
+      "REG-SHF-018": "alone"
+    },
+    "touches": [
+      "Run's main QA shift 'QA Reg Main' kept in runState 'regression-shift' (created once, re-used; disabled and re-enabled by 016 / 033; start time edited by 030)",
+      "Manual allocations of the Run-as employee (7-35 days ahead), Shift Calendar, Shift list (other rows must not change)",
+      "Run-as employee's Casual Leave applied / approved / cancelled on allocated days (013, 027)",
+      "Auto Allocate preview / confirm for ALL eligible staff, non-QA too (010, 018, need yes)",
+      "QA holiday on QA Branch Kochi in QA Auto (020)",
+      "A QA shift on a +12 branch (029), legacy shift / allocation rows (001, 006, read)"
+    ],
+    "why": "REG-SHF-030 needs the run's QA shift noted in runState by REG-SHF-007 (its skip text says so), and 016/033 disable that same shift while the other cases allocate on it, so the file must keep its order in one lane. The strictest case decides the lane: 010 and 018 run Auto Allocate across every eligible employee of the organisation, which is alone. Without those two (and with a per-test shift) the rest would fit the employee lane."
+  },
+  "regression/07-org-general-info.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-GI-002": "alone",
+      "REG-GI-003": "alone",
+      "REG-GI-005": "alone",
+      "REG-GI-007": "alone"
+    },
+    "touches": [
+      "QA Auto General Info: read (001, 004, 006); saved / invalid Contract Hours / passcode / blank mandatory fields submitted (002, 003, 005, 007)",
+      "Add Employee DOB picker (nothing saved, 004); own QA employee only if DOB defect (008, needs yes)",
+      "First QA Auto employee: photo upload refused (009), contract hours above max, restored if saved (010)"
+    ],
+    "why": "Reads and refused saves run in parallel. 002/003/005/007 click Update on the QA Auto General Info page (organisation-wide settings; 007 is not behind a yes and would blank Company Name / Domain if the defect lets it), so they run alone."
+  },
+  "regression/08-org-branch.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-BR-001": "alone",
+      "REG-BR-003": "alone",
+      "REG-BR-010": "alone"
+    },
+    "touches": [
+      "Own QA branches 'QA Reg … <stamp>' in QA Auto: create, time zone, duplicate name, disable (002, 004, 007, 008, 009)",
+      "Legacy branch of your organisation: read; re-saved only with a yes (001)",
+      "Delete attempt on a QA branch that has employees, e.g. QA Branch Kochi (003)",
+      "Default Working Hours set to a night row on the first 'QA Reg' / 'QA Auto Branch' row, not restored (010)",
+      "Upload template download for QA Branch Kochi (006, needs yes)"
+    ],
+    "why": "Own uniquely named branches run in parallel. 003 tries to delete a shared in-use QA branch (deleted if the defect is back), 010 permanently changes the default working hours of a QA branch that may be e2e's shared 'QA Auto Branch A', and 001's optional yes step re-saves a real branch in your organisation, so these run alone."
+  },
+  "regression/09-org-structure.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-ST-001": "alone",
+      "REG-ST-002": "alone",
+      "REG-ST-003": "alone",
+      "REG-ST-004": "alone",
+      "REG-ST-006": "alone"
+    },
+    "touches": [
+      "Supervisor of the first 2-3 QA Auto employees (shared with 03, 07, 10, 11, 15): changed and (except 004) put back (001, 003, 004)",
+      "First QA Auto employee disabled and re-enabled (002)",
+      "Designation / Department of the first QA Auto employee changed and put back (006)",
+      "Structure tree (read: 007, 008, 009)"
+    ],
+    "why": "The writing cases all rewrite reporting lines or masters of the same first QA Auto employees and would break each other if run together (e.g. 001 and 004 can create a circular chain); 002 disables an employee other files pick first. They run alone; the read-only tree checks run in parallel."
+  },
+  "regression/10-org-masters.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-MST-003": "alone",
+      "REG-MST-005": "alone",
+      "REG-MST-006": "alone"
+    },
+    "touches": [
+      "Own 'QA Auto Dept / JT / Desig <stamp>' masters in QA Auto (001, 002, 004, 007, 008, 010)",
+      "Disable attempt on in-use QA department / designation / job type, re-enabled (003)",
+      "Job type of the first QA Auto employee changed, not put back; its Employee ID may change (005)",
+      "Rename of the first QA employee's QA department (e.g. QA Department), renamed back (006)"
+    ],
+    "why": "Own uniquely named masters run in parallel. 003 and 006 temporarily disable / rename shared QA masters that other files choose by name (03 fillValid, e2e), and 005 permanently changes a shared QA employee's job type, so they run alone."
+  },
+  "regression/11-org-working-hours.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-WH-002": "alone",
+      "REG-WH-003": "alone",
+      "REG-WH-004": "alone",
+      "REG-WH-005": "alone"
+    },
+    "touches": [
+      "Own 'QA Reg WH … <stamp>' working-hours rows in QA Auto (006, 007, 009, 010)",
+      "Working hours of the first QA Auto employee switched to a new row and restored (002)",
+      "In-use QA working-hours row: delete attempt (004), rename and rename back (005)",
+      "QA Branch Kochi time zone + REG_WH_ROW times + QA Auto employee login (003, needs yes)",
+      "Legacy / admin-org rows read (001, 008); time scroller, nothing saved (011)"
+    ],
+    "why": "Own rows and reads run in parallel. 002 changes the working hour of the first QA Auto employee that REG-EMP-002 asserts unchanged, 004/005 delete-attempt / rename a shared in-use QA row, and 003 moves QA Branch Kochi's clock, so those run alone."
+  },
+  "regression/12-org-weekend-holiday.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-WK-002": "employee",
+      "REG-WK-004": "alone",
+      "REG-WK-005": "alone",
+      "REG-WK-009": "alone"
+    },
+    "touches": [
+      "Own uniquely named QA holidays on QA Branch Kochi / another QA branch, 10-141 days ahead (001, 007, 010, 011)",
+      "Run-as employee's Apply Leave day count, not submitted (002)",
+      "QA Branch Kochi time zone + holiday on the closing day / weekend policies assigned to a QA Auto employee (004, 005, 009, need yes)",
+      "Holiday Policy GET calls in your organisation (012, read)"
+    ],
+    "why": "Own uniquely named far-future holidays on the QA branch run in parallel (as in the rubric example). 002 reads the Run-as employee's leave form (employee). 004/005/009 move QA Branch Kochi's clock and assign weekend policies to a shared QA employee, so they run alone."
+  },
+  "regression/13-org-attendance-policy.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "REG-AP-001": "parallel",
+      "REG-AP-002": "parallel",
+      "REG-AP-030": "parallel",
+      "REG-AP-011": "employee",
+      "REG-AP-019": "employee"
+    },
+    "touches": [
+      "Attendance policy REG_AP_QA_POLICY covering the Run-as employee's branch: method / Full % / Half % / buffer / Enable changed and restored (runPolicyDay / withPolicy)",
+      "Run-as employee's branch time zone moved to just before midnight, once or twice (25 cases, all need yes, 60-150 min)",
+      "Run-as employee's uploads, self punches, Casual Leave applied / approved / cancelled",
+      "New QA attendance policies on REG_AP_FREE_BRANCH, disabled after (027, 029); working hour edited (021)",
+      "QA Auto policy forms opened and cancelled (001, 002); policy list read in both organisations (030)",
+      "Org-wide Status / Unapproved reads (011, 019)"
+    ],
+    "why": "25 of the 30 cases change the Run-as employee's branch clock and the attendance policy it is on, so the file lane is alone. 001/002/030 only open or read policy forms (parallel); 011 and 019 read org-wide attendance / Unapproved lists that other tests change (employee)."
+  },
+  "regression/14-org-leave-policy.spec.js": {
+    "lane": "slow",
+    "chain": true,
+    "tests": {
+      "REG-LP-006": "alone",
+      "REG-LP-014": "alone",
+      "REG-LP-017": "alone",
+      "REG-LP-018": "alone",
+      "REG-LP-019": "alone",
+      "REG-LP-020": "alone",
+      "REG-LP-028": "alone",
+      "REG-LP-032": "alone",
+      "REG-LP-033": "alone",
+      "REG-LP-034": "alone"
+    },
+    "touches": [
+      "QA Advanced policy created by REG-LP-004 and kept in runState 'regression-lp' (edited by 001, 003, 007, 027, 029, 035, 039)",
+      "Time Machine travel, server-wide (006, 014, 017, 018, 019, 020, 028, 032, 033, 034; need yes, US3 only)",
+      "New QA leave policies in QA Auto that reach QA employees' Leave Balance (002, 004, 015, 016, 021, …)",
+      "Leave Balance Admin View / Ledger of QA Auto (reads)",
+      "30-min wait for an Advanced policy to reach Leave Balance (016)"
+    ],
+    "why": "REG-LP-001/003/007/027/029/035/039 need the QA Advanced policy that REG-LP-004 notes in runState ('needs the QA Advanced policy from REG-LP-004'), so the file is chained. Its strictest cases travel with the Time Machine (server-wide, every organisation), which forces the whole chained file into alone."
+  },
+  "regression/15-org-roles-tags.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-RP-003": "alone",
+      "REG-RP-004": "alone",
+      "REG-RP-005": "alone",
+      "REG-RP-007": "alone",
+      "REG-RP-008": "alone"
+    },
+    "touches": [
+      "Roles & Permissions / Tags in QA Auto: own 'QA Auto Role / Tag <stamp>' (006), drawers and lists read (001, 002, 009-012)",
+      "QA role test employee QA_ROLE_USER (also used by sanity SAN-RP-004 and REG-RBA-005): new role assigned (003), its custom role's permission removed and restored (004)",
+      "First QA Auto employee: role assigned then deleted (005), tags added / renamed / removed (007, 008)"
+    ],
+    "why": "Reads and own roles/tags run in parallel. 003/004 change the role and permissions of a QA login other files sign in with, and 005/007/008 assign roles / tags to the shared first QA Auto employee (rubric: role/tag assignment of shared users), so they run alone."
+  },
+  "regression/16-ats.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "Own 'QA Auto Job / Applicant <stamp>' records in QA Auto ATS (001, 002, 003, 005, 007)",
+      "On-boarding draft from its own applicant (004, needs yes)",
+      "Employee access check to ATS routes (006), ATS form text (008)"
+    ],
+    "why": "Every write is a uniquely named job or applicant of its own in the QA organisation; the rest are reads or access checks that change nothing."
+  },
+  "regression/17-timesheets.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "REG-TS-003": "alone",
+      "REG-TS-004": "alone",
+      "REG-TS-005": "alone",
+      "REG-TS-006": "alone",
+      "REG-TS-007": "alone",
+      "REG-TS-018": "parallel"
+    },
+    "touches": [
+      "Run-as employee's timesheets (submit, recall, reject, approve, weekly form)",
+      "Run's QA project 'QA Reg Project …' with the Run-as employee as member, kept in runState 'regression-ts' (disabled by 012, member removed and re-added by 013)",
+      "Run-as employee's branch time zone + check-in/out / Casual Leave on the closing day (003-007, need yes)",
+      "Admin View of all timesheets (008)"
+    ],
+    "why": "The cases work on the Run-as employee's timesheets and the run's shared QA project, so they belong in the employee lane (one employee login at a time also keeps 012/013, which disable the project, away from the cases that submit on it). 003-007 move the Run-as employee's branch clock (alone); 018 only opens and cancels Add Project (parallel). The project is created by whichever case runs first, so no case needs another; with a login pool the project only has the first employee as member."
+  },
+  "regression/18-reports.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "tests": {
+      "REG-RPT-003": "alone",
+      "REG-RPT-004": "alone",
+      "REG-RPT-007": "alone",
+      "REG-RPT-008": "alone",
+      "REG-RPT-012": "alone",
+      "REG-RPT-017": "parallel",
+      "REG-RPT-022": "parallel",
+      "REG-RPT-023": "parallel",
+      "REG-RPT-027": "parallel",
+      "REG-RPT-028": "parallel",
+      "REG-RPT-029": "parallel",
+      "REG-RPT-030": "parallel",
+      "REG-RPT-031": "parallel"
+    },
+    "touches": [
+      "Attendance Report Daily / Monthly / Summary counts vs Today's Attendance (org-wide, change as people check in)",
+      "Leave Report Applied / Balance / Workforce Availability / Pending Approvals vs Leave Status (org-wide leave counts)",
+      "Run-as employee's branch time zone + punches / Casual Leave (003, 004, 008, 012); QA Branch Kochi time zone + QA holiday on the closing day (007); all need yes",
+      "Employee Report / ATS Report / Role column / page text (reads that no test changes)"
+    ],
+    "why": "Most cases compare report figures with leave / attendance lists that the employee-lane tests change, so the file is in the employee lane. The five close-the-day cases move a shared branch's clock (alone). Pure text / column / API-status reads that do not depend on live counts run in parallel."
+  },
+  "regression/19-billing.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-BIL-001": "employee"
+    },
+    "touches": [
+      "QA Auto Billing Overview / Invoice / Payment Method (view only; invoice download needs yes)",
+      "Active employee count of QA Auto (001)",
+      "Employee access check to Billing routes (004)"
+    ],
+    "why": "View-only pages and an access check run in parallel. 001 compares the seat count with the number of active QA Auto employees, a count other files change during the run (rubric: 'number of employees' is not parallel), so it does not run in the parallel lane."
+  },
+  "regression/20-access.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-RBA-005": "alone"
+    },
+    "touches": [
+      "Employee access check to Roles & Permissions (002)",
+      "Admin and QA Auto owner sidebars (004)",
+      "QA role test employee QA_ROLE_NAME disabled and re-enabled (005; login also used by REG-RP-003/004 and SAN-RP-004)"
+    ],
+    "why": "Read-only access probes run in parallel (the rest are test-data skips). 005 disables and re-enables a QA login that other files sign in with, so it runs alone."
+  },
+  "regression/21-notifications.spec.js": {
+    "lane": "employee",
+    "chain": false,
+    "group": "sanity-ts",
+    "tests": {
+      "REG-NTF-006": "alone"
+    },
+    "touches": [
+      "Run-as employee's bell (badge, items, mark all read)",
+      "Run-as employee's Casual Leave applied (also on behalf by Admin), approved / rejected / cancelled",
+      "Run-as employee's timesheet on the sanity project from runState 'sanity-ts' (007)",
+      "Announcement created in your organisation, not deleted (006)"
+    ],
+    "why": "The cases read the Run-as employee's notifications after leave / timesheet actions on that employee, so they need the employee lane (004's badge check breaks if another notification for the same employee arrives). 006 publishes an organisation-wide announcement that every user (and every bell / dashboard check) sees, so it runs alone."
+  },
+  "regression/22-general.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "REG-GEN-004": "employee",
+      "REG-GEN-005": "employee",
+      "REG-GEN-006": "employee",
+      "REG-GEN-007": "employee",
+      "REG-GEN-012": "alone",
+      "REG-GEN-013": "alone",
+      "REG-GEN-019": "alone"
+    },
+    "touches": [
+      "Build number in admin / employee tabs (001), login request and console (010, 011), menus (020)",
+      "Own 'QA Auto Asset <stamp>' (003), own QA holiday on QA Branch Kochi 60 days ahead (004)",
+      "Run-as employee's Casual Leave applied (004, 005) / day count not submitted (006)",
+      "Admin Leave Status, Attendance Status and Employees paging totals (007)",
+      "Time Machine travel, server-wide (012, 013; need yes, US3 only)",
+      "Security probes with admin / employee / QA sessions (008, 009, need yes); empty-form validation (014)",
+      "Cold load of the login page timed against 10 s (019)"
+    ],
+    "why": "Reads, own records and probes run in parallel. 004/005/006 use the Run-as employee's leave and 007 compares totals of org-wide leave / attendance lists that change during the run (employee). REG-GEN-012 and 013 travel with the Time Machine, which applies to every organisation on the server (alone). 019 asserts a cold load within 10 s, which parallel browsers on the same computer could push over, so it runs alone."
+  },
+  "sanity/01-login.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "SAN-AUTH-006": "alone",
+      "SAN-AUTH-009": "alone"
+    },
+    "touches": [
+      "Run-as Admin login and its saved session (AUTH-006 logs it out)",
+      "Sign-up account SANITY_SIGNUP_USER (AUTH-009 completes its profile; the same account is used by SAN-AUTH-008, SAN-AT-004, SAN-RBA-004)",
+      "Login page with an unregistered e-mail, Forgot password (never submitted)"
+    ],
+    "why": "Login-page checks and Admin sign-ins only read. AUTH-006 logs out the shared Admin login, which other tests reuse as a saved session. AUTH-009 (yes) saves the profile of the shared sign-up account, and after that AUTH-008, AT-004 and RBA-004 can no longer pass."
+  },
+  "sanity/02-dashboard.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "SAN-DASH-003": "employee"
+    },
+    "touches": [
+      "Run-as employee's Remaining Leave widget and Leave Balance (DASH-003)",
+      "Quick Links on the employee's dashboard (own unique 'QA Auto Link <stamp>'; invalid URL refused)",
+      "Admin dashboard widgets, Employees Directory, Holiday Policy list (read)"
+    ],
+    "why": "Mostly read-only widget checks, and DASH-005 adds its own uniquely named Quick Link. DASH-003 compares the Run-as employee's Remaining Leave with the sum of their Leave Balance, and other employee tests change that balance."
+  },
+  "sanity/03-employee.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "mutex": "qa-employee-ids",
+    "touches": [
+      "Own QA Auto employee 'QA Auto S <stamp>' shared between tests via runState 'sanity-employee' (edit phone, working hour, documents, disable/enable)",
+      "Own scratch employee terminated (EMP-015, yes)",
+      "Own Job Type 'QA Auto JT <stamp>' (EMP-009)",
+      "QA masters QA Full Time / QA Branch Kochi / QA Engineer / QA Department (only selected)",
+      "First 'QA Auto' employee's profile tabs (read, EMP-010)"
+    ],
+    "why": "qaAdmin creates and edits only its own uniquely named employees in QA Auto. The run's employee passes between tests through readState/saveState, and EMP-014 disables and re-enables it while EMP-011/012/013/016 edit it, so the tests must stay in order."
+  },
+  "sanity/04-leave.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Run-as employee's Casual Leave requests 14+ days ahead (apply, half day, approve, reject, cancel, Loss of Pay, bulk approve of two own rows)",
+      "Run-as employee's Unapproved records (Absconding, Not a Leave)",
+      "Run-as employee's Leave Balance, Leave Status, Leave Calendar",
+      "Admin View of Leave Status (read)"
+    ],
+    "why": "The Run-as employee applies leaves and Admin reviews them. LV-007/012/014/025 use the leaves saved by LV-002/012/015 in runState."
+  },
+  "sanity/05-attendance.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "SAN-AT-013": "alone"
+    },
+    "touches": [
+      "Run-as employee check-in / check-out today, two pairs (AT-002/003)",
+      "Full-day leave TODAY approved for the Run-as employee, blocks their check-in for the rest of the day (AT-005, yes)",
+      "Run-as employee's branch time zone moved to just before midnight and the next-day classification waited for, up to 60 min (AT-013, yes, crossBranchMidnight)",
+      "Sign-up account without an employee record (AT-004, yes)",
+      "Today's Attendance, Attendance Status, upload dialog (read; .txt upload refused)"
+    ],
+    "why": "AT-003 counts on the pair made by AT-002 ('a second pair'), so the file is chained. AT-013 (yes) moves the Run-as employee's branch time zone (a branch other tests use), which makes the whole chained file alone. Without AT-013 it would be employee, but AT-005 would still have to run after every check-in test of the run. Note: SAN-AT-005 (yes) stays in the employee lane, but because it blocks the Run-as employee's check-in for the rest of the day, it must run after every other check-in test of the run."
+  },
+  "sanity/06-shift.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Own overnight shift 'QA Auto Night <stamp>' on the Run-as employee's branch / department / designation",
+      "Manual allocation of that shift to the Run-as employee on a Monday 15+ days ahead (SH-004)",
+      "Shift list, Shift Calendar, Shift History (read)"
+    ],
+    "why": "Admin creates its own shift, and SH-004 allocates it to the Run-as employee. SH-004/005 use the shift and Monday saved by SH-002/004 in runState."
+  },
+  "sanity/07-org-general-info.spec.js": {
+    "lane": "alone",
+    "chain": false,
+    "tests": {
+      "SAN-GI-001": "parallel",
+      "SAN-GI-005": "parallel"
+    },
+    "touches": [
+      "QA Auto General Info: Company Address, Company Name (blank refused), Website, Contract Hours, all saved with Update and put back",
+      "Logo file input (Update not pressed)"
+    ],
+    "why": "GI-002/003/004/006 press Update on the QA Auto organisation's General Info, an organisation-wide setting, and put the original values back afterwards. GI-001 only reads, and GI-005 only picks files without saving."
+  },
+  "sanity/08-org-branch.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-BR-007": "alone",
+      "SAN-BR-008": "alone"
+    },
+    "touches": [
+      "Own branch 'QA Auto Branch <stamp>' (add, bad GST, city edit, duplicate name)",
+      "QA Branch Kochi disabled and re-enabled (BR-007, yes)",
+      "First 'QA Auto' employee moved to the new branch and back (BR-008)",
+      "Branch list and search (read)"
+    ],
+    "why": "BR-004/005/006/008 need the branch saved by BR-002 (runState). BR-007 (yes) disables the shared QA Branch Kochi, and BR-008 changes a shared QA Auto employee's branch, so the chained file is alone. BR-008 also counts the branch's employees while moving a shared QA Auto employee."
+  },
+  "sanity/09-org-structure.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "QA Auto organisation structure tree (read)",
+      "Names of the run's Admin / Employee logins (read)"
+    ],
+    "why": "Read-only views of the QA Auto organisation chart."
+  },
+  "sanity/10-org-masters.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-MST-011": "alone"
+    },
+    "touches": [
+      "Own department / designation / job type with unique names (add, edit, disable/enable own department, duplicate designation, ID series)",
+      "Shared 'QA Department' disable switch clicked, never confirmed, and put back (MST-011)",
+      "Add Employee form options (read)"
+    ],
+    "why": "MST-004/006/010 use the masters saved by MST-002/005/008 (runState). MST-011 clicks the disable switch of the shared 'QA Department' master, which other files pick, and enables it again, so the chained file is alone."
+  },
+  "sanity/11-org-working-hours.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "touches": [
+      "Own working hours 'QA Auto WH ... <stamp>' in QA Auto (add, overnight, zero length, edit end time)",
+      "Working hours list (read, name/time check)"
+    ],
+    "why": "qaAdmin creates and edits only its own uniquely named working hours. WH-005 edits the one saved by WH-002."
+  },
+  "sanity/12-org-weekend-holiday.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-WK-002": "alone",
+      "SAN-WK-005": "alone",
+      "SAN-WK-006": "alone",
+      "SAN-WK-008": "alone",
+      "SAN-WK-009": "alone",
+      "SAN-WK-010": "alone"
+    },
+    "touches": [
+      "Own All-Saturday weekend policy on QA Branch Kochi (WK-002), ticked on the first 'QA Auto' employee (WK-005)",
+      "Company and optional holidays 45/50 days ahead on QA Branch Kochi (WK-008/009/010)",
+      "QA Branch Kochi time zone moved to just before Saturday midnight, plus a Second-Saturday policy on REG_WK_SECOND_SAT_EMPLOYEE (WK-006, yes)",
+      "ensureQaMasters QA branch (beforeAll)"
+    ],
+    "why": "WK-005/009 use the policy and holiday saved by WK-002/008 (runState). The file adds weekend and holiday policies on the shared QA Branch Kochi and changes a shared QA Auto employee's weekends. WK-006 (yes) also moves that branch's time zone and waits for its midnight, so the file is alone. Alone cases: WK-002 (weekend policy on QA Branch Kochi), WK-005 (shared employee's weekends), WK-006 (branch time zone), WK-008/010 (holidays on QA Branch Kochi), WK-009 (may add a second holiday on the WK-008 date)."
+  },
+  "sanity/13-org-attendance-policy.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-AP-006": "alone",
+      "SAN-AP-008": "alone",
+      "SAN-AP-009": "alone"
+    },
+    "touches": [
+      "Real attendance policy 'QA Auto AP <stamp>' on the first free QA Auto branch, edited and toggled (AP-006/008/009, yes)",
+      "Attendance Policy list, greyed-out branches, row count (AP-001/004/011)",
+      "Add form (cancelled, nothing saved)"
+    ],
+    "why": "AP-008/009 need the policy saved by AP-006 (runState). AP-006 (yes) puts a real policy, which starts nightly classification, on whichever QA Auto branch is still free. That may be the shared QA Branch Kochi, and it uses up the free branch that other policy tests look for, so the chained file is alone."
+  },
+  "sanity/14-org-leave-policy.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "touches": [
+      "Own Basic leave type 'QA Auto Leave <stamp>' (3 days) in QA Auto, first option for Expiry / Visible / Gender / Marital / Branch (LP-002)",
+      "Duplicate-code attempt (LP-005)",
+      "Leave Policy list, builder and Advanced tabs (read)"
+    ],
+    "why": "qaAdmin creates its own uniquely named Basic leave type, and LP-005/007 use the code saved by LP-002. Borderline: the new type reaches employees of the first-listed QA Auto branch at once, but no other file was found that reads QA Auto leave balances at the same time."
+  },
+  "sanity/15-org-roles-tags.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-RP-006": "alone"
+    },
+    "touches": [
+      "Own role 'QA Auto Role <stamp>' (RP-003); its 'View Leave Report' permission unticked and checked with the QA_ROLE_USER login (RP-004, yes)",
+      "Own tag 'QA Auto Tag <stamp>' attached to the first 'QA Auto' employee, whose profile is saved (RP-006)",
+      "Roles list and Admin / Candidate permission drawers (read)",
+      "Tags page (read)"
+    ],
+    "why": "RP-004 needs the role saved by RP-003 (runState). RP-006 assigns a tag to a shared QA Auto employee by saving that employee's profile, which the rubric puts in alone."
+  },
+  "sanity/16-ats.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "tests": {
+      "SAN-ATS-005": "alone"
+    },
+    "touches": [
+      "Own ATS job 'QA Auto Job <stamp>'",
+      "ATS policy row added to QA Auto, rows counted before/after (ATS-005, yes, organisation-wide)",
+      "Own applicant 'QA Auto Applicant <stamp>' shortlisted and pushed to On-Boarding (ATS-009, yes)",
+      "Jobs, Applicants, ATS Policy pages (read)"
+    ],
+    "why": "ATS-009 needs the applicant saved by ATS-007 (runState). ATS-005 (yes) adds an organisation-wide ATS policy row and counts the rows, so the chained file is alone."
+  },
+  "sanity/17-timesheets.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "group": "sanity-ts",
+    "touches": [
+      "Own project 'QA Auto Project <stamp>' with the Run-as employee as member",
+      "Run-as employee's weekly timesheet (submit; 25 h / 'abc' checks not submitted)",
+      "Admin approves the Run-as employee's pending timesheet",
+      "Projects list row count (TS-003)"
+    ],
+    "why": "The Run-as employee submits a timesheet on the project made by TS-002, and Admin approves it (runState). Timesheets of the Run-as employee belong in the employee lane."
+  },
+  "sanity/18-reports.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "Employee, Attendance and Leave reports of your organisation (read)",
+      "Run-as employee's row in the Attendance summary and Leave report (presence only)",
+      "Employee report export (RPT-008, yes; download only)"
+    ],
+    "why": "Read-only report screens. The Run-as employee's rows are only checked for presence, so concurrent changes do not alter the result."
+  },
+  "sanity/19-billing.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "QA Auto Billing Overview, Invoice, Payment Method (view only)"
+    ],
+    "why": "View-only billing pages; nothing is changed."
+  },
+  "sanity/20-access.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "SAN-RBA-002": "employee"
+    },
+    "touches": [
+      "Employee login blocked from Organization pages (read)",
+      "Run-as employee's Leave Status rows (RBA-002)",
+      "Sign-up account without an employee record (RBA-004, yes; read only)"
+    ],
+    "why": "Read-only access checks. RBA-002 reads the Run-as employee's Leave Status. RBA-004 only signs in to the sign-up account, and it fails once SAN-AUTH-009 has completed that profile."
+  },
+  "sanity/21-notifications.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "SAN-NTF-003": "employee"
+    },
+    "touches": [
+      "Admin notification bell and announcements (read; nothing marked read)",
+      "Run-as employee applies a Casual Leave about 40 days ahead (NTF-003)"
+    ],
+    "why": "NTF-001/002 read the bell and announcements. NTF-003 applies a leave as the Run-as employee and compares the Admin's bell before and after."
+  },
+  "smoke/attendance.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Run-as employee check-in / check-out today",
+      "Run-as employee's rows on Today's Attendance and Attendance Status",
+      "Attendance upload for today on the employee's branch: replaces today's punches with 09:00-17:00 (ATT-05), bad headers (ATT-06), unknown ID and out-before-in rows (ATT-07/08, yes)"
+    ],
+    "why": "Checks in, checks out and uploads today's attendance for the Run-as employee. ATT-02/03/04/09 read the facts saved by ATT-01/03 in runState."
+  },
+  "smoke/employee.spec.js": {
+    "lane": "parallel",
+    "chain": true,
+    "mutex": "qa-employee-ids",
+    "touches": [
+      "Own employee 'QA Auto E<stamp>' in QA Auto with a temp-mail address (EMP-01)",
+      "QA masters QA Full Time / QA Branch Kochi / QA Engineer / QA Department (only selected)",
+      "Temp-mail inbox for the welcome mail (EMP-03, up to 4 min)"
+    ],
+    "why": "Serial describe with a module-level e1: EMP-02/03/06 need the employee added by EMP-01. Only its own uniquely named employee is created in QA Auto."
+  },
+  "smoke/leave.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "touches": [
+      "Run-as employee's Casual Leave 7+ days ahead (left Pending)",
+      "Run-as employee's Leave Status and Admin View row",
+      "Weekend-day leave attempt (LV-06), with the Run-as employee's Weekend Holidays read by Admin"
+    ],
+    "why": "Serial describe: LV-02/03/05 use the date from LV-01 (module variable). Every test acts on the Run-as employee's leave."
+  },
+  "smoke/login.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "tests": {
+      "SMK-LGN-05": "alone"
+    },
+    "touches": [
+      "Admin and Employee sign-in (read)",
+      "Admin login logged out (LGN-05)",
+      "Login page with an unregistered e-mail and empty fields"
+    ],
+    "why": "Sign-in and login-page checks only read. LGN-05 logs out the shared Admin login."
+  },
+  "smoke/navigation.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "Every Admin and Employee sidebar page opened (read; Time Machine, Billing, Complete Profile skipped)"
+    ],
+    "why": "Read-only page visits that look for error pages and failed calls."
+  },
+  "smoke/shift.spec.js": {
+    "lane": "employee",
+    "chain": true,
+    "tests": {
+      "SMK-SHF-03": "alone"
+    },
+    "touches": [
+      "Own shift 'QA Auto Shift <stamp>' on the Run-as employee's branch / department / designation",
+      "Manual allocation to the Run-as employee on a Monday about 14 days ahead; employee's and Admin's Shift Calendar",
+      "Shift list row count (SHF-06)",
+      "Auto Allocate of every enabled shift x eligible employee for a week about 6 months ahead (SHF-03, only with the tester's AUTO_ALLOCATE_START)"
+    ],
+    "why": "The tests share the shift and allocation through runState: SHF-08/10/02/09/04/05 need SHF-01/02. SHF-03 runs only with the tester's AUTO_ALLOCATE_START and rosters all enabled shifts for all eligible staff in the organisation, so the chained file is alone. Without SHF-03 it would be employee."
+  },
+  "smoke/signup.spec.js": {
+    "lane": "parallel",
+    "chain": false,
+    "touches": [
+      "New organisation 'QA Auto Org <stamp>' of its own (SGN-01, SIGNUP_EMAIL)",
+      "First sign-in of that new account (SGN-02, SIGNUP_USER from the welcome mail)",
+      "Sign Up form negative cases (nothing created)"
+    ],
+    "why": "SGN-01 creates a brand-new organisation of its own that no other test reads. SGN-02 only signs in to it, and the other cases are refused sign-ups."
+  }
+}

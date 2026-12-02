@@ -42,6 +42,14 @@ const PORT = Number(process.env.TESTLAB_PORT) || 4600;
 const HOST = process.env.TESTLAB_HOST || (setting('network.share') === 'on' ? '0.0.0.0' : '127.0.0.1');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
+// Shared case files in GitHub (cases/<ID>.json) come in FIRST (2-Dec-2026). The import below registers the automated
+// tests, and a spec that arrived with the same pull moves its approved case to Active, which stamps the case with the
+// time of this start. Done before the case files, that stamp made this Test Lab's older copy look newer than the file,
+// so the teammate's change was skipped and the old copy written back over it (LP-DEF-15 and 16 more cases).
+const caseFiles = require('../server/caseFiles');
+let sharedCases = null;
+try { sharedCases = caseFiles.importCases(); } catch (err) { console.error('Shared case files: not read:', err.message); }
+
 // Bring in existing data once (cases, runs, builds, findings). Sources are only read.
 try {
   const imported = importAll({ automated: automation.readAutomatedCases(), storeRunResults: automation.storeRunResults, listReports: automation.listReports });
@@ -49,8 +57,8 @@ try {
 } catch (err) {
   console.error('Import problem (the app still starts):', err.message);
 }
-// shared case files in GitHub (cases/<ID>.json): add other testers' cases, then write this Test Lab's (2-Dec-2026)
-require('../server/caseFiles').startCaseFiles();
+// shared case files: write this Test Lab's cases (read above), then every minute (2-Dec-2026)
+caseFiles.startCaseFiles(console.log, { imported: sharedCases });
 
 const server = http.createServer(async (req, res) => {
   // One request must never stop Test Lab (audit 1-Dec-2026: "/x%ZZ.js" did): any error becomes an answer

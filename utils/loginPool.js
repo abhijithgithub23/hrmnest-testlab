@@ -15,7 +15,16 @@
 const fs = require('fs');
 const path = require('path');
 
-const WORKERS = Math.min(6, Math.max(1, Number(process.env.RUN_WORKERS) || 1));
+// Speed plan, Phase 2 (2-Dec-2026):
+//   • RUN_SHARE_ADMIN=on (Runs page, Test Lab Admin, after the tester checked it): every browser uses the Run-as Admin
+//     login at the same time — HRMNest only checks a sign-in token's signature and expiry (hrmnest_auth.erl), and
+//     Admin tests work on records of their own. Admin and QA Admin logins are then never borrowed or waited for.
+//   • Employee logins: only the first RUN_EMPLOYEE_WORKERS of them take part (one per employee browser, 1 by default),
+//     so a test's employee facts always belong to the login it signs in with (config/environments.js employeeFact).
+const WORKERS = Math.min(16, Math.max(1, Number(process.env.RUN_WORKERS) || 1));
+const SHARE_ADMIN = String(process.env.RUN_SHARE_ADMIN || '').toLowerCase() === 'on';
+const EMPLOYEE_LOGINS = Math.max(1, Number(process.env.RUN_EMPLOYEE_WORKERS) || 1);
+const SHARED_ROLES = new Set(['ADMIN', 'QAADMIN']);
 const LOCK_DIR = path.resolve(__dirname, '..', process.env.RUN_DIR || 'reports/_local', '.logins');
 const MAX_WAIT_MS = 30 * 60_000;           // a test holds a login for at most a few minutes
 const held = new Map();                     // role → { index, file } held by THIS browser for the current test
@@ -36,8 +45,9 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { 
 /** Index of the login this browser uses for the role (borrows one if needed). */
 function loginIndex(envPrefix, role) {
   if (WORKERS <= 1) return 0;
+  if (SHARE_ADMIN && SHARED_ROLES.has(role)) return 0;     // the Run-as Admin, in every browser at once
   if (held.has(role)) return held.get(role).index;
-  const pool = loginsFor(envPrefix, role);
+  const pool = role === 'EMPLOYEE' ? loginsFor(envPrefix, role).slice(0, EMPLOYEE_LOGINS) : loginsFor(envPrefix, role);
   if (!pool.length) return 0;               // no login at all: the test reports the missing login itself
   // only one login of this role → browsers take turns with it (they never share it)
   fs.mkdirSync(LOCK_DIR, { recursive: true });

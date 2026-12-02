@@ -50,7 +50,13 @@ TL.views.runs = async (root) => {
           <option value="fast">Fast — a window, no pauses</option>
           <option value="background">Background — no window (fastest)</option></select></label>
         <label>Browsers at the same time <small class="muted">· Admin</small><select id="spWorkers">
-          ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — one at a time' : ''}</option>`).join('')}</select></label>
+          ${[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => `<option value="${n}">${n}${n === 1 ? ' — one at a time' : ''}</option>`).join('')}</select></label>
+      </div>
+      <div class="grid-2" title="Test Lab Admin only">
+        <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spShareAdmin" role="switch" style="width:auto">
+          <b>Share the Admin login between browsers</b> <small class="muted">— switch on only after you checked that one Admin login stays signed in in two browsers at once</small></label>
+        <label>Employee cases at the same time <small class="muted">· Admin · one browser per employee login</small><select id="spEmployeeWorkers">
+          ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — the Run-as employee only' : ' employee logins'}</option>`).join('')}</select></label>
       </div>
       <div class="row" title="Test Lab Admin only">
         <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spSpeedups" role="switch" style="width:auto">
@@ -101,7 +107,12 @@ TL.views.runs = async (root) => {
     const est = speedEstimate(chosenCases(), estimates, sp);
     $('#runGo').textContent = n ? `▶ Run ${n} case(s) · ≈ ${fmtDur(est)}` : '▶ Run';
     const mods = [...new Set(chosenCases().map((c) => nameOf(c.module)))];
-    const solo = chosenCases().filter((c) => c.oneAtATime).length;
+    // Phase 2 lanes (config/lanes.js): how the chosen cases will share the browsers
+    const laneCount = (...l) => chosenCases().filter((c) => l.includes(laneOfCase(c))).length;
+    const lanesText = sp.workers > 1 && sp.speedups !== false
+      ? ` · ${laneCount('parallel')} side by side, ${laneCount('employee')} on the employee browser${sp.employeeWorkers > 1 ? 's' : ''}, ${laneCount('slow', 'one')} one at a time${laneCount('alone') ? `, ${laneCount('alone')} alone at the end` : ''}`
+      : '';
+    const solo = sp.speedups === false ? chosenCases().filter((c) => c.oneAtATime).length : 0;
     const NAMES_B = { chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };
     const kinds = sp.browsers.map((b) => NAMES_B[b] || b);
     const speed = resolveRunSpeed(sp, chosenCases());          // Automatic decided here, as the server will
@@ -110,7 +121,7 @@ TL.views.runs = async (root) => {
       + (sp.speed === 'auto' && TL.env !== 'PRODUCTION' ? ' (automatic)' : '') + (sp.speedups === false ? ' · speed-ups OFF (the old way, to compare)' : '')
       + (kinds.length > 1 ? ` · in ${kinds.join(', then ')} (one after another)` : '');
     $('#runHint').textContent = n ? `${picked().map(typeName).join(' + ')} · ${mods.join(', ')} · estimated ≈ ${fmtDur(est)} (cases waiting for a yes or test data skip in seconds)`
-      + `${sp.workers > 1 && solo ? ` · ${solo} case(s) that would clash run one at a time` : ''} · ${how}` : 'Tick at least one testing type, module and case';
+      + `${sp.workers > 1 && solo ? ` · ${solo} case(s) that would clash run one at a time` : ''}${lanesText} · ${how}` : 'Tick at least one testing type, module and case';
     localStorage.setItem('tl.runTypes', JSON.stringify(picked()));
   };
 
@@ -120,6 +131,8 @@ TL.views.runs = async (root) => {
     $('#spSpeed').value = cur.speed;
     $('#spWorkers').value = String(cur.workers);
     $('#spSpeedups').checked = cur.speedups !== false;
+    $('#spShareAdmin').checked = cur.shareAdmin === true;
+    $('#spEmployeeWorkers').value = String(cur.employeeWorkers || 1);
     const syncSpeedups = () => {
       $('#spSpeedupsNote').textContent = $('#spSpeedups').checked
         ? '— on: tests wait for the app instead of fixed times, sign in with one page load, stop early when HRMNest is down; no traces'
@@ -129,7 +142,8 @@ TL.views.runs = async (root) => {
       syncSpeedups();
       let browsers = $$('#spTypes input:checked').map((i) => i.value);
       if (!browsers.length) { browsers = ['chromium']; const c = $('#spTypes input[value="chromium"]'); if (c) c.checked = true; }   // at least one
-      try { localStorage.setItem(`tl.runSpeed.${TL.me.id}`, JSON.stringify({ v: 2, speed: $('#spSpeed').value, workers: Number($('#spWorkers').value), browsers, speedups: $('#spSpeedups').checked })); } catch { /* storage blocked */ }
+      try { localStorage.setItem(`tl.runSpeed.${TL.me.id}`, JSON.stringify({ v: 2, speed: $('#spSpeed').value, workers: Number($('#spWorkers').value), browsers, speedups: $('#spSpeedups').checked,
+        shareAdmin: $('#spShareAdmin').checked, employeeWorkers: Number($('#spEmployeeWorkers').value) })); } catch { /* storage blocked */ }
       updateHint();
     };
     // Browser type tick boxes (Chromium / Chrome / Edge / Firefox); one not installed is shown greyed out
@@ -140,6 +154,8 @@ TL.views.runs = async (root) => {
     if (cur.browsers.some((b) => !types.find((t) => t.key === b)?.installed)) save();   // drop a remembered type that is no longer installed
     syncSpeedups();
     $('#spSpeedups').addEventListener('change', save); $('#spSpeed').addEventListener('change', save); $('#spWorkers').addEventListener('change', save);
+    $('#spEmployeeWorkers').addEventListener('change', save);
+    $('#spShareAdmin').addEventListener('change', () => { save(); $('#asAdmin')?.dispatchEvent(new Event('change')); });   // the browser limit below changes with it
   }
   // Verification run (Approvals): also offer cases not yet Active — update the type counts and redraw
   $('#verify')?.addEventListener('change', (e) => {
@@ -296,10 +312,17 @@ TL.views.runs = async (root) => {
       const chosen = mine.find((a) => String(a.id) === String($('#asAdmin')?.value)) || mine.find(isAdmin);
       const org = chosen?.tenant || '';
       const sameOrg = mine.filter((a) => isAdmin(a) && (a.tenant || '') === org).length;
-      const admins = Math.max(1, sameOrg);
+      const employees = mine.filter((a) => !isAdmin(a) && (a.tenant || '') === org).length;
+      // Phase 2: with the Admin login shared, the number of Admin logins no longer limits the browsers
+      const shared = $('#spShareAdmin')?.checked;
+      const admins = shared ? 12 : Math.max(1, sameOrg);
       $$('#spWorkers option').forEach((o) => { o.disabled = Number(o.value) > admins; });
       if (Number($('#spWorkers').value) > admins) { $('#spWorkers').value = String(admins); $('#spWorkers').dispatchEvent(new Event('change')); }
-      $('#spWorkersNote').innerHTML = `One HRMNest login per browser, all in the same organisation: <b>${sameOrg}</b> Admin login(s) saved in organisation <b>${esc(org || '—')}</b>, so up to <b>${admins}</b>. <a href="#/logins">Add logins</a>`;
+      $$('#spEmployeeWorkers option').forEach((o) => { o.disabled = Number(o.value) > Math.max(1, employees); });
+      if (Number($('#spEmployeeWorkers').value) > Math.max(1, employees)) { $('#spEmployeeWorkers').value = String(Math.max(1, employees)); $('#spEmployeeWorkers').dispatchEvent(new Event('change')); }
+      $('#spWorkersNote').innerHTML = shared
+        ? `Every browser uses the Run-as Admin login. Employee logins saved in organisation <b>${esc(org || '—')}</b>: <b>${employees}</b> (one per employee browser). <a href="#/logins">Add logins</a>`
+        : `One HRMNest login per browser, all in the same organisation: <b>${sameOrg}</b> Admin login(s) saved in organisation <b>${esc(org || '—')}</b>, so up to <b>${admins}</b>. <a href="#/logins">Add logins</a>`;
     };
     capBrowsers();
     $('#asAdmin')?.addEventListener('change', capBrowsers);

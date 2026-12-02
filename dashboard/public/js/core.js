@@ -405,14 +405,19 @@ async function askRunYes(cases, alone = false) {
  */
 /** Speed and parallel browsers chosen on the Runs page — only a Test Lab Admin has them; Production is always watch · 1. */
 function runSpeed() {
-  if (TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'], speedups: true };
-  if (!TL.me?.isAdmin) return { speed: 'auto', workers: 1, browsers: ['chromium'], speedups: true };
+  if (TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'], speedups: true, shareAdmin: false, employeeWorkers: 1 };
+  if (!TL.me?.isAdmin) return { speed: 'auto', workers: 1, browsers: ['chromium'], speedups: true, shareAdmin: false, employeeWorkers: 1 };
   let s = {}; try { s = JSON.parse(localStorage.getItem(`tl.runSpeed.${TL.me.id}`) || '{}'); } catch { /* storage blocked */ }
   const browsers = (Array.isArray(s.browsers) ? s.browsers : []).filter((b) => ['chromium', 'chrome', 'edge', 'firefox'].includes(b));
   // a speed saved before 2-Dec-2026 (v < 2) was the old default "watch" in most cases: start again from Automatic
   const speed = s.v >= 2 && ['auto', 'watch', 'fast', 'background'].includes(s.speed) ? s.speed : 'auto';
-  return { speed, workers: Math.min(6, Math.max(1, Number(s.workers) || 1)), browsers: browsers.length ? browsers : ['chromium'], speedups: s.speedups !== false };
+  return { speed, workers: Math.min(12, Math.max(1, Number(s.workers) || 1)), browsers: browsers.length ? browsers : ['chromium'], speedups: s.speedups !== false,
+    // Phase 2 (2-Dec-2026): every browser on the Run-as Admin login (after the tester's check), employee cases on several logins
+    shareAdmin: s.shareAdmin === true, employeeWorkers: Math.min(6, Math.max(1, Number(s.employeeWorkers) || 1)) };
 }
+
+/** The lane a case runs in with several browsers (config/lanes.js): parallel, employee, slow, alone, or one (one at a time). */
+const laneOfCase = (c) => c.lane || (c.oneAtATime ? 'one' : (c.stepRunner ? 'one' : 'parallel'));
 
 /**
  * The speed a run will use (the same rule as server/routes/automation.js resolveSpeed; speed plan, 2-Dec-2026):
@@ -430,12 +435,20 @@ function resolveRunSpeed(sp, list) {
 
 /** Estimated seconds with this speed and number of browsers.
  *  Parallel-safe cases share the browsers; one-at-a-time cases run on one browser beside them. */
-function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'], speedups = true }) {
+function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'], speedups = true, employeeWorkers = 1 }) {
   const factor = resolveRunSpeed({ speed, speedups }, list) === 'watch' ? 1 : 0.8;   // no 0.4 s pause between actions
   const sum = (l) => l.reduce((a, c) => a + (estimates[c.id] || 0), 0) * factor;
   let one;                                               // time for ONE browser type
   if (workers <= 1) one = sum(list);
-  else {
+  else if (speedups !== false) {
+    // Phase 2 lanes: side by side on the free browsers, employee cases on their own browsers, slow / not yet sorted
+    // cases on one browser, all three at the same time; then the "alone" cases, with nothing else running
+    const of = (...lanes) => list.filter((c) => lanes.includes(laneOfCase(c)));
+    const P = sum(of('parallel')); const E = sum(of('employee')); const O = sum(of('slow', 'one')); const A = sum(of('alone'));
+    const ew = Math.max(1, Math.min(employeeWorkers, workers));
+    const free = Math.max(1, workers - (E ? ew : 0) - (O ? 1 : 0));
+    one = Math.max(P / free, E / ew, O) + A;
+  } else {
     const solo = sum(list.filter((c) => c.oneAtATime));
     const shared = sum(list.filter((c) => !c.oneAtATime));
     one = workers === 2 ? Math.max(solo, shared)         // one browser each group, side by side

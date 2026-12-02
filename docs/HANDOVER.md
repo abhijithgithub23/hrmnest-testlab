@@ -231,6 +231,36 @@ Done in this session (a second session did the language standard at the same tim
 - Not done in Phase 1 (needs test rewrites, Phase 2): a second signed-in tab per role instead of signing in again when a
   test switches user (now one app load per switch instead of two).
 
+## Run speed, Phase 2: lanes (2-Dec-2026)
+
+The user said "start phase 2". With several browsers, each case now runs in the lane of what it touches instead of the
+file-name word list (config/parallel.js, still used with Speed-ups off):
+- `config/lanes.json`: an audit of all 136 spec files (seven reviewers, one rubric) — lane per file and per case, with
+  "touches" / "why". Lanes: parallel (side by side), employee (one browser per employee login), slow / not audited /
+  written cases (one at a time), alone (at the end, nothing else running). "chain" files keep their order; a chain
+  file's alone cases run alone **in their place** (`utils/laneLocks.js`: the others wait). Teams ("group": files that
+  share run state — e2e-lp, e2e-leave, e2e-ats, e2e-ts-week, e2e-org-jobtype, sanity-ts) run in file order on one browser
+  each; "mutex" (qa-employee-ids: files that create QA employees with the next proposed ID) never run at the same time.
+- `config/lanes.js` builds the Playwright projects (playwright.config.js); the "alone" stage is a run-last (teardown)
+  project limited to the run's chosen IDs (Playwright runs a teardown project in full), so only Test Lab runs (with
+  `--grep` IDs) have it. The lanes of a run are written to `<run>/lanes-of-run.json` (too long for an environment
+  variable on Windows). Cases of the employee lane, team cases on the employee and written cases keep an employee login
+  for their whole run (`utils/fixtures.js` `_lanes`).
+- Runs page (Test Lab Admin): browsers 1–12 (never more than the computer's cores), **Share the Admin login between
+  browsers** (off by default — on only after the user's check that one Admin login stays signed in in two browsers),
+  **Employee cases at the same time** (1 by default; employee login 2, 3 … then use their own name / ID / branch:
+  `utils/employeePool.js`, read once per run from Active Employee unless "employee <n> ID / branch" is in test data).
+  The hint shows how many cases go side by side / on the employee browser / one at a time / alone at the end.
+- Checks: `npm run validate` 127, incl. a real 4-browser run of the lanes on stand-in cases (`scripts/speed-check/lanes`).
+- **Typical run without yes (spec cases):** 507 side by side, 431 employee lane, ~320 in seven teams, 36 slow, 96 alone at
+  the end, 23 alone in place. **With one employee login, the 815 cases on the Run-as employee's data still run one after
+  another** — more employee logins with the same kind of test data are the next big step (decision 5). The ~500 written
+  cases (shared LP cases, step runner) are not audited: one at a time, sharing the employee login.
+- Order issues the audit found that are older than the lanes (same order as before, not changed): sanity SAN-AUTH-009
+  before SAN-AT-004 / SAN-RBA-004 (all need a yes); 06-leave-actions runs before 06-leave-review's E2E-LV-035;
+  02-org-designation-department reads what 02-org-job-type creates but comes first; SAN-AT-005 / E2E-LV-034 leave an
+  approved leave today that turns off the Run-as employee's Check In for the day.
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one
