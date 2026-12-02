@@ -775,6 +775,11 @@ async function apiChecks() {
       assert.equal(require('../utils/branchTime').offsetOf('-08:00'), -480);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{today:dd}|{today:timesheet}|{D+1:text}', new Date(2026, 11, 2), '1', { d: '30/11/2026' }), '02|DEC 02 WED|Tue Dec 01 2026');
       assert.equal(parseStep('Open the profile menu').action, 'profileMenu');
+      // round 7 (2-Dec-2026): week labels "29 Nov 2026 - 5 Dec 2026"; a {data:…} date with days and a format
+      assert.equal(require('../utils/caseSteps').fillPlaceholders('{sunday-7:d mon yyyy} - {sunday-1:d mon yyyy}|{monday-14:timesheet}|{data:Day+3:dd}|{data:Day:d mon yyyy}|{data:Day (row)}|{data:Name}', new Date(2026, 11, 2), '1', {}, { day: '25/11/2026', 'day (row)': 'Wed Nov 25 2026', name: 'QA x' }),
+        '29 Nov 2026 - 5 Dec 2026|NOV 23 MON|28|25 Nov 2026|Wed Nov 25 2026|QA x');
+      assert.deepEqual(require('../utils/caseSteps').dataKeys('{data:Day:d mon yyyy} {data:Day-2} {data:Variable two-shift day (row)}'), ['Day', 'Variable two-shift day (row)']);
+      assert.equal(parseStep('Click the "angle-left" icon').action, 'clickIcon');
       const wed = new Date(2026, 11, 2);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{saturday}|{today:weekday}|{month-start}|{last-month-end}|{today+1:dd mon yyyy}', wed), '05/12/2026|Wednesday|01/12/2026|30/11/2026|03 Dec 2026');
       assert.equal(parseStep('Remember the number in the "Remaining Leave" card as "left"').action, 'rememberCardNumber');

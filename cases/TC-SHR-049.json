@@ -4,18 +4,18 @@
   "feature": "Shift regression – allocation",
   "scenario": "Over-allocating spots is allowed with no warning",
   "preconditions": "Create shift 'QA Reg One-Spot' (QARS) 10:00–11:00, Branch = the IST branch, 1 spot on Thursday only, valid from the Fixed employee allocated day (a Thursday) to 7 days later (T).\nData: QARS on T; the Fixed employee, then the Variable employee. 10:00–11:00 on the IST branch = 10:00–11:00 IST.",
-  "steps": "1. Allocate QARS on T to the Fixed employee.\n2. Allocate QARS on T to the Variable employee (if 'Allocation for this date already exists', Edit the row › Add Staff).\n3. Read the Allocation list row.",
+  "steps": "1. This case needs the tester's yes: it puts a one-spot test shift on the Fixed and Variable employees' rosters for one Thursday (about 4 weeks ahead) and takes it off again at the end\n2. Sign in as Admin\n3. Open /app/organization/shiftpolicy\n4. Wait 8 seconds\n5. Click the \"Create Shift\" button\n6. Wait 2 seconds\n7. Enter \"QRS{random}\" in the \"Shift Code\" field\n8. Enter \"QA Reg One-Spot {random}\" in the \"Shift Name\" field\n9. Pick the date \"{today}\" in the \"Start Date\" field\n10. Pick the date \"{today+45}\" in the \"End Date\" field\n11. Pick the time \"10:00\" in the 1st \"Pick a Time\" field\n12. Pick the time \"11:00\" in the 2nd \"Pick a Time\" field\n13. Choose \"{data:IST branch}\" in the \"Branch\" field\n14. Choose \"Paid\" in the \"Select Compensation\" field\n15. Add \"1\" spots on \"Thursday\"\n16. Click the \"Add\" button\n17. Wait 3 seconds\n18. Check that the last message contains \"Shift Added Successfully\"\n19. Press Escape\n20. Wait 2 seconds\n21. Allocate the \"QA Reg One-Spot {random}\" shift to \"{data:Fixed employee}\" on \"{thursday+28}\"\n22. Record the last message as \"First Allocate message\"\n23. Check that the last message contains \"Allocation Added Successfully\"\n24. Try to allocate the \"QA Reg One-Spot {random}\" shift to \"{data:Variable employee}\" on \"{thursday+28}\"\n25. Record the last message as \"Second Allocate message\"\n26. Open /app/shifts/allocation\n27. Wait 8 seconds\n28. Click the 1st icon in the row with \"QA Reg One-Spot {random}\"\n29. Wait 5 seconds\n30. Click the \"Add Staff\" button\n31. Wait 3 seconds\n32. If \"{data:Variable employee}\" is not visible, choose \"{data:Variable employee}\" in the \"Select Employee\" field\n33. Wait 2 seconds\n34. Click the \"Done\" button\n35. Wait 2 seconds\n36. Click the \"Allocate\" button\n37. Wait 3 seconds\n38. Record the last message as \"Edit (add) message\"\n39. Check that the last message contains \"Success\"\n40. Check that the last message does not contain \"spot\"\n41. Open /app/shifts/allocation\n42. Wait 8 seconds\n43. Check that \"Total Spots\" of the row with \"QA Reg One-Spot {random}\" shows \"1\"\n44. Check that \"Spots Filled\" of the row with \"QA Reg One-Spot {random}\" shows \"2\"\nFinally:\n45. Open /app/shifts/allocation\n46. Wait 8 seconds\n47. Click the last icon in the row with \"QA Reg One-Spot {random}\"\n48. Wait 2 seconds\n49. Click the \"Yes\" button\n50. Wait 3 seconds\n51. Open /app/organization/shiftpolicy\n52. Wait 8 seconds\n53. Enter \"QA Reg One-Spot {random}\" in the \"Search by Name and Press Enter\" field\n54. Press Enter\n55. Wait 3 seconds\n56. Click the 2nd icon in the row with \"QA Reg One-Spot {random}\"\n57. Wait 2 seconds\n58. Click the \"Yes\" button\n59. Wait 3 seconds",
   "expected": "1. 'Allocation Added Successfully' + Fixed-staff warning naming the Fixed employee's ID.\n2. Saved ('Allocation Added/Updated Successfully'); no spots warning.\n3. Filled 2 against 1 spot; both staff listed.\nOver-allocation saves without a spots warning (Q-37).",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not on the map: the second employee must be added through the allocation row's Edit > Add Staff panel (Shifts > Allocation), because Allocate refuses a second allocation for the same shift and date (\"Allocation for this date already exists\"); the map shows only Allocate / Auto Allocate and the \"triangle-alert\" row icon. Over-allocation rule Q-37.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

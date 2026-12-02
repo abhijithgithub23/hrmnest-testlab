@@ -4,18 +4,18 @@
   "feature": "Shift History",
   "scenario": "Shift History loads with English week label and navigation",
   "preconditions": "None.\nData: the current week (the week containing the run day).",
-  "steps": "1. Shifts › Shift History.\n2. Previous week.\n3. Next week twice.",
+  "steps": "1. Sign in as Admin\n2. Open /app/shifts/history\n3. Wait 8 seconds\n4. Check that \"{sunday-7:d mon yyyy} - {sunday-1:d mon yyyy}\" is visible\n5. Click the \"angle-left\" icon\n6. Wait 3 seconds\n7. Check that \"{sunday-14:d mon yyyy} - {sunday-8:d mon yyyy}\" is visible\n8. Click the \"angle-right\" icon\n9. Wait 3 seconds\n10. Click the \"angle-right\" icon\n11. Wait 3 seconds\n12. Check that \"{sunday:d mon yyyy} - {sunday+6:d mon yyyy}\" is visible",
   "expected": "1. Loads; the current week's label (day range, month and year) in English digits.\n2. The previous week.\n3. The week after the current week. The admin list may be empty (lists own requests).\nPage loads and navigates.",
   "priority": "P2",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not on the map: Shifts > Shift History week label and previous / next week arrows (the map lists only the empty table and the info icon); round 6 added no step for them.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }

@@ -279,13 +279,15 @@ function stepLines(text) {
 const PLACEHOLDER = /\{([^}]*)\}/g;
 // {today+7} → dd/mm/yyyy; with a format: {today+7:text} → "Mon Dec 07 2026" (as Leave Status lists rows),
 // {today+7:dd-mm-yyyy}, {today+7:yyyy-mm-dd}, {today+7:dd/mm/yy}
-const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy', 'day', 'month', 'dd', 'timesheet'];
+const DATE_FORMATS = ['dd/mm/yyyy', 'dd-mm-yyyy', 'yyyy-mm-dd', 'dd/mm/yy', 'text', 'weekday', 'dd mon yyyy', 'd mon yyyy', 'd mon', 'mon yyyy', 'month yyyy', 'day', 'month', 'dd', 'timesheet'];
 // date bases (2-Dec-2026): today, workday, a weekday name (the first such day AFTER today, e.g. {saturday},
 // {saturday+7}), month-start / month-end / last-month-start / last-month-end / next-month-start (this run's month)
 const DATE_BASES = 'today|workday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|month-start|month-end|last-month-start|last-month-end|next-month-start';
 // {data:Variable employee} — the server's own test data (data/test-data.json: one value per server), so the same case
 // runs on US3 and US13 (tester, 1-Dec-2026: "US3 and US13 equally important, every case exists in both")
-const DATA_PLACEHOLDER = /^data:\s*([^{}]+?)\s*$/i;
+// A {data:…} DATE may carry days and a format too (2-Dec-2026, admin Shift Calendar / Shift History week labels):
+// {data:Variable two-shift day:d mon yyyy}, {data:Variable two-shift day-3:dd}
+const DATA_PLACEHOLDER = new RegExp(`^data:\\s*([^{}]+?)(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?\\s*$`, 'i');
 const KNOWN_PLACEHOLDER = new RegExp(`^(${DATE_BASES})(?:\\s*([+-])\\s*(\\d+))?(?::\\s*(${DATE_FORMATS.join('|').replace(/\//g, '\\/')}))?$|^random$`, 'i');
 
 /** Problems with {…} test data placeholders in one step ('' when fine). `known` = values remembered by earlier steps. */
@@ -380,6 +382,7 @@ function formatDate(d, format = 'dd/mm/yyyy') {
     case 'dd/mm/yy': return `${dd}/${mm}/${String(yyyy).slice(2)}`;
     case 'weekday': return d.toLocaleDateString('en-GB', { weekday: 'long' });                          // "Saturday"
     case 'dd mon yyyy': return `${dd} ${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;   // "03 Dec 2026"
+    case 'd mon yyyy': return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;   // "3 Dec 2026" (Shift Calendar / Shift History week)
     case 'd mon': return `${d.getDate()} ${d.toLocaleDateString('en-GB', { month: 'short' })}`;         // "3 Dec"
     case 'mon yyyy': return `${d.toLocaleDateString('en-GB', { month: 'short' })} ${yyyy}`;             // "Dec 2026"
     case 'month yyyy': return `${d.toLocaleDateString('en-GB', { month: 'long' })} ${yyyy}`;            // "December 2026"
@@ -397,8 +400,17 @@ function fillPlaceholders(text, now = new Date(), random = String(Math.floor(100
   return String(text).replace(PLACEHOLDER, (all, p) => {
     const key = p.trim();
     if (/^random$/i.test(key)) return random;
-    const dk = (key.match(DATA_PLACEHOLDER) || [])[1];
-    if (dk) return Object.prototype.hasOwnProperty.call(data, dk.trim().toLowerCase()) && data[dk.trim().toLowerCase()] !== '' ? data[dk.trim().toLowerCase()] : all;
+    const dm = key.match(DATA_PLACEHOLDER); const dk = dm && dm[1];
+    if (dk) {
+      const val = Object.prototype.hasOwnProperty.call(data, dk.trim().toLowerCase()) && data[dk.trim().toLowerCase()] !== '' ? data[dk.trim().toLowerCase()] : null;
+      if (val == null) return all;
+      if (!dm[2] && !dm[4]) return val;
+      const m2 = String(val).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (!m2) return all;                       // days / a format on a value that is not a date: left unfilled (the run says so)
+      const base = new Date(Number(m2[3]), Number(m2[2]) - 1, Number(m2[1]));
+      base.setDate(base.getDate() + (dm[2] === '-' ? -1 : 1) * Number(dm[3] || 0));
+      return formatDate(base, dm[4]);
+    }
     if (Object.prototype.hasOwnProperty.call(vars, key.toLowerCase())) return vars[key.toLowerCase()];
     // a remembered value in lower / upper case, e.g. {code:lower} (a shift code that differs only in case)
     const cased = key.match(/^(.+?):(lower|upper)$/i);

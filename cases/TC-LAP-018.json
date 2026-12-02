@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The point is re-rostering through the existing allocation's Edit form on Shifts › Allocation (Edit › Add Staff › employee › Update). The explored map shows the Allocation rows with only a \"triangle-alert\" icon and no Edit form, \"Add Staff\" picker or \"Update\" button, so the re-roster cannot be done.",
+  "manual_reason": "Controls mapped 2-Dec-2026 (Allocation row 1st icon = Edit page › \"Add Staff\" › Add/Remove Staff dialog › Done › Allocate), but the case needs the two-shift day's leave approved and then cancelled in the same run (LM-07 / TC-LAP-005 pattern), which empties that day's allocations; run by hand after TC-LAP-005.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 11:26:23"
+  "updated_at": "2026-12-02 11:55:47"
 }
