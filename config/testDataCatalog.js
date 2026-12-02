@@ -139,7 +139,8 @@ const CATALOG = {
   'H-FIX9 working hours': { kind: 'workingHours', qaName: 'QA LP H-FIX9 0900-1800', start: '09:00', end: '18:00' },
   'H-FIX37 working hours': { kind: 'workingHours', qaName: 'QA LP H-FIX37 0900-1630', start: '09:00', end: '16:30' },
   'H-PT working hours': { kind: 'workingHours', qaName: 'QA LP H-PT 0900-1300', start: '09:00', end: '13:00' },
-  'H-FIX8': { kind: 'employee', qaName: 'QA LP HFIX8', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX8 working hours' },
+  // joined 01-Jan-2026 (2-Dec-2026): a fixed joining date makes the n-th monthly credit predictable (LP-HAC-13)
+  'H-FIX8': { kind: 'employee', qaName: 'QA LP HFIX8', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX8 working hours', joinDate: '2026-01-01' },
   'H-FIX9': { kind: 'employee', qaName: 'QA LP HFIX9', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX9 working hours' },
   'H-FIX37': { kind: 'employee', qaName: 'QA LP HFIX37', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX37 working hours' },
   'H-PT': { kind: 'employee', qaName: 'QA LP HPT', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-PT working hours' },
@@ -150,6 +151,27 @@ const CATALOG = {
   'H-FIX 0730-1515': { kind: 'employee', qaName: 'QA LP H0730', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 0730-1515 working hours' },
   'H-FIX 2200-0600': { kind: 'employee', qaName: 'QA LP H2200', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 2200-0600 working hours' },
   'H-FIX 0900-1620': { kind: 'employee', qaName: 'QA LP H0900', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX 0900-1620 working hours' },
+
+  // ---- leave cases, round 5 (tester, 2-Dec-2026: "if there is no proper test data you can create them in the
+  // tenant … do not hard code anything") — QA branches, holiday branches and employees without a Working hour.
+  // Holidays themselves are added and removed by each case's own steps (Organization › Holiday Policy).
+  'Joiner 05-Jan': { kind: 'employee', qaName: 'QA LP Join0105', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-05' },
+  'Holiday branch A': { kind: 'branch', qaName: 'QA LP Holidays A', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
+  'Holiday branch B': { kind: 'branch', qaName: 'QA LP Holidays B', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
+  'Empty branch': { kind: 'branch', qaName: 'QA LP Empty', zone: { offset: '+05:30', label: /UTC\+05:30/ } },   // never given an employee
+  'No-default branch': { kind: 'branch', qaName: 'QA LP NoDefault', zone: { offset: '+05:30', label: /UTC\+05:30/ } },
+  'H-BR working hours': { kind: 'workingHours', qaName: 'QA LP H-BR 0800-1630', start: '08:00', end: '16:30' },
+  'H-BR branch': { kind: 'branch', qaName: 'QA LP H-BR Branch', zone: { offset: '+05:30', label: /UTC\+05:30/ }, defaultWorkingHours: 'H-BR working hours' },
+  'DH employee A': { kind: 'employee', qaName: 'QA LP DHA', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Holiday branch A', gender: 'Female', joinDate: '2026-01-01' },
+  'DH employee B': { kind: 'employee', qaName: 'QA LP DHB', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Holiday branch B', gender: 'Male', joinDate: '2026-01-01' },
+  'H-BR': { kind: 'employee', qaName: 'QA LP HBR', role: 'Hourly', shiftType: 'Fixed', branch: 'H-BR branch' },              // no Working hour
+  'H-NONE': { kind: 'employee', qaName: 'QA LP HNONE', role: 'Hourly', shiftType: 'Fixed', branch: 'No-default branch' },    // no Working hour
+  'H-ORG': { kind: 'employee', qaName: 'QA LP HORG', role: 'Hourly', shiftType: 'Fixed', branch: 'No-default branch' },      // no Working hour
+  // QA employees for the exit / disable cases — exit dates and Disable are only ever set on these, never on a real login
+  'Leaver B': { kind: 'employee', qaName: 'QA LP LeaverB', role: 'Leaver', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-01' },
+  'Leaver C': { kind: 'employee', qaName: 'QA LP LeaverC', role: 'Leaver', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-01' },
+  'Leaver D': { kind: 'employee', qaName: 'QA LP LeaverD', role: 'Leaver', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-01' },
+  'Mover': { kind: 'employee', qaName: 'QA LP Mover', role: 'Leaver', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-01' },
 
   // ---- read from the organisation (never changed) ----
   'Org early check-in minutes': { kind: 'read', read: 'generalInfoEarlyMinutes' },
@@ -191,6 +213,7 @@ function dependenciesOf(req) {
   const d = [];
   if (req.branch) d.push(req.branch);
   if (req.workingHours) d.push(req.workingHours);
+  if (req.defaultWorkingHours) d.push(req.defaultWorkingHours);
   for (const l of req.leaveTypes || []) d.push(l);
   if (req.supervisor) d.push(req.supervisor);   // the supervisor exists before the employee who reports to them
   if (req.employee) d.push(req.employee);
