@@ -20,7 +20,21 @@ const { fillAttendanceTemplate, splitCsv } = require('../../utils/attendanceTemp
 const { needsYes } = require('../../utils/sanity');
 
 const NAME = employeeFact('NAME');
-const BRANCH = employeeFact('BRANCH');
+let BRANCH = employeeFact('BRANCH');   // when not known: read from the employee's own card in the run (branchOfEmployee)
+const { EmployeeListPage } = require('../../pages/EmployeeListPage');
+/** The employee's branch as their card on Active Employee shows it (read only; the Admin is signed in). */
+async function branchOfEmployee(page) {
+  if (BRANCH) return BRANCH;
+  const list = new EmployeeListPage(page);
+  await list.open(); await list.searchFor(NAME); await page.waitForTimeout(2500);
+  const text = await page.locator('main').innerText().catch(() => '');
+  const i = text.toLowerCase().indexOf(NAME.toLowerCase().replace(/\s+/g, ' '));
+  const m = (i >= 0 ? text.slice(i) : text).match(/Branch\s*\n+\s*([^\n]+)/);
+  BRANCH = m ? m[1].trim() : '';
+  if (BRANCH) test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee card: ${BRANCH}` });
+  else { failureType('Test-data issue', `the branch of ${NAME} could not be read from the employee card`); throw new Error(`Branch of ${NAME} not found`); }
+  return BRANCH;
+}
 const S = 'attendance';
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
@@ -61,7 +75,7 @@ const shown = (r) => `server ${r.status || 'no call'} "${r.serverMessage || ''}"
 test.describe('Smoke › Attendance', () => {
   test.beforeAll(() => {
     test.skip(!hasAccount('EMPLOYEE'), 'Test-data issue: no Employee login for this server.');
-    test.skip(!NAME || !BRANCH, 'Test-data issue: the name or branch of the Run-as employee is not known (test data "Run-as employee branch", or <ENV>_EMPLOYEE_NAME / _BRANCH in .env for .env logins).');
+    test.skip(!NAME, 'Test-data issue: the name of the Run-as employee is not known (My HRMNest logins, or <ENV>_EMPLOYEE_NAME in .env for .env logins).');
   });
 
   test('SMK-ATT-01 Employee checks in @smoke @attendance', async ({ page }) => {
@@ -170,6 +184,7 @@ test.describe('Smoke › Attendance', () => {
     expected('Toast "File Uploaded Successfully". Attendance Status for today shows the employee with 09:00 AM / 05:00 PM and Hours 08:00.');
     await signIn(page, 'admin');
     const id = await employeeId(page);
+    await branchOfEmployee(page);   // the employee's own branch, read from their card when not known
     test.skip(!id, `Test-data issue: ${NAME} not found on Today's Attendance (Employee ID unknown).`);
     const file = await templateFile(page, 'att05-today.csv', { id, from: '09:00', to: '17:00' });
     const status = new AttendanceStatusPage(page);
@@ -187,7 +202,7 @@ test.describe('Smoke › Attendance', () => {
 });
 
 test.describe('Smoke › Attendance › Bad uploads', () => {
-  test.beforeAll(() => { test.skip(!NAME || !BRANCH, 'Test-data issue: the name or branch of the Run-as employee is not known (test data "Run-as employee branch", or <ENV>_EMPLOYEE_NAME / _BRANCH in .env for .env logins).'); });
+  test.beforeAll(() => { test.skip(!NAME, 'Test-data issue: the name of the Run-as employee is not known (My HRMNest logins, or <ENV>_EMPLOYEE_NAME in .env for .env logins).'); });
 
   /**
    * The branch's OWN template (tester, 1-Dec-2026): its row for ${NAME} with today's date and the given times.
@@ -195,6 +210,7 @@ test.describe('Smoke › Attendance › Bad uploads', () => {
    * change exactly one thing of a real row, nothing is made up.
    */
   async function templateFile(page, name, { id, from, to, change = {} }) {
+    await branchOfEmployee(page);   // before Attendance Status opens (reading it opens the employee list)
     const status = new AttendanceStatusPage(page);
     await status.open();
     const tpl = await status.downloadTemplate({ date: today(), branch: BRANCH });
@@ -210,6 +226,7 @@ test.describe('Smoke › Attendance › Bad uploads', () => {
     test.slow();   // US13 answers uploads slowly
     await signIn(page, 'admin');
     const id = await employeeId(page);
+    await branchOfEmployee(page);   // the employee's own branch, read from their card when not known
     const made = await rows(id);
     const file = typeof made === 'string' ? made : csv(name, made);
     const status = new AttendanceStatusPage(page);
