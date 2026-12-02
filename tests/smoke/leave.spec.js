@@ -8,7 +8,7 @@ const { test, expect } = require('../../utils/fixtures');   // includes the app-
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
-const { accounts, hasAccount } = require('../../config/environments');
+const { accounts, hasAccount, employeeFact } = require('../../config/environments');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { expected, actual, failureType } = require('../../utils/testCase');
 
@@ -115,18 +115,24 @@ test.describe('Smoke › Leave › Validation', () => {
 
   test('SMK-LV-06 Leave starting on a holiday or weekend is refused @smoke @leave @negative', async ({ page }) => {
     expected('"Cannot apply leave on holidays"; not submitted.');
-    await signIn(page, 'employee');
     // a day that IS a weekend for this employee (2-Dec-2026: revathy's employee has no Sunday weekend, so a "weekend"
-    // leave was saved as a normal leave and the next run hit "Leave already applied"). Test data "Run-as employee weekend
-    // day" names it (e.g. Sunday); without it nothing is applied.
+    // leave was saved as a normal leave). Read in the run as the Admin sees it — the employee's Weekend Holidays and that
+    // policy's Type ("All-Sunday") — so it works for every tester; test data "Run-as employee weekend day" only overrides.
     let td = {}; try { td = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { td = {}; }
-    const weekendDay = String(td['run-as employee weekend day'] || '').trim();
+    let weekendDay = String(td['run-as employee weekend day'] || '').trim();
+    if (!weekendDay) {
+      await signIn(page, 'admin');
+      const who = (() => { try { return JSON.parse(process.env.TESTLAB_LOGINS || '[]').find((l) => /^employee$/i.test(l.role || ''))?.name || ''; } catch { return ''; } })() || employeeFact('NAME');
+      weekendDay = who ? await require('../../utils/orgFacts').weekendDayOf(page, who).catch(() => '') : '';
+      if (weekendDay) test.info().annotations.push({ type: 'Note', description: `Weekend day of ${who} read from Weekend Holidays: ${weekendDay}` });
+    }
     const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     const dow = DAYS.indexOf(weekendDay.toLowerCase());
     if (dow < 0) {
-      failureType('Test-data issue', 'no weekend day is set for the Run-as employee (test data "Run-as employee weekend day", e.g. Sunday) — nothing was applied');
-      test.skip(true, 'Test-data issue: set "Run-as employee weekend day" in your test data (a day that is a weekend in the employee\'s Weekend Holidays). Nothing was applied.');
+      failureType('Test-data issue', 'the Run-as employee has no weekly weekend day (no "All-<day>" policy in Weekend Holidays) — nothing was applied');
+      test.skip(true, 'Test-data issue: the Run-as employee has no weekly weekend day in Weekend Holidays. Nothing was applied.');
     }
+    await signIn(page, 'employee');
     let sunday = addDays(new Date(), 7);
     while (sunday.getDay() !== dow) sunday = addDays(sunday, 1);
     const apply = new ApplyLeavePage(page);

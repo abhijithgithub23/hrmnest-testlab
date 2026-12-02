@@ -111,6 +111,11 @@ const CATALOG = {
   "Admin's branch zone label": { kind: 'field', of: "Admin's branch", read: 'zoneLabel' },
   "Admin's branch zone (form)": { kind: 'field', of: "Admin's branch", read: 'zoneOption' },
   "Admin's employee ID": { kind: 'read', read: 'adminEmployeeId' },
+  // the Run-as Employee login's own facts and other existing data, read from HRMNest in the run (2-Dec-2026)
+  'Run-as employee ID': { kind: 'read', read: 'runAsEmployeeId' },
+  'Run-as employee branch': { kind: 'read', read: 'runAsEmployeeBranch' },
+  'Run-as employee weekend day': { kind: 'read', read: 'runAsEmployeeWeekendDay' },
+  'Disabled QA employee': { kind: 'read', read: 'disabledQaEmployee' },
 
   // ---- from the tester's own Run-as logins ----
   'Run-as employee name': { kind: 'login', role: 'Employee' },
@@ -123,8 +128,7 @@ const HISTORY = ['Legacy employee', 'Legacy working hours', 'Legacy working hour
   "Admin's past attendance day", "Admin's past check-in time", 'Hours-policy employee past attendance day', 'Hours-policy employee past check-in time',
   'Hours-policy employee hours-leave row', 'Hours-policy employee hours-leave amount', 'Hours-policy employee days-leave row',
   'Overnight missing-punch day (row)', 'Variable overnight auto-close day (row)', 'Variable overnight auto-close next day (row)',
-  'Variable auto-close Unapproved day (row)',
-  'Disabled QA employee'];   // a QA employee on the Disabled tab (TC-RGN-029); employees are never disabled by a run
+  'Variable auto-close Unapproved day (row)'];   // a QA employee on the Disabled tab (TC-RGN-029); employees are never disabled by a run
 for (const n of HISTORY) if (!CATALOG[n]) CATALOG[n] = { kind: 'history' };
 
 const byLower = new Map(Object.entries(CATALOG).map(([k, v]) => [k.toLowerCase(), { name: k, ...v }]));

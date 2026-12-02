@@ -21,16 +21,10 @@ const { needsYes } = require('../../utils/sanity');
 
 const NAME = employeeFact('NAME');
 let BRANCH = employeeFact('BRANCH');   // when not known: read from the employee's own card in the run (branchOfEmployee)
-const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 /** The employee's branch as their card on Active Employee shows it (read only; the Admin is signed in). */
 async function branchOfEmployee(page) {
   if (BRANCH) return BRANCH;
-  const list = new EmployeeListPage(page);
-  await list.open(); await list.searchFor(NAME); await page.waitForTimeout(2500);
-  const text = await page.locator('main').innerText().catch(() => '');
-  const i = text.toLowerCase().indexOf(NAME.toLowerCase().replace(/\s+/g, ' '));
-  const m = (i >= 0 ? text.slice(i) : text).match(/Branch\s*\n+\s*([^\n]+)/);
-  BRANCH = m ? m[1].trim() : '';
+  BRANCH = (await require('../../utils/orgFacts').employeeCard(page, NAME)).branch;   // shared reader (utils/orgFacts.js)
   if (BRANCH) test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee card: ${BRANCH}` });
   else { failureType('Test-data issue', `the branch of ${NAME} could not be read from the employee card`); throw new Error(`Branch of ${NAME} not found`); }
   return BRANCH;

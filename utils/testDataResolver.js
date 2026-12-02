@@ -261,7 +261,8 @@ async function readField(page, req, data) {
     case 'startMinus15': { const t = (minutes(of.start) - 15 + 1440) % 1440; return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`; }
     case 'hoursDecimal': return String(Math.round(spanHours(of.start, of.end) * 100) / 100);
     case 'hoursTimes': return String(Math.round(spanHours(of.start, of.end) * (req.times || 1) * 100) / 100);
-    case 'zoneLabel': return zoneLabel(of);
+    // the code HRMNest shows next to times (e.g. "CET" on 3.7.19), read from the branch's own data; the formula only as a fall-back
+    case 'zoneLabel': return (ofValue && (await zoneCodeOf(page, ofValue).catch(() => ''))) || zoneLabel(of);
     case 'firstName': return String(ofValue || '').split(/\s+/)[0];
     case 'dateText': { const d = parseDdmmyyyy(ofValue); return d ? d.toDateString() : ''; }
     case 'plusOne': return String(Number(ofValue) + 1);
@@ -269,6 +270,7 @@ async function readField(page, req, data) {
   }
 }
 
+const { READERS, zoneCodeOf } = require('./orgFacts');
 const VERIFY = { branch: verifyBranch, workingHours: verifyWorkingHours, shift: verifyShift, leaveType: verifyLeaveType, employee: verifyEmployee };
 const CREATE = { branch: createBranch, workingHours: createWorkingHours, shift: createShift, leaveType: createLeaveType, employee: createEmployee };
 
@@ -289,12 +291,20 @@ async function resolveCaseData(page, names, data, opts) {
     if (req.kind === 'login') { if (!data[key]) throw new DataIssue(`"${req.name}" comes from your Run-as logins — check them in My HRMNest logins`); continue; }
     if (checked.has(key) && data[key]) continue;
     const have = data[key];
+    if (req.kind === 'read' && READERS[req.read]) {
+      // read from the tester's own organisation in every run — nobody types it in (2-Dec-2026, general for every tester)
+      await admin();
+      let v = ''; try { v = String(await READERS[req.read](page, data) || '').trim(); } catch (err) { say('Test data', `${req.name}: could not be read (${String(err.message).split(/\r?\n/)[0]})`); }
+      if (!v && !have) throw new DataIssue(`"${req.name}" was not found in this organisation (read from HRMNest; nothing to create)`);
+      if (v) { if (v !== have) await saveMapping(req.name, v, have ? `was "${have}"` : 'read from HRMNest', false); data[key] = v; say('Test data', `${req.name}: "${v}" (read from HRMNest)`); }
+      checked.add(key); continue;
+    }
     if (req.kind === 'history' || req.kind === 'read') {
       if (!have) throw new DataIssue(`"${req.name}" is existing data that is not created automatically — no value for this organisation yet`);
       checked.add(key); continue;
     }
     if (req.kind === 'field') {
-      if (!have) { const v = await readField(page, req, data); if (!v) throw new DataIssue(`"${req.name}" could not be worked out`); data[key] = v; await saveMapping(req.name, v, '', false); }
+      if (!have) { if (req.read === 'zoneLabel') await admin(); const v = await readField(page, req, data); if (!v) throw new DataIssue(`"${req.name}" could not be worked out`); data[key] = v; await saveMapping(req.name, v, '', false); }
       checked.add(key); continue;
     }
     if (req.kind === 'rosterDay') {
