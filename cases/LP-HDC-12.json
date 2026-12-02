@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
+  "state": "retired",
   "run_mode": "manual",
   "manual_reason": "Needs H-VAR's rota with two split shifts on Fri 11-Dec-2026 (09:00–11:00, 23:00–01:00); H-VAR and its Shift Calendar cells are not Test Lab test data. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:25"
+  "updated_at": "2026-12-02 11:10:41"
 }

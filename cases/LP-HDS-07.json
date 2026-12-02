@@ -4,18 +4,18 @@
   "feature": "Hourly leave – Hours – Display",
   "scenario": "Checks the Dashboard 'Remaining Leave' card for an employee who has no leave balances at all. The card must show '0 Days'.",
   "preconditions": "Logins on US3: Employee.\nA second saved Employee login, as named in the steps.\n\nTest data: An employee with no leave balances.\n\nRule reference: Manual 10\n\nRemarks: Changed 02-Dec-2026: the Dashboard card shows the logged-in user's own balances, so the case logs in as an Employee who holds them.",
-  "steps": "1. Log in as Employee (the second Employee login: an employee with no leave balances). Open the Dashboard.\n2. Find the 'Remaining Leave' card and read every line on it exactly as shown.",
+  "steps": "1. This case needs the tester's yes: it moves the Run-as Employee to a QA branch for the case (put back at the end)\n2. Sign in as Admin\n3. Move the Employee to the \"{data:Holiday branch B}\" branch\n4. Sign in as Admin\n5. Wait 60 seconds\n6. Sign in as Employee\n7. Open Leave → Leave Balance\n8. Wait 5 seconds\n9. Remember the number of rows with \"View Leave\" as \"allTypes\"\n10. Check that \"{allTypes}\" equals \"0\"\n11. Open /app/dashboard\n12. Wait 5 seconds\n13. Record the card with \"Remaining Leave\" as \"Remaining Leave card\"\n14. Check that the card with \"Remaining Leave\" shows \"0 Days\"",
   "expected": "'0 Days'.",
   "priority": "P3",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs a login with no leave balances at all ('0 Days'); the Run-as Employee and the additional logins may hold the organisation's leave types. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:25"
+  "updated_at": "2026-12-02 11:10:50"
 }

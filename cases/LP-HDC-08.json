@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Empties the organisation's Contract Hours for an employee with nothing set (H-ORG); no Test Lab employee has no hours at all and there is no step for organisation Contract Hours. Run by hand.",
+  "manual_reason": "Needs the organisation's Contract Hours emptied; General Info refuses an empty Contract Hours (\"This field is required\", E2E-ORG-013), so the 40-hour fallback cannot be reached on the tenant. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:25"
+  "updated_at": "2026-12-02 11:10:41"
 }
