@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Leave Status lists the Unapproved leaves in pages (one organisation had 281 this year) and no step reads a list total or counts across pages, so the widget cannot be compared with the year's count.",
+  "manual_reason": "Leave Status lists the Unapproved leaves in pages (one organisation had 281 this year): \"Go to the next page\" now exists, but the number of pages differs per organisation and run, steps cannot loop, and no list total is on the map, so the year's count cannot be compared with the widget.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

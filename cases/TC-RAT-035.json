@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its point is one mixed four-row file (two valid rows, a wrong-name row and a check-out-before-check-in row: MON-0017 / MON-0018); the upload step only fills the real employee's row of the branch template and never uploads a made-up row.",
+  "manual_reason": "Its point is one mixed four-row upload file (two valid rows, a wrong-name row and a check-out-before-check-in row: MON-0017 / MON-0018); the upload step only fills the real employee's row of the branch template and never uploads a made-up or invalid row.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

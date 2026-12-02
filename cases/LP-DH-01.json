@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the employee's branch Holiday list to hold exactly 8 holidays in 2026, all on working days; branch holidays are not Test Lab test data and adding them would change the whole branch. Run by hand.",
+  "manual_reason": "Needs the employee's branch to hold exactly 8 holidays in 2026, all on working days; branch holidays are not Test Lab test data and adding them would change a whole branch. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:14"
+  "updated_at": "2026-12-02 10:22:23"
 }

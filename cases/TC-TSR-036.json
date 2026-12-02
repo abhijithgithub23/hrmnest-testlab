@@ -4,18 +4,18 @@
   "feature": "Timesheet entry",
   "scenario": "Invalid hours input is refused",
   "preconditions": "A draft timesheet for the PST employee (e.g. a later week).\nData: Values in turn: 25:00, 99:99, −1, “abc”.",
-  "steps": "1. Enter 25:00 in Mon; Save.\n2. Enter 99:99; Save.\n3. Enter −1; Save.\n4. Enter “abc”; Save.",
+  "steps": "1. Sign in as Admin\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Click the \"+ Timesheet\" button\n5. Wait 8 seconds\n6. Check that \"Add Task\" is visible\n7. Enter \"25:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n8. Click the \"Save Timesheet\" button\n9. Wait 3 seconds\n10. Record the last message as \"save with 25:00\"\n11. Enter \"99:99\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n12. Click the \"Save Timesheet\" button\n13. Wait 3 seconds\n14. Record the last message as \"save with 99:99\"\n15. Enter \"-1\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n16. Click the \"Save Timesheet\" button\n17. Wait 3 seconds\n18. Record the last message as \"save with -1\"\n19. Enter \"abc\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n20. Click the \"Save Timesheet\" button\n21. Wait 3 seconds\n22. Record the last message as \"save with abc\"\n23. Open /app/timesheets/timesheets\n24. Wait 8 seconds\n25. Check that the exact text \"25:00\" is not visible\n26. Check that the exact text \"99:99\" is not visible\n27. Check that the exact text \"-1\" is not visible\n28. Check that the exact text \"abc\" is not visible\n29. Open /app/timesheets/timesheets\n30. Wait 8 seconds\n31. Click the \"+ Timesheet\" button\n32. Wait 8 seconds\n33. Check that the row with \"Add Task\" does not show \"25:00\"\n34. Check that the row with \"Add Task\" does not show \"99:99\"\nFinally:\n35. Sign in as Admin\n36. Open /app/timesheets/timesheets\n37. Wait 8 seconds\n38. Click the \"+ Timesheet\" button\n39. Wait 8 seconds\n40. Enter \"00:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n41. Click the \"Save Timesheet\" button\n42. Wait 3 seconds",
   "expected": "1. Refused or not typeable; nothing saved.\n2. Refused or not typeable; nothing saved.\n3. Refused or not typeable; nothing saved.\n4. Not typeable or refused; nothing saved.\nNo invalid value is saved.",
   "priority": "P2",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not on the new map: it types into one day's hour box of a draft timesheet; the \"+ Timesheet\" form on the new map shows no hour boxes (only the comment boxes).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

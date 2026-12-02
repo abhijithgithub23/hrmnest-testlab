@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It reads one real employee's past Attendance Report around the day he was switched Fixed → Variable (history that exists in one organisation only); making such a switch in the run needs a profile save (MON-0041, cannot be put back) and past days. The result is also for ruling MON-0033.",
+  "manual_reason": "It reads the Run-as employee's past Attendance Report around the day he was switched Fixed → Variable (history that exists in one organisation only); making such a switch in the run needs past days that a run cannot create. The result is also for ruling MON-0033.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

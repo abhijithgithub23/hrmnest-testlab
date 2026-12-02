@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It needs a submitted timesheet with hours (per-day hour boxes not on the new map), and the Admin Reject-with-comment control (Edit Timesheet › Select › Reject + comment) is not on the new map.",
+  "manual_reason": "It needs a submitted timesheet (TC-TSR-032, manual), and the Admin Reject-with-comment control (Edit Timesheet › Select › Reject + comment) is not on the explored map.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

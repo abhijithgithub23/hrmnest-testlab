@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Control not on the new screen map: Add Branch needs a contact number, and its box has no name, label or placeholder (an unnamed textbox after \"Country selector\"), so no step can fill it; the rest (zone choice, loaded \"branch\" data check, delete with \"Confirm the dialog\") would now be possible.",
+  "manual_reason": "Control not usable on the new screen map: Add Branch (Organization › Branches › Add Branch) needs a contact number, and its box has no name, label or placeholder (an unnamed textbox after \"Country selector\"), so no step can fill it. Note: TC-SET-022 / 052 / 053 / 055 (other groups) were converted without the phone; if the phone is required they fail the same way.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:21:05"
+  "updated_at": "2026-12-02 10:29:43"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It needs the Approved week-W timesheet of TC-TSR-033, which the steps cannot create (hour boxes and the Admin approve \"Select\" are not on the new map).",
+  "manual_reason": "It needs the Approved week-W timesheet of TC-TSR-033, which the steps cannot create (the Admin approve controls are not on the explored map).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

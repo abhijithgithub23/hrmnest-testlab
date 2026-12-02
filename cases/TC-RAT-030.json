@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its point is the BROWSER (IST) clock crossing its midnight while the branch date stays the same (widget clock, MON-0028) on the Admin's legacy fixed +01:00 branch (non-QA, its zone must not move). Branch-time steps move only a branch clock, never the browser's, so the real 23:50–00:10 IST is needed.",
+  "manual_reason": "Its point is the BROWSER (IST) clock crossing its own midnight while the branch date stays the same (widget clock, MON-0028) on the Admin's legacy fixed +01:00 branch (non-QA, its zone must not move). Branch-time steps move only a branch clock, never the browser's, so the real 23:50–00:10 IST is needed.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

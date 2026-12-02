@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The notification bell (header) is still not on the new map (the header shows no named control and the profile-menu read found no header buttons), and every result is \"record / undefined\".",
+  "manual_reason": "The notification bell (header) is still not on the maps (the header shows no named control; the explored profile-menu read found no header buttons), and every result is \"record / undefined\".",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

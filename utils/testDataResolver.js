@@ -97,7 +97,7 @@ async function branchZoneText(page, name) {
   return text;
 }
 async function verifyBranch(page, req, name) { const z = await branchZoneText(page, name); return !!z && req.zone.label.test(z); }
-async function createBranch(page, req) {
+async function createBranch(page, req, data = {}) {
   const br = new BranchPage(page);
   await br.open();
   const name = await freeName(page, req.qaName);
@@ -120,6 +120,13 @@ async function createBranch(page, req) {
   await phone.fill(''); await phone.fill('9876543210');
   await d.getByRole('textbox', { name: /^City$/i }).first().fill('Kochi');
   await d.getByRole('textbox', { name: /^State\/Province$/i }).first().fill('Kerala');
+  // Default Working Hours (Add Branch form, combobox "Select Default Working Hours") when the catalog names one —
+  // the hourly day-cost cases' branch fallback (LP-HDC-05: employee without a Working hour, 2-Dec-2026)
+  if (req.defaultWorkingHours) {
+    const wh = data[req.defaultWorkingHours.toLowerCase()];
+    if (!wh) throw new DataIssue(`the default working hours "${req.defaultWorkingHours}" of "${req.name}" have no value yet`);
+    await pickInList(page, d.getByRole('combobox', { name: /Default Working Hours/i }).or(d.getByRole('combobox').filter({ hasText: /Select Default Working Hours/i })).first(), wh);
+  }
   const mark = await startToastLog(page);
   await d.getByRole('button', { name: /^Add$/i }).click();
   const msg = (await toastsSince(page, mark, 30_000, /Success|error|exists/i)).join(' / ');

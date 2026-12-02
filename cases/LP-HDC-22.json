@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a branch holiday on Tue 15-Dec-2026 in H-FIX8's branch (the Run-as employee's branch); holidays are not Test Lab test data, and adding one would change the whole branch. Run by hand.",
+  "manual_reason": "Needs a branch holiday on Tue 15-Dec-2026 in H-FIX8's branch (the Run-as employee's branch); a branch holiday list is not Test Lab test data and adding one would change the whole branch. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:13"
+  "updated_at": "2026-12-02 10:22:20"
 }

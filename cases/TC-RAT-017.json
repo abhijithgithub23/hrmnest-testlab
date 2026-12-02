@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It walks every page of a date range at two page sizes and compares the full row sets; steps cannot collect or compare lists of rows, and the page-size control of Attendance Status is not on the new map.",
+  "manual_reason": "It walks every page of a fixed past range (01–23 Nov, history) at two page sizes and compares the full row sets: \"Go to the next page\" exists now, but the Attendance Status page-size control is still on no map and no step collects or compares whole row sets.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

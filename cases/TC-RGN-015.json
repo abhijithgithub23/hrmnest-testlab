@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "If the defect lets the save through, the case creates a new employee (cases never create people) that takes the Night employee's work e-mail and may rewrite that login (MON-0046); no step can put that login back.",
+  "manual_reason": "If the defect lets the save through, the case creates a new employee (cases never create people) that takes the Night employee (BKK)'s work e-mail and may rewrite that login (MON-0046); no step can delete the employee or put the login back. The work e-mail is also not a catalog value.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

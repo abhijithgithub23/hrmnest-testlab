@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It reads the Unapproved list on the days closed by TC-LUN-019, 024, 025 and 026; 019, 024 and 025 now make and check their own run day (each already checks that no Unapproved exists for its day) and 026 is manual, so this case has no dates to read. A combined run is impossible: 019 (Variable off day) and 025 (Variable rostered holiday) need the same employee's run day to be both.",
+  "manual_reason": "A summary read of the Unapproved list on the days closed by TC-LUN-019, 024, 025 and 026. Those cases now make their own run day and each checks there is no missing-punch Unapproved for it (TC-LUN-026 converted in this round), so this case has no dates of its own; a combined run is impossible (019 needs the Variable employee's run day to be an off day, 025 and 026 a rostered holiday / weekend). Its result is covered inside those four cases.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

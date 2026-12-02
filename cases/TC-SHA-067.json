@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It opens the \"+1 more\" entry of one day on the admin Shift Calendar week grid; the Admin view of Shifts › Shift Calendar is still not on the new map (no week arrows, cells or \"+N more\" listed).",
+  "manual_reason": "It opens the \"+1 more\" entry of one day on the ADMIN Shift Calendar week grid; the explored map shows the Admin view of Shifts › Shift Calendar with only \"Switch to User View\" (no week arrows, cells or \"+N more\").",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

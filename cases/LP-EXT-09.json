@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs a specific employee in branch Kochi and a back-dated branch change with an effective date on the profile, which is not mapped for the step runner. Run by hand.",
+  "manual_reason": "Needs an employee in branch Kochi and a back-dated branch change with an effective date on the profile; the step runner only moves the Run-as Employee from today. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:11"
+  "updated_at": "2026-12-02 10:22:11"
 }

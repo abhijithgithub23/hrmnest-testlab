@@ -1,21 +1,21 @@
 {
   "case_id": "LP-RES-14",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Enable File Upload requires an attachment",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks the 'Enable File Upload' restriction with no day figure set, on leave type LP-RES-14. With the box ticked and the days left blank, a file is required for every application: a one-day leave without a file must be refused with exactly \"Please attach a file.\". The same leave with a file attached must be accepted, and the file must be shown on the leave.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Leave type with Yearly 12, Prorate ticked, No Prorate (balance 12 at once). The type applies to the Employee. Branch weekend Sat–Sun. Enable File Upload on, days blank. Apply 1 day without a file, then with a file.\n\nRule reference: LV-RES-07, LV-APP-12 #13",
+  "steps": "1. Open Leave → Apply Leave, switch to Admin View and pick the test employee in 'Employee Name'.\n2. In 'Leave Type' choose LP-RES-14. Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day. Type 'File upload test' in 'Reason'. Do not attach any file. Click 'Submit' and read the message shown, word for word.\n3. On the same form, with the same leave type, dates and reason, attach a small file (for example a one-page PDF) in the file upload control of the Apply Leave form. Click 'Submit' and read the message shown.\n4. Open Leave → Leave Status and click 'Switch to Admin View'. Click the test employee's LP-RES-14 leave to open 'Review Leave Request' and check whether the attached file is shown.",
+  "expected": "Step 2 refused: \"Please attach a file.\" Step 3 accepted; the file is shown on the leave.",
   "priority": "P1",
   "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-flows.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

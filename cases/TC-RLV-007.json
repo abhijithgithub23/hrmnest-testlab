@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It needs a brand-new employee with empty gender / marital status and a fresh temp-mail inbox (cases never create people; a login the catalog does not have), and its main result waits for the Gender = All ruling (MON-0024).",
+  "manual_reason": "Needs a brand-new employee with empty gender and marital status and a fresh temp-mail inbox: people are never created by a case and no additional login has both fields empty; its main result also waits for the Gender = All ruling (MON-0024).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

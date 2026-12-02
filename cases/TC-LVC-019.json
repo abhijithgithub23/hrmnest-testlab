@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LVC_LVB.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "A calendar-date job (next month): its point is the second monthly credit (8 → 16 h) on Day N of the NEXT month, which no branch clock can reach. The first credit on the run day ({today:day}) could run on its own if the tester splits it.",
+  "manual_reason": "A calendar-date job: its point is the second monthly credit (8 → 16 h) on Day N of the NEXT month, which no branch clock can reach (clocks give today's or tomorrow's midnight only). The first credit on the run day ({today:day}) could run on its own if the tester splits the case.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

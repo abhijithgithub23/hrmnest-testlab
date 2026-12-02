@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The UK branch (QA staff) must change to +09:00 and back between 05:30 and 20:30 IST (same date in both zones, else MON-0050); no step holds the run to that window, and its expected time is a past punch from TC-SET-024 (history data).",
+  "manual_reason": "Its point is the \"+09:00 / GMT+9\" label: the UK branch may go to +09:00 only while London and +09:00 share a date (before 15:00 UTC / 20:30 IST, else MON-0050 and the branch could not be put back). No QA branch is at +09:00 or further east, so \"Remember the … branch date\" cannot compare the two dates and the run cannot hold itself to that window. Its expected time is also TC-SET-024's past punch.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

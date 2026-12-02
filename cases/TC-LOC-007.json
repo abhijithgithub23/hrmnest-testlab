@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LOC_PRM.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "In Arabic the Apply Leave \"Leave Type\" field, the \"Number of Leaves\" / \"Remaining Leave\" fields and the dashboard \"Remaining Leave\" card carry Arabic labels that are not on the screen map; the steps find them by their English names, so the hours leave cannot be chosen and the card and fields cannot be read.",
+  "manual_reason": "Controls the maps still do not show: in Arabic the Apply Leave \"Leave Type\", \"Number of Leaves\" and \"Remaining Leave\" fields and the dashboard \"Remaining Leave\" card carry Arabic labels that no map lists (the profile-menu exploration found no header / language items), and the steps find fields and cards by their English names, so the hours leave cannot be chosen and nothing can be read.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

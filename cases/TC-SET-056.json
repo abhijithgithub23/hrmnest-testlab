@@ -4,18 +4,18 @@
   "feature": "Branch default working hours",
   "scenario": "Fallback: clearing a Fixed employee's own working hours",
   "preconditions": "UK branch default = the UK night working hours (TC-SET-053). The Hours-policy employee (Fixed, the UK branch; non-QA – tester OK).\nData: the Hours-policy employee's Working hour cleared; restore the UK day working hours.",
-  "steps": "1. Employee › Edit the Hours-policy employee; clear Working hour.\n2. Update.\n3. If saved: read that employee's employee API.\n4. Restore Working hour = the UK day working hours; Update.",
+  "steps": "1. This case needs the tester's yes: it saves the No-hours employee's profile (Shift Type / Branch) and puts it back; a profile save also gives the Advanced leave policies (MON-0041), which cannot be taken back\n2. Sign in as Admin\n3. Open /app/employeeprofile/activeemployee\n4. Wait 8 seconds\n5. Enter \"{data:No-hours employee}\" in the \"Search by Name\" field\n6. Press Enter\n7. Wait 3 seconds\n8. Click the \"pencil\" icon in the row with \"{data:No-hours employee}\"\n9. Wait 8 seconds\n10. Check that the page address contains \"editemployee\"\n11. Remember the \"Shift Type\" field as \"typeBefore\"\n12. Remember the \"Branch\" field as \"branchBefore\"\n13. Record the \"Working hour\" field as \"No-hours employee: Working hour before the save (empty expected)\"\n14. Choose \"Fixed\" in the \"Shift Type\" field\n15. Click the \"Update\" button\n16. Wait 3 seconds\n17. Record the last message as \"Fixed employee with no own working hours: save result (This field is required, or Employee Updated Successfully; CL-19)\"\n18. Record whether \"This field is required\" is visible as \"required-field message on Working hour\"\n19. Open /app/employeeprofile/activeemployee\n20. Wait 8 seconds\n21. Enter \"{data:No-hours employee}\" in the \"Search by Name\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Click the \"pencil\" icon in the row with \"{data:No-hours employee}\"\n25. Wait 8 seconds\n26. Check that the page address contains \"editemployee\"\n27. Record the \"Shift Type\" field as \"Shift Type after the save (Fixed if saved)\"\n28. Record the \"Working hour\" field as \"Working hour after the save (empty if saved)\"\nFinally:\n29. Sign in as Admin\n30. Open /app/employeeprofile/activeemployee\n31. Wait 8 seconds\n32. Enter \"{data:No-hours employee}\" in the \"Search by Name\" field\n33. Press Enter\n34. Wait 3 seconds\n35. Click the \"pencil\" icon in the row with \"{data:No-hours employee}\"\n36. Wait 8 seconds\n37. Check that the page address contains \"editemployee\"\n38. Choose \"{typeBefore}\" in the \"Shift Type\" field\n39. Choose \"{branchBefore}\" in the \"Branch\" field\n40. Click the \"Update\" button\n41. Wait 5 seconds",
   "expected": "1. Field empty.\n2. “This field is required” (the fallback can't be reached from the UI for Fixed staff: record) or “Employee Updated Successfully”.\n3. Working hour empty; then run NF-D-09 (early window from the branch default 22:00 → 21:45 with early 15).\n4. “Employee Updated Successfully”.\nRecord whether a Fixed employee can be left without hours; ruling CL-19.",
   "priority": "P1",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "No step clears a chosen value of the \"Working hour\" list on Edit Employee (/app/employeeprofile/activeemployee/editemployee/<id>): the new map shows no clear (×) control there; it also edits the Hours-policy employee (pre-existing, non-QA) and its follow-up is another case (NF-D-09).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

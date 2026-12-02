@@ -1,21 +1,21 @@
 {
   "case_id": "LP-RES-26",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Shift Calendar leave approved at once, Restrictions still apply",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Leave policy – Restrictions",
+  "scenario": "Checks leave that an Admin applies from the Shift Calendar (Edit Shift → Apply Leave) on leave type LP-RES-26, which has 'Exceed Leave Balance' = 'Don't Allow' and a balance of 1 day. A 1-day leave applied there must be created with status Approved at once, with no approval step. A 2-day leave applied the same way must still be refused with the insufficient-balance message, because the leave type's Restrictions still apply.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA leave type set up as in Test Data, created through the Advanced Leave Builder (Leave Name = Test ID).\nA test employee is on the leave type.\n\nTest data: Leave type with Exceed = Don't Allow and balance 1. From Shift Calendar → Edit Shift → Apply Leave: (a) 1 day; (b) 2 days.\n\nRule reference: LV-APP-06, LV-APP-10",
+  "steps": "1. Open the Shift Calendar. Click the test employee's shift on the next working day (Monday to Friday, not a holiday) to open 'Edit Shift' and choose 'Apply Leave'.\n2. In the Apply Leave form choose 'Leave Type' = LP-RES-26, set the start and end date to that working day (1 day), duration Full Day, type 'Shift Calendar leave (a)' in 'Reason' and submit. Read the message shown.\n3. Open Leave → Leave Status and click 'Switch to Admin View'. Find the test employee's LP-RES-26 leave and read its 'Leave Status'.\n4. Open the Shift Calendar again. Click the test employee's shift on a later working day to open 'Edit Shift' and choose 'Apply Leave'. Choose 'Leave Type' = LP-RES-26, set a start date and end date covering 2 working days, duration Full Day, type 'Shift Calendar leave (b)' in 'Reason' and submit. Read the message shown, word for word.",
+  "expected": "(a) created with status Approved at once. (b) refused with the insufficient-balance message.",
+  "priority": "P2",
   "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-flows.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

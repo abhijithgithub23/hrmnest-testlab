@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It runs in a second organisation (bjsdbj) that the run cannot sign in to, and compares figures with a recorded 3.7.14 baseline file.",
+  "manual_reason": "The second organisation can now be signed in to ({data:Second organisation Admin}), but the case compares its Summary / Monthly / Leave Report figures for a past date range with a recorded 3.7.14 baseline file in Sanity/Runs: no step can read that file, the date range is that organisation's history, and the report range controls are on no map.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

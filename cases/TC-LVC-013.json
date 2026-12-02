@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LVC_LVB.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an additional login the catalog does not have: a new employee \"QA IST NoGender\" with empty gender / marital status and a fresh temp-mail inbox — people are never created by a case.",
+  "manual_reason": "Needs a brand-new employee (\"QA IST NoGender\") with empty gender and marital status and a fresh temp-mail inbox: people are never created by a case, and no additional login has both fields empty.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

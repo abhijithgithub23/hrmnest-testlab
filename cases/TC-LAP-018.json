@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Controls the new map still does not show: the existing allocation's Edit form on Shifts › Allocation (1st row icon) — its \"Add Staff\" picker, staff selection and \"Update\" button — is not in any map, and re-rostering through it is the point of the case.",
+  "manual_reason": "The point is re-rostering through the existing allocation's Edit form on Shifts › Allocation (Edit › Add Staff › employee › Update). The explored map shows the Allocation rows with only a \"triangle-alert\" icon and no Edit form, \"Add Staff\" picker or \"Update\" button, so the re-roster cannot be done.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

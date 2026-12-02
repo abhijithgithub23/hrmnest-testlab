@@ -1,21 +1,21 @@
 {
   "case_id": "LP-VAL-20",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "300-character Leave Name is refused or shown in full",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Leave policy – Input validation",
+  "scenario": "Checks a very long 'Leave Name' (300 characters) on Step 1 – Basic Information of the Advanced Leave Builder. The form must either refuse it with a message that gives the length limit, or save it in full and show the whole name (wrapping) on every screen where it appears. The name must never be cut off silently.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: Leave Name of 300 characters.\n\nRule reference: LV-TYP-01, LV-POL-06",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information type a 300-character name in 'Leave Name' (for example 'LP-VAL-20 ' followed by the letter A repeated to make 300 characters in total). Enter 'Leave Code' = VAL20, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Long name test, 'Validity From' = today. Read how many characters 'Leave Name' now holds.\n3. Click 'Next'. If a message is shown, read it word for word, including any length limit it gives.\n4. If the builder moves on, tick 'Supervisor' only on Step 2 – Levels of Approval and click 'Next'; on Step 3 – Entitlement add a period (Effective After 0 Day(s) from Date of Joining, Accrual Yearly on 1 January with 'No.of Leaves' 12, Reset Yearly on 31 December), save it and click 'Next'; on Step 4 – Applicable to choose 'Gender' = All, every 'Marital Status' value and the branch of a test employee, click 'Next'; on Step 5 – Restrictions keep the defaults, click 'Submit' and read the message shown.\n5. If it was saved, read the full name shown in the Organization → Leave Policy list, then click the name to open the 'View Leave Policy' window and read the 'Leave Name' there.\n6. If it was saved, open Leave → Apply Leave, switch to Admin View, pick that test employee in 'Employee Name', open 'Leave Type' and read the name offered. Open Leave → Leave Balance in Admin View for the same employee and read the 'Leave Type' cell of the row. Open Organization → Leave Policy → Leave Ledger and read the name in the 'Leave Type' choice. Each time, check whether the whole name is shown or cut off.",
+  "expected": "Either refused with a message giving the limit, or saved in full and shown in full (wrapping) on every screen. It must never be cut off silently.",
+  "priority": "P2",
   "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It reads one month's Daily, Monthly, Summary and Leave Report figures for the closed leave days of TC-LAP-020 (PST day K, manual), TC-LAP-021 and TC-LAP-022; the last two now clean up their own leaves at the end, so the days to report on exist only across those runs, not inside one case.",
+  "manual_reason": "It reads one month's Daily, Monthly, Summary and Leave Report figures for the closed leave days of TC-LAP-020 (PST day K, manual), TC-LAP-021 and TC-LAP-022; the last two make and clean up their own days, so the three days exist only across those runs, not inside one case. The explored map shows no extra controls on the report pages (brief, round 5: keep cases that need them manual).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

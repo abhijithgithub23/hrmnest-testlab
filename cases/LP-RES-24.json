@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the branch's optional holiday of 02-Nov-2026 (past): the Employee's calendar offers no past date without Past Days, and Admin skips the restriction. Run by hand.",
+  "manual_reason": "Needs the branch's optional (restricted) holiday of 02-Nov-2026 (past): a branch holiday list is not test data, the Employee cannot pick a past date and Admin skips the restriction. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:10"
+  "updated_at": "2026-12-02 10:22:09"
 }

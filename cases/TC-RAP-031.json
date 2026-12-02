@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It disables and re-enables an attendance policy; that control is not on the new map (/app/organization/attendancepolicy rows show only \"View Branches\"; the Edit form has name, date, branch and thresholds only).",
+  "manual_reason": "It disables and re-enables an attendance policy; that control is on no map (the explored /app/organization/attendancepolicy rows show only \"View Branches\"; the Create / Edit form has name, date, branch, thresholds and \"Next\" only).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

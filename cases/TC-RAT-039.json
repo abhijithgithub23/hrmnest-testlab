@@ -4,18 +4,18 @@
   "feature": "Default-settings org",
   "scenario": "Checklist 10.1 / MON-0006 re-check on a second organisation (default-settings org, IST branch)",
   "preconditions": "A second organisation with default settings; its owner (a non-QA employee: Full Time, Remote ON). Tester logs in.\nData: the second organisation's owner; IST branch; check-in then check-out 2 min later.",
-  "steps": "1. Tester logs in to the second organisation.\n2. Organization › General Info: read the three switches.\n3. Attendance › Check-In: click Check In.\n4. After 2 min click Check Out.\n5. Open Attendance › Today's Attendance.",
+  "steps": "1. This case needs the tester's yes: it checks the second organisation's owner in and out (a 2-minute attendance pair on that organisation's non-QA owner record)\n2. Sign in as \"{data:Second organisation Admin}\"\n3. Open /app/dashboard\n4. Wait 8 seconds\n5. Check that the page address contains \"/app/dashboard\"\n6. Open /app/organization/generalinfo\n7. Wait 8 seconds\n8. Check that the \"Enable night shifts\" box is off\n9. Check that the \"Check out automatically at shift end\" box is off\n10. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is off\n11. Open /app/attendance/checkin\n12. Wait 8 seconds\n13. Click the \"Check In\" button\n14. Wait 3 seconds\n15. Record the last message as \"check-in on the default-settings organisation (success = MON-0006 changed; 400 'employee doesn't exist' = MON-0006 still open)\"\n16. Record whether \"You have successfully checked in\" is visible as \"check-in worked\"\n17. If \"Currently Active\" is visible, wait 2 minutes\n18. If \"Currently Active\" is visible, click the \"Check Out\" button\n19. Wait 3 seconds\n20. Record whether \"You have successfully checked out\" is visible as \"check-out worked\"\n21. Open /app/attendance/today\n22. Wait 8 seconds\n23. Record whether the name \"{data:Second organisation Admin}\" is visible as \"owner listed on Today's Attendance\"\n24. If the name \"{data:Second organisation Admin}\" is visible, record the row with \"{data:Second organisation Admin}\" as \"owner's row (IST times, session about 00:02:00)\"\nFinally:\n25. Sign in as \"{data:Second organisation Admin}\"\n26. Open /app/attendance/checkin\n27. Wait 8 seconds\n28. If the \"Check Out\" button is enabled, click the \"Check Out\" button\n29. Wait 3 seconds",
   "expected": "1. Dashboard loads.\n2. All three OFF (defaults).\n3. If it works: 'You have successfully checked in' – record MON-0006 as changed. If POST /v4/attendance returns 400 'employee doesn't exist': MON-0006 still open, not caused by this release; stop.\n4. Session about 00:02:00.\n5. Times in IST; hours = out − in.\nCheck-in/out on a default-settings org works as before (or MON-0006 unchanged).",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It signs in to another organisation (bjsdbj), a default-settings tenant that exists only for the tester.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

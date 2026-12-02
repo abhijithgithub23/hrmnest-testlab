@@ -1,21 +1,21 @@
 {
   "case_id": "LP-HDS-12",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "Leave Status names of similar hours policies are readable",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
+  "feature": "Hourly leave – Hours – Display",
+  "scenario": "Checks that Leave Status shows enough of a leave type's name to tell two hours policies apart. Two hours policies with similar long names have leaves in the list. Their names must be readable, either in full or through a tooltip; this re-tests the 26-Nov bug where names were cut to 'LRN-SMK…'.",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\n\nTest data: Two hours policies with similar long names.\n\nRule reference: 26-Nov Bug 10\n\nRemarks: Re-test of 26-Nov Bug 10 (names cut to 'LRN-SMK…').",
+  "steps": "1. Open Leave → Leave Status and click 'Switch to Admin View'. Filter so that the leaves of the two hours policies with similar long names are listed and click 'Apply Filters'.\n2. Read the 'Leave Type' column of those rows exactly as shown, and hover over each name to see whether a tooltip with the full name appears.",
+  "expected": "Names readable (full name or a tooltip).",
+  "priority": "P3",
   "test_type": "Positive",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "History data of one organisation: it compares the legacy (non-QA) shifts (codes, times, break, spots, expiry, branch) with the values noted on 3.7.14; those shifts and values exist only there and must never be edited, so other testers cannot run it.",
+  "manual_reason": "History data of one organisation: it compares the legacy (non-QA) shifts (codes, times, break, spots, expiry, branch) with the values noted on 3.7.14; those shifts exist only there and must never be edited, so other testers cannot run it.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

@@ -4,18 +4,18 @@
   "feature": "Leave policy – Roles and permissions",
   "scenario": "Checks the role permission 'Apply for someone else' (section 6 of the Leave Reference Guide): a Reporting Manager may apply leave for a member of their own team. Logged in as Supervisor, Apply Leave must offer the team member (an employee whose Reporting Manager is this Supervisor), and a one-day application made for them must be submitted in their name.",
   "preconditions": "Logins on US3: Supervisor.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
-  "steps": "1. Log in as Supervisor. Open Leave → Apply Leave and click 'Switch to Admin View'.\n2. Open the 'Employee Name' list and look for the team member (an employee whose Reporting Manager is this Supervisor). Note whether they are offered, and pick them.\n3. In 'Leave Type' choose a leave type the team member holds (for example Casual Leave). Set 'Start Date' and 'End Date' to the next working day (Monday to Friday, not a holiday), duration Full Day, type 'Applied by Reporting Manager' in 'Reason' and click 'Submit'. Read the message shown.\n4. Open Leave → Leave Status, click 'Switch to Admin View' and find the new leave. Read the employee name, leave type, dates and 'Leave Status' on its row.",
+  "steps": "1. Sign in as \"{data:Supervisor}\"\n2. Open Leave → Apply Leave\n3. Check that \"Switch to Admin View\" is visible\n4. Click the \"Switch to Admin View\" button\n5. Search for \"{data:Run-as employee name}\" in the \"Employee\" field and choose it\n6. Choose \"{data:Casual leave type}\" in the \"Leave Type\" field\n7. Pick the date \"{monday+35}\" in the \"Start Date\" field\n8. Pick the date \"{monday+35}\" in the \"End Date\" field\n9. Enter \"Applied by Reporting Manager\" in the \"Reason\" field\n10. Click the \"Submit\" button\n11. Check that the last message contains \"Leave submitted\"\n12. Open Leave → Leave Status\n13. If \"{monday+35:text}\" is not visible, click the \"Switch to Admin View\" button\n14. Record the row with \"{monday+35:text}\" as \"new leave row\"\n15. Check that the row with \"{monday+35:text}\" shows \"{data:Run-as employee name}\"\n16. Check that the row with \"{monday+35:text}\" shows \"{data:Casual leave type}\"\n17. Check that the row with \"{monday+35:text}\" shows \"Pending\"\n18. Finally:\n19. Sign in as Admin\n20. Open Leave → Leave Status\n21. If \"Switch to Admin View\" is visible, click the \"Switch to Admin View\" button\n22. Enter \"{data:Run-as employee name}\" in the \"Search by Name and Press Enter\" field\n23. Press Enter\n24. If the row with \"{monday+35:text}\" shows \"Pending\", click \"{monday+35:text}\"\n25. If \"Review Leave Request\" is visible, click the \"Cancel\" button\n26. If \"Cancel Leave Request\" is visible, click the \"Cancel\" button",
   "expected": "The team member is offered and the leave is submitted for them.",
   "priority": "P2",
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:39"
+  "updated_at": "2026-12-02 10:22:42"
 }

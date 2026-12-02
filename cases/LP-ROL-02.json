@@ -4,18 +4,18 @@
   "feature": "Leave policy – Roles and permissions",
   "scenario": "Checks the role permission for leave-type set-up (section 6 of the Leave Reference Guide): a Reporting Manager (logged in as Supervisor) must not be able to create, edit or delete leave types. The menu must not offer Organization → Leave Policy, and opening the Leave Policy page address directly must be refused.",
   "preconditions": "Logins on US3: Supervisor.\n\nTest data: See the users in Pre-conditions.\n\nRule reference: LV-PRM (section 6)\n\nRemarks: Cells marked '?' in the guide's section 6 (Owner and HR on several actions) are not tested: not decided yet (ruling N167).",
-  "steps": "1. Log in as Supervisor.\n2. Open the main menu and look for 'Organization' and, under it, 'Leave Policy'. Note whether either entry is shown.\n3. In the browser address bar, type the address of the Leave Policy page (the same address the page has when Admin opens Organization → Leave Policy) and press Enter. Note what the screen shows: the Leave Policy list, or a refusal / redirect.\n4. If any Leave Policy screen did open, look on it for the 'Leave Builder' button, the 'Advanced Leave Builder' link and the edit and delete icons on the leave-type rows, and note whether any of them can be used.",
+  "steps": "1. Sign in as \"{data:Supervisor}\"\n2. If the name \"Organization\" is visible, click \"Organization\"\n3. Check that the name \"Leave Policy\" is not visible\n4. Open /app/organization/leavepolicy\n5. Wait 3 seconds\n6. Record whether the name \"Leave Policy\" is visible as \"Leave Policy title after typing the address\"\n7. Check that \"Leave Builder\" is not visible\n8. Check that \"Advanced Leave Builder\" is not visible\n9. Check that \"Total No Of Leaves\" is not visible",
   "expected": "Not offered; URL refused.",
   "priority": "P1",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs a Supervisor, HR or second Employee login. The step runner signs in only as the Run-as Admin or Employee (or a saved login by name); none is saved for these roles yet. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 06:38:39"
+  "updated_at": "2026-12-02 10:22:42"
 }

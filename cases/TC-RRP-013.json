@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its counts depend on the PST employee's DOJ (not in the catalog) and a 7-day range ending on a past Sunday after the DOJ, which the Summary's single \"Pick a date\" control cannot select; two of its results are records with no rule.",
+  "manual_reason": "Its counts depend on the PST employee's DOJ (not in the catalog) and a 7-day range ending on a past Sunday after the DOJ, which the Summary's single \"Pick a date\" control cannot select (no extra report controls on the explored map); two of its results are records with no rule.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

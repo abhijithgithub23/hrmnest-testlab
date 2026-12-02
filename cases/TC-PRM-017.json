@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LOC_PRM.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It opens the Night employee (BKK)'s /viewemployee/<uuid> and /editemployee/<id> as the employee: those values are not in the test-data catalog, and no step can remember a page address in the Admin's session and open it in the employee's.",
+  "manual_reason": "It opens the Night employee (BKK)'s /viewemployee/<uuid> and /editemployee/<id> as the Variable employee: those addresses are not in the test-data catalog, and no step can remember a page address in the Admin's session and open it in the employee's (the second-window step shares nothing but the screen).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

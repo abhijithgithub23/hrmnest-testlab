@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_CHK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Two day closes of a DAY shift whose end + grace falls after midnight (Run A Night OFF, Run B Night ON). One branch gives one midnight per case, and the only catalog employee on such hours is the PST employee (22:30–23:15, PST branch, not the Run-as employee, so she cannot be moved to a second branch); no other catalog employee has a day shift ending near midnight (the Fixed and BKK hours are overnight, the UK day hours end at 14:50). Run A alone could run by the branch method if the tester split",
+  "manual_reason": "Two day closes of one DAY shift whose end + grace falls after midnight (Run A Night OFF, Run B Night ON, same subject). One branch gives one midnight per case, and the only catalog person on such hours is the PST employee (own hours 22:30–23:15, PST branch); she is not the Run-as employee, so she cannot be moved to a second branch for Run B, and the new additional logins (Second employee, No-hours employee) have no known hours ending near midnight. Run A alone could run by the branch method if t",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:42:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

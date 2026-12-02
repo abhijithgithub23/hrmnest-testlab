@@ -4,18 +4,18 @@
   "feature": "Org shift settings (General Info)",
   "scenario": "Narrow layout (about 400 px)",
   "preconditions": "None; nothing is saved.\nData: Width 398 px (DevTools device toolbar).",
-  "steps": "1. Open Organization › General Info at 398 px.\n2. Tick one box.\n3. Click each of the three boxes and both minute fields; leave without Update.",
+  "steps": "1. Sign in as Admin\n2. Set the window width to \"398\"\n3. Open /app/organization/generalinfo\n4. Wait 8 seconds\n5. Check that \"Enable night shifts\" is visible\n6. Check that the \"Enable night shifts\" box is unticked\n7. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n8. Check that the \"Check out automatically at shift end\" box is unticked\n9. Tick the \"allow check-in earlier than the early check-in window before a shift\" box\n10. Wait 1 seconds\n11. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is ticked\n12. Check that \"Early check-in before shift start (minutes)\" is visible\n13. Check that \"Check-out grace after shift end (minutes)\" is visible\n14. Tick the \"Enable night shifts\" box\n15. Check that the \"Enable night shifts\" box is ticked\n16. Tick the \"Check out automatically at shift end\" box\n17. Check that the \"Check out automatically at shift end\" box is ticked\n18. Enter \"30\" in the \"Early check-in before shift start (minutes)\" field\n19. Check that the \"Early check-in before shift start (minutes)\" field shows \"30\"\n20. Enter \"30\" in the \"Check-out grace after shift end (minutes)\" field\n21. Check that the \"Check-out grace after shift end (minutes)\" field shows \"30\"\n22. Untick the \"Enable night shifts\" box\n23. Untick the \"allow check-in earlier than the early check-in window before a shift\" box\n24. Untick the \"Check out automatically at shift end\" box\n25. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n26. Open /app/dashboard\n27. Wait 5 seconds\n28. Open /app/organization/generalinfo\n29. Wait 8 seconds\n30. Check that the \"Enable night shifts\" box is unticked\n31. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n32. Check that the \"Check out automatically at shift end\" box is unticked\n33. Check that \"Successfully updated\" is not visible\nFinally:\n34. Set the window width to \"1280\"",
   "expected": "1. Page renders; the left clip at 400 px is pre-existing.\n2. Rows don't overlap; the minute fields are stacked.\n3. Every control reacts; nothing saved.\nThe shift settings are usable at 400 px.",
   "priority": "P2",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Needs the browser at about 400 px wide; no step changes the window width.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

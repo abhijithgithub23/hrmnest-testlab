@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It compares reports after three review actions on their own days: Not a Leave (TC-LUN-035, manual — ruling and times needed), approve-then-cancel (TC-LUN-036 / 040) and Loss of Pay (TC-LUN-039). Those cases now make their own days in their own runs, so there are no fixed days to read; one run cannot redo all three (Not a Leave is blocked, and the Variable employee can have only one closed day per run, while both 036/040 and 039 need her).",
+  "manual_reason": "It compares Summary / Monthly / Leave Report figures after three review actions on their own days: Not a Leave (TC-LUN-035, manual — ruling and times needed), approve-then-cancel (TC-LUN-036 / 040) and Loss of Pay (TC-LUN-039). Those cases make and clean up their own days, so there are no fixed days to read, and one run cannot redo all three (Not a Leave is blocked; the Variable employee has only one closable day per run). Report pages show no extra controls on the explored map.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

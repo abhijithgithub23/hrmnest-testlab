@@ -1,21 +1,21 @@
 {
   "case_id": "LP-MEP-06",
   "module": "Organization › Leave Policy",
-  "feature": "",
-  "scenario": "At most 20 entitlement periods",
-  "preconditions": "",
-  "steps": "",
-  "expected": "",
-  "priority": "P1",
-  "test_type": "Negative",
-  "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
+  "feature": "Leave policy – Entitlement – Several periods",
+  "scenario": "Checks the limit of 20 entitlement periods per leave type in Step 3 – Entitlement of the Advanced Leave Builder. With 20 periods already added (Effective After 0, 1, 2 … 19 years), clicking 'Add Another Entitlement Period' once more must not add a 21st period. The form must show the message \"A leave type can have at most 20 entitlement periods.\"",
+  "preconditions": "Logged in to the tenant on US3 as Admin.\n\nTest data: 20 entitlement periods already added (Effective After 0, 1, 2 … 19 years).\n\nRule reference: LV-MEP-06",
+  "steps": "1. Open Organization → Leave Policy, click 'Leave Builder' and then the 'Advanced Leave Builder' link.\n2. On Step 1 – Basic Information enter 'Leave Name' = LP-MEP-06, 'Leave Code' = MEP06, 'Type' = Paid, 'Employee Visibility' = Yes, 'Unit' = Days, 'Description' = Twenty periods limit test, 'Validity From' = 01-Jan-2026, and leave 'Validity To' blank. Click 'Next'.\n3. On Step 2 – Levels of Approval tick 'Supervisor' only and click 'Next'.\n4. On Step 3 – Entitlement click 'Add Entitlement Period' for period 1. In 'Effective After' set 'Count' = 0, 'Unit' = Year(s), 'Status' = Date of Joining. Fill the required Accrual and Reset fields ('Accrual' = Yearly, 'Day' = 1, 'Month' = January, 'No.of Leaves' = 12, 'Accrual Status' = Current Accrual; 'Reset' = Yearly, 'Day' = 31, 'Month' = December) and save the period.\n5. Add periods 2 to 20 one at a time: each time click 'Add Another Entitlement Period', set 'Effective After' 'Count' to the next number (1, 2, 3 … 19), 'Unit' = Year(s), 'Status' = Date of Joining, fill the same Accrual and Reset values as period 1 and save the period.\n6. Count the entitlement periods now listed on Step 3 and note the number.\n7. Click 'Add Another Entitlement Period' once more. Read the message shown and count the entitlement periods listed again.",
+  "expected": "The 21st is not added. Message: \"A leave type can have at most 20 entitlement periods.\"",
+  "priority": "P3",
+  "test_type": "Positive",
+  "automation_ref": "",
   "source": "automation",
-  "state": "awaiting-approval",
+  "state": "active",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [],
-  "requested_suites": [
+  "suites": [
     "E2E"
   ],
-  "updated_at": "2026-12-02 09:37:04"
+  "requested_suites": [],
+  "updated_at": "2026-12-02 10:24:11"
 }

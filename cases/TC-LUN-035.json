@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Ruling needed: Not a Leave opens the attendance form \"Pick a Time\" / \"Pick a Time\" / \"Save Attendance\" (E2E-LV-054), which saves a worked record; the case gives no check-in / check-out times and expects \"still 10:55 PM → -, missing_punch, hours 0\", which conflicts with that form. (The Fixed employee's past Unapproved it acts on is \"history\" data, but the run could make its own day as in TC-LUN-002 once the ruling and times exist.)",
+  "manual_reason": "Ruling needed (unchanged): Not a Leave opens the attendance form \"Pick a Time\" / \"Pick a Time\" / \"Save Attendance\" (E2E-LV-054), which saves a worked record; the case gives no check-in / check-out times and expects \"still 10:55 PM → -, missing_punch, hours 0\", which conflicts with that form. The run could make its own day (as TC-LUN-002) once the ruling and times exist.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }

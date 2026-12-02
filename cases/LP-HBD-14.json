@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs Unapproved attendance days (a full day and a half day) for H-FIX8 from the Attendance Policy; these are past attendance data the step runner cannot create. Run by hand.",
+  "manual_reason": "Needs Unapproved attendance days (a full day and a half day) for H-FIX8 from an Attendance Policy; these are past attendance data the step runner cannot create. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:12"
+  "updated_at": "2026-12-02 10:22:17"
 }

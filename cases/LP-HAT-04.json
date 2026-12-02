@@ -12,10 +12,10 @@
   "source": "manual",
   "state": "approved",
   "run_mode": "manual",
-  "manual_reason": "Needs the day to close with no check-in for H-FIX8 under an Attendance Policy and Attendance Status / Unapproved read on the next day. Run by hand.",
+  "manual_reason": "Needs an Attendance Policy with Full-Day / Half-Day thresholds on H-FIX8 (history, not in Test Lab's test data) and the day to close before Attendance Status / Unapproved are read. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 07:42:12"
+  "updated_at": "2026-12-02 10:22:18"
 }

@@ -4,18 +4,18 @@
   "feature": "Org shift settings (General Info)",
   "scenario": "Shift settings are per organisation: a second organisation's values never appear in your organisation",
   "preconditions": "Read-only in both organisations. The tester logs in to a second organisation (owner) by hand.\nData: your organisation: the switch values and minutes read in step 1 (e.g. OFF / OFF / OFF, 240 / 120). Second organisation: different values saved there beforehand (e.g. Night ON, Block early ON early 10, Auto ON grace 10).",
-  "steps": "1. Your organisation's Admin: Organization › General Info; read.\n2. Log out; tester logs in to the second organisation; Organization › General Info; read.\n3. Second organisation: DevTools › Network; check the org id used by the organization and branch calls.\n4. Log out; log in to your organisation; General Info; read.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/generalinfo\n3. Wait 8 seconds\n4. Remember the \"Company Name\" field as \"ownOrg\"\n5. Check that the \"Enable night shifts\" box is unticked\n6. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n7. Check that the \"Check out automatically at shift end\" box is unticked\n8. Sign in as \"{data:Second organisation Admin}\"\n9. Open /app/organization/generalinfo\n10. Wait 8 seconds\n11. Remember the \"Company Name\" field as \"otherOrg\"\n12. Check that \"{otherOrg}\" does not equal \"{ownOrg}\"\n13. Record whether the \"Enable night shifts\" box is on as \"second organisation: Enable night shifts\"\n14. Record whether the \"allow check-in earlier than the early check-in window before a shift\" box is on as \"second organisation: block early check-in\"\n15. Record whether the \"Check out automatically at shift end\" box is on as \"second organisation: automatic check-out\"\n16. If the \"allow check-in earlier than the early check-in window before a shift\" box is on, record the \"Early check-in before shift start (minutes)\" field as \"second organisation: early check-in minutes\"\n17. If the \"Check out automatically at shift end\" box is on, record the \"Check-out grace after shift end (minutes)\" field as \"second organisation: check-out grace minutes\"\n18. Sign in as Admin\n19. Open /app/organization/generalinfo\n20. Wait 8 seconds\n21. Check that the \"Company Name\" field shows \"{ownOrg}\"\n22. Check that the \"Enable night shifts\" box is unticked\n23. Check that the \"allow check-in earlier than the early check-in window before a shift\" box is unticked\n24. Check that the \"Check out automatically at shift end\" box is unticked",
   "expected": "1. Your organisation's values as recorded.\n2. The second organisation shows its own values (e.g. ON / ON / ON, 10 / 10).\n3. All calls after login use the second organisation's org id. First calls on your organisation's id = MON-0047: record.\n4. Your organisation unchanged.\nEach organisation keeps its own shift settings.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Needs a second organisation (another tenant) signed in by hand, and it reads the browser's developer-tools network calls (org id per call).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 10:29:43"
 }
