@@ -521,9 +521,14 @@ function startRun(user, body, opts = {}) {
   // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs.
   // A discovery run (screen map, 1-Dec-2026) runs only tests/discovery/screen-map.spec.js — read only, no cases.
   const discovery = !!body.discovery && !environment.needsConfirmation;
-  const phases = discovery ? [] : [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
-  let selected = discovery ? [] : withStates(runnableCases());
-  if (!discovery) {
+  // "Prepare employee browsers" (speed plan, Phase 3, 2-Dec-2026): a set-up run that adds QA employees made like the
+  // Run-as employee (tests/setup/employee-clones.spec.js) — Test Lab Admin, never Production, no cases
+  const prepare = environment.needsConfirmation ? 0 : Math.max(0, Math.min(5, Number(body.prepareEmployees) || 0));
+  if (prepare && !isTestLabAdmin(user.id)) throw new HttpError(403, 'Only a Test Lab Admin can prepare employee browsers.');
+  const special = discovery || prepare > 0;
+  const phases = special ? [] : [].concat(body.phases || body.phase || []).filter((p) => PHASES.some((x) => x.key === p));
+  let selected = special ? [] : withStates(runnableCases());
+  if (!special) {
     if (phases.length) selected = selected.filter((c) => (c.phases || [c.phase]).some((p) => phases.includes(p)));
     else if (!body.caseIds?.length) throw new HttpError(400, 'Choose at least one testing type.');
     if (body.modules?.length) selected = selected.filter((c) => body.modules.includes(c.module));
@@ -538,8 +543,9 @@ function startRun(user, body, opts = {}) {
     selected = runnable;
   }
 
-  const usedPhases = discovery ? ['discovery'] : [...new Set(selected.map((c) => c.phase))];
-  const label = discovery ? 'Screen map (discovery, read only)' : body.label || usedPhases.map((p) => PHASES.find((x) => x.key === p).name).join(' + ');
+  const usedPhases = discovery ? ['discovery'] : prepare ? ['setup'] : [...new Set(selected.map((c) => c.phase))];
+  const label = discovery ? 'Screen map (discovery, read only)' : prepare ? `Prepare ${prepare} employee browser(s)`
+    : body.label || usedPhases.map((p) => PHASES.find((x) => x.key === p).name).join(' + ');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const browserTag = [].concat(body.browsers || [])[0];
   const runId = `${body.env}_${usedPhases.join('+')}_${stamp}${browserTag && browserTag !== 'chromium' && !environment.needsConfirmation ? '_' + browserTag : ''}`;
@@ -564,6 +570,7 @@ function startRun(user, body, opts = {}) {
   // (a Run button on another page may carry a browser count from another server: use as many as there are logins)
   const workersAsked = workers;
   if (!shareAdmin) workers = Math.max(1, Math.min(workers, adminLoginCount(user, body.env, body.adminAccountId)));
+  if (special) workers = 1;                          // a screen map or a set-up run: one browser
   // Browser types: run one after another (never side by side — they would use the same logins and data).
   // Production: Chromium only.
   const browsers = environment.needsConfirmation ? ['chromium']
@@ -621,6 +628,7 @@ function startRun(user, body, opts = {}) {
     ? writeRetestPlan(runId, body.retestBugs, user, selected.map((c) => c.id), { earlierRuns: body._retestRuns || [], last: !nextBrowsers.length })
     : [];
   if (discovery) childEnv.TESTLAB_DISCOVERY = '1';
+  if (prepare) { childEnv.PREPARE_EMPLOYEES = String(prepare); childEnv.TESTLAB_ALLOW_EMPLOYEES = '1'; }   // the tester confirmed on the Runs page
   if (discovery && body.only) childEnv.TESTLAB_DISCOVERY_ONLY = String(body.only).slice(0, 300);   // e.g. "leavepolicy": map only those screens
   // the tester's yes for this run only (cases that create permanent data, e.g. employees by upload): RUN_YES for
   // needsYes(); only IDs that are in this run, and every yes is in the audit log (1-Dec-2026)
@@ -628,7 +636,8 @@ function startRun(user, body, opts = {}) {
   if (yes.length) childEnv.RUN_YES = [childEnv.RUN_YES, ...yes].filter(Boolean).join(',');
   const args = discovery
     ? ['test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
-    : ['test', '--grep', selected.map((c) => c.id).join('|')];
+    : prepare ? ['test', 'tests/setup/employee-clones.spec.js', '--workers=1']
+      : ['test', '--grep', selected.map((c) => c.id).join('|')];
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers, speedups, trace, shareAdmin, employeeWorkers,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org,
     computer: runner ? runner.name : 'the Test Lab computer', runnerId: runner ? runner.id : null };

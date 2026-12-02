@@ -32,8 +32,8 @@ async function main() {
   }
   const names = Object.keys(process.env).filter((k) => /^(US13|US3|PRODUCTION)_|^TESTLAB_|^RUN_|^ENV$|^PHASE$|^STEP_CASES_FILE$/.test(k)).sort();
   // the run's speed settings (values: nothing secret) — speed plan, 2-Dec-2026
-  const settings = Object.fromEntries(['RUN_SPEED', 'RUN_WORKERS', 'RUN_SPEEDUPS', 'RUN_TRACE', 'RUN_SHARE_ADMIN', 'RUN_EMPLOYEE_WORKERS'].map((k) => [k, process.env[k] ?? null]));
-  fs.writeFileSync(path.join(runDir, 'env-seen.json'), JSON.stringify({ names, settings, stepCasesFileExists: !!process.env.STEP_CASES_FILE && fs.existsSync(process.env.STEP_CASES_FILE),
+  const settings = Object.fromEntries(['RUN_SPEED', 'RUN_WORKERS', 'RUN_SPEEDUPS', 'RUN_TRACE', 'RUN_SHARE_ADMIN', 'RUN_EMPLOYEE_WORKERS', 'PREPARE_EMPLOYEES'].map((k) => [k, process.env[k] ?? null]));
+  fs.writeFileSync(path.join(runDir, 'env-seen.json'), JSON.stringify({ names, settings, args: process.argv.slice(2), stepCasesFileExists: !!process.env.STEP_CASES_FILE && fs.existsSync(process.env.STEP_CASES_FILE),
     blank: names.filter((k) => process.env[k] === ''), forward }, null, 2));
 
   const results = [];

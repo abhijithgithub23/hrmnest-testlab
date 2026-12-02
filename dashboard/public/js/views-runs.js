@@ -56,7 +56,8 @@ TL.views.runs = async (root) => {
         <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spShareAdmin" role="switch" style="width:auto">
           <b>Share the Admin login between browsers</b> <small class="muted">— switch on only after you checked that one Admin login stays signed in in two browsers at once</small></label>
         <label>Employee cases at the same time <small class="muted">· Admin · one browser per employee login</small><select id="spEmployeeWorkers">
-          ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — the Run-as employee only' : ' employee logins'}</option>`).join('')}</select></label>
+          ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — the Run-as employee only' : ' employee logins'}</option>`).join('')}</select>
+          <button type="button" class="btn btn-sm" id="prepEmployees" style="margin-top:6px" title="Adds QA employees made like your Run-as employee, for more employee browsers">Prepare employee browsers…</button></label>
       </div>
       <div class="row" title="Test Lab Admin only">
         <label class="row" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="spSpeedups" role="switch" style="width:auto">
@@ -155,6 +156,19 @@ TL.views.runs = async (root) => {
     syncSpeedups();
     $('#spSpeedups').addEventListener('change', save); $('#spSpeed').addEventListener('change', save); $('#spWorkers').addEventListener('change', save);
     $('#spEmployeeWorkers').addEventListener('change', save);
+    // Phase 3 (2-Dec-2026): more employee browsers need more employees set up like the Run-as employee
+    $('#prepEmployees').addEventListener('click', () => {
+      const runAs = $('#asEmployee')?.selectedOptions?.[0]?.textContent?.split('—')[0].trim() || 'your Run-as employee';
+      openModal('Prepare employee browsers', `
+        <p style="margin-top:0">Employee cases run one at a time because they all use <b>${esc(runAs)}</b>. With more employees set up the same way, they run side by side: one browser per employee login.</p>
+        <label>How many new QA employees<select name="n">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <p>A set-up run on ${esc(envName())} reads ${esc(runAs)}'s job type, title, branch, designation, department, joining and confirmation dates, supervisor, work permit, shift type and working hour (it changes nothing there), then adds each new employee with the same values and its own temp-mail address. The run's report lists anything it could not copy.</p>
+        <div class="banner warn"><span>⚠ These employees are <b>permanent</b>: HRMNest cannot delete employees.</span></div>
+        <p><b>Afterwards, for each new employee:</b> open its welcome mail in the temp-mail window, save the login in <a href="#/logins">My HRMNest logins</a>, sign in once and complete the profile with the same <b>Gender</b> and <b>Marital Status</b> as ${esc(runAs)} (leave policies use them). Then choose <b>Employee cases at the same time</b>.</p>`, {
+        submitLabel: 'Create and run', danger: true,
+        onSubmit: async (f) => { await startRun({ prepareEmployees: Number(f.get('n')), label: 'Prepare employee browsers' }); },
+      });
+    });
     $('#spShareAdmin').addEventListener('change', () => { save(); $('#asAdmin')?.dispatchEvent(new Event('change')); });   // the browser limit below changes with it
   }
   // Verification run (Approvals): also offer cases not yet Active — update the type counts and redraw

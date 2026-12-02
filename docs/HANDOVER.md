@@ -261,6 +261,25 @@ file-name word list (config/parallel.js, still used with Speed-ups off):
   02-org-designation-department reads what 02-org-job-type creates but comes first; SAN-AT-005 / E2E-LV-034 leave an
   approved leave today that turns off the Run-as employee's Check In for the day.
 
+## Run speed, Phase 3: more employee browsers (2-Dec-2026)
+
+Phase 3 as first planned was checked against the code and mostly dropped: the long server waits (Advanced policy
+10–35 min) are in the slow lane, off the critical path (~1 h in a normal run); midnight cases only run with a yes; only
+51 cases apply a leave purely as set-up (~20 min per full run, with request-recording code and 23 helpers changed); a
+"second tab per role" would show stale data unless it reloads, which costs the same app load as signing in again; the
+≥ 10 s sleeps are what the cases test (62 s check-in sessions, bells within a minute, "wait ≥ 10 s"). The user chose
+(question, 2-Dec-2026) the real bottleneck instead: the single Run-as employee (≈ 815 employee cases + ≈ 500 written
+cases queue on it).
+- Runs › **Prepare employee browsers…** (Test Lab Admin, never Production): a set-up run (`tests/setup/employee-clones.spec.js`,
+  no case ID, skipped unless `PREPARE_EMPLOYEES`) reads the Run-as employee's edit page **without saving** (job type,
+  title, branch, designation, department, joining / confirmation date, supervisor, work permit, shift type, working hour —
+  `utils/employeeClones.js`) and adds 1–5 QA employees "QAEmp<n> Auto …" with the same values and their own temp-mail
+  address. Permanent (HRMNest cannot delete employees); the report lists any field it could not copy.
+- The tester then saves each login from its welcome mail, signs in once and completes the profile with the same Gender
+  and Marital Status (Personal tab; leave policies use them), and raises **Employee cases at the same time**.
+- **Not tried against HRMNest yet** (Claude does not start runs): reading the edit page and the date format there are
+  new; the first real run's report shows what was copied.
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one
