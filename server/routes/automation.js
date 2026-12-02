@@ -544,6 +544,7 @@ function startRun(user, body) {
     : [];
   const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   if (discovery) childEnv.TESTLAB_DISCOVERY = '1';
+  if (discovery && body.only) childEnv.TESTLAB_DISCOVERY_ONLY = String(body.only).slice(0, 300);   // e.g. "leavepolicy": map only those screens
   // the tester's yes for this run only (cases that create permanent data, e.g. employees by upload): RUN_YES for
   // needsYes(); only IDs that are in this run, and every yes is in the audit log (1-Dec-2026)
   const yes = [].concat(body.yes || []).map((x) => String(x).trim().toUpperCase()).filter((x) => selected.some((c) => c.id.toUpperCase() === x));

@@ -146,7 +146,8 @@ test.describe('Screen map (discovery, read only)', () => {
     await dash.waitUntilLoaded();
     MAP.build = await dash.readBuildNumber().catch(() => '');
 
-    for (const url of SCREENS) {
+    const ONLY = String(process.env.TESTLAB_DISCOVERY_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
+    for (const url of SCREENS.filter((u) => !ONLY.length || ONLY.some((o) => u.includes(o)))) {
       current = url;
       const screen = { url, notes: [] };
       MAP.screens.push(screen);
@@ -187,6 +188,52 @@ test.describe('Screen map (discovery, read only)', () => {
       });
     }
 
+    // Leave Builder in depth (2-Dec-2026, for creating QA leave types): every list's options, every tab of the
+    // Advanced builder, the fields shown for Unit = Hours. Lists are closed again, the builder is closed with ✕.
+    const ONLY2 = String(process.env.TESTLAB_DISCOVERY_ONLY || '');
+    if (!ONLY2 || ONLY2.includes('leavepolicy')) await test.step('Leave Builder (Basic and Advanced) in depth', async () => {
+      current = 'leave builder';
+      const lb = { url: 'leave builder', notes: [], views: [] }; MAP.screens.push(lb);
+      try {
+        await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' }); await settle(page, 2500);
+        await page.getByRole('button', { name: /^\s*Leave Builder\s*$/i }).first().click(); await settle(page, 2000);
+        lb.views.push({ view: 'Basic builder', ...(await controls(page)), options: await listOptions(page) });
+        const adv = page.locator('[role="dialog"]').last().getByText(/Advanced Leave Builder/i).first();
+        if (await adv.count()) {
+          await adv.click(); await settle(page, 2000);
+          for (const tab of ['Basic Information', 'Levels of Approval', 'Entitlement', 'Applicable to', 'Restrictions']) {
+            const t = page.locator('[role="dialog"]').last().getByText(tab, { exact: true }).first();
+            if (!(await t.count())) { lb.notes.push(`tab "${tab}" not found`); continue; }
+            await t.click(); await settle(page, 1200);
+            lb.views.push({ view: `Advanced › ${tab}`, ...(await controls(page)), options: await listOptions(page) });
+            if (tab === 'Basic Information') {
+              // the fields shown for Unit = Hours (a radio in the open form; nothing is saved)
+              const hours = page.locator('[role="dialog"]').last().getByText(/^\s*Hours\s*$/).first();
+              if (await hours.count()) {
+                await hours.click(); await settle(page, 1000);
+                lb.views.push({ view: 'Advanced › Basic Information (Unit = Hours)', ...(await controls(page)), options: await listOptions(page) });
+                for (const opt of ['Fixed hours', 'Weeks x weekly contract hours']) {
+                  const o = page.locator('[role="dialog"]').last().getByText(opt, { exact: true }).first();
+                  if (await o.count()) {
+                    await o.click(); await settle(page, 800);
+                    const e = page.locator('[role="dialog"]').last().getByText('Entitlement', { exact: true }).first();
+                    if (await e.count()) { await e.click(); await settle(page, 1000); lb.views.push({ view: `Advanced › Entitlement (Hours, ${opt})`, ...(await controls(page)), options: await listOptions(page) }); }
+                    await page.locator('[role="dialog"]').last().getByText('Basic Information', { exact: true }).first().click().catch(() => {}); await settle(page, 800);
+                  }
+                }
+              }
+            }
+          }
+        } else lb.notes.push('no "Advanced Leave Builder" link');
+      } catch (e) { lb.notes.push(`error: ${String(e.message).split('\n')[0]}`); }
+      // close without saving: the ✕ (Close) of the builder, then make sure no dialog is left
+      for (let i = 0; i < 3 && await dialogOpen(page); i++) {
+        await page.locator('[role="dialog"]').last().getByRole('button', { name: /^\s*Close\s*$/i }).first().click().catch(() => {});
+        await page.waitForTimeout(800);
+      }
+      current = 'leave builder (closed)';
+    });
+
     // profile menu and its Language sub-menu (read only — no language is chosen)
     await test.step('Profile menu and Language', async () => {
       current = 'profile menu';
@@ -222,6 +269,29 @@ test.describe('Screen map (discovery, read only)', () => {
   });
 });
 
+/** Options of every list (combobox / select) in the open dialog: opened, read, closed again by a second click. */
+async function listOptions(page) {
+  const dlg = page.locator('[role="dialog"]').last();
+  const out = {};
+  const selects = dlg.locator('select');
+  for (let i = 0; i < Math.min(await selects.count(), 20); i++) {
+    const sel = selects.nth(i);
+    out[`select #${i + 1}`] = await sel.evaluate((e) => [...e.options].map((o) => o.text.trim()).slice(0, 40)).catch(() => []);
+  }
+  const combos = dlg.locator('[role="combobox"]');
+  for (let i = 0; i < Math.min(await combos.count(), 25); i++) {
+    const c = combos.nth(i);
+    if (!(await c.isVisible().catch(() => false)) || await c.isDisabled().catch(() => true)) continue;
+    const label = await c.evaluate((el) => { const lab = el.closest('div')?.parentElement?.querySelector('label'); return (lab ? lab.innerText : (el.getAttribute('aria-label') || el.innerText || '')).replace(/\s+/g, ' ').trim(); }).catch(() => '');
+    await c.click().catch(() => {}); await page.waitForTimeout(700);
+    const opts = await page.locator('[role="option"], [cmdk-item]').filter({ visible: true }).allInnerTexts().catch(() => []);
+    out[`combobox #${i + 1} "${label.slice(0, 40)}"`] = opts.map((o) => o.replace(/\s+/g, ' ').trim()).slice(0, 40);
+    await c.click({ force: true }).catch(() => {}); await page.waitForTimeout(400);      // close it again (no Escape: that closes the builder)
+    if (await page.locator('[role="option"], [cmdk-item]').filter({ visible: true }).count()) await dlg.getByText(label.split(' ')[0] || 'Leave', { exact: false }).first().click({ force: true }).catch(() => {});
+  }
+  return out;
+}
+
 /** Opens each "Add / Create / New / Assign" button of the current view, reads its form, and closes it unsaved. */
 async function openers(page, url, screen, where, reopenView) {
   const view = where ? screen.tabs[screen.tabs.length - 1] : screen.main;
@@ -248,6 +318,7 @@ function toMarkdown(m) {
     for (const t of s.tabs || []) L.push('', `### Tab "${t.tab}"`, `Headings: ${t.headings.join(' · ')}`, ...tables(t), ...list(t));
     for (const f of s.forms || []) L.push('', `### Form behind "${f.opener}"${f.where ? ` (${f.where})` : ''}${f.dialogTitle ? ` — "${f.dialogTitle}"` : ''}${f.landedOn !== s.url ? ` → ${f.landedOn}` : ''}`, ...tables(f), ...list(f));
     if (s.editForm) L.push('', `### Edit form of row "${s.editForm.row}"${s.editForm.dialogTitle ? ` — "${s.editForm.dialogTitle}"` : ''}`, ...tables(s.editForm), ...list(s.editForm));
+    for (const v of s.views || []) L.push('', `### ${v.view}`, ...list(v), ...Object.entries(v.options || {}).map(([k, o]) => `- ${k}: ${o.join(' | ') || '(no options)'}`));
     if (s.headerButtons) L.push(`Header buttons: ${JSON.stringify(s.headerButtons.map((b) => b.name || b.icon || (b.img ? 'img' : '?')))}`, `Menu: ${JSON.stringify(s.menu || [])}`, `Language menu: ${JSON.stringify(s.languageMenu || [])}`, `Language items: ${JSON.stringify(s.languageItems || [])}`);
     L.push('');
   }
