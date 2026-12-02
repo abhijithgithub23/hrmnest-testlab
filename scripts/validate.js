@@ -729,6 +729,15 @@ async function apiChecks() {
       assert.equal(parseStep('Drag "QA A" to "Monday"').action, 'drag');
       assert.equal(parseStep('Go to the next page').dir, 'next');
       assert.equal(parseStep('Remember the "QA IST" branch date as "D"').action, 'branchDate');
+      // round 6: page address, box after a label, rows on every page, downloads, bare offsets
+      assert.equal(parseStep('Remember the page address as "url"').action, 'rememberUrl');
+      assert.equal(parseStep('Open {url}', new Set(['url'])).action, 'open');
+      assert.equal(parseStep('Enter "9876543210" in the box after "Country selector"').action, 'enterAfter');
+      assert.equal(parseStep('Remember the number of rows with "Unapproved" on every page as "n"').action, 'rowsAllPages');
+      assert.equal(parseStep('Download the file with the "Export" button').action, 'download');
+      assert.equal(parseStep('Check that the downloaded file name contains ".csv"').name, true);
+      assert.equal(require('../utils/branchTime').offsetOf('+07:00'), 420);
+      assert.equal(require('../utils/branchTime').offsetOf('-08:00'), -480);
       assert.equal(require('../utils/caseSteps').fillPlaceholders('{today:dd}|{today:timesheet}|{D+1:text}', new Date(2026, 11, 2), '1', { d: '30/11/2026' }), '02|DEC 02 WED|Tue Dec 01 2026');
       assert.equal(parseStep('Open the profile menu').action, 'profileMenu');
       const wed = new Date(2026, 11, 2);

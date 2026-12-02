@@ -62,6 +62,12 @@ const FORMS = [
   // times hh:mm(:ss) added / subtracted, the result as hh:mm:ss
   [/^calculate the time\s+"([^"]+)"\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'calculate', time: true, expr: m[1], name: m[2] })],
   [/^go to the (next|previous) page\.?$/i, (m) => ({ action: 'page', dir: m[1].toLowerCase() })],
+  // ---- round 6 (2-Dec-2026): page address, a box after a label, rows on every page, downloads ----
+  [/^remember the page address as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'rememberUrl', name: m[1] })],
+  [/^enter\s+"([^"]*)"\s+in the (?:box|field) (?:after|next to|beside)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'enterAfter', value: m[1], label: m[2] })],
+  [/^remember the number of rows (?:with|showing)\s+"([^"]+)"\s+on (?:every|all) pages?\s+as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'rowsAllPages', text: m[1], name: m[2] })],
+  [/^download the file (?:with|from) the\s+"([^"]+)"\s+button\.?$/i, (m) => ({ action: 'download', button: m[1] })],
+  [/^check that the downloaded file (name )?(contains|does not contain)\s+"([^"]+)"\.?$/i, (m) => ({ action: 'checkDownload', name: !!m[1], text: m[3], present: !/not/i.test(m[2]) })],
   // ---- general forms that need no exact label (2-Dec-2026, "automate the remaining cases") ----
   // the open confirmation's own button, whatever it is called (Yes / Remove / Delete / Confirm / OK …), or its way out
   [/^confirm the (?:open\s+)?(?:dialog|confirmation|pop-?up)\.?$/i, () => ({ action: 'dialogButton', which: 'confirm' })],
@@ -90,7 +96,7 @@ const FORMS = [
   [/^move (?:the\s+)?employee\s+to\s+(?:the\s+)?"([^"]+)"\s+branch\.?$/i, (m) => ({ action: 'moveEmployee', branch: m[1] })],
   [/^(?:open|go to)\s+(?:the\s+)?(.+?)\.?$/i, (m) => {
     const target = m[1].trim().replace(/^"|"$/g, '');
-    if (/^(\/|https?:\/\/)/i.test(target)) return { action: 'open', url: target };
+    if (/^(\/|https?:\/\/|\{[^}]+\})/i.test(target)) return { action: 'open', url: target };   // also a remembered address {url}
     const menu = target.replace(/\s+(page|screen|menu)$/i, '').split(/\s*(?:→|->|>|›|»)\s*/).map((s) => s.trim().replace(/^"|"$/g, '')).filter(Boolean);
     return menu.length ? { action: 'openMenu', menu } : null;
   }],
@@ -323,7 +329,7 @@ function readiness(tc = {}) {
   // a value remembered by a step ("Remember … as "hours"") may be used as {hours} in the steps after it
   const known = new Set();
   const steps = lines.map((line) => { const s = parseStep(line, known);
-    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum', 'branchDate'].includes(s.action)) known.add(s.name.toLowerCase());
+    if (s.ok && ['remember', 'record', 'rememberRows', 'rememberCardNumber', 'calculate', 'rememberSum', 'branchDate', 'rememberUrl', 'rowsAllPages'].includes(s.action)) known.add(s.name.toLowerCase());
     if (s.ok && s.action === 'chooseAny') known.add(s.field.toLowerCase()); return s; });
   const problems = [];
   const warnings = [];

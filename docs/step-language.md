@@ -36,6 +36,13 @@ Text in quotes is matched against the screen. Placeholders are filled when the c
 - `Open a second window` (its own sign-in: two people at the same time) · `Switch to the first window` · `Switch to the second window`
 - `Set the window width to "400"` (phone width) · `Drag "QA Shift {random}" to "Monday"` · `Go to the next page` · `Go to the previous page`
 - `Calculate the time "{out} - {in}" as "worked"` — hh:mm / hh:mm:ss with + and −, result hh:mm:ss
+- `Remember the page address as "url"` · `Open {url}` (e.g. an employee's View / Edit page opened by the Admin)
+- `Enter "9876543210" in the box after "Country selector"` — an unnamed box right after a text or labelled control
+- `Remember the number of rows with "Unapproved" on every page as "n"` — counts through the list's pager
+- `Download the file with the "Export" button` · `Check that the downloaded file contains "Employee ID"` · `… file name contains ".csv"`
+- **Fixed-offset branches** (a bare "+07:00" / "-08:00" saved by old builds): do NOT move them — use
+  `Wait until the "<branch>" branch time is "23:35"` alone (it reads the branch's own offset); a case that is more than
+  4 hours away from that time stops as "run later", so start it in its window.
 
 ## Signing in and moving around
 - `Sign in as Admin` · `Sign in as Employee` (the tester's Run-as logins)

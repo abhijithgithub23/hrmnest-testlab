@@ -9,7 +9,8 @@
 
 /** "(UTC+05:30) Asia/Kolkata" → 330 minutes; null when the text has no UTC/GMT offset. */
 function offsetOf(label) {
-  const m = String(label).match(/(?:UTC|GMT)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?/i);
+  // also a BARE offset ("+07:00", "-08:00") as old builds saved it (2-Dec-2026: fixed-offset branches)
+  const m = String(label).match(/(?:UTC|GMT)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?/i) || String(label).match(/^\s*\(?\s*([+-])(\d{1,2}):?(\d{2})\s*\)?\s*$/);
   if (!m) return null;
   return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0));
 }

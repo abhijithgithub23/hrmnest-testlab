@@ -352,7 +352,7 @@ async function leaveStatusFilter(page, status) {
 // steps that act on the page: the messages (toasts) shown after them are "the last message"
 const ACTIONS = new Set(['click', 'clickIcon', 'clickRowIcon', 'clickIconNear', 'press', 'enter', 'choose', 'searchChoose', 'pickDate', 'pickTime',
   'setToggle', 'addSpots', 'open', 'openMenu', 'setLanguage', 'uploadAttendance', 'dialogButton', 'profileMenu', 'branchZone',
-  'enterCell', 'drag', 'page']);
+  'enterCell', 'drag', 'page', 'enterAfter', 'download']);
 
 // "Confirm the dialog" / "Cancel the dialog" (2-Dec-2026): the open confirmation's own buttons, whatever they are
 // called — the confirmation texts differ per screen (Yes / Remove / Delete / Confirm / OK; No / Cancel)
@@ -961,6 +961,51 @@ async function runStep(page, s, ctx = {}) {
       return;
     }
     case 'width': await page.setViewportSize({ width: s.width, height: 900 }); return say('Window width', `${s.width} px`);
+    // ---- round 6 (2-Dec-2026) ----
+    case 'rememberUrl': vars[s.name.toLowerCase()] = page.url(); return say('Remembered', `{${s.name}} = ${page.url()}`);
+    case 'enterAfter': {
+      // the first box after a text or a labelled control (e.g. the unnamed phone box after "Country selector")
+      const scope = (await topDialog(page)) || page;
+      const want = v(s.label);
+      const anchor = scope.locator(`[aria-label="${want.replace(/"/g, '\\"')}"]`).or(scope.getByText(want, { exact: false })).filter({ visible: true }).first();
+      await expect(anchor, `"${want}"`).toBeVisible({ timeout: 20_000 });
+      const box = anchor.locator('xpath=following::input[not(@type="hidden") and not(@disabled)][1]');
+      await box.fill(v(s.value));
+      return say('Entered', `"${v(s.value)}" in the box after "${want}"`);
+    }
+    case 'rowsAllPages': {
+      // counts the rows with a text on this page and every next page (the list's own pager), then goes back to page 1
+      const want = v(s.text); let total = 0; let pages = 0;
+      const nextBtn = () => page.locator('button:has(svg.lucide-chevron-right), [role="button"]:has(svg.lucide-chevron-right)').or(page.getByRole('button', { name: /^\s*(next|›|>)\s*$/i })).filter({ visible: true }).last();
+      for (; pages < 50; pages++) {
+        await page.waitForTimeout(1200);
+        total += await page.locator('tbody tr, [role="row"]').filter({ hasText: want }).filter({ visible: true }).count();
+        const n = nextBtn();
+        if (!(await n.count()) || await n.isDisabled().catch(() => true) || (await n.getAttribute('aria-disabled')) === 'true') break;
+        const before = await page.locator('tbody').first().innerText().catch(() => '');
+        await n.click().catch(() => {});
+        await page.waitForTimeout(1500);
+        if ((await page.locator('tbody').first().innerText().catch(() => '')) === before) break;   // the pager did not move
+      }
+      vars[s.name.toLowerCase()] = String(total);
+      return say('Remembered', `{${s.name}} = ${total} row(s) with "${want}" on ${pages + 1} page(s)`);
+    }
+    case 'download': {
+      const button = page.getByRole('button', { name: v(s.button) }).or(page.getByText(v(s.button), { exact: true })).filter({ visible: true }).first();
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), button.click()]);
+      const file = test.info().outputPath(dl.suggestedFilename() || `download-${Date.now()}`);
+      await dl.saveAs(file);
+      let text = ''; try { text = require('fs').readFileSync(file).toString('utf8'); } catch { /* binary */ }
+      ctx.download = { name: dl.suggestedFilename() || '', text };
+      return say('Downloaded', `${ctx.download.name} (${text.length} characters read)`);
+    }
+    case 'checkDownload': {
+      if (!ctx.download) throw new Error('No file was downloaded in this case yet');
+      const hay = s.name ? ctx.download.name : ctx.download.text;
+      const has = hay.toLowerCase().includes(v(s.text).toLowerCase());
+      say('Downloaded file', `${s.name ? 'name' : 'content'} ${has ? 'contains' : 'does not contain'} "${v(s.text)}"`);
+      return expect(has, `the downloaded file ${s.name ? 'name' : ''} should ${s.present ? '' : 'not '}contain "${v(s.text)}"`).toBe(s.present);
+    }
     case 'drag': {
       const from = page.getByText(v(s.from), { exact: false }).filter({ visible: true }).first();
       const to = page.getByText(v(s.to), { exact: false }).filter({ visible: true }).first();
