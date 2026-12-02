@@ -26,6 +26,7 @@ const { AllocationPage } = require('../../pages/ShiftPages');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
+const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // this server's values of data/test-data.json (lower-case name → value), passed by Test Lab for {data:…}
 const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
@@ -173,12 +174,12 @@ async function openEmployeeEdit(page, name) {
   await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
   await new EmployeeListPage(page).searchFor(name);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const card = page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
   await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 });
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return new AddEmployeePage(page);
 }
 
@@ -323,7 +324,7 @@ async function leaveStatusFilter(page, status) {
   const opener = await firstThere([page.getByRole('button', { name: /^\s*filters?\s*$/i }), page.locator('button:has(svg[class*="lucide-funnel" i]), button:has(svg[class*="lucide-filter" i])'),
     page.locator('[aria-label*="filter" i]')], 'The Leave Status filter button');
   await opener.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   const panel = (await topDialog(page)) || page;
   const chip = panel.getByText('Pending', { exact: true }).first();
   if (await chip.isVisible().catch(() => false)) {
@@ -344,7 +345,7 @@ async function leaveStatusFilter(page, status) {
   }
   const apply = await firstThere([panel.getByRole('button', { name: /^\s*Apply Filters?\s*$/i }), page.getByRole('button', { name: /^\s*Apply Filters?\s*$/i })], 'The "Apply Filters" button');
   await apply.click();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   say('Leave Status filter', /^all$/i.test(status) ? 'every status (Pending chip removed)' : `status "${status}" (Pending chip removed)`);
 }
 
@@ -537,7 +538,7 @@ async function runStep(page, s, ctx = {}) {
       await page.waitForTimeout(500);
       const box = page.locator('[cmdk-input], [role="listbox"] input, [role="dialog"] input[placeholder*="earch" i], [data-radix-popper-content-wrapper] input, input[placeholder*="earch" i]').filter({ visible: true }).last();
       if (await box.count().catch(() => 0)) await box.fill(value); else await page.keyboard.type(value, { delay: 40 });
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const option = await firstThere([page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: exactText(value) }),
         page.locator('[cmdk-item], [role="option"], li[role="menuitem"]').filter({ hasText: value })], `The option "${value}" in "${s.field}"`);
       return option.click();
@@ -868,8 +869,7 @@ async function runStep(page, s, ctx = {}) {
       await sub.hover(); await page.waitForTimeout(600);
       if (!(await page.getByRole('menuitem', { name: exactText(want) }).isVisible().catch(() => false))) await sub.click();
       await page.getByRole('menuitem', { name: new RegExp(`^\\s*${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i') }).first().click();
-      await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
-      await page.waitForTimeout(1500);
+      await appReady(page, { idle: 30_000, extra: 1500 });   // was networkidle (30 s) + 1.5 s (speed plan, 2-Dec-2026)
       say('Language', want);
       return;
     }
@@ -973,7 +973,7 @@ async function runStep(page, s, ctx = {}) {
       if (await named.count()) { await named.click(); return say('Page', s.dir); }
       const icon = page.locator(`button:has(svg.lucide-chevron-${s.dir === 'next' ? 'right' : 'left'}), [role="button"]:has(svg.lucide-chevron-${s.dir === 'next' ? 'right' : 'left'})`).filter({ visible: true }).last();
       await expect(icon, `The ${s.dir} page control`).toBeVisible({ timeout: 10_000 });
-      await icon.click(); await page.waitForTimeout(1500);
+      await icon.click(); await pause(page, 1500);
       return say('Page', s.dir);
     }
     case 'branchZone': return setBranchZone(page, { ...s, branch: v(s.branch), zone: v(s.zone) }, changes);

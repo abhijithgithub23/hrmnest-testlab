@@ -18,6 +18,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { AttendanceReportPage, LeaveReportPage } = require('../../pages/ReportPages');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = () => needEmployee('NAME', 'report rows are read for the Run-as employee');
 const BRANCH = employeeFact('BRANCH');
@@ -56,11 +57,11 @@ async function expanded(page, title) {
 const rowOf = (rows, name = NAME()) => rows.find((r) => Object.values(r).join(' ').includes(name));
 /** Attendance Status rows of an employee between two dates (as text). */
 async function statusRows(page, from, to, name = NAME()) {
-  await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
   await pickDate(page, pickers.nth(0), from); await pickDate(page, pickers.nth(1), to);
   await page.getByRole('combobox').first().click(); await page.locator('[cmdk-item]').filter({ hasText: name }).first().click();
-  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);
+  await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
   const all = [];
   for (let guard = 0; guard < 10; guard++) {
     all.push(...await rowsAsObjects(page.locator('main')));
@@ -74,8 +75,8 @@ const monthStart = () => { const d = new Date(); return new Date(d.getFullYear()
 /** Approved leave days of an employee from the first of the month to today (Leave Status, Admin view). */
 async function approvedLeaveDaysThisMonth(page, name = NAME()) {
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
-  await ls.search.fill(name).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
+  await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
+  await ls.search.fill(name).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await pause(page, 3000);
   const rows = (await tableRows(page)).filter((r) => r.includes(name) && /Approved/.test(r));
   const days = new Set();
   for (const r of rows) {
@@ -95,8 +96,8 @@ async function approvedQaLeave(page, date) {
   test.skip(!/submitted/i.test(applied), `Test data: could not apply a QA leave for ${date.toDateString()} ("${applied}").`);
   test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME()} (QA Auto E2E report leave), approved` });
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(date)).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
@@ -267,19 +268,19 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const day = new Date(2026, 9, 14);
     // 1–2. Date + Filter
     await pickDate(page, datePicker, day);
-    await rep.dailyFilterButton.click(); await page.waitForTimeout(3000);
+    await rep.dailyFilterButton.click(); await pause(page, 3000);
     const t = (await rep.card('Daily Attendance').innerText()).replace(/\s+/g, ' ');
     const logged = numberAfter(t, 'Logged in');
     // That day's attendance records
-    await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), day); await pickDate(page, pickers.nth(1), day);
-    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);
+    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);
     const worked = (await rowsAsObjects(page.locator('main'))).filter((r) => toMin(col(r, /Hours/i)) > 0 || /\d{1,2}:\d{2}/.test(col(r, /Check.?in/i) || '')).length;
     // 3. A day without data (a future day)
     await open(page, null);
     await pickDate(page, rep.dailyDatePicker, addDays(new Date(), 20)).catch(() => {});
-    await rep.dailyFilterButton.click().catch(() => {}); await page.waitForTimeout(3000);
+    await rep.dailyFilterButton.click().catch(() => {}); await pause(page, 3000);
     const empty = (await rep.card('Daily Attendance').innerText()).replace(/\s+/g, ' ');
     actual(`14/10/2026: Logged in ${logged}, records with punches ${worked}; empty day card "${empty.slice(0, 120)}" (record).`);
     expect(logged).toBe(worked);
@@ -331,7 +332,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     test.skip(!(await selector.count()), 'This US13 build shows no month selector (OI-730).');
     // 1. October 2026
     await selector.click(); await rep.monthOption(/October/).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const m = rowOf(await rowsAsObjects(rep.card('Monthly Attendance'))) || rowOf((await expanded(page, 'Monthly Attendance')).rows);
     // 2. Employee filter?
     const employeeFilter = await rep.monthlyEmployeeFilter.count();

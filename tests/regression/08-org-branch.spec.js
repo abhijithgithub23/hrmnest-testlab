@@ -11,6 +11,7 @@ const {
   needsYes, startToasts, toastTexts, fill, choose, clickAndRead, dialog, stamp,
 } = require('../../utils/sanity');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** A value from the tester's test data for this server + organisation (by its name), else from .env; '' when neither has it. */
 function dataOr(name, envName) {
@@ -61,7 +62,7 @@ async function addQaBranch(page, label, zone) {
   await new BranchPage(page).openAddForm();
   await fillBranch(page, name, zone);
   const msg = await clickAndRead(dialog(page), /^Add$/i);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const created = (await tableRows(page)).some((r) => r.includes(name));
   if (created) test.info().annotations.push({ type: 'Created data', description: `Branch ${name} in QA Auto${zone ? ` (${zone})` : ''}` });
   return { name, msg, created };
@@ -72,7 +73,7 @@ async function openBranch(page, name) {
   await new BranchPage(page).row(name).click();
   const d = dialog(page);
   await expect(d).toBeVisible({ timeout: 60_000 });
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return d;
 }
 
@@ -151,7 +152,7 @@ test.describe('Regression › Organization › Branches', () => {
       await br.confirmButton(/^(Yes|Delete|Confirm)$/i).click().catch(() => {});
       msg = await toastTexts(page, mark, 20_000);
     }
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const still = (await tableRows(page)).some((r) => r.includes(name));
     actual(`Branch "${name}": delete ${hasDelete ? `→ "${msg || 'none'}"` : 'not offered'}; still listed: ${still}.`);
     expect(still).toBe(true);
@@ -165,7 +166,7 @@ test.describe('Regression › Organization › Branches', () => {
     expect(b.created).toBe(true);
     const optionState = async () => {
       await page.getByText(/Branch/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-      await page.waitForTimeout(1200);
+      await pause(page, 1200);
       const opt = page.locator('[cmdk-item], [role=option]').filter({ hasText: b.name }).first();
       const shown = await opt.isVisible().catch(() => false);
       const greyed = shown ? /true/.test(`${await opt.getAttribute('aria-disabled')} ${await opt.getAttribute('data-disabled')}`) : false;
@@ -221,7 +222,7 @@ test.describe('Regression › Organization › Branches', () => {
     await fillBranch(page, first.name);
     const dup = await clickAndRead(dialog(page), /^Add$/i);
     await page.keyboard.press('Escape').catch(() => {});
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const count = (await tableRows(page)).filter((r) => r.includes(first.name)).length;
     const d = await openBranch(page, first.name);
     await fill(d, /City/i, 'Ernakulam').catch(async () => choose(d, /City/i));
@@ -283,7 +284,7 @@ test.describe('Regression › Organization › Branches', () => {
     const name = (await br.nameCell(row).innerText()).trim();
     const d = await openBranch(page, name);
     await br.defaultWorkingHoursCombo.click();
-    await page.waitForTimeout(1200);
+    await pause(page, 1200);
     const night = br.option(/Night/i);
     test.skip(!(await night.isVisible().catch(() => false)), 'Test data: no night working hour (e.g. "QA Auto WH Night") in QA Auto.');
     await night.click();
@@ -305,7 +306,7 @@ test.describe('Regression › Organization › Branches', () => {
     const d = await openBranch(page, name);
     const box = br.defaultWorkingHoursCombo;
     const clearIcon = await br.defaultWorkingHoursClear.count();
-    await box.click(); await page.waitForTimeout(1200);
+    await box.click(); await pause(page, 1200);
     const noneOption = await br.popupOptions.filter({ hasText: /^\s*(None|Clear|Select)\s*$/i }).count();
     await page.keyboard.press('Escape');
     await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));

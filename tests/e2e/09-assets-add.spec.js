@@ -15,6 +15,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const LAPTOPS = { name: 'QA Auto Laptops', prefix: 'QA', format: '001', suffix: 'L' };
@@ -83,7 +84,7 @@ async function addAsset(page, opts = {}) {
   const a = await fillAsset(page, opts);
   const toast = await clickAndRead(d, /^Add$/i);
   test.info().annotations.push({ type: 'Created data', description: `Asset ${a.id} serial ${a.sn} (QA Auto org)` });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return { ...a, toast };
 }
 
@@ -111,7 +112,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     // 12. Add
     const toast = await clickAndRead(d, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Asset ${a.id} serial ${a.sn} (QA Auto org)` });
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const first = (await rowsAsObjects(page))[0] || {};
     const after = await categoryRow(page, LAPTOPS.name);
     // Asset History of the new asset
@@ -174,7 +175,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     const toast = await clickAndRead(d, /^Add$/i, 6000);
     const red = await redFields(d);
     const open = await d.isVisible();
-    await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const after = (await rowsAsObjects(page)).length;
     actual(`Toast "${toast}"; red fields ${red}; form open ${open}; rows ${before}→${after}.`);
     expect(toast).toBe('');
@@ -194,7 +195,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
       await fillAsset(page, { skip: [f] });
       const toast = await clickAndRead(d, /^Add$/i, 6000);
       results.push({ f, red: await redFields(d), open: await d.isVisible(), toast });
-      await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+      await page.keyboard.press('Escape'); await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     }
     actual(results.map((r) => `${r.f}: red ${r.red}, open ${r.open}${r.toast ? `, toast "${r.toast}"` : ''}`).join('; '));
     for (const r of results) { expect(r.red, `${r.f} only`).toBeGreaterThanOrEqual(1); expect(r.open).toBe(true); expect(r.toast).not.toMatch(/Success/i); }
@@ -236,7 +237,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     await pickDate(page, form.datePickers.nth(0), addDays(new Date(), -40)); const past = await shown(0);
     // 2. Warranty Starts = 10/12/2026; 3. open Warranty Ends
     await pickDate(page, form.datePickers.nth(1), new Date(2026, 11, 10));
-    await form.datePickers.nth(2).click(); await page.waitForTimeout(1000);
+    await form.datePickers.nth(2).click(); await pause(page, 1000);
     const cal = form.calendar;
     // Show December 2026 (calendar opens on the current month: Nov 2026)
     const header = async () => (await cal.innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -268,7 +269,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     const categories = (await rowsAsObjects(page)).map((r) => col(r, /^Category$/i)).sort();
     await new VendorsPage(page).open(2500);
     const vendors = (await rowsAsObjects(page)).map((r) => col(r, /^Vendor$/i)).sort();
-    await openMenu(page, 'Organization', 'Branch', '/app/organization/branch'); await page.waitForTimeout(3000);
+    await openMenu(page, 'Organization', 'Branch', '/app/organization/branch'); await pause(page, 3000);
     const branchText = await mainText(page);
     const missingBranches = lists.Branch.filter((b) => !branchText.includes(b));
     actual(`Add Asset — Category: ${lists.Category.join(', ')}; Vendor: ${lists.Vendor.join(', ')}; Branch: ${lists.Branch.join(', ')}. Category page: ${categories.join(', ')}; Vendors page: ${vendors.join(', ')}; branches not on Branch page: ${missingBranches.join(', ') || 'none'}.`);
@@ -324,7 +325,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     const sn = serial();
     await fillAsset(page, { sn });
     // 1. Cancel
-    await form.cancelButtons.last().click(); await page.waitForTimeout(1500);
+    await form.cancelButtons.last().click(); await pause(page, 1500);
     const closed = !(await d.isVisible().catch(() => false));
     const after = (await rowsAsObjects(page)).length;
     // 2. Reopen
@@ -347,7 +348,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     const box = form.autoGenerateBox;
     // 1. Tick Auto-Generate Asset ID
     await box.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const popup = await form.autoId.label.isVisible().catch(() => false);
     const toast = await page.locator('.rnc__notification-item').count();
     const codes = await form.codeInputs.evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
@@ -398,7 +399,7 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     const id = await form.autoId.proposal(false);
     // 3. Click the ID
     await form.autoId.idOption(id).click().catch(() => {});
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const popupGone = !(await form.autoId.label.isVisible().catch(() => false));
     const codes = await form.codeInputs.evaluateAll((els) => els.map((e) => e.value));
     const ticked = await form.autoGenerateBox.isChecked().catch(() => null);
@@ -425,11 +426,11 @@ test.describe('E2E › Asset Management › Add Asset', () => {
     // Edit Asset, QR label and Asset Report show the hyphen-less ID
     const view = new ViewAssetsPage(page);
     const row = view.row(a2.sn);
-    await view.actionIcons(row).nth(1).click(); await page.waitForTimeout(1500);
+    await view.actionIcons(row).nth(1).click(); await pause(page, 1500);
     const editText = await dialog(page).innerText().catch(() => '');
     const editValues = await new AssetForm(page).inputs.evaluateAll((els) => els.map((e) => e.value).join(' '));
     await page.keyboard.press('Escape'); await page.waitForTimeout(800);
-    await view.actionIcons(row).nth(0).click(); await page.waitForTimeout(1500);
+    await view.actionIcons(row).nth(0).click(); await pause(page, 1500);
     const qrText = await dialog(page).innerText().catch(() => '');
     await page.mouse.click(5, 5);
     await new AssetReportPage(page).open();

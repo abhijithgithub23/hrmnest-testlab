@@ -14,6 +14,7 @@ const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePi
 const { logCleanup } = require('../../utils/timeTravel');
 const { employeeFact, orgName, envKey } = require('../../config/environments');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 const FACT = { branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
@@ -81,7 +82,7 @@ async function setSwitch(container, label, on) {
 async function openRow(page, item, url, text) {
   await openMenu(page, 'Organization', item, url);
   await page.locator('tbody tr').filter({ hasText: text }).first().click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -357,7 +358,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     logCleanup(`QA Auto organisation "Enable Attendance App" switched by E2E-FLOW-021 (was ${was ? 'ON' : 'OFF'}) — restored in finally`);
     try {
       // 1. OFF: sidebar / Attendance / Reports
-      await page.reload(); await page.waitForTimeout(4000);
+      await page.reload(); await pause(page, 4000);
       const side = await F.sidebarText(page);
       const v = await F.visit(page, '/app/attendance/status');
       F.handOver(1, `sidebar shows Attendance ${/Attendance/.test(side)}; typed address blocked ${v.blocked}`);
@@ -636,7 +637,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await page.getByRole('button', { name: /^Delete$/i }).first().click().catch(() => {});
     const delText = (await page.locator('[role=dialog], [role=alertdialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Yes|Delete|Confirm)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const after = (await cal.adminWeekOf(colleague, day2)) || [];
     F.handOver(6, `confirm "${delText}"; colleague cell now "${after[day2.getDay()] || ''}"`);
     expect(delText).toMatch(/Do you want to delete this Shift Allocation\?/i);
@@ -671,7 +672,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
 
     // 2. Generate Rota for the Run-as employee over two weeks
     await page.getByText('Generate Rota', { exact: true }).first().click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const note = await F.mainText(page);
     await page.getByRole('combobox').first().click().catch(() => {});
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click().catch(() => {});

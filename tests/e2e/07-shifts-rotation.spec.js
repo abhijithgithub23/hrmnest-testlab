@@ -14,6 +14,7 @@ const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { addDays, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
 const { envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); } };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -30,8 +31,8 @@ async function openRotation(page, tab) {
   if (await link.isVisible().catch(() => false)) await link.click();
   else await page.goto('/shifts/rotation', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('Rotation Patterns').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
-  if (tab) { await page.getByRole('tab', { name: tab }).or(page.getByRole('button', { name: tab, exact: true })).first().click(); await page.waitForTimeout(1500); }
+  await pause(page, 2500);
+  if (tab) { await page.getByRole('tab', { name: tab }).or(page.getByRole('button', { name: tab, exact: true })).first().click(); await pause(page, 1500); }
 }
 
 /** The Add Rotation Pattern drawer (opened from Create Pattern). */
@@ -70,7 +71,7 @@ test.describe('E2E › Shifts › Rotation Patterns (SHF-P-08)', () => {
     const def = (await page.locator('[role=tab][aria-selected=true], [data-state=active]').first().innerText().catch(() => '')).trim();
     const tabs = [];
     for (const t of ['Patterns', 'Employees', 'Generate Rota']) {        // 3.
-      await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t, exact: true })).first().click(); await page.waitForTimeout(1500);
+      await page.getByRole('tab', { name: t }).or(page.getByRole('button', { name: t, exact: true })).first().click(); await pause(page, 1500);
       tabs.push(`${t}: ${(await page.locator('main').first().innerText()).replace(/\s+/g, ' ').length > 0}`);
     }
     await signIn(page, 'employee');                                       // 4.
@@ -275,7 +276,7 @@ test.describe('E2E › Shifts › Rotation — Employees and Generate Rota (SHF-
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: pattern }).first().click().catch(() => {});
     const dates = page.locator('input[type=date], input[placeholder*="dd-mm-yyyy" i]');
     for (const [i, d] of [[0, from], [1, to]]) { const el = dates.nth(i); if ((await el.getAttribute('type')) === 'date') await el.fill(d.toISOString().slice(0, 10)); else await el.fill(dmy(d)); }
-    await page.getByRole('button', { name: 'Preview', exact: true }).click(); await page.waitForTimeout(4000);   // 2.
+    await page.getByRole('button', { name: 'Preview', exact: true }).click(); await pause(page, 4000);   // 2.
     const preview = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     const m = await startToasts(page);
     await page.getByRole('button', { name: 'Generate', exact: true }).click();   // 3.

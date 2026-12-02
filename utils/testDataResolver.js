@@ -56,12 +56,12 @@ async function saveMapping(name, value, note, created) {
 
 // ---------------- list helpers ----------------
 async function rowTexts(page) {
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
 }
 async function search(page, text) {
   const box = page.getByPlaceholder(/Search/i).first();
-  if (await box.isVisible().catch(() => false)) { await box.fill(text); await box.press('Enter'); await page.waitForTimeout(2500); }
+  if (await box.isVisible().catch(() => false)) { await box.fill(text); await box.press('Enter'); await pause(page, 2500); }
 }
 /** A QA name not yet used in the list: the plain name, else the name + a short letters suffix. */
 async function freeName(page, base) {
@@ -90,7 +90,7 @@ async function branchZoneText(page, name) {
   if (!(await row.count())) return null;
   // the row opens with its 1st action icon (screen map, US13 1-Dec-2026: rows do not open on a click)
   const edit = row.locator('td:last-child').locator('button:has(svg), [role="button"]:has(svg), [class*="cursor-pointer"]:has(svg)').first();
-  await ((await edit.count()) ? edit : row).click(); await page.waitForTimeout(1500);
+  await ((await edit.count()) ? edit : row).click(); await pause(page, 1500);
   const text = (await br.timeZoneCombo.innerText({ timeout: 15_000 }).catch(() => '')).trim();
   await br.dialogCancel.click().catch(() => page.keyboard.press('Escape'));
   if (!text) throw new Error(`the branch "${name}" is in the list, but its time zone could not be read`);
@@ -178,7 +178,7 @@ async function createShift(page, req, data) {
 // ---------------- leave types ----------------
 async function leavePolicyRow(page, name) {
   await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' });
-  await page.getByText(/Leave Builder/i).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByText(/Leave Builder/i).first(), 120_000);
   await search(page, name);
   return (await rowTexts(page)).find((c) => (c[0] || '').toLowerCase() === name.toLowerCase()) || null;
 }
@@ -267,7 +267,7 @@ async function createLeaveType(page, req, data) {
   }
 
   // Advanced builder: Basic Information › Levels of Approval › Entitlement › Applicable to › Restrictions › Submit
-  await dlg.getByText(/Advanced Leave Builder/i).first().click(); await page.waitForTimeout(1500);
+  await dlg.getByText(/Advanced Leave Builder/i).first().click(); await pause(page, 1500);
   await dlg.getByLabel('Leave Name').first().fill(name);
   await dlg.getByLabel('Leave Code').first().fill(code);
   await builderPick(page, dlg, 'Employee Visibility', 'Yes');
@@ -282,16 +282,16 @@ async function createLeaveType(page, req, data) {
   if (req.levels) {
     // Levels of Approval: one switch, OFF by default; ON = HR + Supervisor, both ticked and locked (KB, E2E-LP-073).
     // The screen map shows it as the tab's one unnamed control; ON is confirmed by "Supervisor" appearing.
-    await dlg.getByText('Levels of Approval', { exact: true }).first().click(); await page.waitForTimeout(1200);
+    await dlg.getByText('Levels of Approval', { exact: true }).first().click(); await pause(page, 1200);
     const sw = dlg.getByRole('switch').first();
     if (await sw.count()) { if ((await sw.getAttribute('aria-checked')) !== 'true') await sw.click(); }
     else await dlg.locator('button:not([aria-label]):not(:has-text("Close")):not(:has-text("Next"))').filter({ hasNotText: /\S/ }).first().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     if (!(await dlg.getByText(/Supervisor/).first().isVisible().catch(() => false))) {
       throw new DataIssue('the Levels of Approval switch could not be turned on (no Supervisor level appeared) — the builder\'s switch needs mapping');
     }
   }
-  await dlg.getByText('Entitlement', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  await dlg.getByText('Entitlement', { exact: true }).first().click(); await pause(page, 1000);
   // as the existing QA Advanced types (screen map of QA Reg Adv Days / QA IST Hours / QA Hours Weeks, 2-Dec-2026):
   // eligible from day 0 of joining; ONE credit of the whole amount today; reset yearly on 31 December
   const today = new Date();
@@ -308,9 +308,9 @@ async function createLeaveType(page, req, data) {
   await builderPick(page, dlg, 'Reset', 'Yearly');
   await builderPick(page, dlg, 'Day', '31', 1);
   await builderPick(page, dlg, 'Month', 'December', 1);
-  await dlg.getByText('Applicable to', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  await dlg.getByText('Applicable to', { exact: true }).first().click(); await pause(page, 1000);
   await applicable();
-  await dlg.getByText('Restrictions', { exact: true }).first().click(); await page.waitForTimeout(1000);
+  await dlg.getByText('Restrictions', { exact: true }).first().click(); await pause(page, 1000);
   if (req.pastDays) { const past = dlg.getByLabel('Past Days').first(); if (!(await past.isChecked().catch(() => false))) await past.check({ force: true }).catch(() => dlg.getByText(/^\s*Past Days\s*$/).first().click()); }
   await builderSave(page, dlg, 'Submit');
   return name;
@@ -318,7 +318,7 @@ async function createLeaveType(page, req, data) {
 
 // ---------------- QA employees (permanent) ----------------
 async function verifyEmployee(page, req, name) {
-  const list = new EmployeeListPage(page); await list.open(); await list.searchFor(name); await page.waitForTimeout(2000);
+  const list = new EmployeeListPage(page); await list.open(); await list.searchFor(name); await pause(page, 2000);
   return (await page.locator('main').getByText(exact(name)).count()) > 0;
 }
 async function createEmployee(page, req, data, say, logCleanup) {
@@ -348,7 +348,7 @@ async function createEmployee(page, req, data, say, logCleanup) {
     if (!sup) throw new DataIssue(`the supervisor "${req.supervisor}" of "${req.name}" has no value yet`);
     await form.choose('Supervisor', sup).catch(async () => {
       // a long list may need the name typed first
-      await (await form.dropdown('Supervisor')).click(); await page.keyboard.type(sup); await page.waitForTimeout(1500);
+      await (await form.dropdown('Supervisor')).click(); await page.keyboard.type(sup); await pause(page, 1500);
       await page.locator('[cmdk-item]').filter({ hasText: sup }).first().click();
     });
   } else await form.tickSupervisorNotApplicable().catch(() => {});
@@ -418,6 +418,7 @@ async function readField(page, req, data) {
 }
 
 const { READERS, zoneCodeOf } = require('./orgFacts');
+const { pause, waitOrGiveUp } = require('./settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // where each kind is listed (its own search box finds candidates by the QA name)
 const LIST_OF = {
@@ -433,12 +434,12 @@ async function findExisting(page, req, skip) {
   if (!req.qaName) return '';
   let names = [];
   if (req.kind === 'employee') {
-    const list = new EmployeeListPage(page); await list.open(); await list.searchFor(req.qaName); await page.waitForTimeout(2000);
+    const list = new EmployeeListPage(page); await list.open(); await list.searchFor(req.qaName); await pause(page, 2000);
     names = (await page.locator('main').innerText().catch(() => '')).split('\n').map((l) => l.trim())
       .filter((l) => l.toLowerCase().startsWith(req.qaName.toLowerCase()));
   } else if (LIST_OF[req.kind]) {
     await page.goto(LIST_OF[req.kind], { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     await search(page, req.qaName);
     names = (await rowTexts(page)).map((c) => (c[0] || '').trim()).filter((n) => n.toLowerCase().startsWith(req.qaName.toLowerCase()));
   } else return '';

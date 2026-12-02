@@ -15,6 +15,7 @@ const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePi
 const { withTravel, waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { envKey, orgName } = require('../../config/environments');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 
@@ -169,12 +170,12 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
     await page.getByText('Leave Builder', { exact: true }).first().click().catch(() => {});
     await page.getByText(/Advanced/i).first().click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const main = page.locator('main');
     const { fill, choose } = require('../../utils/sanity');
     await fill(main, /Leave Type Name|Name/i, name);
     await fill(main, /Code/i, 'QABD').catch(() => {});
-    const step = async () => { await main.getByRole('button', { name: /^(Next|Save & Next|Continue)$/i }).last().click(); await page.waitForTimeout(1500); };
+    const step = async () => { await main.getByRole('button', { name: /^(Next|Save & Next|Continue)$/i }).last().click(); await pause(page, 1500); };
     await step(); await step();                                   // Basic → Levels → Entitlement
     await main.getByText(/Confirmation Date/i).first().click().catch(() => {});
     await main.getByText(/Birth ?Date/i).first().click().catch(() => {});
@@ -415,7 +416,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page);
     await apply.open(); await apply.chooseType(F.CASUAL); await apply.chooseDates(start, end);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const count = Number(await apply.numberOfLeaves.inputValue().catch(() => 'NaN'));
     const { message } = await F.applyLeave(page, { date: start, end });
     await signIn(page, 'admin');

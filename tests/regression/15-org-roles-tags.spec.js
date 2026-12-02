@@ -10,6 +10,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { RolesPage, TagsPage, OrganizationMenu } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -21,7 +22,7 @@ async function openRoles(page, { login = true } = {}) {
 async function openTags(page, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await new TagsPage(page).navigate();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 const roleRow = (page, role) => new RolesPage(page).roleRow(role);
@@ -30,7 +31,7 @@ const roleRow = (page, role) => new RolesPage(page).roleRow(role);
 async function readDrawer(page, role) {
   const rp = new RolesPage(page);
   await rp.viewPermissionsOf(roleRow(page, role)).click();
-  const d = dialog(page); await page.waitForTimeout(2000);
+  const d = dialog(page); await pause(page, 2000);
   const ticked = await rp.tickedBoxes.count();
   const text = (await d.innerText().catch(() => '')).replace(/\s+/g, ' ');
   await rp.drawerClose.click().catch(() => page.keyboard.press('Escape'));
@@ -74,7 +75,7 @@ async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** Adds (or removes, when already chosen) an option in a multi-select under a label on the profile, then Update. */
@@ -93,12 +94,12 @@ async function signInRoleUser(page) {
   const login = new LoginPage(page);
   await login.open();
   await login.login(process.env.QA_ROLE_USER, process.env.QA_ROLE_PASSWORD);
-  await page.waitForTimeout(6000);
+  await pause(page, 6000);
 }
 
 /** Visits a route; true when it is blocked (redirected, denied or 404). */
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   return !page.url().includes(route) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -122,7 +123,7 @@ test.describe('Regression › Organization › Roles & Tags', () => {
     const form = new AddEmployeePage(page); await form.open();
     const formText = await page.locator('main').innerText();
     const onForm = (formText.match(/Supervisor|Reporting Manager/gi) || []).map((s) => s.toLowerCase());
-    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const leaveText = await page.locator('main').innerText();
     const onLeave = (leaveText.match(/Supervisor|Reporting Manager|Approver/gi) || []).map((s) => s.toLowerCase());
     await openRoles(page, { login: false });
@@ -153,7 +154,7 @@ test.describe('Regression › Organization › Roles & Tags', () => {
     await signInRoleUser(page);
     const menu = await page.locator('nav, aside').first().getByText(/^Shifts?$/i).count();
     const route = await blocked(page, '/app/shift/shiftlist');
-    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const checkIn = await page.getByRole('button', { name: /Check.?In|Check.?Out/i }).count();
     actual(`Shifts in menu: ${menu > 0}; Shifts route blocked: ${route}; Check-In button present: ${checkIn > 0}.`);
     expect(menu).toBe(0);
@@ -264,7 +265,7 @@ test.describe('Regression › Organization › Roles & Tags', () => {
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: tag }).first().click().catch(() => {});
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /Apply|Filter/i }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const stillShown = await page.locator('main').getByText(emp, { exact: true }).count();
     actual(`Tag "${tag}" removed from ${emp}; ${emp} returned by the tag filter: ${stillShown > 0}.`);
     test.info().annotations.push({ type: 'Created data', description: `Tag ${tag}` });
@@ -276,7 +277,7 @@ test.describe('Regression › Organization › Roles & Tags', () => {
   test('REG-RP-009 /organization/tags loads; menu labels match titles (OUR-SP-01, MON-0009, PRD-0005) @regression @org-roles-tags @prod-safe', async ({ page }) => {
     expected('/app/organization/tags loads the Tags page; menu labels match page titles (Shift Policy page not titled "Shifts").');
     await signIn(page, 'qaAdmin');
-    await page.goto('/app/organization/tags', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/organization/tags', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const is404 = await page.getByText(/Oops|404|doesn't exist/i).count() > 0;
     await openMenu(page, 'Organization', 'Shift Policy', '/app/organization/shiftpolicy').catch(() => {});
     const title = (await new OrganizationMenu(page).pageTitle.innerText().catch(() => '')).trim();

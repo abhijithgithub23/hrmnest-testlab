@@ -24,6 +24,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { pickDate, addDays, isWeekday, listFormat, dayLabel } = require('../../utils/datePicker');
 const { crossBranchMidnight, withTravel, logCleanup } = require('../../utils/timeTravel');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -155,7 +156,7 @@ test.describe('E2E › Attendance › Prerequisites (C5.2)', () => {
     const gi = await generalInfo(page);                                   // 1. General Info
     const wasTicked = await gi.ticked();                                  // 2. note state
     if (!wasTicked) await gi.box.click();                                 // 3. tick
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const value = await gi.passcode.inputValue().catch(() => '');         // 4. passcode
     const disabled = await gi.passcode.isDisabled().catch(() => false) || (await gi.passcode.getAttribute('readonly')) !== null;
     await gi.passcode.click({ force: true }).catch(() => {});             // 5. try to type
@@ -186,7 +187,7 @@ test.describe('E2E › Attendance › Prerequisites (C5.2)', () => {
       await addr.fill('');                                                // 1. clear
       let m = await startToasts(page);
       await page.getByRole('button', { name: /^(Save|Update)$/ }).last().click();   // 2. Save
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       required = (await page.getByText(/This field is required/i).allInnerTexts()).join(' | ') + ' ' + await toastTexts(page, m, 3000);
     } finally {
       await addr.fill(original);                                          // 3. restore
@@ -303,7 +304,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     const ci = new CheckInPage(page); await ci.open();
     if (await ci.state() !== 'active') { await press(page, ci.checkInButton); await page.waitForTimeout(65_000); await ci.open(); }
     const r = await press(page, ci.checkOutButton);                       // 1. Check Out
-    const w = await widget(page); await page.waitForTimeout(5000);
+    const w = await widget(page); await pause(page, 5000);
     const w2 = await widget(page);
     actual(`Toast "${r.toasts}"; state ${w.state}; CHECK-OUT TIME ${w.outTile}; timer ${w.timer} → ${w2.timer}; history ${w.history.slice(0, 220)}.`);
     expect(r.toasts).toMatch(/successfully checked out/i);
@@ -342,7 +343,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     await ci.checkOutButton.click({ timeout: 10_000 });                   // 2. immediately Check Out
     const msgs = await toastTexts(page, m, 12_000);
     test.info().annotations.push({ type: 'Created data', description: `Zero-length session for ${NAME()}` });
-    await page.waitForTimeout(8000); await ci.open();
+    await pause(page, 8000); await ci.open();
     const w = await widget(page);
     actual(`Toasts "${msgs}"; timer ${before} → ${w.timer}; history ${w.history.slice(0, 260)}.`);
     expect(msgs).toMatch(/successfully checked in/i);
@@ -367,7 +368,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     } finally { await ctx.close(); }
     const step3 = await ci.historyText();                                 // 3. no reload
     await page.locator('svg[class*="refresh" i], button[aria-label*="refresh" i], [class*="refresh" i]').first().click(); // 4. refresh icon
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const step4 = await ci.historyText();
     actual(`Before: ${before.slice(0, 120)}; without reload: ${step3.slice(0, 160)}; after refresh: ${step4.slice(0, 200)}.`);
     expect(step3, 'open page does not refresh itself').toBe(before);
@@ -415,7 +416,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
       await setRemote(page, JOB, true);                                   // 1. Remote ON
       await openMenu(emp, null, 'Dashboard', '/app/');                    // 2. away and back in-app
       await openMenu(emp, 'Attendance', 'CheckIn', '/app/attendance/checkin');
-      await emp.waitForTimeout(3000);
+      await pause(emp, 3000);
       const after = await new CheckInPage(emp).checkInButton.isEnabled().catch(() => false);
       let second = 'not checked (E2E_QA_SECOND_EMPLOYEE_USER missing)';  // 3. another employee of the job type
       if (process.env.E2E_QA_SECOND_EMPLOYEE_USER) {
@@ -496,7 +497,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     expected('On-page error "Unable to identify employee. Please contact your administrator."; no Check In possible.');
     await signInAs(page, 'NO_EMPLOYEE', 'admin-only user without an employee record');
     await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' });   // 2. open the address
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const text = (await page.locator('main, body').first().innerText()).replace(/\s+/g, ' ');
     const can = await page.getByRole('button', { name: 'Check In', exact: true }).isEnabled().catch(() => false);
     actual(`Page: ${text.slice(0, 200)}; Check In enabled ${can}.`);
@@ -524,12 +525,12 @@ async function applyLeave(page, day, half = null, type = TYPE) {
 /** Admin approves NAME's leave of a date (Leave Status › Admin View). Returns the toast. */
 async function approveLeave(page, day, type = TYPE) {
   await signIn(page, 'admin');
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   await ls.row(listFormat(day), type).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Approve|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
   return toastTexts(page, m, 30_000, /Success|Approved|error|fail/i);
 }
@@ -537,7 +538,7 @@ async function approveLeave(page, day, type = TYPE) {
 /** TYPE balance of the employee (Leave › Leave Balance). */
 async function leaveBalance(page) {
   await signIn(page, 'employee');
-  await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.waitForTimeout(2500);
+  await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await pause(page, 2500);
   const h = await tableHeaders(page); const bi = h.findIndex((x) => /^Balance/i.test(x));
   const rows = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((c) => c.innerText.trim())));
   const row = rows.find((c) => c[0] === TYPE);
@@ -681,7 +682,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const before = ((await ci.historyText()).match(/Completed|Active/g) || []).length;
     await ci.checkInButton.dblclick();                                    // double click
     test.info().annotations.push({ type: 'Created data', description: `Check-in (double click) for ${NAME()}` });
-    await page.waitForTimeout(8000); await ci.open();
+    await pause(page, 8000); await ci.open();
     const after = ((await ci.historyText()).match(/Completed|Active/g) || []).length;
     actual(`Check Out shown before: ${outShown}; after back/forward: ${outAfterNav}; sessions ${before} → ${after}.`);
     await page.waitForTimeout(55_000); await tidyCheckOut(page);
@@ -705,8 +706,8 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
         await signIn(page, 'admin');
         const st = await statusRows(page, day);
         if (!st.length || /Updating/i.test(st.join(' '))) return null;
-        const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-        await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+        const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
+        await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
         const un = (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
         return { st, un };
       },
@@ -761,7 +762,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
 async function setEmployeeEnabled(page, name, on) {
   await openMenu(page, null, 'Employee', '/app/employee');
   await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const row = page.locator('tbody tr').filter({ hasText: name }).first();
   await expect(row, `${name} listed`).toBeVisible({ timeout: 120_000 });
   const sw = row.getByRole('switch').first();

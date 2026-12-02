@@ -391,17 +391,33 @@ async function askRunYes(cases, alone = false) {
  */
 /** Speed and parallel browsers chosen on the Runs page — only a Test Lab Admin has them; Production is always watch · 1. */
 function runSpeed() {
-  if (!TL.me?.isAdmin || TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'] };
+  if (TL.env === 'PRODUCTION') return { speed: 'watch', workers: 1, browsers: ['chromium'], speedups: true };
+  if (!TL.me?.isAdmin) return { speed: 'auto', workers: 1, browsers: ['chromium'], speedups: true };
   let s = {}; try { s = JSON.parse(localStorage.getItem(`tl.runSpeed.${TL.me.id}`) || '{}'); } catch { /* storage blocked */ }
   const browsers = (Array.isArray(s.browsers) ? s.browsers : []).filter((b) => ['chromium', 'chrome', 'edge', 'firefox'].includes(b));
-  return { speed: ['watch', 'fast', 'background'].includes(s.speed) ? s.speed : 'watch', workers: Math.min(6, Math.max(1, Number(s.workers) || 1)),
-    browsers: browsers.length ? browsers : ['chromium'] };
+  // a speed saved before 2-Dec-2026 (v < 2) was the old default "watch" in most cases: start again from Automatic
+  const speed = s.v >= 2 && ['auto', 'watch', 'fast', 'background'].includes(s.speed) ? s.speed : 'auto';
+  return { speed, workers: Math.min(6, Math.max(1, Number(s.workers) || 1)), browsers: browsers.length ? browsers : ['chromium'], speedups: s.speedups !== false };
+}
+
+/**
+ * The speed a run will use (the same rule as server/routes/automation.js resolveSpeed; speed plan, 2-Dec-2026):
+ * Automatic = Smoke only → watch · Regression or E2E, or more than 50 cases → background · anything else → fast.
+ */
+function resolveRunSpeed(sp, list) {
+  if (TL.env === 'PRODUCTION') return 'watch';
+  if (['watch', 'fast', 'background'].includes(sp.speed)) return sp.speed;
+  if (sp.speedups === false) return 'watch';
+  const phases = [...new Set(list.map((c) => c.phase))];
+  if (phases.length && phases.every((p) => p === 'smoke')) return 'watch';
+  if (phases.some((p) => p === 'regression' || p === 'e2e') || list.length > 50) return 'background';
+  return 'fast';
 }
 
 /** Estimated seconds with this speed and number of browsers.
  *  Parallel-safe cases share the browsers; one-at-a-time cases run on one browser beside them. */
-function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'] }) {
-  const factor = speed === 'watch' ? 1 : 0.8;          // no 0.4 s pause between actions
+function speedEstimate(list, estimates, { speed, workers, browsers = ['chromium'], speedups = true }) {
+  const factor = resolveRunSpeed({ speed, speedups }, list) === 'watch' ? 1 : 0.8;   // no 0.4 s pause between actions
   const sum = (l) => l.reduce((a, c) => a + (estimates[c.id] || 0), 0) * factor;
   let one;                                               // time for ONE browser type
   if (workers <= 1) one = sum(list);
@@ -439,7 +455,8 @@ async function startRun(what) {
       }
     }
     const r = await api('/api/run', { env: TL.env.toLowerCase(), ...body, ...runAs, ...runSpeed(), runCode, allowEmployees });
-    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). A browser opens on ${r.onTesterComputer ? `your computer (${r.computer})` : 'this computer'}; follow it in Runs.`
+    const where = r.onTesterComputer ? `your computer (${r.computer})` : 'this computer';
+    toast(`▶ ${r.label} started on ${envName()} — ${r.cases.length} case(s). ${r.speed === 'background' ? `It runs in the background on ${where}, with no browser window` : `A browser opens on ${where}${r.speed === 'watch' ? ', with a short pause between steps' : ''}`}; follow it in Runs.`
       + (r.workersAsked > r.workers ? ` Using ${r.workers} browser(s), not ${r.workersAsked}: one saved Admin login per browser.` : ''));
     if (!location.hash.startsWith('#/runs')) location.hash = '#/runs'; else route();
   };

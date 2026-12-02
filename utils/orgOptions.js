@@ -12,6 +12,7 @@
 // ------------------------------------------------------------------
 
 // the run starter's own test data (this server + organisation), lower-case name → value (Test Lab passes it)
+const { pause, waitOrGiveUp } = require('./settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
 
 /** The tester's own QA master name: test data "QA <kind>" → .env key → the old default. */
@@ -76,10 +77,10 @@ const LISTS = {
 async function listHas(page, kind, name) {
   const L = LISTS[kind];
   await page.goto(L.url, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: L.add }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: L.add }).first(), 120_000);
   const box = page.getByPlaceholder(/Search/i).first();
   if (await box.count()) { await box.fill(name); await box.press('Enter'); }
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const firsts = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => (r.querySelector('td')?.innerText || '').trim()));
   return firsts.some((t) => t.toLowerCase() === String(name).toLowerCase());
 }
@@ -113,13 +114,26 @@ async function ensureQaMastersOn(page, needs) {
 }
 
 /** Same, in a browser window of its own (for a test file's beforeAll): signs in as `who` and closes again. */
+// Speed plan, Phase 1 (2-Dec-2026): once per run. A file's beforeAll used to open a browser window, sign in and read
+// the lists for every test file — and again after every failed test (Playwright starts a new browser process then).
+// What was checked is remembered in the run's folder (utils/runState.js), so the same check is done once per run,
+// for every browser. RUN_SPEEDUPS=off: every time, as before.
 async function ensureQaMasters(browser, needs, who = 'qaAdmin') {
-  const { env } = require('../config/environments');
+  const { env, envKey } = require('../config/environments');
   if (env.isProduction) return [];
+  const { speedupsOn } = require('./settle');
+  const { readState, saveState } = require('./runState');
+  const key = JSON.stringify([envKey, who, Object.entries(needs).filter(([, v]) => v).sort()]);
+  if (speedupsOn() && readState('qa-masters')[key]) return [];
   const { signIn } = require('./sanity');
   const context = await browser.newContext();
   const page = await context.newPage();
-  try { await signIn(page, who); return await ensureQaMastersOn(page, needs); } finally { await context.close().catch(() => {}); }
+  try {
+    await signIn(page, who);
+    const created = await ensureQaMastersOn(page, needs);
+    saveState('qa-masters', { [key]: new Date().toISOString() });
+    return created;
+  } finally { await context.close().catch(() => {}); }
 }
 
 module.exports = { qaMaster, chooseOrFirst, pickQaOption, skipForMissing, ensureQaMasters, ensureQaMastersOn, TEST_DATA };

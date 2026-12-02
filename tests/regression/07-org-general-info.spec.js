@@ -11,6 +11,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { pickDate, dayLabel } = require('../../utils/datePicker');
 const { env } = require('../../config/environments');
 const { GeneralInfoPage } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -80,7 +81,7 @@ async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** A 1×1 GIF and a 6 MB PNG-looking file, for the size / type checks. */
@@ -285,7 +286,7 @@ test.describe('Regression › Organization › General Info', () => {
     const original = await hours.inputValue();
     await hours.fill(String(max + 5));
     const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i, 30_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     const stored = await field(page.locator('main'), /Contract Hours/i).inputValue();
     if (stored !== original) { await field(page.locator('main'), /Contract Hours/i).fill(original); await clickAndRead(page.locator('main'), /^(Update|Save)$/i); }
     actual(`Org Max ${max}; ${name}: tried ${max + 5} → "${msg || 'none'}", stored ${stored}; original ${original} restored.`);

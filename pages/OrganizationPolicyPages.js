@@ -17,6 +17,7 @@
 const { expect } = require('@playwright/test');
 const { openMenu, dialog, field } = require('../utils/sanity');
 const { ShiftListPage } = require('./ShiftPages');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Shared parts of the Organization list screens (table, pager, View Branches, popups). */
 class OrgListScreen {
@@ -205,7 +206,7 @@ class HolidayPolicyPage extends OrgListScreen {
 
   async openTab(name) {
     await this.tab(name).click();
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
   }
 
   /** Date button of the Add form ("Pick a Date" / label). */
@@ -229,7 +230,7 @@ class HolidayPolicyPage extends OrgListScreen {
     await cell.scrollIntoViewIfNeeded().catch(() => {});
     const icons = cell.locator('button, svg');
     await (which === 'first' ? icons.first() : icons.last()).click();
-    await this.page.waitForTimeout(1200);
+    await pause(this.page, 1200);
   }
 }
 
@@ -312,7 +313,7 @@ class LeavePolicyPage extends OrgListScreen {
   /** Opens the Leave Builder; returns the dialog, or main when it opens as a page. */
   async openBuilder() {
     await this.builderButton.click();
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
     const d = dialog(this.page);
     return (await d.isVisible().catch(() => false)) ? d : this.page.locator('main');
   }
@@ -325,14 +326,14 @@ class LeavePolicyPage extends OrgListScreen {
 
   async goTab(f, name) {
     await this.tab(f, name).click();
-    await f.page().waitForTimeout(1200);
+    await pause(f.page(), 1200);
   }
 
   nextButton(f) { return f.getByRole('button', { name: /^Next$/i }).last(); }
 
   async next(f) {
     await this.nextButton(f).click();
-    await f.page().waitForTimeout(1200);
+    await pause(f.page(), 1200);
   }
 
   backButton(f) { return f.getByRole('button', { name: /^(Back|Previous)$/i }).last(); }
@@ -350,7 +351,7 @@ class LeavePolicyPage extends OrgListScreen {
     const re = new RegExp(action, 'i');
     await row.getByRole('button', { name: re }).first().click()
       .catch(() => row.locator(`[aria-label*="${action}" i], [title*="${action}" i]`).first().click());
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
     return dialog(this.page);
   }
 }
@@ -387,7 +388,7 @@ class ShiftPolicyListPage extends ShiftListPage {
       .or(row.getByRole('button').first()).first().click();
     const d = dialog(this.page);
     await expect(d).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
     return d;
   }
 
@@ -395,7 +396,7 @@ class ShiftPolicyListPage extends ShiftListPage {
   async clickTrash(code) {
     const row = this.row(code);
     await row.getByRole('button').last().or(row.locator('[class*="trash" i]').last()).first().click();
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
   }
 
   // ---- form parts (Add drawer by default, or the Edit dialog passed in) ----

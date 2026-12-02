@@ -16,6 +16,7 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -45,9 +46,9 @@ async function statusFor(page, day) {
 
 /** NAME's Unapproved rows for a day (Leave Status › Admin View). */
 async function unapproved(page, day) {
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
 }
 
@@ -86,7 +87,7 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
         await selfPair(page);
         await signIn(page, 'admin');
         for (const url of ['/app/attendance/today', '/app/attendance/status']) {   // 1. any recalculate control?
-          await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+          await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
           controls += await page.getByRole('button', { name: /recalculat|re-?process|regenerate/i }).count();
         }
         before = await statusFor(page, day);                              // 3. before midnight
@@ -254,7 +255,7 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
     const lists = [];
     for (const b of ['View Records', 'View Error Records', 'View Skipped Records']) {   // 4. three lists
       await page.getByRole('button', { name: new RegExp(`^\\s*${b}\\s*$`, 'i') }).last().click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       lists.push(`${b}: ${await page.locator('[role=dialog]').last().locator('tbody tr').count()}`);
       await page.keyboard.press('Escape'); await page.waitForTimeout(800);
     }

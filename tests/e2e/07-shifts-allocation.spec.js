@@ -23,6 +23,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { employeeFact, needEmployee } = require('../../config/environments');
 const { logCleanup } = require('../../utils/timeTravel');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -52,7 +53,7 @@ async function filterManual(page, shift, start, end = start) {
   const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
   await pickDate(page, pk().nth(0), start); await pickDate(page, pk().nth(1), end);
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
   return alloc;
 }
 
@@ -64,8 +65,8 @@ async function allocateStaff(page, shift, start, end, employees, applyAll = true
   await expect(panel).toBeVisible({ timeout: 120_000 });
   for (const e of employees) {
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-    await page.waitForTimeout(1000);
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await pause(page, 1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     await page.locator('[cmdk-item]').filter({ hasText: e }).first().click();
   }
   if (applyAll) await panel.getByRole('switch').first().click().catch(() => {});
@@ -123,8 +124,8 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     const sorted = [];
     for (const h of ['Shift Name', 'Date of Allocation', 'Allocated Duration']) {   // 4. sort
       const head = page.locator('thead th').filter({ hasText: h }).first();
-      await head.click(); await page.waitForTimeout(1200); const a = (await tableRows(page))[0];
-      await head.click(); await page.waitForTimeout(1200); const b = (await tableRows(page))[0];
+      await head.click(); await pause(page, 1200); const a = (await tableRows(page))[0];
+      await head.click(); await pause(page, 1200); const b = (await tableRows(page))[0];
       sorted.push(`${h}: ${a === b ? 'same' : 'changes'}`);
     }
     const actions = await page.locator('tbody tr').first().locator('button, svg').count();
@@ -146,7 +147,7 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     test.skip(!row0, `Test data: allocation not created ("${t0}").`);
     await page.locator('tbody tr').filter({ hasText: QA_SHIFT }).filter({ hasText: a.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) }).first()
       .locator('button, svg').first().click();                            // 1. edit
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const url = new URL(page.url()).pathname;                             // 2. URL + fields
     const shiftLocked = await page.getByRole('combobox').first().isDisabled().catch(() => true);
     await page.getByRole('button', { name: /Add Staff/i }).first().click();   // 3. remove one employee
@@ -209,8 +210,8 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     test.info().annotations.push({ type: 'Created data', description: `Casual Leave First Half ${listFormat(D)} for ${F.name}` });
     await signIn(page, 'admin');
     const atApply = await listRow(page, QA_SHIFT, D);                     // 2. still there
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);   // 3. approve
-    await ls.search.fill(F.name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);   // 3. approve
+    await ls.search.fill(F.name); await ls.search.press('Enter'); await pause(page, 2500);
     await ls.row(listFormat(D), 'Casual Leave').click();
     m = await startToasts(page);
     await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
@@ -229,7 +230,7 @@ test.describe('E2E › Shifts › Allocation list (SHF-P-02)', () => {
     for (const who of ['admin', 'employee']) {                            // 1. both roles
       await signIn(page, who);
       await openMenu(page, 'Shifts', 'Shift History', '/app/shifts/history');
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       const rows = (await tableRows(page)).filter((r) => !/No data found/i.test(r));
       const allocRows = rows.filter((r) => /Allocat/i.test(r));
       actual(`${who}: rows ${rows.length}, allocation rows ${allocRows.length}.`);
@@ -248,7 +249,7 @@ test.describe('E2E › Shifts › Allocation filter and Auto Allocation dialog (
     const all = await tableRows(page);
     test.skip(all.length < 2, 'Test data: fewer than 2 allocations.');
     const funnel = page.locator('button:has(svg[class*="filter" i]), button[aria-label*="filter" i]').first();
-    await funnel.click(); await page.waitForTimeout(1000);                // 1. funnel
+    await funnel.click(); await pause(page, 1000);                // 1. funnel
     const box = page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last();
     const m = await startToasts(page);
     await box.getByRole('button', { name: /^Filter$/ }).click({ timeout: 5000 }).catch(() => {});   // 2. no dates
@@ -258,12 +259,12 @@ test.describe('E2E › Shifts › Allocation filter and Auto Allocation dialog (
     const s = new Date(first[1]); const e = new Date(first[2]);
     const pk = () => box.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pk().nth(0), s); await pickDate(page, pk().nth(1), e);   // 3.
-    await box.getByRole('button', { name: /^Filter$/ }).click(); await page.waitForTimeout(3000);   // 4.
+    await box.getByRole('button', { name: /^Filter$/ }).click(); await pause(page, 3000);   // 4.
     const filtered = await tableRows(page);
     const outside = filtered.filter((r) => { const x = r.match(/(\d{2} [A-Z][a-z]{2} \d{4}) - (\d{2} [A-Z][a-z]{2} \d{4})/); return x && (new Date(x[2]) < s || new Date(x[1]) > e); });
     await funnel.click(); await page.waitForTimeout(800);                 // 5. Clear
     await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().getByRole('button', { name: /^Clear$/ }).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const afterClear = (await tableRows(page)).length;
     actual(`No dates: "${step2 || 'nothing'}" (OI-661); range ${listFormat(s)}–${listFormat(e)}: ${filtered.length} rows, outside ${outside.length}; after Clear ${afterClear} rows (all ${all.length}).`);
     expect(filtered.length).toBeGreaterThan(0);
@@ -304,13 +305,13 @@ test.describe('E2E › Shifts › Allocation filter and Auto Allocation dialog (
     for (let i = 0; i < n; i++) if ((await switches.nth(i).getAttribute('aria-checked')) === 'true') on.push(i);
     let r;
     try {
-      for (const i of on) { await switches.nth(i).click(); await page.getByRole('button', { name: /^(Yes|Confirm|Disable)$/i }).last().click().catch(() => {}); await page.waitForTimeout(1500); }
+      for (const i of on) { await switches.nth(i).click(); await page.getByRole('button', { name: /^(Yes|Confirm|Disable)$/i }).last().click().catch(() => {}); await pause(page, 1500); }
       const alloc = new AllocationPage(page); await alloc.openList();
       const auto = new AutoAllocationPanel(page); await auto.open();      // 1. Auto Allocate
       r = await auto.preview(addDays(today(), 21), addDays(today(), 27));
     } finally {
       await list.open();
-      for (const i of on) { const sw = page.locator('tbody tr').getByRole('switch').nth(i); if ((await sw.getAttribute('aria-checked')) !== 'true') { await sw.click(); await page.getByRole('button', { name: /^(Yes|Confirm|Enable)$/i }).last().click().catch(() => {}); await page.waitForTimeout(1500); } }
+      for (const i of on) { const sw = page.locator('tbody tr').getByRole('switch').nth(i); if ((await sw.getAttribute('aria-checked')) !== 'true') { await sw.click(); await page.getByRole('button', { name: /^(Yes|Confirm|Enable)$/i }).last().click().catch(() => {}); await pause(page, 1500); } }
       logCleanup(`E2E-SHF-019: ${on.length} shift(s) disabled and re-enabled — check every shift is enabled again.`);
     }
     actual(`Disabled ${on.length} shifts; summary shown ${r.shown}; toast "${r.toasts}".`);
@@ -328,12 +329,12 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const alloc = new AllocationPage(page); await alloc.openList();
     const before = (await tableRows(page)).length;
     await page.getByRole('button', { name: 'Allocate', exact: true }).click();   // 1.
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const route = new URL(page.url()).pathname;
     await page.getByRole('button', { name: /Pick a Date/ }).first().click({ timeout: 3000 }).catch(() => {});   // 2. before a shift
     const pickerOpened = await page.locator('[role=dialog] button[aria-label*="20"]').count() > 0;
     await page.keyboard.press('Escape');
-    await page.getByRole('combobox').first().click(); await page.waitForTimeout(1000);   // 3. Shift list
+    await page.getByRole('combobox').first().click(); await pause(page, 1000);   // 3. Shift list
     const shifts = (await page.locator('[cmdk-item]').allInnerTexts()).map((x) => x.trim());
     await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${QA_SHIFT}\\s*$`) }).first().click();   // 4.
     const pk = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
@@ -344,11 +345,11 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     await pickDate(page, pk().nth(0), s); await pickDate(page, pk().nth(1), addDays(s, 3));
     const duration = await page.getByPlaceholder(/Duration/i).inputValue().catch(() => '');
     const durationDisabled = await page.getByPlaceholder(/Duration/i).isDisabled().catch(() => null);
-    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await page.waitForTimeout(4000);   // 5.
+    await page.getByRole('button', { name: 'Filter', exact: true }).click(); await pause(page, 4000);   // 5.
     const demand = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     const allocEnabled = await page.getByRole('button', { name: 'Allocate', exact: true }).isEnabled().catch(() => null);   // 6. OI-660
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();   // 7.
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const back = new URL(page.url()).pathname; const after = (await tableRows(page)).length;
     actual(`Route ${route}; picker before shift ${pickerOpened}; shifts ${shifts.join(', ')}; yesterday disabled ${yesterday}; Duration "${duration}" disabled ${durationDisabled}; Allocate enabled before staff ${allocEnabled} (OI-660); after Cancel ${back}, rows ${before} → ${after}.`);
     expect(route).toBe('/app/shifts/allocation/manual');
@@ -415,13 +416,13 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     for (let i = 0; i < n; i++) if ((await switches.nth(i).getAttribute('aria-checked')) === 'true') on.push(i);
     let text = '';
     try {
-      for (const i of on) { await switches.nth(i).click(); await page.getByRole('button', { name: /^(Yes|Confirm|Disable)$/i }).last().click().catch(() => {}); await page.waitForTimeout(1500); }
+      for (const i of on) { await switches.nth(i).click(); await page.getByRole('button', { name: /^(Yes|Confirm|Disable)$/i }).last().click().catch(() => {}); await pause(page, 1500); }
       const alloc = new AllocationPage(page); await alloc.openManual();
-      await page.getByRole('combobox').first().click(); await page.waitForTimeout(1500);   // 1. open Shift
+      await page.getByRole('combobox').first().click(); await pause(page, 1500);   // 1. open Shift
       text = (await page.locator('[cmdk-list], [role=listbox], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).trim();
     } finally {
       await list.open();
-      for (const i of on) { const sw = page.locator('tbody tr').getByRole('switch').nth(i); if ((await sw.getAttribute('aria-checked')) !== 'true') { await sw.click(); await page.getByRole('button', { name: /^(Yes|Confirm|Enable)$/i }).last().click().catch(() => {}); await page.waitForTimeout(1500); } }
+      for (const i of on) { const sw = page.locator('tbody tr').getByRole('switch').nth(i); if ((await sw.getAttribute('aria-checked')) !== 'true') { await sw.click(); await page.getByRole('button', { name: /^(Yes|Confirm|Enable)$/i }).last().click().catch(() => {}); await pause(page, 1500); } }
       logCleanup(`E2E-SHF-024: ${on.length} shift(s) disabled and re-enabled — check every shift is enabled again.`);
     }
     actual(`Shift list: "${text}".`);
@@ -454,8 +455,8 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const text0 = (await panel.innerText()).replace(/\s+/g, ' ');         // 2.
     const toggle = await panel.getByRole('switch').first().getAttribute('aria-checked').catch(() => '');
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());   // 3.
-    await page.waitForTimeout(1000);
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await pause(page, 1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     await page.locator('[cmdk-item]').filter({ hasText: F.name }).first().click();
     const text1 = (await panel.innerText()).replace(/\s+/g, ' ');         // 4.
     await panel.getByRole('button', { name: 'Cancel' }).click();
@@ -474,7 +475,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     await page.getByRole('button', { name: /Add Staff/i }).first().click();
     const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     await page.locator('[cmdk-item]').filter({ hasText: F.name }).first().click();
     const sw = panel.getByRole('switch').first();
     await sw.click(); await page.waitForTimeout(800);                     // 1. ON
@@ -504,9 +505,9 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
       await page.getByRole('button', { name: /Add Staff/i }).first().click();
       const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
       await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click().catch(() => panel.getByText(/Assign Staff/i).first().click());
-      await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+      await panel.getByRole('combobox').last().click(); await pause(page, 1000);
       await page.locator('[cmdk-item]').filter({ hasText: F.name }).first().click();
-      await panel.getByRole('button', { name: btn }).click(); await page.waitForTimeout(1000);
+      await panel.getByRole('button', { name: btn }).click(); await pause(page, 1000);
     };
     await add('Cancel'); const d1 = await demand();                       // 1.
     await add('Done'); const d2 = await demand();                         // 2.
@@ -526,7 +527,7 @@ test.describe('E2E › Shifts › Manual Allocation (SHF-P-03, SHF-P-03-M1)', ()
     const panel = page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await page.keyboard.press('Escape');
     await panel.getByRole('tab').nth(2).click().catch(() => {});          // day 3
-    await panel.getByRole('combobox').last().click(); await page.waitForTimeout(1000);
+    await panel.getByRole('combobox').last().click(); await pause(page, 1000);
     const day3 = await page.locator('[cmdk-item]').allInnerTexts();
     actual(`Day 1: ${day1.join(', ')}; day 3: ${day3.join(', ')}.`);
     expect(day1.join(' ')).toContain(F.name);
@@ -574,7 +575,7 @@ test.describe('E2E › Shifts › Auto Allocation Summary (SHF-P-04, SHF-P-04-M1
     const s = sundayAhead(35);
     const { r } = await autoSummary(page, s, addDays(s, 6));              // 1–2.
     await page.getByRole('button', { name: 'Cancel', exact: true }).last().click();   // 3.
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const after = (await new AllocationPage(page).openList().then(() => tableRows(page))).length;   // 4.
     actual(`Summary: ${r.text.slice(0, 400)}; rows ${before} → ${after}.`);
     for (const t of ['Auto Allocation Summary', 'Total Spots', 'Employees Allocated', 'Spots Filled', 'Add Staff', 'Confirm', 'Cancel']) expect(r.text).toContain(t);
@@ -596,7 +597,7 @@ test.describe('E2E › Shifts › Auto Allocation Summary (SHF-P-04, SHF-P-04-M1
     const cells = (await cal.adminWeekOf(F.name, s)) || [];
     await page.waitForTimeout(22_000);                                    // 4. bell after ~22 s
     await page.locator('button:has(svg[class*="bell" i]), button[aria-label*="notification" i]').first().click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const bell = (await page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`Confirm "${c.toasts}"; rows ${before} → ${after}; ${F.name}'s week ${cells.join(' | ')}; bell ${bell.slice(0, 300)}. (Claim Shift for open spots checked in E2E-SHF-052.)`);
     expect(c.toasts).toMatch(/Successfully Allocated/i);

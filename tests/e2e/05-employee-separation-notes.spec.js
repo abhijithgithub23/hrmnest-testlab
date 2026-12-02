@@ -16,6 +16,7 @@ const { createInbox } = require('../../utils/tempMail');
 const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
@@ -52,12 +53,12 @@ async function tryLogin(page, key) {
 async function openList(page, tab = null) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
-  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(3000); }
+  await pause(page, 2500);
+  if (tab) { await page.locator('main').getByText(tab, { exact: true }).first().click(); await pause(page, 3000); }
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 async function onTab(page, name, tab = null) { await openList(page, tab); await search(page, name); return (await mainText(page)).includes(name); }
-async function onEx(page, name) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await page.waitForTimeout(3000); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(2500); return (await mainText(page)).includes(name); }
+async function onEx(page, name) { await openMenu(page, 'Employee(?: Profile)?', 'Ex-Employees?', EX); await pause(page, 3000); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 2500); return (await mainText(page)).includes(name); }
 function cardOf(page, name) { return page.locator('main').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]'); }
 const pencil = (card) => card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last();
 async function qaEmployee(page, n = 0) {
@@ -71,12 +72,12 @@ async function openEdit(page, name, tab = null) {
   await pencil(cardOf(page, name)).click();
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await expect(page.getByPlaceholder('Enter First Name')).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return new AddEmployeePage(page);
 }
 async function openSeparation(page, name, tab = null) {
   const form = await openEdit(page, name, tab);
-  await page.locator('main').getByText('Separation', { exact: true }).first().click(); await page.waitForTimeout(1500);
+  await page.locator('main').getByText('Separation', { exact: true }).first().click(); await pause(page, 1500);
   return form;
 }
 async function submit(page, waitMs = 60_000) {
@@ -261,7 +262,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await openSeparation(page, name, 'Disabled'); r.options = await options(page);
     // 4. Admin: check-in / leave / shift lists
     await openMenu(page, 'Leave', 'Apply Leave', '/app/leave/applyleave');
-    await page.getByRole('combobox').filter({ hasText: /Employee|Select/i }).first().click().catch(() => {}); await page.waitForTimeout(1200);
+    await page.getByRole('combobox').filter({ hasText: /Employee|Select/i }).first().click().catch(() => {}); await pause(page, 1200);
     r.leaveList = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).some((t) => t.includes(name)); await page.keyboard.press('Escape');
     // 5. Pending leave (US3) — checked in the Leave part; recorded
     // 6. Add a new QA Auto employee
@@ -298,7 +299,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await signIn(page, 'qaAdmin');
     const name = needData('E2E_TOGGLE_EMPLOYEE', 'the disabled QA Auto employee ("QA Auto Toggle", after E2E-EMP-121)');
     const rolesBefore = envVal('E2E_TOGGLE_EMPLOYEE_ROLES');           // noted before disable, e.g. "Employee"
-    const leaveBal = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000); return (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' '); };
+    const leaveBal = async () => { await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance'); await page.getByPlaceholder(/Search/i).first().fill(name).catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); return (await page.locator('main tbody tr').filter({ hasText: name }).first().innerText().catch(() => '')).replace(/\s+/g, ' '); };
     const balBefore = await leaveBal();
     // 1. Open from Disabled  2. Separation › Enable › Submit
     const msg = await setStatus(page, name, 'Enable', 'QA enable', 'Disabled');
@@ -380,14 +381,14 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await openEdit(page, name);
     // 1. Click Notes
     await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator('main').getByText('Notes', { exact: true }).first().click());
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const panel = page.locator('[role=dialog]').last().or(page.locator('main')).first();
     const empty = /No notes found/i.test(await panel.innerText());
     // 2. + Add Note  3. Read form
     await panel.getByRole('button', { name: /Add Note/i }).first().click();
     const text = await panel.innerText();
     // 4. Cancel
-    await panel.getByRole('button', { name: /^Cancel$/ }).last().click(); await page.waitForTimeout(1000);
+    await panel.getByRole('button', { name: /^Cancel$/ }).last().click(); await pause(page, 1000);
     const after = await panel.innerText();
     actual(`Empty state ${empty}; form: ${text.replace(/\n+/g, ' | ').slice(0, 400)}; after Cancel "No notes found" ${/No notes found/i.test(after)}.`);
     if (envVal('E2E_NEW_EMPLOYEE')) expect(empty).toBe(true);
@@ -404,7 +405,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     await signIn(page, 'qaAdmin');
     const name = envVal('E2E_EDIT_EMPLOYEE') || await qaEmployee(page);
     const note = `QA Auto note ${stamp()}`;
-    const openNotes = async () => { await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator('main').getByText('Notes', { exact: true }).first().click()); await page.waitForTimeout(2000); return page.locator('[role=dialog]').last().or(page.locator('main')).first(); };
+    const openNotes = async () => { await page.getByRole('button', { name: /^Notes$/ }).first().click().catch(() => page.locator('main').getByText('Notes', { exact: true }).first().click()); await pause(page, 2000); return page.locator('[role=dialog]').last().or(page.locator('main')).first(); };
     await openEdit(page, name);
     let panel = await openNotes();
     // 1. Save blank
@@ -414,7 +415,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     const blank = await toastTexts(page, mark, 8000) || (/required/i.test(await panel.innerText()) ? 'required shown' : 'no message');
     // 2. Type, attach PNG, Save
     await panel.locator('textarea, input[type=text]').first().fill(note);
-    await panel.locator('input[type=file]').first().setInputFiles(testFile('qa-auto-note.png', TINY_PNG)); await page.waitForTimeout(2000);
+    await panel.locator('input[type=file]').first().setInputFiles(testFile('qa-auto-note.png', TINY_PNG)); await pause(page, 2000);
     mark = await startToasts(page);
     await panel.getByRole('button', { name: /^Save$/ }).last().click();
     const saved = await toastTexts(page, mark, 30_000);

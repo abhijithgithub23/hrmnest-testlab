@@ -14,6 +14,7 @@
 // ------------------------------------------------------------------
 const { expect } = require('@playwright/test');
 const { openMenu } = require('../utils/sanity');
+const { waitOrGiveUp } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Shared parts of the Organization list screens: table rows, headers, open dialog, confirm buttons. */
 class OrgTablePage {
@@ -225,7 +226,7 @@ class StructurePage {
   /** Opens Structure, waits (softly) for the chart, then settles. */
   async open({ settleMs = 2500, canvas = this.canvas } = {}) {
     await this.navigate();
-    await canvas.waitFor({ timeout: 120_000 }).catch(() => {});
+    await waitOrGiveUp(canvas, 120_000);
     await this.page.waitForTimeout(settleMs);
   }
 
@@ -277,7 +278,7 @@ class MasterListPage extends OrgTablePage {
   /** Opens the list and waits for "Add <item>" (visible = expect; lenient = soft wait, as Sanity / Regression do). */
   async open(url, { lenient = false } = {}) {
     await this.navigate(url);
-    if (lenient) await this.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
+    if (lenient) await waitOrGiveUp(this.addButton, 120_000);
     else await expect(this.addButton).toBeVisible({ timeout: 120_000 });
   }
 
@@ -330,7 +331,7 @@ class RolesPage extends OrgTablePage {
   /** Opens the role list and waits (softly) for Add Role. */
   async open() {
     await this.navigate();
-    await this.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
+    await waitOrGiveUp(this.addButton, 120_000);
   }
 
   /** Row whose text starts with the role name. */

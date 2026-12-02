@@ -19,6 +19,7 @@ const { test } = require('../../utils/fixtures');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
+const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // Screens the by-hand cases need (Admin side). Order: cheap reads first.
 const SCREENS = [
@@ -114,8 +115,7 @@ async function controls(page) {
 }
 
 async function settle(page, ms = 1500) {
-  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
-  await page.waitForTimeout(ms);
+  await appReady(page, { idle: 30_000, extra: ms });   // was networkidle (30 s) + ms (speed plan, 2-Dec-2026)
 }
 
 async function dialogOpen(page) {
@@ -205,7 +205,7 @@ test.describe('Screen map (discovery, read only)', () => {
           const picker = page.getByRole('button', { name: /^\s*(Pick a Date|\d{2}\/\d{2}\/\d{4}|.*\d{4})\s*$/i }).filter({ has: page.locator('svg.lucide-calendar') }).first();
           if (await picker.isEnabled().catch(() => false) && await picker.isVisible().catch(() => false)) {
             current = `${url} › date picker`;
-            await picker.click().catch(() => {}); await page.waitForTimeout(1000);
+            await picker.click().catch(() => {}); await pause(page, 1000);
             const pop = page.locator('[data-radix-popper-content-wrapper], [role="dialog"]').filter({ visible: true }).last();
             screen.datePicker = await pop.evaluate((p) => ({ text: (p.innerText || '').replace(/\s+/g, ' ').slice(0, 160), buttons: [...p.querySelectorAll('button, [role="button"]')].slice(0, 12).map((b) => ({ name: (b.getAttribute('aria-label') || b.innerText || '').trim().slice(0, 30), icon: [...(b.querySelector('svg')?.classList || [])].find((c) => c.startsWith('lucide-')) || '' })), selects: [...p.querySelectorAll('select, [role="combobox"]')].length })).catch(() => null);
             await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(500);
@@ -373,11 +373,11 @@ test.describe('Screen map (discovery, read only)', () => {
         for (let i = 0; i < n; i++) prof.headerButtons.push(await candidates.nth(i).evaluate((el) => ({ name: (el.getAttribute('aria-label') || el.innerText || '').trim().slice(0, 40), icon: [...(el.querySelector('svg')?.classList || [])].find((c) => c.startsWith('lucide-')) || '', img: !!el.querySelector('img'), html: el.outerHTML.slice(0, 160) })).catch(() => ({})));
         const avatar = header.locator('button:has(img), [role="button"]:has(img), button:has(.MuiAvatar-root), [class*="avatar" i]').last();
         if (await avatar.isVisible().catch(() => false)) {
-          await avatar.click(); await page.waitForTimeout(1000);
+          await avatar.click(); await pause(page, 1000);
           prof.menu = await page.locator('[role="menu"]:visible, [role="menuitem"]:visible, [data-radix-popper-content-wrapper]:visible').allInnerTexts().catch(() => []);
           const lang = page.getByText(/^\s*Language\s*$/i).first();
           if (await lang.isVisible().catch(() => false)) {
-            await lang.hover(); await page.waitForTimeout(1200);
+            await lang.hover(); await pause(page, 1200);
             prof.languageMenu = await page.locator('[role="menu"]:visible, [data-radix-popper-content-wrapper]:visible').allInnerTexts().catch(() => []);
             prof.languageItems = await page.locator('[role="menuitem"]:visible, [role="menuitemradio"]:visible, [role="option"]:visible').allInnerTexts().catch(() => []);
           } else prof.notes.push('no "Language" item in the profile menu');

@@ -5,6 +5,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows, needsYes, fill, clickAndRead, dialog, stamp } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
 const { RolesPage, TagsPage } = require('../../pages/OrganizationSetupPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-roles';
 
@@ -19,7 +20,7 @@ async function openRoles(page) {
 async function tickedFor(page, role) {
   const rp = new RolesPage(page);
   await rp.viewPermissionsOf(rp.roleRow(role)).click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const n = await rp.tickedBoxes.count();
   await rp.drawerClose.click().catch(() => page.keyboard.press('Escape'));
   await page.waitForTimeout(800);
@@ -81,8 +82,8 @@ test.describe('Sanity › Organization › Roles & Tags', () => {
     const { LoginPage } = require('../../pages/LoginPage');
     await page.evaluate(() => localStorage.clear()); await page.context().clearCookies();
     const login = new LoginPage(page); await login.open(); await login.login(process.env.QA_ROLE_USER, process.env.QA_ROLE_PASSWORD);
-    await page.waitForTimeout(5000);
-    await page.goto('/app/reports/leavereport', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await pause(page, 5000);
+    await page.goto('/app/reports/leavereport', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const denied = await page.getByText(/denied|not authori|Oops|permission/i).count() || !/leavereport/.test(page.url());
     actual(`Leave Report for the role member: ${denied ? 'denied/hidden' : 'OPEN'}.`);
     expect(!!denied).toBe(true);
@@ -93,7 +94,7 @@ test.describe('Sanity › Organization › Roles & Tags', () => {
     await signIn(page, 'qaAdmin');
     await new TagsPage(page).navigate();
     const url = page.url(); const h = await tableHeaders(page);
-    await page.goto('/app/organization/tags', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.goto('/app/organization/tags', { waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     const direct404 = await page.getByText(/Oops|404|doesn't exist/i).count();
     actual(`Tags at ${new URL(url).pathname}; columns ${h.join(' | ')}; direct /tags shows 404: ${direct404 ? 'yes (DEF-05 still present)' : 'no (fixed?)'}.`);
     expect(url).toMatch(/organization\/module/);
@@ -113,12 +114,12 @@ test.describe('Sanity › Organization › Roles & Tags', () => {
     test.info().annotations.push({ type: 'Created data', description: `Tag ${name}` });
     const { EmployeeListPage } = require('../../pages/EmployeeListPage');
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor('QA Auto');
-    await page.getByText(/^QA Auto /).first().click(); await page.waitForTimeout(3000);
+    await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     await page.getByText('Tags').first().locator('xpath=following::*[@role="combobox"][1]').click();
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: name }).first().click();
     await page.keyboard.press('Escape');
     await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const chip = await page.getByText(name).count();
     actual(`"${msg || 'none'}"; chip on employee after reload: ${chip ? 'yes' : 'NO'}.`);
     expect(chip).toBeGreaterThan(0);

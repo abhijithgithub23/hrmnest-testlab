@@ -85,16 +85,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -103,7 +103,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -112,7 +112,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -128,7 +128,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -163,7 +163,7 @@ const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
@@ -175,7 +175,7 @@ async function openFirst(page, statuses, hasText = null) {
   if (!(await row.count())) return null;
   await row.first().click();
   const dlg = dialog(page);
-  await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
+  await waitOrGiveUp(dlg, 30_000);
   return dlg;
 }
 
@@ -216,12 +216,13 @@ async function leaveWith(page, decision, opts = {}) {
 }
 
 const { pickDate } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Opens Reports › Leave Report. */
 async function openReport(page) {
   await openMenu(page, 'Reports', 'Leave Report', '/app/reports/leavereport');
-  await page.getByText('Monthly Leave Usage').first().waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(2000);
+  await waitOrGiveUp(page.getByText('Monthly Leave Usage').first(), 120_000);
+  await pause(page, 2000);
 }
 
 /** Opens one of the report's ↗ panels (Daily Leave Status / Workforce Availability / Leave Status). */
@@ -229,7 +230,7 @@ async function openPanel(page, name) {
   await openReport(page);
   const title = page.getByText(name, { exact: true }).first();
   await title.locator('xpath=following::*[self::a or self::button or name()="svg"][1]').click().catch(() => title.click());
-  await page.waitForTimeout(3500);
+  await pause(page, 3500);
 }
 
 /** Saves a download started by clicking `button`; returns { name, text }. Always behind needsYes (file download). */
@@ -316,7 +317,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     await openReport(page);
     const now = new Date();
     // 1–2. Filter; defaults
-    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await pause(page, 1000);
     let dlg = dialog(page);
     const dtext = await textOf(dlg);
     const monthBox = dlg.getByRole('combobox').first();
@@ -330,13 +331,13 @@ test.describe('E2E › Leave › Leave Report', () => {
     await year.fill('9999');
     const y9999 = await year.inputValue();
     // 4. Empty year › Apply
-    await dlg.getByRole('button', { name: /^Apply$/ }).click(); await page.waitForTimeout(3000);
+    await dlg.getByRole('button', { name: /^Apply$/ }).click(); await pause(page, 3000);
     const empty = await mainText(page);
     // 6. Cancel closes without change
-    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await pause(page, 1000);
     dlg = dialog(page);
     await dlg.locator('input').first().fill(String(now.getFullYear()));
-    await dlg.getByRole('button', { name: /^Cancel$/ }).click(); await page.waitForTimeout(1500);
+    await dlg.getByRole('button', { name: /^Cancel$/ }).click(); await pause(page, 1500);
     const afterCancel = await mainText(page);
     actual(`Dialog ${dtext.slice(0, 150)}; months ${months.length}; "abcd" → "${abcd}"; 9999 → "${y9999}"; empty texts present ${/No leave data available for this month/.test(empty)} / ${/No annual leave data available for this year/.test(empty)}; after Cancel still 9999 ${/9999/.test(afterCancel)}.`);
     expect(dtext).toContain(MONTH_NAMES[now.getMonth()]);
@@ -357,7 +358,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     // A future approved leave of NAME (read-only: found in Leave Status)
     await openAdminView(page, { search: null });
     await filterStatuses(page, ['Approved']);
-    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const future = (await tableRows(page)).map((r) => ({ r, d: new Date((r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [''])[0]) })).filter((x) => x.d > today);
     const approved = future.find((x) => !/LOP/.test(x.r)); const lop = future.find((x) => /LOP/.test(x.r));
@@ -368,13 +369,13 @@ test.describe('E2E › Leave › Leave Report', () => {
     const def = (await dateBtn.innerText()).trim();
     const h = await tableHeaders(page);
     // 3–5. Leave date, LOP date, empty date
-    const rowsOn = async (d) => { await pickDate(page, dateBtn, d); await page.waitForTimeout(2500); return (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0])).join(' / '); };
+    const rowsOn = async (d) => { await pickDate(page, dateBtn, d); await pause(page, 2500); return (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0])).join(' / '); };
     const onLeave = approved ? await rowsOn(approved.d) : 'no future approved leave';
     const onLop = lop ? await rowsOn(lop.d) : 'no future LOP leave';
-    await pickDate(page, dateBtn, addDays(today, 800)); await page.waitForTimeout(2500);
+    await pickDate(page, dateBtn, addDays(today, 800)); await pause(page, 2500);
     const empty = await mainText(page);
     // 6. Filter options; clear
-    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /^Filter$/ }).first().click(); await pause(page, 1000);
     const ftext = await textOf(dialog(page));
     await page.keyboard.press('Escape');
     const dd = String(today.getDate()).padStart(2, '0'); const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -410,7 +411,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     // D: a future approved leave of NAME (read-only)
     await openAdminView(page, { search: null });
     await filterStatuses(page, ['Approved']);
-    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const D = (await tableRows(page)).map((r) => new Date((r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [''])[0])).find((d) => d > today && isWeekday(d));
     // 1–2. Open; defaults
@@ -421,7 +422,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     test.skip(!D, `Test data: no future approved leave for ${NAME()}.`);
     // 3. From/To around D and the weekend
     let from = addDays(D, -1); let to = addDays(D, 1); while (to.getDay() !== 0) to = addDays(to, 1);
-    await pickDate(page, pickers.nth(0), from); await pickDate(page, pickers.nth(1), to); await page.waitForTimeout(3000);
+    await pickDate(page, pickers.nth(0), from); await pickDate(page, pickers.nth(1), to); await pause(page, 3000);
     const h = await tableHeaders(page);
     const row = await page.locator('tbody tr').filter({ hasText: NAME() }).first().locator('td').allInnerTexts();
     const di = Math.round((D - from) / 86_400_000) + 1;
@@ -456,15 +457,15 @@ test.describe('E2E › Leave › Leave Report', () => {
     const all = (await tableRows(page)).length;
     // 3. Search the Run-as employee
     const box = page.getByPlaceholder(/Search/i).first();
-    await box.fill(FIRST()); await box.press('Enter'); await page.waitForTimeout(2500);
+    await box.fill(FIRST()); await box.press('Enter'); await pause(page, 2500);
     const mine = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const futureApproved = mine.filter((r) => /Approved/.test(r) && (r.match(/\d{2}\/\d{2}\/\d{4}|[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/g) || []).some((s) => { const p = s.includes('/') ? s.split('/').reverse().join('-') : s; return new Date(p) > today; }));
     // 4. Sort a column
-    await page.locator('thead th').filter({ hasText: 'Employee Name' }).first().click(); await page.waitForTimeout(1500);
+    await page.locator('thead th').filter({ hasText: 'Employee Name' }).first().click(); await pause(page, 1500);
     const sorted = (await tableRows(page)).length;
     // 5. Clear search; pager / Show
-    await box.fill(''); await box.press('Enter'); await page.waitForTimeout(2500);
+    await box.fill(''); await box.press('Enter'); await pause(page, 2500);
     const back = (await tableRows(page)).length;
     const userRows = mine.filter((r) => /\buser\b/.test(r)).length;
     const naPr = mine.filter((r) => /N\/A/.test(r)).length;
@@ -501,7 +502,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     await signIn(page, 'admin');
     await openPanel(page, 'Leave Status');
     // 1–2. Customize Table
-    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: /Customize Table/i }).first().click(); await pause(page, 1000);
     const pop = page.locator('[role=dialog], [role=menu], [data-radix-popper-content-wrapper]').last();
     const opts = await pop.locator('[role=checkbox], [role=menuitemcheckbox], label').evaluateAll((els) => els.map((e) => ({ t: (e.innerText || e.getAttribute('aria-label') || '').trim(), on: e.getAttribute('aria-checked') === 'true' || e.getAttribute('data-state') === 'checked' })).filter((x) => x.t));
     // 3. Tick PR Status, untick Leave To

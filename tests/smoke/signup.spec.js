@@ -10,6 +10,7 @@ const { test, expect } = require('../../utils/fixtures');   // includes the app-
 const { SignUpPage } = require('../../pages/SignUpPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { expected, actual, failureType } = require('../../utils/testCase');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Letters-only text from the current time (the domain field refuses digits). */
 function lettersStamp() {
@@ -88,7 +89,7 @@ test.describe('Smoke › Sign Up', () => {
     await signUp.open();
     await signUp.fill({ company: 'QA Auto Domain Check', domain: 'QaAuto123', first: 'QA', last: 'Auto', email: 'qa.auto.domain@example.com' });
     await signUp.submit();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
 
     const created = await page.getByText(/Account Created Successfully/i).count();
     const shownDomain = await signUp.companyDomain.inputValue().catch(() => '(field gone)');
@@ -103,7 +104,7 @@ test.describe('Smoke › Sign Up', () => {
     const signUp = new SignUpPage(page);
     await signUp.open();
     await signUp.submit();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
 
     await expect(page.getByText(/Account Created Successfully/i)).toHaveCount(0);
     await expect(signUp.companyName).toBeVisible();

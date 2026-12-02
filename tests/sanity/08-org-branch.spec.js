@@ -6,6 +6,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, tableHead
 const { readState, saveState } = require('../../utils/runState');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'sanity-branch';
 
@@ -43,7 +44,7 @@ test.describe('Sanity › Organization › Branches', () => {
     await new BranchPage(page).openAddForm();
     await fillBranch(page, name);
     const msg = await clickAndRead(dialog(page), /^Add$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; row: ${row || 'not found'}`);
     if (row) { saveState(S, { name }); test.info().annotations.push({ type: 'Created data', description: `Branch ${name} in QA Auto` }); }
@@ -83,7 +84,7 @@ test.describe('Sanity › Organization › Branches', () => {
     await new BranchPage(page).row(name).click();
     await fill(dialog(page), /City/i, 'Ernakulam').catch(async () => choose(dialog(page), /City/i));
     const msg = await clickAndRead(dialog(page), /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; row after reload: ${row}`);
     expect(msg).toMatch(/Success/i);
@@ -129,13 +130,13 @@ test.describe('Sanity › Organization › Branches', () => {
     const { AddEmployeePage } = require('../../pages/AddEmployeePage');
     const { EmployeeListPage } = require('../../pages/EmployeeListPage');
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor('QA Auto');
-    await page.getByText(/^QA Auto /).first().click(); await page.waitForTimeout(3000);
+    await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     const form = new AddEmployeePage(page);
     const originalBranch = (await (await form.dropdown('Branch')).innerText()).trim();
     await form.choose('Branch', name);
     await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
     await openBranches(page); const moved = await count();
-    await list.open(); await list.searchFor('QA Auto'); await page.getByText(/^QA Auto /).first().click(); await page.waitForTimeout(3000);
+    await list.open(); await list.searchFor('QA Auto'); await page.getByText(/^QA Auto /).first().click(); await pause(page, 3000);
     await form.choose('Branch', originalBranch);
     await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
     await openBranches(page); const back = await count();
@@ -149,7 +150,7 @@ test.describe('Sanity › Organization › Branches', () => {
     await openBranches(page);
     const br = new BranchPage(page);
     const search = br.anySearch;
-    await search.fill('QA'); await search.press('Enter'); await page.waitForTimeout(2500);
+    await search.fill('QA'); await search.press('Enter'); await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const wrong = rows.filter((r) => !/QA/i.test(r));
     const info = await br.pagerText.innerText().catch(() => 'no paging text');

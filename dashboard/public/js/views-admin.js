@@ -27,7 +27,7 @@ TL.views.users = async (root, { embedded = false } = {}) => {
     ${u ? `<label>Status<select name="status"><option value="active" ${u.status === 'active' ? 'selected' : ''}>Active</option><option value="inactive" ${u.status !== 'active' ? 'selected' : ''}>Inactive (cannot sign in)</option></select></label>` : ''}</div>
     <label class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px;${TL.me.isAdmin ? 'cursor:pointer' : 'opacity:.6'}" title="${TL.me.isAdmin ? '' : 'Only a Test Lab Admin can change this'}">
       <input type="checkbox" name="testlab_admin" style="width:auto" ${u?.testlab_admin ? 'checked' : ''} ${TL.me.isAdmin ? '' : 'disabled'}>
-      <span><b>Test Lab Admin</b> <small class="muted">— can choose Show browser windows, Speed and Browsers at the same time on the Runs page</small></span></label>
+      <span><b>Test Lab Admin</b> <small class="muted">— can choose Speed, Browsers at the same time, Browser type and Speed-ups on the Runs page</small></span></label>
     <p class="muted">Password: 8+ characters with letters and numbers. Share it with the tester privately; they can change it after signing in.</p>`, {
     submitLabel: u ? 'Save' : 'Add user', onSubmit: async (f) => {
       const body = { name: f.get('name'), email: f.get('email'), role_id: Number(f.get('role_id')) };

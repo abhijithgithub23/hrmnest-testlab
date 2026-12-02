@@ -23,6 +23,7 @@ const { DashboardPage } = require('../pages/DashboardPage');
 const { accounts, hasAccount } = require('../config/environments');
 const { expected, actual, build, failureType } = require('./testCase');
 const { startToastLog, toastsSince } = require('./toasts');
+const { track, appReady, speedupsOn } = require('./settle');
 
 const ROLE_ENV = { admin: 'ADMIN', employee: 'EMPLOYEE', qaAdmin: 'QAADMIN' };
 
@@ -39,12 +40,26 @@ const SESSION_MAX_AGE_MS = 45 * 60_000;
 // one file per login (several browsers each have their own login of a role)
 const sessionFile = (who) => path.join(SESSION_DIR, `session-${envKey}-${who}-${require('crypto').createHash('sha1').update(accounts[who].username).digest('hex').slice(0, 8)}.json`);
 
+// Speed plan, Phase 1 (2-Dec-2026): the saved session is put back on a blank page at the HRMNest address (answered
+// by Test Lab itself, nothing is sent to HRMNest), so the app loads once — on the Dashboard — instead of twice
+// (/app/ first, then the Dashboard). RUN_SPEEDUPS=off: the old way.
+const BLANK_PATH = '/app/__testlab_blank__';
+const blankReady = new WeakSet();
+async function openBlankOnAppAddress(page) {
+  if (!blankReady.has(page)) {
+    await page.route(`**${BLANK_PATH}`, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Test Lab</title>' }));
+    blankReady.add(page);
+  }
+  await page.goto(BLANK_PATH, { waitUntil: 'commit' });
+}
+
 async function reuseSession(page, who) {
   if (String(process.env.REUSE_SESSIONS).toLowerCase() === 'off') return false;
   let saved;
   try { saved = JSON.parse(fs.readFileSync(sessionFile(who), 'utf8')); } catch { return false; }
   if (!saved?.items || Date.now() - saved.savedAt > SESSION_MAX_AGE_MS || saved.username !== accounts[who].username) return false;
-  await page.goto('/app/', { waitUntil: 'domcontentloaded' });
+  if (speedupsOn()) await openBlankOnAppAddress(page);
+  else await page.goto('/app/', { waitUntil: 'domcontentloaded' });
   await page.evaluate((items) => { localStorage.clear(); for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v); }, saved.items);
   await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
   // Either the Dashboard (session accepted) or the Login form (not accepted) appears
@@ -70,6 +85,13 @@ async function saveSession(page, who) {
 /** Signs in (or puts back a saved session) and waits for the Dashboard. Skips (test data) when the login is missing. */
 async function signIn(page, who = 'admin') {
   test.skip(!hasAccount(ROLE_ENV[who]), `Test-data issue: no ${who} login in .env for this server.`);
+  track(page);                                  // count its requests from now (utils/settle.js)
+  // one step in the report ("Sign in as admin"): the timing report counts it as signing in, and a bug's steps to
+  // reproduce show one line instead of the typing on the Login page
+  return test.step(`Sign in as ${who}`, () => signInSteps(page, who), { box: true });
+}
+
+async function signInSteps(page, who) {
   // Switching user inside one test (e.g. employee applies, Admin approves): drop the old session first
   if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
     await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
@@ -99,13 +121,15 @@ async function openMenu(page, group, item, fallbackUrl) {
   const link = () => nav.getByRole('link', { name: new RegExp(`^\\s*${item}\\s*$`, 'i') }).first();
   if (!(await link().isVisible().catch(() => false)) && group) {
     await nav.getByRole('button', { name: new RegExp(`^\\s*${group}\\s*$`, 'i') }).first().click().catch(() => {});
-    await page.waitForTimeout(600);
+    // the group opens: wait for the item itself (at most 3 s) instead of a fixed 0.6 s
+    if (speedupsOn()) await link().waitFor({ timeout: 3000 }).catch(() => {});
+    else await page.waitForTimeout(600);
   }
   if (await link().isVisible().catch(() => false)) await link().click();
   else if (fallbackUrl) await page.goto(fallbackUrl, { waitUntil: 'domcontentloaded' });
   else throw new Error(`Menu item "${group} › ${item}" not found in the sidebar`);
-  await page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  // was: networkidle (up to 60 s; it may never come while the app polls) + 1.5 s
+  await appReady(page, { idle: 60_000, extra: 1500 });
 }
 
 /** Checks each text is on the page; returns the missing ones (and records them). */
@@ -227,4 +251,5 @@ module.exports = {
   signIn, openMenu, seeTexts, tableHeaders, tableRows, fieldLabels, redFields,
   needsYes, manualOnly, startToasts, toastTexts, stamp, testFile, TINY_PDF, TINY_PNG,
   field, fill, choose, clickAndRead, dialog,
+  openBlankOnAppAddress,                     // for npm run validate (the one-load sign-in)
 };

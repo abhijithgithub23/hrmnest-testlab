@@ -13,6 +13,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const TYPE = 'Casual Leave';
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
@@ -85,16 +86,16 @@ async function openAdminView(page, { search = NAME(), allStatuses = false } = {}
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   if (allStatuses) await removePendingChip(page);
-  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
+  if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await pause(page, 2500); }
   return ls;
 }
 
 /** Opens the filter panel (Admin View). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -103,7 +104,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Sets the status chips in the filter (replacing Pending) and applies. */
@@ -112,7 +113,7 @@ async function filterStatuses(page, statuses) {
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   for (const s of statuses) await choose(panel, /Leave Status/i, s).catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin opens the review dialog of the QA employee's leave on `date`. */
@@ -128,7 +129,7 @@ async function openReview(page, date, opts = {}) {
 async function act(page, dlg, action, { reason } = {}) {
   const mark = await startToasts(page);
   await dlg.getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const confirm = page.locator('[role=dialog], [role=alertdialog]').last();
   if (reason) await confirm.locator('textarea, input').first().fill(reason);
   await confirm.getByRole('button', { name: new RegExp(`^\\s*(${action}|Yes|Confirm)\\s*$`, 'i') }).last().click().catch(() => {});
@@ -200,7 +201,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     await ls.open();
     const userHeaders = await tableHeaders(page);
     // 2. Switch to Admin View and compare
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2500);
     const adminHeaders = await tableHeaders(page);
     const adminBits = {
       search: await ls.search.isVisible().catch(() => false),
@@ -209,12 +210,12 @@ test.describe('E2E › Leave › Leave Status', () => {
       toUser: await page.getByRole('button', { name: 'Switch to User View' }).isVisible().catch(() => false),
     };
     // 4. Back to User View
-    await page.getByRole('button', { name: 'Switch to User View' }).click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: 'Switch to User View' }).click(); await pause(page, 2000);
     const backHeaders = await tableHeaders(page);
     const searchBack = await ls.search.isVisible().catch(() => false);
     // 5. Admin View again, reload
-    await ls.switchToAdmin.click(); await page.waitForTimeout(1500);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await ls.switchToAdmin.click(); await pause(page, 1500);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const afterReload = await ls.switchToAdmin.isVisible().catch(() => false);
     actual(`User headers: ${userHeaders.join(' | ')}. Admin headers: ${adminHeaders.join(' | ')}. Admin bits ${JSON.stringify(adminBits)}. Back: ${backHeaders.join(' | ')}, search ${searchBack}. After reload User View: ${afterReload}.`);
     expect(adminBits.toUser).toBe(true);
@@ -259,14 +260,14 @@ test.describe('E2E › Leave › Leave Status', () => {
     const rows1 = (await tableRows(page)).join('|');
     // 2. Page 2
     await page.getByRole('button', { name: /^2$/ }).first().click().catch(() => page.getByText('2', { exact: true }).last().click());
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const cap2 = ((await mainText(page)).match(/\d+ to \d+ of \d+/) || [''])[0];
     const rows2 = (await tableRows(page)).join('|');
     // 3–4. Show options, choose 30
     await page.getByRole('combobox').last().click();
     const options = (await page.locator('[role=option], [cmdk-item]').allInnerTexts()).map((t) => t.trim());
     await page.locator('[role=option], [cmdk-item]').filter({ hasText: /^30$/ }).first().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const count30 = (await tableRows(page)).length;
     const pagerVisible = await page.getByRole('button', { name: /^2$/ }).isVisible().catch(() => false);
     actual(`Caption ${cap1} → ${cap2}; page rows changed ${rows1 !== rows2}; options ${options.join(', ')}; rows with 30: ${count30}; pager visible ${pagerVisible} (N=${n}).`);
@@ -290,7 +291,7 @@ test.describe('E2E › Leave › Leave Status', () => {
       while (!isWeekday(date)) date = addDays(date, -1);
       const apply = new ApplyLeavePage(page);
       await apply.open();
-      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
+      await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await pause(page, 1500);
       await choose(page.locator('main'), /^Employee/i, NAME());
       await apply.chooseType(TYPE); await apply.chooseDates(date);
       await apply.reason.fill('QA Auto stale pending');
@@ -349,7 +350,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     const datesOk = rows.every((r) => /[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/.test(r));
     const noAdminBits = !(await ls.search.isVisible().catch(() => false)) && !(await page.locator('tbody [role=checkbox]').count());
     // 4. Admin View column order
-    await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click(); await pause(page, 2500);
     const ah = await tableHeaders(page);
     const pos = (arr, re) => arr.findIndex((x) => re.test(x));
     actual(`User headers: ${h.join(' | ')}. Names: ${[...names].join(', ')}. JS-date format on every row: ${datesOk}. No admin controls: ${noAdminBits}. Admin headers: ${ah.join(' | ')}.`);
@@ -509,13 +510,13 @@ test.describe('E2E › Leave › Leave Status', () => {
     const ls = await openAdminView(page, { search: null, allStatuses: true });
     const all = (await tableRows(page)).length;
     // 1. The Run-as employee (first name)
-    await ls.search.fill(FIRST()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(FIRST()); await ls.search.press('Enter'); await pause(page, 2500);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     // 2. No match
-    await ls.search.fill('QA Auto zzz'); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill('QA Auto zzz'); await ls.search.press('Enter'); await pause(page, 2500);
     const none = await mainText(page);
     // 3. Clear
-    await ls.search.fill(''); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(''); await ls.search.press('Enter'); await pause(page, 2500);
     const restored = (await tableRows(page)).length;
     actual(`All ${all}; ${FIRST()} rows ${rows.length} (others: ${rows.filter((r) => !NAME_RE().test(r)).length}); no match "${none.match(/No data found!?/)?.[0] || 'missing'}"; restored ${restored}.`);
     expect(rows.length).toBeGreaterThan(0);
@@ -534,8 +535,8 @@ test.describe('E2E › Leave › Leave Status', () => {
       const i = h.findIndex((x) => x.startsWith(col));
       const read = async () => page.locator('tbody tr').evaluateAll((rs, idx) => rs.map((r) => (r.querySelectorAll('td')[idx]?.innerText || '').trim()), i);
       const header = page.locator('thead th').filter({ hasText: col }).first();
-      await header.click(); await page.waitForTimeout(2000); const asc = await read();
-      await header.click(); await page.waitForTimeout(2000); const desc = await read();
+      await header.click(); await pause(page, 2000); const asc = await read();
+      await header.click(); await pause(page, 2000); const desc = await read();
       results[col] = { asc, desc };
     }
     test.skip(results['Employee Name'].asc.length < 3, 'Test data: fewer than 3 rows in Admin View.');
@@ -653,10 +654,10 @@ test.describe('E2E › Leave › Leave Status', () => {
       const panel = await openFilter(page);
       for (const [label, value] of pairs) await choose(panel, new RegExp(`^\\s*${label}`), value).catch(() => {});
       await panel.getByRole('button', { name: /Apply Filters?/i }).last().click();
-      await page.waitForTimeout(2500);
+      await pause(page, 2500);
       return (await tableRows(page)).filter((r) => !/No data/i.test(r));
     };
-    const clear = async () => { await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000); await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {}); await page.waitForTimeout(2000); await removePendingChip(page); };
+    const clear = async () => { await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 3000); await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {}); await pause(page, 2000); await removePendingChip(page); };
     // 1. Leave Type
     const byType = await run([['Leave Type', TYPE]]);
     await clear();
@@ -711,7 +712,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     const setRange = async (a, b) => {
       await pickDate(page, panel.locator('label').filter({ hasText: /Leave Start Date/ }).first().locator('xpath=following::button[1]'), a);
       await pickDate(page, panel.locator('label').filter({ hasText: /Leave End Date/ }).first().locator('xpath=following::button[1]'), b);
-      await panel.getByRole('button', { name: /Apply Filters?/i }).last().click(); await page.waitForTimeout(2500);
+      await panel.getByRole('button', { name: /Apply Filters?/i }).last().click(); await pause(page, 2500);
     };
     // 1. Around a QA leave
     await setRange(addDays(d, -1), addDays(d, 1));
@@ -739,7 +740,7 @@ test.describe('E2E › Leave › Leave Status', () => {
     // 3. Approved filter
     await filterStatuses(page, ['Approved']);
     const ls = new LeaveStatusPage(page);
-    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
     const approvedRow = (await ls.row(listFormat(r.date)).innerText().catch(() => '')).replace(/\s+/g, ' ');
     actual(`"${msg}"; in default list ${inDefault}; under Approved: ${approvedRow || 'missing'}.`);
     expect(inDefault).toBe(0);

@@ -11,6 +11,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts } = require('../../config/environments');
 const { listFormat } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Text and first number inside a widget whose title matches (same idea as the sanity Dashboard spec). */
 async function widget(page, title) {
@@ -23,7 +24,7 @@ async function widget(page, title) {
 /** Sum of the "Balance" column (days) on Leave › Leave Balance, plus the hours column when there is one. */
 async function leaveBalanceTotals(page) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
-  await page.locator('tbody tr').first().waitFor({ timeout: 60_000 }).catch(() => {});
+  await waitOrGiveUp(page.locator('tbody tr').first(), 60_000);
   const headers = (await page.locator('thead th').allInnerTexts()).map((h) => h.trim());
   const col = (re) => headers.findIndex((h) => re.test(h));
   const sumOf = async (i) => (i < 0 ? 0 : (await page.locator('tbody tr').evaluateAll((rs, i) => rs.map((r) => Number(((r.querySelectorAll('td')[i] || {}).innerText || '').replace(/[^\d.]/g, '')) || 0), i)).reduce((a, b) => a + b, 0));
@@ -37,10 +38,10 @@ async function adminLeaveRows(page, search = '') {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); }
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return (await tableRows(page)).filter((r) => !/No data/i.test(r));
 }
 
@@ -107,7 +108,7 @@ test.describe('Regression › Dashboard', () => {
     await quick().locator('input').nth(0).fill(name);
     await quick().locator('input').nth(1).fill('https://example.com');
     await quick().locator('button').last().click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     test.info().annotations.push({ type: 'Created data', description: `Quick Link ${name} on the admin dashboard (deleted at the end)` });
     // Step 2: log out / in — still there
     await dash.logout(accounts.admin.username);
@@ -116,7 +117,7 @@ test.describe('Regression › Dashboard', () => {
     const afterRelogin = await page.getByText(name).first().isVisible({ timeout: 30_000 }).catch(() => false);
     // Step 3: the employee does not see it
     await signIn(page, 'employee');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const employeeSees = await page.getByText(name).count();
     // Step 4: admin deletes it
     await signIn(page, 'admin');
@@ -124,9 +125,9 @@ test.describe('Regression › Dashboard', () => {
     await row.hover().catch(() => {});
     await row.locator('button, svg').last().click().catch(() => {});
     await page.getByRole('button', { name: /^(Yes|Confirm|Delete)$/ }).last().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const stillThere = await page.getByText(name).count();
     actual(`After re-login admin sees the link: ${afterRelogin ? 'yes' : 'NO'}; employee sees it: ${employeeSees ? 'YES' : 'no'}; after delete still listed: ${stillThere ? 'YES' : 'no'}. (Edit step: not automated — the edit control is not documented.)`);
     expect(afterRelogin).toBe(true);
@@ -157,7 +158,7 @@ test.describe('Regression › Dashboard', () => {
     await w.box.getByRole('button').first().click().catch(() => w.box.click());
     const modal = page.locator('[role=dialog]').last();
     await modal.waitFor({ timeout: 30_000 });
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const rows = await modal.locator('tbody tr, li').count();
     await page.keyboard.press('Escape');
     actual(`Modal rows: ${rows}; widget number: ${w.number}.`);
@@ -174,7 +175,7 @@ test.describe('Regression › Dashboard', () => {
     const list = new EmployeeListPage(page);
     await list.open();
     await page.getByText('Disabled', { exact: true }).first().click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const disabled = (await page.locator('main').innerText()).match(/QA Auto[^\n]*/);
     test.skip(!disabled, 'Test data: no disabled QA Auto employee in the QA organisation.');
     const name = disabled[0].trim();
@@ -184,7 +185,7 @@ test.describe('Regression › Dashboard', () => {
     const dir = page.getByText(/Employees Directory/i).first().locator('xpath=ancestor::div[3]');
     await dir.scrollIntoViewIfNeeded();
     const search = dir.getByPlaceholder(/Search/i).first();
-    if (await search.isVisible().catch(() => false)) { await search.fill(name); await page.waitForTimeout(2500); }
+    if (await search.isVisible().catch(() => false)) { await search.fill(name); await pause(page, 2500); }
     const listed = (await dir.innerText()).includes(name);
     actual(`Disabled employee "${name}" listed in Employees Directory: ${listed ? 'YES' : 'no'}.`);
     if (listed) failureType('Known defect', 'MON-0014 still present');

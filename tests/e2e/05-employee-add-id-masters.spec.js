@@ -10,6 +10,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
 const { expectEmployeeAdded } = require('../../utils/employeeAdded');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -25,7 +26,7 @@ const mainText = async (page) => (await page.locator('main').innerText().catch((
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 async function openAdd(page) { const form = new AddEmployeePage(page); await openList(page); await form.open(); return form; }
 const popup = (page) => page.getByText('Auto-Generated ID:').first();
@@ -170,7 +171,7 @@ test.describe('E2E › Employee Profile › Add Employee: Auto-ID and inline mas
     const held = new Set();
     const grab = async () => { for (const l of (await mainText(page)).split('\n')) if (/^[A-Z0-9]{3,}$/.test(l.trim())) held.add(l.trim()); };
     await grab();
-    for (const tab of ['Notice Period', 'Disabled']) { await page.locator('main').getByText(tab, { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2500); await grab(); }
+    for (const tab of ['Notice Period', 'Disabled']) { await page.locator('main').getByText(tab, { exact: true }).first().click().catch(() => {}); await pause(page, 2500); await grab(); }
     // 1. Choose the Job Type  2. Compare proposal with issued IDs
     const form = await openAdd(page);
     const id = await proposalFor(page, form, jobType);
@@ -199,8 +200,8 @@ test.describe('E2E › Employee Profile › Add Employee: Auto-ID and inline mas
     const selected = (await (await form.dropdown('Designation')).innerText()).trim();
     // 4. Open Organization › Designation
     await openMenu(page, 'Organization', 'Designation', '/app/organization/designation');
-    await page.waitForTimeout(3000);
-    const inB1 = (await mainText(page)).includes(name) || await page.getByPlaceholder(/Search/i).first().fill(name).then(async () => { await page.keyboard.press('Enter'); await page.waitForTimeout(2500); return (await mainText(page)).includes(name); }).catch(() => false);
+    await pause(page, 3000);
+    const inB1 = (await mainText(page)).includes(name) || await page.getByPlaceholder(/Search/i).first().fill(name).then(async () => { await page.keyboard.press('Enter'); await pause(page, 2500); return (await mainText(page)).includes(name); }).catch(() => false);
     actual(`Inline form: ${formText.replace(/\n+/g, ' | ')}; toast "${msg}"; Designation shows "${selected}"; in Organization › Designation: ${inB1}.`);
     expect(msg).toMatch(/Designation Added Successfully/i);
     expect(selected).toBe(name);

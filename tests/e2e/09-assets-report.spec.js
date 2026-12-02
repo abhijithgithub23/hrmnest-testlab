@@ -10,6 +10,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ViewAssetsPage, AssetForm, AutoIdPopup, CategoryPage, CategoryDialog, VendorsPage, VendorDialog, AssetReportPage } = require('../../pages/AssetPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_AUTO_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const EMP1 = process.env.E2E_QA_AUTO_EMPLOYEE_NAME || 'QA Auto Employee 1';
@@ -91,14 +92,14 @@ test.describe('E2E › Reports › Asset Report (C09 cases) and WF-50', () => {
     await report(page);
     const before = await tableHeaders(page);
     // 1. Customize Table: record options, untick one, tick back
-    await assetReport.customizeTableButton.click(); await page.waitForTimeout(1000);
+    await assetReport.customizeTableButton.click(); await pause(page, 1000);
     const panel = assetReport.customizePanel;
     const options = (await panel.innerText().catch(() => '')).replace(/\s+/g, ' ');
     const box = panel.getByRole('checkbox').nth(2);
     const label = (await box.locator('xpath=ancestor::*[1]').innerText().catch(() => '')).trim() || 'Serial No.';
-    await box.click(); await page.waitForTimeout(1000);
+    await box.click(); await pause(page, 1000);
     const hidden = await tableHeaders(page);
-    await box.click(); await page.waitForTimeout(1000);
+    await box.click(); await pause(page, 1000);
     const shown = await tableHeaders(page);
     await page.keyboard.press('Escape');
     // 2. Hover / click each Actions icon (nothing destructive confirmed)

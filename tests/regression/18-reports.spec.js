@@ -18,6 +18,7 @@ const { ReportPage, AttendanceReportPage, LeaveReportPage, EmployeeReportPage } 
 const { listFormat, pickDate, addDays } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'report rows are found by it');
@@ -117,9 +118,9 @@ const num = (v) => Number(String(v ?? '').replace(/[^\d.-]/g, ''));
 /** Names (admin view of Leave Status) whose leave covers today and is Approved. */
 async function onApprovedLeaveToday(page) {
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
+  await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   const today = listFormat(new Date());
   return (await tableRows(page)).filter((r) => r.includes(today) && /Approved/.test(r));
 }
@@ -335,9 +336,9 @@ test.describe('Regression › Reports', () => {
     const applied = async () => { await open(page, 'Leave Report', LEAVE); await view(page, /Applied/i); const r = (await rowsAsObjects(page)).find((x) => Object.values(x).join(' ').includes(NAME())); return num(col(r || {}, /Casual/i)); };
     const review = async (date, action) => {
       await signIn(page, 'admin');
-      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await pause(page, 2500);
       await ls.row(listFormat(date)).click();
       const m = await startToasts(page);
       await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
@@ -376,9 +377,9 @@ test.describe('Regression › Reports', () => {
     expected('LOP leave: "<type> LOP · Approved" in Leave Status; counted once in Applied.');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const lop = (await tableRows(page)).filter((r) => /\bLOP\b|Loss of Pay/i.test(r));
     test.skip(!lop.length, `Test data: no LOP leave in ${orgName()} Leave Status.`);
     actual(`LOP rows: ${lop.slice(0, 3).join(' || ')}`);
@@ -421,7 +422,7 @@ test.describe('Regression › Reports', () => {
     const calls = [];
     page.on('response', (r) => { if (/workforce|availability/i.test(r.url())) calls.push(r.status()); });
     await open(page, 'Leave Report', LEAVE, { login: false });
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const noData = await new ReportPage(page).noDataFound.count();
     actual(`Workforce calls: ${calls.join(', ') || 'none seen'}; "No Data Found" shown ${noData} time(s).`);
     if (calls.some((s) => s >= 500)) failureType('Known defect', 'MON-0068 Workforce Availability call 500 — still present');
@@ -496,7 +497,7 @@ test.describe('Regression › Reports', () => {
     const rp = new ReportPage(page);
     const year = rp.yearInput;
     let accepted = false;
-    if (await year.count()) { await year.fill('9999').catch(() => {}); await page.keyboard.press('Enter'); await page.waitForTimeout(3000); accepted = (await year.inputValue().catch(() => '')) === '9999'; }
+    if (await year.count()) { await year.fill('9999').catch(() => {}); await page.keyboard.press('Enter'); await pause(page, 3000); accepted = (await year.inputValue().catch(() => '')) === '9999'; }
     else { await choose(rp.main, /Year/i, '9999').then(() => { accepted = true; }).catch(() => {}); }
     const after = await mainText(page);
     const totalBefore = numberAfter(before, 'Total Leaves Taken'); const totalAfter = numberAfter(after, 'Total Leaves Taken');
@@ -509,9 +510,9 @@ test.describe('Regression › Reports', () => {
     expected('An approved future leave is listed in the Detailed Leave Status Report (N20).');
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
+    await ls.switchToAdmin.click().catch(() => {}); await pause(page, 2500);
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const future = (await tableRows(page)).filter((r) => /Approved/.test(r)).find((r) => {
       const d = r.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/); return d && new Date(d[0]) > new Date();
     });
@@ -532,7 +533,7 @@ test.describe('Regression › Reports', () => {
     await open(page, 'Leave Report', LEAVE);
     const reported = numberAfter(await mainText(page), 'Pending Approvals?');
     const ls = new LeaveStatusPage(page); await ls.open();
-    await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(3000);
+    await ls.switchToAdmin.click().catch(() => {}); await pause(page, 3000);
     const total = (await page.locator('main').innerText()).match(/\d+ to \d+ of (\d+)/);
     const pending = total ? Number(total[1]) : (await tableRows(page)).filter((r) => /Pending/.test(r)).length;
     actual(`Report Pending Approvals ${reported}; Leave Status Pending ${pending}.`);
@@ -547,7 +548,7 @@ test.describe('Regression › Reports', () => {
   test('REG-RPT-027 ATS Report shows zeros on an empty tenant (D-10, NEW-BUG-25) @regression @reports @prod-safe', async ({ page }) => {
     expected('With no jobs / applicants, the ATS Report shows zeros or empty — no made-up figures.');
     await signIn(page, 'admin');
-    await page.goto('/app/ats/jobs', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/ats/jobs', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const jobs = (await tableRows(page)).filter((r) => !/No data/i.test(r)).length;
     test.skip(jobs > 0, `Test data: ${orgName()} has ATS jobs, so it is not an empty tenant.`);
     await open(page, 'ATS Report', '/app/reports/atsreport', { login: false });
@@ -590,7 +591,7 @@ test.describe('Regression › Reports', () => {
     await open(page, 'Employee Report', EMPLOYEE);
     const findings = [];
     for (const [label, url] of [['Employee Report', EMPLOYEE], ['Leave Report', LEAVE], ['Active Employees', '/app/employeeprofile/activeemployee']]) {
-      await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       const rows = await rowsAsObjects(page);
       const roleValues = [...new Set(rows.map((r) => col(r, /^Role/i)).filter(Boolean))];
       const designations = [...new Set(rows.map((r) => col(r, /Designation/i)).filter(Boolean))];

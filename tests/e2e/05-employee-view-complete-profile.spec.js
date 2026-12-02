@@ -13,6 +13,7 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const TABS = ['Basic', 'Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation'];
@@ -29,14 +30,14 @@ async function signInAs(page, key, what, { waitDashboard = true } = {}) {
   test.skip(!user || !pass, `Test data: ${what} login (.env ${key}_USER / ${key}_PASSWORD).`);
   if (page.url().startsWith('http')) { await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {}); await page.context().clearCookies(); }
   const login = new LoginPage(page); await login.open(); await login.login(user, pass);
-  if (waitDashboard) await new DashboardPage(page).waitUntilLoaded(); else await page.waitForTimeout(8000);
+  if (waitDashboard) await new DashboardPage(page).waitUntilLoaded(); else await pause(page, 8000);
 }
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
-async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await page.waitForTimeout(1500); }
+async function search(page, text) { await new EmployeeListPage(page).searchFor(text); await pause(page, 1500); }
 async function qaEmployee(page, n = 0) {
   await openList(page); await search(page, 'QA Auto');
   const names = [...new Set((await mainText(page)).split('\n').map((l) => l.trim()).filter((l) => /^QA Auto \S+/.test(l)))];
@@ -47,17 +48,17 @@ async function openView(page, name) {
   await openList(page); await search(page, name);
   await page.locator('main').getByText(name, { exact: true }).first().click();
   await page.waitForURL(/viewemployee/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(5000);
+  await pause(page, 5000);
 }
-async function openTab(page, t) { await page.locator('main').getByText(t, { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(1500); }
+async function openTab(page, t) { await page.locator('main').getByText(t, { exact: true }).first().click().catch(() => {}); await pause(page, 1500); }
 const editableCount = (page) => page.locator('main input:not([disabled]):not([readonly]):not([type=hidden]), main textarea:not([disabled]):not([readonly]), main [role="combobox"]:not([disabled]):not([aria-disabled="true"])').count();
-async function openCompleteProfile(page) { await openMenu(page, null, 'Complete Profile', null); await page.waitForTimeout(5000); }
+async function openCompleteProfile(page) { await openMenu(page, null, 'Complete Profile', null); await pause(page, 5000); }
 /** Avatar (top right) → View Profile. */
 async function openOwnProfile(page) {
   await page.locator('header').getByRole('button').last().click().catch(() => page.locator('header img, header [class*="avatar" i]').last().click());
   await page.waitForTimeout(800);
   const menu = (await page.locator('[role=menu]').last().innerText().catch(() => '')) || (await page.locator('body').innerText());
-  await page.getByText('View Profile', { exact: true }).first().click(); await page.waitForTimeout(4000);
+  await page.getByText('View Profile', { exact: true }).first().click(); await pause(page, 4000);
   return menu;
 }
 async function press(page, name, waitMs = 60_000) {
@@ -147,7 +148,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const msg = await press(page, /^Add$/, 90_000);
     // Admin view of the record
     await page.goto(ownUrl.replace('/completeprofile/editemployee/', '/employeeprofile/activeemployee/viewemployee/'), { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(6000); await openTab(page, 'Personal');
+    await pause(page, 6000); await openTab(page, 'Personal');
     const seen = await page.locator('main input').evaluateAll((els, v) => els.some((e) => e.value === v), insurer);
     test.info().annotations.push({ type: 'Changed data', description: `QA Auto Admin own Insurance Provider = ${insurer}` });
     actual(`Buttons ${buttons.filter((b) => /Add|Update/.test(b)).join(', ')}; Age locked ${ageLocked}; save "${msg}"; Admin view shows the value ${seen}.`);
@@ -180,7 +181,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     await signInAs(page, 'E2E_FRESH_ORG', 'a brand-new QA Auto organisation account that has never signed in', { waitDashboard: false });
     const url = page.url();
     // 2. Try to reach any menu
-    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const held = page.url();
     const navBefore = await sidebar(page);
     const form = new AddEmployeePage(page);
@@ -206,7 +207,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     await form.pickDate('Date of Join', { day: new Date().getDate() }).catch(() => {}); await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 }).catch(() => {});
     await form.tickSupervisorNotApplicable().catch(() => {}); await form.choose('Work Permit', 'Not Required').catch(() => {});
     const msg = await press(page, /^(Add|Save)$/, 120_000);
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const navAfter = await sidebar(page);
     test.info().annotations.push({ type: 'Created data', description: `New organisation masters "QA Auto … ${s}" and the owner's employee record` });
     actual(`First sign-in URL ${url}; reaching the list → ${held}; menu before save "${navBefore.replace(/\n+/g, ' | ').slice(0, 120)}"; masters ${Object.entries(made).map(([k, v]) => `${k}: ${v}`).join('; ')}; Roles ${roles.join(' · ')}; save "${msg}"; menu after save ${/Dashboard|Leave|Employee/.test(navAfter) ? 'shown' : 'NOT shown'}.`);
@@ -239,7 +240,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     await page.getByText(/^Language/).first().hover().catch(() => {}); await page.waitForTimeout(800);
     const langs = (await page.locator('[role=menu]').last().innerText().catch(() => '')) || '';
     // 3. My Profile › View Profile  4. Tabs and subordinates
-    await page.getByText('View Profile', { exact: true }).first().click(); await page.waitForTimeout(4000);
+    await page.getByText('View Profile', { exact: true }).first().click(); await pause(page, 4000);
     const profile = await mainText(page);
     const tabs = (profile.match(/\b(Basic|Personal|Professional|Preferences|Employee Documents|Dependents|Emergency Contacts)\b/g) || []);
     actual(`Menu: ${menu.replace(/\n+/g, ' · ')}; languages: ${langs.replace(/\n+/g, ' · ')}; profile Subordinates line: ${(profile.match(/Subordinates\s*:?[^\n]*/i) || ['none'])[0]}; tabs ${[...new Set(tabs)].join(', ')} (OI-489).`);
@@ -276,7 +277,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     // 3. Max ORG_MAX + 8 → save
     await max.fill(String(ORG_MAX + 8));
     const sent = []; page.on('request', (r) => { if (['POST', 'PUT'].includes(r.method()) && /\/v4\//.test(r.url())) sent.push(r.url()); });
-    await page.getByRole('button', { name: saveBtn, exact: true }).last().click(); await page.waitForTimeout(2000);
+    await page.getByRole('button', { name: saveBtn, exact: true }).last().click(); await pause(page, 2000);
     const tip = await page.locator('main input:invalid').first().evaluate((e) => e.validationMessage).catch(() => '');
     const sentBad = sent.length;
     // 4. Contract 30, Max 40, Preferred Holiday Monday → save
@@ -287,7 +288,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     await signIn(page, 'qaAdmin');
     await openList(page); await search(page, me);
     await page.locator('main').getByText(me, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click();
-    await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {}); await page.waitForTimeout(4000);
+    await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {}); await pause(page, 4000);
     await openTab(page, 'Shift Preferences');
     const adminText = await page.locator('main input').evaluateAll((els) => els.map((e) => e.value).join(' | '));
     const adminDays = await mainText(page);

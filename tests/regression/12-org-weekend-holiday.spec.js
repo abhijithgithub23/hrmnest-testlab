@@ -21,6 +21,7 @@ const { envKey, orgName } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const NON_DEDUCTIBLE = process.env[`${envKey.toUpperCase()}_NON_DEDUCTIBLE_LEAVE`] || '';
@@ -67,9 +68,9 @@ async function closedRow(page, date, name) {
 /** Unapproved rows of `name` on `date` (Leave Status › Admin View). */
 async function unapprovedOn(page, date, name) {
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(name); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(date)));
 }
 /** Adds a weekend policy (Type, Day) on QA Branch Kochi; returns its name ('' when not saved). */
@@ -89,7 +90,7 @@ async function addWeekendPolicy(page, prefix, type, day = 'Saturday') {
 /** Adds a weekend policy chip to the employee's "Weekend Holidays" (as SAN-WK-005); returns the toast. */
 async function assignWeekend(page, employee, policy) {
   const list = new EmployeeListPage(page); await list.open(); await list.searchFor(employee);
-  await page.getByText(employee).first().click(); await page.waitForTimeout(3000);
+  await page.getByText(employee).first().click(); await pause(page, 3000);
   await new WeekendHolidaysField(page).tick(policy);
   const msg = await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
   logCleanup(`Weekend policy "${policy}" assigned to ${employee} (QA Auto) — remove it when no longer needed.`);
@@ -102,8 +103,8 @@ async function openHoliday(page, who = 'qaAdmin') {
   await signIn(page, who);
   const hol = new HolidayPolicyPage(page);
   await hol.open();
-  await hol.addButton.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(hol.addButton, 120_000);
+  await pause(page, 1500);
 }
 
 /** A date `days` ahead, as a Date with time 00:00. Each test uses its own offset so dates never clash between tests. */
@@ -118,7 +119,7 @@ async function addHoliday(page, name, date, branch = QA_BRANCH) {
   await pickDate(page, hol.dateButton(d), date);
   if (branch) await choose(d, /Branch/i, branch).catch(() => {});
   const msg = await clickAndRead(d, /^(Add|Save)$/i);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   if (await d.isVisible().catch(() => false)) await hol.cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
   if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Holiday "${name}" on ${date.toDateString()} (${branch || 'no branch'}, QA Auto)` });
   return msg;
@@ -132,7 +133,7 @@ async function holidayRows(page, text) {
 /** Another QA branch than QA Branch Kochi (from the Branch list), or ''. */
 async function otherQaBranch(page) {
   await openMenu(page, 'Organization', 'Branch', '/app/organization/branches');
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const rows = await page.locator('tbody tr td:first-child').allInnerTexts();
   return (rows.map((x) => x.trim()).find((x) => /^QA/i.test(x) && x !== QA_BRANCH)) || '';
 }
@@ -169,7 +170,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     const apply = new ApplyLeavePage(page); await apply.open();
     await apply.chooseType(NON_DEDUCTIBLE);
     await apply.chooseDates(fri, mon);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const count = await apply.numberOfLeaves.inputValue().catch(() => '');
     await page.getByRole('button', { name: /^Reset$/i }).click().catch(() => {});
     actual(`${NON_DEDUCTIBLE} ${fri.toDateString()} – ${mon.toDateString()}: Number of Leaves "${count}". Not submitted (Reset).`);
@@ -250,7 +251,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     await hol.deleteControl(row).click();
     await hol.confirmButton(/^(Yes|Delete|Confirm)$/i).click().catch(() => {});
     const del = await toastTexts(page, mark, 20_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const inList = (await holidayRows(page, name)).length;
     await openMenu(page, null, 'Dashboard', '/app/dashboard');
     const onDash = await page.getByText(name).count();
@@ -316,7 +317,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     const newDate = ahead(141);
     await pickDate(page, hol.editDateButton(d), newDate);
     const edit = await clickAndRead(d, /^(Update|Save)$/i);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const rows = await holidayRows(page, name);
     actual(`Name in edit form "${shownName}". Date → ${newDate.toDateString()}: "${edit}". Rows named "${name}" after reload: ${rows.join(' || ') || 'none'}.`);
     if (shownName !== name || !rows.length) failureType('Known defect', 'D-64 still present (name stores the date)');
@@ -329,9 +330,9 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
     const calls = [];
     page.on('response', (r) => { if (r.request().method() === 'GET' && /holiday/i.test(r.url())) calls.push(`${r.status()} ${new URL(r.url()).pathname}`); });
     await signIn(page, 'admin');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     await new HolidayPolicyPage(page).open();
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const errors = calls.filter((c) => /^5\d\d/.test(c));
     actual(`Holiday calls: ${calls.join(' || ') || 'none seen'}.`);
     if (errors.length) failureType('Known defect', 'MON-0070 still present (holiday_policy 500)');

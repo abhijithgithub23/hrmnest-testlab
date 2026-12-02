@@ -19,6 +19,7 @@
 const { expect } = require('@playwright/test');
 const { pickDate, MONTHS } = require('../utils/datePicker');
 const { startToastLog, toastsSince } = require('../utils/toasts');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 class ShiftListPage {
   constructor(page) {
@@ -30,7 +31,7 @@ class ShiftListPage {
   async open() {
     await this.page.goto('/app/organization/shiftpolicy', { waitUntil: 'domcontentloaded' });
     await expect(this.createButton).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(2500);
+    await pause(this.page, 2500);
   }
 
   /** Every row of the list (all pages), as text. */
@@ -120,7 +121,7 @@ class ShiftListPage {
     const toasts = await toastsSince(this.page, mark, 12_000);
     let body = '';
     if (res) { try { body = JSON.stringify(await res.json()).slice(0, 200); } catch { body = ''; } }
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
     return { toasts: toasts.join(' / '), status: res ? res.status() : 0, body, drawerOpen: await this.drawer.isVisible().catch(() => false) };
   }
 
@@ -141,7 +142,7 @@ class AllocationPage {
   async openList() {
     await this.page.goto('/app/shifts/allocation', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByRole('button', { name: 'Allocate', exact: true })).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(2500);
+    await pause(this.page, 2500);
   }
 
   /** List rows containing all texts (first page only, newest first). */
@@ -154,7 +155,7 @@ class AllocationPage {
   async openManual() {
     await this.page.goto('/app/shifts/allocation/manual', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText('Manual Allocation').first()).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
   }
 
   /** Shift + one date + Filter. */
@@ -165,7 +166,7 @@ class AllocationPage {
     await pickDate(this.page, pickers().nth(0), date);
     await pickDate(this.page, pickers().nth(1), date);
     await this.page.getByRole('button', { name: 'Filter', exact: true }).click();
-    await this.page.waitForTimeout(4000);
+    await pause(this.page, 4000);
   }
 
   /** Opens Add Staff on the first demand row and returns the employee names offered. Leaves the list open. */
@@ -174,9 +175,9 @@ class AllocationPage {
     const panel = this.page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     await expect(panel).toBeVisible({ timeout: 120_000 });
     await panel.getByText(/Assign Staff/i).first().locator('xpath=following-sibling::div').click();
-    await this.page.waitForTimeout(1200);
+    await pause(this.page, 1200);
     await panel.getByRole('combobox').last().click();
-    await this.page.waitForTimeout(1200);
+    await pause(this.page, 1200);
     return this.page.locator('[cmdk-item]').allInnerTexts();
   }
 
@@ -185,11 +186,11 @@ class AllocationPage {
     const offered = await this.offeredEmployees();
     const panel = this.page.locator('[role="dialog"]').filter({ hasText: 'Add/Remove Staff' }).last();
     const item = this.page.locator('[cmdk-item]').filter({ hasText: employeeName }).first();
-    if (!(await item.isVisible().catch(() => false))) { await panel.getByRole('combobox').last().click(); await this.page.waitForTimeout(1200); }
+    if (!(await item.isVisible().catch(() => false))) { await panel.getByRole('combobox').last().click(); await pause(this.page, 1200); }
     await item.click();
     await this.page.waitForTimeout(600);
     await panel.getByRole('button', { name: 'Done' }).click();
-    await this.page.waitForTimeout(1000);
+    await pause(this.page, 1000);
     const mark = await startToastLog(this.page);
     const response = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /\/v4\//.test(r.url()) && /alloc|shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
     await this.page.getByRole('button', { name: 'Allocate', exact: true }).click();
@@ -248,7 +249,7 @@ class ShiftCalendarPage {
   async open() {
     await this.page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText('Shift Calendar').first()).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(4000);
+    await pause(this.page, 4000);
   }
 
   /** Admin week grid: moves forward until the range shows `date`, returns the employee's 7 cells (Sunday first). */

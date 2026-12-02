@@ -12,6 +12,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { accounts, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -35,7 +36,7 @@ async function signInWith(page, { user, password }) {
   await login.open();
   await login.login(user, password);
   await page.waitForURL(/dashboard|completeprofile/, { timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 async function loginShown(page, timeout = 30_000) {
@@ -44,7 +45,7 @@ async function loginShown(page, timeout = 30_000) {
 
 /** True when a typed address does not show its page (redirected, Not Found or denied). */
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
   return !page.url().toLowerCase().includes(route.toLowerCase()) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -56,7 +57,7 @@ async function openProfileMenu(page, who = 'admin') {
 
 async function openDesignations(page) {
   await openMenu(page, 'Organization', 'Designation', '/app/organization/designation');
-  await page.getByRole('button', { name: /Add Designation/i }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: /Add Designation/i }).first(), 120_000);
 }
 
 /** + Add Designation with a name; returns the toast text. */
@@ -89,15 +90,15 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 3. Show 10 → 25
     await page.getByRole('combobox').filter({ hasText: /^10$/ }).first().click().catch(() => page.getByText(/Show\s*10/i).first().click());
     await page.locator('[role=option], [cmdk-item], option').filter({ hasText: /^25$/ }).first().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const rows25 = (await tableRows(page)).length;
     // 4. Another page and back
-    await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000);
+    await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await pause(page, 3000);
     await openDesignations(page);
     const rowsBack = (await tableRows(page)).length;
     // 5. Next page
     await page.getByRole('button', { name: /next|›|»/i }).last().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const p2 = await pager(page);
     actual(`Add button ${addBtn}; columns ${headers.join(' | ')}; row icons ${icons}; pager "${p1}" → page 25 rows ${rows25}; after navigation ${rowsBack} rows; next page "${p2}".`);
     expect(addBtn).toBe(true);
@@ -137,7 +138,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await form.open();
     const mark = await startToasts(page);
     await form.addButton.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const required = await page.getByText('This field is required', { exact: true }).count();
     const msg = await toastTexts(page, mark, 4000);
     // 2. Phone field before a country is chosen
@@ -158,7 +159,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await signIn(page, 'qaAdmin');
     await openDesignations(page);
     const search = page.getByPlaceholder(/Search by Name/i).first();
-    if (await search.isVisible().catch(() => false)) { await search.fill(name); await search.press('Enter'); await page.waitForTimeout(2500); }
+    if (await search.isVisible().catch(() => false)) { await search.fill(name); await search.press('Enter'); await pause(page, 2500); }
     const row = () => page.locator('tbody tr').filter({ hasText: name }).first();
     const del = () => row().locator('[aria-label*="delete" i], svg.lucide-trash, svg.lucide-trash-2, button:has(svg.lucide-trash-2)').first();
     // 1–2. Delete icon, read the dialog
@@ -167,12 +168,12 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const text = (await d.innerText()).replace(/\s+/g, ' ');
     // 3. Cancel
     await d.getByRole('button', { name: /^(Cancel|No)$/i }).click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const kept = await row().count();
     // 4. Delete and confirm
     await del().click();
     const msg = await clickAndRead(page.locator('[role=dialog], [role=alertdialog]').last(), /^(Delete|Yes|Confirm)$/i, 30_000);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const gone = !(await row().count());
     actual(`Dialog "${text.slice(0, 140)}"; names the record ${text.includes(name)}; after Cancel row kept ${kept > 0}; confirm "${msg || 'none'}", row removed ${gone}.`);
     expect(text).toContain(name);
@@ -199,14 +200,14 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await page.keyboard.press('Escape').catch(() => {});
     // 3. Apply Filters
     await page.getByRole('button', { name: /Apply Filters?/i }).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const filtered = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     // 4. Clear the filter
     await page.getByRole('button', { name: /Clear|Reset/i }).first().click().catch(async () => {
       await page.locator('main svg.lucide-filter, main svg.lucide-funnel, [aria-label*="filter" i]').first().click();
       await page.getByRole('button', { name: /Clear|Reset/i }).first().click();
     });
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const restored = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     actual(`Filter fields: ${labels.join(', ')}; all ${all.length} rows; branch "${branch}" → ${filtered.length} rows; cleared → ${restored.length}.`);
     expect(labels.filter((l) => !/Branch/i.test(l))).toEqual([]);
@@ -227,7 +228,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
       await page.getByRole('button', { name: /Customize Table/i }).first().click();
       const opened = await dialog(page).isVisible().catch(() => false);
       await dialog(page).getByRole('button', { name: /^Cancel$/i }).click().catch(() => page.keyboard.press('Escape'));
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
       custom.push({ i, opened, same: JSON.stringify(before) === JSON.stringify(await tableHeaders(page)) });
     }
     // 2. Asset Report › Download Report
@@ -238,7 +239,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const approved = page.locator('tbody tr').filter({ hasText: /Approved/i }).first();
     let exportFile = null;
     if (await approved.count()) {
-      await approved.click(); await page.waitForTimeout(3000);
+      await approved.click(); await pause(page, 3000);
       [exportFile] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }).catch(() => null), page.getByRole('button', { name: /^Export$/i }).first().click().catch(() => {})]);
     }
     actual(`${custom.map((c) => `${c.i}: Customize opened ${c.opened}, columns unchanged ${c.same}`).join('; ')}; Asset Report download ${dl ? dl.suggestedFilename() : 'NONE'}; timesheet export ${exportFile ? exportFile.suggestedFilename() : 'none (no approved timesheet or no file)'}.`);
@@ -258,15 +259,15 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await openMenu(page, null, 'Dashboard', '/app/dashboard');
     const kept = await toUser().isVisible({ timeout: 15_000 }).catch(() => false);
     // 2. Leave Status › Admin view; reload
-    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const keptReload = await toUser().isVisible().catch(() => false);
     // 3. The Run-as employee: Leave Balance and Leave Calendar
     await signIn(page, 'employee');
     const empSwitch = [];
     for (const u of ['/app/leave/leavebalance', '/app/leave/leaveCalendar', '/app/dashboard']) {
-      await page.goto(u, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(u, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       empSwitch.push(await page.getByRole('button', { name: /Switch to Admin View/i }).count());
     }
     // 4. Project Lead: Timesheets
@@ -274,7 +275,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const leadUser = process.env.E2E_PROJECT_LEAD_USER; const leadPw = process.env.E2E_PROJECT_LEAD_PASSWORD;
     if (leadUser && leadPw) {
       await signInWith(page, { user: leadUser, password: leadPw });
-      await page.goto('/app/timesheets/timesheets', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto('/app/timesheets/timesheets', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       lead = await page.getByRole('button', { name: /Switch to Lead View/i }).count();
     } else test.info().annotations.push({ type: 'Note', description: 'Step 4 not run: no Project Lead login (E2E_PROJECT_LEAD_USER / _PASSWORD).' });
     actual(`Admin View kept across navigation ${kept}; kept after reload ${keptReload} (OI-024); employee Switch to Admin View counts ${empSwitch.join('/')}; Switch to Lead View for Project Lead: ${lead === null ? 'not run' : lead > 0}.`);
@@ -290,7 +291,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. An empty list (filter with no match on Asset Vendors)
     await openMenu(page, 'Asset Management', 'Vendors', '/app/assetmanagement/vendors');
     const search = page.getByPlaceholder(/Search by Name/i).first();
-    if (await search.isVisible().catch(() => false)) { await search.fill(`zz qa auto none ${stamp()}`); await search.press('Enter'); await page.waitForTimeout(3000); }
+    if (await search.isVisible().catch(() => false)) { await search.fill(`zz qa auto none ${stamp()}`); await search.press('Enter'); await pause(page, 3000); }
     seen.list = await page.getByText('No data found!').count();
     // 2. Organization › Shifts
     await openMenu(page, 'Organization', 'Shifts', '/app/organization/shiftpolicy');
@@ -320,7 +321,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const list = new EmployeeListPage(page);
     await list.open(); await list.searchFor('QA Auto');
     await page.locator('main').getByText(/^QA Auto\s/).first().click().catch(() => {});
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const recordUrl = page.url();
     await page.goto(recordUrl, { waitUntil: 'domcontentloaded' });
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(10_000);
@@ -337,15 +338,15 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const shiftDialogOpen = await shiftDlg.isVisible().catch(() => false);
     await page.keyboard.press('Escape');
     // 4. Leave Builder dialog: click outside
-    await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/organization/leavepolicy', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     await page.getByRole('button', { name: /Leave Builder|Add Leave|Basic|Advanced/i }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const lbOpen = await dialog(page).isVisible().catch(() => false);
     await page.mouse.click(5, 400); await page.waitForTimeout(800);
     const lbAfter = await dialog(page).isVisible().catch(() => false);
     // 5. Leave Status date cells (your organisation's data)
     await signIn(page, 'admin');
-    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const raw = ((await tableRows(page)).join(' ').match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{2} \d{4}\b/g) || []);
     // 6. Tab through a list's row icons
     await page.locator('tbody tr').first().click({ position: { x: 5, y: 5 } }).catch(() => {});
@@ -370,11 +371,11 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
       await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
       await new DashboardPage(page).waitUntilLoaded();
       // 1. Type the address  2. Read the page
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const oops = await page.getByText(/Oops, it looks like the page you.re looking for doesn.t exist\./i).count();
       // 3. Go back
       await page.getByRole('button', { name: /Go back/i }).or(page.getByText('Go back', { exact: true })).first().click().catch(() => {});
-      await page.waitForTimeout(4000);
+      await pause(page, 4000);
       results.push({ route, oops: oops > 0, back: new URL(page.url()).pathname });
     }
     actual(results.map((r) => `${r.route}: Not Found ${r.oops}, Go back → ${r.back}`).join('; '));
@@ -402,7 +403,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await signIn(page, 'qaAdmin');
     // 1. Sidebar › Complete Profile
     await openMenu(page, null, 'Complete Profile', '/app/completeprofile/editemployee');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     // 2. Address, title, breadcrumb, tabs
     const path = new URL(page.url()).pathname;
     const text = await bodyText(page);
@@ -424,7 +425,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await openMenu(page, null, 'Complete Profile', '/app/completeprofile/editemployee');
     // 1. Personal tab: marital status → a test value
     await page.getByRole('tab', { name: /Personal/i }).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const box = page.getByText(/Marital Status/i).first().locator('xpath=following::*[@role="combobox" or self::button][1]');
     const original = (await box.innerText().catch(() => '')).trim();
     await box.click();
@@ -439,9 +440,9 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
       // 3. Active Employee › own record (same id as the Complete Profile address)
       const id = new URL(page.url()).pathname.split('/').pop();
       const ownUrl = `/app/employeeprofile/activeemployee/editemployee/${id}`;
-      await page.goto(ownUrl, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(ownUrl, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       await page.getByRole('tab', { name: /Personal/i }).click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       const shown = (await page.getByText(/Marital Status/i).first().locator('xpath=following::*[@role="combobox" or self::button][1]').innerText().catch(() => '')).trim();
       actual(`Marital Status "${original}" → "${value}": "${msg || 'none'}"; Active Employee record shows "${shown}" (list ${ownUrl}).`);
       expect(msg).toMatch(/Success/i);
@@ -467,7 +468,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. Complete Profile › Separation
     await openMenu(page, null, 'Complete Profile', '/app/completeprofile/editemployee');
     await page.getByRole('tab', { name: /Separation/i }).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const text = await bodyText(page);
     const starred = /Reason\s*\*|Termination Date\s*\*/.test(text);
     // 2. Reason "QA Auto", a date; save
@@ -477,7 +478,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const msg = await clickAndRead(page.locator('main'), /^(Add|Save|Update|Submit)$/i);
     test.info().annotations.push({ type: 'Created data', description: 'Owner of the throw-away QA Auto organisation separated (own record)' });
     // 3. Ex-Employee and log in again
-    await page.goto('/app/employeeprofile/exemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/employeeprofile/exemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const listed = await page.getByText('QA Auto', { exact: false }).count();
     await signInWith(page, owner);
     const loginResult = /dashboard|completeprofile/.test(page.url()) ? new URL(page.url()).pathname : 'refused';
@@ -494,13 +495,13 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     // 1. Avatar › View Profile
     await openProfileMenu(page, 'admin');
     await page.getByText('View Profile', { exact: true }).first().click();
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     // 2. Address and tabs (OI-027)
     const path = new URL(page.url()).pathname;
     const tabs = (await page.getByRole('tab').allInnerTexts()).map((s) => s.trim()).filter(Boolean);
     // 3. Preferences
     await page.getByRole('tab', { name: /Preferences/i }).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const text = await bodyText(page);
     actual(`Address ${path}; tabs ${tabs.join(', ')} (OI-027); Contract hours ${/Contract hours/i.test(text)}; Maximum contract hours ${/Maximum contract hours/i.test(text)}.`);
     expect(tabs).toContain('Preferences');
@@ -512,13 +513,13 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     expected('Inline "Value must be at most <n>" for each (SYS-VR-007); record whether <n> equals General Info contract hours (CFG-011, Unverified).');
     await signIn(page, 'admin');
     // General Info contract hours (for the record)
-    await page.goto('/app/organization/generalinfo', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/organization/generalinfo', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const gi = ((await bodyText(page)).match(/Contract hours\D{0,20}(\d+)/i) || [])[1] || 'not read';
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
     await openProfileMenu(page, 'admin');
     await page.getByText('View Profile', { exact: true }).first().click();
     await page.getByRole('tab', { name: /Preferences/i }).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     // 1. Values above the maximum (not saved)
     const msgs = [];
     for (const label of [/^Contract hours/i, /Maximum contract hours/i]) {
@@ -554,7 +555,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const id = process.env.E2E_OTHER_ORG_RECORD_ID || process.env.E2E_REVATHY_RECORD_ID;   // old key name still read (renamed 2-Dec-2026)
     let typed = 'not run (E2E_OTHER_ORG_RECORD_ID not set)';
     if (id) {
-      await page.goto(`/app/employeeprofile/activeemployee/editemployee/${id}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(8000);
+      await page.goto(`/app/employeeprofile/activeemployee/editemployee/${id}`, { waitUntil: 'domcontentloaded' }); await pause(page, 8000);
       typed = (await page.getByText(nameRe).count()) ? 'SHOWN' : 'not shown';
     }
     actual(`"${name}" in Active Employee ${inList}; in Dashboard directory ${inDir}; typed ${orgName()} record: ${typed}.`);

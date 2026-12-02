@@ -18,6 +18,7 @@ const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../ut
 const { logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
@@ -45,7 +46,7 @@ async function setShiftEnabled(page, name, on) {
   if (was !== on) {
     await sw.click();
     await page.getByRole('button', { name: /^(Yes|Confirm|Disable|Enable)$/i }).last().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     test.info().annotations.push({ type: 'Changed setting', description: `Shift "${name}" ${on ? 'enabled' : 'disabled'}` });
   }
   return was;
@@ -70,7 +71,7 @@ async function calendarCell(page, date, employee = F.name) {
 /** Shift names offered in the Manual Allocation "Shift" list. */
 async function offeredShifts(page) {
   const alloc = new AllocationPage(page); await alloc.openManual();
-  await page.getByRole('combobox').first().click(); await page.waitForTimeout(1200);
+  await page.getByRole('combobox').first().click(); await pause(page, 1200);
   const items = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).map((x) => x.trim());
   await page.keyboard.press('Escape');
   return items;
@@ -96,7 +97,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     await openMenu(page, 'Shifts', 'Shift Calendar');
     const userView = await page.getByRole('button', { name: /Today/ }).count();
     await page.goto('/app/shifts/allocation', { waitUntil: 'domcontentloaded' });   // 3. Allocation URL
-    await page.waitForTimeout(8000);
+    await pause(page, 8000);
     const allocShown = await page.getByRole('button', { name: 'Allocate', exact: true }).isVisible().catch(() => false);
     actual(`Admin: ${adm.join(', ')}; routes ${routes.join('; ')}; Employee: ${emp.join(', ')}; employee calendar Today button ${userView}; Allocation page shown to Employee ${allocShown}.`);
     expect(routes.join(' ')).toMatch(/Allocation → \/app\/shifts\/allocation.*Shift Calendar → \/app\/shifts\/calendar.*Shift History → \/app\/shifts\/history/);
@@ -112,7 +113,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     await openMenu(page, 'Organization', 'Roles and Permissions', '/app/organization/roles');   // 1. a role's drawer
     await page.locator('tbody tr').first().click().catch(() => {});
     await page.getByRole('button', { name: /permission|edit/i }).first().click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const text = (await dialog(page).innerText().catch(() => page.locator('main').innerText())).replace(/\s+/g, ' ');
     const groups = text.match(/Shift[\w ]{0,20}/g) || [];                  // 2. Shift groups
     actual(`Shift groups: ${[...new Set(groups)].join(', ') || 'none'}.`);
@@ -154,7 +155,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
       seen.allocate = (await offeredShifts(page)).some((x) => x.includes(QA_SHIFT));   // 2. Allocate list
       const cal = new ShiftCalendarPage(page); await cal.open();          // 5. calendar filter By Shift
       await page.locator('button:has(svg[class*="filter" i]), button[aria-label*="filter" i]').first().click().catch(() => {});
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
       seen.filter = (await page.locator('main').innerText()).includes(QA_SHIFT);
       seen.cell = await calendarCell(page, day);                          // 6. existing allocation still shown
       const list = new ShiftListPage(page); await list.open();
@@ -232,7 +233,7 @@ test.describe('E2E › Shifts › Module access and shift-definition rules (C6.1
     const before = await calendarCell(page, day);
     const list = new ShiftListPage(page); await list.open();              // 1. edit time 09:00 → 10:00
     await page.locator('tbody tr').filter({ hasText: SH }).first().click();
-    const d = dialog(page); await page.waitForTimeout(1500);
+    const d = dialog(page); await pause(page, 1500);
     await d.getByRole('button', { name: /Edit/i }).first().click().catch(() => {});
     const drawer = new ShiftListPage(page); drawer.drawer = d;
     await drawer.pickTime(0, '10:00');

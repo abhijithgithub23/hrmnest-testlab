@@ -180,6 +180,31 @@ The user's decision: **test cases must be shared, the same for every tester**, a
    HRMNest logins in a job. Switching to the Test Lab sign-in (`access.mode = login`, "kept for later") is the
    user's decision; until then share the address only inside the team's network.
 
+## Run speed, Phases 0 + 1 (2-Dec-2026)
+
+The user asked for much shorter runs (all testing types). Plan approved with six decisions (yes to all): fast by
+default, background for big runs, one Admin login may be shared by several browsers (after the user's own check),
+traces off by default, per-browser QA data, API shortcuts for preconditions case by case. Order: Phase 0 (measure) +
+Phase 1 (stop waiting for nothing) now; Phase 2 (parallel by what a test touches, data per browser), 3 and 4 later.
+Done in this session (a second session did the language standard at the same time), uncommitted:
+- **Phase 0, measuring:** `reporters/summary-reporter.js` splits each test's time (signing in, page loads, fixed
+  sleeps, networkidle, hidden timeouts, waiting for the app, set-up hooks …) into `summary.json` / `summary.md`, with
+  the run's settings (speed, browsers, speed-ups, traces). Runs › **⏱ Where the time went** (`/api/run-timing`) shows it
+  per module and slowest case, and compares two runs: time per kind, the same cases' time, and every case whose result
+  differs. Speed-ups **off** (Runs, Test Lab Admin) runs the old way, for the baseline.
+- **Phase 1:** `utils/settle.js`: `pause(page, ms)` replaced 1,623 fixed sleeps (1–10 s, not in loops: returns when the
+  app has had no request open for 0.8 s, never later than before), `appReady()` the networkidle waits (openMenu was
+  networkidle 60 s + 1.5 s), `waitOrGiveUp()` 62 swallowed 30–120 s waits (gives up once the sidebar shows and nothing
+  loads for 5 s). `signIn()` puts a saved session back on a blank page at the app address (one app load, not two) and
+  is one "Sign in as …" step. `utils/envHealth.js` + `utils/fixtures.js`: preflight, and after 3 environment failures
+  in a row the rest are "Not run – environment down" (one test looks again every 2 min). QA masters checked once per
+  run. Speed: `server/runSpeed.js` (Automatic: Smoke watch, Regression / E2E or > 50 cases background, others fast).
+  Traces only for "Try to reproduce". Checks: `npm run validate` (121), incl. `scripts/speed-check/` (a stand-in app,
+  never HRMNest). **Not measured on HRMNest yet:** the user runs the baseline (Speed-ups off) and the same cases with
+  speed-ups, then compares them in ⏱; any case whose result changed must be looked at before Phase 2.
+- Not done in Phase 1 (needs test rewrites, Phase 2): a second signed-in tab per role instead of signing in again when a
+  test switches user (now one app load per switch instead of two).
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

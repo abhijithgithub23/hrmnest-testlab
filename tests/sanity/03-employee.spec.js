@@ -10,6 +10,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { createInbox } = require('../../utils/tempMail');
 const { inActiveList } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const MASTERS = { jobType: 'QA Full Time', branch: 'QA Branch Kochi', designation: 'QA Engineer', department: 'QA Department' };
 const PREFERRED_MASTERS = { ...MASTERS };   // the QA names the tests were written for
@@ -79,7 +80,7 @@ async function openEmployee(page, name) {
   await list.open();
   await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 test.describe('Sanity › Employee', () => {
@@ -133,7 +134,7 @@ test.describe('Sanity › Employee', () => {
     const form = new AddEmployeePage(page);
     await form.open();
     await form.save();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const required = await page.getByText('This field is required').count();
     actual(`"This field is required" ×${required}; red fields ${await redFields(page.locator('main'))}; still on ${new URL(page.url()).pathname}.`);
     await expect(page).toHaveURL(/addemployee/);
@@ -152,7 +153,7 @@ test.describe('Sanity › Employee', () => {
     const dup = await toastTexts(page, mark, 60_000, /exists|error|Added/i);
     await form.workEmail.fill('qa.auto.invalid');
     await form.save();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const badShown = await page.getByText(/Invalid email/i).count();
     actual(`Duplicate: "${dup || 'none'}". Bad format: message shown ${badShown ? 'yes' : 'no'}; still on the form.`);
     expect(dup).toMatch(/already exists/i);
@@ -217,7 +218,7 @@ test.describe('Sanity › Employee', () => {
     const seen = [];
     for (const tab of ['Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation']) {
       await page.getByText(tab, { exact: true }).first().click();
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       seen.push(`${tab}: ${(await page.locator('main label').count())} fields`);
     }
     actual(seen.join('; '));

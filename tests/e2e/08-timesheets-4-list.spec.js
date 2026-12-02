@@ -23,6 +23,7 @@ const { logCleanup } = require('../../utils/timeTravel');
 const {
   TimesheetProjectsPage, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const ADMIN_MEMBER = process.env.E2E_TS_ADMIN_MEMBER_NAME || '';
@@ -39,7 +40,7 @@ const statusOf = (row) => STATUSES.find((s) => row.includes(s)) || '';
 async function open(page, who) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', 'Timesheets', TIMESHEETS);
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Admin: sets the Run-as employee's role on Project A (Members tab › edit icon). Returns the toast. */
@@ -50,7 +51,7 @@ async function setRunAsRole(page, role) {
   const detail = new ProjectDetailPage(page);
   await projects.filter(PROJECT_A);
   await projects.nameLink(projects.rowMatching(PROJECT_A), PROJECT_A).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   await detail.tab('Members');
   const row = detail.memberRow(NAME());
   if (!(await row.count())) return 'not a member';
@@ -74,7 +75,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const projectsLink = await nav.getByRole('link', { name: /^\s*Projects\s*$/i }).count();
     // 3. Timesheets › Timesheets, ⓘ
     await openMenu(page, 'Timesheets', 'Timesheets', TIMESHEETS);
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const list = new TimesheetListPage(page);
     await list.infoIcon.hover().catch(() => {});
     const help = await list.helpText.count();
@@ -82,7 +83,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const admin = await list.switchToAdminView.count();
     const lead = await list.switchToLeadView.count();
     // 4. Projects by URL
-    await page.goto(PROJECTS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto(PROJECTS, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const projRows = (await tableRows(page)).filter((r) => /\bP\d{4}\b/.test(r)).length;
     const addProject = await new TimesheetProjectsPage(page).addProjectButtons.count();
     actual(`Projects in menu ${projectsLink}; help ${help}; + Timesheet ${add}; Admin View ${admin}; Lead View ${lead}; Projects URL → ${page.url()}, project rows ${projRows}, + Project ${addProject} (recorded).`);
@@ -106,7 +107,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const adminTabs = await list.pendingApprovalTabs.count();
     // 3. Switch back
     await list.switchBackButton.click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const back = (await tableHeaders(page)).join(' | ');
     const addBack = await list.addTimesheetButtons.count();
     actual(`User View: + Timesheet ${add}, columns ${user}; Admin View Pending Approval tab ${adminTabs}; after switching back: columns ${back}, + Timesheet ${addBack}.`);
@@ -146,12 +147,12 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const approvedActions = await list.rowActions(approved).count();
     // 2. Click the row body
     const before = page.url();
-    await list.rowBody(pending).click(); await page.waitForTimeout(2000);
+    await list.rowBody(pending).click(); await pause(page, 2000);
     const bodyNavigates = page.url() !== before;
-    if (bodyNavigates) { await page.goBack(); await page.waitForTimeout(3000); }
+    if (bodyNavigates) { await page.goBack(); await pause(page, 3000); }
     // 3. Pencil
     await list.rowActions(list.row('Pending Submission')).first().click();
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const url = page.url();
     const values = await grid.inputs.evaluateAll((els) => els.map((e) => e.value).filter((v) => /\d{1,2}:\d{2}/.test(v)));
     const comment = await grid.userCommentsInput.inputValue().catch(() => '');
@@ -222,7 +223,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       await open(page, 'employee');
       const list = new TimesheetListPage(page);
       await list.switchToLeadView.click();
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       // 2. Timesheets, then Pending Approval
       const main = await text(list.main);
       await list.timesheetsTab.click().catch(() => {});
@@ -234,11 +235,11 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       const far = addDays(new Date(), 400);
       await pickDate(page, list.dateFilters.nth(0), far).catch(() => {});
       await pickDate(page, list.dateFilters.nth(1), addDays(far, 6)).catch(() => {});
-      await page.waitForTimeout(2500);
+      await pause(page, 2500);
       const empty = await list.noDataFound.count();
       // 4. Clear the filters
       await list.clearFiltersButton.click().catch(() => page.reload());
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
       const back = (await tableRows(page)).length;
       actual(`Tabs: Timesheets ${/Timesheets/.test(main)}, Pending Approval ${/Pending Approval/.test(main)}; date filters ${filters}, other filters ${otherFilters}; Timesheets rows ${all}; empty week shows "No data found!": ${empty > 0}; rows after clearing ${back}.`);
       expect(main).toMatch(/Pending Approval/);
@@ -274,7 +275,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       const ownStatus = statusOf(await text(list.row(/OWN/)));
       // 2–3. The Run-as employee › Lead View › Pending Approval
       await open(page, 'employee');
-      await list.switchToLeadView.click(); await page.waitForTimeout(3000);
+      await list.switchToLeadView.click(); await pause(page, 3000);
       await list.openPendingApproval();
       const leadRows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
       const listed = leadRows.some((r) => r.includes(ADMIN_MEMBER));
@@ -282,7 +283,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       let leadMsg = '';
       if (listed) {
         await list.eyeIcon(list.row(ADMIN_MEMBER)).click();
-        await page.waitForTimeout(3000);
+        await pause(page, 3000);
         await fill(grid.main, /Project Lead Comments/i, 'QA Auto lead ok').catch(() => {});
         await grid.saveButtons.first().click().catch(() => {});
         const m = await startToasts(page);

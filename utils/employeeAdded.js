@@ -11,6 +11,7 @@
 // ------------------------------------------------------------------
 const { expect } = require('@playwright/test');
 const { failureType } = require('./testCase');
+const { waitOrGiveUp } = require('./settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const SUCCESS = /Employee Added Successfully/i;
 
@@ -22,7 +23,7 @@ async function inActiveList(page, who, timeoutMs = 90_000) {
     const until = Date.now() + timeoutMs;
     while (Date.now() < until) {
       await tab.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }).catch(() => {});
-      await tab.getByText('Active Employees').first().waitFor({ timeout: 60_000 }).catch(() => {});
+      await waitOrGiveUp(tab.getByText('Active Employees').first(), 60_000);
       await new EmployeeListPage(tab).searchFor(who).catch(() => {});
       await tab.waitForTimeout(2500);
       if (await tab.locator('main').getByText(who, { exact: false }).first().isVisible().catch(() => false)) return true;

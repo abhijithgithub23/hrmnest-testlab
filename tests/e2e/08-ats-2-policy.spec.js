@@ -13,6 +13,7 @@ const {
   needsYes, fill, choose, clickAndRead,
 } = require('../../utils/sanity');
 const { AtsPolicyPage, JobsPage, AddJobForm } = require('../../pages/AtsPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const POLICY = '/app/ATS/atspolicy';
 const JOBS = '/app/ATS/jobs';
@@ -22,7 +23,7 @@ const text = async (loc) => ((await loc.innerText().catch(() => '')) || '').repl
 async function open(page, item = 'ATS Policy', url = POLICY, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'ATS', item, url);
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 test.describe('E2E › ATS › ATS Policy', () => {
@@ -79,7 +80,7 @@ test.describe('E2E › ATS › ATS Policy', () => {
     const resultReadOnly = await policy.modalResult.evaluate((e) => e.disabled || e.readOnly).catch(() => null);
     // 4. Cancel
     await policy.modalCancel.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = await tableRows(page);
     actual(`Modal: ${t.slice(0, 250)}; Job Type options ${typeOptions.join(', ') || 'free text / none'} (OI-531); Result "${r1}" → "${r2}" → "${r3}" (read-only ${resultReadOnly}); rows ${before.length} → ${after.length}.`);
     for (const l of [/Job Type\s*\*/i, /Prefix/i, /Format\s*\*/i, /Suffix/i, /Result/i, /Cancel/i, /Add/i]) expect(t).toMatch(l);
@@ -104,7 +105,7 @@ test.describe('E2E › ATS › ATS Policy', () => {
       const msg = disabled ? 'button disabled' : await clickAndRead(d, /^Add$/i, 8000);
       results.push(`${label}: "${msg || 'none'}"`);
       if (await d.isVisible().catch(() => false)) await policy.modalCancel.click().catch(() => page.keyboard.press('Escape'));
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
     }
     const after = await tableRows(page);
     actual(`${results.join('; ')} (OI-531); rows ${before.length} → ${after.length}.`);

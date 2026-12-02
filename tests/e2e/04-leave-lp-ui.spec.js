@@ -17,6 +17,7 @@ const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
 const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
 const EMP_NAME = () => needEmployee('NAME', 'leave cases search and read balances for the Run-as employee');
@@ -64,13 +65,13 @@ async function goTo(page, group, item, url) {
   }
   if (await link().isVisible().catch(() => false)) await link().click();
   else await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Organization › Leave Policy (already signed in). */
 async function goLP(page) {
   await goTo(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
-  await page.getByRole('button', { name: /Leave Builder/i }).first().waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(page.getByRole('button', { name: /Leave Builder/i }).first(), 120_000);
 }
 
 /** Signs in as Admin of your organisation and opens Organization › Leave Policy. */
@@ -85,7 +86,7 @@ async function searchLP(page, text) {
   const box = page.getByPlaceholder(/Search by Name/i).first();
   await box.fill(text);
   await box.press('Enter');
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
   return tableRows(page);
 }
 
@@ -99,7 +100,7 @@ async function rowIcon(page, name, which) {
     const n = await icons.count();
     await icons.nth(which === 'delete' ? n - 1 : Math.max(0, n - 2)).click();
   }
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /**
@@ -113,7 +114,7 @@ async function deleteType(page, key) {
     if (!(await searchLP(page, key)).some((r) => r.includes(key))) return true;      // never saved, or already gone
     await rowIcon(page, key, 'delete');
     await page.getByRole('button', { name: /^Remove$/i }).last().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     if ((await searchLP(page, key)).some((r) => r.includes(key))) throw new Error('still listed after Remove');
     test.info().annotations.push({ type: 'Note', description: `Deleted the leave type "${key.slice(0, 60)}" again.` });
     return true;
@@ -215,25 +216,25 @@ const textOf = async (loc) => squash(await loc.innerText().catch(() => ''));
 /** + Leave Builder, then the "Advanced Leave Builder" link; skips when this build has none. */
 async function openAdvanced(page) {
   await page.getByRole('button', { name: /Leave Builder/i }).first().click();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const adv = dialog(page).getByText(/^\s*Advanced Leave Builder\s*$/i).first();
   test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (E04).');
   await adv.click();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return builder(page);
 }
 
 /** Next in the wizard. */
 async function next(f) {
   await f.getByRole('button', { name: /^Next$/i }).last().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** ✕ on the builder: closes without saving. */
 async function closeBuilder(page) {
   const f = builder(page);
   if (await f.isVisible().catch(() => false)) await f.getByRole('button', { name: /close|✕/i }).first().click().catch(() => {});
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
 }
 
 /** Clicks a button and returns the toast text seen afterwards (copied from 04-leave-builder-advanced). */
@@ -336,17 +337,17 @@ const onApplicable = async (f) => (await labelOf(f, /^Gender/i).count()) > 0;
 /** + Add Entitlement Period (or Add Another … for i > 0), fill, Save. */
 async function addPeriod(f, p, i = 0) {
   await f.getByRole('button', { name: i ? /Add Another Entitlement Period/i : /Add Entitlement Period/i }).first().click();
-  await f.page().waitForTimeout(1000);
+  await pause(f.page(), 1000);
   await fillPeriod(f, p);
   await f.getByRole('button', { name: /^Save$/i }).filter({ visible: true }).last().click();
-  await f.page().waitForTimeout(1200);
+  await pause(f.page(), 1200);
 }
 
 /** Saves the open period form and reads the outcome: still open (blocked), the control marked, the message. */
 async function saveAndRead(page, f, control) {
   const mark = await startToasts(page);
   await f.getByRole('button', { name: /^Save$/i }).filter({ visible: true }).last().click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
   const toast = await toastTexts(page, mark, 4000);
   if (!(await periodFormOpen(f))) return { blocked: false, message: toast };
   const markedSelf = await isRed(control);
@@ -386,12 +387,12 @@ async function applyFormFor(page, who) {
   await apply.open();
   if (who) {
     await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await page.getByRole('combobox').first().click();
     await page.keyboard.type(who.split(/\s+/)[0], { delay: 40 });
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     await optionList(page).filter({ hasText: who }).first().click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
   }
   return apply;
 }
@@ -416,15 +417,15 @@ async function chooseBalanceEmployee(page, who) {
   const picker = page.getByRole('combobox').first();
   await picker.click();
   await page.keyboard.type(who.split(' ')[0]);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   await optionList(page).filter({ hasText: who }).first().click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** Opens the Admin View filter panel (copied from 06-leave-*). */
 async function openFilter(page) {
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => page.locator('[aria-label*=filter i]').first().click());
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return dialog(page);
 }
 
@@ -433,7 +434,7 @@ async function removePendingChip(page) {
   const panel = await openFilter(page);
   await panel.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await panel.getByRole('button', { name: /Apply Filters?/i }).last().click().catch(() => {});
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** "x to y of n" caption on the page, or ''. */
@@ -590,7 +591,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
         if (!cur) { await goLP(page); cur = await fresh(); }
         const { f } = cur;
         await f.getByRole('button', { name: /Add (Another )?Entitlement Period/i }).first().click();
-        await page.waitForTimeout(1000);
+        await pause(page, 1000);
         await fillPeriod(f, PERIOD);
         const c = await emptyIt(f, fd);
         if (!c.emptied) { results.push({ field: fd.name, note: `could not be emptied (still shows "${c.shows}")` }); await cancelPeriod(f); continue; }
@@ -661,9 +662,9 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
         await typeBox(page, !!who).click();
         await page.waitForTimeout(800);
         await option(page, name).click();
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         await apply.chooseDates(day);
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         const boxes = await formBoxes(page);
         return [/^Available Leave/i, /^(Hours charged|Number of Leaves)/i, /^Remaining Leave/i]
           .map((re) => boxes.find((b) => re.test(b.label)) || { label: '(not found)', placeholder: '' });
@@ -694,7 +695,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
     // The Remaining Leave card is on the User View of the Dashboard
     if (!(await page.getByText(/^\s*Remaining Leave\s*$/i).first().isVisible().catch(() => false))) {
       await page.getByRole('button', { name: /Switch to User View/i }).first().click().catch(() => {});
-      await page.waitForTimeout(2500);
+      await pause(page, 2500);
     }
     // 1. The card at the normal window width
     const wide = await remainingCard(page);
@@ -707,7 +708,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
     try {
       // 2. Phone width (375 px)
       await page.setViewportSize({ width: 375, height: 812 });
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       await page.getByText(/^\s*Remaining Leave\s*$/i).first().scrollIntoViewIfNeeded().catch(() => {});
       // 3. The whole value and its unit inside the card?
       narrow = await remainingCard(page);
@@ -728,7 +729,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
     const ls = new LeaveStatusPage(page);
     await ls.open();
     await ls.switchToAdmin.click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     await removePendingChip(page);
     const col = (await tableHeaders(page)).findIndex((h) => /Leave Type/i.test(h));
     expect(col, 'Leave Type column').toBeGreaterThanOrEqual(0);
@@ -767,7 +768,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
       // 7. Add Another Entitlement Period once more
       const mark = await startToasts(page);
       await f.getByRole('button', { name: /Add Another Entitlement Period/i }).first().click().catch(() => {});
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       const toast = await toastTexts(page, mark, 5000);
       const shown = `${toast} ${await messagesIn(f)} ${await textOf(f)}`;
       const formOpened = await periodFormOpen(f);
@@ -795,7 +796,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
       const { f } = cur; name = cur.name;
       // 3. The period with "abc" typed (not filled: the browser driver refuses fill() of letters in a number box)
       await f.getByRole('button', { name: /Add Entitlement Period/i }).first().click();
-      await page.waitForTimeout(1000);
+      await pause(page, 1000);
       await fillPeriod(f, { ...PERIOD, leaves: null });
       const amount = box(f, NO_OF);
       await amount.fill('');
@@ -871,19 +872,19 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
         // 5. Leave Policy list, then View Leave Policy
         screens.push(['Leave Policy list', await shownWhole(policyRow(page, key).locator('td').first(), name)]);
         await policyRow(page, key).getByText(key).first().click();
-        await page.waitForTimeout(2000);
+        await pause(page, 2000);
         const v = dialog(page);
         screens.push(['View Leave Policy', await shownWhole(v.getByText(key).first(), name)]);
         await v.getByRole('button', { name: /close|✕/i }).first().click().catch(() => {});
-        await page.waitForTimeout(1000);
+        await pause(page, 1000);
         // 6a. Leave Ledger: the name in the Leave Type choice (list option and the chosen value)
         await page.getByRole('button', { name: /^\s*Leave Ledger\s*$/i }).first().click();
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         const lg = dialog(page);
         const choice = await sel(lg, /Leave Type/i);
         await choice.click();
         await page.keyboard.type(key, { delay: 30 });
-        await page.waitForTimeout(2500);
+        await pause(page, 2500);
         const opt = optionList(page).filter({ hasText: key }).first();
         screens.push(['Leave Ledger list', await shownWhole(opt, name)]);
         if (await opt.count()) { await opt.click(); await page.waitForTimeout(800); screens.push(['Leave Ledger choice', await shownWhole(choice, name)]); }
@@ -902,7 +903,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
         // 6c. Leave Balance › Admin View, same employee: the Leave Type cell
         await goTo(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
         await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-        await page.waitForTimeout(2000);
+        await pause(page, 2000);
         await chooseBalanceEmployee(page, who);
         screens.push(['Leave Balance (Leave Type cell)', await shownWhole(page.locator('tbody tr').filter({ hasText: key }).first().locator('td').first(), name)]);
       }
@@ -931,7 +932,7 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
     // 1. Leave Balance › Switch to Admin View (when it lists nothing until an employee is chosen: the Run-as employee)
     await goTo(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByRole('button', { name: 'Switch to Admin View' }).click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     let scope = 'Admin View list';
     if (!(await dataRows(page)).length) { await chooseBalanceEmployee(page, EMP_NAME()); scope = `Admin View for ${EMP_NAME()}`; }
     // 2. Sort by a column heading (Leave Type, else the employee column); first and last rows of page 1
@@ -939,14 +940,14 @@ test.describe('E2E › Leave › LP cases the step language could not run (UI ch
       .or(page.locator('thead th').filter({ hasText: /Employee/i }).first()).first();
     const headName = squash(await head.innerText().catch(() => '?'));
     await head.click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const c1 = await caption(page);
     const p1 = await dataRows(page);
     const total = Number((c1.match(/of\s*(\d+)/i) || [])[1] || 0);
     test.skip(total <= p1.length, `Test data: the sorted list has one page only (${c1 || `${p1.length} rows`}); the case needs more rows than one page.`);
     // 3. Page 2 with the paging control
     await page.getByRole('button', { name: /next page/i }).or(page.getByRole('button', { name: /^2$/ })).first().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const c2 = await caption(page);
     const p2 = await dataRows(page);
     // 4. Any row of page 2 already on page 1?

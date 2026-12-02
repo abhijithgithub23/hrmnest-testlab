@@ -31,6 +31,7 @@ const { readState, saveState } = require('../../utils/runState');
 const { hasAccount, envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { crossBranchMidnight, restoreBranchZone, waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage, WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'regression-ap';
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
@@ -48,7 +49,7 @@ const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 async function openAP(page, who = 'qaAdmin') {
   await signIn(page, who);
   await new AttendancePolicyPage(page).open();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** Opens the edit form of the first policy row (or the row containing `name`). */
@@ -59,13 +60,13 @@ async function openPolicy(page, name) {
   await row.getByRole('button').first().click();
   const d = dialog(page);
   await expect(d).toBeVisible({ timeout: 60_000 });
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return d;
 }
 
 async function cancel(page) {
   await new AttendancePolicyPage(page).dismissButton(dialog(page)).click().catch(() => page.keyboard.press('Escape'));
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
 }
 
 /** Every input value of the open form, plus the selected method, as one readable line. */
@@ -157,7 +158,7 @@ async function setPolicy(page, v) {
   }
   if (v.rounding && await field(d, /Rounding Type/i).isVisible().catch(() => false)) await choose(d, /Rounding Type/i, v.rounding);
   if (v.enabled !== undefined) { const sw = ap.enableSwitch(d); if (((await sw.getAttribute('aria-checked')) === 'true') !== v.enabled) await sw.click(); }
-  await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+  await ap.nextButton(d).click(); await pause(page, 1500);
   return clickAndRead(dialog(page), /^(Save Policy|Update Policy|Update|Save)$/i);
 }
 /** Runs fn(policy) with `edits` applied to the QA UK policy; puts the old values back in finally. */
@@ -221,7 +222,7 @@ async function approvedLeave(page, D, half = null) {
   await signIn(page, 'admin');
   const ls = await openAdminView(page); await ls.row(listFormat(D)).click();
   m = await startToasts(page);
-  await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click(); await page.waitForTimeout(1000);
+  await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click(); await pause(page, 1000);
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Approve|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
   const ok = await toastTexts(page, m, 30_000, /Success|Approved|error/i);
   logCleanup(`${LEAVE_TYPE}${half ? ` (${half})` : ''} on ${iso(D)} applied and approved for ${NAME()} (balance used; cancel if needed).`);
@@ -231,9 +232,9 @@ async function approvedLeave(page, D, half = null) {
 // ---- verdict reads ----
 /** Leave Status › Admin View, all statuses, searched for `name`. */
 async function openAdminView(page, name = NAME()) {
-  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
+  const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(name); await ls.search.press('Enter'); await pause(page, 2500);
   return ls;
 }
 function summarise(v) {
@@ -252,7 +253,7 @@ async function readUnapproved(page, D, name = NAME()) {
   const headers = await tableHeaders(page); const dayCol = headers.findIndex((h) => /Day/i.test(h));
   const cells = await page.locator('tbody tr').evaluateAll((rs) => rs.map((r) => [...r.querySelectorAll('td')].map((td) => td.innerText.replace(/\s+/g, ' ').trim())));
   const rows = cells.filter((c) => { const t = c.join(' '); return /Unapproved/i.test(t) && t.includes(name) && (!D || t.includes(listFormat(D))); });
-  await page.waitForTimeout(1000);
+  await pause(page, 1000);
   const records = stop().filter((o) => (pick(o, /^(policy_result|shortfall_time|attendance_shortfall)$/i) !== undefined || /unapproved/i.test(String(pick(o, /^status$/i))))
     && /unapproved/i.test(JSON.stringify(o)) && (!D || JSON.stringify(o).includes(iso(D))));
   return summarise({ rows, records, dayCol });
@@ -382,7 +383,7 @@ async function futurePolicyDay(page) {
   await pickDate(page, ap.effectiveDatePicker(d), eff);
   await choose(d, /^\s*Branch\s*\*?\s*$/i, FREE_BRANCH);
   await ap.methodCard(d, 'Strict').click();
-  await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+  await ap.nextButton(d).click(); await pause(page, 1500);
   const msg = await clickAndRead(dialog(page), /^Save Policy$/i);
   logCleanup(`Attendance policy "${name}" created on "${FREE_BRANCH}" effective ${iso(eff)} ("${msg}"). Policies cannot be deleted — it is disabled after the run; check it shows Disabled.`);
   try {
@@ -398,7 +399,7 @@ async function futurePolicyDay(page) {
     // 3. Disable the QA policy (no Delete exists)
     const r = await (async () => { await openAP(page, 'admin'); const p = await openPolicy(page, name); const sw = ap.enableSwitch(p);
       if ((await sw.getAttribute('aria-checked')) === 'true') await sw.click();
-      await ap.nextButton(p).click(); await page.waitForTimeout(1500);
+      await ap.nextButton(p).click(); await pause(page, 1500);
       return clickAndRead(dialog(page), /^(Save Policy|Update Policy|Update|Save)$/i); })().catch((e) => `FAILED (${String(e.message).split('\n')[0]}) — disable by hand`);
     logCleanup(`Attendance policy "${name}" disable: ${r || 'no message'}.`);
   }
@@ -444,12 +445,12 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     const before = await formValues(d);
     const ap = new AttendancePolicyPage(page);
     await fill(d, /Full/i, '40'); await fill(d, /Half/i, '60');
-    await ap.nextButton(d).click(); await page.waitForTimeout(1500);
+    await ap.nextButton(d).click(); await pause(page, 1500);
     const thresholdsRefused = await ap.nextButton(d).isVisible().catch(() => false);
     await cancel(page);
     const d2 = await openPolicy(page);
     await fill(d2, /Policy Name/i, '');
-    await ap.nextButton(d2).click(); await page.waitForTimeout(1500);
+    await ap.nextButton(d2).click(); await pause(page, 1500);
     const red = await redFields(d2);
     const nameRefused = red > 0 || await ap.nextButton(d2).isVisible().catch(() => false);
     await cancel(page);
@@ -576,11 +577,11 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     const pickers = () => page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers().nth(0), today());
     await pickDate(page, pickers().nth(1), today());
-    await s.filterButton.click(); await page.waitForTimeout(4000);
+    await s.filterButton.click(); await pause(page, 4000);
     const h = await tableHeaders(page); const hi = h.findIndex((x) => /Hours/i.test(x));
     const labels = await page.locator('tbody tr').evaluateAll((rs, i) => rs.map((r) => { const c = r.querySelectorAll('td'); return ((i >= 0 ? c[i] : c[c.length - 1]) || {}).innerText || ''; }).map((t) => t.trim()), hi);
     const verdicts = labels.filter((l) => /Unapproved|Missing punch|Absent/i.test(l));
-    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2500);
     const unapprovedToday = (await tableRows(page)).filter((r) => /Unapproved/i.test(r) && r.includes(listFormat(today())));
     actual(`Status today: ${[...new Set(labels)].join(', ') || 'no rows'}; verdict labels ${verdicts.length}; Unapproved leave dated today: ${unapprovedToday.length}.`);
     expect(verdicts).toEqual([]);
@@ -692,9 +693,9 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     const results = [];
     const check = async (tenant) => {
       await new AttendancePolicyPage(page).open();
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       const dates = (await tableRows(page)).map(parseDate).filter(Boolean).sort((a, b) => a - b);
-      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2500);
+      const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await pause(page, 2500);
       const before = (await tableRows(page)).filter((r) => /Unapproved/i.test(r) && dates[0] && parseDate(r) && parseDate(r) < dates[0]);
       results.push({ tenant, earliest: dates[0] ? listFormat(dates[0]) : 'no policy', count: before.length });
     };
@@ -857,7 +858,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     // 2. Admin cancels the now-past leave
     await openAdminView(page); await new LeaveStatusPage(page).row(listFormat(D)).click();
     const m = await startToasts(page);
-    await dialog(page).getByRole('button', { name: /^\s*Cancel( leave)?\s*$/i }).first().click(); await page.waitForTimeout(1000);
+    await dialog(page).getByRole('button', { name: /^\s*Cancel( leave)?\s*$/i }).first().click(); await pause(page, 1000);
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Cancel( leave)?|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
     const msg = await toastTexts(page, m, 30_000, /Cancel|Success|error/i);
     logCleanup(`${LEAVE_TYPE} on ${iso(D)} for ${NAME()} cancelled after the close ("${msg}").`);

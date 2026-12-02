@@ -4,6 +4,7 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, tableRows, needsYes, manualOnly } = require('../../utils/sanity');
 const { needEmployee } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
 const NAME = () => needEmployee('NAME', 'its own rows are found by it');
@@ -15,7 +16,7 @@ test.describe('Sanity › Role-based access', () => {
     await signIn(page, 'employee');
     const results = [];
     for (const route of ['/app/organization/branches', '/app/organization/attendancepolicy']) {
-      await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       const blocked = !page.url().includes(route) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist/i).count() > 0 || !(await page.getByRole('button', { name: /Add/i }).count());
       results.push(`${route}: ${blocked ? 'blocked' : 'OPEN'}`);
     }
@@ -46,8 +47,8 @@ test.describe('Sanity › Role-based access', () => {
     const { LoginPage } = require('../../pages/LoginPage');
     const login = new LoginPage(page); await login.open();
     await login.login(process.env.SANITY_SIGNUP_USER, process.env.SANITY_SIGNUP_PASSWORD);
-    await page.waitForTimeout(5000);
-    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await pause(page, 5000);
+    await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const text = await page.locator('body').innerText();
     actual(`Message: ${(text.match(/Unable to identify[^\n]*/) || ['none'])[0]}; address ${new URL(page.url()).pathname}`);
     expect(text).toMatch(/Unable to identify employee|Complete your profile/i);

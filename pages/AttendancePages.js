@@ -12,6 +12,7 @@
 const { expect } = require('@playwright/test');
 const { pickDate } = require('../utils/datePicker');
 const { startToastLog, toastsSince } = require('../utils/toasts');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Newest toast text, '' if none. */
 async function toastText(page) {
@@ -36,7 +37,7 @@ class CheckInPage {
   async open() {
     await this.page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText(/TOTAL WORKING HOURS TODAY/i).first()).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(2500);   // the state arrives after attendance_report
+    await pause(this.page, 2500);   // the state arrives after attendance_report
   }
 
   /** Clicks Check In / Check Out and records what the user saw (toasts) and what the server said. */
@@ -48,7 +49,7 @@ class CheckInPage {
     let serverMessage = '';
     if (res) { try { const b = await res.json(); serverMessage = String(b.message || b.error || b.detail || JSON.stringify(b)).slice(0, 200); } catch { serverMessage = ''; } }
     const toasts = await toastsSince(this.page, mark, 10_000);
-    await this.page.waitForTimeout(8000);               // re-check rule: look again after ≥ 8 s
+    await pause(this.page, 8000);               // re-check rule: look again after ≥ 8 s
     return { status: res ? res.status() : 0, serverMessage, toasts: toasts.join(' / '), state: await this.state() };
   }
 
@@ -80,7 +81,7 @@ class TodaysAttendancePage {
   async open() {
     await this.page.goto('/app/attendance/today', { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText(/Total Checked In/i).first()).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
   }
 
   async totalCheckedIn() {
@@ -111,7 +112,7 @@ class AttendanceStatusPage {
   async open() {
     await this.page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' });
     await expect(this.uploadButton).toBeVisible({ timeout: 120_000 });
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
   }
 
   /** From = To = date, Employee = name, then Filter. Returns the matching rows' texts. */
@@ -124,7 +125,7 @@ class AttendanceStatusPage {
       await this.page.locator('[cmdk-item]').filter({ hasText: name }).first().click();
     }
     await this.filterButton.click();
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
     return this.page.locator('tbody tr').filter({ hasText: name || '' }).evaluateAll((rows) => rows.map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
   }
 
@@ -167,11 +168,11 @@ class AttendanceStatusPage {
     const response = this.page.waitForResponse((r) => r.request().method() !== 'GET' && /\/v4\/(upload|.*attendance)/i.test(r.url()), { timeout: 240_000 }).catch(() => null);
     await dialog.locator('input[type=file]').setInputFiles(file);
     const uploadButton = dialog.getByRole('button', { name: 'Upload File' });
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
     if (await uploadButton.isEnabled().catch(() => false)) await uploadButton.click();   // older builds: explicit click
     const res = await response;
     const toasts = await toastsSince(this.page, mark, 30_000, /upload|error|column|employee|check/i);
-    await this.page.waitForTimeout(1500);
+    await pause(this.page, 1500);
     const inDialog = (await dialog.isVisible().catch(() => false)) ? (await dialog.innerText().catch(() => '')) : '';
     const rowError = (inDialog.match(/(Employee ID is wrong|CheckOut is Less than CheckIn|Column not contain[^\n]*|[^\n]*error[^\n]*)/i) || [''])[0];
     return {

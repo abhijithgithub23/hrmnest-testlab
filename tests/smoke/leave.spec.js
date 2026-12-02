@@ -11,6 +11,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, hasAccount, employeeFact } = require('../../config/environments');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { expected, actual, failureType } = require('../../utils/testCase');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LEAVE_TYPE = 'Casual Leave';
 
@@ -73,8 +74,8 @@ test.describe('Smoke › Leave', () => {
     const status = new LeaveStatusPage(page);
     await status.open();
     await status.switchToAdmin.click();
-    await page.waitForTimeout(2000);
-    if (employeeName) { await status.search.fill(employeeName); await status.search.press('Enter'); await page.waitForTimeout(2000); }
+    await pause(page, 2000);
+    if (employeeName) { await status.search.fill(employeeName); await status.search.press('Enter'); await pause(page, 2000); }
     const row = status.row(listFormat(target), LEAVE_TYPE);
     await expect(row).toBeVisible({ timeout: 20_000 });
     await expect(row).toContainText('Pending');
@@ -105,7 +106,7 @@ test.describe('Smoke › Leave › Validation', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open();
     await apply.submit();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await expect(page.getByText(/Leave submitted/i)).toHaveCount(0);
     await expect(page).toHaveURL(/applyleave/);
     const red = await page.locator('button, input, textarea').evaluateAll((els) => els.filter((e) => /239, 68, 68|220, 38, 38|255, 0, 0/.test(getComputedStyle(e).borderColor)).length);
@@ -140,7 +141,7 @@ test.describe('Smoke › Leave › Validation', () => {
     await apply.chooseType(LEAVE_TYPE);
     await apply.chooseDates(sunday);
     await apply.submit();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const msg = await apply.toastText();
     const submitted = await page.getByText(/Leave submitted/i).count();
     actual(`Sunday ${listFormat(sunday)}: message "${msg || 'none'}"; submitted: ${submitted ? 'YES' : 'no'}.`);

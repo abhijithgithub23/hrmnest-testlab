@@ -18,6 +18,7 @@ const { logCleanup } = require('../../utils/timeTravel');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const PROJECTS = TimesheetProjectsPage.URL;
@@ -34,7 +35,7 @@ const text = async (loc) => ((await loc.innerText().catch(() => '')) || '').repl
 async function open(page, who, item, url) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
 }
 
 /** Creates the fixture project when it is missing (Admin on the Projects page). */
@@ -126,7 +127,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
     // 3. Description, 4. Save
     await fill(modal.root, /Description/i, 'qa auto header edit');
     const msg = await modal.update();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const header = await text(detail.main);
     await open(page, 'admin', 'Projects', PROJECTS);
     const row = await text(await new TimesheetProjectsPage(page).projectRow(PROJECT_B));
@@ -147,7 +148,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
     const cells = await row.locator('td').allInnerTexts();
     const listCount = Number((cells[h.findIndex((x) => /Employee Count/i.test(x))] || '').trim());
     await projects.nameLink(row, PROJECT_A).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await detail.tab('Details');
     const details = await text(detail.main);
     const detailCount = Number((details.match(/Employee Count\s*:?\s*(\d+)/i) || [])[1] ?? NaN);
@@ -196,7 +197,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
     const mark = await startToasts(page);
     await detail.confirmYesButton.click();
     const msg = await toastTexts(page, mark, 30_000);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const after = await detail.total();
     // 3. Details and the list
     await detail.tab('Details');
@@ -355,7 +356,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
     const msg = await new ProjectDetailPage(page).setRole(NAME(), 'Employee');
     // 2. As the Run-as employee, reload Timesheets
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const lead = await new TimesheetListPage(page).switchToLeadView.count();
     actual(`Toast "${msg || 'none'}"; Switch to Lead View still shown: ${lead > 0} (shown only if she leads another project).`);
     expect(msg).toMatch(/Project Member Updated Successfully/i);
@@ -450,10 +451,10 @@ test.describe('E2E › Timesheets › Project detail', () => {
       // 1. As the Run-as employee, Timesheets › Projects (menu or URL)
       await signIn(page, 'employee');
       await openMenu(page, 'Timesheets', 'Projects', PROJECTS);
-      await page.waitForTimeout(2500);
+      await pause(page, 2500);
       const listed = await page.getByText(PROJECT_A, { exact: true }).count();
       // 2. Open Project A
-      if (listed) { await page.getByText(PROJECT_A, { exact: true }).first().click(); await page.waitForTimeout(3000); }
+      if (listed) { await page.getByText(PROJECT_A, { exact: true }).first().click(); await pause(page, 3000); }
       // 3. Tasks › add "QA Auto Lead Task"
       const msg = listed ? await addTask(page, 'QA Auto Lead Task', 'QA Auto task added by the lead').catch((e) => `refused (${e.message.slice(0, 40)})`) : 'project not reachable';
       // 4. Members › Members (do not save)

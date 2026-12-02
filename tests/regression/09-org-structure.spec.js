@@ -8,6 +8,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, clickAndR
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -43,7 +44,7 @@ async function openEmployee(page, name) {
   const list = new EmployeeListPage(page);
   await list.open(); await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
 }
 
 /** Current text of a profile drop-down (Supervisor, Designation, Department …). */
@@ -137,9 +138,9 @@ test.describe('Regression › Organization › Structure', () => {
     const toggle = new StructurePage(page).nodeToggle(a);
     let collapsed = null; let expanded = null;
     if (await toggle.count()) {
-      await toggle.click(); await page.waitForTimeout(1500);
+      await toggle.click(); await pause(page, 1500);
       collapsed = !(await nodeOf(page, c).isVisible().catch(() => false));
-      await toggle.click(); await page.waitForTimeout(1500);
+      await toggle.click(); await pause(page, 1500);
       expanded = await nodeOf(page, c).isVisible().catch(() => false);
     }
     actual(`Links ${a}→${b}: ${ab}; ${b}→${c}: ${bc}; collapse hides C: ${collapsed}; expand shows C: ${expanded}.`);
@@ -182,8 +183,8 @@ test.describe('Regression › Organization › Structure', () => {
     await openStructure(page);
     await page.reload({ waitUntil: 'domcontentloaded' });
     const st = new StructurePage(page);
-    await st.nodes.first().waitFor({ timeout: 120_000 }).catch(() => {});
-    await page.waitForTimeout(2500);
+    await waitOrGiveUp(st.nodes.first(), 120_000);
+    await pause(page, 2500);
     const n = await nodes(page).count();
     const e = await st.edges.count();
     actual(`${n} node(s), ${e} link(s) after reload.`);

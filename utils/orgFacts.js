@@ -6,10 +6,11 @@
 // Every reader returns '' when the organisation does not have the thing (the caller decides what that means).
 // ------------------------------------------------------------------
 const { EmployeeListPage } = require('../pages/EmployeeListPage');
+const { appReady } = require('./settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 const plainName = (s) => clean(s).toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '');
-async function settle(page, ms = 2500) { await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {}); await page.waitForTimeout(ms); }
+async function settle(page, ms = 2500) { await appReady(page, { idle: 30_000, extra: ms }); }   // was networkidle (30 s) + ms (speed plan, 2-Dec-2026)
 
 /** An employee's card on Active Employee: { id, name, designation, department, branch } ('' fields when not found). */
 async function employeeCard(page, name) {

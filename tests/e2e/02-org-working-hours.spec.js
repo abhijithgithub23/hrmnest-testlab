@@ -17,6 +17,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-org-wh';
 
@@ -27,7 +28,7 @@ async function openWH(page, who = 'qaAdmin') {
   const wh = new WorkingHoursPage(page);
   await wh.open();
   await expect(wh.addButton).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 
 async function openAdd(page) {
@@ -49,7 +50,7 @@ async function addWH(page, name, start, end) {
   await fill(d, /^Name/i, name);
   await pickTime(d, 0, start); await pickTime(d, 1, end);
   const msg = await clickAndRead(d, /^(Submit|Add|Save)$/i, 30_000);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
   if (row) test.info().annotations.push({ type: 'Created data', description: `Working hour ${name} ${start}–${end}` });
   else await new WorkingHoursPage(page).cancelButton(d).click().catch(() => {});
@@ -84,7 +85,7 @@ test.describe('E2E › Organization › Working hours', () => {
     const undef = rows.filter((c) => /undefined/.test(c.join(' ')));
     // 3. Search
     const box = wh.searchBox;
-    await box.fill('QA Auto'); await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.fill('QA Auto'); await box.press('Enter'); await pause(page, 3000);
     const qa = await tableRows(page);
     const body = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     const lastCell = wh.lastCell(wh.rows.first());
@@ -132,7 +133,7 @@ test.describe('E2E › Organization › Working hours', () => {
     d = await openAdd(page);
     await fill(d, /^Name/i, `QA Auto WH Discard ${stamp()}`);
     await wh.closeButton(d).click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const rowsAfter = (await tableRows(page)).length;
     actual(`Title ${title}; labels ${labels.join(' | ')}; "Pick a Time" ×${pickPh}, "Name" ×${namePh}; footer ${footer}; hours ${hours.join(',')}; minutes ${minutes.length} (${minutes[0]}–${minutes[minutes.length - 1]}); ${ampm.join('/')}; initial "${initial}"; typed → "${typed}"; after hour 09 "${afterHour}"; after 00 am "${afterMin}"; rows ${rowsBefore} → ${rowsAfter}.`);
     expect(title).toBe(true);
@@ -232,14 +233,14 @@ test.describe('E2E › Organization › Working hours', () => {
     const wh = new WorkingHoursPage(page);
     // 1–2. Pencil, prefill
     await (await rowAction(page, name, 'edit')).click();
-    let d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(1000);
+    let d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await pause(page, 1000);
     const pre = { name: await field(d, /^Name/i).inputValue(), start: await wh.timeInputs(d).nth(0).inputValue().catch(() => ''), end: await wh.timeInputs(d).nth(1).inputValue().catch(() => '') };
     const footer = [await wh.cancelButton(d).count(), await wh.submitButton(d).count()];
     // 3. End 06:00 pm
     await pickTime(d, 1, '18:00');
     const msg = await clickAndRead(d, /^Submit$/i);
     // 4. Return to the list
-    await wh.open(); await page.waitForTimeout(2500);
+    await wh.open(); await pause(page, 2500);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     // 5. Name change + Cancel
     await (await rowAction(page, name, 'edit')).click();
@@ -249,7 +250,7 @@ test.describe('E2E › Organization › Working hours', () => {
     await pickTime(d, 0, '09:00'); await pickTime(d, 1, '09:00');
     const equal = await clickAndRead(d, /^Submit$/i, 8_000);
     await wh.cancelButton(d).click().catch(() => {});
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const kept = (await tableRows(page)).some((r) => r.includes(name) && !r.includes('cancelled'));
     actual(`Prefill ${JSON.stringify(pre)}; footer ${footer}; "${msg}"; row "${row}"; equal times on Edit: "${equal || 'none'}" (Unverified); old name kept ${kept}.`);
     expect(pre.name).toBe(name);
@@ -316,12 +317,12 @@ test.describe('E2E › Organization › Working hours', () => {
     expect(del.row).not.toBe('');
     let mark = await startToasts(page);
     await (await rowAction(page, del.name, 'delete')).click();
-    await page.waitForTimeout(1200);
+    await pause(page, 1200);
     const wh = new WorkingHoursPage(page);
     const confirm = (await page.locator('[role=alertdialog], [role=dialog]').last().innerText().catch(() => 'none')).replace(/\s+/g, ' ');
     await wh.confirmButton(/^(Yes|Delete|Confirm|OK)$/i).click().catch(() => {});
     const msg1 = await toastTexts(page, mark, 20_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const gone = !(await tableRows(page)).some((r) => r.includes(del.name));
     const form = new AddEmployeePage(page); await form.open();
     const inPicker = (await form.options('Working hour').catch(() => [])).some((o) => o.includes(del.name));
@@ -335,7 +336,7 @@ test.describe('E2E › Organization › Working hours', () => {
     await (await rowAction(page, usedName, 'delete')).click();
     await wh.confirmButton(/^(Yes|Delete|Confirm|OK)$/i).click().catch(() => {});
     const msg2 = await toastTexts(page, mark, 20_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const stays = (await tableRows(page)).some((r) => r.includes(usedName));
     actual(`Unused: confirmation "${confirm.slice(0, 200)}", "${msg1 || 'none'}", gone ${gone}, in picker ${inPicker}. In use "${usedName}": "${msg2 || 'none'}", DELETE requests ${reqs.length}, still listed ${stays} (OI-134).`);
     expect(gone).toBe(true);

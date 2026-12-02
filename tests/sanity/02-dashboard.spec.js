@@ -3,6 +3,7 @@
 // Read-only except DASH-005/006 (a Quick Link on the QA account's own dashboard).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableRows, stamp, startToasts, toastTexts } = require('../../utils/sanity');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Number shown inside a widget whose title matches. */
 async function widgetNumber(page, title) {
@@ -63,7 +64,7 @@ test.describe('Sanity › Dashboard', () => {
     await box.locator('input').nth(0).fill(name);
     await box.locator('input').nth(1).fill('https://example.com');
     await box.locator('button').last().click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.getByText(name).first()).toBeVisible({ timeout: 60_000 });
     actual(`"${name}" still listed after reload.`);

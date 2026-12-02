@@ -12,6 +12,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { envKey, env } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -41,11 +42,11 @@ async function signInWith(page, { user, password }) {
 async function openBilling(page, item, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'Billing', item, url(item));
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
 }
 
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
   return !page.url().toLowerCase().includes(route.toLowerCase()) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -68,7 +69,7 @@ async function overview(page) {
 
 /** Enabled + notice-period employees (Active Employee pager total). */
 async function activeCount(page) {
-  await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+  await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
   return Number(((await bodyText(page)).match(/\d+ to \d+ of (\d+)/) || [])[1]);
 }
 
@@ -183,7 +184,7 @@ test.describe('E2E › Billing', () => {
     const countA = await activeCount(page);
     await signInWith(page, other);
     const countB = await activeCount(page);
-    await page.goto(url('Overview'), { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto(url('Overview'), { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const b = await overview(page);
     actual(`QA Auto: Staff ${a.staff} (employees ${countA}), effective ${a.effective}; second organisation: Staff ${b.staff} (employees ${countB}), effective ${b.effective}.`);
     expect(a.staff).toBe(countA);
@@ -206,7 +207,7 @@ test.describe('E2E › Billing', () => {
     const counter = Number(((await d.locator('input').first().inputValue().catch(() => '')) || (text.match(/[−-]\s*(\d+)\s*\+/) || [])[1] || NaN));
     // 3. Close with X
     await d.getByRole('button', { name: /close|×|^x$/i }).first().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     // 4. Re-read Overview
     const after = await overview(page);
     actual(`Dialog "${text.slice(0, 400)}"; counter ${counter}; Overview unchanged ${JSON.stringify([before.licenses, before.amount, before.status]) === JSON.stringify([after.licenses, after.amount, after.status])}.`);
@@ -227,7 +228,7 @@ test.describe('E2E › Billing', () => {
     await d.getByText(/View Yearly/i).first().click();
     const checkout = await popup;
     if (checkout) await checkout.close();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     // 2. Prices  3. Close with X
     const prices = ((await d.innerText().catch(() => '')).match(/\$\s*[\d.,]+\s*\/\s*\w+/g) || []);
     await d.getByRole('button', { name: /close|×|^x$/i }).first().click().catch(() => page.keyboard.press('Escape'));
@@ -243,7 +244,7 @@ test.describe('E2E › Billing', () => {
     await openBilling(page, 'Overview');
     const before = await overview(page);
     const openPlan = async () => { await page.getByRole('button', { name: /Change Plan/i }).click(); const d = dialog(page); await d.waitFor({ timeout: 30_000 }); return d; };
-    const close = async (d) => { await d.getByRole('button', { name: /close|×|^x$/i }).first().click().catch(() => page.keyboard.press('Escape')); await page.waitForTimeout(1500); };
+    const close = async (d) => { await d.getByRole('button', { name: /close|×|^x$/i }).first().click().catch(() => page.keyboard.press('Escape')); await pause(page, 1500); };
     const notes = [];
     // 1. + once; close X
     let d = await openPlan();
@@ -254,7 +255,7 @@ test.describe('E2E › Billing', () => {
     d = await openPlan();
     const mark = await startToasts(page);
     await d.getByText('Basic', { exact: true }).locator('xpath=ancestor::div[2]').getByRole('button', { name: /^Select$/i }).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const payForm = await page.locator('iframe[src*="stripe" i], input[autocomplete="cc-number"]').count();
     notes.push(`Select Basic: "${await toastTexts(page, mark, 8000) || 'no message'}", payment form ${payForm > 0}`);
     await page.keyboard.press('Escape').catch(() => {});
@@ -267,7 +268,7 @@ test.describe('E2E › Billing', () => {
     if (contact) await contact.close();
     await page.keyboard.press('Escape').catch(() => {});
     // 4. Restore the plan
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const after = await overview(page);
     if (after.licenses !== before.licenses || !/Business/.test(after.text)) {
       test.info().annotations.push({ type: 'Clean-up', description: `Billing plan / licences changed (${before.licenses} → ${after.licenses}); restore the Business plan and licences in the QA Auto organisation by hand.` });
@@ -290,7 +291,7 @@ test.describe('E2E › Billing', () => {
     const fields = await d.locator('label, input, button').evaluateAll((els) => els.map((e) => e.innerText || e.placeholder || e.getAttribute('aria-label') || '').map((s) => s.trim()).filter(Boolean));
     // 3. Close without saving
     await d.getByRole('button', { name: /^(Cancel|Close)$|×/i }).first().click().catch(() => page.keyboard.press('Escape'));
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const after = (await overview(page)).email;
     actual(`Dialog fields / buttons: ${fields.join(', ')} (OI-078); Billing Email ${maskMail(before)} → ${maskMail(after)}.`);
     expect(fields.length).toBeGreaterThan(0);
@@ -313,7 +314,7 @@ test.describe('E2E › Billing', () => {
       const msg = await toastTexts(page, mark, 15_000);
       const inline = ((await d.innerText().catch(() => '')).match(/[^\n]*(invalid|valid e-?mail)[^\n]*/i) || [''])[0].trim();
       if (await d.isVisible().catch(() => false)) await page.keyboard.press('Escape');
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       return { msg, inline };
     };
     const ctx = await browser.newContext();
@@ -347,7 +348,7 @@ test.describe('E2E › Billing', () => {
     test.skip(!/Trialing/i.test(o.status), `Test data: QA Auto organisation is not in trial (Status "${o.status}").`);
     // 1. Invoice  2. Columns and rows
     await openMenu(page, 'Billing', 'Invoice', url('Invoice'));
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const headers = await tableHeaders(page);
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     // 3. Download / row actions
@@ -371,7 +372,7 @@ test.describe('E2E › Billing', () => {
     await signIn(page, 'qaAdmin');
     // 1. Address; reload
     await page.goto(url('Payment Method'), { waitUntil: 'domcontentloaded' });
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     // 2. Read the page (no clicks)
     const text = await bodyText(page);
     const add = await page.getByRole('button', { name: /Add Payment Method/i }).isVisible().catch(() => false);
@@ -379,7 +380,7 @@ test.describe('E2E › Billing', () => {
     const rows = await page.getByText(/Set as default|•{2,}|\*{4}\s?\d{4}/i).count();
     const info = await page.locator('main svg.lucide-info, main [aria-label*="info" i]').count();
     // 3. Compare with Overview
-    await page.goto(url('Overview'), { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto(url('Overview'), { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const method = (await overview(page)).method;
     actual(`Title ${/Payment Methods/.test(text)}; ⓘ ${info}; Add Payment Method ${add}; Switch to Card Payment ${sw}; method rows ${rows}; Not Found ${/Oops|doesn't exist/i.test(text)}; Overview method "${method}".`);
     expect(text).toMatch(/Payment Methods/);
@@ -397,7 +398,7 @@ test.describe('E2E › Billing', () => {
     expected('Row listed with Set as default (not clicked).');
     await signInWith(page, acc);
     // 1. Payment Methods  2. Read the row (no clicks)
-    await page.goto(url('Payment Method'), { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto(url('Payment Method'), { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const setDefault = await page.getByText(/Set as default/i).count();
     const row = ((await bodyText(page)).match(/(Visa|Mastercard|Amex|Card)[^$]{0,40}/i) || [''])[0].replace(/\d{4,}/g, '####');
     actual(`Saved method row "${row || 'none'}"; Set as default shown ${setDefault > 0} (not clicked).`);

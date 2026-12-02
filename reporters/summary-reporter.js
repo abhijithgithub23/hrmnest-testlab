@@ -29,6 +29,84 @@ const SECRET_VALUES = Object.entries(process.env)
 const SENSITIVE_FIELD = /pass|pwd|secret|token|otp|\bpin\b|cvv|card|ssn|aadhaar/i;
 const ACTIONS = /^(Navigate|Go to|Click|Double click|Fill|Type|Press|Press sequentially|Select option|Check|Uncheck|Set input files|Hover|Tap|Clear|Drag)/i;
 
+// ---------- where the time went (speed plan, Phase 0, 2-Dec-2026) ----------
+// Each test's time split by what it was spent on, from the steps Playwright recorded (no extra measuring). Every
+// recorded call or check is counted once, in the first of these that fits:
+//   hidden timeouts  a call or check that waited its full time and failed, and the test went on (the error ignored)
+//   signing in       anything inside signIn() ("Sign in as …")
+//   waiting for app  utils/settle.js (pause / appReady / waitOrGiveUp: "Wait for the app …", "Wait for the element …")
+//   set-up hooks     anything inside beforeAll / beforeEach / afterAll / afterEach (e.g. the QA masters check)
+//   fixed sleeps     page.waitForTimeout          "networkidle" waits   waitForLoadState
+//   page loads       goto / reload / navigation   waiting for elements  locator.waitFor, waitForSelector …
+//   checks           expect(…)                    actions               click, fill, read text …
+//   browser & fixtures  starting the browser, the page, video / screenshot saving (Before / After Hooks)
+//   test code & other   time between recorded steps (the test's own code, Node.js timers)
+const TIME_BUCKETS = ['hiddenTimeouts', 'signIn', 'appWaits', 'setup', 'fixedSleeps', 'idleWaits', 'pageLoads', 'elementWaits', 'checks', 'actions', 'browser', 'other'];
+const TIME_LABELS = {
+  hiddenTimeouts: 'Hidden timeouts (waited the full time, error ignored)', signIn: 'Signing in', appWaits: 'Waiting for the app (speed-up waits)',
+  setup: 'Set-up hooks (beforeAll …)', fixedSleeps: 'Fixed sleeps', idleWaits: '"networkidle" waits', pageLoads: 'Page loads', elementWaits: 'Waiting for elements',
+  checks: 'Checks (expect)', actions: 'Actions (click, type, read …)', browser: 'Browser start & fixtures', other: 'Test code & other',
+};
+const HELPER_STEP = /^Wait for (the app|the element, or give up)/;     // utils/settle.js steps: never steps to reproduce
+const TIMEOUT_ERROR = /timeout|timed out|exceeded/i;
+function timeBreakdown(result) {
+  const ms = Object.fromEntries(TIME_BUCKETS.map((b) => [b, 0]));
+  // the step the test failed at is not "hidden": it is the failure
+  const errored = [];
+  const collect = (steps) => { for (const s of steps || []) { if (s.error) errored.push(s); collect(s.steps); } };
+  collect(result.steps);
+  const failingStep = result.status === 'passed' ? null : errored[errored.length - 1];
+  const kindOf = (s) => {
+    const title = s.title || '';
+    if (s.error && s !== failingStep && TIMEOUT_ERROR.test(s.error.message || '')) return 'hiddenTimeouts';
+    if (/^Wait for timeout/i.test(title)) return 'fixedSleeps';
+    if (/^Wait for load state/i.test(title)) return 'idleWaits';
+    if (/^(Navigate|Go to|Reload|Go back|Go forward|Wait for navigation|Wait for URL)/i.test(title)) return 'pageLoads';
+    if (s.category === 'expect') return 'checks';
+    if (/^Wait for/i.test(title)) return 'elementWaits';
+    return 'actions';
+  };
+  const visit = (steps, ctx) => {
+    let covered = 0;
+    for (const s of steps || []) {
+      const d = Math.max(0, s.duration || 0);
+      covered += d;
+      let c = ctx;
+      if (s.category === 'test.step' && /^Sign in as /i.test(s.title)) c = 'signIn';
+      else if (s.category === 'test.step' && HELPER_STEP.test(s.title)) c = ctx === 'signIn' ? ctx : 'appWaits';
+      else if (s.category === 'hook' && /^(beforeAll|beforeEach|afterAll|afterEach) hook/i.test(s.title)) c = ctx && ctx !== 'browser' ? ctx : 'setup';
+      else if ((s.category === 'hook' && /^(Before|After) Hooks$/i.test(s.title)) || s.category === 'fixture') c = ctx || 'browser';
+      if (s.category === 'pw:api' || s.category === 'expect') {
+        const k = kindOf(s);
+        ms[k === 'hiddenTimeouts' || !c || c === 'browser' ? k : c] += d;
+        continue;
+      }
+      const inner = visit(s.steps, c);
+      ms[c || 'other'] += Math.max(0, d - inner);
+    }
+    return covered;
+  };
+  const covered = visit(result.steps, null);
+  ms.other += Math.max(0, (result.duration || 0) - covered);
+  return Object.fromEntries(Object.entries(ms).filter(([, v]) => v >= 50).map(([k, v]) => [k, Math.round(v / 100) / 10]));
+}
+/** Totals of a run: per bucket, per spec file, the slowest tests. */
+function timingSummary(rows, started, finished) {
+  const add = (into, t) => { for (const [k, v] of Object.entries(t || {})) into[k] = Math.round(((into[k] || 0) + v) * 10) / 10; return into; };
+  const totals = rows.reduce((a, r) => add(a, r.timing), {});
+  const byFile = {};
+  for (const r of rows) { const f = byFile[r.file] || (byFile[r.file] = { tests: 0, sec: 0, buckets: {} }); f.tests++; f.sec = Math.round((f.sec + (r.durationSec || 0)) * 10) / 10; add(f.buckets, r.timing); }
+  return {
+    wallSec: Math.round((finished - started) / 1000),
+    testSec: Math.round(rows.reduce((a, r) => a + (r.durationSec || 0), 0)),
+    totals,
+    byFile,
+    slowest: [...rows].sort((a, b) => (b.durationSec || 0) - (a.durationSec || 0)).slice(0, 15)
+      .map((r) => ({ id: r.id, name: r.name, status: r.status, sec: r.durationSec, top: Object.entries(r.timing || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || '' })),
+    labels: TIME_LABELS,
+  };
+}
+
 function maskEmails(s) { return String(s).replace(/[\w.+-]+@([\w-]+\.[\w.-]+)/g, '•••@$1'); }
 function maskValue(value, locator) {
   const v = String(value ?? '');
@@ -119,6 +197,7 @@ function reproSteps(result, { stepRunner = false } = {}) {
   }
   const walk = (steps, inFixture) => {
     for (const s of steps || []) {
+      if (s.category === 'test.step' && HELPER_STEP.test(s.title)) continue;     // a wait of utils/settle.js, not a step
       const fixture = inFixture || s.category === 'fixture';
       if (!fixture && (s.category === 'expect' || s.category === 'test.step' || (s.category === 'pw:api' && ACTIONS.test(s.title)))) {
         out.push(stepText(s) + (s.error ? '   ← failed here' : ''));
@@ -189,13 +268,15 @@ class SummaryReporter {
     // a case with Record steps whose checks all passed: "Recorded" — values written down for a ruling, not judged (1-Dec-2026)
     const status = result.status === 'passed' ? (note('Recorded') ? 'Recorded' : 'Passed') : result.status === 'skipped' ? 'Skipped' : 'Failed';
     const failed = status === 'Failed' ? failureDetails(result, error) : null;
+    // not run because HRMNest was down (utils/envHealth.js): the reason is the result's remark
+    const envDown = status === 'Skipped' && /^Environment issue: /.test(note('Failure type')) ? note('Failure type') : '';
     this.rows.push({
       id,
       name: title.replace(id, '').replace(/@\S+/g, '').replace(/^[\s—–-]+/, '').trim(),
       file: path.basename(test.location.file),
       status,
       expected: note('Expected') || failed?.expected || '',
-      actual: note('Actual') || failed?.actual || (status === 'Failed' ? (error.split('\n')[0] || '') : ''),
+      actual: note('Actual') || failed?.actual || (status === 'Failed' ? (error.split('\n')[0] || '') : '') || (envDown ? note('skip') : ''),
       steps: failed ? reproSteps(result, { stepRunner: !!note('Case ID') }) : [],          // reproduction steps (failed tests only)
       build: note('Build'),
       durationSec: Math.round(result.duration / 100) / 10,
@@ -204,7 +285,8 @@ class SummaryReporter {
       screenshot: shot ? path.relative(path.resolve(this.runDir), shot.path).replace(/\\/g, '/') : '',
       video: video && status === 'Failed' ? path.relative(path.resolve(this.runDir), video.path).replace(/\\/g, '/') : '',
       error,
-      failureType: status === 'Failed' ? (note('Failure type') || guessFailureType(error)) : '',
+      failureType: status === 'Failed' ? (note('Failure type') || guessFailureType(error)) : envDown,
+      timing: timeBreakdown(result),                     // seconds per kind of work (speed plan, Phase 0)
     });
     this.writeLive();
   }
@@ -222,6 +304,8 @@ class SummaryReporter {
       phase: process.env.PHASE || 'Smoke',
       module: process.env.MODULE || 'see rows',
       started: this.started.toISOString(),
+      // how the run went (speed plan, 2-Dec-2026): to compare runs fairly
+      settings: { speed: process.env.RUN_SPEED || 'watch', browsers: Number(process.env.RUN_WORKERS) || 1, speedups: process.env.RUN_SPEEDUPS || 'on', trace: process.env.RUN_TRACE || 'off' },
     };
   }
 
@@ -239,11 +323,13 @@ class SummaryReporter {
     const runDir = this.runDir;
     fs.mkdirSync(runDir, { recursive: true });
     const count = (s) => this.rows.filter((r) => r.status === s).length;
+    const finished = new Date();
     const summary = {
       ...this.header(),
-      finished: new Date().toISOString(),
+      finished: finished.toISOString(),
       overall: result.status,
       totals: { passed: count('Passed'), failed: count('Failed'), skipped: count('Skipped'), recorded: count('Recorded') },
+      timing: timingSummary(this.rows, this.started, finished),
       tests: this.rows,
     };
     fs.writeFileSync(path.join(runDir, 'summary.json'), JSON.stringify(summary, null, 2));
@@ -260,6 +346,14 @@ class SummaryReporter {
       '|---|---|---|---|---|---|---|---|',
       ...this.rows.map((r) => `| ${r.id} | ${esc(r.name)} | ${r.status} | ${esc(r.expected)} | ${esc(r.actual)} | ${r.durationSec} | ${esc(r.failureType)} | ${r.screenshot} |`),
       '',
+      '## Where the time went',
+      '',
+      `Run took ${fmtSec(summary.timing.wallSec)} (tests added up: ${fmtSec(summary.timing.testSec)}) · speed ${summary.settings.speed} · ${summary.settings.browsers} browser(s) · speed-ups ${summary.settings.speedups} · traces ${summary.settings.trace}`,
+      '',
+      '| Spent on | Seconds | Share |',
+      '|---|---|---|',
+      ...TIME_BUCKETS.filter((b) => summary.timing.totals[b]).map((b) => `| ${TIME_LABELS[b]} | ${summary.timing.totals[b]} | ${Math.round((summary.timing.totals[b] / Math.max(1, summary.timing.testSec)) * 100)}% |`),
+      '',
       '## Error logs',
       '',
       ...this.rows.filter((r) => r.error).map((r) => `### ${r.id} ${esc(r.name)}\n\n\`\`\`\n${r.error}\n\`\`\`\n`),
@@ -268,5 +362,10 @@ class SummaryReporter {
   }
 }
 
+function fmtSec(s) { const m = Math.floor(s / 60); return m ? `${m} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`; }
+
 module.exports = SummaryReporter;
 module.exports.maskStep = maskStep;   // for npm run validate
+module.exports.timeBreakdown = timeBreakdown;
+module.exports.TIME_BUCKETS = TIME_BUCKETS;
+module.exports.TIME_LABELS = TIME_LABELS;

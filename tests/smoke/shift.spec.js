@@ -17,6 +17,7 @@ const { accounts, hasAccount, employeeFact, envKey } = require('../../config/env
 const { addDays } = require('../../utils/datePicker');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 const { readState, saveState } = require('../../utils/runState');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = employeeFact('NAME');
 const BRANCH = employeeFact('BRANCH');
@@ -78,7 +79,7 @@ test.describe('Smoke › Shifts', () => {
     await list.openDrawer();
     await list.fill(shiftData(p));
     const r = await list.add();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await list.open();
     const after = await list.allRows();
     const mine = after.filter((row) => row.includes(p.code));
@@ -205,7 +206,7 @@ test.describe('Smoke › Shifts', () => {
     const alloc = new AllocationPage(page);
     await alloc.openManual();
     await alloc.filter(p.name, p.monday);
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     if (!(await page.getByRole('button', { name: /Add Staff/i }).count())) {
       await alloc.openList();
       const rows = await alloc.listRows(p.name);
@@ -291,7 +292,7 @@ test.describe('Smoke › Shifts', () => {
       expect(pre.shown, 'Auto Allocation Summary shown').toBe(true);
     }
     const r = await auto.confirm();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await alloc.openList();
     const fmt = (d) => `${String(d.getDate()).padStart(2, '0')} ${d.toLocaleString('en-GB', { month: 'short' })} ${d.getFullYear()}`;
     const rows = await page.locator('tbody tr').filter({ hasText: new RegExp(`${fmt(start)}|${fmt(end)}|${start.getFullYear()}`) }).evaluateAll((x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));

@@ -17,6 +17,7 @@
 // ------------------------------------------------------------------
 const { openMenu, dialog } = require('../utils/sanity');
 const { pickDate } = require('../utils/datePicker');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 /** Shared by every report page: menu entry, ⓘ help, cards and their ↗ (expand) icon, export. */
 class ReportPage {
@@ -76,7 +77,7 @@ class ReportPage {
   /** Clicks a view / tab / section by its text (Daily, Monthly, Summary, QR …). */
   async view(name) {
     await this.page.getByText(name, { exact: false }).first().click().catch(() => {});
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
   }
 
   /** Sets the report's From / To date pickers (when the view has them), then Apply / Filter / Search / Go. */
@@ -85,7 +86,7 @@ class ReportPage {
     if (await pickers.count()) await pickDate(this.page, pickers.nth(0), from).catch(() => {});
     if (await pickers.count() > 1) await pickDate(this.page, pickers.nth(1), to).catch(() => {});
     await this.rangeApplyButton.click({ timeout: 3000 }).catch(() => {});
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
   }
 }
 
@@ -151,7 +152,7 @@ class AttendanceReportPage extends ReportPage {
   /** Summary view (click failure ignored), then 3 s. */
   async openSummary() {
     await this.summaryTab.click().catch(() => {});
-    await this.page.waitForTimeout(3000);
+    await pause(this.page, 3000);
   }
 }
 
@@ -224,7 +225,7 @@ class DetailedEmployeeReportPage extends ReportPage {
 
   async open() {
     await this.page.goto(DetailedEmployeeReportPage.URL, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForTimeout(5000);
+    await pause(this.page, 5000);
   }
 }
 
@@ -264,7 +265,7 @@ class LeaveReportPage extends ReportPage {
   async openSubPage(title) {
     const heading = this.panelHeading(title);
     await heading.locator('xpath=following::*[self::button or name()="svg"][1]').click().catch(() => heading.click());
-    await this.page.waitForTimeout(5000);
+    await pause(this.page, 5000);
   }
 
   /** The combobox / select that follows a label ("Select Month", "Select Year") in the filter popover. */
@@ -274,13 +275,13 @@ class LeaveReportPage extends ReportPage {
 
   /** Landing Filter: month (exact name) and year (typed, or chosen from a list), Apply, then 3 s. */
   async filterMonthYear(month, year) {
-    await this.filterButton.click(); await this.page.waitForTimeout(1000);
+    await this.filterButton.click(); await pause(this.page, 1000);
     await this.popoverSelect(/Select Month/i).click().catch(() => {});
     await this.listOptions.filter({ hasText: new RegExp(`^\\s*${month}\\s*$`) }).first().click().catch(() => {});
     const y = this.popoverYearInput;
     if (await y.count()) await y.fill(String(year)).catch(() => {});
     else { await this.popoverSelect(/Select Year/i).click().catch(() => {}); await this.listOptions.filter({ hasText: String(year) }).first().click().catch(() => {}); }
-    await this.popoverApplyButton.click().catch(() => {}); await this.page.waitForTimeout(3000);
+    await this.popoverApplyButton.click().catch(() => {}); await pause(this.page, 3000);
   }
 
   /** A Customize Table option (exact label) in the Table Columns panel. */

@@ -16,6 +16,7 @@ const { expectEmployeeAdded } = require('../../utils/employeeAdded');
 const { readState, saveState } = require('../../utils/runState');
 const { addDays, pickDate } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // QA Auto masters (names from the approved flows; override in .env when the QA organisation uses others)
 const M = {
@@ -34,7 +35,7 @@ async function addNewInline(page, label) {
   await page.keyboard.press('Escape');
   await (await form.dropdown(label)).click();
   await page.locator('[cmdk-item], [role=option]').filter({ hasText: /Add New/i }).first().click();
-  await page.waitForTimeout(1200);
+  await pause(page, 1200);
   return dialog(page);
 }
 
@@ -54,7 +55,7 @@ async function selectedIn(page, label) {
 /** A master list page: returns the row of `name` as text and the number of rows. */
 async function masterRow(page, item, url, name) {
   await openMenu(page, 'Organization', item, url);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const rows = await tableRows(page);
   return { row: rows.find((r) => r.includes(name)) || '', count: rows.filter((r) => !/No data/i.test(r)).length };
 }
@@ -158,7 +159,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     const lockedPersonal = !(await page.getByText(/Date of Birth/i).first().isVisible().catch(() => false));
     const mark8 = await startToasts(page); await form.save();
     const addMsg = await toastTexts(page, mark8, 60_000, /Added Successfully|error/i);
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     F.handOver(8, `Personal locked before save: ${lockedPersonal}; "${addMsg}"; now at ${page.url()}; sidebar: ${(await F.sidebarText(page)).slice(0, 200)}`);
     expect(lockedPersonal).toBe(true);
     expect(addMsg).toMatch(/Employee Added Successfully/i);
@@ -296,7 +297,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     // 5. Leave Balance (Admin View) and Apply Leave (Admin) employee list
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const balRows = (await tableRows(page)).filter((r) => r.includes(fullName));
     F.handOver(5, `balance rows: ${balRows.join(' / ') || 'none yet (system types can take ~11.5 min — currently)'}`);
     expect(balRows.join(' ')).toMatch(/12/);
@@ -359,7 +360,7 @@ test.describe('E2E › Business flows › Onboarding', () => {
     const mine = bulk.filter((n) => n.includes(s));
     await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const b1 = (await tableRows(page)).filter((r) => r.includes(`Bulk 1 ${s}`));
     F.handOver(3, `new cards ${mine.length}: ${mine.join(', ')}; Bulk 1 balance rows: ${b1.join(' / ')}`);
     expect(mine.length).toBe(3);
@@ -403,14 +404,14 @@ test.describe('E2E › Business flows › Onboarding', () => {
     const adult = new Date(); adult.setFullYear(adult.getFullYear() - 28);
     await pickDate(page, await form.controlUnder('Date of Birth', 'button, input'), adult).catch(() => {});
     const saved = await F.updateMain(page);
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     F.handOver(2, `First Name locked ${firstLocked}; save "${saved}"; now at ${page.url()}`);
     expect(firstLocked).toBe(true);
     expect(page.url()).not.toMatch(/complete/i);
 
     // 3. Profile menu › My Profile: edit an allowed field (Personal › a QA Auto note in Address line)
     await page.goto('/app/employee', { waitUntil: 'domcontentloaded' }).catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const marker = `QA Auto ${stamp()}`;
     await page.getByText('Personal', { exact: true }).first().click().catch(() => {});
     await fill(page.locator('main'), /Address|Current Address/i, marker).catch(() => {});

@@ -16,6 +16,7 @@ const { envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil } = require('../../utils/timeTravel');
 const { LeavePolicyPage } = require('../../pages/OrganizationPolicyPages');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'regression-lp';
 
@@ -42,7 +43,7 @@ async function travelAndReadBalance(page, date, policy, match = (rows) => rows.l
 async function ledgerRows(page, policy) {
   await openMenu(page, 'Leave', 'Leave Ledger');
   await page.getByText(policy, { exact: true }).first().click().catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return tableRows(page);
 }
 
@@ -68,7 +69,7 @@ async function openLP(page) {
   await signIn(page, 'qaAdmin');
   const lp = new LeavePolicyPage(page);
   await lp.open();
-  await lp.builderButton.waitFor({ timeout: 120_000 }).catch(() => {});
+  await waitOrGiveUp(lp.builderButton, 120_000);
 }
 
 /** Opens the Leave Builder (dialog or page). */
@@ -81,7 +82,7 @@ async function openAdvanced(page) {
   const f = await openBuilder(page);
   const adv = new LeavePolicyPage(page).advancedOption(f);
   test.skip(!(await adv.count()), 'Advanced Leave Builder not on this server/build (Leave built on US3).');
-  await adv.click(); await page.waitForTimeout(1500);
+  await adv.click(); await pause(page, 1500);
   return f;
 }
 
@@ -138,7 +139,7 @@ async function firstQaPolicy(page) {
 async function balanceRowsWith(page, text) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
   await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   return (await tableRows(page)).filter((r) => r.includes(text));
 }
 
@@ -155,7 +156,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     // 1. Non-QA days policy (Casual Leave): view its tabs, then Close
     const v = await rowAction(page, 'Casual Leave', 'View|Edit');
     const viewText = (await v.innerText()).replace(/\s+/g, ' ');
-    await page.keyboard.press('Escape'); await page.waitForTimeout(1000);
+    await page.keyboard.press('Escape'); await pause(page, 1000);
     // 2. A QA Advanced policy: open and Save unchanged
     const qa = readState(S).advanced || await firstQaPolicy(page);
     test.skip(!qa, 'Test data: no QA policy in the QA Auto organisation yet (REG-LP-004 creates one).');
@@ -313,7 +314,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     const chosen = await choose(f, /Branch/i).catch(() => '');
     // Back to Entitlement with the step buttons, then forward with Next only
     await new LeavePolicyPage(page).backButton(f).click().catch(() => goTab(f, 'Entitlement'));
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     await next(f);
     const now = (await field(f, /Branch/i).innerText().catch(() => '')).trim();
     await page.keyboard.press('Escape');
@@ -336,11 +337,11 @@ test.describe('Regression › Organization › Leave Policy', () => {
     test.skip(types.length <= 10, `Test data: only ${types.length} leave types (needs more than 10).`);
     const f = await openAdvanced(page);
     await goTab(f, 'Restrictions');
-    await field(f, /taken together/i).click(); await page.waitForTimeout(1000);
+    await field(f, /taken together/i).click(); await pause(page, 1000);
     const { options } = new LeavePolicyPage(page);
     const listed = await options.count();
     const eleventh = types[10].split(' ').slice(0, 3).join(' ');
-    await page.keyboard.type(eleventh); await page.waitForTimeout(1000);
+    await page.keyboard.type(eleventh); await pause(page, 1000);
     const found = await options.filter({ hasText: eleventh }).count();
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     actual(`${types.length} types; listed ${listed}; search "${eleventh}" → ${found}. (Not saved.)`);
@@ -370,7 +371,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     const silent = [];
     for (const step of ['Basic Information', 'Levels of Approval', 'Entitlement', 'Applicable to', 'Restrictions']) {
       await goTab(f, step).catch(() => {});
-      await new LeavePolicyPage(page).nextOrSaveButton(f).click(); await page.waitForTimeout(1500);
+      await new LeavePolicyPage(page).nextOrSaveButton(f).click(); await pause(page, 1500);
       if (!(await validationShown(page, f))) silent.push(step);
     }
     await page.keyboard.press('Escape');
@@ -421,7 +422,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     // The Ledger of a QA employee shows the first credit date
     await openMenu(page, 'Leave', 'Leave Ledger');
     await page.getByText(name, { exact: true }).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const first = (await tableRows(page)).find((r) => /credit|accru/i.test(r)) || '';
     actual(`"${msg || 'none'}"; Validity From ${from.toDateString()}; Effective After 1 month; first credit row: ${first || 'none'}.`);
     expect(msg).toMatch(/Success/i);
@@ -498,7 +499,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
       accrual: 'Monthly', count: 1,
       extra: async (f) => {
         await new LeavePolicyPage(page).addEntitlementPeriodButton(f).click();
-        await f.page().waitForTimeout(1000);
+        await pause(f.page(), 1000);
         await fill(f.locator('[data-entitlement], fieldset, section').last(), /Effective After/i, 2).catch(() => fill(f, /Effective After/i, 2));
         await choose(f, /Accrual/i, 'Monthly').catch(() => {});
         await fill(f, /No.? ?of Leaves|Count/i, 2).catch(() => {});
@@ -541,7 +542,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
       await page.evaluate(() => localStorage.clear()); await page.context().clearCookies();
       const { LoginPage } = require('../../pages/LoginPage');
       const lp = new LoginPage(page); await lp.open(); await lp.login(process.env.REG_HR_USER, process.env.REG_HR_PASSWORD);
-      await page.waitForTimeout(5000);
+      await pause(page, 5000);
       hr = (await page.locator('nav, aside').getByText(/Time Machine/i).count()) ? 'HR SEES Time Machine' : 'hidden for HR';
     }
     actual(`ON: "${onMsg || 'none'}"; rows with ${name} at 10/20/30 min: ${seen.join('/')}; OFF: "${offMsg || 'none'}"; HR: ${hr}.`);
@@ -707,7 +708,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     await signIn(page, 'qaAdmin');
     await openMenu(page, 'Leave', 'Leave Ledger');
     await page.getByText(policy, { exact: true }).first().click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const credits = (await tableRows(page)).filter((r) => /credit|accru/i.test(r));
     const rounded = credits.filter((r) => !/\b1\.5\b/.test(r));
     actual(`${credits.length} credit row(s); not 1.5: ${rounded.slice(0, 3).join(' | ') || 'none'}.`);
@@ -806,11 +807,11 @@ test.describe('Regression › Organization › Leave Policy', () => {
     test.skip(types.length <= 10, `Test data: only ${types.length} leave types (needs more than 10).`);
     const f = await openAdvanced(page);
     await goTab(f, 'Restrictions');
-    await field(f, /taken together/i).click(); await page.waitForTimeout(1000);
+    await field(f, /taken together/i).click(); await pause(page, 1000);
     const { options } = new LeavePolicyPage(page);
     const listed = await options.count();
     const last = types[types.length - 1].split(' ').slice(0, 3).join(' ');
-    await page.keyboard.type(last); await page.waitForTimeout(1000);
+    await page.keyboard.type(last); await pause(page, 1000);
     const found = await options.filter({ hasText: last }).count();
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     actual(`${types.length} types; listed ${listed}; search for the last one "${last}" → ${found}. (Not saved.)`);
@@ -889,7 +890,7 @@ test.describe('Regression › Organization › Leave Policy', () => {
     await openLP(page);
     const f = await openAdvanced(page);
     await goTab(f, 'Entitlement');
-    await field(f, /Round ?Off/i).click().catch(() => {}); await page.waitForTimeout(1000);
+    await field(f, /Round ?Off/i).click().catch(() => {}); await pause(page, 1000);
     const options = (await new LeavePolicyPage(page).options.allInnerTexts()).map((o) => o.trim());
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     actual(`Round Off options: ${options.join(', ') || 'none read'}. (Not saved.)`);

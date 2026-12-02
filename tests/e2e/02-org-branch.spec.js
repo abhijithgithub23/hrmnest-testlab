@@ -17,6 +17,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { logCleanup } = require('../../utils/timeTravel');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
 const { orgName } = require('../../config/environments');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-org-branch';
 const IST = '(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi';
@@ -27,12 +28,12 @@ const STATUTORY = [/PF No/i, /TAN No/i, /ESI No/i, /LIN No/i, /GST No/i, /PAN No
 async function openBranches(page, who = 'qaAdmin') {
   await signIn(page, who);
   await new BranchPage(page).open();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
 }
 
 async function reloadList(page) {
   await new BranchPage(page).reload();
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Opens Add Branch and returns the dialog. */
@@ -64,7 +65,7 @@ async function addBranch(page, label, extra) {
   const d = await openAdd(page);
   await fillBranch(d, name, extra);
   const msg = await clickAndRead(d, /^Add$/i);
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   const created = (await tableRows(page)).some((r) => r.includes(name));
   if (created) test.info().annotations.push({ type: 'Created data', description: `Branch ${name} in QA Auto` });
   return { name, msg, created };
@@ -112,15 +113,15 @@ test.describe('E2E › Organization › Branch', () => {
     const search = await br.searchBoxes.count();
     // 2. Sort Name and City
     const firstBefore = (await tableRows(page))[0] || '';
-    await br.header(/^\s*Name/).click(); await page.waitForTimeout(1500);
+    await br.header(/^\s*Name/).click(); await pause(page, 1500);
     const afterName = (await tableRows(page))[0] || '';
-    await br.header(/^\s*City/).click(); await page.waitForTimeout(1500);
+    await br.header(/^\s*City/).click(); await pause(page, 1500);
     // 3. Contact No and No Of Employees
     const rows = await tableRows(page);
     const contactOk = rows.filter((r) => /\+\d{1,4}\s*[\d-]{6,}/.test(r)).length;
     // 4. 731 px: actions reached by scrolling
     await page.setViewportSize({ width: 731, height: 900 });
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const lastCell = br.firstRowLastCell;
     const inViewBefore = await lastCell.evaluate((el) => el.getBoundingClientRect().right <= window.innerWidth).catch(() => null);
     await lastCell.scrollIntoViewIfNeeded().catch(() => {});
@@ -142,16 +143,16 @@ test.describe('E2E › Organization › Branch', () => {
     const all = (await tableRows(page)).length;
     const box = new BranchPage(page).searchBox;
     // Typing without Enter
-    await box.fill('QA Auto'); await page.waitForTimeout(2000);
+    await box.fill('QA Auto'); await pause(page, 2000);
     const noEnter = (await tableRows(page)).length;
     // 1. Enter
-    await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.press('Enter'); await pause(page, 3000);
     const qa = await tableRows(page);
     // 2. zzz
-    await box.fill('zzz'); await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.fill('zzz'); await box.press('Enter'); await pause(page, 3000);
     const zzz = (await tableRows(page)).filter((r) => !/No (data|record|rows)/i.test(r)).length;
     // 3. Clear
-    await box.fill(''); await box.press('Enter'); await page.waitForTimeout(3000);
+    await box.fill(''); await box.press('Enter'); await pause(page, 3000);
     const cleared = (await tableRows(page)).length;
     actual(`All ${all}; typed without Enter ${noEnter}; "QA Auto" ${qa.length} (${qa.filter((r) => !/QA Auto/i.test(r)).length} not matching); "zzz" ${zzz}; cleared ${cleared}.`);
     test.skip(!qa.length, 'Test data: no "QA Auto" branch in this organisation.');
@@ -177,7 +178,7 @@ test.describe('E2E › Organization › Branch', () => {
     const editable = await br.editableInputs.count();
     // 3. Close
     await br.dialogClose.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const after = await tableRows(page);
     actual(`View: ${text.slice(0, 400)}; editable inputs ${editable}; list unchanged ${JSON.stringify(before) === JSON.stringify(after)}.`);
     expect(text).toMatch(/View Branch/i);
@@ -198,12 +199,12 @@ test.describe('E2E › Organization › Branch', () => {
     for (const p of ['Enter Branch Name', 'Enter Address', 'Select Time Zone', 'Select Country', 'Enter City', 'Select Default Working Hours']) ph[p] = (await br.dialogPlaceholder(p).count()) + (await br.dialogText(p, { exact: true }).count());
     const stars = (await d.innerText()).match(/\*/g)?.length || 0;
     // 3. Option counts
-    const count = async (re) => { await field(d, re).click(); await page.waitForTimeout(1000); const n = await br.popupOptions.allInnerTexts(); await page.keyboard.press('Escape'); return n; };
+    const count = async (re) => { await field(d, re).click(); await pause(page, 1000); const n = await br.popupOptions.allInnerTexts(); await page.keyboard.press('Escape'); return n; };
     const zones = await count(/Time Zone/i);
     const countries = await count(/^Country/i);
     const dialBtn = br.dialCodeButton;
     const dialDefault = (await dialBtn.innerText().catch(() => '')) || (await d.innerText()).match(/\+376/)?.[0] || '';
-    await dialBtn.click().catch(() => {}); await page.waitForTimeout(1000);
+    await dialBtn.click().catch(() => {}); await pause(page, 1000);
     const codes = await br.dialCodeOptions.count();
     await page.keyboard.press('Escape');
     const wh = await count(/Default Working Hours/i);
@@ -234,15 +235,15 @@ test.describe('E2E › Organization › Branch', () => {
     for (const [item, url, btn] of [['Weekend Policy', '/weekendpolicy', /Add|Create/i], ['Holiday Policy', '/holidaypolicy', /Add|Create/i], ['Attendance Policy', '/attendancepolicy', /Add|Create/i], ['Leave Policy', '/leavepolicy', /Add|Create/i], ['Shifts', '/shiftpolicy', /Add|Create/i]]) {
       await openMenu(page, 'Organization', item, `/app/organization${url}`);
       await page.getByRole('button', { name: btn }).first().click().catch(() => {});
-      await page.waitForTimeout(1500);
+      await pause(page, 1500);
       await page.getByText(/Branch/i).last().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
-      await page.waitForTimeout(1200);
+      await pause(page, 1200);
       pickers[item] = await page.locator('[cmdk-item], [role=option]').filter({ hasText: b.name }).count() > 0;
       await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     }
     await openMenu(page, 'Attendance', 'Attendance Status', '/app/attendance/status');
     await page.getByRole('button', { name: /Upload/i }).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     await dialog(page).getByText(/Branch/i).first().locator('xpath=following::*[@role="combobox"][1]').click().catch(() => {});
     pickers['Upload Attendance'] = await page.locator('[cmdk-item], [role=option]').filter({ hasText: b.name }).count() > 0;
     await page.keyboard.press('Escape');
@@ -329,7 +330,7 @@ test.describe('E2E › Organization › Branch', () => {
     const msg = await clickAndRead(d, /^Add$/i);
     test.info().annotations.push({ type: 'Created data', description: `Branch ${finalName} in QA Auto` });
     // 4. View
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     await new BranchPage(page).nameCell(rowOf(page, finalName.slice(0, 30))).click().catch(() => {});
     const view = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await page.keyboard.press('Escape');
@@ -386,7 +387,7 @@ test.describe('E2E › Organization › Branch', () => {
     const a = await branchA(page);
     // 1. Pencil
     await (await rowAction(page, a, 'edit')).click();
-    let d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(1500);
+    let d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await pause(page, 1500);
     // 2. Prefilled
     const pre = { name: await field(d, /Branch Name/i).inputValue(), address: await field(d, /Address/i).inputValue(), city: await field(d, /City/i).inputValue() };
     const br = new BranchPage(page);
@@ -395,7 +396,7 @@ test.describe('E2E › Organization › Branch', () => {
     await fill(d, /City/i, 'QA Auto City 2');
     const wh = await choose(d, /Default Working Hours/i).catch(() => 'not changed');
     const msg = await clickAndRead(d, /^Update$/i);
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const row = (await tableRows(page)).find((r) => r.includes(a)) || '';
     // 5. Cancel
     await (await rowAction(page, a, 'edit')).click();
@@ -472,13 +473,13 @@ test.describe('E2E › Organization › Branch', () => {
     const countOf = async (n) => Number(((await tableRows(page)).find((r) => r.includes(n)) || '').match(/(\d+)\s*$/)?.[1] ?? NaN);
     // 1. Counts before (old branch read from the employee profile)
     const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp); await list.entry(emp).click();
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const profile = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
     const oldBranch = (profile.match(/Branch\s*:?\s*(QA[^|]+?)(?=\s{2}|Designation|Department|$)/) || [])[1]?.trim() || '';
     await openBranches(page);
     const before = { target: await countOf(target), old: oldBranch ? await countOf(oldBranch) : NaN };
     // 2–3. Change the branch: past date first, then today
-    await list.open(); await list.searchFor(emp); await list.entry(emp).click(); await page.waitForTimeout(3000);
+    await list.open(); await list.searchFor(emp); await list.entry(emp).click(); await pause(page, 3000);
     const m = page.locator('main');
     await m.getByRole('button', { name: /Edit|Change/i }).first().click().catch(() => {});
     await choose(m, /^Branch/i, target);
@@ -536,7 +537,7 @@ test.describe('E2E › Organization › Branch', () => {
     const br = new BranchPage(page);
     let mark = await startToasts(page);
     await (await rowAction(page, del.name, 'delete')).click();
-    await page.waitForTimeout(1200);
+    await pause(page, 1200);
     const confirm = (await br.alertDialog.innerText().catch(() => 'none')).replace(/\s+/g, ' ');
     await br.confirmButton(/^(Yes|Delete|Confirm|OK)$/i).click().catch(() => {});
     const msg1 = await toastTexts(page, mark, 20_000);

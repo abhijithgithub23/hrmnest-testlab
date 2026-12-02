@@ -8,6 +8,7 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, tableHeaders } = require('../../utils/sanity');
 const { addDays, listFormat } = require('../../utils/datePicker');
 const F = require('./10-flows-helpers');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const NAME = F.NAME;
 
@@ -70,7 +71,7 @@ test.describe('E2E › Business flows › Reports reconciliation', () => {
     if (remaining !== sum) mismatches.push(`Remaining Leave ${remaining} ≠ sum of balances ${sum}`);
     await signIn(page, 'admin');
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const adash = await F.mainText(page);
     const dashUn = Number((adash.match(/Unapproved Leaves?[^\d]*(\d+)/i) || [])[1] ?? NaN);
     const listUn = (await F.leaveRowsByStatus(page, 'Unapproved', '')).length;
@@ -93,7 +94,7 @@ test.describe('E2E › Business flows › Reports reconciliation', () => {
     // 1. Count enabled + notice employees
     const countTab = async (tab) => {
       await openMenu(page, 'Employee Profile', 'Active Employee', '/app/employeeprofile/activeemployee');
-      if (tab) { await page.getByText(tab, { exact: true }).first().click(); await page.waitForTimeout(2500); }
+      if (tab) { await page.getByText(tab, { exact: true }).first().click(); await pause(page, 2500); }
       const t = await F.mainText(page);
       return Number((t.match(/(\d+)\s*(Employees|Results|records)/i) || t.match(/of\s+(\d+)/) || [])[1] ?? NaN);
     };

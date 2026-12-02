@@ -20,6 +20,7 @@
 const { expect } = require('@playwright/test');
 const { pickDate, addDays } = require('../utils/datePicker');
 const { openMenu, fill, choose, clickAndRead } = require('../utils/sanity');
+const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const VIEW = '/app/assetmanagement/viewassets';
 const CATEGORY = '/app/assetmanagement/category';
@@ -103,7 +104,7 @@ class ViewAssetsPage extends AssetScreen {
   async openEdit(key) {
     await this.open();
     await this.actionIcons(this.row(key)).nth(1).click();
-    const d = this.dialog; await expect(d).toBeVisible({ timeout: 30_000 }); await this.page.waitForTimeout(1500);
+    const d = this.dialog; await expect(d).toBeVisible({ timeout: 30_000 }); await pause(this.page, 1500);
     return d;
   }
 
@@ -111,7 +112,7 @@ class ViewAssetsPage extends AssetScreen {
   async openQr(key) {
     await this.open();
     await this.actionIcons(this.row(key)).nth(0).click();
-    await this.page.waitForTimeout(2000);
+    await pause(this.page, 2000);
     return this.dialog;
   }
 }
@@ -288,7 +289,7 @@ class AssetForm {
 
   /** Opens the ASSET HISTORY tab. */
   async openHistory(tab = /^\s*ASSET HISTORY\s*$/i) {
-    await this.root.getByText(tab).first().click(); await this.page.waitForTimeout(2000);
+    await this.root.getByText(tab).first().click(); await pause(this.page, 2000);
   }
 }
 
@@ -329,7 +330,7 @@ class CategoryPage extends AssetScreen {
 
   /** Clicks a count (link inside the cell, else the cell) — opens View Assets filtered. */
   async openCount(cell) {
-    await cell.locator('a, button, span').first().click().catch(() => cell.click()); await this.page.waitForTimeout(3000);
+    await cell.locator('a, button, span').first().click().catch(() => cell.click()); await pause(this.page, 3000);
   }
 }
 

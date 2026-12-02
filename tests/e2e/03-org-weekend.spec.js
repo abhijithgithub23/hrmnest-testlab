@@ -24,6 +24,7 @@ const { hasAccount, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const ROUTE = '/app/organization/weekendpolicy';
@@ -38,8 +39,8 @@ async function openWeekend(page, who = readWho()) {
   await signIn(page, who);
   const wk = new WeekendPolicyPage(page);
   await wk.open();
-  await wk.addPolicyButton.waitFor({ timeout: 120_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(wk.addPolicyButton, 120_000);
+  await pause(page, 1500);
 }
 
 /** Opens the Add form; returns the dialog. */
@@ -66,7 +67,7 @@ async function addPolicy(page, { name = `QA Auto Weekend ${stamp()}`, type = 'Al
   await choose(d, /^Day/i, day);
   if (branch) await choose(d, /Branch/i, branch).catch(() => {});
   const msg = await clickAndRead(d, /^(Add|Save)$/i);
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   if (await d.isVisible().catch(() => false)) await new WeekendPolicyPage(page).cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
   const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
   if (row) test.info().annotations.push({ type: 'Created data', description: `Weekend policy "${name}" (${type}-${day}, ${branch || 'no branch'}, QA Auto)` });
@@ -78,7 +79,7 @@ const rowLoc = (page, name) => new WeekendPolicyPage(page).row(name);
 /** Options offered in the "Weekend Holidays" multi-select of an employee profile (QA Auto). */
 async function weekendHolidayOptions(page, employee) {
   const list = new EmployeeListPage(page); await list.open(); await list.searchFor(employee);
-  await page.getByText(employee).first().click(); await page.waitForTimeout(3000);
+  await page.getByText(employee).first().click(); await pause(page, 3000);
   const wh = new WeekendHolidaysField(page);
   const box = wh.box;
   const chosen = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ');
@@ -96,8 +97,8 @@ async function statusRow(page, date, name) {
 /** Unapproved rows of `name` on `date` (Leave Status › Admin View). */
 async function unapprovedOn(page, date, name) {
   const ls = new LeaveStatusPage(page); await ls.open();
-  await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.switchToAdmin.click(); await pause(page, 2000);
+  await ls.search.fill(name); await ls.search.press('Enter'); await pause(page, 2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(date)));
 }
 const branchDate = (m) => { const d = new Date(Date.now() + m.offset * 60_000); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
@@ -118,9 +119,9 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const help = await wk.helpText('Define weekend day configurations and assign them to branches').isVisible({ timeout: 5000 }).catch(() => false);
     const headers = await tableHeaders(page);
     const names = async () => wk.firstColumnCells.allInnerTexts();
-    await wk.header('Weekend Policy Name').click(); await page.waitForTimeout(1500);
+    await wk.header('Weekend Policy Name').click(); await pause(page, 1500);
     const asc = await names();
-    await wk.header('Weekend Policy Name').click(); await page.waitForTimeout(1500);
+    await wk.header('Weekend Policy Name').click(); await pause(page, 1500);
     const desc = await names();
     const rows = await tableRows(page);
     const first = wk.rows.first();
@@ -149,7 +150,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const labels = (await panel.locator('label').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
     await choose(panel, /Branch/i, QA_BRANCH).catch(() => {});
     await wk.applyFiltersButton(panel).click().catch(() => {});
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const filtered = await tableRows(page);
     // a row matches when its View Branches lists the QA branch — read the first row's window
     let firstBranches = '';
@@ -158,8 +159,8 @@ test.describe('E2E › Organization › Weekend Policy', () => {
       firstBranches = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
       await wk.doneOrCloseButton(dialog(page)).click().catch(() => page.keyboard.press('Escape'));
     }
-    await wk.clearButton.click().catch(async () => { await page.reload(); await page.waitForTimeout(4000); });
-    await page.waitForTimeout(2500);
+    await wk.clearButton.click().catch(async () => { await page.reload(); await pause(page, 4000); });
+    await pause(page, 2500);
     const cleared = await tableRows(page);
     actual(`Filter labels ${labels.join(', ')}. Rows all ${all.length}, filtered ${filtered.length} (first row branches "${firstBranches}"), cleared ${cleared.length}.`);
     expect(labels.filter((l) => !/Branch/i.test(l))).toEqual([]);
@@ -172,7 +173,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     expected('"No data found!" when the organisation has no weekend policies.');
     const user = process.env.E2E_EMPTY_ORG_USER; const pass = process.env.E2E_EMPTY_ORG_PASSWORD;
     const wk = new WeekendPolicyPage(page);
-    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await page.waitForTimeout(6000); await wk.open(); } else await openWeekend(page, 'qaAdmin');
+    if (user && pass) { const l = new LoginPage(page); await l.open(); await l.login(user, pass); await pause(page, 6000); await wk.open(); } else await openWeekend(page, 'qaAdmin');
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     test.skip(rows.length > 0, 'Test data: the organisation has weekend policies; set E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD (a QA organisation without them).');
     const shown = await wk.noDataMessage.isVisible({ timeout: 30_000 }).catch(() => false);
@@ -195,7 +196,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
         await openWeekend(page, 'qaAdmin');
         const p = await addPolicy(page, { type: 'All', day: 'Sunday' });
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(A);
-        await page.getByText(A).first().click(); await page.waitForTimeout(3000);
+        await page.getByText(A).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(p.name);
         await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${p.name}" ticked on ${A} (QA Auto) — remove when done.`);
@@ -217,7 +218,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     await signIn(page, 'qaAdmin');
     const add = new AddEmployeePage(page); await add.open();
     await add.choose('Branch', QA_BRANCH).catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const box = new WeekendHolidaysField(page).box;
     const prefilled = (await box.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
     actual(`Branch ${QA_BRANCH}: Weekend Holidays shows "${prefilled}". Not saved.`);
@@ -247,7 +248,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     expected('Intended: weekend days marked on the Leave Calendar; currently not marked (differs from intended).');
     await signIn(page, 'admin');
     await openMenu(page, 'Leave', 'Leave Calendar', '/app/leave/leavecalendar');
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const marks = await page.getByText(/Weekend/i).count();
     actual(`"Weekend" markers on the Leave Calendar: ${marks}.`);
     if (!marks) failureType('Known defect', 'Leave Calendar does not mark weekend days (ORG-BR-076, differs from intended)');
@@ -272,7 +273,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     await page.keyboard.press('Escape');
     if (!(await d.isVisible().catch(() => false))) await openAdd(page);
     await wk.cancelButton(dialog(page)).click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const closed = !(await dialog(page).isVisible().catch(() => false));
     const after = (await tableRows(page)).length;
     actual(`Form: ${text.slice(0, 250)}. Type ${types.join(', ')}; Day ${days.join(', ')}; Branch ${branches.join(', ')}; search "${QA_BRANCH.slice(0, 4)}" → ${searched.join(', ')}. Cancel closed ${closed}; rows ${before} → ${after}.`);
@@ -293,7 +294,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const wk = new WeekendPolicyPage(page);
     const d = await openAdd(page);
     await wk.saveButton(d).click();
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const red = await redFields(d);
     const required = await wk.requiredMessages(d).count();
     await wk.cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
@@ -335,7 +336,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const chips = (await field(d2, /Branch/i).locator('xpath=ancestor::div[1]').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const msg = await clickAndRead(d2, /^(Add|Save)$/i);
     if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Weekend policy "${name}" (Fourth-Friday, All branches, QA Auto)` });
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     await wk.viewBranches(rowLoc(page, name)).click();
     const listed = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await wk.doneOrCloseButton(dialog(page)).click().catch(() => page.keyboard.press('Escape'));
@@ -376,7 +377,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
         await openWeekend(page, 'qaAdmin');
         const p = await addPolicy(page, { type: 'Second', day: 'Saturday' });
         const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp);
-        await page.getByText(emp).first().click(); await page.waitForTimeout(3000);
+        await page.getByText(emp).first().click(); await pause(page, 3000);
         await new WeekendHolidaysField(page).tick(p.name);
         await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
         logCleanup(`Weekend policy "${p.name}" ticked on ${emp} (QA Auto) — remove when done.`);
@@ -409,20 +410,20 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const p = await addPolicy(page, { name: `QA Auto Sat ${stamp()}`, type: 'All', day: 'Saturday' });
     expect(p.row, 'QA policy created').not.toBe('');
     const wk = new WeekendPolicyPage(page);
-    const openEditOf = async () => { const r = rowLoc(page, p.name); await wk.lastCell(r).scrollIntoViewIfNeeded().catch(() => {}); await wk.rowIcons(r).first().click(); const d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await page.waitForTimeout(1000); return d; };
+    const openEditOf = async () => { const r = rowLoc(page, p.name); await wk.lastCell(r).scrollIntoViewIfNeeded().catch(() => {}); await wk.rowIcons(r).first().click(); const d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 }); await pause(page, 1000); return d; };
     let d = await openEditOf();
     const pre = { name: await field(d, /Weekend Policy Name|Name/i).inputValue().catch(() => ''), type: (await field(d, /^Type/i).innerText().catch(() => '')).trim(), day: (await field(d, /^Day/i).innerText().catch(() => '')).trim() };
     await fill(d, /Weekend Policy Name|Name/i, `${p.name} X`);
-    await wk.cancelButton(d).click(); await page.waitForTimeout(1000);
+    await wk.cancelButton(d).click(); await pause(page, 1000);
     const afterCancel = (await tableRows(page)).some((r) => r.includes(`${p.name} X`));
     d = await openEditOf();
     await choose(d, /^Type/i, 'Last'); await choose(d, /^Day/i, 'Friday');
     const upd = await clickAndRead(d, /^(Update|Save)$/i);
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const row = (await tableRows(page)).find((r) => r.includes(p.name)) || '';
     d = await openEditOf();
     await fill(d, /Weekend Policy Name|Name/i, '');
-    await wk.updateButton(d).click(); await page.waitForTimeout(1500);
+    await wk.updateButton(d).click(); await pause(page, 1500);
     const req = await wk.requiredMessages(d).count();
     await wk.cancelButton(d).click().catch(() => page.keyboard.press('Escape'));
     actual(`Prefilled ${JSON.stringify(pre)}. Name changed + Cancel saved: ${afterCancel}. Update "${upd}"; row "${row}". Empty Name: "This field is required" ×${req}.`);
@@ -465,7 +466,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const wk = new WeekendPolicyPage(page);
     if (emp) {
       const list = new EmployeeListPage(page); await list.open(); await list.searchFor(emp);
-      await page.getByText(emp).first().click(); await page.waitForTimeout(3000);
+      await page.getByText(emp).first().click(); await pause(page, 3000);
       await new WeekendHolidaysField(page).tick(p.name);
       await clickAndRead(page.locator('main'), /^(Update|Save)$/i);
       await wk.open();
@@ -473,12 +474,12 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const r = rowLoc(page, p.name);
     await wk.lastCell(r).scrollIntoViewIfNeeded().catch(() => {});
     await wk.rowIcons(r).last().click();
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const confirm = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
     const mark = await startToasts(page);
     await wk.confirmButton(/^(Yes|Delete|Confirm|Remove)$/i).click().catch(() => {});
     const msg = await toastTexts(page, mark, 20_000);
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     const still = (await tableRows(page)).some((x) => x.includes(p.name));
     const wh = emp ? await weekendHolidayOptions(page, emp) : null;
     actual(`Confirmation "${confirm}". Message "${msg}". Still listed ${still}. ${wh ? `${emp}: chosen "${wh.chosen}", offered ${wh.options.some((o) => o.includes(p.name))}` : 'Employee check skipped (E2E_QA_EMPLOYEE_A not set).'}`);

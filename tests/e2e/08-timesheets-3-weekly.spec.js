@@ -24,6 +24,7 @@ const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { logCleanup } = require('../../utils/timeTravel');
 const { TimesheetProjectsPage, TimesheetListPage, WeeklyTimesheetPage } = require('../../pages/TimesheetPages');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const S = 'e2e-ts-week';
 const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
@@ -47,7 +48,7 @@ const CHAIN_MONDAY = addDays(monday(new Date()), -7);
 async function open(page, who) {
   await signIn(page, who);
   await openMenu(page, 'Timesheets', 'Timesheets', TIMESHEETS);
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 
 /** Same grid address for another week: shifts the {week} part of /addtimesheet/{week}/{employee} by `weeks`. */
@@ -72,7 +73,7 @@ async function openGrid(page, who = 'employee', weeks = 0) {
     const url = shiftWeek(page.url(), weeks);
     test.skip(!url, `Week address format not recognised (${page.url()}); the week cannot be opened by URL.`);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
   }
   return page.url();
 }
@@ -95,7 +96,7 @@ async function adminEye(page, { tab = /Pending Approval/i, status = /Pending Adm
   await open(page, 'admin');
   const list = new TimesheetListPage(page);
   await list.switchToAdmin();
-  await list.tab(tab).click(); await page.waitForTimeout(3000);
+  await list.tab(tab).click(); await pause(page, 3000);
   const row = list.row(NAME(), ddmmyyyy(CHAIN_MONDAY), status);
   test.skip(!(await row.count()), `Precondition: ${NAME()}'s timesheet for the week of ${ddmmyyyy(CHAIN_MONDAY)} is not listed with the needed status.`);
   await list.openWithEye(row);
@@ -303,7 +304,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     // 1. Paste the URL into a new tab
     const tab = await page.context().newPage();
     await tab.goto(adminEditUrl, { waitUntil: 'domcontentloaded' });
-    await tab.waitForTimeout(6000);
+    await pause(tab, 6000);
     const grid = new WeeklyTimesheetPage(tab);
     const select = await grid.statusSelects.count() + await grid.selectLabels.count();
     const editable = await grid.rowInputs(grid.taskRow(TASK_1)).evaluateAll((els) => els.filter((e) => !e.disabled && !e.readOnly).length).catch(() => 0);
@@ -333,7 +334,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     await adminEye(page);
     await fill(sheet.main, /Admin Comments/i, 'QA Auto reject reason');
     await sheet.saveButtons.first().click();
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const yes2 = await sheet.decide('Reject', 'Yes');
     // 6. The Run-as employee opens the row
     await open(page, 'employee');
@@ -421,7 +422,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     // 2. By URL
     const url = employeeEditUrl && (await text(chainRow(page))).includes('Approved') ? employeeEditUrl : null;
     test.skip(!url, 'Needs the /edittimesheet/… address of the approved chain week (E2E-TS-045 / 049 in this run).');
-    await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto(url, { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     // 3. Try to edit
     const editable = await sheet.editableFields.evaluateAll((els) => els.filter((e) => !e.disabled && !e.readOnly).length);
     const grid = await text(sheet.main);
@@ -502,11 +503,11 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const current = await grid.weekLabel();
     // 1. ‹
     await grid.previousWeekButton.click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const prev = await grid.weekLabel();
     // 2. ›
     await grid.nextWeekButton.click().catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const back = await grid.weekLabel();
     // 3. Current week, ›
     const nextGrey = await grid.nextWeekGreyed();
@@ -515,10 +516,10 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     let approvedBadge = '';
     let draftBadge = '';
     if (addUrl) {
-      await page.goto(addUrl, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(addUrl, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       approvedBadge = await grid.badge();
       const cur = shiftWeek(addUrl, 1);
-      if (cur) { await page.goto(cur, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000); draftBadge = await grid.badge(); }
+      if (cur) { await page.goto(cur, { waitUntil: 'domcontentloaded' }); await pause(page, 5000); draftBadge = await grid.badge(); }
     }
     actual(`Current "${current}"; after ‹ "${prev}"; after › "${back}"; › greyed on current ${nextGrey}; chain week badge "${approvedBadge || 'not opened'}" → current week badge "${draftBadge || 'not opened'}".`);
     expect(nextGrey).toBe(true);
@@ -545,7 +546,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
       const label = await grid.weekLabel();
       const url = page.url();
       await page.keyboard.press('F5');
-      await page.waitForTimeout(8000);
+      await pause(page, 8000);
       const signedOut = /login|signin/i.test(page.url()) || (await page.getByRole('button', { name: /^(Login|Sign in)$/i }).count()) > 0;
       results.push({ kind, url, sameUrl: page.url() === url, sameWeek: (await grid.weekLabel()) === label, signedOut });
     }
@@ -617,14 +618,14 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     await list.recallButton(target()).click();
     const dialogText = await text(list.confirmBox);
     await list.recallCancelButton.click();
-    await page.waitForTimeout(1500);
+    await pause(page, 1500);
     const afterCancel = ((await text(target())).match(STATUS_RE) || [''])[0];
     // 3. Recall › Confirm
     await list.recallButton(target()).click();
     const mark = await startToasts(page);
     await list.recallConfirmButton.click();
     const msg = await toastTexts(page, mark, 30_000);
-    await page.waitForTimeout(2500);
+    await pause(page, 2500);
     const after = await text(target());
     const onTop = ((await tableRows(page))[0] || '').includes(week);
     if (who === 'employee') noteTop('recall', onTop);

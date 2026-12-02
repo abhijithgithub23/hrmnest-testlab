@@ -14,6 +14,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const LIST = '/app/employeeprofile/activeemployee';
 const HEADERS = ['Title', 'First Name', 'Middle Name', 'Last Name', 'Email', 'Date of Birth', 'Date of Joining', 'Department', 'Designation', 'Job Type', 'Branch', 'Employee ID'];
@@ -33,7 +34,7 @@ const exampleMail = (tag) => `qa.auto.up.${tag.toLowerCase()}.${stamp().toLowerC
 async function openList(page) {
   await openMenu(page, 'Employee(?: Profile)?', 'Active Employees?', LIST);
   await expect(page.getByText('Active Employees').first()).toBeVisible({ timeout: 120_000 });
-  await page.waitForTimeout(2500);
+  await pause(page, 2500);
 }
 async function total(page) { const m = (await mainText(page)).match(/\d+\s*to\s*\d+\s*of\s*(\d+)/i); return m ? +m[1] : null; }
 
@@ -54,7 +55,7 @@ async function upload(page, dlg, name, content) {
   await dlg.locator('input[type=file]').first().setInputFiles(testFile(name, content));
   await dlg.getByRole('button', { name: /^(Upload|Submit|Import)$/i }).last().click({ timeout: 5000 }).catch(() => {});
   const toast = await toastTexts(page, mark, 120_000, /Success|Uploaded|error|invalid|fail/i);
-  await page.waitForTimeout(3000);
+  await pause(page, 3000);
   const text = (await page.locator('[role=dialog]').last().innerText().catch(() => '')) || (await mainText(page));
   return { toast, text };
 }
@@ -217,23 +218,23 @@ test.describe('E2E › Employee Profile › Upload Employee Profile', () => {
       test.info().annotations.push({ type: 'Created data', description: `Uploaded QA Auto ${names.join(', QA Auto ')} (${ids.join(', ')})` });
       // 3. View Records
       await page.getByRole('button', { name: /View (Added )?Records/i }).first().click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       const viewed = await page.locator('[role=dialog]').last().innerText().catch(() => '');
       await page.keyboard.press('Escape');
       // 4. Open Active  5. Open the first new employee (pencil) Basic / Personal / Shift Preferences
       await openList(page); await new EmployeeListPage(page).searchFor(`QA Auto ${names[0]}`);
       const onActive = (await mainText(page)).includes(`QA Auto ${names[0]}`);
       await page.locator('main').getByText(`QA Auto ${names[0]}`, { exact: true }).first().locator('xpath=ancestor::div[3]').locator('button:has(svg)').last().click().catch(() => {});
-      await page.waitForTimeout(5000);
+      await pause(page, 5000);
       const basic = await mainText(page);
-      await page.locator('main').getByText('Personal', { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2000);
+      await page.locator('main').getByText('Personal', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
       const personal = await mainText(page);
-      await page.locator('main').getByText('Shift Preferences', { exact: true }).first().click().catch(() => {}); await page.waitForTimeout(2000);
+      await page.locator('main').getByText('Shift Preferences', { exact: true }).first().click().catch(() => {}); await pause(page, 2000);
       const shiftPref = await mainText(page);
       // 6. Leave Balance for them  7. Documents area (recorded)
       await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
       await page.getByPlaceholder(/Search/i).first().fill(`QA Auto ${names[0]}`).catch(() => {});
-      await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+      await page.keyboard.press('Enter'); await pause(page, 3000);
       const balance = (await page.locator('main tbody tr').filter({ hasText: names[0] }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       // 8. Each row of the file against the employee HRMNest stored (names, ID, masters, dates)
       const cmp = await compareWithEmployees(page, rows);

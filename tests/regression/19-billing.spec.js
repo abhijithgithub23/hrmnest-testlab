@@ -5,6 +5,7 @@
 // download → only with the tester's yes. QA Auto organisation (qaAdmin).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, needsYes } = require('../../utils/sanity');
+const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -13,14 +14,14 @@ const url = (item) => `/app/billing/${item.toLowerCase().replace(/\s+/g, '')}`;
 async function open(page, item, { login = true } = {}) {
   if (login) await signIn(page, 'qaAdmin');
   await openMenu(page, 'Billing', item, url(item));
-  await page.waitForTimeout(4000);
+  await pause(page, 4000);
 }
 
 const mainText = async (page) => (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
 
 /** True when the page is blocked for this user (redirected, denied or 404). */
 async function blocked(page, route) {
-  await page.goto(route, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+  await page.goto(route, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
   return !page.url().includes(route) || await page.getByText(/denied|not authori|Oops|permission|doesn't exist|404/i).count() > 0;
 }
 
@@ -34,7 +35,7 @@ test.describe('Regression › Billing', () => {
     await open(page, 'Overview');
     const text = await mainText(page);
     const seats = Number((text.match(/(Seats?|Employees?|Users?)\D{0,15}(\d+)/i) || [])[2]);
-    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const active = Number(((await page.locator('main').innerText()).match(/\d+ to \d+ of (\d+)/) || [])[1]);
     actual(`Billing seats ${seats}; Active Employees ${active}. (After a QA employee is added / disabled elsewhere, re-run to see the count follow.)`);
     test.skip(Number.isNaN(seats) || Number.isNaN(active), 'Seat count or active count not readable on this build.');
@@ -106,9 +107,9 @@ test.describe('Regression › Billing', () => {
   test('REG-BIL-006 Payment Method loads on direct URL and refresh (D-47) @regression @billing @prod-safe', async ({ page }) => {
     expected('Payment Method opened by its address and after a refresh shows its content (not blank). View only.');
     await signIn(page, 'qaAdmin');
-    await page.goto(url('Payment Method'), { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.goto(url('Payment Method'), { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const direct = (await mainText(page)).length;
-    await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'domcontentloaded' }); await pause(page, 5000);
     const refreshed = await mainText(page);
     actual(`Direct address: ${direct} characters; after refresh: ${refreshed.length} characters (${refreshed.replace(/\d{4,}/g, '####').slice(0, 100)}).`);
     if (direct < 20 || refreshed.length < 20) failureType('Known defect', 'D-47 Billing Payment Method blank on direct URL / refresh — still present');

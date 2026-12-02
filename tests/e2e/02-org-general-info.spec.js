@@ -18,6 +18,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { GeneralInfoPage, BranchPage, JobTypePage } = require('../../pages/OrganizationSetupPages');
+const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 const GI_URL = '/app/organization/generalinfo';
 const SWITCHES = {
@@ -35,14 +36,14 @@ const giPage = (page) => new GeneralInfoPage(page, { exactUpdate: true });
 async function openGI(page, who = 'qaAdmin') {
   await signIn(page, who);
   const main = await giPage(page).open();
-  await page.waitForTimeout(1500);
+  await pause(page, 1500);
   return main;
 }
 
 /** Reloads General Info and returns the main area. */
 async function reloadGI(page) {
   const main = await giPage(page).reload();
-  await page.waitForTimeout(2000);
+  await pause(page, 2000);
   return main;
 }
 
@@ -84,8 +85,7 @@ async function openEmployee(page, name) {
   await list.open();
   await list.searchFor(name);
   await list.entry(name).click();
-  await page.waitForLoadState('networkidle', { timeout: 60_000 }).catch(() => {});
-  await page.waitForTimeout(2500);
+  await appReady(page, { idle: 60_000, extra: 2500 });   // was networkidle (60 s) + 2.5 s (speed plan, 2-Dec-2026)
 }
 
 /** Signs in with a login read from .env keys (test-only accounts). */
@@ -140,7 +140,7 @@ test.describe('E2E › Organization › General Info', () => {
     const domainDisabled = (await domain.isDisabled().catch(() => false)) || (await domain.getAttribute('readonly').catch(() => null)) !== null;
     // 4. Country options
     await field(main, COUNTRY).click().catch(() => {});
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const countries = await gi.popupOptions.count();
     await page.keyboard.press('Escape');
     const updates = await gi.updateButtons.count();
@@ -285,7 +285,7 @@ test.describe('E2E › Organization › General Info', () => {
     const tryFile = async (name, content, save) => {
       const mark = await startToasts(page);
       await input.setInputFiles(testFile(name, content));
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       let msg = await toastTexts(page, mark, 5_000);
       if (save) msg = `${msg} ${await update(main)}`.trim();
       const zone = (await main.innerText()).replace(/\s+/g, ' ');
@@ -349,7 +349,7 @@ test.describe('E2E › Organization › General Info', () => {
       // 1. Employee contract hours 75
       await openEmployee(page, emp);
       await page.getByText(/Shift Preferences/i).first().click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       const m = page.locator('main');
       await fill(m, /^Contract Hours/i, '75').catch(() => fill(m, /Contract Hours/i, '75'));
       const empMsg = await clickAndRead(m, /^(Save|Update)$/i);
@@ -386,7 +386,7 @@ test.describe('E2E › Organization › General Info', () => {
       // 2–3. Employee Shift Preferences 45, then 40
       await openEmployee(page, emp);
       await page.getByText(/Shift Preferences/i).first().click().catch(() => {});
-      await page.waitForTimeout(2000);
+      await pause(page, 2000);
       const m = page.locator('main');
       await fill(m, MAX, '45'); const m45 = await clickAndRead(m, /^(Save|Update)$/i);
       await fill(m, MAX, '40'); const m40 = await clickAndRead(m, /^(Save|Update)$/i);
@@ -418,7 +418,7 @@ test.describe('E2E › Organization › General Info', () => {
       for (const age of [45, 19, 30]) {
         await openEmployee(page, emp);
         await page.getByText(/^Personal$/i).first().click().catch(() => {});
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         const dob = new Date(); dob.setFullYear(dob.getFullYear() - age); dob.setDate(dob.getDate() - 10);
         const opener = page.locator('main').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]');
         await pickDate(page, opener, dob);
@@ -448,7 +448,7 @@ test.describe('E2E › Organization › General Info', () => {
       for (const age of [17, 60]) {
         await openEmployee(page, emp);
         await page.getByText(/^Personal$/i).first().click().catch(() => {});
-        await page.waitForTimeout(1500);
+        await pause(page, 1500);
         const dob = new Date(); dob.setFullYear(dob.getFullYear() - age); dob.setDate(dob.getDate() - 10);
         await pickDate(page, page.locator('main').getByText(/Date of Birth/i).first().locator('xpath=following::*[self::button or self::input][1]'), dob);
         await page.keyboard.press('Escape').catch(() => {});

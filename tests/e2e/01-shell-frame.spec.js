@@ -12,6 +12,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { accounts, env, needEmployee, orgName } = require('../../config/environments');
 const { addDays, isWeekday } = require('../../utils/datePicker');
+const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 
 // ---------------- helpers for this file ----------------
 
@@ -69,8 +70,8 @@ async function badge(page) {
 /** Opens the bell panel and returns its text. */
 async function notificationsText(page) {
   await bell(page).click();
-  await page.getByText(/unread notification/i).first().waitFor({ timeout: 30_000 }).catch(() => {});
-  await page.waitForTimeout(1500);
+  await waitOrGiveUp(page.getByText(/unread notification/i).first(), 30_000);
+  await pause(page, 1500);
   const panel = page.getByText(/unread notification/i).first().locator('xpath=ancestor::div[3]');
   const text = (await panel.innerText().catch(() => bodyText(page))).replace(/\s+/g, ' ');
   await page.keyboard.press('Escape').catch(() => {});
@@ -178,7 +179,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const results = [];
     for (const p of pages) {
       // 1. Open the page
-      await page.goto(p.url, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto(p.url, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const titleShown = await page.getByText(new RegExp(`^\\s*${p.title}s?\\s*$`, 'i')).first().isVisible().catch(() => false);
       // 2. Point at ⓘ
       const info = page.locator('main svg.lucide-info, main [aria-label*="info" i]').first();
@@ -205,16 +206,16 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     // 1. Dashboard: no search box
     const onDash = await search.isVisible().catch(() => false);
     // 2. Active Employee
-    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+    await page.goto('/app/employeeprofile/activeemployee', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
     const pager = async () => ((await bodyText(page)).match(/\d+ to \d+ of \d+/) || [''])[0];
     const full = await pager();
     const qaName = ((await bodyText(page)).match(/QA Auto [A-Za-z]+( [A-Za-z]+)?/) || [''])[0];
     test.skip(!qaName, 'Test data: no QA Auto employee in the QA Auto organisation.');
     // 3. Type the name, Enter
-    await search.fill(qaName); await search.press('Enter'); await page.waitForTimeout(4000);
+    await search.fill(qaName); await search.press('Enter'); await pause(page, 4000);
     const filtered = await pager();
     // 4. Clear, Enter
-    await search.fill(''); await search.press('Enter'); await page.waitForTimeout(4000);
+    await search.fill(''); await search.press('Enter'); await pause(page, 4000);
     const restored = await pager();
     actual(`Search on Dashboard ${onDash}; Active Employee pager full "${full}", after "${qaName}" "${filtered}", cleared "${restored}".`);
     expect(onDash).toBe(false);
@@ -291,7 +292,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const del = await panel.locator('[aria-label*="delete" i], svg.lucide-trash, svg.lucide-trash-2').count();
     const row = panel.locator('xpath=.//*[contains(@class,"rounded-full") and (contains(@class,"bg-") )]/ancestor::*[self::li or self::div][2]').first();
     await row.click().catch(() => panel.locator('li, [role=listitem]').first().click());
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     const went = new URL(page.url()).pathname;
     // 3. Reopen
     await page.keyboard.press('Escape').catch(() => {});
@@ -315,7 +316,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${name} (${orgName()}) — cancel after the run` });
     // 2. Admin opens the bell
     await signIn(page, 'admin');
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const after = await badge(page);
     const text = await notificationsText(page);
     const row = new RegExp(`${reEsc(name)}[^.]*has applied for (a )?leave`, 'i');
@@ -335,7 +336,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const apply = new ApplyLeavePage(page);
     await apply.open();
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
-    await page.waitForTimeout(2000);
+    await pause(page, 2000);
     const empBox = page.getByText(/Employee/i).first().locator('xpath=following::*[@role="combobox"][1]');
     await empBox.click().catch(() => {});
     await page.locator('[cmdk-item], [role=option]').filter({ hasText: name }).first().click().catch(() => {});
@@ -350,7 +351,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const applyMsg = await toastTexts(page, mark, 30_000, /Success|Error/i);
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" for ${name} (${orgName()}), approved by the test` });
     // 2. Admin and Run-as employee bells
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const adminAfter = await badge(page);
     const adminText = await notificationsText(page);
     await signIn(page, 'employee');
@@ -361,17 +362,17 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await ls.open();
     await ls.switchToAdmin.click().catch(() => {});
     await ls.search.fill(name).catch(() => {}); await ls.search.press('Enter').catch(() => {});
-    await page.waitForTimeout(3000);
+    await pause(page, 3000);
     await ls.row(reason).getByRole('button', { name: /Approve/i }).first().click().catch(() => ls.row(name).getByRole('button', { name: /Approve/i }).first().click());
     await page.getByRole('button', { name: /^(Yes|Confirm|Approve)$/ }).last().click().catch(() => {});
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     await signIn(page, 'employee');
     const empText2 = await notificationsText(page);
     // 4. The Run-as employee cancels the future approved QA leave; admin reads the bell
     await new LeaveStatusPage(page).open();
     await page.locator('tr').filter({ hasText: reason }).first().getByRole('button', { name: /Cancel/i }).first().click().catch(() => {});
     await page.getByRole('button', { name: /^(Yes|Confirm|Cancel Leave)$/ }).last().click().catch(() => {});
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     await signIn(page, 'admin');
     const adminText2 = await notificationsText(page);
     const approvedNote = /approved/i.test(empText2);
@@ -411,7 +412,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${name} naming ${prName} (${orgName()})` });
     // 2. Person Responsible opens the bell
     await signInWith(page, pr);
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const after = await badge(page);
     const text = await notificationsText(page);
     const notified = after > before || new RegExp(reEsc(name), 'i').test(text);
@@ -449,19 +450,19 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     test.info().annotations.push({ type: 'Note', description: 'Requests are raised from Shifts › Shift Calendar (the Run-as employee) and answered by the second QA employee.' });
     const answer = async (verb) => {
       await signInWith(page, second);
-      await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+      await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
       await page.getByRole('button', { name: new RegExp(`^${verb}$`, 'i') }).first().click().catch(() => {});
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
     };
     const request = async (kind) => {
       await signIn(page, 'employee');
-      await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
+      await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await pause(page, 6000);
       await page.getByRole('button', { name: new RegExp(kind, 'i') }).first().click();
       const d = dialog(page);
       await d.getByRole('combobox').first().click().catch(() => {});
       await page.locator('[cmdk-item], [role=option]').first().click().catch(() => {});
       await d.getByRole('button', { name: /^(Request|Send|Submit|Confirm)$/i }).last().click();
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
     };
     // 1. Cover request → accepted
     await request('Cover|Coverage'); await answer('Accept');
@@ -504,7 +505,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     test.info().annotations.push({ type: 'Created data', description: `Asset ${assetName} assigned to ${name} (QA Auto organisation)` });
     // 3. Employee opens the bell
     await signInWith(page, emp);
-    await page.waitForTimeout(5000);
+    await pause(page, 5000);
     const after = await badge(page);
     actual(`Assign "${msg || 'none'}"; employee badge ${before} → ${after}.`);
     expect(msg).toMatch(/Success/i);
@@ -530,7 +531,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     // 4. Close without publishing
     const mark = await startToasts(page);
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(1000);
+    await pause(page, 1000);
     const msg = await toastTexts(page, mark, 3000);
     actual(`Modal: ${text.slice(0, 150)}; audience options: ${options.join(', ') || 'none read'} (OI-019); message on close "${msg || 'none'}".`);
     expect(text).toMatch(/Title\s*\*/);
@@ -609,7 +610,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
       await openProfileMenu(page, 'admin');
       await page.getByText(/^(Language|Idioma|Bahasa|اللغة)$/).first().hover();
       await page.getByText(lang, { exact: true }).first().click();
-      await page.waitForTimeout(3000);
+      await pause(page, 3000);
     };
     try {
       // 1. Español
@@ -617,7 +618,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
       // 2. Dashboard, Leave Status, a report
       const es = [];
       for (const u of ['/app/dashboard', '/app/leave/leavestatus', '/app/reports/leavereport']) {
-        await page.goto(u, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+        await page.goto(u, { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
         es.push(await bodyText(page));
       }
       const spanish = es.every((t) => /[áéíóúñ]|Estado|Permiso|Panel|Licencia|Informe/i.test(t));
@@ -626,7 +627,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
       const dir = await page.evaluate(() => document.documentElement.dir || getComputedStyle(document.body).direction);
       // 4. English
       await pickLang('English');
-      await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
+      await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 5000);
       const enText = await bodyText(page);
       const arabicDigits = /[٠-٩]/.test(enText);
       actual(`Spanish labels on 3 pages: ${spanish}; Arabic direction "${dir}"; English restored: ${/Leave Status/.test(enText)}; Arabic-Indic digits under English: ${arabicDigits} (OI-023).`);
@@ -643,7 +644,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
   test('E2E-SHL-038 Log out ends the session @e2e @shell @prod-safe', async ({ page }) => {
     expected('No confirmation, no message; Login page shown; typed module address shows the Login page (SYS-BR-025); Back does not restore an authenticated page.');
     const dash = await signIn(page, 'admin');
-    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+    await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
     // 1. Avatar › Log out
     const mark = await startToasts(page);
     await dash.logout(accounts.admin.username);
@@ -655,7 +656,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const typed = await loginShown(page, 60_000);
     // 3. Back
     await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    await page.waitForTimeout(4000);
+    await pause(page, 4000);
     const backLogin = await loginShown(page, 30_000);
     const data = await page.getByText(/Build Number/i).count();
     actual(`Confirmation ${confirm}; message "${msg || 'none'}"; login shown ${shown}; typed /app/dashboard → login ${typed}; Back → login ${backLogin}, authenticated shell elements ${data}.`);
@@ -697,7 +698,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await signIn(page, 'admin');
     const results = [];
     for (const u of ['/app/dashboard', '/app/leave/leavestatus', '/app/employeeprofile/activeemployee']) {
-      await page.goto(u, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
+      await page.goto(u, { waitUntil: 'domcontentloaded' }); await pause(page, 4000);
       // 1. F5 twice
       for (let i = 1; i <= 2; i++) {
         await page.reload({ waitUntil: 'domcontentloaded' });
@@ -729,7 +730,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const aWorks = /leavestatus/.test(page.url()) && !(await loginShown(page, 3000));
     // 3. Reload tab A
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await new DashboardPage(page).buildNumber.waitFor({ timeout: 60_000 }).catch(() => {});
+    await waitOrGiveUp(new DashboardPage(page).buildNumber, 60_000);
     const empInA = await page.getByText(accounts.employee.username).count();
     const adminInA = await page.getByText(accounts.admin.username).count();
     actual(`Tab A before reload works: ${aWorks}; after reload shows the employee's session: ${empInA > 0}, admin's: ${adminInA > 0}.`);
