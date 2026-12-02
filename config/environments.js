@@ -72,11 +72,33 @@ function employeeFact(field) {
   return process.env[`${envKey.toUpperCase()}_EMPLOYEE_${field}`] || '';
 }
 
+/** The organisation this run works in, for messages and clean-up notes (never a fixed tenant name — tester,
+ *  2-Dec-2026: Test Lab is for any tester and any organisation). */
+function orgName() {
+  return String(process.env.TESTLAB_ORGANISATION || '').trim() || 'your organisation';
+}
+
+/** An Employee-login fact that a test cannot do without. Inside a test: returns it, or skips the test as a
+ *  test-data issue naming what is missing — there is no fallback to anyone's name (2-Dec-2026). */
+function needEmployee(field = 'NAME', what = '') {
+  const val = employeeFact(field);
+  if (!val) {
+    const { test } = require('@playwright/test');
+    const label = { NAME: 'name', ID: 'employee ID', BRANCH: 'branch' }[field] || field.toLowerCase();
+    const why = `the Run-as employee's ${label} is missing${what ? ` (${what})` : ''} — save your Employee login in My HRMNest logins and fill "Run-as employee …" in your test data`;
+    test.info().annotations.push({ type: 'Failure type', description: `Test-data issue: ${why}` });
+    test.skip(true, `Test data: ${why}`);
+  }
+  return val;
+}
+
 module.exports = {
   envKey,
   env: current,
   hasAccount,
   employeeFact,
+  orgName,
+  needEmployee,
   accounts: {
     admin: { get username() { return account('ADMIN', 'USER'); }, get password() { return account('ADMIN', 'PASSWORD'); } },
     employee: { get username() { return account('EMPLOYEE', 'USER'); }, get password() { return account('EMPLOYEE', 'PASSWORD'); } },

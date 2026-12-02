@@ -1,17 +1,18 @@
 // ------------------------------------------------------------------
 // SANITY — 17. Timesheets (SAN-TS-001…006), approved 28-Nov-2026. Added, not yet run.
-// revathy: Admin creates a QA project with Neeraja ann; Neeraja submits; Admin approves.
+// Your organisation: Admin creates a QA project with the Run-as employee; the employee submits; Admin approves.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, tableHeaders, tableRows, fill, choose, clickAndRead, stamp } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, TimesheetListPage, TimesheetEntryForm, dialogOrMain,
 } = require('../../pages/TimesheetPages');
 
 const S = 'sanity-ts';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'project members and timesheet rows are found by it');
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
 
@@ -33,7 +34,7 @@ test.describe('Sanity › Timesheets', () => {
   });
 
   test('SAN-TS-002 Create a project and add a member @sanity @timesheets', async ({ page }) => {
-    expected(`P00xx ID; Employee Count 1 (${NAME}).`);
+    expected(`P00xx ID; Employee Count 1 (${NAME()}).`);
     await open(page, 'admin', 'Projects', PROJECTS);
     const projects = new TimesheetProjectsPage(page);
     const name = `QA Auto Project ${stamp()}`;
@@ -44,11 +45,11 @@ test.describe('Sanity › Timesheets', () => {
     await pickDate(page, modal.endDate, addDays(new Date(), 60)).catch(() => {});
     await fill(modal.root, /Description/i, 'QA auto sanity').catch(() => {});
     const msg = await clickAndRead(modal.root, /^(Add|Save|Create)$/i);
-    const m2 = await projects.addMemberFromList(name, NAME);
+    const m2 = await projects.addMemberFromList(name, NAME());
     await open(page, 'admin', 'Projects', PROJECTS);
     const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
     actual(`"${msg || 'none'}"; member "${m2 || 'none'}"; row ${row || 'not found'}`);
-    if (row) { saveState(S, { project: name }); test.info().annotations.push({ type: 'Created data', description: `Project ${name} with ${NAME}` }); }
+    if (row) { saveState(S, { project: name }); test.info().annotations.push({ type: 'Created data', description: `Project ${name} with ${NAME()}` }); }
     expect(row).toMatch(/P\d+/);
     expect(row).toMatch(/\b1\b/);
   });
@@ -76,7 +77,7 @@ test.describe('Sanity › Timesheets', () => {
     const msg = await clickAndRead(form.root, /^(Submit|Save)$/i);
     const row = (await tableRows(page)).find((r) => r.includes(project)) || (await tableRows(page))[0] || '';
     actual(`"${msg || 'none'}"; row ${row}`);
-    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Timesheet 8 h on ${project} by ${NAME}` });
+    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Timesheet 8 h on ${project} by ${NAME()}` });
     expect(row).toMatch(/Pending/i);
   });
 
@@ -87,7 +88,7 @@ test.describe('Sanity › Timesheets', () => {
     const list = new TimesheetListPage(page);
     await list.switchToAdminView.click().catch(() => {});
     await page.waitForTimeout(2500);
-    const row = list.row(NAME, /Pending/);
+    const row = list.row(NAME(), /Pending/);
     await row.click();
     const msg = await clickAndRead(new TimesheetEntryForm(page).root, /^Approve$/i);
     actual(`"${msg || 'none'}"`);

@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Apply Leave restrictions, special routes, Upload Document (E2E-LV-088…106, 109), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave LEV-P-03 rules, LEV-P-03-M1).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,12 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +73,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +157,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +167,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +197,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -218,7 +219,7 @@ const { TINY_PDF, testFile } = require('../../utils/sanity');
 function restriction(id, key, what) {
   needsYes(id, `leave policy change on a QA Auto type (${what})`);
   test.skip(envKey !== 'us3', 'US3 only: Advanced Leave Builder restrictions.');
-  return testData(key, `QA Auto leave type assigned to ${NAME} with ${what}`);
+  return testData(key, `QA Auto leave type assigned to ${NAME()} with ${what}`);
 }
 
 /** n consecutive weekdays from `start` (inclusive); returns the last one. */
@@ -365,7 +366,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
   test('E2E-LV-094 Allow PR to apply = off @e2e @leave @negative', async ({ page }) => {
     const type = restriction('E2E-LV-094', 'E2E_LV_PR_OFF_TYPE', 'Allow PR to apply = off');
     expected('Refused "already assigned you as person responsible on the date" (intended "You cannot apply for this leave while assigned as Person Responsible."); accepted when on');
-    const day = testData('E2E_LV_PR_DATE', `the date (YYYY-MM-DD) on which a QA colleague named ${NAME} as Person Responsible`);
+    const day = testData('E2E_LV_PR_DATE', `the date (YYYY-MM-DD) on which a QA colleague named ${NAME()} as Person Responsible`);
     await signIn(page, 'employee');
     const r = await applyLeave(page, { type, date: new Date(`${day}T00:00:00`), reason: 'QA Auto PR off' });
     const on = process.env.E2E_LV_PR_ON_TYPE ? (await applyLeave(page, { type: process.env.E2E_LV_PR_ON_TYPE, date: new Date(`${day}T00:00:00`), reason: 'QA Auto PR on' })).message : 'not checked (E2E_LV_PR_ON_TYPE not set)';
@@ -379,7 +380,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
   test('E2E-LV-095 Apply only on a date type @e2e @leave @negative', async ({ page }) => {
     const type = restriction('E2E-LV-095', 'E2E_LV_DOB_TYPE', '"apply only on date of birth"');
     expected('Other date refused "applicable on date of birth" (intended "This leave can be applied only on your date of birth."); birthday accepted');
-    const dob = testData('E2E_EMPLOYEE_DOB', `${NAME}'s date of birth (YYYY-MM-DD)`);
+    const dob = testData('E2E_EMPLOYEE_DOB', `${NAME()}'s date of birth (YYYY-MM-DD)`);
     await signIn(page, 'employee');
     const b = new Date(`${dob}T00:00:00`);
     let bd = new Date(new Date().getFullYear(), b.getMonth(), b.getDate());
@@ -444,7 +445,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page); await apply.open();
     await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
-    await choose(page.locator('main'), /^Employee/i, NAME);
+    await choose(page.locator('main'), /^Employee/i, NAME());
     await page.getByRole('combobox').nth(1).click();
     await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${type}\\s*$`) }).first().click();
     await apply.chooseDates(back(5)); await apply.reason.fill('QA Auto past on behalf');
@@ -463,7 +464,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
   test('E2E-LV-099 Effective date and Validity To @e2e @leave @negative', async ({ page }) => {
     needsYes('E2E-LV-099', 'leave policy change on a QA Auto type (effective date E, Validity To V)');
     expected('Before E and after V the type is not offered / not usable (intended "This leave type is not applicable for you." / "This leave type expired on V.", OI-388 / OI-390)');
-    const type = testData('E2E_LV_EFFECTIVE_TYPE', `QA Auto type effective for ${NAME} from E with Validity To V`);
+    const type = testData('E2E_LV_EFFECTIVE_TYPE', `QA Auto type effective for ${NAME()} from E with Validity To V`);
     const E = new Date(`${testData('E2E_LV_EFFECTIVE_FROM', 'effective date E (YYYY-MM-DD)')}T00:00:00`);
     const V = new Date(`${testData('E2E_LV_VALID_TO', 'Validity To V (YYYY-MM-DD)')}T00:00:00`);
     await signIn(page, 'employee');
@@ -483,7 +484,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
   test('E2E-LV-100 Notice, exit date and disabled employee @e2e @leave @negative', async ({ page }) => {
     needsYes('E2E-LV-100', 'employee status change / termination of a QA Auto employee');
     expected('Before exit date X accepted; after X refused "Leave cannot be applied after your date of exit." (intended, OI-389); disabled employee not offered (US13 3.7.10 excluded notice employees — E4)');
-    const emp = testData('E2E_NOTICE_EMPLOYEE_NAME', 'a QA Auto employee in revathy serving notice');
+    const emp = testData('E2E_NOTICE_EMPLOYEE_NAME', 'a QA Auto employee in your organisation serving notice');
     const X = new Date(`${testData('E2E_NOTICE_EXIT_DATE', 'that employee\'s exit date (YYYY-MM-DD)')}T00:00:00`);
     const disabled = process.env.E2E_DISABLED_EMPLOYEE_NAME;
     await signIn(page, 'admin');
@@ -561,7 +562,7 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     needsYes('E2E-LV-104', 'approval-level change on a QA Auto type (PR used in a band) + a second QA employee');
     expected('"Assign Person responsible in office in your absence*" shown; empty → "This field is required" (US13 red border only; intended "Select a Person Responsible."); colleagues listed; accepted. Not shown when PR is unused in bands (3.9.4 differed, E2-C4-04, OI-394)');
     test.skip(envKey !== 'us3', 'US3 only: Person Responsible in approval bands.');
-    const type = testData('E2E_LV_PR_TYPE', `QA Auto type with PR ticked and used in a band, applicable to ${NAME}`);
+    const type = testData('E2E_LV_PR_TYPE', `QA Auto type with PR ticked and used in a band, applicable to ${NAME()}`);
     const colleague = testData('E2E_SECOND_EMPLOYEE_NAME', 'second QA employee (PR)');
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open(); await apply.chooseType(type);
@@ -614,15 +615,15 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
 
   test('E2E-LV-106 Second route: Shift Calendar › Edit Shift › Apply Leave @e2e @leave', async ({ page }) => {
     expected('"Success – Leave Applied Successfully"; one day only, no Reason / figures; status Approved immediately; shift removed; restrictions still refuse');
-    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME} is rostered`);
+    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME()} is rostered`);
     const D = new Date(`${day}T00:00:00`);
     const { ShiftCalendarPage } = require('../../pages/ShiftPages');
     await signIn(page, 'admin');
     const cal = new ShiftCalendarPage(page); await cal.open();
-    const cells = await cal.adminWeekOf(NAME, D);
-    test.skip(!cells || /Off Duty/i.test(cells[D.getDay()] || ''), `Test data: ${NAME} not rostered on ${day}.`);
+    const cells = await cal.adminWeekOf(NAME(), D);
+    test.skip(!cells || /Off Duty/i.test(cells[D.getDay()] || ''), `Test data: ${NAME()} not rostered on ${day}.`);
     // 1. Cell › Edit Shift › Apply Leave › type › duration › Apply
-    await page.locator(`[title="${NAME}"]`).first().locator('xpath=../../following-sibling::div').nth(D.getDay()).click();
+    await page.locator(`[title="${NAME()}"]`).first().locator('xpath=../../following-sibling::div').nth(D.getDay()).click();
     await page.getByText('Edit Shift').first().click(); await page.waitForTimeout(1500);
     const dlg = dialog(page);
     await dlg.getByText('Apply Leave').first().click();
@@ -632,12 +633,12 @@ test.describe('E2E › Leave › Apply Leave restrictions', () => {
     const mark = await startToasts(page);
     await dlg.getByRole('button', { name: /^Apply$/ }).last().click();
     const msg = await toastTexts(page, mark, 30_000, /Applied|error|cannot|already/i);
-    test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(D)} for ${NAME} via Shift Calendar` });
+    test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(D)} for ${NAME()} via Shift Calendar` });
     // 2. Leave Status and Shift Calendar
     await adminList(page, ['Approved']);
     const row = (await new LeaveStatusPage(page).row(listFormat(D)).innerText().catch(() => '')).replace(/\s+/g, ' ');
     await cal.open();
-    const after = await cal.adminWeekOf(NAME, D);
+    const after = await cal.adminWeekOf(NAME(), D);
     // 3. Refused date (restriction) — recorded when E2E_LV_ROSTER_REFUSED_DATE is set
     actual(`Form: ${form.slice(0, 200)}; "${msg}"; Leave Status ${row || 'missing'}; cell after ${after?.[D.getDay()]}.`);
     expect(msg).toMatch(/Leave Applied Successfully/i);

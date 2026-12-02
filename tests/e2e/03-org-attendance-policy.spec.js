@@ -6,12 +6,12 @@
 // Wizard / preview cases open the form and Cancel (nothing saved) in the QA Auto organisation
 // ('qaAdmin'; 'admin' on Production). Saved policies only on a QA Auto branch that no policy
 // covers yet (E2E_AP_FREE_BRANCH) — behind the tester's yes.
-// Daily-evaluation (12 AM) cases run on Neeraja's branch in revathy with the branch time-zone
+// Daily-evaluation (12 AM) cases run on the Run-as employee's branch in your organisation with the branch time-zone
 // move (crossBranchMidnight), always behind the yes. Punches are uploaded for the closing day.
-// Policy edits on the revathy policy E2E_AP_POLICY are restored in finally (+ Cleanup_Pending).
-// .env keys: E2E_AP_FREE_BRANCH, E2E_AP_POLICY (attendance policy covering Neeraja's branch),
+// Policy edits on your organisation's policy E2E_AP_POLICY are restored in finally (+ Cleanup_Pending).
+// .env keys: E2E_AP_FREE_BRANCH, E2E_AP_POLICY (attendance policy covering the Run-as employee's branch),
 // E2E_AP_QA_AUTO_POLICY (QA Auto policy with Effective From today or earlier),
-// E2E_AP_EXPECTED_MINUTES (Neeraja's working hour in minutes, default 540),
+// E2E_AP_EXPECTED_MINUTES (the Run-as employee's working hour in minutes, default 540),
 // E2E_ORGP_063_MINUTES / E2E_ORGP_065_CASE (which boundary this run closes; one close per run),
 // E2E_AP_UNAPPROVED_DATE, E2E_AP_HALF_DATE, E2E_AP_ABSENCE_DATE (YYYY-MM-DD, existing records),
 // E2E_ORGP_049_POLICY (policy saved the day before, for the next-day re-check),
@@ -26,13 +26,14 @@ const { AttendanceStatusPage, TodaysAttendancePage } = require('../../pages/Atte
 const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { pickDate, dayLabel, addDays, listFormat } = require('../../utils/datePicker');
-const { hasAccount, employeeFact } = require('../../config/environments');
+const { hasAccount, needEmployee, orgName } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage } = require('../../pages/OrganizationPolicyPages');
 
 const ROUTE = '/app/organization/attendancepolicy';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
-const BRANCH = employeeFact('BRANCH');
+/** The Run-as employee (name / branch); skips the test as test data when not set. */
+const NAME = () => needEmployee('NAME', 'daily-evaluation cases upload punches and read Unapproved rows of the Run-as employee');
+const BRANCH = () => needEmployee('BRANCH', 'daily-evaluation cases move the Run-as employee\'s branch midnight');
 const FREE_BRANCH = process.env.E2E_AP_FREE_BRANCH || '';
 const POLICY = process.env.E2E_AP_POLICY || '';
 const EXPECTED_MIN = Number(process.env.E2E_AP_EXPECTED_MINUTES || 540);
@@ -103,28 +104,28 @@ const policyRows = async (page) => (await tableRows(page)).filter((r) => !/No da
 
 // ---- evaluation (12 AM) helpers ----
 
-/** Neeraja's Employee ID from Today's Attendance (revathy Admin). */
+/** The Run-as employee's Employee ID from Today's Attendance (Admin of your organisation). */
 async function employeeId(page) {
   if (process.env.E2E_EMPLOYEE_ID) return process.env.E2E_EMPLOYEE_ID;
   const t = new TodaysAttendancePage(page); await t.open();
-  const id = (((await t.rowOf(NAME)) || [''])[0] || '').trim();
-  test.skip(!id, `Test data: ${NAME} not on Today's Attendance (set E2E_EMPLOYEE_ID).`);
+  const id = (((await t.rowOf(NAME())) || [''])[0] || '').trim();
+  test.skip(!id, `Test data: ${NAME()} not on Today's Attendance (set E2E_EMPLOYEE_ID).`);
   return id;
 }
 
-/** Uploads punch pairs [[startSec, durationSec], …] for Neeraja on day D (revathy Admin). */
+/** Uploads punch pairs [[startSec, durationSec], …] for the Run-as employee on day D (Admin of your organisation). */
 async function uploadPairs(page, D, pairs) {
   await signIn(page, 'admin');
   const id = await employeeId(page);
   const file = test.info().outputPath(`ap-${D.getTime()}.csv`);
-  fs.writeFileSync(file, ['Date,Employee Name,Employee ID,Check-In,Check-Out', ...pairs.map(([s, d]) => `${ddmmyy(D)},${NAME},${id},${hms(s)},${hms(s + d)}`)].join('\r\n') + '\r\n');
-  const r = await new AttendanceStatusPage(page).upload({ date: D, branch: BRANCH, file });
-  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${D.toDateString()} ${pairs.map(([s, d]) => `${hms(s)}–${hms(s + d)}`).join(', ')} for ${NAME}` });
+  fs.writeFileSync(file, ['Date,Employee Name,Employee ID,Check-In,Check-Out', ...pairs.map(([s, d]) => `${ddmmyy(D)},${NAME()},${id},${hms(s)},${hms(s + d)}`)].join('\r\n') + '\r\n');
+  const r = await new AttendanceStatusPage(page).upload({ date: D, branch: BRANCH(), file });
+  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${D.toDateString()} ${pairs.map(([s, d]) => `${hms(s)}–${hms(s + d)}`).join(', ')} for ${NAME()}` });
   return `${r.toast || ''} ${r.rowError || ''}`.trim();
 }
 
-/** Unapproved rows of Neeraja on D (Leave Status › Admin View). */
-async function unapprovedOn(page, D, who = NAME) {
+/** Unapproved rows of the Run-as employee on D (Leave Status › Admin View). */
+async function unapprovedOn(page, D, who = NAME()) {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open();
   await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
@@ -133,11 +134,11 @@ async function unapprovedOn(page, D, who = NAME) {
 }
 
 /**
- * Closes Neeraja's branch day once (time-zone move): before() runs on the closing day with D,
+ * Closes the Run-as employee's branch day once (time-zone move): before() runs on the closing day with D,
  * then waits for the close and returns { D, moved, status, unapproved }.
  */
-async function closeDay(page, before = async () => {}, { branch = BRANCH, who = NAME } = {}) {
-  test.skip(!branch, 'Test data: <ENV>_EMPLOYEE_BRANCH (Neeraja\'s branch) missing in .env.');
+async function closeDay(page, before = async () => {}, { branch = BRANCH(), who = NAME() } = {}) {
+  test.skip(!branch, 'Test data: the branch to close (the Run-as employee\'s branch) is missing in your test data.');
   test.setTimeout(60 * 60_000);
   let D;
   const { moved, result } = await crossBranchMidnight(page, {
@@ -159,9 +160,9 @@ const verdict = (rows) => (!rows.length ? 'Full Day Present' : (/0\.5|Half/i.tes
 /** Two punch pairs from 01:00 branch time that add up to `sec` seconds. */
 const twoPairs = (sec) => { const a = Math.floor(sec / 2); return [[3600, a], [3600 + a + 600, sec - a]]; };
 
-/** Reads the revathy policy POLICY (Admin) into { full, half, method, buffer, rounding, enabled }. */
+/** Reads your organisation's policy POLICY (Admin) into { full, half, method, buffer, rounding, enabled }. */
 async function readPolicy(page) {
-  test.skip(!POLICY, 'Test data: E2E_AP_POLICY (attendance policy covering Neeraja\'s branch) not set in .env.');
+  test.skip(!POLICY, 'Test data: E2E_AP_POLICY (attendance policy covering the Run-as employee\'s branch) not set in .env.');
   await openAP(page, 'admin');
   const ap = new AttendancePolicyPage(page);
   const d = await ap.openEdit(POLICY);
@@ -581,7 +582,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   // ======================= ORG-P-11 Daily evaluation (WF-13) =======================
 
   test('E2E-ORGP-063 Full / Half / Absence bands at exact boundaries (9 h, 100/50, Strict) @e2e @org-attendance-policy', async ({ page }) => {
-    needsYes('E2E-ORGP-063', `moves "${BRANCH || 'Neeraja\'s branch'}" (revathy) so its midnight is minutes away; uploads Neeraja's punches; sets "${POLICY || 'E2E_AP_POLICY'}" to Strict 100/50 Enabled (restored)`);
+    needsYes('E2E-ORGP-063', `moves "${BRANCH()}" (${orgName()}) so its midnight is minutes away; uploads ${NAME()}'s punches; sets "${POLICY || 'E2E_AP_POLICY'}" to Strict 100/50 Enabled (restored)`);
     const E = EXPECTED_MIN;
     const minutes = Number(process.env.E2E_ORGP_063_MINUTES || E);
     const band = { [E]: 'Full Day Present', [E - 1]: 'Half Day', [E / 2]: 'Half Day', [E / 2 - 1]: 'Full Day Absence' }[minutes];
@@ -595,7 +596,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   });
 
   test('E2E-ORGP-064 Missing / partial punches @e2e @org-attendance-policy @negative', async ({ page }) => {
-    needsYes('E2E-ORGP-064', `moves "${BRANCH || 'Neeraja\'s branch'}" (revathy) so its midnight is minutes away; Neeraja checks in only (or does not punch)`);
+    needsYes('E2E-ORGP-064', `moves "${BRANCH()}" (${orgName()}) so its midnight is minutes away; ${NAME()} checks in only (or does not punch)`);
     const kind = process.env.E2E_ORGP_064_CASE || 'checkin-only';
     expected(`A day with check-in only and a day with no punches both become Unapproved after midnight. This run: ${kind}.`);
     const r = await closeDay(page, async () => {
@@ -611,7 +612,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   });
 
   test('E2E-ORGP-065 Methods in evaluation @e2e @org-attendance-policy', async ({ page }) => {
-    needsYes('E2E-ORGP-065', `moves "${BRANCH || 'Neeraja\'s branch'}" (revathy) so its midnight is minutes away; changes "${POLICY || 'E2E_AP_POLICY'}" method (restored); uploads punches`);
+    needsYes('E2E-ORGP-065', `moves "${BRANCH()}" (${orgName()}) so its midnight is minutes away; changes "${POLICY || 'E2E_AP_POLICY'}" method (restored); uploads punches`);
     const E = EXPECTED_MIN * 60;
     const cases = {
       'buffer-5-ok': { edit: { method: 'Buffer', buffer: 5 }, sec: E - 5 * 60, want: 'Full Day Present' },
@@ -633,9 +634,9 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   });
 
   test('E2E-ORGP-066 Skipped days @e2e @org-attendance-policy', async ({ page }) => {
-    needsYes('E2E-ORGP-066', `moves "${BRANCH || 'Neeraja\'s branch'}" (revathy) so its midnight is minutes away on a weekend / holiday / WFH / cancelled-leave day of Neeraja`);
+    needsYes('E2E-ORGP-066', `moves "${BRANCH()}" (${orgName()}) so its midnight is minutes away on a weekend / holiday / WFH / cancelled-leave day of ${NAME()}`);
     const kind = process.env.E2E_ORGP_066_KIND || '';
-    test.skip(!/^(weekend|holiday|wfh|cancelled-leave)$/.test(kind), 'Test data: E2E_ORGP_066_KIND (weekend | holiday | wfh | cancelled-leave — what the closing day is for Neeraja) not set in .env.');
+    test.skip(!/^(weekend|holiday|wfh|cancelled-leave)$/.test(kind), 'Test data: E2E_ORGP_066_KIND (weekend | holiday | wfh | cancelled-leave — what the closing day is for the Run-as employee) not set in .env.');
     expected(`No Unapproved for a weekend, holiday, approved WFH, or a day with any leave record (even cancelled). This run: ${kind}.`);
     const r = await closeDay(page);
     actual(`${r.D.toDateString()} (${kind}, ${r.moved.chosen}): status "${r.status}"; Unapproved ${r.unapproved.join(' || ') || 'none'}.`);
@@ -644,12 +645,12 @@ test.describe('E2E › Organization › Attendance Policy', () => {
 
   test('E2E-ORGP-067 Outcome only on the Leave side @e2e @org-attendance-policy @prod-safe', async ({ page }) => {
     const day = process.env.E2E_AP_HALF_DATE;
-    test.skip(!day, 'Test data: E2E_AP_HALF_DATE (YYYY-MM-DD of an existing Half Unapproved for Neeraja) not set in .env.');
+    test.skip(!day, 'Test data: E2E_AP_HALF_DATE (YYYY-MM-DD of an existing Half Unapproved for the Run-as employee) not set in .env.');
     expected('Attendance Status shows raw hours only; attendance reports do not apply the policy; the outcome is visible only in Leave Status Unapproved.');
     const D = isoDate(day);
     await signIn(page, 'admin');
     const st = new AttendanceStatusPage(page); await st.open();
-    const row = (await st.filter(D, NAME))[0] || '';
+    const row = (await st.filter(D, NAME()))[0] || '';
     await openMenu(page, 'Reports', 'Attendance Report', '/app/reports/attendance').catch(() => {});
     const report = (await page.locator('main').innerText().catch(() => '')).replace(/\s+/g, ' ');
     const un = await unapprovedOn(page, D);
@@ -660,9 +661,9 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   });
 
   test('E2E-ORGP-068 No-policy branch and days before Effective From @e2e @org-attendance-policy', async ({ page }) => {
-    needsYes('E2E-ORGP-068', 'moves a revathy branch without an attendance policy (or with a future Effective From) so its midnight is minutes away');
+    needsYes('E2E-ORGP-068', `moves a branch of ${orgName()} without an attendance policy (or with a future Effective From) so its midnight is minutes away`);
     const branch = process.env.E2E_AP_NO_POLICY_BRANCH; const who = process.env.E2E_AP_NO_POLICY_EMPLOYEE;
-    test.skip(!branch || !who, 'Test data: E2E_AP_NO_POLICY_BRANCH / E2E_AP_NO_POLICY_EMPLOYEE (revathy branch without an active policy and one of its employees) not set in .env.');
+    test.skip(!branch || !who, 'Test data: E2E_AP_NO_POLICY_BRANCH / E2E_AP_NO_POLICY_EMPLOYEE (a branch of your organisation without an active policy and one of its employees) not set in .env.');
     expected('Unapproved for each working day without punches, also without an (effective) policy (rule applied — OI-165).');
     const r = await closeDay(page, async () => {}, { branch, who });
     actual(`${who} on ${branch}, ${r.D.toDateString()} (${r.moved.chosen}): status "${r.status}"; Unapproved ${r.unapproved.join(' || ') || 'none'}.`);
@@ -671,14 +672,14 @@ test.describe('E2E › Organization › Attendance Policy', () => {
 
   test('E2E-ORGP-069 Later punches clear the Unapproved @e2e @org-attendance-policy', async ({ page }) => {
     const day = process.env.E2E_AP_UNAPPROVED_DATE;
-    test.skip(!day, 'Test data: E2E_AP_UNAPPROVED_DATE (YYYY-MM-DD of an existing Unapproved day of Neeraja) not set in .env.');
+    test.skip(!day, 'Test data: E2E_AP_UNAPPROVED_DATE (YYYY-MM-DD of an existing Unapproved day of the Run-as employee) not set in .env.');
     expected('Intended: after uploading punches for D, they show on Attendance Status and D is no longer Unapproved; currently on US3 the Unapproved stays (OI-166).');
     const D = isoDate(day);
     const before = await unapprovedOn(page, D);
-    test.skip(!before.length, `Test data: no Unapproved for ${NAME} on ${D.toDateString()}.`);
+    test.skip(!before.length, `Test data: no Unapproved for ${NAME()} on ${D.toDateString()}.`);
     const up = await uploadPairs(page, D, [[9 * 3600, EXPECTED_MIN * 60]]);
     const st = new AttendanceStatusPage(page); await st.open();
-    const row = (await st.filter(D, NAME))[0] || '';
+    const row = (await st.filter(D, NAME()))[0] || '';
     const after = await unapprovedOn(page, D);
     actual(`Before: ${before.join(' || ')}. Upload "${up}". Attendance Status "${row}". After: ${after.join(' || ') || 'none'}.`);
     expect(row).toMatch(/\d{1,2}:\d{2}/);
@@ -689,7 +690,7 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   test('E2E-ORGP-070 Balance only changes on admin action; dashboard count @e2e @org-attendance-policy', async ({ page }) => {
     const half = process.env.E2E_AP_HALF_DATE; const abs = process.env.E2E_AP_ABSENCE_DATE;
     const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
-    test.skip(!half || !abs, 'Test data: E2E_AP_HALF_DATE / E2E_AP_ABSENCE_DATE (YYYY-MM-DD of a Half and an Absence Unapproved of Neeraja) not set in .env.');
+    test.skip(!half || !abs, 'Test data: E2E_AP_HALF_DATE / E2E_AP_ABSENCE_DATE (YYYY-MM-DD of a Half and an Absence Unapproved of the Run-as employee) not set in .env.');
     expected(`Before admin action no balance change; after Approve (Half, ${LEAVE}) 0.5 is deducted and after LOP (Absence) 1.0 LOP is recorded; Dashboard "Unapproved Leaves (This Year)" = Leave Status Unapproved for the year.`);
     const balance = async () => {
       await signIn(page, 'employee');
@@ -703,8 +704,8 @@ test.describe('E2E › Organization › Attendance Policy', () => {
       await signIn(page, 'admin');
       const ls = new LeaveStatusPage(page); await ls.open();
       await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
-      await ls.row(NAME, listFormat(D), 'Unapproved').click();
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.row(NAME(), listFormat(D), 'Unapproved').click();
       await page.getByRole('button', { name: new RegExp(`^${label}$`, 'i') }).last().click();
       if (extra) await extra();
       const mark = await startToasts(page);
@@ -713,14 +714,14 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     };
     const m1 = await act(isoDate(half), 'Approve', async () => { await page.getByRole('combobox').last().click(); await page.locator('[cmdk-item], [role=option]').filter({ hasText: LEAVE }).first().click(); });
     const m2 = await act(isoDate(abs), 'LOP');
-    test.info().annotations.push({ type: 'Created data', description: `Unapproved ${half} approved as ${LEAVE}; ${abs} marked LOP (Neeraja)` });
+    test.info().annotations.push({ type: 'Created data', description: `Unapproved ${half} approved as ${LEAVE}; ${abs} marked LOP (${NAME()})` });
     const b1 = await balance();
     const dashText = (await page.goto('/app/dashboard').then(() => page.waitForTimeout(5000)).then(() => page.getByText(/Unapproved Leaves \(This Year\)/i).first().locator('xpath=..').innerText()).catch(() => '')).replace(/\s+/g, ' ');
     const dash = Number((dashText.match(/(\d+(?:\.\d+)?)/) || [0, NaN])[1]);
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
     await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const year = String(new Date().getFullYear());
     const yearUnapproved = (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(year)).length;
     actual(`${LEAVE} balance ${b0} → ${b1}. Approve "${m1}"; LOP "${m2}". Dashboard "${dashText}" (${dash}); Leave Status Unapproved this year ${yearUnapproved}.`);
@@ -729,9 +730,9 @@ test.describe('E2E › Organization › Attendance Policy', () => {
   });
 
   test('E2E-ORGP-071 Expected hours = employee working hour; edit re-bases next midnight @e2e @org-attendance-policy', async ({ page }) => {
-    needsYes('E2E-ORGP-071', `changes ${NAME}'s working hour to E2E_AP_ALT_WORKING_HOUR (restored) and moves her branch so its midnight is minutes away`);
+    needsYes('E2E-ORGP-071', `changes ${NAME()}'s working hour to E2E_AP_ALT_WORKING_HOUR (restored) and moves their branch so its midnight is minutes away`);
     const alt = process.env.E2E_AP_ALT_WORKING_HOUR; const altMin = Number(process.env.E2E_AP_ALT_WORKING_MINUTES || 480);
-    test.skip(!alt, 'Test data: E2E_AP_ALT_WORKING_HOUR (name of an 8 h QA working hour in revathy) not set in .env.');
+    test.skip(!alt, 'Test data: E2E_AP_ALT_WORKING_HOUR (name of an 8 h QA working hour in your organisation) not set in .env.');
     expected(`Preview shows "Based on Schedule"; cut-offs use the employee's own working hour: after the change to ${alt}, ${altMin} min worked is a Full Day from the next midnight run.`);
     await openAP(page, 'admin');
     const d = await openWizard(page);
@@ -741,8 +742,8 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     const setWorkingHour = async (value) => {
       await signIn(page, 'admin');
       const { EmployeeListPage } = require('../../pages/EmployeeListPage');
-      const list = new EmployeeListPage(page); await list.open(); await list.searchFor(NAME);
-      await page.getByText(NAME).first().click(); await page.waitForTimeout(3000);
+      const list = new EmployeeListPage(page); await list.open(); await list.searchFor(NAME());
+      await page.getByText(NAME()).first().click(); await page.waitForTimeout(3000);
       const box = page.getByText(/^Working Hours?$/).first().locator('xpath=following::*[@role="combobox"][1]');
       const was = (await box.innerText()).trim();
       await box.click(); await page.locator('[cmdk-item], [role=option]').filter({ hasText: value }).first().click();
@@ -753,14 +754,14 @@ test.describe('E2E › Organization › Attendance Policy', () => {
     try {
       const r = await closeDay(page, async (D) => {
         original = await setWorkingHour(alt);
-        logCleanup(`${NAME}'s working hour changed "${original}" → "${alt}" (E2E-ORGP-071); restore to "${original}".`);
+        logCleanup(`${NAME()}'s working hour changed "${original}" → "${alt}" (E2E-ORGP-071); restore to "${original}".`);
         await uploadPairs(page, D, twoPairs(altMin * 60));
       });
       actual(`Preview "Based on Schedule" ${/Based on Schedule/.test(prev.text)}. ${r.D.toDateString()}: ${altMin} min with ${alt}; Unapproved ${r.unapproved.join(' || ') || 'none'} → ${verdict(r.unapproved)}.`);
       expect(prev.text).toContain('Based on Schedule');
       expect(verdict(r.unapproved)).toBe('Full Day Present');
     } finally {
-      if (original) await setWorkingHour(original).then(() => logCleanup(`${NAME}'s working hour restored to "${original}".`)).catch(() => logCleanup(`Restore ${NAME}'s working hour to "${original}" by hand.`));
+      if (original) await setWorkingHour(original).then(() => logCleanup(`${NAME()}'s working hour restored to "${original}".`)).catch(() => logCleanup(`Restore ${NAME()}'s working hour to "${original}" by hand.`));
     }
   });
 

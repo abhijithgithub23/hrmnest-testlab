@@ -78,7 +78,7 @@ test.describe('E2E › Billing', () => {
   // ---------------- BIL-P-01 Overview ----------------
 
   test('E2E-BIL-001 Billing access: menu and address @e2e @billing @prod-safe', async ({ page }) => {
-    expected('Record menu presence (absent in the reference organisation; absent on US13 / PROD) (OI-076). Admin: pages open by address with breadcrumb "Billing › Overview". Neeraja (no View Billing Info): intended not reachable (DEP-023) — record.');
+    expected('Record menu presence (absent in the reference organisation; absent on US13 / PROD) (OI-076). Admin: pages open by address with breadcrumb "Billing › Overview". The Run-as employee (no View Billing Info): intended not reachable (DEP-023) — record.');
     await signIn(page, 'qaAdmin');
     // 1. Billing menu
     const nav = page.locator('nav, aside').first();
@@ -90,7 +90,7 @@ test.describe('E2E › Billing', () => {
       const crumb = item === 'Overview' ? /Billing\s*[›>]\s*Overview/i.test(await bodyText(page)) : null;
       admin.push({ item, open: !isBlocked, crumb });
     }
-    // 3. Neeraja types the same
+    // 3. The Run-as employee types the same
     const emp = [];
     if (!env.isProduction) {
       await signIn(page, 'employee');

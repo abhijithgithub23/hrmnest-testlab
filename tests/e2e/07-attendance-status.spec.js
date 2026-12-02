@@ -2,12 +2,12 @@
 // E2E — Attendance › Attendance Status (ATT-P-03) and Multi Check-in (ATT-P-03-M1):
 // E2E-ATT-035 … 050. Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md,
 // "# Part: Attendance and Shifts" (approved 29-Nov-2026). Manual: C05_Attendance. Added, not run.
-// Who: revathy Admin ('admin') + Neeraja ann ('employee').
+// Who: your organisation's Admin ('admin') + the Run-as employee ('employee').
 // Midnight cases → crossBranchMidnight on <ENV>_EMPLOYEE_BRANCH (needs yes; zone moves in Cleanup_Pending.md).
 // Optional .env (test data; case skips without): E2E_ORG_FIRST_DAY (YYYY-MM-DD, first processing day),
 //   E2E_PERSONAL_WEEKEND_EMPLOYEE (employee whose own weekend differs from the branch),
 //   E2E_HOLIDAY_DATE (past QA-branch holiday, YYYY-MM-DD), E2E_MISSING_PUNCH_DATE (past day showing
-//   "Missing punch" for Neeraja, YYYY-MM-DD), E2E_ATT_MULTI_DAY (day with upload + self pairs, YYYY-MM-DD).
+//   "Missing punch" for the Run-as employee, YYYY-MM-DD), E2E_ATT_MULTI_DAY (day with upload + self pairs, YYYY-MM-DD).
 // ------------------------------------------------------------------
 const fs = require('fs');
 const {
@@ -18,9 +18,10 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
 const TYPE = 'Casual Leave';
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
@@ -62,8 +63,8 @@ const hoursOf = (headers, row) => { const i = headers.findIndex((h) => /Hours/i.
 
 /** Hours label of NAME for one day ('' when no row). */
 async function labelFor(page, day) {
-  const { headers, rows } = await statusTable(page, day, day, NAME).catch(() => ({ headers: [], rows: [] }));
-  const r = rows.find((x) => x.join(' ').includes(NAME));
+  const { headers, rows } = await statusTable(page, day, day, NAME()).catch(() => ({ headers: [], rows: [] }));
+  const r = rows.find((x) => x.join(' ').includes(NAME()));
   return r ? hoursOf(headers, r) : '';
 }
 
@@ -81,7 +82,7 @@ async function applyLeave(page, day) {
   const m = await startToasts(page); await apply.submit();
   const sub = await toastTexts(page, m, 30_000, /submitted|error|already|insufficient|balance|cannot/i);
   test.skip(!/submitted/i.test(sub), `Test data: could not apply ${TYPE} for ${listFormat(day)} ("${sub}").`);
-  test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(day)} for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(day)} for ${NAME()}` });
   return sub;
 }
 
@@ -89,7 +90,7 @@ async function applyLeave(page, day) {
 async function reviewLeave(page, day, action = 'Approve') {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   await ls.row(listFormat(day), TYPE).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
@@ -103,7 +104,7 @@ async function unapprovedRows(page, day) {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
 }
 
@@ -161,7 +162,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const footer = (await page.getByText(/\d+ to \d+ of \d+/).first().innerText().catch(() => '')).trim();
     await page.getByRole('button', { name: /next/i }).first().click().catch(() => {}); await page.waitForTimeout(1500);   // 5. page
     const footer2 = (await page.getByText(/\d+ to \d+ of \d+/).first().innerText().catch(() => '')).trim();
-    await page.getByPlaceholder(/Search/i).first().fill(NAME); await page.waitForTimeout(2500);   // 6. Search
+    await page.getByPlaceholder(/Search/i).first().fill(NAME()); await page.waitForTimeout(2500);   // 6. Search
     const searched = await tableRows(page);
     await page.getByPlaceholder(/Search/i).first().fill(''); await page.waitForTimeout(2000);
     const head = page.locator('thead th').filter({ hasText: 'Employee Name' }).first();   // 7. sort
@@ -171,7 +172,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     for (const h of ['Date', 'Employee ID', 'Employee Name', 'Check in', 'Check out', 'Hours']) expect(headers.join('|').toLowerCase()).toContain(h.toLowerCase());
     expect(first[0]).toMatch(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/);
     expect(footer).toMatch(/^1 to 10 of \d+/);
-    expect(searched.every((r) => r.includes(NAME)), 'Search narrows rows').toBe(true);
+    expect(searched.every((r) => r.includes(NAME())), 'Search narrows rows').toBe(true);
     expect(b, 'sort works').not.toEqual(a);
   });
 
@@ -184,11 +185,11 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     await page.getByRole('combobox').first().click(); await page.waitForTimeout(1000);   // 1. dropdown
     const options = (await page.locator('[cmdk-item]').allInnerTexts()).map((x) => x.trim());
     await page.keyboard.press('Escape');
-    const { rows } = await statusTable(page, addDays(today(), -14), addDays(today(), -1), NAME);   // 2–3. select + Filter
-    const others = rows.filter((r) => !r.join(' ').includes(NAME));
+    const { rows } = await statusTable(page, addDays(today(), -14), addDays(today(), -1), NAME());   // 2–3. select + Filter
+    const others = rows.filter((r) => !r.join(' ').includes(NAME()));
     const missing = active.filter((a) => a && !options.some((o) => o.includes(a.trim())));
     actual(`Options ${options.length}; active on Today's page 1 missing from dropdown: ${missing.join(', ') || 'none'} (OI-625 record); rows ${rows.length}, other employees ${others.length}.`);
-    expect(options.some((o) => o.includes(NAME))).toBe(true);
+    expect(options.some((o) => o.includes(NAME()))).toBe(true);
     expect(others, 'only her rows').toEqual([]);
   });
 
@@ -206,7 +207,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
   });
 
   test('E2E-ATT-039 Hours texts: Updating, HH:MM, Missing punch, "-" @e2e @attendance', async ({ page }) => {
-    needsYes('E2E-ATT-039', `branch time-zone move (midnight): ${ZONE}; ${NAME} leaves a check-in open over the close`);
+    needsYes('E2E-ATT-039', `branch time-zone move (midnight): ${ZONE}; ${NAME()} leaves a check-in open over the close`);
     expected('Today Updating; full pair HH:MM (sum of pairs); no-punch working day Missing punch; check-in only → Check out "-", Hours "-" (OI-601). Rows for a day appear only after that day ends.');
     test.setTimeout(60 * 60_000);
     let day; let beforeClose = '';
@@ -216,12 +217,12 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
         await signIn(page, 'employee');                                   // check-in only on the closing day
         const ci = new CheckInPage(page); await ci.open();
         if (await ci.state() !== 'active') await ci.press(ci.checkInButton);
-        test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME} over midnight` });
+        test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME()} over midnight` });
         await signIn(page, 'admin'); beforeClose = await labelFor(page, day);
       },
       check: async () => {                                                // 1. range covering the days
         await signIn(page, 'admin');
-        const t = await statusTable(page, addDays(day, -10), addDays(day, 1), NAME);
+        const t = await statusTable(page, addDays(day, -10), addDays(day, 1), NAME());
         const labels = t.rows.map((r) => `${r[0]}=${hoursOf(t.headers, r)}`);
         const closed = t.rows.find((r) => r[0].includes(listFormat(day).slice(4, 10)));
         return closed && !/Updating/i.test(hoursOf(t.headers, closed)) ? { labels, closed: hoursOf(t.headers, closed), row: closed.join(' · ') } : null;
@@ -240,10 +241,10 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const OTHER = dataValue('E2E_PERSONAL_WEEKEND_EMPLOYEE', 'employee of the QA branch with a personal weekend assignment different from the branch');
     await signIn(page, 'admin');
     const from = addDays(today(), -8); const to = addDays(today(), -1);   // 1. a week
-    const a = await statusTable(page, from, to, NAME);
+    const a = await statusTable(page, from, to, NAME());
     const b = await statusTable(page, from, to, OTHER);
     const wk = (t) => t.rows.filter((r) => /Weekend/i.test(hoursOf(t.headers, r))).map((r) => r[0]);
-    actual(`${NAME} weekend days: ${wk(a).join(', ') || 'none'}; ${OTHER}: ${wk(b).join(', ') || 'none'}.`);
+    actual(`${NAME()} weekend days: ${wk(a).join(', ') || 'none'}; ${OTHER}: ${wk(b).join(', ') || 'none'}.`);
     if (JSON.stringify(wk(a)) !== JSON.stringify(wk(b))) failureType('Known defect', 'E2-ATT-10 still present (Weekend follows each employee\'s own assignment)');
     expect(wk(b), 'weekend follows the branch for both').toEqual(wk(a));
   });
@@ -287,7 +288,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     test.skip(envKey !== 'us13', 'US13 only: case runs on US13.');
     expected('Steps 2/4: still Missing punch. Step 5: leave-type name; the day\'s Unapproved record removed from Leave Status (WF-62).');
     test.setTimeout(60 * 60_000);
-    const day = isoDay(dataValue('E2E_MISSING_PUNCH_DATE', `a past day showing "Missing punch" for ${NAME} (YYYY-MM-DD)`));
+    const day = isoDay(dataValue('E2E_MISSING_PUNCH_DATE', `a past day showing "Missing punch" for ${NAME()} (YYYY-MM-DD)`));
     await signIn(page, 'admin');
     test.skip(!/Missing punch/i.test(await labelFor(page, day)), `Test data: ${listFormat(day)} does not show "Missing punch".`);
     await applyLeave(page, day);                                          // 1. apply (pending)
@@ -335,12 +336,12 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     await reviewLeave(page, sat, 'Approve');
     await signIn(page, 'admin');                                          // 2. punches on a holiday
     const t = new TodaysAttendancePage(page); await t.open();
-    const id = (((await t.rowOf(NAME)) || [])[0] || '').trim();
+    const id = (((await t.rowOf(NAME())) || [])[0] || '').trim();
     const file = test.info().outputPath('att045.csv');
-    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(hol)},${NAME},${id},09:00:00,17:00:00\r\n`);
+    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(hol)},${NAME()},${id},09:00:00,17:00:00\r\n`);
     await new AttendanceStatusPage(page).open();
     const up = await new AttendanceStatusPage(page).upload({ date: hol, branch: BRANCH, file });
-    test.info().annotations.push({ type: 'Created data', description: `Upload on holiday ${listFormat(hol)} for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Upload on holiday ${listFormat(hol)} for ${NAME()}` });
     const ls = await labelFor(page, sat); const lh = await labelFor(page, hol);   // 3. filter (both past days)
     actual(`Weekend ${listFormat(sat)} with leave: "${ls}"; holiday ${listFormat(hol)} with punches: "${lh}" (upload "${up.toast}"); OI-620 recorded.`);
     expect(lh, 'Holiday wins over punches').toMatch(/Holiday/i);
@@ -353,13 +354,13 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     test.setTimeout(60 * 60_000);
     const day = addDays(today(), -1);
     await signIn(page, 'admin');
-    const t0 = await statusTable(page, day, day, NAME);                   // 1. note a pair
+    const t0 = await statusTable(page, day, day, NAME());                   // 1. note a pair
     const r0 = (t0.rows[0] || []).join(' · ');
-    test.skip(!/\d{1,2}:\d{2}\s*(AM|PM)/i.test(r0), `Test data: ${NAME} has no pair on ${listFormat(day)}.`);
+    test.skip(!/\d{1,2}:\d{2}\s*(AM|PM)/i.test(r0), `Test data: ${NAME()} has no pair on ${listFormat(day)}.`);
     let r1 = '';
     await closeDay(page, {                                                // 2. zone moved (helper restores, 4.)
       minutes: 1,
-      before: async () => { await signIn(page, 'admin'); const t1 = await statusTable(page, day, day, NAME); r1 = (t1.rows[0] || []).join(' · '); },   // 3. re-filter
+      before: async () => { await signIn(page, 'admin'); const t1 = await statusTable(page, day, day, NAME()); r1 = (t1.rows[0] || []).join(' · '); },   // 3. re-filter
       check: async () => true,
     });
     const h0 = hoursOf(t0.headers, t0.rows[0] || []);
@@ -371,7 +372,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
   test('E2E-ATT-047 No punch entry/edit on the grid; missed rostered shift @e2e @attendance @prod-safe', async ({ page }) => {
     expected('No add/edit (punches only via Upload or Leave › Not a Leave → Add Attendance Record). Rostered missed day shows Missing punch (no "no-show", OI-639). No Full/Half/Absent label on the grid.');
     await signIn(page, 'admin');
-    const t = await statusTable(page, addDays(today(), -14), addDays(today(), -1), NAME);   // 1–2.
+    const t = await statusTable(page, addDays(today(), -14), addDays(today(), -1), NAME());   // 1–2.
     const controls = await page.locator('tbody').getByRole('button', { name: /add|edit/i }).count()
       + await page.locator('tbody input, tbody [contenteditable=true]').count();
     const labels = [...new Set(t.rows.map((r) => hoursOf(t.headers, r)))];
@@ -389,7 +390,7 @@ test.describe('E2E › Attendance › Attendance Status (ATT-P-03)', () => {
     const item = await nav.getByRole('link', { name: /Attendance Status/i }).count();
     await page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' });   // 2. URL
     await page.waitForTimeout(8000);
-    const others = (await tableRows(page)).filter((r) => r.length > 3 && !r.includes(NAME) && !/No data/i.test(r));
+    const others = (await tableRows(page)).filter((r) => r.length > 3 && !r.includes(NAME()) && !/No data/i.test(r));
     actual(`Menu item ${item}; URL ${page.url()}; other employees' rows ${others.length}.`);
     expect(item).toBe(0);
     expect(others).toEqual([]);
@@ -401,10 +402,10 @@ test.describe('E2E › Attendance › Multi Check-in (ATT-P-03-M1)', () => {
 
   test('E2E-ATT-049 Click a Check in / Check out cell opens the read-only Multi Check-in window @e2e @attendance', async ({ page }) => {
     expected('Window shows Employee name, Employee ID and one row per pair (e.g. 09:30 AM–07:00 PM, 04:42 PM–04:43 PM) incl. uploaded and self pairs; nothing editable; close control recorded (OI-616).');
-    const day = isoDay(dataValue('E2E_ATT_MULTI_DAY', `a day with an uploaded pair + a self pair for ${NAME} (YYYY-MM-DD; e.g. the E2E-ATT-021 day)`));
+    const day = isoDay(dataValue('E2E_ATT_MULTI_DAY', `a day with an uploaded pair + a self pair for ${NAME()} (YYYY-MM-DD; e.g. the E2E-ATT-021 day)`));
     await signIn(page, 'admin');
-    await statusTable(page, day, day, NAME);                              // 1. filter the day
-    const row = page.locator('tbody tr').filter({ hasText: NAME }).first();
+    await statusTable(page, day, day, NAME());                              // 1. filter the day
+    const row = page.locator('tbody tr').filter({ hasText: NAME() }).first();
     await row.locator('td').nth(3).click();                               // 2. Check in cell
     const win = dialog(page); await expect(win).toBeVisible({ timeout: 60_000 });
     const text = (await win.innerText()).replace(/\s+/g, ' ');
@@ -414,7 +415,7 @@ test.describe('E2E › Attendance › Multi Check-in (ATT-P-03-M1)', () => {
     await row.locator('td').nth(4).click();                               // 4. Check out cell
     const win2 = await dialog(page).isVisible().catch(() => false);
     actual(`Window: ${text.slice(0, 300)}; editable fields ${editable}; buttons ${close.join(', ') || 'icon only'} (OI-616); Check out cell opens it ${win2}.`);
-    expect(text).toContain(NAME);
+    expect(text).toContain(NAME());
     expect((text.match(/\d{1,2}:\d{2}\s*(AM|PM)/gi) || []).length, 'one row per pair (≥ 2 pairs)').toBeGreaterThanOrEqual(4);
     expect(editable, 'nothing editable').toBe(0);
     expect(win2, 'Check out cell opens the window too').toBe(true);
@@ -422,9 +423,9 @@ test.describe('E2E › Attendance › Multi Check-in (ATT-P-03-M1)', () => {
 
   test('E2E-ATT-050 Row without punches is not clickable @e2e @attendance @negative @prod-safe', async ({ page }) => {
     expected('Nothing opens.');
-    const day = isoDay(dataValue('E2E_MISSING_PUNCH_DATE', `a past day showing "Missing punch" for ${NAME} (YYYY-MM-DD)`));
+    const day = isoDay(dataValue('E2E_MISSING_PUNCH_DATE', `a past day showing "Missing punch" for ${NAME()} (YYYY-MM-DD)`));
     await signIn(page, 'admin');
-    await statusTable(page, day, day, NAME);
+    await statusTable(page, day, day, NAME());
     const row = page.locator('tbody tr').filter({ hasText: /Missing punch/i }).first();
     test.skip(!(await row.count()), `Test data: no "Missing punch" row on ${listFormat(day)}.`);
     await row.locator('td').nth(3).click().catch(() => {});               // 1. click cells

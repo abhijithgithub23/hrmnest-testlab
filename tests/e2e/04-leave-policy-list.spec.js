@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Leave Policy page, list, view, delete, filter (E2E-LP-001…018)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -491,16 +491,16 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
   });
 
   test('E2E-LP-004 System-generated Casual Leave and Sick Leave @e2e @org-leave-policy @prod-safe', async ({ page }) => {
-    expected('Both rows listed; Total No Of Leaves 12 each; descriptions "Casual Leave(System Generated)" and "Sick Leave(System Generated)". Both types appear on Neeraja\'s Leave Balance (seeded Casual Leave has no Branch yet reaches employees, OI-277).');
+    expected('Both rows listed; Total No Of Leaves 12 each; descriptions "Casual Leave(System Generated)" and "Sick Leave(System Generated)". Both types appear on the Run-as employee\'s Leave Balance (seeded Casual Leave has no Branch yet reaches employees, OI-277).');
     await openLP(page);
     // 1–2. Search each seeded type
     const casual = (await searchLP(page, 'Casual Leave')).find((r) => /Casual Leave/.test(r)) || '';
     const sick = (await searchLP(page, 'Sick Leave')).find((r) => /Sick Leave/.test(r)) || '';
-    // 3. As Neeraja: Leave Balance
+    // 3. As the Run-as employee: Leave Balance
     await signIn(page, 'employee');
     const bc = await balanceOf(page, 'Casual Leave');
     const bs = await balanceOf(page, 'Sick Leave');
-    actual(`Casual row "${casual}"; Sick row "${sick}"; Neeraja balance: "${bc}" / "${bs}".`);
+    actual(`Casual row "${casual}"; Sick row "${sick}"; Run-as employee balance: "${bc}" / "${bs}".`);
     expect(casual).toMatch(/Casual Leave\s*\(System Generated\)/i);
     expect(casual).toMatch(/\b12\b/);
     expect(sick).toMatch(/Sick Leave\s*\(System Generated\)/i);
@@ -511,7 +511,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
 
   test('E2E-LP-005 Leave Policy is not open to the Employee role @e2e @org-leave-policy', async ({ page }) => {
     expected('Menu item absent; direct URL refused or redirected (intended: Employee and Reporting Manager cannot create / edit / delete leave types). HR access not decided (OI-200): record only.');
-    // 1. Log in as Neeraja
+    // 1. Log in as the Run-as employee
     await signIn(page, 'employee');
     // 2. Organization › Leave Policy in the menu
     const nav = page.locator('nav, aside').first();
@@ -806,17 +806,17 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
   });
 
   test('E2E-LP-017 Deleted type kept as history, no longer offered @e2e @org-leave-policy', async ({ page }) => {
-    needsYes('E2E-LP-017', 'delete a QA Auto leave type that holds an approved leave of Neeraja');
+    needsYes('E2E-LP-017', 'delete a QA Auto leave type that holds an approved leave of the Run-as employee');
     expected('Leave Balance keeps the type as history (like an expired type); Apply Leave no longer offers it; the approved application stays on Leave Status. Not yet observed (OI-207).');
     us3Only('Leave module built on US3.');
-    const qa = testData('E2E_LP_USED_BASIC_TYPE', null, 'a QA Auto Basic type with one approved leave of Neeraja');
+    const qa = testData('E2E_LP_USED_BASIC_TYPE', null, 'a QA Auto Basic type with one approved leave of the Run-as employee');
     test.skip(!/^QA Auto/i.test(qa), 'Only QA Auto leave types may be deleted.');
     await openLP(page);
     await searchLP(page, qa);
     // 1. Delete (Remove)
     const d = await rowIcon(page, qa, 'delete');
     const msg = await clickRead(d, /^Remove$/i, 15_000);
-    // 2. As Neeraja: Leave Balance, Apply Leave, Leave Status
+    // 2. As the Run-as employee: Leave Balance, Apply Leave, Leave Status
     await signIn(page, 'employee');
     const bal = await balanceOf(page, qa);
     const offered = await offeredTypes(page);
@@ -833,7 +833,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
   test('E2E-LP-018 Filter the list by Branch @e2e @org-leave-policy @prod-safe', async ({ page }) => {
     expected('Panel with Branch select and Apply Filters. Options = organisation branches. After Apply Filters only types applicable to that branch are listed (matching rule OI-204: record). Removing the filter restores the full list.');
     await openLP(page);
-    test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH (Neeraja\'s branch) missing in .env.');
+    test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH (the Run-as employee\'s branch) missing in .env.');
     // Organisation branches (ORG-P-02)
     await openMenu(page, 'Organization', 'Branch', '/app/organization/branch');
     const branches = await page.locator('tbody tr td:first-child').allInnerTexts().then((a) => a.map(squash).filter(Boolean));
@@ -846,7 +846,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Policy page, list
     const panel = dialog(page).or(page.locator('[data-radix-popper-content-wrapper]').last()).first();
     // 2. Branch options vs Branches page
     const opts = await optionsOf(panel, /^Branch/i);
-    // 3–4. Neeraja's branch, Apply Filters
+    // 3–4. The Run-as employee's branch, Apply Filters
     await pick(panel, /^Branch/i, BRANCH());
     await panel.getByRole('button', { name: /Apply Filters/i }).click();
     await page.waitForTimeout(2500);

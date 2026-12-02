@@ -5,7 +5,7 @@
 // Added, not yet run.
 //
 // AP-001/002: QA Auto organisation ('qaAdmin'), open a policy and Cancel (nothing saved).
-// Attendance / Leave: revathy Admin ('admin') and employee Neeraja ann ('employee').
+// Attendance / Leave: your organisation's Admin ('admin') and the Run-as employee ('employee').
 //
 // Midnight (12 AM engine) cases are now AUTOMATED, each behind the tester's yes
 // (REGRESSION_YES=<ID> or "all"), with the tester's method (23-Nov): the QA UK branch time
@@ -14,7 +14,7 @@
 // (Leave Status › Admin View Unapproved + API fields, Attendance Status labels).
 // Policy edits (thresholds, method, Enable) are made on the QA UK policy named in
 //   REG_AP_QA_POLICY and always restored in `finally`; every change goes to Cleanup_Pending.md.
-// Thresholds in seconds = REG_AP_EXPECTED_SECONDS (Neeraja's working hour) × Full % / Half %.
+// Thresholds in seconds = REG_AP_EXPECTED_SECONDS (the Run-as employee's working hour) × Full % / Half %.
 // Uploads start at REG_AP_UPLOAD_START (branch time, default 09:00:00) on the branch's day D.
 // NOTE: the 12 AM engine is being changed (tester, 19-Nov) — verdicts may change with it.
 // Two-close cases (AP-024 second read, AP-026, AP-028) need the first QA zone at UTC−9:30
@@ -28,16 +28,17 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
-const { hasAccount, envKey, employeeFact } = require('../../config/environments');
+const { hasAccount, envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { crossBranchMidnight, restoreBranchZone, waitUntil, logCleanup } = require('../../utils/timeTravel');
 const { AttendancePolicyPage, WorkingHoursPage } = require('../../pages/OrganizationPolicyPages');
 
 const S = 'regression-ap';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const POLICY = process.env.REG_AP_QA_POLICY || '';
 const LEAVE_TYPE = process.env.REG_AP_LEAVE_TYPE || 'Casual Leave';
-// The employee's weekend (REG_AP_WEEKEND_DAYS, e.g. "Sat,Sun") and QA holidays on her branch (REG_AP_HOLIDAY_DATES, YYYY-MM-DD,…)
+// The employee's weekend (REG_AP_WEEKEND_DAYS, e.g. "Sat,Sun") and QA holidays on their branch (REG_AP_HOLIDAY_DATES, YYYY-MM-DD,…)
 const WEEKEND_TEXT = process.env.REG_AP_WEEKEND_DAYS || 'Sat,Sun';
 const WEEKEND = WEEKEND_TEXT.split(',').map((d) => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(d.trim().slice(0, 3).toLowerCase())).filter((i) => i >= 0);
 const HOLIDAYS = (process.env.REG_AP_HOLIDAY_DATES || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -118,7 +119,7 @@ function needTwoCloses() {
 // ---- test data (.env) ----
 function expectedSeconds() {
   const e = Number(process.env.REG_AP_EXPECTED_SECONDS || 0);
-  test.skip(!e, `Test data: REG_AP_EXPECTED_SECONDS (${NAME}'s working-hour length in seconds) not set in .env.`);
+  test.skip(!e, `Test data: REG_AP_EXPECTED_SECONDS (${NAME()}'s working-hour length in seconds) not set in .env.`);
   return e;
 }
 function needPolicy() { test.skip(!POLICY, `Test data: REG_AP_QA_POLICY (name of the attendance policy covering ${BRANCH || 'the QA branch'}) not set in .env.`); }
@@ -175,24 +176,24 @@ async function withPolicy(page, edits, fn) {
 }
 
 // ---- punches ----
-/** Employee ID of NAME from Today's Attendance (Admin signed in). */
+/** Employee ID of NAME() from Today's Attendance (Admin signed in). */
 async function employeeId(page) {
   const known = readState(S).employeeId; if (known) return known;
   const t = new TodaysAttendancePage(page); await t.open();
-  const id = (((await t.rowOf(NAME)) || [''])[0] || '').trim();
-  test.skip(!id, `Test data: ${NAME} not found on Today's Attendance (Employee ID unknown).`);
+  const id = (((await t.rowOf(NAME())) || [''])[0] || '').trim();
+  test.skip(!id, `Test data: ${NAME()} not found on Today's Attendance (Employee ID unknown).`);
   saveState(S, { employeeId: id }); return id;
 }
-/** Admin uploads pairs [[startSec, durationSec], …] for NAME on the branch's day D (+ extra CSV rows). */
+/** Admin uploads pairs [[startSec, durationSec], …] for NAME() on the branch's day D (+ extra CSV rows). */
 async function uploadPairs(page, D, pairs, { nowSec = 86_400, rows = [] } = {}) {
   for (const [s, d] of pairs) test.skip(s + d > nowSec - 60, `Timing: session ${hms(s)} + ${d} s does not end before the branch time ${hms(nowSec)}.`);
   await signIn(page, 'admin');
   const id = await employeeId(page);
   const file = test.info().outputPath(`ap-${iso(D)}-${Date.now()}.csv`);
-  fs.writeFileSync(file, ['Date,Employee Name,Employee ID,Check-In,Check-Out', ...pairs.map(([s, d]) => `${ddmmyy(D)},${NAME},${id},${hms(s)},${hms(s + d)}`), ...rows].join('\r\n') + '\r\n');
+  fs.writeFileSync(file, ['Date,Employee Name,Employee ID,Check-In,Check-Out', ...pairs.map(([s, d]) => `${ddmmyy(D)},${NAME()},${id},${hms(s)},${hms(s + d)}`), ...rows].join('\r\n') + '\r\n');
   const r = await new AttendanceStatusPage(page).upload({ date: D, branch: BRANCH, file });
   if (r.status === 504) { failureType('Environment issue', 'POST /v4/upload 504 Gateway Time-out from this computer'); expect(r.status, 'upload reached the server').not.toBe(504); }
-  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${iso(D)} ${pairs.map(([s, d]) => `${hms(s)}–${hms(s + d)}`).join(', ')} for ${NAME} (${BRANCH})` });
+  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${iso(D)} ${pairs.map(([s, d]) => `${hms(s)}–${hms(s + d)}`).join(', ')} for ${NAME()} (${BRANCH})` });
   return `${r.toast} ${r.rowError}`.trim();
 }
 /** Employee checks in now and out at `outAt` (ms). Returns the worked seconds. */
@@ -200,11 +201,11 @@ async function selfSession(page, outAt) {
   await signIn(page, 'employee');
   const ci = new CheckInPage(page); await ci.open();
   const a = await ci.press(ci.checkInButton); const t0 = Date.now();
-  test.skip(/too early/i.test(a.serverMessage), `Test data: outside ${NAME}'s check-in window (${a.serverMessage}).`);
+  test.skip(/too early/i.test(a.serverMessage), `Test data: outside ${NAME()}'s check-in window (${a.serverMessage}).`);
   await page.waitForTimeout(Math.max(0, outAt - Date.now()));
   await ci.open(); await ci.press(ci.checkOutButton);
   const worked = Math.round((Date.now() - t0) / 1000);
-  test.info().annotations.push({ type: 'Created data', description: `Self check-in/out for ${NAME} (${worked} s)` });
+  test.info().annotations.push({ type: 'Created data', description: `Self check-in/out for ${NAME()} (${worked} s)` });
   return worked;
 }
 /** Employee applies LEAVE_TYPE on D (optionally 'First Half'), Admin approves it. */
@@ -223,13 +224,13 @@ async function approvedLeave(page, D, half = null) {
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click(); await page.waitForTimeout(1000);
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Approve|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
   const ok = await toastTexts(page, m, 30_000, /Success|Approved|error/i);
-  logCleanup(`${LEAVE_TYPE}${half ? ` (${half})` : ''} on ${iso(D)} applied and approved for ${NAME} (balance used; cancel if needed).`);
+  logCleanup(`${LEAVE_TYPE}${half ? ` (${half})` : ''} on ${iso(D)} applied and approved for ${NAME()} (balance used; cancel if needed).`);
   return `${sub} / ${ok}`;
 }
 
 // ---- verdict reads ----
 /** Leave Status › Admin View, all statuses, searched for `name`. */
-async function openAdminView(page, name = NAME) {
+async function openAdminView(page, name = NAME()) {
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
   await ls.search.fill(name); await ls.search.press('Enter'); await page.waitForTimeout(2500);
@@ -245,7 +246,7 @@ function summarise(v) {
     text: `${kind === 'none' ? 'no Unapproved' : `Unapproved ${isNaN(days) ? '?' : days} day`}; policy_result ${policyResult ?? 'n/a'}; shortfall ${sf ?? 'n/a'}` };
 }
 /** Unapproved records of `name` for day D (or all when D is null): UI rows + API records, summarised. */
-async function readUnapproved(page, D, name = NAME) {
+async function readUnapproved(page, D, name = NAME()) {
   const stop = captureJson(page, /leave/i);
   await openAdminView(page, name);
   const headers = await tableHeaders(page); const dayCol = headers.findIndex((h) => /Day/i.test(h));
@@ -257,7 +258,7 @@ async function readUnapproved(page, D, name = NAME) {
   return summarise({ rows, records, dayCol });
 }
 /** check() for a close: the verdict once a record shows, or after `settleMin` minutes with none. */
-function verdictCheck(page, getD, settleMin = 10, name = NAME) {
+function verdictCheck(page, getD, settleMin = 10, name = NAME()) {
   let first = 0;
   return async () => {
     if (!first) { first = Date.now(); await signIn(page, 'admin'); }
@@ -268,7 +269,7 @@ function verdictCheck(page, getD, settleMin = 10, name = NAME) {
 /** The same as verdictCheck, as check(D) for crossNextMidnight. */
 function dayVerdict(page, settleMin = 10) { let D0; const c = verdictCheck(page, () => D0, settleMin); return (D) => { D0 = D; return c(); }; }
 /** Attendance Status for day D: row texts, summed Hours (s), pair count, non-zero overtime values in the API. */
-async function readStatus(page, D, name = NAME) {
+async function readStatus(page, D, name = NAME()) {
   const stop = captureJson(page, /attendance/i);
   const s = new AttendanceStatusPage(page); await s.open();
   const rows = await s.filter(D, name).catch(() => []);
@@ -354,7 +355,7 @@ async function workingHour(page, name, to = null) {
 }
 
 // ---- future-dated policy (AP-027 / AP-029) ----
-const FREE_BRANCH = process.env.REG_AP_FREE_BRANCH || '';   // a QA branch of revathy not covered by any policy
+const FREE_BRANCH = process.env.REG_AP_FREE_BRANCH || '';   // a QA branch of your organisation not covered by any policy
 /** Status cell of the policy row `name` (Admin on the Attendance Policy list). */
 async function policyStatus(page, name) {
   await openAP(page, 'admin');
@@ -461,7 +462,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-003 Strict: exactly Full (4620 s) = full day @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-003', `midnight engine run: ${ZONE}; ${STRICT}; uploads exactly Full seconds for ${NAME}`);
+    needsYes('REG-AP-003', `midnight engine run: ${ZONE}; ${STRICT}; uploads exactly Full seconds for ${NAME()}`);
     expected('Full; no Unapproved; no overtime.');
     test.setTimeout(60 * 60_000);
     // Upload exactly the Full cut-off on the branch's day, let the day close
@@ -473,7 +474,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-004 Strict: Full − 1 s = half day @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-004', `midnight engine run: ${ZONE}; ${STRICT}; uploads Full − 1 s for ${NAME}`);
+    needsYes('REG-AP-004', `midnight engine run: ${ZONE}; ${STRICT}; uploads Full − 1 s for ${NAME()}`);
     expected('0.5 Unapproved; shortfall 1 s.');
     test.setTimeout(60 * 60_000);
     const { D, v, cut, dur, msg } = await strictUploadDay(page, (c) => c.full - 1);
@@ -483,7 +484,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-005 Strict: middle of the half band @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-005', `midnight engine run: ${ZONE}; ${STRICT}; uploads a session between Half and Full for ${NAME}`);
+    needsYes('REG-AP-005', `midnight engine run: ${ZONE}; ${STRICT}; uploads a session between Half and Full for ${NAME()}`);
     expected('0.5 Unapproved; shortfall 1020 s.');
     test.setTimeout(60 * 60_000);
     // 1020 s was the shortfall for Full 4620 / 3600 worked; here: Full − the middle of the band
@@ -494,7 +495,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-006 Strict: exactly Half (2310 s) @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-006', `midnight engine run: ${ZONE}; ${STRICT}; uploads exactly Half seconds for ${NAME}`);
+    needsYes('REG-AP-006', `midnight engine run: ${ZONE}; ${STRICT}; uploads exactly Half seconds for ${NAME()}`);
     expected('half_day_present (≥, N118); record if absent.');
     test.setTimeout(60 * 60_000);
     const { D, v, cut, dur, msg } = await strictUploadDay(page, (c) => c.half);
@@ -505,7 +506,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-007 Strict: Half − 1 s = absent @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-007', `midnight engine run: ${ZONE}; ${STRICT}; uploads Half − 1 s for ${NAME}`);
+    needsYes('REG-AP-007', `midnight engine run: ${ZONE}; ${STRICT}; uploads Half − 1 s for ${NAME()}`);
     expected('1-day Unapproved; shortfall 2311 s.');
     test.setTimeout(60 * 60_000);
     const { D, v, cut, dur, msg } = await strictUploadDay(page, (c) => c.half - 1);
@@ -515,13 +516,13 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-008 No punch on a working day @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-008', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME} does not punch on D`);
+    needsYes('REG-AP-008', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME()} does not punch on D`);
     expected('1-day Unapproved; policy_result null.');
     test.setTimeout(60 * 60_000);
     let before = null;
     const { D, v } = await runPolicyDay(page, {
       // Make sure D really has no punch (an earlier punch is test data, not a result)
-      setup: async ({ D }) => { before = await readStatus(page, D); test.skip(before.hours > 0, `Test data: ${NAME} already has punches on ${iso(D)} (${before.text}).`); },
+      setup: async ({ D }) => { before = await readStatus(page, D); test.skip(before.hours > 0, `Test data: ${NAME()} already has punches on ${iso(D)} (${before.text}).`); },
     });
     actual(`D ${iso(D)}; Status before close ${before ? before.text : '?'}; ${v.text}.`);
     expect(v.kind).toBe('one');
@@ -529,7 +530,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-009 Over Full: no Unapproved, no overtime @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-009', `midnight engine run: ${ZONE}; edits the ${BRANCH || 'QA UK'} attendance policy to Full 2 % / Half 1 % so a short self punch is over Full (restored after); ${NAME} checks in/out`);
+    needsYes('REG-AP-009', `midnight engine run: ${ZONE}; edits the ${BRANCH || 'QA UK'} attendance policy to Full 2 % / Half 1 % so a short self punch is over Full (restored after); ${NAME()} checks in/out`);
     expected('Not listed; hours 5400; no overtime field.');
     test.setTimeout(90 * 60_000);
     const E = expectedSeconds(); needPolicy();
@@ -549,7 +550,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-010 Pairs are summed before comparing @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-010', `midnight engine run: ${ZONE}; ${STRICT}; uploads two pairs for ${NAME}`);
+    needsYes('REG-AP-010', `midnight engine run: ${ZONE}; ${STRICT}; uploads two pairs for ${NAME()}`);
     expected('4800 ≥ 4620 → Full; both pairs kept.');
     test.setTimeout(60 * 60_000);
     const E = expectedSeconds(); needPolicy();
@@ -587,13 +588,13 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-012 Unapproved created at branch midnight @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-012', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME} does not punch on D`);
+    needsYes('REG-AP-012', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME()} does not punch on D`);
     expected('≈ 04:30 IST D+1, not earlier.');
     test.setTimeout(60 * 60_000);
     // 04:30 IST was Rig A's branch midnight; here: the moved branch's midnight
     let midnight = 0;
     const { D, v } = await runPolicyDay(page, {
-      setup: async ({ D, midnightAt }) => { midnight = midnightAt; const st = await readStatus(page, D); test.skip(st.hours > 0, `Test data: ${NAME} already has punches on ${iso(D)}.`); },
+      setup: async ({ D, midnightAt }) => { midnight = midnightAt; const st = await readStatus(page, D); test.skip(st.hours > 0, `Test data: ${NAME()} already has punches on ${iso(D)}.`); },
     });
     const created = v.created ? new Date(v.created).getTime() : NaN;
     actual(`D ${iso(D)}; branch midnight ${new Date(midnight).toISOString()}; ${v.text}; record created ${v.created || 'not in the API'}.`);
@@ -604,7 +605,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-013 Worked weekend, short hours: no shortfall @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-013', `midnight engine run: ${ZONE}; ${NO_EDIT}; uploads 300 s for ${NAME} on her weekend`);
+    needsYes('REG-AP-013', `midnight engine run: ${ZONE}; ${NO_EDIT}; uploads 300 s for ${NAME()} on their weekend`);
     expected('No Unapproved, no shortfall.');
     test.setTimeout(60 * 60_000);
     // The moved branch's day must be a weekend day of the employee (REG_AP_WEEKEND_DAYS, default Sat,Sun)
@@ -618,7 +619,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-014 Worked holiday, short hours: no shortfall @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-014', `midnight engine run: ${ZONE}; ${NO_EDIT}; uploads 300 s for ${NAME} on a QA holiday`);
+    needsYes('REG-AP-014', `midnight engine run: ${ZONE}; ${NO_EDIT}; uploads 300 s for ${NAME()} on a QA holiday`);
     expected('No Unapproved; hours 300 kept.');
     test.setTimeout(60 * 60_000);
     const isHoliday = (d) => d && HOLIDAYS.includes(iso(d));
@@ -634,7 +635,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-015 Weekend, no punch: no Unapproved @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-015', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME} does not punch on her weekend`);
+    needsYes('REG-AP-015', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME()} does not punch on their weekend`);
     expected('No Unapproved; label "Weekend".');
     test.setTimeout(60 * 60_000);
     const isWeekend = (d) => d && WEEKEND.includes(d.getDay());
@@ -647,7 +648,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-016 Holiday, no punch: no Unapproved @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-016', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME} does not punch on a QA holiday`);
+    needsYes('REG-AP-016', `midnight engine run: ${ZONE}; ${NO_EDIT}; ${NAME()} does not punch on a QA holiday`);
     expected('No Unapproved; label "Holiday".');
     test.setTimeout(60 * 60_000);
     const isHoliday = (d) => d && HOLIDAYS.includes(iso(d));
@@ -661,7 +662,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-017 Approved full-day leave: no Unapproved @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-017', `midnight engine run: ${ZONE}; ${NO_EDIT}; applies and approves a ${LEAVE_TYPE} for ${NAME} on D (uses balance)`);
+    needsYes('REG-AP-017', `midnight engine run: ${ZONE}; ${NO_EDIT}; applies and approves a ${LEAVE_TYPE} for ${NAME()} on D (uses balance)`);
     expected('No Unapproved; label = leave type.');
     test.setTimeout(60 * 60_000);
     let msg = '';
@@ -674,7 +675,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-018 Half-day leave plus a short worked half @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-018', `midnight engine run: ${ZONE}; ${NO_EDIT}; approves a First-Half ${LEAVE_TYPE} for ${NAME} on D (uses balance) and uploads 300 s`);
+    needsYes('REG-AP-018', `midnight engine run: ${ZONE}; ${NO_EDIT}; approves a First-Half ${LEAVE_TYPE} for ${NAME()} on D (uses balance) and uploads 300 s`);
     expected('Record 0.5 Unapproved or none (no rule yet).');
     test.setTimeout(60 * 60_000);
     let msg = '';
@@ -697,15 +698,16 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
       const before = (await tableRows(page)).filter((r) => /Unapproved/i.test(r) && dates[0] && parseDate(r) && parseDate(r) < dates[0]);
       results.push({ tenant, earliest: dates[0] ? listFormat(dates[0]) : 'no policy', count: before.length });
     };
-    await signIn(page, 'admin'); await check('revathy');
-    // Second tenant: the tester's bjsdbj login, when kept in .env as <ENV>_BJSDBJ_USER / _PASSWORD
-    if (hasAccount('BJSDBJ')) {
+    await signIn(page, 'admin'); await check(orgName());
+    // A second organisation: the tester's login there, when kept in .env as <ENV>_SECOND_ORG_USER / _PASSWORD
+    const second = hasAccount('SECOND_ORG') ? 'SECOND_ORG' : hasAccount('BJSDBJ') ? 'BJSDBJ' : '';   // old key name still read (renamed 2-Dec-2026)
+    if (second) {
       await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.context().clearCookies();
-      const p = `${envKey.toUpperCase()}_BJSDBJ_`;
+      const p = `${envKey.toUpperCase()}_${second}_`;
       const login = new LoginPage(page); await login.open(); await login.login(process.env[p + 'USER'], process.env[p + 'PASSWORD']);
       await new DashboardPage(page).waitUntilLoaded();
-      await check('bjsdbj');
-    } else test.info().annotations.push({ type: 'Note', description: 'bjsdbj tenant not checked: no <ENV>_BJSDBJ_USER / _PASSWORD in .env (the tester checks it by hand).' });
+      await check('a second organisation');
+    } else test.info().annotations.push({ type: 'Note', description: 'A second organisation was not checked: no <ENV>_SECOND_ORG_USER / _PASSWORD in .env (the tester checks it by hand).' });
     actual(results.map((r) => `${r.tenant}: earliest policy ${r.earliest}; Unapproved before it ${r.count}`).join('; '));
     const withPolicy = results.filter((r) => r.earliest !== 'no policy');
     test.skip(!withPolicy.length, 'Test data: no attendance policy with an effective date in the checked tenant(s).');
@@ -713,7 +715,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-020 Disabled policy reverts to no-policy behaviour @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-020', `midnight engine run: ${ZONE}; switches the ${BRANCH || 'QA UK'} attendance policy Enable OFF for the day (re-enabled after); uploads 300 s for ${NAME}`);
+    needsYes('REG-AP-020', `midnight engine run: ${ZONE}; switches the ${BRANCH || 'QA UK'} attendance policy Enable OFF for the day (re-enabled after); uploads 300 s for ${NAME()}`);
     expected('No shortfall leave; no-punch still Unapproved.');
     test.setTimeout(60 * 60_000);
     needPolicy();
@@ -729,17 +731,17 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
         return r.kind !== 'none' || Date.now() - first >= 10 * 60_000 ? r : null;
       }; })(),
     });
-    actual(`D ${iso(D)}; policy disabled; ${NAME} 300 s → ${v ? v.text : 'not read'}; no-punch colleague: ${other ? `${other} → ${otherV ? otherV.text : 'not read'}` : 'not checked (REG_AP_NOPUNCH_EMPLOYEE_NAME not set)'}.`);
+    actual(`D ${iso(D)}; policy disabled; ${NAME()} 300 s → ${v ? v.text : 'not read'}; no-punch colleague: ${other ? `${other} → ${otherV ? otherV.text : 'not read'}` : 'not checked (REG_AP_NOPUNCH_EMPLOYEE_NAME not set)'}.`);
     expect(v && v.kind).toBe('none');
     if (other) expect(otherV && otherV.kind).not.toBe('none');
   });
 
   test('REG-AP-021 Working-hours edit before the close re-bases the threshold @regression @org-attendance-policy', async ({ page }) => {
     const wh = process.env.REG_AP_QA_WORKING_HOUR || '';   // a QA working hour assigned to the employee only
-    needsYes('REG-AP-021', `midnight engine run: ${ZONE}; ${NO_EDIT} (thresholds read only); edits working hour "${wh || 'QA'}" to a 14-min window before the close (restored after); uploads 900 s for ${NAME}`);
+    needsYes('REG-AP-021', `midnight engine run: ${ZONE}; ${NO_EDIT} (thresholds read only); edits working hour "${wh || 'QA'}" to a 14-min window before the close (restored after); uploads 900 s for ${NAME()}`);
     expected('900 ≥ 840 → Full, no Unapproved.');
     test.setTimeout(60 * 60_000);
-    test.skip(!wh, `Test data: REG_AP_QA_WORKING_HOUR (a QA working hour assigned to ${NAME} only) not set in .env.`);
+    test.skip(!wh, `Test data: REG_AP_QA_WORKING_HOUR (a QA working hour assigned to ${NAME()} only) not set in .env.`);
     needPolicy();
     let was = null; let msg = '';
     try {
@@ -766,10 +768,10 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-022 Same worked time, different schedules, different verdicts @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-022', `midnight engine run: ${ZONE}; ${STRICT}; uploads the same session for ${NAME} and a second QA UK employee`);
+    needsYes('REG-AP-022', `midnight engine run: ${ZONE}; ${STRICT}; uploads the same session for ${NAME()} and a second QA UK employee`);
     expected('Rig A absent (shortfall 3320 s); Rig B Full.');
     test.setTimeout(60 * 60_000);
-    // "Rig A" = a second employee on the same branch with a LONGER working hour (.env); "Rig B" = NAME
+    // "Rig A" = a second employee on the same branch with a LONGER working hour (.env); "Rig B" = NAME()
     const [oName, oId, oE] = ['REG_AP_OTHER_EMPLOYEE_NAME', 'REG_AP_OTHER_EMPLOYEE_ID', 'REG_AP_OTHER_EXPECTED_SECONDS'].map((k) => process.env[k] || '');
     test.skip(!oName || !oId || !oE, 'Test data: REG_AP_OTHER_EMPLOYEE_NAME / _ID / REG_AP_OTHER_EXPECTED_SECONDS (a second employee on the same branch with a longer working hour) not set in .env.');
     const E = expectedSeconds(); needPolicy();
@@ -784,7 +786,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
       // NAME's verdict (with settle), then the second employee's for the same day
       check: (() => { const mine = dayVerdict(page); return async (D) => { const r = await mine(D); if (r) other = await readUnapproved(page, D, oName); return r; }; })(),
     });
-    actual(`D ${iso(D)}; both worked ${w} s; ${oName} (Full ${cutA.full} s): ${other ? other.text : 'not read'}; ${NAME} (Full ${w} s): ${v.text}.`);
+    actual(`D ${iso(D)}; both worked ${w} s; ${oName} (Full ${cutA.full} s): ${other ? other.text : 'not read'}; ${NAME()} (Full ${w} s): ${v.text}.`);
     expect(other && other.kind).toBe('one');
     if (other && other.shortfall !== null) expect(other.shortfall).toBe(cutA.full - w);
     expect(v.kind).toBe('none');
@@ -807,24 +809,24 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     for (const k of [0.5, 1]) {
       const i = all.rows.findIndex((r) => parseFloat(r[all.dayCol]) === k);
       if (i < 0) continue;
-      await page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME }).nth(i).click();
+      await page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME() }).nth(i).click();
       const t = (await dialog(page).innerText().catch(() => '')).replace(/\s+/g, ' ');
       opened.push({ k, shows: new RegExp(`\\b${k}\\b`).test(t) }); await page.keyboard.press('Escape');
     }
     actual(`UI Unapproved rows ${all.rows.length} (days ${daysOf(all).join(', ') || 'none'}); API records ${all.records.length}; opened ${opened.map((o) => `${o.k}: ${o.shows ? 'shown' : 'NOT shown'} in the dialog`).join('; ') || 'none'}.`);
-    test.skip(!all.rows.length, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!all.rows.length, `Test data: no Unapproved record for ${NAME()}.`);
     for (const d of daysOf(all)) expect([0.5, 1]).toContain(d);
     for (const o of opened) expect(o.shows, `dialog shows ${o.k}`).toBe(true);
     if (all.records.length) expect(all.rows.length).toBe(all.records.length);
   });
 
   test('REG-AP-024 Late punches clear an Unapproved @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-024', `midnight engine run (up to two closes): ${ZONE} (twice when needed); ${NO_EDIT}; uploads a full day for ${NAME} on the closed day D`);
+    needsYes('REG-AP-024', `midnight engine run (up to two closes): ${ZONE} (twice when needed); ${NO_EDIT}; uploads a full day for ${NAME()} on the closed day D`);
     expected('Unapproved for D cleared (N64); record when.');
     test.setTimeout(120 * 60_000);
     const E = expectedSeconds(); needPolicy();
     // 1. Day D closes with no punch → Unapproved for D
-    const first = await runPolicyDay(page, { setup: async ({ D }) => { const st = await readStatus(page, D); test.skip(st.hours > 0, `Test data: ${NAME} already has punches on ${iso(D)}.`); } });
+    const first = await runPolicyDay(page, { setup: async ({ D }) => { const st = await readStatus(page, D); test.skip(st.hours > 0, `Test data: ${NAME()} already has punches on ${iso(D)}.`); } });
     const { D, policy } = first;
     test.skip(first.v.kind === 'none', `Test data: no Unapproved was made for ${iso(D)} (nothing to clear).`);
     // 2. Next day: upload a full day for D, read at once
@@ -846,7 +848,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-025 Cancelled leave not back-processed @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-025', `midnight engine run: ${ZONE}; ${NO_EDIT}; approves a ${LEAVE_TYPE} for ${NAME} on D, then cancels it after the close`);
+    needsYes('REG-AP-025', `midnight engine run: ${ZONE}; ${NO_EDIT}; approves a ${LEAVE_TYPE} for ${NAME()} on D, then cancels it after the close`);
     expected('Day keeps old label (KD-04).');
     test.setTimeout(60 * 60_000);
     // 1. Approved leave on D, through the close
@@ -858,7 +860,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
     await dialog(page).getByRole('button', { name: /^\s*Cancel( leave)?\s*$/i }).first().click(); await page.waitForTimeout(1000);
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Cancel( leave)?|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
     const msg = await toastTexts(page, m, 30_000, /Cancel|Success|error/i);
-    logCleanup(`${LEAVE_TYPE} on ${iso(D)} for ${NAME} cancelled after the close ("${msg}").`);
+    logCleanup(`${LEAVE_TYPE} on ${iso(D)} for ${NAME()} cancelled after the close ("${msg}").`);
     // 3. The day is not re-processed: same label
     const after = await readStatus(page, D);
     actual(`D ${iso(D)}; Status before cancel ${before.text}; cancel "${msg || 'none'}"; after ${after.text}.`);
@@ -867,7 +869,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-026 Buffer method: shortfall = buffer vs buffer + 1 min @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-026', `midnight engine run, two closes: ${ZONE} (twice); edits the ${BRANCH || 'QA UK'} attendance policy to Buffer 5 min (restored after); uploads two sessions for ${NAME}`);
+    needsYes('REG-AP-026', `midnight engine run, two closes: ${ZONE} (twice); edits the ${BRANCH || 'QA UK'} attendance policy to Buffer 5 min (restored after); uploads two sessions for ${NAME()}`);
     expected('First: no leave; second: shortfall leave.');
     test.setTimeout(150 * 60_000);
     const E = expectedSeconds(); needPolicy(); needTwoCloses();
@@ -897,7 +899,7 @@ test.describe('Regression › Organization › Attendance Policy › A. Function
   });
 
   test('REG-AP-028 Round-Off method rounds worked time before comparing @regression @org-attendance-policy', async ({ page }) => {
-    needsYes('REG-AP-028', `midnight engine run, two closes: ${ZONE} (twice); edits the ${BRANCH || 'QA UK'} attendance policy to Round Off / Nearest (restored after); uploads two sessions for ${NAME}`);
+    needsYes('REG-AP-028', `midnight engine run, two closes: ${ZONE} (twice); edits the ${BRANCH || 'QA UK'} attendance policy to Round Off / Nearest (restored after); uploads two sessions for ${NAME()}`);
     expected('Full − 7 min rounds up to Full; Full − 8 min gives half / shortfall.');
     test.setTimeout(150 * 60_000);
     const E = expectedSeconds(); needPolicy(); needTwoCloses();

@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // SANITY — 4. Leave (SAN-LV-001…026), approved 28-Nov-2026. Added, not yet run.
-// Employee = Neeraja ann (applies), Admin = revuu reva (reviews). Leaves use Casual Leave on
+// Employee = the Run-as employee (applies), Admin = your organisation's Admin (reviews). Leaves use Casual Leave on
 // free weekdays ≥ 14 days ahead. Unapproved cases act only on the QA employee's own records.
 // Toast texts from the manual C04: "Leave Approved Successfully", "Leave Rejected Successfully",
 // "Leave Cancelled Successfully", "Leave Marked as Loss of Pay Successfully", "Leaves Approved Successfully".
@@ -8,11 +8,12 @@
 const { test, expect, expected, actual, signIn, openMenu, seeTexts, tableHeaders, tableRows, redFields, startToasts, toastTexts } = require('../../utils/sanity');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'leave rows are found by it');
 const S = 'sanity-leave';
 
 /** A free weekday ≥ 14 days ahead that this run has not used and that is not already in Leave Status. */
@@ -39,7 +40,7 @@ async function applyLeave(page, { half = false } = {}) {
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already/i);
-  test.info().annotations.push({ type: 'Created data', description: `${TYPE}${half ? ' (First Half)' : ''} on ${listFormat(date)} for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `${TYPE}${half ? ' (First Half)' : ''} on ${listFormat(date)} for ${NAME()}` });
   return { date, message };
 }
 
@@ -51,7 +52,7 @@ async function openReview(page, date, status = null) {
   await page.waitForTimeout(2000);
   // Admin View is pre-filtered to Pending; remove the chip when another status is needed
   if (status && status !== 'Pending') await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   const row = ls.row(listFormat(date));
   await row.click();
   const dlg = page.locator('[role=dialog]').last();
@@ -281,8 +282,8 @@ test.describe('Sanity › Leave', () => {
     const ls = new LeaveStatusPage(page); await ls.open();
     await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
-    const row = page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME }).first();
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const row = page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME() }).first();
     if (!(await row.count())) return null;
     await row.click();
     return page.locator('[role=dialog]').last();
@@ -292,7 +293,7 @@ test.describe('Sanity › Leave', () => {
     expected('Not a Leave / Approve / Absconding / Loss of Pay.');
     await signIn(page, 'admin');
     const dlg = await openUnapproved(page);
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()}.`);
     const buttons = (await dlg.getByRole('button').allInnerTexts()).map((b) => b.trim()).filter(Boolean);
     actual(`Buttons: ${buttons.join(', ')}`);
     for (const b of ['Not a Leave', 'Approve', 'Absconding', 'Loss of Pay']) expect(buttons).toContain(b);
@@ -302,7 +303,7 @@ test.describe('Sanity › Leave', () => {
     expected('"Leave Approved!" (intended, N109); the record leaves the Unapproved list.');
     await signIn(page, 'admin');
     const dlg = await openUnapproved(page);
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()}.`);
     await dlg.getByRole('button', { name: 'Absconding', exact: true }).click();
     const pick = page.locator('[role=dialog]').last();
     await pick.getByRole('combobox').first().click(); await page.locator('[cmdk-item]').first().click();
@@ -317,7 +318,7 @@ test.describe('Sanity › Leave', () => {
     expected('"Attendance Saved Successfully"; Unapproved cleared.');
     await signIn(page, 'admin');
     const dlg = await openUnapproved(page);
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()}.`);
     await dlg.getByRole('button', { name: 'Not a Leave', exact: true }).click();
     const form = page.locator('[role=dialog]').last();
     const times = form.getByPlaceholder(/Time/i);
@@ -351,7 +352,7 @@ test.describe('Sanity › Leave', () => {
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open();
     await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     for (const d of [a.date, b.date]) await ls.row(listFormat(d)).locator('[role=checkbox], input[type=checkbox]').first().click();
     const mark = await startToasts(page);
     await page.getByRole('button', { name: 'Approve', exact: true }).first().click();

@@ -3,7 +3,7 @@
 // (Obsidian/Automation/TestCases/Regression/Regression_Test_Cases_v0.1.md §6, parts A and B).
 // Added, not yet run. Part C (master workbook TC-SHA / TC-SHR) is NOT automated here.
 //
-// Data: revathy — Admin = 'admin', employee Neeraja = 'employee'. Every new shift is QA-named
+// Data: your organisation — Admin = 'admin', the Run-as employee = 'employee'. Every new shift is QA-named
 // ("QA Reg …"). Create Shift once overwrote another shift on US13, so EVERY shift-creating step
 // reads all shift rows before and after and fails if any other row changed (createQaShift).
 // Manual Allocation only accepts dates up to ~6 weeks ahead; each test uses its own weekday.
@@ -19,7 +19,7 @@ const { qaMaster, pickQaOption } = require('../../utils/orgOptions');
 const { ShiftListPage, AllocationPage, AutoAllocationPanel, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const S = 'regression-shift';
@@ -604,7 +604,7 @@ test.describe('Regression › Shifts', () => {
 
   test('REG-SHF-022 Accept / reject a cover request @regression @shift', async () => {
     expected('Cover request: colleague accepts one, rejects another; statuses update for both employees and the admin.');
-    test.skip(true, 'Test data: needs a second employee login (the colleague) in revathy; only one employee login (Neeraja) is configured.');
+    test.skip(true, `Test data: needs a second employee login (the colleague) in ${orgName()}; only one employee login (the Run-as employee) is configured.`);
   });
 
   test('REG-SHF-023 Single-day allocation; edit end date and spots @regression @shift', async ({ page }) => {
@@ -930,7 +930,7 @@ test.describe('Regression › Shifts', () => {
     const limit = addDays(new Date(), 40);
     const hol = rows.map((r) => ({ r, d: new Date((r.match(/\d{1,2} \w{3} \d{4}|\w{3} \w{3} \d{2} \d{4}|\d{2}\/\d{2}\/\d{4}/) || [''])[0]) }))
       .find((x) => !isNaN(x.d) && x.d > new Date() && x.d <= limit && isWeekday(x.d));
-    test.skip(!hol, 'Test data: no weekday holiday within the next ~6 weeks in revathy (Manual Allocation limit).');
+    test.skip(!hol, `Test data: no weekday holiday within the next ~6 weeks in ${orgName()} (Manual Allocation limit).`);
     const sh = await mainQaShift(page);
     const r = await allocateOn(page, sh.name, hol.d);
     const cell = await calendarCell(page, hol.d);

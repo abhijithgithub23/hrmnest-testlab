@@ -3,8 +3,8 @@
 // (Regression_Test_Cases_v0.1.md §12, parts A and B). Added, not yet run. Part C not automated.
 //
 // Weekend / holiday writes only in the QA Auto organisation ('qaAdmin'), QA-named holidays on
-// QA branches, dates far in the future. Leave counting (REG-WK-002) is read in revathy (employee
-// Neeraja) without submitting. Cases that need the day close (WK-004/005/009) use the tester's
+// QA branches, dates far in the future. Leave counting (REG-WK-002) is read in your organisation (the
+// Run-as employee) without submitting. Cases that need the day close (WK-004/005/009) use the tester's
 // branch-midnight method: QA Branch Kochi is moved so its midnight is minutes away (needs yes);
 // Saturday cases skip unless it is late Saturday evening in some time zone right now.
 // Cases that need QA Auto employee logins are skipped as test data.
@@ -17,7 +17,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
-const { envKey } = require('../../config/environments');
+const { envKey, orgName } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField, HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
@@ -161,7 +161,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   });
 
   test('REG-WK-002 Leave counting skips weekend days @regression @org-weekend-holiday', async ({ page }) => {
-    test.skip(!NON_DEDUCTIBLE, 'Test data: <ENV>_NON_DEDUCTIBLE_LEAVE (name of a non-deductible QA leave type in revathy) missing in .env.');
+    test.skip(!NON_DEDUCTIBLE, `Test data: <ENV>_NON_DEDUCTIBLE_LEAVE (name of a non-deductible QA leave type in ${orgName()}) missing in .env.`);
     expected('A non-deductible QA leave Friday–Monday counts 2 days (Fri, Mon).');
     await signIn(page, 'employee');
     let fri = ahead(21); while (fri.getDay() !== 5) fri = addDays(fri, 1);
@@ -261,7 +261,7 @@ test.describe('Regression › Organization › Weekend / Holiday', () => {
   });
 
   test('REG-WK-008 Branch-scoped holiday hidden from other branches @regression @org-weekend-holiday', async () => {
-    expected(`A QA holiday on ${QA_BRANCH} is not shown on the Leave Calendar or dashboard of a bjkbjk employee.`);
+    expected(`A QA holiday on ${QA_BRANCH} is not shown on the Leave Calendar or dashboard of an employee on another branch.`);
     test.skip(true, 'Test data: needs an employee login on another branch of the QA Auto organisation; only the QA Auto admin login is configured.');
   });
 

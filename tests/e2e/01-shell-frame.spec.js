@@ -3,14 +3,14 @@
 // (E2E-SHL-020…041), approved 29-Nov-2026 (E2E_Test_Cases_v0.1.md, Part "Application shell …").
 // Manual: UserManual/Manual/C01_Application_Shell.md (SYS-P-03, SYS-P-03-M1/M2/M3, SYS-P-04).
 // Added only — not run (tester: "add only").
-// Leave-driven notifications use revathy (admin) + Neeraja ann (employee) with "QA Auto" reasons.
+// Leave-driven notifications use your organisation (admin) + the Run-as employee (employee) with "QA Auto" reasons.
 // Announcements, auto-allocation and long idle waits run only with the tester's yes.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, needsYes, startToasts, toastTexts, dialog, stamp } = require('../../utils/sanity');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
-const { accounts, env, employeeFact } = require('../../config/environments');
+const { accounts, env, needEmployee, orgName } = require('../../config/environments');
 const { addDays, isWeekday } = require('../../utils/datePicker');
 
 // ---------------- helpers for this file ----------------
@@ -84,7 +84,7 @@ function nextWorkday(ahead = 7) {
   return d;
 }
 
-/** Neeraja (employee) applies a one-day "QA Auto" leave of the first type; returns the toast text. */
+/** The Run-as employee applies a one-day "QA Auto" leave of the first type; returns the toast text. */
 async function applyQaLeave(page, date, reason) {
   const apply = new ApplyLeavePage(page);
   await apply.open();
@@ -97,7 +97,9 @@ async function applyQaLeave(page, date, reason) {
   return toastTexts(page, mark, 30_000, /Success|Error|exceed|balance|already/i);
 }
 
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+// Name of the Run-as employee (skips the test as a test-data issue when missing).
+const EMP_NAME = () => needEmployee('NAME');
+const reEsc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test.describe('E2E › Application shell › Frame, notifications, profile, session', () => {
   test.slow();
@@ -243,7 +245,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
 
   test('E2E-SHL-025 Employee-role user sees the reduced menu and top bar @e2e @shell', async ({ page }) => {
     expected('Menu: Dashboard; Leave (Leave Status, Leave Balance, Apply Leave, Leave Calendar); Attendance › CheckIn; Asset Management › View Assets; Shifts › Shift Calendar, Shift History; Timesheets › Timesheets. No Organization, Employee Profile, ATS, Reports, Time Machine. Top bar: bell + avatar, no megaphone (SYS-BR-009). Record Complete Profile (OI-093).');
-    // 1–2. Neeraja ann, list the sidebar
+    // 1–2. The Run-as employee, list the sidebar
     await signIn(page, 'employee');
     const tree = await sidebarTree(page);
     // 3. Top bar
@@ -301,21 +303,22 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
   });
 
   test('E2E-SHL-028 Leave application by the employee notifies the administrator / approver @e2e @notifications', async ({ page }) => {
-    expected('Badge +1; new Leave Application row "Neeraja ann has applied for a Leave. Please review the request." (or "… has applied for leave") (SYS-BR-010, DEP-005). Intended: the approver at the current step is notified by bell and e-mail (SYS-BR-011).');
+    expected('Badge +1; new Leave Application row "<employee> has applied for a Leave. Please review the request." (or "… has applied for leave") (SYS-BR-010, DEP-005). Intended: the approver at the current step is notified by bell and e-mail (SYS-BR-011).');
+    const name = EMP_NAME();
     // 0. Admin badge
     await signIn(page, 'admin');
     const before = await badge(page);
-    // 1. Neeraja applies a QA Auto 1-day leave
+    // 1. The Run-as employee applies a QA Auto 1-day leave
     await signIn(page, 'employee');
     const reason = `QA Auto notify ${stamp()}`;
     const msg = await applyQaLeave(page, nextWorkday(10), reason);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_NAME()} (revathy) — cancel after the run` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${name} (${orgName()}) — cancel after the run` });
     // 2. Admin opens the bell
     await signIn(page, 'admin');
     await page.waitForTimeout(5000);
     const after = await badge(page);
     const text = await notificationsText(page);
-    const row = new RegExp(`${EMP_NAME()}[^.]*has applied for (a )?leave`, 'i');
+    const row = new RegExp(`${reEsc(name)}[^.]*has applied for (a )?leave`, 'i');
     actual(`Apply "${msg || 'none'}"; admin badge ${before} → ${after}; Leave Application row: ${row.test(text)}; chip "Leave Application": ${/Leave Application/i.test(text)}.`);
     expect(msg).toMatch(/Success/i);
     expect(after).toBe(before + 1);
@@ -324,9 +327,9 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
   });
 
   test('E2E-SHL-029 Leave applied on behalf, approve / reject and cancel notifications @e2e @notifications', async ({ page }) => {
-    expected('Admin: "You have successfully applied leave on behalf of Neeraja ann." and badge +1; Neeraja: "<admin> has applied leave on your behalf and is awaiting approval.". Intended (SYS-BR-011): approval / rejection notifies the employee (record); cancellation gives the approvers "Neeraja ann has cancelled a leave".');
+    expected('Admin: "You have successfully applied leave on behalf of <employee>." and badge +1; the Run-as employee: "<admin> has applied leave on your behalf and is awaiting approval.". Intended (SYS-BR-011): approval / rejection notifies the employee (record); cancellation gives the approvers "<employee> has cancelled a leave".');
     const name = EMP_NAME();
-    // 1. Admin applies a QA Auto leave on behalf of Neeraja (Assign Leave)
+    // 1. Admin applies a QA Auto leave on behalf of the Run-as employee (Assign Leave)
     await signIn(page, 'admin');
     const adminBefore = await badge(page);
     const apply = new ApplyLeavePage(page);
@@ -345,14 +348,14 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     let mark = await startToasts(page);
     await apply.submit();
     const applyMsg = await toastTexts(page, mark, 30_000, /Success|Error/i);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" for ${name} (revathy), approved by the test` });
-    // 2. Admin and Neeraja bells
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" for ${name} (${orgName()}), approved by the test` });
+    // 2. Admin and Run-as employee bells
     await page.waitForTimeout(5000);
     const adminAfter = await badge(page);
     const adminText = await notificationsText(page);
     await signIn(page, 'employee');
     const empText1 = await notificationsText(page);
-    // 3. Admin approves; Neeraja reads the bell
+    // 3. Admin approves; the Run-as employee reads the bell
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page);
     await ls.open();
@@ -364,7 +367,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await page.waitForTimeout(4000);
     await signIn(page, 'employee');
     const empText2 = await notificationsText(page);
-    // 4. Neeraja cancels the future approved QA leave; admin reads the bell
+    // 4. The Run-as employee cancels the future approved QA leave; admin reads the bell
     await new LeaveStatusPage(page).open();
     await page.locator('tr').filter({ hasText: reason }).first().getByRole('button', { name: /Cancel/i }).first().click().catch(() => {});
     await page.getByRole('button', { name: /^(Yes|Confirm|Cancel Leave)$/ }).last().click().catch(() => {});
@@ -372,25 +375,26 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await signIn(page, 'admin');
     const adminText2 = await notificationsText(page);
     const approvedNote = /approved/i.test(empText2);
-    actual(`Apply "${applyMsg || 'none'}"; admin badge ${adminBefore} → ${adminAfter}; admin row "on behalf": ${/applied leave on behalf of/i.test(adminText)}; Neeraja "awaiting approval": ${/has applied leave on your behalf and is awaiting approval/i.test(empText1)}; Neeraja approval notification: ${approvedNote} (record); admin "has cancelled a leave": ${new RegExp(`${name}[^.]*has cancelled a leave`, 'i').test(adminText2)}.`);
+    actual(`Apply "${applyMsg || 'none'}"; admin badge ${adminBefore} → ${adminAfter}; admin row "on behalf": ${/applied leave on behalf of/i.test(adminText)}; employee "awaiting approval": ${/has applied leave on your behalf and is awaiting approval/i.test(empText1)}; employee approval notification: ${approvedNote} (record); admin "has cancelled a leave": ${new RegExp(`${reEsc(name)}[^.]*has cancelled a leave`, 'i').test(adminText2)}.`);
     expect(applyMsg).toMatch(/Success/i);
-    expect(adminText).toMatch(new RegExp(`You have successfully applied leave on behalf of ${name}`, 'i'));
+    expect(adminText).toMatch(new RegExp(`You have successfully applied leave on behalf of ${reEsc(name)}`, 'i'));
     expect(adminAfter).toBe(adminBefore + 1);
     expect(empText1).toMatch(/has applied leave on your behalf and is awaiting approval/i);
-    expect(adminText2).toMatch(new RegExp(`${name}[^.]*has cancelled a leave`, 'i'));
+    expect(adminText2).toMatch(new RegExp(`${reEsc(name)}[^.]*has cancelled a leave`, 'i'));
     if (!approvedNote) failureType('Known defect', 'SYS-BR-011 approval notification to the employee not seen (record)');
     expect(approvedNote, 'approval notifies the employee (intended, SYS-BR-011)').toBe(true);
   });
 
   test('E2E-SHL-030 Named Person Responsible is notified @e2e @notifications', async ({ page }) => {
-    const pr = e2eLogin('PERSON_RESPONSIBLE', 'needs a QA Auto employee login in revathy to name as Person Responsible');
+    const pr = e2eLogin('PERSON_RESPONSIBLE', `needs a QA Auto employee login in ${orgName()} to name as Person Responsible`);
     const prName = process.env.E2E_PERSON_RESPONSIBLE_NAME;
     test.skip(!prName, 'Test data: E2E_PERSON_RESPONSIBLE_NAME (display name) not set.');
+    const name = EMP_NAME();
     expected('Intended: Person Responsible receives a bell notification (and e-mail) (SYS-BR-011, E2-A03). Currently: no bell notification seen — record.');
     // 0. Person Responsible badge
     await signInWith(page, pr);
     const before = await badge(page);
-    // 1. Neeraja applies a QA leave naming the Person Responsible
+    // 1. The Run-as employee applies a QA leave naming the Person Responsible
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page);
     await apply.open();
@@ -404,14 +408,14 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     const mark = await startToasts(page);
     await apply.submit();
     const msg = await toastTexts(page, mark, 30_000, /Success|Error/i);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_NAME()} naming ${prName} (revathy)` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${name} naming ${prName} (${orgName()})` });
     // 2. Person Responsible opens the bell
     await signInWith(page, pr);
     await page.waitForTimeout(5000);
     const after = await badge(page);
     const text = await notificationsText(page);
-    const notified = after > before || new RegExp(EMP_NAME(), 'i').test(text);
-    actual(`Apply "${msg || 'none'}"; Person Responsible badge ${before} → ${after}; notification mentions ${EMP_NAME()}: ${new RegExp(EMP_NAME(), 'i').test(text)}.`);
+    const notified = after > before || new RegExp(reEsc(name), 'i').test(text);
+    actual(`Apply "${msg || 'none'}"; Person Responsible badge ${before} → ${after}; notification mentions ${name}: ${new RegExp(reEsc(name), 'i').test(text)}.`);
     expect(msg).toMatch(/Success/i);
     if (!notified) failureType('Known defect', 'E2-A03 Person Responsible not notified — still present');
     expect(notified).toBe(true);
@@ -428,7 +432,7 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await page.getByRole('button', { name: /^Confirm$/i }).last().click();
     // 2. Wait 30 s
     await page.waitForTimeout(30_000);
-    // 3. Neeraja and admin open the bell
+    // 3. The Run-as employee and admin open the bell
     const adminAfter = await badge(page);
     const adminText = await notificationsText(page);
     await signIn(page, 'employee');
@@ -440,9 +444,9 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
   });
 
   test('E2E-SHL-032 Shift coverage and swap responses notify the requester @e2e @notifications', async ({ page }) => {
-    const second = e2eLogin('SECOND_EMPLOYEE', 'needs a second QA employee login in revathy with allocated QA shifts');
+    const second = e2eLogin('SECOND_EMPLOYEE', `needs a second QA employee login in ${orgName()} with allocated QA shifts`);
     expected('Chips Shift Coverage Response / Shift Swap Approval: "<employee> has accepted your request to cover <shift> on <date>.", "<employee> has rejected your request to cover …", "<employee> has accepted your shift swap".');
-    test.info().annotations.push({ type: 'Note', description: 'Requests are raised from Shifts › Shift Calendar (Neeraja) and answered by the second QA employee.' });
+    test.info().annotations.push({ type: 'Note', description: 'Requests are raised from Shifts › Shift Calendar (the Run-as employee) and answered by the second QA employee.' });
     const answer = async (verb) => {
       await signInWith(page, second);
       await page.goto('/app/shifts/calendar', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
@@ -465,10 +469,10 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     await request('Cover|Coverage'); await answer('Reject');
     // 3. Swap request → accepted
     await request('Swap'); await answer('Accept');
-    // 4. Neeraja reads the bell
+    // 4. The Run-as employee reads the bell
     await signIn(page, 'employee');
     const text = await notificationsText(page);
-    actual(`Neeraja's bell: accepted cover ${/has accepted your request to cover/i.test(text)}, rejected cover ${/has rejected your request to cover/i.test(text)}, swap accepted ${/has accepted your shift swap/i.test(text)}; chips ${/Shift Coverage Response/i.test(text)} / ${/Shift Swap Approval/i.test(text)}.`);
+    actual(`Run-as employee's bell: accepted cover ${/has accepted your request to cover/i.test(text)}, rejected cover ${/has rejected your request to cover/i.test(text)}, swap accepted ${/has accepted your shift swap/i.test(text)}; chips ${/Shift Coverage Response/i.test(text)} / ${/Shift Swap Approval/i.test(text)}.`);
     expect(text).toMatch(/has accepted your request to cover .+ on /i);
     expect(text).toMatch(/has rejected your request to cover/i);
     expect(text).toMatch(/has accepted your shift swap/i);
@@ -709,9 +713,9 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
   });
 
   test('E2E-SHL-041 Two users in one browser profile @e2e @shell @negative', async ({ page }) => {
-    expected('Tab A works until reloaded; after reload tab A shows Neeraja\'s session (second login replaced the first, SYS-BR-018).');
+    expected('Tab A works until reloaded; after reload tab A shows the Run-as employee\'s session (second login replaced the first, SYS-BR-018).');
     await signIn(page, 'admin');
-    // 1. Tab B: log in as Neeraja (same browser profile)
+    // 1. Tab B: log in as the Run-as employee (same browser profile)
     const tabB = await page.context().newPage();
     const loginB = new LoginPage(tabB);
     await tabB.goto('/app/', { waitUntil: 'domcontentloaded' });
@@ -726,12 +730,12 @@ test.describe('E2E › Application shell › Frame, notifications, profile, sess
     // 3. Reload tab A
     await page.reload({ waitUntil: 'domcontentloaded' });
     await new DashboardPage(page).buildNumber.waitFor({ timeout: 60_000 }).catch(() => {});
-    const neerajaInA = await page.getByText(accounts.employee.username).count();
+    const empInA = await page.getByText(accounts.employee.username).count();
     const adminInA = await page.getByText(accounts.admin.username).count();
-    actual(`Tab A before reload works: ${aWorks}; after reload shows the employee's session: ${neerajaInA > 0}, admin's: ${adminInA > 0}.`);
+    actual(`Tab A before reload works: ${aWorks}; after reload shows the employee's session: ${empInA > 0}, admin's: ${adminInA > 0}.`);
     await tabB.close();
     expect(aWorks).toBe(true);
-    expect(neerajaInA).toBeGreaterThan(0);
+    expect(empInA).toBeGreaterThan(0);
     expect(adminInA).toBe(0);
   });
 });

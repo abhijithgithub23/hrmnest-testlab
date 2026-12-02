@@ -88,7 +88,7 @@ async function signIn(page, role) {
 /** Signs in with one of the tester's saved logins by its HRMNest name (Test Lab passes them as <ENV>_NAMED_n_*). */
 async function signInNamed(page, name) {
   const prefix = String(process.env.ENV || 'us13').toUpperCase();
-  // HRMNest may show a title ("Dr QA PSTDay"): it is ignored; else one saved login whose name contains the text
+  // HRMNest may show a title ("Dr QA Variable"): it is ignored; else one saved login whose name contains the text
   const plain = (s) => String(s).trim().toLowerCase().replace(/^(dr|mr|mrs|ms|miss)\.?\s+/, '');
   const want = plain(name);
   const ids = Object.keys(process.env).map((k) => (k.match(new RegExp(`^${prefix}_NAMED_(\\d+)_NAME$`)) || [])[1]).filter(Boolean);
@@ -687,7 +687,7 @@ async function runStep(page, s, ctx = {}) {
     }
     case 'leaveStatusFilter': return leaveStatusFilter(page, v(s.status));
     case 'checkText': {
-      // "the name \"X\"": the whole text of an element (QA ISTNightFix ≠ QA ISTNightFix3)
+      // "the name \"X\"": the whole text of an element (QA Night ≠ QA Night3)
       const loc = (s.exact ? page.getByText(v(s.text), { exact: true }) : page.getByText(v(s.text))).first();
       return s.visible ? expect(loc).toBeVisible({ timeout: 20_000 }) : expect(loc).toBeHidden({ timeout: 20_000 });
     }

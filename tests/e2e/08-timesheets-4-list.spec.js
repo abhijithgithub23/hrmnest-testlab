@@ -6,25 +6,25 @@
 // (approved 29-Nov-2026). Reference: UserManual/Manual/C07_Timesheets.md (TMS-P-03 and tabs T1–T3).
 // Added, not yet run.
 //
-// Data: revathy — Admin = 'admin', QA employee Neeraja ann = 'employee', project "QA Auto TS Project A".
+// Data: your organisation — Admin = 'admin', QA employee = the Run-as employee ('employee'), project "QA Auto TS Project A".
 // The weekly chain (save / submit / reject / approve) lives in 08-timesheets-weekly.spec.js and
 // stores the timesheet it works on in run state "e2e-ts-week"; the cases here read it.
 // Cases where the Admin is also a member of Project A need E2E_TS_ADMIN_MEMBER_NAME (the Admin's
-// employee name in revathy). Lead cases promote Neeraja on Project A and restore her to Employee.
+// employee name in your organisation). Lead cases promote the Run-as employee on Project A and restore her to Employee.
 // ------------------------------------------------------------------
 const {
   test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows,
   startToasts, toastTexts, fill, choose, clickAndRead,
 } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { readState } = require('../../utils/runState');
 const { logCleanup } = require('../../utils/timeTravel');
 const {
   TimesheetProjectsPage, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const ADMIN_MEMBER = process.env.E2E_TS_ADMIN_MEMBER_NAME || '';
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
@@ -42,8 +42,8 @@ async function open(page, who) {
   await page.waitForTimeout(2500);
 }
 
-/** Admin: sets Neeraja's role on Project A (Members tab › edit icon). Returns the toast. */
-async function setNeerajaRole(page, role) {
+/** Admin: sets the Run-as employee's role on Project A (Members tab › edit icon). Returns the toast. */
+async function setRunAsRole(page, role) {
   await signIn(page, 'admin');
   await openMenu(page, 'Timesheets', 'Projects', PROJECTS);
   const projects = new TimesheetProjectsPage(page);
@@ -52,7 +52,7 @@ async function setNeerajaRole(page, role) {
   await projects.nameLink(projects.rowMatching(PROJECT_A), PROJECT_A).click();
   await page.waitForTimeout(3000);
   await detail.tab('Members');
-  const row = detail.memberRow(NAME);
+  const row = detail.memberRow(NAME());
   if (!(await row.count())) return 'not a member';
   if (new RegExp(role, 'i').test(await text(row))) return 'already set';
   await detail.rowIcons(row).first().click();
@@ -65,7 +65,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
 
   test('E2E-TS-031 Employee-role page and menu @e2e @timesheets', async ({ page }) => {
     expected('Menu shows Timesheets › Timesheets only (no Projects); help "Track your work hours and submit time entries"; + Timesheet and own table; no Switch to Admin View / Lead View; the Projects URL is refused or empty (recorded).');
-    // 1. Sign in as Neeraja
+    // 1. Sign in as the Run-as employee
     await signIn(page, 'employee');
     // 2. Timesheets menu
     const nav = page.locator('nav, aside').first();
@@ -121,7 +121,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     expected('Only "Pending Submission", "Pending Lead Approval", "Pending Admin Approval", "Approved", "Rejected" (and "Cancelled", OI-543) appear; after every save, submit or recall the updated timesheet moves to the top (TMS-BR-018).');
     const st = readState('e2e-ts-week');
     test.skip(!st.weekLabel, 'Needs the weekly chain (E2E-TS-045…049, 057) of 08-timesheets-weekly.spec.js in this run.');
-    // 1. As Neeraja, read the list
+    // 1. As the Run-as employee, read the list
     await open(page, 'employee');
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const statuses = rows.map((r) => statusOf(r) || `UNKNOWN: ${r.slice(-40)}`);
@@ -138,7 +138,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const grid = new WeeklyTimesheetPage(page);
     const pending = list.row('Pending Submission');
     const approved = list.row('Approved');
-    test.skip(!(await pending.count()) || !(await approved.count()), 'Test data: Neeraja needs a Pending Submission row and an Approved row (weekly chain).');
+    test.skip(!(await pending.count()) || !(await approved.count()), 'Test data: The Run-as employee needs a Pending Submission row and an Approved row (weekly chain).');
     const rowText = await text(pending);
     const dates = (rowText.match(/\d{2}\/\d{2}\/\d{4}/g) || []).map((x) => { const [d, m, y] = x.split('/').map(Number); return new Date(y, m - 1, d); });
     const hours = (rowText.match(/\b\d{2}:\d{2}\b/) || [''])[0];
@@ -185,7 +185,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
   });
 
   test('E2E-TS-036 Admin View layout and Pending Approval count @e2e @timesheets @prod-safe', async ({ page }) => {
-    expected('Tabs Timesheets and Pending Approval (n), n = timesheets awaiting approval (+1 after Neeraja\'s submit); columns Employee ID, Name, Tasks, Week Start, Week End, Weekly Hours, Status, 👁; Status is a button; Neeraja\'s row is listed.');
+    expected('Tabs Timesheets and Pending Approval (n), n = timesheets awaiting approval (+1 after the Run-as employee\'s submit); columns Employee ID, Name, Tasks, Week Start, Week End, Weekly Hours, Status, 👁; Status is a button; the Run-as employee\'s row is listed.');
     const st = readState('e2e-ts-week');
     // 1. Switch to Admin View
     await open(page, 'admin');
@@ -198,25 +198,25 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     const n = await list.pendingCount();
     await list.openPendingApproval();
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    const neeraja = rows.some((r) => r.includes(NAME));
+    const runAsListed = rows.some((r) => r.includes(NAME()));
     const statusButtons = await list.statusButtons(list.rows.first()).count().catch(() => 0);
     const eyes = await list.rowSvgs(list.rows.first()).count().catch(() => 0);
-    actual(`Tabs text has Timesheets/Pending Approval: ${/Timesheets/.test(tabs)}/${/Pending Approval/.test(tabs)}; columns ${h}; n = ${n}, rows ${rows.length}; count before Neeraja's submit (chain) ${st.pendingBefore ?? 'not recorded'}; Neeraja listed ${neeraja}; status buttons ${statusButtons}, icons ${eyes}.`);
+    actual(`Tabs text has Timesheets/Pending Approval: ${/Timesheets/.test(tabs)}/${/Pending Approval/.test(tabs)}; columns ${h}; n = ${n}, rows ${rows.length}; count before the Run-as employee's submit (chain) ${st.pendingBefore ?? 'not recorded'}; the Run-as employee listed ${runAsListed}; status buttons ${statusButtons}, icons ${eyes}.`);
     for (const c of [/Employee ID/i, /Name/i, /Tasks/i, /Week Start/i, /Week End/i, /Weekly Hours/i, /Status/i]) expect(h).toMatch(c);
     expect(n).toBe(rows.length);
     if (st.pendingBefore !== undefined && st.pendingAfter !== undefined) expect(st.pendingAfter).toBe(st.pendingBefore + 1);
     if (rows.length) { expect(statusButtons).toBeGreaterThan(0); expect(eyes).toBeGreaterThan(0); }
-    test.skip(!st.submitted, 'Neeraja\'s row is checked only after E2E-TS-046 submitted her week in this run.');
-    expect(neeraja).toBe(true);
+    test.skip(!st.submitted, 'The Run-as employee\'s row is checked only after E2E-TS-046 submitted their week in this run.');
+    expect(runAsListed).toBe(true);
   });
 
   // ---------------- TMS-P-03-T3 Lead View ----------------
 
   test('E2E-TS-039 Lead View layout, filters and empty state @e2e @timesheets', async ({ page }) => {
     expected('Tabs Timesheets and Pending Approval; the only filters are a Start date and an End date; a week with no timesheets shows "No data found!"; clearing the filters restores the full list.');
-    // Precondition: Neeraja is Project Lead of Project A (restored afterwards)
-    const role = await setNeerajaRole(page, 'Project Lead');
-    test.skip(role === 'not a member', `Test data: ${NAME} is not a member of ${PROJECT_A} (E2E-TS-021).`);
+    // Precondition: The Run-as employee is Project Lead of Project A (restored afterwards)
+    const role = await setRunAsRole(page, 'Project Lead');
+    test.skip(role === 'not a member', `Test data: ${NAME()} is not a member of ${PROJECT_A} (E2E-TS-021).`);
     try {
       // 1. Switch to Lead View
       await open(page, 'employee');
@@ -246,15 +246,15 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       expect(otherFilters).toBe(0);
       expect(empty).toBeGreaterThan(0);
     } finally {
-      if (role !== 'already set') await setNeerajaRole(page, 'Employee').catch(() => logCleanup(`E2E-TS-039: set ${NAME} back to Employee on ${PROJECT_A}.`));
+      if (role !== 'already set') await setRunAsRole(page, 'Employee').catch(() => logCleanup(`E2E-TS-039: set ${NAME()} back to Employee on ${PROJECT_A}.`));
     }
   });
 
   test('E2E-TS-040 Lead approval stage (intended) @e2e @timesheets', async ({ page }) => {
     test.skip(!ADMIN_MEMBER, 'Test data: set E2E_TS_ADMIN_MEMBER_NAME (the Admin\'s employee name, an Employee member of QA Auto TS Project A).');
     expected('Intended: the member\'s timesheet is listed for the Lead; status Pending Lead Approval → (Lead approves) Pending Admin Approval → (Admin approves) Approved (TMS-BR-007, TMS-BR-030); the Lead comment is kept. Currently: Lead View Pending Approval shows "No data found!" (E2-E-06, OI-541).');
-    const role = await setNeerajaRole(page, 'Project Lead');
-    test.skip(role === 'not a member', `Test data: ${NAME} is not a member of ${PROJECT_A} (E2E-TS-021).`);
+    const role = await setRunAsRole(page, 'Project Lead');
+    test.skip(role === 'not a member', `Test data: ${NAME()} is not a member of ${PROJECT_A} (E2E-TS-021).`);
     try {
       // 1. Admin submits own timesheet on Project A (QA hours only, latest open past day)
       await open(page, 'admin');
@@ -272,7 +272,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       const sub = await clickAndRead(grid.main, /^Submit$/i, 30_000);
       await open(page, 'admin');
       const ownStatus = statusOf(await text(list.row(/OWN/)));
-      // 2–3. Neeraja › Lead View › Pending Approval
+      // 2–3. The Run-as employee › Lead View › Pending Approval
       await open(page, 'employee');
       await list.switchToLeadView.click(); await page.waitForTimeout(3000);
       await list.openPendingApproval();
@@ -302,14 +302,14 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
       expect(listed, 'member timesheet listed for the Lead').toBe(true);
       expect(adminRow).toMatch(/Pending Admin Approval/);
     } finally {
-      if (role !== 'already set') await setNeerajaRole(page, 'Employee').catch(() => logCleanup(`E2E-TS-040: set ${NAME} back to Employee on ${PROJECT_A}.`));
+      if (role !== 'already set') await setRunAsRole(page, 'Employee').catch(() => logCleanup(`E2E-TS-040: set ${NAME()} back to Employee on ${PROJECT_A}.`));
       logCleanup(`E2E-TS-040: the Admin's own QA timesheet on ${PROJECT_A} (1 h) was submitted — approve or recall it if it is still pending.`);
     }
   });
 
   test('E2E-TS-041 Recall availability at each pending stage @e2e @timesheets', async ({ page }) => {
     expected('Observed reference: Employee — Recall on Pending Lead Approval only; Pending Admin Approval and Approved have no action. Admin\'s own row — Recall on Pending Admin Approval (TMS-BR-031). Differences recorded (OI-558).');
-    // 1. As Neeraja, her rows per status
+    // 1. As the Run-as employee, her rows per status
     await open(page, 'employee');
     const list = new TimesheetListPage(page);
     const recallBy = async (status) => {
@@ -323,7 +323,7 @@ test.describe('E2E › Timesheets › Timesheets list', () => {
     await open(page, 'admin');
     const own = list.row(/OWN/, 'Pending Admin Approval');
     const adminOwn = (await own.count()) ? ((await list.recallButton(own).count()) ? 'Recall' : 'no Recall') : 'no row';
-    actual(`Neeraja: ${JSON.stringify(emp)}; Admin own Pending Admin Approval: ${adminOwn}. Differences from the observed reference recorded (OI-558).`);
+    actual(`The Run-as employee: ${JSON.stringify(emp)}; Admin own Pending Admin Approval: ${adminOwn}. Differences from the observed reference recorded (OI-558).`);
     test.skip(Object.values(emp).every((v) => v === 'no row') && adminOwn === 'no row', 'Test data: no rows in the stages to compare (weekly chain / E2E-TS-040 not run).');
     if (emp.Approved !== 'no row') expect(emp.Approved).toBe('no Recall');
   });

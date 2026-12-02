@@ -4,7 +4,7 @@
 // (approved 29-Nov-2026). Reference: UserManual/Manual/C07_Timesheets.md (TMS-P-02 and its tabs / modals).
 // Added, not yet run.
 //
-// Data: revathy — Admin = 'admin', QA employee Neeraja ann = 'employee'. Fixture projects
+// Data: your organisation — Admin = 'admin', QA employee = the Run-as employee ('employee'). Fixture projects
 // "QA Auto TS Project A" / "QA Auto TS Project B" are created here when missing (QA writes).
 // Role changes made for a case are restored in finally. Member deletes run only with the tester's yes.
 // ------------------------------------------------------------------
@@ -13,13 +13,13 @@ const {
   needsYes, startToasts, toastTexts, fill, choose, redFields, stamp,
 } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { logCleanup } = require('../../utils/timeTravel');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
 const PROJECT_A = 'QA Auto TS Project A';
@@ -84,13 +84,13 @@ async function addTask(page, name, description) {
   return msg;
 }
 
-/** Makes sure Neeraja is a member of the project with the given role (Admin, on the project page). */
+/** Makes sure the Run-as employee is a member of the project with the given role (Admin, on the project page). */
 async function ensureMember(page, role) {
   const detail = new ProjectDetailPage(page);
   await detail.tab('Members');
-  const row = detail.memberRow(NAME);
-  if (!(await row.count())) return addMember(page, NAME, role);
-  if (!new RegExp(role, 'i').test(await text(row))) return detail.setRole(NAME, role);
+  const row = detail.memberRow(NAME());
+  if (!(await row.count())) return addMember(page, NAME(), role);
+  if (!new RegExp(role, 'i').test(await text(row))) return detail.setRole(NAME(), role);
   return 'already set';
 }
 
@@ -181,16 +181,16 @@ test.describe('E2E › Timesheets › Project detail', () => {
   });
 
   test('E2E-TS-019 Delete a member @e2e @timesheets', async ({ page }) => {
-    needsYes('E2E-TS-019', 'delete: removes Neeraja ann from QA Auto TS Project B');
-    expected('Confirmation appears (text and message recorded, OI-545); row removed, "0 Total", Employee Count drops by 1 on Details and the list; Project B is no longer offered to Neeraja ("No active projects assigned for this period." if no other project).');
-    // Precondition: Neeraja is Project B's only member (QA write)
+    needsYes('E2E-TS-019', 'delete: removes the Run-as employee from QA Auto TS Project B');
+    expected('Confirmation appears (text and message recorded, OI-545); row removed, "0 Total", Employee Count drops by 1 on Details and the list; Project B is no longer offered to the Run-as employee ("No active projects assigned for this period." if no other project).');
+    // Precondition: The Run-as employee is Project B's only member (QA write)
     await openProject(page, PROJECT_B);
     await ensureMember(page, 'Employee');
     const detail = new ProjectDetailPage(page);
     await detail.tab('Members');
     const before = await detail.total();
-    // 1. Delete icon on Neeraja's row
-    await detail.rowIcons(detail.memberRow(NAME)).last().click();
+    // 1. Delete icon on the Run-as employee's row
+    await detail.rowIcons(detail.memberRow(NAME())).last().click();
     // 2. Confirmation
     const confirmText = await text(detail.confirmBox);
     const mark = await startToasts(page);
@@ -203,13 +203,13 @@ test.describe('E2E › Timesheets › Project detail', () => {
     const detailCount = await detail.employeeCount();
     await open(page, 'admin', 'Projects', PROJECTS);
     const listRow = await text(await new TimesheetProjectsPage(page).projectRow(PROJECT_B));
-    // 4. As Neeraja, + Timesheet
+    // 4. As the Run-as employee, + Timesheet
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
     await new TimesheetListPage(page).startNew();
     const grid = new WeeklyTimesheetPage(page);
     const offered = await grid.main.getByText(PROJECT_B).count();
     const empty = await grid.noActiveProjects.count();
-    actual(`Confirmation "${confirmText}"; message "${msg || 'none'}" (OI-545); "${before} Total" → "${after} Total"; Details Employee Count ${detailCount}; list row ${listRow}; Project B offered to Neeraja ${offered > 0}; empty-state text ${empty > 0}.`);
+    actual(`Confirmation "${confirmText}"; message "${msg || 'none'}" (OI-545); "${before} Total" → "${after} Total"; Details Employee Count ${detailCount}; list row ${listRow}; Project B offered to the Run-as employee ${offered > 0}; empty-state text ${empty > 0}.`);
     expect(confirmText).not.toBe('');
     expect(after).toBe(before - 1);
     expect(after).toBe(0);
@@ -218,7 +218,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
   });
 
   test('E2E-TS-020 Add Member modal: options and locked project @e2e @timesheets @prod-safe', async ({ page }) => {
-    test.skip(!NOTICE_EMPLOYEE, 'Test data: set E2E_NOTICE_EMPLOYEE_NAME to a notice-period employee in revathy (only looked at, never added).');
+    test.skip(!NOTICE_EMPLOYEE, 'Test data: set E2E_NOTICE_EMPLOYEE_NAME to a notice-period employee in your organisation (only looked at, never added).');
     expected('Member Name lists all active employees incl. existing members and notice-period employees (DEP-404); Member Role offers exactly "Project Lead" and "Employee"; Project Name shows "QA Auto TS Project A" and is locked; a save button is present (label recorded, OI-545).');
     await openProject(page, PROJECT_A, { create: false }).catch(() => {});
     test.skip(!/\/projects\/[^/]+\/[^/]+/.test(page.url()), `Test data: "${PROJECT_A}" does not exist yet (E2E-TS-009).`);
@@ -253,17 +253,17 @@ test.describe('E2E › Timesheets › Project detail', () => {
     expect(buttons.some((b) => /Add|Save|Submit/i.test(b))).toBe(true);
   });
 
-  test('E2E-TS-021 Add Neeraja ann as Employee @e2e @timesheets', async ({ page }) => {
-    expected('Toast "Project Member Added Successfully"; row Neeraja ann / Employee and "1 Total"; Employee Count 1 on Details and on the Projects list.');
+  test('E2E-TS-021 Add the Run-as employee as Employee @e2e @timesheets', async ({ page }) => {
+    expected('Toast "Project Member Added Successfully"; row <Run-as employee> / Employee and "1 Total"; Employee Count 1 on Details and on the Projects list.');
     await openProject(page, PROJECT_A);
     const detail = new ProjectDetailPage(page);
     await detail.tab('Members');
     const before = await detail.total();
     test.skip(before !== 0, `Precondition: "${PROJECT_A}" must have 0 members (it has ${before}; already set up on an earlier run).`);
-    // 1–2. Member Name = Neeraja ann, Role = Employee, save
-    const msg = await addMember(page, NAME, 'Employee');
+    // 1–2. Member Name = the Run-as employee, Role = Employee, save
+    const msg = await addMember(page, NAME(), 'Employee');
     await detail.tab('Members');
-    const row = await text(detail.memberRow(NAME));
+    const row = await text(detail.memberRow(NAME()));
     const n = await detail.total();
     // 3. Details and list
     await detail.tab('Details');
@@ -285,11 +285,11 @@ test.describe('E2E › Timesheets › Project detail', () => {
     const detail = new ProjectDetailPage(page);
     await detail.tab('Members');
     const before = await detail.total();
-    // 1–2. Neeraja again, role Project Lead
-    const msg = await addMember(page, NAME, 'Project Lead');
+    // 1–2. The Run-as employee again, role Project Lead
+    const msg = await addMember(page, NAME(), 'Project Lead');
     await detail.tab('Members');
     const after = await detail.total();
-    const row = await text(detail.memberRow(NAME));
+    const row = await text(detail.memberRow(NAME()));
     actual(`Toast "${msg || 'none'}"; "${before} Total" → "${after} Total"; row "${row}".`);
     expect(msg).toMatch(/Already Exist in Project/i);
     expect(after).toBe(before);
@@ -305,7 +305,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
     await detail.tab('Members');
     const before = await detail.total();
     const results = [];
-    for (const [label, name, role] of [['blank', null, null], ['name only', NAME, null], ['role only', null, 'Employee']]) {
+    for (const [label, name, role] of [['blank', null, null], ['name only', NAME(), null], ['role only', null, 'Employee']]) {
       const d = await detail.openAddMember();
       if (name) await choose(d, /Member Name/i, name).catch(() => {});
       if (role) await choose(d, /Member Role/i, role).catch(() => {});
@@ -322,24 +322,24 @@ test.describe('E2E › Timesheets › Project detail', () => {
   });
 
   test('E2E-TS-024 Promote a member to Project Lead @e2e @timesheets', async ({ page }) => {
-    expected('Update Member opens with Member Role prefilled "Employee" (other fields recorded, OI-545); toast "Project Member Updated Successfully"; row shows Project Lead; Neeraja now sees Switch to Lead View (DEP-403).');
+    expected('Update Member opens with Member Role prefilled "Employee" (other fields recorded, OI-545); toast "Project Member Updated Successfully"; row shows Project Lead; the Run-as employee now sees Switch to Lead View (DEP-403).');
     await openProject(page, PROJECT_A);
     await ensureMember(page, 'Employee');
     // 1–2. Edit icon › read the modal
     const detail = new ProjectDetailPage(page);
     await detail.tab('Members');
-    const d = await detail.openEditMember(NAME);
+    const d = await detail.openEditMember(NAME());
     const modal = await text(d);
     // 3–4. Project Lead › Update
     await choose(d, /Member Role/i, 'Project Lead');
     const msg = await detail.updateMember(d);
     await detail.tab('Members');
-    const row = await text(detail.memberRow(NAME));
-    // 5. As Neeraja
+    const row = await text(detail.memberRow(NAME()));
+    // 5. As the Run-as employee
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
     const lead = await new TimesheetListPage(page).switchToLeadView.count();
-    logCleanup(`E2E-TS-024: ${NAME} is Project Lead of ${PROJECT_A} — E2E-TS-025 demotes her; demote by hand if it did not run.`);
-    actual(`Modal: ${modal.slice(0, 200)} (OI-545); toast "${msg || 'none'}"; row "${row}"; Switch to Lead View for Neeraja: ${lead > 0}.`);
+    logCleanup(`E2E-TS-024: ${NAME()} is Project Lead of ${PROJECT_A} — E2E-TS-025 demotes her; demote by hand if it did not run.`);
+    actual(`Modal: ${modal.slice(0, 200)} (OI-545); toast "${msg || 'none'}"; row "${row}"; Switch to Lead View for the Run-as employee: ${lead > 0}.`);
     expect(modal).toMatch(/Update Member/i);
     expect(modal).toMatch(/Employee/);
     expect(msg).toMatch(/Project Member Updated Successfully/i);
@@ -348,12 +348,12 @@ test.describe('E2E › Timesheets › Project detail', () => {
   });
 
   test('E2E-TS-025 Demote a Project Lead back to Employee @e2e @timesheets', async ({ page }) => {
-    expected('Toast "Project Member Updated Successfully"; Switch to Lead View no longer shown to Neeraja (unless she leads another project).');
+    expected('Toast "Project Member Updated Successfully"; Switch to Lead View no longer shown to the Run-as employee (unless she leads another project).');
     await openProject(page, PROJECT_A);
     await ensureMember(page, 'Project Lead');
     // 1. Edit › Employee › Update
-    const msg = await new ProjectDetailPage(page).setRole(NAME, 'Employee');
-    // 2. As Neeraja, reload Timesheets
+    const msg = await new ProjectDetailPage(page).setRole(NAME(), 'Employee');
+    // 2. As the Run-as employee, reload Timesheets
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
     const lead = await new TimesheetListPage(page).switchToLeadView.count();
@@ -443,11 +443,11 @@ test.describe('E2E › Timesheets › Project detail', () => {
 
   test('E2E-TS-030 A Project Lead manages members and tasks @e2e @timesheets', async ({ page }) => {
     expected('Intended: the Lead can view projects, add tasks ("Task Added Successfully") and open Add Member (TMS-BR-007). Any access refusal is recorded as a finding candidate (OI-540).');
-    // Precondition: Neeraja is Project Lead of Project A (restored to Employee afterwards)
+    // Precondition: The Run-as employee is Project Lead of Project A (restored to Employee afterwards)
     await openProject(page, PROJECT_A);
     await ensureMember(page, 'Project Lead');
     try {
-      // 1. As Neeraja, Timesheets › Projects (menu or URL)
+      // 1. As the Run-as employee, Timesheets › Projects (menu or URL)
       await signIn(page, 'employee');
       await openMenu(page, 'Timesheets', 'Projects', PROJECTS);
       await page.waitForTimeout(2500);
@@ -471,7 +471,7 @@ test.describe('E2E › Timesheets › Project detail', () => {
       expect(addMemberOpens).toBe(true);
     } finally {
       await openProject(page, PROJECT_A).catch(() => {});
-      await new ProjectDetailPage(page).setRole(NAME, 'Employee').catch(() => logCleanup(`E2E-TS-030: set ${NAME} back to Employee on ${PROJECT_A} (automatic restore failed).`));
+      await new ProjectDetailPage(page).setRole(NAME(), 'Employee').catch(() => logCleanup(`E2E-TS-030: set ${NAME()} back to Employee on ${PROJECT_A} (automatic restore failed).`));
     }
   });
 });

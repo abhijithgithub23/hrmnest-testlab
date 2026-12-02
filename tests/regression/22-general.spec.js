@@ -2,7 +2,7 @@
 // REGRESSION — 22. General / Cross-cutting (REG-GEN-001…020), approved 28-Nov-2026.
 // Source: Obsidian/Automation/TestCases/Regression/Regression_Test_Cases_v0.1.md §22 (parts A + B).
 // Added 28-Nov, not yet run (tester: "add only").
-// - Leave forms: Neeraja (employee) / revathy (admin). Organisation forms: QA Auto (qaAdmin).
+// - Leave forms: the Run-as employee (employee) / your organisation's Admin (admin). Organisation forms: QA Auto (qaAdmin).
 // - Security retests record only "yes / no" (password seen: yes/no) and HTTP status codes, never values.
 // - Security probes (GEN-008/009) and Time Machine cases (GEN-012/013) need the tester's yes.
 // - Defect retests assert the CORRECT behaviour and mark "Known defect" when it is still there.

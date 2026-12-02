@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Entitlement engine B9.4: effective date, frequencies, special days, proration (E2E-LP-129…147)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -530,9 +530,10 @@ test.describe('E2E › Organization › Leave Policy › Entitlement engine B9.4
     // 1. Ledger for the join year
     const lg = await eLedger(page, type, e.employee, D(e.joinDate.getFullYear(), 12, 31), D(e.joinDate.getFullYear(), 1, 1));
     const early = lg.rows.filter((r) => /Accrual|Opening|Reset/i.test(r));
-    // 2. Apply Leave before the effective date (only when the engine employee is the Neeraja login)
+    // 2. Apply Leave before the effective date (only when the engine employee is the Employee login)
     let offered = 'not checked (engine employee is not the Employee login)';
-    if (new RegExp(FIRST(), 'i').test(e.employee) && today() < eff) { await signIn(page, 'employee'); offered = String((await offeredTypes(page)).includes(type)); }
+    const empFirst = (employeeFact('NAME') || '').split(/\s+/)[0];
+    if (empFirst && new RegExp(esc(empFirst), 'i').test(e.employee) && today() < eff) { await signIn(page, 'employee'); offered = String((await offeredTypes(page)).includes(type)); }
     actual(`Rows before ${ledgerDate(eff)}: ${early.join(' / ') || 'none'}; offered on Apply Leave: ${offered}.`);
     expect(early.length).toBe(0);
     if (offered === 'true' || offered === 'false') expect(offered).toBe('false');

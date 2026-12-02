@@ -3,7 +3,7 @@
 // Auto Allocation Summary (SHF-P-04, -M1): E2E-SHF-011 … 037.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Attendance and Shifts" › Shifts
 // (approved 29-Nov-2026). Manual: C06_Shifts. Added, not run.
-// Data: revathy Admin ('admin') + Neeraja ann ('employee'); QA shift E2E_QA_SHIFT (default "QA Auto Shift Day").
+// Data: your organisation's Admin ('admin') + the Run-as employee ('employee'); QA shift E2E_QA_SHIFT (default "QA Auto Shift Day").
 // Manual Allocation accepts dates up to ~6 weeks ahead; each case uses its own weekday (weekdayAhead(n)).
 // Auto Allocate touches ALL eligible staff → always needs a yes. Deletes need a yes.
 // Optional .env: E2E_SECOND_EMPLOYEE_USER / _PASSWORD / _NAME (second QA employee, same designation),
@@ -20,11 +20,11 @@ const { ShiftListPage, AllocationPage, AutoAllocationPanel, ShiftCalendarPage } 
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
-const { employeeFact } = require('../../config/environments');
+const { employeeFact, needEmployee } = require('../../config/environments');
 const { logCleanup } = require('../../utils/timeTravel');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
 

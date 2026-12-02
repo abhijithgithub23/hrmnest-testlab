@@ -16,6 +16,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { logCleanup } = require('../../utils/timeTravel');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
+const { orgName } = require('../../config/environments');
 
 const S = 'e2e-org-branch';
 const IST = '(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi';
@@ -502,16 +503,15 @@ test.describe('E2E › Organization › Branch', () => {
   });
 
   test('E2E-ORG-038 Branch time zone converts uploaded attendance times @e2e @org-branch', async ({ page }) => {
-    needsYes('E2E-ORG-038', 'branch time-zone move; attendance upload (revathy)');
+    needsYes('E2E-ORG-038', `branch time-zone move; attendance upload (${orgName()})`);
     const branch = process.env.E2E_CET_BRANCH;
-    test.skip(!branch, 'Test data: needs a QA branch in revathy at "(UTC+01:00)" with Neeraja ann (E2E_CET_BRANCH); viewer in IST.');
+    test.skip(!branch, `Test data: needs a QA branch in ${orgName()} at "(UTC+01:00)" with the Run-as employee (E2E_CET_BRANCH); viewer in IST.`);
     expected('Check-in 09:30 uploaded for the UTC+01:00 branch is shown as 02:00 PM to an IST viewer (branch zone interprets uploads, display follows the viewer, ORG-BR-017).');
     const { AttendanceStatusPage } = require('../../pages/AttendancePages');
-    const { employeeFact } = require('../../config/environments');
+    const { needEmployee } = require('../../config/environments');
     const { testFile } = require('../../utils/sanity');
     await signIn(page, 'admin');
-    const name = employeeFact('NAME'); const id = employeeFact('ID');
-    test.skip(!name || !id, 'Test data: Neeraja ann name / ID (<ENV>_EMPLOYEE_NAME, <ENV>_EMPLOYEE_ID).');
+    const name = needEmployee('NAME', 'attendance upload row'); const id = needEmployee('ID', 'attendance upload row');
     const day = new Date(); day.setDate(day.getDate() - 2);
     const dd = [day.getDate(), day.getMonth() + 1, day.getFullYear() % 100].map((n) => String(n).padStart(2, '0')).join('/');
     const file = testFile('qa-auto-cet.csv', `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${dd},${name},${id},09:30:00,17:00:00\r\n`);

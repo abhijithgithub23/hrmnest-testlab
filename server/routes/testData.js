@@ -3,10 +3,10 @@
 // "no UI"; "this is my data — it must not be used by other testers").
 // A written case names its data with {data:Variable employee}. Each tester has their OWN file next to the
 // database, data/test-data/<name>-<id>.json (never in git: the repository is public), with one value per
-// server AND organisation ("US13 · revathy", "US3 · forleave": a tester may have an old and a new tenant) —
+// server AND organisation ("US13 · <organisation>", "US3 · <organisation>": a tester may have an old and a new tenant) —
 // the employees, branches and policies of that organisation. The run's organisation is its Run-as Admin's:
 //
-//   { "names": { "Variable employee": { "note": "…", "US13 · revathy": "QA ISTVariable", "US3 · forleave": "" }, … } }
+//   { "names": { "Variable employee": { "note": "…", "US13 · <old organisation>": "QA Variable", "US3 · <new organisation>": "" }, … } }
 //
 // A run reads ONLY the file of the tester who started it, so one tester's data never reaches another tester's
 // run. Two names come from the tester's own saved logins instead of a file: "Run-as employee name" and
@@ -28,7 +28,7 @@ function readTestData(user) {
 }
 
 /**
- * { 'variable employee': 'QA ISTVariable', … } for one tester and server — what the run fills {data:…} with.
+ * { 'variable employee': 'QA Variable', … } for one tester and server — what the run fills {data:…} with.
  * runLogins (who the run signs in as) give "Run-as employee name" and "Admin's employee name".
  */
 /** The organisation a run works in: its Run-as Admin's (else any Run-as login's) organisation, '' when unknown. */
@@ -36,7 +36,7 @@ function organisationOf(runLogins = []) {
   const known = (l) => l && l.organisation && !/^not read$/i.test(l.organisation);
   return String((runLogins.find((l) => /Admin/i.test(l.role || '') && known(l)) || runLogins.find(known) || {}).organisation || '').trim().toLowerCase();
 }
-/** The column of a server + organisation in the tester's file, e.g. "US3 · forleave" (old and new tenants side by side). */
+/** The column of a server + organisation in the tester's file, e.g. "US3 · <organisation>" (old and new tenants side by side). */
 const columnOf = (env, organisation) => `${serverOf(env)} · ${String(organisation || '').trim().toLowerCase()}`;
 
 function testDataFor(env, user, runLogins = []) {

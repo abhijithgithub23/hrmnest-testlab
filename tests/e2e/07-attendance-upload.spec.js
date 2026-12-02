@@ -3,14 +3,14 @@
 // (Upload Status M3, View Records M4, View Error Records M5, View Skipped Records M6):
 // E2E-ATT-051 … 072. Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md,
 // "# Part: Attendance and Shifts" (approved 29-Nov-2026). Manual: C05_Attendance. Added, not run.
-// Who: revathy Admin ('admin'); rows only for QA employee Neeraja ann (except E2E-ATT-065, needs yes).
+// Who: your organisation's Admin ('admin'); rows only for the QA Run-as employee (except E2E-ATT-065, needs yes).
 // Uploads REPLACE a day's punches (ATT-BR-032), so each case uses its own past weekday (pastWeekday(k)).
 // US13 may answer POST /v4/upload with 504 from this computer → recorded as an environment issue.
 // Optional .env: E2E_OTHER_BRANCH (a second branch with another time zone, E2E-ATT-067),
 //   E2E_HOLIDAY_DATE (past QA-branch holiday, E2E-ATT-063), E2E_UNAPPROVED_DATE (past day with an
-//   Unapproved record for Neeraja, E2E-ATT-064), E2E_EMPLOYEE_DOJ (Neeraja's joining date, E2E-ATT-057),
+//   Unapproved record for the Run-as employee, E2E-ATT-064), E2E_EMPLOYEE_DOJ (the Run-as employee's joining date, E2E-ATT-057),
 //   E2E_ATT_XLSX_FILE / E2E_ATT_XLS_FILE (paths of Excel-made files, E2E-ATT-055),
-//   E2E_APPROVED_LEAVE_DATE (past day with an approved leave for Neeraja, E2E-ATT-063).
+//   E2E_APPROVED_LEAVE_DATE (past day with an approved leave for the Run-as employee, E2E-ATT-063).
 // ------------------------------------------------------------------
 const fs = require('fs');
 const {
@@ -21,9 +21,10 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight, bulkAttendanceCsv } = require('../../utils/timeTravel');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
 const HEADER = 'Date,Employee Name,Employee ID,Check-In,Check-Out';
 
@@ -52,11 +53,11 @@ function csv(name, lines) {
   return file;
 }
 
-/** Neeraja's Employee ID (Today's Attendance; admin signed in). */
+/** the Run-as employee's Employee ID (Today's Attendance; admin signed in). */
 async function employeeId(page) {
   const t = new TodaysAttendancePage(page); await t.open();
-  const id = (((await t.rowOf(NAME)) || [])[0] || '').trim();
-  test.skip(!id, `Test data: ${NAME} not found on Today's Attendance.`);
+  const id = (((await t.rowOf(NAME())) || [])[0] || '').trim();
+  test.skip(!id, `Test data: ${NAME()} not found on Today's Attendance.`);
   return id;
 }
 
@@ -87,7 +88,7 @@ async function viewList(page, button) {
 /** NAME's Attendance Status rows for one day. */
 async function statusOf(page, day) {
   const s = new AttendanceStatusPage(page); await s.open();
-  return (await s.filter(day, NAME).catch(() => [])).join(' || ');
+  return (await s.filter(day, NAME()).catch(() => [])).join(' || ');
 }
 
 /** Opens the Upload Attendance dialog without uploading. */
@@ -129,11 +130,11 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     const id = await employeeId(page);
     const d1 = pastWeekday(1); const d2 = pastWeekday(2);
     const file = csv('att052.csv', [HEADER,
-      `${ddmmyy(d1)},${NAME},${id},09:30:00,19:00:00`, `${ddmmyy(d2)},${NAME},${id},09:30:00,19:00:00`, `${ddmmyy(today())},${NAME},${id},09:30:00,19:00:00`]);
+      `${ddmmyy(d1)},${NAME()},${id},09:30:00,19:00:00`, `${ddmmyy(d2)},${NAME()},${id},09:30:00,19:00:00`, `${ddmmyy(today())},${NAME()},${id},09:30:00,19:00:00`]);
     const r = await upload(page, file, d2);                               // 1–2. Upload File → toast + panel
     const s1 = await statusOf(page, d1);                                  // 3. Attendance Status
     const t = new TodaysAttendancePage(page); await t.open();             // 4. Today's
-    const row = ((await t.rowOf(NAME)) || []).join(' · ');
+    const row = ((await t.rowOf(NAME())) || []).join(' · ');
     actual(`Toast "${r.toast}"; panel ${r.panel.slice(0, 200)}; Status ${listFormat(d1)}: ${s1}; Today's: ${row}.`);
     expect(r.toast).toMatch(/File Uploaded Successfully/i);
     expect(r.panel).toMatch(/Records Added\D*3|3\D*Records Added/i);
@@ -199,14 +200,14 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     if (/Id:\d+/.test(text)) bad.push('"Id:" IDs');
     if (/\w {2,}\w/.test(text)) bad.push('double spaces');
     if (bad.length) failureType('Known defect', `E2-ATT-03 still present (${bad.join(', ')})`);
-    expect(text, 'employee rows present').toContain(NAME.split(' ')[0]);
+    expect(text, 'employee rows present').toContain(NAME().split(' ')[0]);
     expect(bad, 'template follows the instructions').toEqual([]);
   });
 
   test('E2E-ATT-055 .xlsx and .xls files are accepted @e2e @attendance', async ({ page }) => {
     expected('Both processed: "File Uploaded Successfully", records added. Currently generated .xlsx refused with "Error — Column not contain required fields" (E2-ATT-07) — record.');
-    const XLSX = dataValue('E2E_ATT_XLSX_FILE', 'path of a valid .xlsx made in Excel with a Neeraja row (header row 1, DD/MM/YY)');
-    const XLS = dataValue('E2E_ATT_XLS_FILE', 'path of a valid .xls with a Neeraja row on another date');
+    const XLSX = dataValue('E2E_ATT_XLSX_FILE', 'path of a valid .xlsx made in Excel with a Run-as employee row (header row 1, DD/MM/YY)');
+    const XLS = dataValue('E2E_ATT_XLS_FILE', 'path of a valid .xls with a Run-as employee row on another date');
     await signIn(page, 'admin');
     const a = await upload(page, XLSX, pastWeekday(6));                    // 1. .xlsx
     const b = await upload(page, XLS, pastWeekday(7));                     // 2. .xls
@@ -220,7 +221,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('Error count 3; reasons "Employee ID is wrong", "CheckIn or Checkout field required", "Check in is not defined or has a formatting error."; none stored.');
     await signIn(page, 'admin');
     const id = await employeeId(page); const d = pastWeekday(8);
-    const file = csv('att056.csv', [HEADER, `${ddmmyy(d)},${NAME},QA999,09:00:00,17:00:00`, `${ddmmyy(d)},${NAME},${id},09:00:00,`, `${ddmmyy(d)},${NAME},${id},9am,17:00:00`]);
+    const file = csv('att056.csv', [HEADER, `${ddmmyy(d)},${NAME()},QA999,09:00:00,17:00:00`, `${ddmmyy(d)},${NAME()},${id},09:00:00,`, `${ddmmyy(d)},${NAME()},${id},9am,17:00:00`]);
     const r = await upload(page, file, d);                                // 1. upload
     const errs = await viewList(page, 'View Error Records');              // 2. View Error Records
     const st = await statusOf(page, d);
@@ -232,14 +233,14 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
 
   test('E2E-ATT-057 Row-level errors (2): joining date, order, date, shifted row @e2e @attendance @negative', async ({ page }) => {
     expected('Reasons: "Check-in and check-out times must be on or after the employee\'s joining date." (or older "Time is greater than employee Date of Joining"), "CheckOut is Less than CheckIn", "Invalid date", "Not have required Fields".');
-    const doj = isoDay(dataValue('E2E_EMPLOYEE_DOJ', `${NAME}'s date of joining (YYYY-MM-DD)`));
+    const doj = isoDay(dataValue('E2E_EMPLOYEE_DOJ', `${NAME()}'s date of joining (YYYY-MM-DD)`));
     await signIn(page, 'admin');
     const id = await employeeId(page); const d = pastWeekday(9);
     const file = csv('att057.csv', [HEADER,
-      `${ddmmyy(addDays(doj, -3))},${NAME},${id},09:00:00,17:00:00`,
-      `${ddmmyy(d)},${NAME},${id},09:00:00,08:00:00`,
-      `31/02/26,${NAME},${id},09:00:00,17:00:00`,
-      `,${ddmmyy(d)},${NAME},${id},09:00:00,17:00:00`]);
+      `${ddmmyy(addDays(doj, -3))},${NAME()},${id},09:00:00,17:00:00`,
+      `${ddmmyy(d)},${NAME()},${id},09:00:00,08:00:00`,
+      `31/02/26,${NAME()},${id},09:00:00,17:00:00`,
+      `,${ddmmyy(d)},${NAME()},${id},09:00:00,17:00:00`]);
     await upload(page, file, d);                                          // 1. upload
     const errs = await viewList(page, 'View Error Records');              // 2. reasons
     actual(`Errors: ${errs.rows.join(' || ')}.`);
@@ -251,7 +252,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('Toast "Error — Column not contain required fields"; nothing stored; no panel counts.');
     await signIn(page, 'admin');
     const id = await employeeId(page); const d = pastWeekday(10);
-    const file = csv('att058.csv', [',,,,', HEADER, `${ddmmyy(d)},${NAME},${id},09:00:00,17:00:00`]);
+    const file = csv('att058.csv', [',,,,', HEADER, `${ddmmyy(d)},${NAME()},${id},09:00:00,17:00:00`]);
     const r = await upload(page, file, d);                                // 1. upload
     const st = await statusOf(page, d);
     actual(`Toast "${r.toast}"; panel ${r.panel.slice(0, 160)}; Status ${st || 'none'}.`);
@@ -264,7 +265,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('9:00:00 accepted; lower-case header accepted; 25:00:00 row dropped — record whether any message appears (currently none).');
     await signIn(page, 'admin');
     const id = await employeeId(page); const a = pastWeekday(11); const b = pastWeekday(12);
-    const file = csv('att059.csv', ['Date,Employee name,Employee ID,Check-In,Check-Out', `${ddmmyy(a)},${NAME},${id},9:00:00,17:00:00`, `${ddmmyy(b)},${NAME},${id},25:00:00,26:00:00`]);
+    const file = csv('att059.csv', ['Date,Employee name,Employee ID,Check-In,Check-Out', `${ddmmyy(a)},${NAME()},${id},9:00:00,17:00:00`, `${ddmmyy(b)},${NAME()},${id},25:00:00,26:00:00`]);
     const r = await upload(page, file, a);                                // 1. upload
     const sa = await statusOf(page, a); const sb = await statusOf(page, b);   // 2. panel + Status
     actual(`Toast "${r.toast}"; panel ${r.panel.slice(0, 200)}; ${listFormat(a)}: ${sa}; ${listFormat(b)}: ${sb} (message for 25:00:00 recorded above).`);
@@ -277,9 +278,9 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('D skipped (record exists), E first row stored, repeat skipped; D unchanged.');
     await signIn(page, 'admin');
     const id = await employeeId(page); const D = pastWeekday(13); const E = pastWeekday(14);
-    await upload(page, csv('att060-pre.csv', [HEADER, `${ddmmyy(D)},${NAME},${id},08:00:00,16:00:00`]), D);   // precondition: D has a record
+    await upload(page, csv('att060-pre.csv', [HEADER, `${ddmmyy(D)},${NAME()},${id},08:00:00,16:00:00`]), D);   // precondition: D has a record
     const before = await statusOf(page, D);
-    const r = await upload(page, csv('att060.csv', [HEADER, `${ddmmyy(D)},${NAME},${id},10:00:00,12:00:00`, `${ddmmyy(E)},${NAME},${id},09:00:00,17:00:00`, `${ddmmyy(E)},${NAME},${id},09:00:00,17:00:00`]), E);   // 1.
+    const r = await upload(page, csv('att060.csv', [HEADER, `${ddmmyy(D)},${NAME()},${id},10:00:00,12:00:00`, `${ddmmyy(E)},${NAME()},${id},09:00:00,17:00:00`, `${ddmmyy(E)},${NAME()},${id},09:00:00,17:00:00`]), E);   // 1.
     const skipped = await viewList(page, 'View Skipped Records');         // 2.
     const sd = await statusOf(page, D); const se = await statusOf(page, E);   // 3.
     actual(`Panel ${r.panel.slice(0, 200)}; skipped: ${skipped.rows.join(' || ')}; D before ${before}, after ${sd}; E ${se}.`);
@@ -292,7 +293,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('Intended: both pairs kept, Hours 08:00. Currently only the last pair kept (E2-ATT-04) — record.');
     await signIn(page, 'admin');
     const id = await employeeId(page); const F = pastWeekday(15);
-    await upload(page, csv('att061.csv', [HEADER, `${ddmmyy(F)},${NAME},${id},09:00:00,12:00:00`, `${ddmmyy(F)},${NAME},${id},13:00:00,18:00:00`]), F);   // 1.
+    await upload(page, csv('att061.csv', [HEADER, `${ddmmyy(F)},${NAME()},${id},09:00:00,12:00:00`, `${ddmmyy(F)},${NAME()},${id},13:00:00,18:00:00`]), F);   // 1.
     const st = await statusOf(page, F);                                   // 2.
     actual(`Status ${listFormat(F)}: ${st}.`);
     if (/05:00\s*$|05:00 /.test(st) && !/08:00/.test(st)) failureType('Known defect', 'E2-ATT-04 still present (only the last pair kept)');
@@ -304,13 +305,13 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('Day = only the uploaded pair; earlier self punches discarded (OI-611).');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(!/Completed/.test(await ci.historyText()), `Test data: ${NAME} has no self session today.`);
-    test.skip(await ci.state() === 'active', `Test data: ${NAME} has an open session.`);
+    test.skip(!/Completed/.test(await ci.historyText()), `Test data: ${NAME()} has no self session today.`);
+    test.skip(await ci.state() === 'active', `Test data: ${NAME()} has an open session.`);
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    await upload(page, csv('att062.csv', [HEADER, `${ddmmyy(today())},${NAME},${id},10:00:00,18:00:00`]), today());   // 1.
+    await upload(page, csv('att062.csv', [HEADER, `${ddmmyy(today())},${NAME()},${id},10:00:00,18:00:00`]), today());   // 1.
     const t = new TodaysAttendancePage(page); await t.open();             // 2. Today's + Web Check-In
-    const row = ((await t.rowOf(NAME)) || []).join(' · ');
+    const row = ((await t.rowOf(NAME())) || []).join(' · ');
     await signIn(page, 'employee');
     const c2 = new CheckInPage(page); await c2.open();
     const hist = await c2.historyText();
@@ -324,17 +325,17 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
   test('E2E-ATT-063 Punches on holiday / weekend / approved-leave day @e2e @attendance', async ({ page }) => {
     expected('Punches stored as worked; the holiday, weekend and leave remain unchanged.');
     const hol = isoDay(dataValue('E2E_HOLIDAY_DATE', 'a past company holiday of the QA branch (YYYY-MM-DD)'));
-    const leaveDay = isoDay(dataValue('E2E_APPROVED_LEAVE_DATE', `a past day with an approved leave for ${NAME} (YYYY-MM-DD)`));
+    const leaveDay = isoDay(dataValue('E2E_APPROVED_LEAVE_DATE', `a past day with an approved leave for ${NAME()} (YYYY-MM-DD)`));
     let wk = addDays(today(), -14); while (wk.getDay() !== 0) wk = addDays(wk, 1);
     await signIn(page, 'admin');
     const id = await employeeId(page);
     const out = [];
     for (const [k, d] of [['holiday', hol], ['weekend', wk], ['leave', leaveDay]]) {   // 1. a pair per day
-      await upload(page, csv(`att063-${k}.csv`, [HEADER, `${ddmmyy(d)},${NAME},${id},09:00:00,11:00:00`]), d);
+      await upload(page, csv(`att063-${k}.csv`, [HEADER, `${ddmmyy(d)},${NAME()},${id},09:00:00,11:00:00`]), d);
       out.push(`${k} ${listFormat(d)}: ${await statusOf(page, d)}`);      // 2. filter
     }
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);   // 3. leave data
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const leaveRow = (await tableRows(page)).find((r) => r.includes(listFormat(leaveDay))) || '';
     actual(`${out.join(' || ')}; leave row: ${leaveRow || 'not found'}.`);
     expect(leaveRow, 'leave unchanged (still approved)').toMatch(/Approved/i);
@@ -346,16 +347,16 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     test.skip(envKey !== 'us13', 'US13 only: case runs on US13.');
     expected('Intended: day no longer Unapproved. Currently not cleared (E2-ATT-08, OI-632) — record.');
     test.setTimeout(60 * 60_000);
-    const day = isoDay(dataValue('E2E_UNAPPROVED_DATE', `a past day with an Unapproved record for ${NAME} (YYYY-MM-DD)`));
+    const day = isoDay(dataValue('E2E_UNAPPROVED_DATE', `a past day with an Unapproved record for ${NAME()} (YYYY-MM-DD)`));
     const unapproved = async () => {
       const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
       return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
     };
     const { result } = await crossBranchMidnight(page, {
       branch: BRANCH, signInAdmin: () => signIn(page, 'admin'),
-      before: async () => { await signIn(page, 'admin'); const id = await employeeId(page); await upload(page, csv('att064.csv', [HEADER, `${ddmmyy(day)},${NAME},${id},09:00:00,17:00:00`]), day); },   // 1.
+      before: async () => { await signIn(page, 'admin'); const id = await employeeId(page); await upload(page, csv('att064.csv', [HEADER, `${ddmmyy(day)},${NAME()},${id},09:00:00,17:00:00`]), day); },   // 1.
       check: async () => { await signIn(page, 'admin'); return { un: await unapproved() }; },   // 2.
       minutes: 5,
     });
@@ -402,7 +403,7 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     const OTHER = dataValue('E2E_OTHER_BRANCH', 'a second branch whose time zone differs from the QA branch');
     await signIn(page, 'admin');
     const id = await employeeId(page); const d = pastWeekday(17);
-    await upload(page, csv('att067.csv', [HEADER, `${ddmmyy(d)},${NAME},${id},09:00:00,17:00:00`]), d, OTHER);   // 1–2. other branch in the dialog
+    await upload(page, csv('att067.csv', [HEADER, `${ddmmyy(d)},${NAME()},${id},09:00:00,17:00:00`]), d, OTHER);   // 1–2. other branch in the dialog
     const st = await statusOf(page, d);                                   // 3.
     actual(`Dialog branch ${OTHER}; Status ${listFormat(d)}: ${st} (OI-633).`);
     expect(st, 'shown in her own branch clock as uploaded').toMatch(/09:00\s*AM.*05:00\s*PM/i);
@@ -412,12 +413,12 @@ test.describe('E2E › Attendance › Upload Attendance (ATT-P-03-M2)', () => {
     expected('Row stored (not skipped) and applied to today (OI-629).');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(await ci.state() === 'active', `Test data: ${NAME} has an open session.`);
+    test.skip(await ci.state() === 'active', `Test data: ${NAME()} has an open session.`);
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const r = await upload(page, csv('att068.csv', [HEADER, `${ddmmyy(today())},${NAME},${id},08:15:00,08:45:00`]), today());   // 1.
+    const r = await upload(page, csv('att068.csv', [HEADER, `${ddmmyy(today())},${NAME()},${id},08:15:00,08:45:00`]), today());   // 1.
     const t = new TodaysAttendancePage(page); await t.open();             // 2. panel + Today's
-    const row = ((await t.rowOf(NAME)) || []).join(' · ');
+    const row = ((await t.rowOf(NAME())) || []).join(' · ');
     actual(`Panel ${r.panel.slice(0, 200)}; Today's ${row}.`);
     expect(r.panel).not.toMatch(/Skipped\D*1\b/i);
     expect(row).toMatch(/08:15\s*AM/i);
@@ -431,8 +432,8 @@ test.describe('E2E › Attendance › Upload result windows (ATT-P-03-M3 … M6)
   async function mixedUpload(page, k) {
     await signIn(page, 'admin');
     const id = await employeeId(page); const g1 = pastWeekday(k); const g2 = pastWeekday(k + 1);
-    await upload(page, csv(`mix-pre-${k}.csv`, [HEADER, `${ddmmyy(g2)},${NAME},${id},08:00:00,16:00:00`]), g2);   // existing record → skipped
-    const file = [HEADER, `${ddmmyy(g1)},${NAME},${id},09:00:00,17:00:00`, `${ddmmyy(g2)},${NAME},${id},10:00:00,12:00:00`, `${ddmmyy(g1)},${NAME},QA999,09:00:00,17:00:00`, `${ddmmyy(pastWeekday(k + 2))},${NAME},${id},09:00:00,17:00:00`];
+    await upload(page, csv(`mix-pre-${k}.csv`, [HEADER, `${ddmmyy(g2)},${NAME()},${id},08:00:00,16:00:00`]), g2);   // existing record → skipped
+    const file = [HEADER, `${ddmmyy(g1)},${NAME()},${id},09:00:00,17:00:00`, `${ddmmyy(g2)},${NAME()},${id},10:00:00,12:00:00`, `${ddmmyy(g1)},${NAME()},QA999,09:00:00,17:00:00`, `${ddmmyy(pastWeekday(k + 2))},${NAME()},${id},09:00:00,17:00:00`];
     const r = await upload(page, csv(`mix-${k}.csv`, file), g1);
     return { r, rows: file.slice(1), id };
   }
@@ -474,7 +475,7 @@ test.describe('E2E › Attendance › Upload result windows (ATT-P-03-M3 … M6)
     const l = await viewList(page, 'View Error Records');                 // 1.
     await page.keyboard.press('Escape');
     const fixedDay = pastWeekday(31);
-    const r = await upload(page, csv('att071-fixed.csv', [HEADER, `${ddmmyy(fixedDay)},${NAME},${id},09:00:00,17:00:00`]), fixedDay);   // 2–3. fixed row re-uploaded
+    const r = await upload(page, csv('att071-fixed.csv', [HEADER, `${ddmmyy(fixedDay)},${NAME()},${id},09:00:00,17:00:00`]), fixedDay);   // 2–3. fixed row re-uploaded
     const added = await viewList(page, 'View Records');
     actual(`Error columns ${l.headers.join(' | ')}; errors ${l.rows.join(' || ')}; after fix: ${added.rows.join(' || ')} (panel ${r.panel.slice(0, 120)}).`);
     for (const h of ['Date', 'Employee Name', 'Employee ID', 'Check In', 'Check Out', 'Reason']) expect(l.headers.join('|')).toContain(h);
@@ -486,9 +487,9 @@ test.describe('E2E › Attendance › Upload result windows (ATT-P-03-M3 … M6)
     expected('Heading shown; both skipped rows listed; existing records unchanged. Record columns and close control (OI-626).');
     await signIn(page, 'admin');
     const id = await employeeId(page); const D = pastWeekday(33); const E = pastWeekday(34);
-    await upload(page, csv('att072-pre.csv', [HEADER, `${ddmmyy(D)},${NAME},${id},08:00:00,16:00:00`]), D);
+    await upload(page, csv('att072-pre.csv', [HEADER, `${ddmmyy(D)},${NAME()},${id},08:00:00,16:00:00`]), D);
     const before = await statusOf(page, D);
-    await upload(page, csv('att072.csv', [HEADER, `${ddmmyy(D)},${NAME},${id},10:00:00,12:00:00`, `${ddmmyy(E)},${NAME},${id},09:00:00,17:00:00`, `${ddmmyy(E)},${NAME},${id},09:00:00,17:00:00`]), E);
+    await upload(page, csv('att072.csv', [HEADER, `${ddmmyy(D)},${NAME()},${id},10:00:00,12:00:00`, `${ddmmyy(E)},${NAME()},${id},09:00:00,17:00:00`, `${ddmmyy(E)},${NAME()},${id},09:00:00,17:00:00`]), E);
     const l = await viewList(page, 'View Skipped Records');               // 1.
     const closeCtl = await page.locator('[role=dialog]').last().getByRole('button').allInnerTexts();   // 2. columns + close
     const after = await statusOf(page, D);

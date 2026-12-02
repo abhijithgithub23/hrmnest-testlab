@@ -2,7 +2,7 @@
 // E2E — Business flows › Roles & access (E2E-FLOW-037…039), approved 29-Nov-2026.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md › "Part: End-to-end business
 // flows across modules" › Roles & access. Added, not run.
-// 037 and 039 use the QA Auto organisation (qaAdmin); 038 uses revathy (Admin + a QA manager).
+// 037 and 039 use the QA Auto organisation (qaAdmin); 038 uses your organisation (Admin + a QA manager).
 // Owner = HR = Admin for now: HR-only expectations are recorded against an HR-only test role when
 // its login exists in .env (E2E_HR_USER), otherwise that part is noted as not run.
 // ------------------------------------------------------------------
@@ -122,21 +122,21 @@ test.describe('E2E › Business flows › Roles & access', () => {
     needsYes('E2E-FLOW-038', 'supervisor change');
     F.longFlow(45);
     expected('H1 role Reporting Manager added automatically. H2 only team requests; tree shows the line. H3 team data no longer visible.');
-    const manager = F.needData('E2E_SUPERVISOR_NAME', 'QA manager in revathy (login E2E_SUPERVISOR_USER)');
+    const manager = F.needData('E2E_SUPERVISOR_NAME', 'QA manager in your organisation (login E2E_SUPERVISOR_USER)');
     F.needData('E2E_SUPERVISOR_USER', 'QA manager login');
     const original = F.flowEnv('E2E_EMPLOYEE_ORIGINAL_SUPERVISOR');
 
-    // Neeraja has a pending leave so the manager has something to see
+    // The Run-as employee has a pending leave so the manager has something to see
     await signIn(page, 'employee');
     const date = await F.freeWeekday(page);
     await F.applyLeave(page, { date, reason: 'QA Auto manager scope' });
 
-    // 1. Assign subordinate (Neeraja's Supervisor = QA manager); manager's roles
+    // 1. Assign subordinate (the Run-as employee's Supervisor = QA manager); manager's roles
     await signIn(page, 'admin');
-    await F.openEmployee(page, NAME);
+    await F.openEmployee(page, NAME());
     await choose(page.locator('main'), /^Supervisor/, manager);
     await F.updateMain(page);
-    logCleanup(`${NAME}'s Supervisor set to "${manager}" by E2E-FLOW-038 — restored to "${original || 'previous value'}" in finally`);
+    logCleanup(`${NAME()}'s Supervisor set to "${manager}" by E2E-FLOW-038 — restored to "${original || 'previous value'}" in finally`);
     try {
       await F.openEmployee(page, manager);
       const roles = await F.mainText(page);
@@ -148,26 +148,26 @@ test.describe('E2E › Business flows › Roles & access', () => {
       await F.leaveAdminView(page, '', { allStatuses: true });
       const rows = await tableRows(page);
       await openMenu(page, 'Organization', 'Structure', '/app/organization/structure').catch(() => {});
-      const tree = await page.locator('.react-flow__node').filter({ hasText: NAME }).count();
-      F.handOver(2, `team rows ${rows.length} (all Neeraja/team: ${rows.every((r) => r.includes(NAME) || /No data/i.test(r))}); tree node ${tree}`);
-      expect(rows.some((r) => r.includes(NAME))).toBe(true);
-      expect(rows.filter((r) => !/No data/i.test(r)).every((r) => r.includes(NAME))).toBe(true);
+      const tree = await page.locator('.react-flow__node').filter({ hasText: NAME() }).count();
+      F.handOver(2, `team rows ${rows.length} (all the Run-as employee/team: ${rows.every((r) => r.includes(NAME()) || /No data/i.test(r))}); tree node ${tree}`);
+      expect(rows.some((r) => r.includes(NAME()))).toBe(true);
+      expect(rows.filter((r) => !/No data/i.test(r)).every((r) => r.includes(NAME()))).toBe(true);
 
       // 3. Remove subordinate → no team data
       await signIn(page, 'admin');
-      await F.openEmployee(page, NAME);
+      await F.openEmployee(page, NAME());
       await page.getByText('Not Applicable', { exact: true }).first().click().catch(() => {});
       if (original) await choose(page.locator('main'), /^Supervisor/, original).catch(() => {});
       await F.updateMain(page);
       await F.signInWith(page, 'E2E_SUPERVISOR', 'QA manager');
-      await F.leaveAdminView(page, NAME, { allStatuses: true });
+      await F.leaveAdminView(page, NAME(), { allStatuses: true });
       const after = (await tableRows(page)).filter((r) => r.includes(listFormat(date)));
-      F.handOver(3, `after removal rows for Neeraja ${after.length}`);
+      F.handOver(3, `after removal rows for the Run-as employee ${after.length}`);
       expect(after.length).toBe(0);
     } finally {
       if (original) {
         await signIn(page, 'admin').catch(() => {});
-        await F.openEmployee(page, NAME).catch(() => {});
+        await F.openEmployee(page, NAME()).catch(() => {});
         await choose(page.locator('main'), /^Supervisor/, original).catch(() => {});
         await F.updateMain(page).catch(() => {});
       }

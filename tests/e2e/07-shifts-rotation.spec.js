@@ -3,19 +3,19 @@
 // -T3 Generate Rota): E2E-SHF-062 … 070. Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md,
 // "# Part: Attendance and Shifts" › Shifts (approved 29-Nov-2026). Manual: C06_Shifts. Added, not run.
 // Rotation Patterns exist only on US3 (reference build) → every case skips on other servers.
-// Data: revathy Admin ('admin') + Neeraja ann ('employee'); pattern "QA Auto Rotation 4on3off <stamp>"
+// Data: your organisation's Admin ('admin') + the Run-as employee ('employee'); pattern "QA Auto Rotation 4on3off <stamp>"
 // built from E2E_QA_SHIFT (default "QA Auto Shift Day"). Empty-state cases skip as test data when a
 // pattern already exists (nothing is deleted).
 // Optional .env: E2E_ROTA_MANUAL_DAY / E2E_ROTA_LEAVE_DAY (YYYY-MM-DD days in the generate range with a
-//   manual allocation / approved leave of Neeraja, E2E-SHF-070).
+//   manual allocation / approved leave of the Run-as employee, E2E-SHF-070).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, seeTexts, tableRows, startToasts, toastTexts, stamp, dialog } = require('../../utils/sanity');
 const { ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { addDays, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
-const { employeeFact, envKey } = require('../../config/environments');
+const { envKey, needEmployee } = require('../../config/environments');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann' };
+const F = { get name() { return needEmployee('NAME'); } };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const S = 'e2e-shift-rotation';
 const us3Only = () => test.skip(envKey !== 'us3', 'US3 only: Rotation Patterns exist on the US3 reference build.');
@@ -262,9 +262,9 @@ test.describe('E2E › Shifts › Rotation — Employees and Generate Rota (SHF-
     us3Only();
     expected('Preview lists shifts to be generated; Generate creates shifts on free days only following the 4-on-3-off cycle; X keeps the manual shift, Y keeps the leave (not overwritten); generated shifts visible in Shift Calendar. Record messages and relation to Allocation list (OI-747).');
     const pattern = readState(S).pattern || process.env.E2E_QA_ROTATION_PATTERN || '';
-    test.skip(!pattern, 'Test data: no QA rotation pattern with Neeraja ann placed (run E2E-SHF-066 / 068).');
+    test.skip(!pattern, 'Test data: no QA rotation pattern with the Run-as employee placed (run E2E-SHF-066 / 068).');
     const X = process.env.E2E_ROTA_MANUAL_DAY; const Y = process.env.E2E_ROTA_LEAVE_DAY;
-    test.skip(!X || !Y, 'Test data: E2E_ROTA_MANUAL_DAY / E2E_ROTA_LEAVE_DAY (manual allocation day and approved leave day of Neeraja in the range) missing.');
+    test.skip(!X || !Y, 'Test data: E2E_ROTA_MANUAL_DAY / E2E_ROTA_LEAVE_DAY (manual allocation day and approved leave day of the Run-as employee in the range) missing.');
     const x = new Date(`${X}T00:00:00`); const y = new Date(`${Y}T00:00:00`);
     const from = new Date(Math.min(x, y)); const to = addDays(from, 13);
     await signIn(page, 'admin');

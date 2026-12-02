@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // SMOKE — Leave Management (approved 27-Nov-2026, Smoke_Test_Cases_v0.1.md §4)
-// Employee = the "Employee" login of the run (US13: Neeraja ann), Admin = the "Admin" login.
+// Employee = the "Employee" login of the run (the Run-as employee), Admin = the "Admin" login.
 // The leave request created by LV-01 is left Pending (nothing is cancelled or deleted).
 // Never on Production.
 // ------------------------------------------------------------------
@@ -115,7 +115,7 @@ test.describe('Smoke › Leave › Validation', () => {
 
   test('SMK-LV-06 Leave starting on a holiday or weekend is refused @smoke @leave @negative', async ({ page }) => {
     expected('"Cannot apply leave on holidays"; not submitted.');
-    // a day that IS a weekend for this employee (2-Dec-2026: revathy's employee has no Sunday weekend, so a "weekend"
+    // a day that IS a weekend for this employee (2-Dec-2026: the Run-as employee may have no Sunday weekend, so a "weekend"
     // leave was saved as a normal leave). Read in the run as the Admin sees it — the employee's Weekend Holidays and that
     // policy's Type ("All-Sunday") — so it works for every tester; test data "Run-as employee weekend day" only overrides.
     let td = {}; try { td = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { td = {}; }

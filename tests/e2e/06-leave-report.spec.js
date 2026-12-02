@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Leave Report and its sub-pages (E2E-LV-119…130), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave LEV-P-05, -M1, -S1…S3, -M2).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,15 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
+/** The Run-as employee's first name (searches use one word) and a case-insensitive RegExp for it. */
+const FIRST = () => NAME().split(/\s+/)[0];
+const NAME_RE = () => new RegExp(FIRST().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +76,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +160,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +170,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +200,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -266,8 +270,8 @@ test.describe('E2E › Leave › Leave Report', () => {
     await openReport(page);
     const matrix = page.getByText('Employee Leave Applied/Leave Balance').first().locator('xpath=following::table[1]');
     const h = (await matrix.locator('thead th').allInnerTexts()).map((x) => x.trim());
-    const row = await matrix.locator('tbody tr').filter({ hasText: NAME }).first().locator('td').allInnerTexts();
-    test.skip(!row.length, `Test data: ${NAME} not in the matrix.`);
+    const row = await matrix.locator('tbody tr').filter({ hasText: NAME() }).first().locator('td').allInnerTexts();
+    test.skip(!row.length, `Test data: ${NAME()} not in the matrix.`);
     const diffs = [];
     h.forEach((type, i) => {
       if (!bal[type]) { if (row[i] && row[i].trim() !== '-' && i > 0 && /Leave/.test(type)) diffs.push(`${type}: ${row[i]} (expected -)`); return; }
@@ -353,7 +357,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     // A future approved leave of NAME (read-only: found in Leave Status)
     await openAdminView(page, { search: null });
     await filterStatuses(page, ['Approved']);
-    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const future = (await tableRows(page)).map((r) => ({ r, d: new Date((r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [''])[0]) })).filter((x) => x.d > today);
     const approved = future.find((x) => !/LOP/.test(x.r)); const lop = future.find((x) => /LOP/.test(x.r));
@@ -364,7 +368,7 @@ test.describe('E2E › Leave › Leave Report', () => {
     const def = (await dateBtn.innerText()).trim();
     const h = await tableHeaders(page);
     // 3–5. Leave date, LOP date, empty date
-    const rowsOn = async (d) => { await pickDate(page, dateBtn, d); await page.waitForTimeout(2500); return (await tableRows(page)).filter((r) => r.includes(NAME.split(' ')[0])).join(' / '); };
+    const rowsOn = async (d) => { await pickDate(page, dateBtn, d); await page.waitForTimeout(2500); return (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0])).join(' / '); };
     const onLeave = approved ? await rowsOn(approved.d) : 'no future approved leave';
     const onLop = lop ? await rowsOn(lop.d) : 'no future LOP leave';
     await pickDate(page, dateBtn, addDays(today, 800)); await page.waitForTimeout(2500);
@@ -401,12 +405,12 @@ test.describe('E2E › Leave › Leave Report', () => {
   // ======================= LEV-P-05-S2 Workforce Availability =======================
 
   test('E2E-LV-126 Availability grid @e2e @reports @prod-safe', async ({ page }) => {
-    expected('From / To default today; Staff Name and one column per date; Neeraja "Leave" on D, "Available" elsewhere; weekend shows "Available" (OI-404); filter / clear work; header digits recorded (OI-424)');
+    expected('From / To default today; Staff Name and one column per date; the Run-as employee "Leave" on D, "Available" elsewhere; weekend shows "Available" (OI-404); filter / clear work; header digits recorded (OI-424)');
     await signIn(page, 'admin');
     // D: a future approved leave of NAME (read-only)
     await openAdminView(page, { search: null });
     await filterStatuses(page, ['Approved']);
-    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    const ls = new LeaveStatusPage(page); await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const D = (await tableRows(page)).map((r) => new Date((r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [''])[0])).find((d) => d > today && isWeekday(d));
     // 1–2. Open; defaults
@@ -414,15 +418,15 @@ test.describe('E2E › Leave › Leave Report', () => {
     const pickers = page.getByRole('button', { name: /Pick a date|\d{2}\/\d{2}\/\d{4}/i });
     const defs = [(await pickers.nth(0).innerText()).trim(), (await pickers.nth(1).innerText()).trim()];
     const h0 = await tableHeaders(page);
-    test.skip(!D, `Test data: no future approved leave for ${NAME}.`);
+    test.skip(!D, `Test data: no future approved leave for ${NAME()}.`);
     // 3. From/To around D and the weekend
     let from = addDays(D, -1); let to = addDays(D, 1); while (to.getDay() !== 0) to = addDays(to, 1);
     await pickDate(page, pickers.nth(0), from); await pickDate(page, pickers.nth(1), to); await page.waitForTimeout(3000);
     const h = await tableHeaders(page);
-    const row = await page.locator('tbody tr').filter({ hasText: NAME }).first().locator('td').allInnerTexts();
+    const row = await page.locator('tbody tr').filter({ hasText: NAME() }).first().locator('td').allInnerTexts();
     const di = Math.round((D - from) / 86_400_000) + 1;
     const sun = row[row.length - 1];
-    actual(`Defaults ${defs.join(' – ')}; headers before ${h0.join(' | ')}; range headers ${h.join(' | ')}; ${NAME} cells ${row.join(' | ')}; D column ${di}; Sunday ${sun} (OI-404).`);
+    actual(`Defaults ${defs.join(' – ')}; headers before ${h0.join(' | ')}; range headers ${h.join(' | ')}; ${NAME()} cells ${row.join(' | ')}; D column ${di}; Sunday ${sun} (OI-404).`);
     const dd = String(today.getDate()).padStart(2, '0'); const mm = String(today.getMonth() + 1).padStart(2, '0');
     expect(defs).toEqual([`${dd}/${mm}/${today.getFullYear()}`, `${dd}/${mm}/${today.getFullYear()}`]);
     expect(h[0]).toMatch(/Staff Name/);
@@ -450,9 +454,9 @@ test.describe('E2E › Leave › Leave Report', () => {
     await openPanel(page, 'Leave Status');
     const t = await mainText(page);
     const all = (await tableRows(page)).length;
-    // 3. Search Neeraja
+    // 3. Search the Run-as employee
     const box = page.getByPlaceholder(/Search/i).first();
-    await box.fill('Neeraja'); await box.press('Enter'); await page.waitForTimeout(2500);
+    await box.fill(FIRST()); await box.press('Enter'); await page.waitForTimeout(2500);
     const mine = (await tableRows(page)).filter((r) => !/No data/i.test(r));
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const futureApproved = mine.filter((r) => /Approved/.test(r) && (r.match(/\d{2}\/\d{2}\/\d{4}|[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/g) || []).some((s) => { const p = s.includes('/') ? s.split('/').reverse().join('-') : s; return new Date(p) > today; }));
@@ -464,11 +468,11 @@ test.describe('E2E › Leave › Leave Report', () => {
     const back = (await tableRows(page)).length;
     const userRows = mine.filter((r) => /\buser\b/.test(r)).length;
     const naPr = mine.filter((r) => /N\/A/.test(r)).length;
-    actual(`Rows ${all}; Neeraja rows ${mine.length} (future approved ${futureApproved.length}, "user" names ${userRows}, N/A ${naPr}); after sort ${sorted}; after clearing ${back}.`);
+    actual(`Rows ${all}; ${FIRST()} rows ${mine.length} (future approved ${futureApproved.length}, "user" names ${userRows}, N/A ${naPr}); after sort ${sorted}; after clearing ${back}.`);
     expect(t).toMatch(/Leave Status Detail/);
     expect(t).not.toMatch(/Pick a date/i);
     expect(mine.length).toBeGreaterThan(0);
-    expect(mine.every((r) => /Neeraja/i.test(r))).toBe(true);
+    expect(mine.every((r) => NAME_RE().test(r))).toBe(true);
     expect(userRows).toBe(0);
     stillPresent(!futureApproved.length, 'E2-C4-06 (approved future leave missing)');
     expect(futureApproved.length).toBeGreaterThan(0);

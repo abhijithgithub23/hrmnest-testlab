@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // REGRESSION — 18. Reports (REG-RPT-001…031), approved 28-Nov-2026.
 // Source: Regression_Test_Cases_v0.1.md § 18 (parts A + B). Added, not yet run.
-// Read-only, revathy organisation: Admin = 'admin', Employee = Neeraja ('employee').
+// Read-only, your organisation: Admin = 'admin', Employee = the Run-as employee ('employee').
 // Cases that need the day close (RPT-003/004/007/008/012) use the tester's branch-midnight method:
 // the QA branch is moved so its midnight is minutes away (needs yes). RPT-004 skips unless it is the
 // last day of a month somewhere; RPT-007 writes its holiday in the QA Auto organisation (QA Branch Kochi).
@@ -10,7 +10,7 @@
 // mark a still-present defect as "Known defect".
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows, needsYes, choose, fill, clickAndRead, dialog, stamp, startToasts, toastTexts } = require('../../utils/sanity');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee, orgName } = require('../../config/environments');
 const { TodaysAttendancePage, CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { LeaveStatusPage, ApplyLeavePage } = require('../../pages/LeavePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
@@ -19,7 +19,8 @@ const { listFormat, pickDate, addDays } = require('../../utils/datePicker');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'report rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const ATTENDANCE = AttendanceReportPage.URL;
@@ -43,7 +44,7 @@ function branchDate(moved) {
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 const toMin = (t) => { const m = String(t || '').match(/(\d{1,3}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : NaN; };
-/** Neeraja's branch, revathy Admin. */
+/** The Run-as employee's branch, your organisation's Admin. */
 const closeOpts = (page, extra) => ({ branch: BRANCH, signInAdmin: () => signIn(page, 'admin'), minMinutes: 10, ...extra });
 
 /** Employee: check in, stay `minutes`, check out (checkOut=false leaves it open). Returns the check-in time shown. */
@@ -56,7 +57,7 @@ async function workSession(page, minutes, { checkOut = true } = {}) {
   return inTime;
 }
 /** Status row of `name` on `date` + its Hours cell + API `hours` (s); null while the day is still open. */
-async function closedStatus(page, date, name = NAME, who = 'admin') {
+async function closedStatus(page, date, name = NAME(), who = 'admin') {
   await signIn(page, who);
   const bodies = [];
   page.on('response', async (r) => { if (/\/v4\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
@@ -72,7 +73,7 @@ async function closedStatus(page, date, name = NAME, who = 'admin') {
   return { row, hours: cells[h.findIndex((x) => /Hours/i.test(x))] || '', api };
 }
 /** Attendance Report › view, for a date range: the row object of `name` (or undefined). */
-async function reportRow(page, viewName, from, to, name = NAME) {
+async function reportRow(page, viewName, from, to, name = NAME()) {
   const rep = new AttendanceReportPage(page);
   await rep.open(3000);
   await rep.view(viewName);
@@ -152,12 +153,12 @@ test.describe('Regression › Reports', () => {
     const rows = (await tableRows(page)).filter((r) => /\d{1,2}:\d{2}/.test(r));
     const zones = [...new Set(rows.map((r) => (r.match(/(GMT|UTC)\s?[+-]\d{1,2}(:\d{2})?|\b[A-Z]{3,4}\b(?= ?\))/) || [''])[0]).filter(Boolean))];
     actual(`${rows.length} row(s) with times; zone labels seen: ${zones.join(', ') || 'none'}.`);
-    test.skip(rows.length === 0, 'Test data: no sessions today in revathy.');
+    test.skip(rows.length === 0, `Test data: no sessions today in ${orgName()}.`);
     for (const r of rows) expect(r, 'each time needs a zone label').toMatch(/GMT|UTC|\b[A-Z]{3,4}\b/);
   });
 
   test('REG-RPT-003 No false "(+1)" when IST date differs from branch date @regression @reports', async ({ page }) => {
-    needsYes('REG-RPT-003', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} checks in and out (~2 min) late on the branch's day`);
+    needsYes('REG-RPT-003', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} checks in and out (~2 min) late on the branch's day`);
     expected('Daily view: the late-evening session on D in branch time with no "(+1)"; nothing for it on D+1.');
     test.setTimeout(60 * 60_000);
     let day; let inTime = '';
@@ -177,7 +178,7 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-004 Monthly hours = Summary hours @regression @reports', async ({ page }) => {
-    needsYes('REG-RPT-004', `moves ${BRANCH || 'the QA branch'} so the last day of the month closes in minutes; ${NAME} checks in and out (~2 min) that day`);
+    needsYes('REG-RPT-004', `moves ${BRANCH || 'the QA branch'} so the last day of the month closes in minutes; ${NAME()} checks in and out (~2 min) that day`);
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || addDays(closing, 1).getDate() !== 1, 'Run when it is the last day of a month, late evening, in some time zone.');
     expected('After month end, Monthly and Summary for the whole month show equal hours for every employee.');
@@ -270,7 +271,7 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-008 Forgotten check-out hours in Monthly/Summary @regression @reports', async ({ page }) => {
-    needsYes('REG-RPT-008', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} checks in and leaves the session open over the close (full-day Unapproved expected)`);
+    needsYes('REG-RPT-008', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} checks in and leaves the session open over the close (full-day Unapproved expected)`);
     expected('For the open-session day: Report = Status = API hours; hours counted (change from 3.7.14) = "Changed by design: confirm".');
     test.setTimeout(60 * 60_000);
     let day;
@@ -278,7 +279,7 @@ test.describe('Regression › Reports', () => {
       before: async (m) => { day = branchDate(m); await workSession(page, 0, { checkOut: false }); },   // forgotten check-out
       check: () => closedStatus(page, day),
     }));
-    logCleanup(`${NAME}: session of ${day.toDateString()} left open over the close (REG-RPT-008); check her Check-In page / Unapproved record.`);
+    logCleanup(`${NAME()}: session of ${day.toDateString()} left open over the close (REG-RPT-008); check their Check-In page / Unapproved record.`);
     await signIn(page, 'admin');
     const summary = await reportRow(page, 'Summary', day);
     const monthly = await reportRow(page, 'Monthly', day);
@@ -308,7 +309,7 @@ test.describe('Regression › Reports', () => {
     expected('Everyone on approved leave today is listed in Daily Leave Status.');
     await signIn(page, 'admin');
     const onLeave = await onApprovedLeaveToday(page);
-    test.skip(!onLeave.length, 'Test data: nobody in revathy is on approved leave today.');
+    test.skip(!onLeave.length, `Test data: nobody in ${orgName()} is on approved leave today.`);
     await open(page, 'Leave Report', LEAVE, { login: false });
     const text = await mainText(page);
     const missing = onLeave.filter((r) => !text.includes(r.split(' ').slice(0, 2).join(' ')));
@@ -328,15 +329,15 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-012 Cancelled leave not counted @regression @reports', async ({ page }) => {
-    needsYes('REG-RPT-012', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} gets an approved Casual Leave on the closing day, cancelled after the close`);
+    needsYes('REG-RPT-012', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} gets an approved Casual Leave on the closing day, cancelled after the close`);
     expected('After the cancel: Leave Report Applied back to the previous figure; Daily Leave Status no longer shows the employee on leave (or shows Cancelled).');
     test.setTimeout(60 * 60_000);
-    const applied = async () => { await open(page, 'Leave Report', LEAVE); await view(page, /Applied/i); const r = (await rowsAsObjects(page)).find((x) => Object.values(x).join(' ').includes(NAME)); return num(col(r || {}, /Casual/i)); };
+    const applied = async () => { await open(page, 'Leave Report', LEAVE); await view(page, /Applied/i); const r = (await rowsAsObjects(page)).find((x) => Object.values(x).join(' ').includes(NAME())); return num(col(r || {}, /Casual/i)); };
     const review = async (date, action) => {
       await signIn(page, 'admin');
       const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
       await ls.row(listFormat(date)).click();
       const m = await startToasts(page);
       await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
@@ -354,7 +355,7 @@ test.describe('Regression › Reports', () => {
         await apply.chooseType('Casual Leave'); await apply.chooseDates(day); await apply.reason.fill('QA Auto report cancel');
         const t = await startToasts(page); await apply.submit(); msg = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
         test.skip(!/submitted/i.test(msg), `Test data: could not apply a leave for ${day.toDateString()} ("${msg}").`);
-        test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME}, approved then cancelled` });
+        test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(day)} for ${NAME()}, approved then cancelled` });
         await review(day, 'Approve');
       },
       check: () => closedStatus(page, day),
@@ -364,8 +365,8 @@ test.describe('Regression › Reports', () => {
     const after = await applied();
     await new ReportPage(page).setRange(day);
     const daily = (await mainText(page));
-    const shownOnLeave = daily.includes(NAME) && !/Cancelled/i.test(daily);
-    actual(`${day.toDateString()} (${moved.chosen}): apply "${msg}", cancel "${cancel}". Applied (Casual) ${before} → ${after}. Daily Leave Status shows ${NAME} on leave: ${shownOnLeave}.`);
+    const shownOnLeave = daily.includes(NAME()) && !/Cancelled/i.test(daily);
+    actual(`${day.toDateString()} (${moved.chosen}): apply "${msg}", cancel "${cancel}". Applied (Casual) ${before} → ${after}. Daily Leave Status shows ${NAME()} on leave: ${shownOnLeave}.`);
     expect(cancel).toMatch(/Cancelled/i);
     expect(after).toBe(before);
     expect(shownOnLeave).toBe(false);
@@ -379,7 +380,7 @@ test.describe('Regression › Reports', () => {
     await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
     await page.waitForTimeout(2500);
     const lop = (await tableRows(page)).filter((r) => /\bLOP\b|Loss of Pay/i.test(r));
-    test.skip(!lop.length, 'Test data: no LOP leave in revathy Leave Status.');
+    test.skip(!lop.length, `Test data: no LOP leave in ${orgName()} Leave Status.`);
     actual(`LOP rows: ${lop.slice(0, 3).join(' || ')}`);
     for (const r of lop) expect(r).toMatch(/Approved/);
   });
@@ -404,8 +405,8 @@ test.describe('Regression › Reports', () => {
     for (const r of results.filter((x) => !x.note)) { expect(r.lines).toBe(r.shown); expect(r.sampleFound).toBe(r.sample); }
   });
 
-  test('REG-RPT-015 Days closed by 3.7.14 read the same on bjsdbj @regression @reports @prod-safe', async () => {
-    test.skip(true, 'Test data: needs the tester\'s bjsdbj tenant login and the 11-Nov run file (not in .env).');
+  test('REG-RPT-015 Days closed by 3.7.14 read the same on a second organisation @regression @reports @prod-safe', async () => {
+    test.skip(true, 'Test data: needs the tester\'s login in a second organisation and an earlier run file of it (not in .env).');
   });
 
   test('REG-RPT-016 Parked-report defect family @regression @reports @prod-safe', async () => {
@@ -429,13 +430,13 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-018 "No. of Days on Leave" shows leave days, not absent days (D-40, OUR-RP-01, MON-0026) @regression @reports @prod-safe', async ({ page }) => {
-    expected(`${NAME}: Monthly "No. of Days on Leave" = leave days only (not Summary "Days Absent").`);
+    expected(`${NAME()}: Monthly "No. of Days on Leave" = leave days only (not Summary "Days Absent").`);
     await open(page, 'Attendance Report', ATTENDANCE);
     await view(page, 'Summary');
-    const summary = (await rowsAsObjects(page)).find((r) => Object.values(r).join(' ').includes(NAME));
+    const summary = (await rowsAsObjects(page)).find((r) => Object.values(r).join(' ').includes(NAME()));
     await view(page, 'Monthly');
-    const monthly = (await rowsAsObjects(page)).find((r) => Object.values(r).join(' ').includes(NAME));
-    test.skip(!summary || !monthly, `Test data: ${NAME} not in both views for the default period.`);
+    const monthly = (await rowsAsObjects(page)).find((r) => Object.values(r).join(' ').includes(NAME()));
+    test.skip(!summary || !monthly, `Test data: ${NAME()} not in both views for the default period.`);
     const absent = num(col(summary, /Absent/i)); const leaveSummary = num(col(summary, /Leave/i)); const leaveMonthly = num(col(monthly, /Days on Leave|Leave/i));
     actual(`Summary: absent ${absent}, leave ${leaveSummary}; Monthly "Days on Leave" ${leaveMonthly}.`);
     if (absent !== leaveSummary && leaveMonthly === absent) failureType('Known defect', 'D-40 / OUR-RP-01 / MON-0026 Days on Leave shows the absent count — still present (parked N39)');
@@ -457,13 +458,13 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-020 Today\'s unfinished day not counted Absent (OUR-RP-04) @regression @reports @prod-safe', async ({ page }) => {
-    expected(`Read mid-day: today is not counted Absent for ${NAME} before the day closes.`);
+    expected(`Read mid-day: today is not counted Absent for ${NAME()} before the day closes.`);
     const hour = new Date().getHours();
     test.skip(hour < 10 || hour > 16, 'Run mid-day (10:00–16:59 local) — the day must still be open.');
     await open(page, 'Attendance Report', ATTENDANCE);
     await view(page, 'Daily');
-    const row = (await tableRows(page)).find((r) => r.includes(NAME)) || '';
-    actual(`${NAME} today: ${row || 'not listed'}.`);
+    const row = (await tableRows(page)).find((r) => r.includes(NAME())) || '';
+    actual(`${NAME()} today: ${row || 'not listed'}.`);
     if (/Absent/i.test(row)) failureType('Known defect', 'OUR-RP-04 today\'s unfinished day counted Absent — still present (parked)');
     expect(row).not.toMatch(/Absent/i);
   });
@@ -514,7 +515,7 @@ test.describe('Regression › Reports', () => {
     const future = (await tableRows(page)).filter((r) => /Approved/.test(r)).find((r) => {
       const d = r.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/); return d && new Date(d[0]) > new Date();
     });
-    test.skip(!future, 'Test data: no approved future leave in revathy.');
+    test.skip(!future, `Test data: no approved future leave in ${orgName()}.`);
     const date = future.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w{3} \d{2} \d{4}\b/)[0];
     await open(page, 'Leave Report', LEAVE, { login: false });
     await view(page, /Detailed Leave Status|Leave Status/i);
@@ -540,7 +541,7 @@ test.describe('Regression › Reports', () => {
   });
 
   test('REG-RPT-026 Person Responsible name shown when assigned (D-73) @regression @reports @prod-safe', async () => {
-    test.skip(true, 'Test data: needs a QA leave approved by a Person Responsible (no Person Responsible login/data in revathy).');
+    test.skip(true, 'Test data: needs a QA leave approved by a Person Responsible (no Person Responsible login/data in your organisation).');
   });
 
   test('REG-RPT-027 ATS Report shows zeros on an empty tenant (D-10, NEW-BUG-25) @regression @reports @prod-safe', async ({ page }) => {
@@ -548,7 +549,7 @@ test.describe('Regression › Reports', () => {
     await signIn(page, 'admin');
     await page.goto('/app/ats/jobs', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
     const jobs = (await tableRows(page)).filter((r) => !/No data/i.test(r)).length;
-    test.skip(jobs > 0, 'Test data: revathy has ATS jobs, so it is not an empty tenant.');
+    test.skip(jobs > 0, `Test data: ${orgName()} has ATS jobs, so it is not an empty tenant.`);
     await open(page, 'ATS Report', '/app/reports/atsreport', { login: false });
     const figures = ((await mainText(page)).match(/\b[1-9]\d*\b/g) || []).filter((n) => Number(n) < 1900);
     actual(`Jobs in tenant ${jobs}; non-zero figures on the ATS Report: ${figures.slice(0, 8).join(', ') || 'none'}.`);

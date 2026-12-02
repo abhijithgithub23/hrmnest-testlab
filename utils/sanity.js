@@ -13,7 +13,7 @@
 //   stamp()                                       – letters-only unique suffix for QA names
 //
 // Data rules: Organization / ATS / Employee writes use the QA Auto organisation (qaAdmin).
-// Leave / Attendance / Shift / Timesheet use revathy (admin + employee Neeraja ann).
+// Leave / Attendance / Shift / Timesheet use your organisation (the Run-as Admin + the Run-as employee).
 // Never on Production unless the test title has @prod-safe (read-only).
 // ------------------------------------------------------------------
 const fs = require('fs');

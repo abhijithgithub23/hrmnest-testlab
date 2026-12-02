@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Workflows WF-01 / WF-02 and notifications (E2E-LV-131…145), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave C4.5.1 – C4.5.3).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,12 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +73,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +157,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +167,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +197,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -224,7 +225,7 @@ async function closeBell(page) { await page.keyboard.press('Escape').catch(() =>
 async function openAsOther(page, prefix, what, date) {
   await signInAs(page, prefix, what);
   const ls = new LeaveStatusPage(page); await ls.open();
-  const row = ls.row(listFormat(date), NAME);
+  const row = ls.row(listFormat(date), NAME());
   if (!(await row.count())) return null;
   await row.click();
   const dlg = dialog(page); await dlg.waitFor({ timeout: 30_000 }).catch(() => {});
@@ -262,10 +263,10 @@ test.describe('E2E › Leave › Workflows', () => {
   // ======================= C4.5.1 WF-01 Leave approval workflow =======================
 
   test('E2E-LV-131 Supervisor → HR chain @e2e @leave', async ({ page }) => {
-    needsYes('E2E-LV-131', `supervisor link on the QA employee ${NAME}`);
+    needsYes('E2E-LV-131', `supervisor link on the QA employee ${NAME()}`);
     expected('Before supervisor: intended "Pending from Supervisor" (not yet observed, OI-365); after supervisor: stays Pending (no part-approved status) until HR approves → Approved; PR not asked; approver notified at each step');
-    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor login linked as ${NAME}'s Supervisor`);
-    // 1. Neeraja applies
+    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor login linked as ${NAME()}'s Supervisor`);
+    // 1. The Run-as employee applies
     const r = await leaveWith(page, null, { reason: 'QA Auto chain' });
     // 3a. Admin: Pending / Pending from Supervisor before
     await signIn(page, 'admin');
@@ -294,7 +295,7 @@ test.describe('E2E › Leave › Workflows', () => {
   test('E2E-LV-132 No supervisor: PR → HR; PR rejection final @e2e @leave', async ({ page }) => {
     needsYes('E2E-LV-132', 'approval-level change on a QA Auto type (PR band) + a second QA employee as PR');
     expected('PR approves then HR approves → Approved; PR rejects with reason → Rejected, final, read-only, days returned; HR cannot approve it');
-    const type = testData('E2E_LV_PR_TYPE', `QA Auto type whose approval band uses PR, applicable to ${NAME} (no supervisor)`);
+    const type = testData('E2E_LV_PR_TYPE', `QA Auto type whose approval band uses PR, applicable to ${NAME()} (no supervisor)`);
     const colleague = testData('E2E_SECOND_EMPLOYEE_NAME', 'second QA employee (PR)');
     testData('E2E_SECOND_EMPLOYEE_USER', 'second QA employee login');
     const applyWithPr = async (reason) => {
@@ -334,9 +335,9 @@ test.describe('E2E › Leave › Workflows', () => {
   });
 
   test('E2E-LV-133 HR approves while Supervisor step pending @e2e @leave', async ({ page }) => {
-    needsYes('E2E-LV-133', `supervisor link on the QA employee ${NAME}`);
+    needsYes('E2E-LV-133', `supervisor link on the QA employee ${NAME()}`);
     expected('Approved with no warning; final; supervisor\'s step closed');
-    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor login linked as ${NAME}'s Supervisor`);
+    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor login linked as ${NAME()}'s Supervisor`);
     const r = await leaveWith(page, null, { reason: 'QA Auto HR first' });
     await signIn(page, 'admin');
     const msg = await act(page, await openReview(page, r.date), 'Approve');
@@ -353,7 +354,7 @@ test.describe('E2E › Leave › Workflows', () => {
     needsYes('E2E-LV-134', 'approval-level change on a QA Auto type (approver: Supervisor only)');
     expected('Request goes to HR / Admin and can be approved there');
     test.skip(envKey !== 'us3', 'US3 only: approval bands.');
-    const type = testData('E2E_LV_SUPERVISOR_ONLY_TYPE', `QA Auto type whose only approver is Supervisor, applicable to ${NAME} (no supervisor set)`);
+    const type = testData('E2E_LV_SUPERVISOR_ONLY_TYPE', `QA Auto type whose only approver is Supervisor, applicable to ${NAME()} (no supervisor set)`);
     const r = await leaveWith(page, null, { type, reason: 'QA Auto supervisor-only' });
     await signIn(page, 'admin');
     const row = await adminRow(page, r.date, null);
@@ -364,9 +365,9 @@ test.describe('E2E › Leave › Workflows', () => {
   });
 
   test('E2E-LV-135 Reporting Manager changes mid-approval @e2e @leave', async ({ page }) => {
-    needsYes('E2E-LV-135', `employee record change (${NAME}'s Reporting Manager A → B)`);
+    needsYes('E2E-LV-135', `employee record change (${NAME()}'s Reporting Manager A → B)`);
     expected('Step moves to B (notified); A can no longer act; an already-approved step stays approved (DEP-277)');
-    const date = new Date(`${testData('E2E_LV_RM_PENDING_DATE', `date (YYYY-MM-DD) of ${NAME}'s leave that was pending with supervisor A when her Reporting Manager was changed to B`)}T00:00:00`);
+    const date = new Date(`${testData('E2E_LV_RM_PENDING_DATE', `date (YYYY-MM-DD) of ${NAME()}'s leave that was pending with supervisor A when her Reporting Manager was changed to B`)}T00:00:00`);
     testData('E2E_SUPERVISOR_USER', 'supervisor A login'); testData('E2E_SUPERVISOR_B_USER', 'supervisor B login');
     // 2. A opens the request
     const a = await openAsOther(page, 'E2E_SUPERVISOR', 'supervisor A', date);
@@ -388,7 +389,7 @@ test.describe('E2E › Leave › Workflows', () => {
   test('E2E-LV-136 Reporting Manager approves without an approve permission @e2e @leave', async ({ page }) => {
     needsYes('E2E-LV-136', 'role / supervisor change (supervisor without approve-leave permission)');
     expected('Approval accepted through the reporting relationship');
-    testData('E2E_SUPERVISOR_NOPERM_USER', `QA Auto supervisor of ${NAME} whose role has no approve-leave permission`);
+    testData('E2E_SUPERVISOR_NOPERM_USER', `QA Auto supervisor of ${NAME()} whose role has no approve-leave permission`);
     const r = await leaveWith(page, null, { reason: 'QA Auto RM no permission' });
     const dlg = await openAsOther(page, 'E2E_SUPERVISOR_NOPERM', 'supervisor without approve permission', r.date);
     test.skip(!dlg, 'Test data: the Sub row did not reach this supervisor.');
@@ -401,8 +402,8 @@ test.describe('E2E › Leave › Workflows', () => {
     needsYes('E2E-LV-137', 'approval-level change on a QA Auto type (0–2 days → Supervisor, 3+ → HR)');
     expected('1 day goes to Supervisor, 4 days to HR; builder hints "0 days and above", "Leave empty for and above", "(used in 1 rule)", at least one approver (where bands exist; 3.10.3 shows on/off only — E4)');
     test.skip(envKey !== 'us3', 'US3 only: approval bands.');
-    const type = testData('E2E_LV_BAND_TYPE', `QA Auto type with bands 0–2 days → Supervisor, 3+ → HR, applicable to ${NAME}`);
-    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor of ${NAME}`);
+    const type = testData('E2E_LV_BAND_TYPE', `QA Auto type with bands 0–2 days → Supervisor, 3+ → HR, applicable to ${NAME()}`);
+    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor of ${NAME()}`);
     const one = await leaveWith(page, null, { type, reason: 'QA Auto band 1 day' });
     await signIn(page, 'employee');
     const d = await freeDay(page, { from: 40 });
@@ -410,8 +411,8 @@ test.describe('E2E › Leave › Workflows', () => {
     await applyLeave(page, { type, date: d, end: e, reason: 'QA Auto band 4 days' });
     await signInAs(page, 'E2E_SUPERVISOR', 'QA Auto supervisor');
     const ls = new LeaveStatusPage(page); await ls.open();
-    const supOne = await ls.row(listFormat(one.date), NAME).count();
-    const supFour = await ls.row(listFormat(d), NAME).count();
+    const supOne = await ls.row(listFormat(one.date), NAME()).count();
+    const supFour = await ls.row(listFormat(d), NAME()).count();
     actual(`Supervisor sees 1-day ${supOne}, 4-day ${supFour}. Builder hints are recorded by hand (Leave Policy builder).`);
     expect(supOne).toBe(1);
     expect(supFour).toBe(0);
@@ -421,7 +422,7 @@ test.describe('E2E › Leave › Workflows', () => {
     needsYes('E2E-LV-138', 'approval-level change on a QA Auto type (Auto Approval row)');
     expected('Status Approved at submit (OI-367); days counted');
     test.skip(envKey !== 'us3', 'US3 only: Auto Approval.');
-    const type = testData('E2E_LV_AUTO_APPROVE_TYPE', `QA Auto type with an Auto Approval row, applicable to ${NAME}`);
+    const type = testData('E2E_LV_AUTO_APPROVE_TYPE', `QA Auto type with an Auto Approval row, applicable to ${NAME()}`);
     await signIn(page, 'employee');
     const before = (await readBalances(page))[type];
     const r = await applyLeave(page, { type, reason: 'QA Auto auto approval' });
@@ -447,7 +448,7 @@ test.describe('E2E › Leave › Workflows', () => {
     });
     // 2. Attendance Status and Leave Status
     const att = new AttendanceStatusPage(page); await att.open();
-    const arow = (await att.filter(day, NAME)).join(' ');
+    const arow = (await att.filter(day, NAME())).join(' ');
     await signIn(page, 'employee');
     const after = await readBalances(page);
     actual(`Closing day ${listFormat(day)}: Unapproved row "${result || 'none'}"; attendance "${arow}"; balances ${JSON.stringify(before)} → ${JSON.stringify(after)}.`);
@@ -511,10 +512,10 @@ test.describe('E2E › Leave › Workflows', () => {
     const p = await leaveWith(page, null, { date: today, reason: 'QA Auto pending today' });
     await signIn(page, 'admin');
     const att = new AttendanceStatusPage(page);
-    await att.open(); const a6 = (await att.filter(today, NAME)).join(' ');
-    await att.open(); const a7 = (await att.filter(D7, NAME)).join(' ');
+    await att.open(); const a6 = (await att.filter(today, NAME())).join(' ');
+    await att.open(); const a7 = (await att.filter(D7, NAME())).join(' ');
     await adminList(page, ['Unapproved']);
-    const un = (await tableRows(page)).filter((r) => r.includes(NAME));
+    const un = (await tableRows(page)).filter((r) => r.includes(NAME()));
     const pendingListed = un.some((r) => r.includes(listFormat(today)));
     actual(`Pending today "${p.message}": attendance "${a6}"; engine ${listFormat(D7)}: "${a7}"; Unapproved filter rows ${un.length}, includes today's pending ${pendingListed}.`);
     expect(a6).toMatch(/Unapproved leave/i);
@@ -535,7 +536,7 @@ test.describe('E2E › Leave › Workflows', () => {
       check: async () => { const t = await adminRow(page, D9, ['Unapproved']); return t ? null : 'cleared'; },
     });
     const att = new AttendanceStatusPage(page); await att.open();
-    const a9 = (await att.filter(D9, NAME)).join(' ');
+    const a9 = (await att.filter(D9, NAME())).join(' ');
     actual(`D9 ${listFormat(D9)}: leave "${r.message}"; after the run Unapproved ${result === 'cleared' ? 'removed' : 'still there'}; attendance "${a9}". D8 (upload) not automated here — retest by hand (E2-C4-14).`);
     expect(result).toBe('cleared');
     expect(a9).toContain(TYPE);
@@ -546,8 +547,8 @@ test.describe('E2E › Leave › Workflows', () => {
   test('E2E-LV-144 Bell notifications per event @e2e @notifications', async ({ page }) => {
     needsYes('E2E-LV-144', 'supervisor link + second QA employee (PR) for the notification chain');
     expected('Approver at each step notified ("<employee> has applied for leave", Leave Application; HR after supervisor); employee notified on approve / reject; approvers notified on cancel ("<employee> has cancelled a leave"); PR notified (US13: no bell, E2-C4-13)');
-    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor of ${NAME}`);
-    // 1. Neeraja applies (twice: one to approve, one to reject)
+    testData('E2E_SUPERVISOR_USER', `QA Auto supervisor of ${NAME()}`);
+    // 1. The Run-as employee applies (twice: one to approve, one to reject)
     const a = await leaveWith(page, null, { reason: 'QA Auto bell approve' });
     const b = await leaveWith(page, null, { reason: 'QA Auto bell reject' });
     // 2. Supervisor: bell, approve

@@ -4,7 +4,7 @@
 // (approved 29-Nov-2026). Reference: UserManual/Manual/C07_Timesheets.md (TMS-P-01, TMS-P-01-M1).
 // Added, not yet run.
 //
-// Data: revathy organisation — Admin = 'admin', QA employee Neeraja ann = 'employee'.
+// Data: your organisation — Admin = 'admin', QA employee = the Run-as employee ('employee').
 // Shared fixtures (created by the first test that needs them, re-used afterwards):
 //   QA Auto TS Project A (start = Monday four weeks ago, end = four weeks from today, Enable on)
 //   QA Auto TS Project B (throwaway project for edits / deletes)
@@ -15,14 +15,14 @@ const {
   needsYes, startToasts, toastTexts, fill, clickAndRead, dialog, redFields, stamp, testFile, TINY_PNG,
 } = require('../../utils/sanity');
 const { pickDate, addDays } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const {
   TimesheetProjectsPage, ProjectFormModal, ProjectDetailPage, TimesheetListPage, WeeklyTimesheetPage,
 } = require('../../pages/TimesheetPages');
 
 const S = 'e2e-ts';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
 const PROJECT_A = 'QA Auto TS Project A';
@@ -73,7 +73,7 @@ test.describe('E2E › Timesheets › Projects', () => {
   test.slow();
 
   test('E2E-TS-001 Projects list: layout, help text, columns, row icons @e2e @timesheets @prod-safe', async ({ page }) => {
-    expected('Title ⓘ "Manage projects for timesheet tracking and task assignment"; Search and + Project; columns Project ID (P0001, sortable), Project Name (link), Employee Count, Start Date, End Date (DD/MM/YYYY), Status ("Enabled"); every row has Edit and Delete icons.');
+    expected('Title ⓘ "Manage projects for timesheet tracking and task assignment"; Search and + Project; columns Project ID (sequential, e.g. P0001; sortable), Project Name (link), Employee Count, Start Date, End Date (DD/MM/YYYY), Status ("Enabled"); every row has Edit and Delete icons.');
     // 1. Open Timesheets › Projects
     await open(page, 'admin', 'Projects', PROJECTS);
     const projects = new TimesheetProjectsPage(page);
@@ -273,7 +273,7 @@ test.describe('E2E › Timesheets › Projects', () => {
     await open(page, 'admin', 'Projects', PROJECTS);
     const projects = new TimesheetProjectsPage(page);
     const existing = await projects.projectRow(PROJECT_A);
-    test.skip(await existing.count() > 0, `"${PROJECT_A}" already exists in revathy (created on an earlier run); the happy path is not repeated with the same fixture name.`);
+    test.skip(await existing.count() > 0, `"${PROJECT_A}" already exists in ${orgName()} (created on an earlier run); the happy path is not repeated with the same fixture name.`);
     const before = await maxProjectId(page);
     const start = addDays(monday(new Date()), -28);
     const end = addDays(new Date(), 28);
@@ -411,22 +411,22 @@ test.describe('E2E › Timesheets › Projects', () => {
     const msg = await addProject(page, { name, start: monday(new Date()), end: addDays(new Date(), 28), enable: false });
     const projects = new TimesheetProjectsPage(page);
     const row = ((await (await projects.projectRow(name)).innerText().catch(() => '')) || '').replace(/\s+/g, ' ');
-    // 2. Neeraja as Employee + task "QA Auto Task D"
+    // 2. The Run-as employee as Employee + task "QA Auto Task D"
     await projects.openProject(name);
     const detail = new ProjectDetailPage(page);
     await detail.tabLink('Members').click();
     await detail.contextButton('Members?').click();
-    await detail.chooseMember(detail.dialog, NAME, 'Employee');
+    await detail.chooseMember(detail.dialog, NAME(), 'Employee');
     const mMember = await clickAndRead(detail.dialog, /^(Add|Save|Submit)$/i);
     await detail.tabLink('Tasks').click();
     await detail.contextButton('Tasks?').click();
     await detail.fillTask(detail.dialog, 'QA Auto Task D', 'QA Auto disabled project task');
     const mTask = await detail.saveTask(detail.dialog);
-    // 3. As Neeraja: + Timesheet for the current week
+    // 3. As the Run-as employee: + Timesheet for the current week
     await open(page, 'employee', 'Timesheets', TIMESHEETS);
     await new TimesheetListPage(page).startNew();
     const offered = await new WeeklyTimesheetPage(page).main.getByText(name).count();
-    actual(`Created "${msg || 'none'}"; list row ${row} (status label recorded); member "${mMember || 'none'}"; task "${mTask || 'none'}"; disabled project row offered in Neeraja's weekly grid: ${offered > 0} (OI-544).`);
+    actual(`Created "${msg || 'none'}"; list row ${row} (status label recorded); member "${mMember || 'none'}"; task "${mTask || 'none'}"; disabled project row offered in the Run-as employee's weekly grid: ${offered > 0} (OI-544).`);
     expect(msg).toMatch(/Success/i);
     expect(row).not.toMatch(/\bEnabled\b/);
     // Grid behaviour of a disabled project is recorded only (OI-544), not asserted.

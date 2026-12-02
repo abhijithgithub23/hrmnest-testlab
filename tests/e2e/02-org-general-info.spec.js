@@ -5,13 +5,13 @@
 //
 // Every write here is organisation-wide → each such case starts with needsYes and puts the
 // old values back in `finally`. QA Auto organisation ('qaAdmin'); cases 021–023 change the
-// revathy organisation's switches (as the approved case says) and move a branch time zone.
+// switches of your organisation (as the approved case says) and move a branch time zone.
 // ------------------------------------------------------------------
 const {
   test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, needsYes,
   startToasts, toastTexts, field, fill, clickAndRead, stamp, testFile, TINY_PNG,
 } = require('../../utils/sanity');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { CheckInPage } = require('../../pages/AttendancePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
@@ -573,12 +573,12 @@ test.describe('E2E › Organization › General Info', () => {
   });
 
   test('E2E-ORG-021 Night shifts on: overnight shift counted on its start date @e2e @org-general', async ({ page }) => {
-    needsYes('E2E-ORG-021', 'branch time-zone move (midnight); organisation-wide setting in revathy');
+    needsYes('E2E-ORG-021', `branch time-zone move (midnight); organisation-wide setting in ${orgName()}`);
     test.skip(envKey !== 'us3', 'US3 only: shift and check-in settings (OI-180).');
     const branch = employeeFact('BRANCH'); const nightReady = process.env.E2E_NIGHT_SHIFT_NAME;
-    test.skip(!branch || !nightReady, 'Test data: needs Neeraja ann allocated a QA overnight shift 22:00–06:00 (E2E_NIGHT_SHIFT_NAME) and her branch (<ENV>_EMPLOYEE_BRANCH).');
+    test.skip(!branch || !nightReady, 'Test data: needs the Run-as employee allocated a QA overnight shift 22:00–06:00 (E2E_NIGHT_SHIFT_NAME) and their branch ("Run-as employee branch" / <ENV>_EMPLOYEE_BRANCH).');
     expected('Worked hours counted on the shift start date; the next date shows no separate partial day (intended; effect Unverified OI-180).');
-    const name = employeeFact('NAME') || 'Neeraja';
+    const name = needEmployee('NAME', 'read on the Attendance Status page');
     let main = await openGI(page, 'admin');
     const wasNight = await isOn(switchOf(main, SWITCHES.night));
     try {
@@ -598,15 +598,15 @@ test.describe('E2E › Organization › General Info', () => {
       actual(`Moved ${moved.original} → ${moved.chosen}. Employee history: ${String(result).slice(0, 300)}. Status page (${name}): ${text.slice(0, 400)}.`);
       expect(text).toContain(name);
     } finally {
-      await openGI(page, 'admin').then(() => restore(page, {}, { [SWITCHES.night.source]: wasNight })).catch(() => logCleanup(`revathy: put "Enable night shifts" back to ${wasNight}.`));
+      await openGI(page, 'admin').then(() => restore(page, {}, { [SWITCHES.night.source]: wasNight })).catch(() => logCleanup(`${orgName()}: put "Enable night shifts" back to ${wasNight}.`));
     }
   });
 
   test('E2E-ORG-022 Early check-in window blocks too-early web Check-In @e2e @org-general @negative', async ({ page }) => {
-    needsYes('E2E-ORG-022', 'organisation-wide setting in revathy; branch time-zone move to bring 10:00 near');
+    needsYes('E2E-ORG-022', `organisation-wide setting in ${orgName()}; branch time-zone move to bring 10:00 near`);
     test.skip(envKey !== 'us3', 'US3 only: shift and check-in settings (OI-180).');
     const shift = process.env.E2E_EARLY_SHIFT_NAME; const branch = employeeFact('BRANCH');
-    test.skip(!shift || !branch, 'Test data: needs Neeraja ann (Remote job type) with a QA shift starting 10:00 (E2E_EARLY_SHIFT_NAME) and her branch (<ENV>_EMPLOYEE_BRANCH).');
+    test.skip(!shift || !branch, 'Test data: needs the Run-as employee (Remote job type) with a QA shift starting 10:00 (E2E_EARLY_SHIFT_NAME) and their branch ("Run-as employee branch" / <ENV>_EMPLOYEE_BRANCH).');
     expected('Check In more than 30 min before the 10:00 shift (≈09:00) refused; within 30 min (≈09:40) accepted, with Early check-in 30 min (intended; effect Unverified OI-180).');
     const { restoreBranchZone } = require('../../utils/timeTravel');
     let main = await openGI(page, 'admin');
@@ -629,20 +629,20 @@ test.describe('E2E › Organization › General Info', () => {
       actual(`Setting: "${set}". At ${moved.chosen} (local ${Math.floor(moved.local / 60)}:${String(moved.local % 60).padStart(2, '0')}): ${JSON.stringify(early)}. At ${moved2.chosen} (local ${Math.floor(moved2.local / 60)}:${String(moved2.local % 60).padStart(2, '0')}): ${JSON.stringify(ok)}.`);
       expect(early.state, 'too-early Check In refused').not.toBe('active');
       expect(ok.state, 'Check In inside the window accepted').toBe('active');
-      logCleanup(`E2E-ORG-022: Neeraja ann checked in on ${shift}; check out / clean the record if needed.`);
+      logCleanup(`E2E-ORG-022: ${employeeFact('NAME') || 'the Run-as employee'} checked in on ${shift}; check out / clean the record if needed.`);
     } finally {
       await signIn(page, 'admin').catch(() => {});
       if (moved) await restoreBranchZone(page, branch, moved).catch(() => logCleanup(`Restore "${branch}" to "${moved.original}".`));
       await giPage(page).navigate().catch(() => {});
-      await restore(page, snap, { [SWITCHES.early.source]: wasEarly }).catch(() => logCleanup('revathy: restore the early check-in switch and minutes.'));
+      await restore(page, snap, { [SWITCHES.early.source]: wasEarly }).catch(() => logCleanup(`${orgName()}: restore the early check-in switch and minutes.`));
     }
   });
 
   test('E2E-ORG-023 Automatic check-out after the grace period, marked for HR @e2e @org-general', async ({ page }) => {
-    needsYes('E2E-ORG-023', 'branch time-zone move; organisation-wide setting in revathy');
+    needsYes('E2E-ORG-023', `branch time-zone move; organisation-wide setting in ${orgName()}`);
     test.skip(envKey !== 'us3', 'US3 only: shift and check-in settings (OI-180).');
     const shift = process.env.E2E_EVENING_SHIFT_NAME; const branch = employeeFact('BRANCH');
-    test.skip(!shift || !branch, 'Test data: needs Neeraja ann checked in on a QA shift ending 18:00 (E2E_EVENING_SHIFT_NAME) and her branch (<ENV>_EMPLOYEE_BRANCH).');
+    test.skip(!shift || !branch, 'Test data: needs the Run-as employee checked in on a QA shift ending 18:00 (E2E_EVENING_SHIFT_NAME) and their branch ("Run-as employee branch" / <ENV>_EMPLOYEE_BRANCH).');
     expected('At 19:00 branch time (grace 60 min) the open check-in is closed automatically at shift end and marked for HR; before 19:00 it stays open (intended; effect Unverified OI-180).');
     const { restoreBranchZone, waitUntil } = require('../../utils/timeTravel');
     let main = await openGI(page, 'admin');
@@ -677,7 +677,7 @@ test.describe('E2E › Organization › General Info', () => {
       await signIn(page, 'admin').catch(() => {});
       if (moved) await restoreBranchZone(page, branch, moved).catch(() => logCleanup(`Restore "${branch}" to "${moved.original}".`));
       await giPage(page).navigate().catch(() => {});
-      await restore(page, snap, { [SWITCHES.auto.source]: wasAuto }).catch(() => logCleanup('revathy: restore the automatic check-out switch and grace minutes.'));
+      await restore(page, snap, { [SWITCHES.auto.source]: wasAuto }).catch(() => logCleanup(`${orgName()}: restore the automatic check-out switch and grace minutes.`));
     }
   });
 });

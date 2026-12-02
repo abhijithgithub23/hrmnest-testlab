@@ -2,7 +2,7 @@
 // E2E — Shifts › module access and shift-definition rules (C6.1 / C6.2, ORG-P-08 effects):
 // E2E-SHF-001 … 010. Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md,
 // "# Part: Attendance and Shifts" › Shifts (approved 29-Nov-2026). Manual: C06_Shifts. Added, not run.
-// Data: revathy Admin ('admin') + Neeraja ann ('employee'); QA-named shifts only.
+// Data: your organisation's Admin ('admin') + the Run-as employee ('employee'); QA-named shifts only.
 //   E2E_QA_SHIFT (default "QA Auto Shift Day", 09:00–18:00, non-expiring, QA branch) and
 //   E2E_QA_NIGHT_SHIFT (default "QA Auto Shift Night", 22:00–06:00) must exist; without them → test-data skip.
 //   Every shift-creating step checks that no other shift row changed (US13 overwrite caution).
@@ -17,9 +17,9 @@ const { ShiftListPage, AllocationPage, AutoAllocationPanel, ShiftCalendarPage } 
 const { addDays, isWeekday, listFormat, pickDate, dayLabel } = require('../../utils/datePicker');
 const { logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const QA_NIGHT = process.env.E2E_QA_NIGHT_SHIFT || 'QA Auto Shift Night';
 

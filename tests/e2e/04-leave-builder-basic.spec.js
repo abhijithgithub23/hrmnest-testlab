@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Leave Builder switch and Basic Leave Builder (E2E-LP-038…054)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -540,9 +540,9 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
   });
 
   test('E2E-LP-042 Add a valid Basic type (Bulk) and see it reach employees @e2e @org-leave-policy', async ({ page }) => {
-    needsYes('E2E-LP-042', 'new leave type in revathy org (shared branch)');
-    expected('Toast "Success" / "Leave Policy added successfully" (top right, ✕); drawer closes; row at the top with Total No Of Leaves 10; count +1. Neeraja: Leave Balance 10 / 0 / 10 at once; Apply Leave offers the type. Other-branch employee does not receive it.');
-    test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH (Neeraja\'s branch) missing in .env.');
+    needsYes('E2E-LP-042', 'new leave type in your organisation (shared branch)');
+    expected('Toast "Success" / "Leave Policy added successfully" (top right, ✕); drawer closes; row at the top with Total No Of Leaves 10; count +1. Run-as employee: Leave Balance 10 / 0 / 10 at once; Apply Leave offers the type. Other-branch employee does not receive it.');
+    test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH (the Run-as employee\'s branch) missing in .env.');
     await openLP(page);
     const before = await footer(page);
     // 1–3. + Leave Builder (Bulk), fill, Add
@@ -552,7 +552,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const open = await dialog(page).isVisible().catch(() => false);
     const top = (await tableRows(page))[0] || '';
     const after = await footer(page);
-    // 5. As Neeraja: Leave Balance, Apply Leave
+    // 5. As the Run-as employee: Leave Balance, Apply Leave
     await signIn(page, 'employee');
     const bal = await balanceOf(page, o.name);
     const offered = await offeredTypes(page);
@@ -566,7 +566,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
       await page.waitForTimeout(3000);
       otherRow = String((await tableRows(page)).filter((r) => r.includes(other) && r.includes(o.name)).length);
     }
-    actual(`Toast "${o.msg}"; drawer open ${open}; top row "${top}"; footer ${before.text} → ${after.text}; Neeraja balance "${bal}", offered ${offered.includes(o.name)}; other-branch rows with the type: ${otherRow}.`);
+    actual(`Toast "${o.msg}"; drawer open ${open}; top row "${top}"; footer ${before.text} → ${after.text}; Run-as employee balance "${bal}", offered ${offered.includes(o.name)}; other-branch rows with the type: ${otherRow}.`);
     expect(o.msg).toMatch(/Leave Policy added successfully/i);
     expect(open).toBeFalsy();
     expect(top).toContain(o.name);
@@ -617,7 +617,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     expected('Intended: 10 once (no proration, no re-credit on joining anniversaries, no accrual / reset / carry forward / rounding); after the expiry date the type expires. Currently the ledger shows the full grant on DOJ and again each anniversary with no expiry row (OI-218, OI-219): record.');
     us3Only('Leave Ledger and Time Machine exist on US3 only.');
     test.setTimeout(60 * 60_000);
-    const type = testData('E2E_LP_BASIC_TYPE', 'basicType', 'QA Auto LP-042 held by Neeraja');
+    const type = testData('E2E_LP_BASIC_TYPE', 'basicType', 'QA Auto LP-042 held by the Run-as employee');
     // 1. Ledger 2 years ahead
     await openLP(page);
     const lg = await ledger(page, { type, end: D(YEAR + 2, 12, 31) });
@@ -740,7 +740,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
 
   test('E2E-LP-049 Visible to Employee = No hides the type from employees @e2e @org-leave-policy', async ({ page }) => {
     needsYes('E2E-LP-049', 'new leave type');
-    expected('Neeraja does not see or apply the type; the administrator can still see it and apply it for her. Not yet observed (OI-228).');
+    expected('Run-as employee does not see or apply the type; the administrator can still see it and apply it for the employee. Not yet observed (OI-228).');
     test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
     await openLP(page);
     // 1. Add the type (Visible No)
@@ -748,19 +748,19 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     expect(o.msg).toMatch(/Success/i);
     saveState(S, { hiddenBasicType: o.name });
     await page.waitForTimeout(60_000);
-    // 2. As Neeraja: Apply Leave and Leave Balance
+    // 2. As the Run-as employee: Apply Leave and Leave Balance
     await signIn(page, 'employee');
     const offered = await offeredTypes(page);
     const bal = await balanceOf(page, o.name);
-    // 3. As Admin: apply on her behalf (type offered for her)
+    // 3. As Admin: apply on the employee's behalf (type offered for them)
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page);
     await apply.open();
-    await pickSearch(page.locator('main'), /Employee/i, FIRST(), NEERAJA()).catch(() => {});
+    await pickSearch(page.locator('main'), /Employee/i, FIRST(), EMP_NAME()).catch(() => {});
     await apply.leaveType.click();
     await page.waitForTimeout(1500);
     const adminOffered = (await optionList(page).allInnerTexts()).map(squash);
-    actual(`Neeraja: offered ${offered.includes(o.name)}, balance "${bal || 'absent'}"; Admin for Neeraja: offered ${adminOffered.includes(o.name)} (OI-228).`);
+    actual(`Run-as employee: offered ${offered.includes(o.name)}, balance "${bal || 'absent'}"; Admin for employee: offered ${adminOffered.includes(o.name)} (OI-228).`);
     expect(offered).not.toContain(o.name);
     expect(bal).toBe('');
     expect(adminOffered).toContain(o.name);
@@ -788,14 +788,14 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
   });
 
   test('E2E-LP-051 Remote Attendance on a Basic type @e2e @org-leave-policy', async ({ page }) => {
-    needsYes('E2E-LP-051', 'new leave type (+ Neeraja on approved leave of it today)');
+    needsYes('E2E-LP-051', 'new leave type (+ the Run-as employee on approved leave of it today)');
     expected('Employees on this type may check in from mobile and web (Confirmed intended; not observed); off = normal attendance rules. Record actual.');
     test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
     await openLP(page);
     const o = await createBasic(page, { name: qaName('LP-051'), code: qaCode('LP-051'), remote: true });
     expect(o.msg).toMatch(/Success/i);
     await page.waitForTimeout(60_000);
-    // Neeraja on approved leave of it today
+    // The Run-as employee on approved leave of it today
     await signIn(page, 'employee');
     const applied = await applyLeave(page, o.name, today());
     await signIn(page, 'admin');
@@ -804,7 +804,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const row = page.locator('tbody tr').filter({ hasText: o.name }).first();
     await row.getByRole('button', { name: /Approve/i }).first().click().catch(() => {});
     await page.getByRole('button', { name: /^(Approve|Confirm|Yes)$/i }).last().click().catch(() => {});
-    // 1. As Neeraja: web check-in on that day
+    // 1. As the Run-as employee: web check-in on that day
     await signIn(page, 'employee');
     await openMenu(page, 'Attendance', 'Attendance', '/app/attendance').catch(() => {});
     const checkIn = page.getByRole('button', { name: /Check ?In/i }).first();
@@ -817,7 +817,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     needsYes('E2E-LP-052', '3 new leave types');
     expected('A received (any chosen value within a criterion matches); B and C not received (every filled criterion must match).');
     const job = employeeFact('JOB_TYPE'); const gender = employeeFact('GENDER');
-    test.skip(!BRANCH() || !job || !gender, 'Test data: <ENV>_EMPLOYEE_BRANCH, _JOB_TYPE and _GENDER (Neeraja) needed in .env.');
+    test.skip(!BRANCH() || !job || !gender, 'Test data: <ENV>_EMPLOYEE_BRANCH, _JOB_TYPE and _GENDER (the Run-as employee) needed in .env.');
     await openLP(page);
     const f0 = await openBuilder(page);
     const jobs = await optionsOf(f0, /^Job Type/i);
@@ -830,10 +830,10 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     const B = await createBasic(page, { name: qaName('LP-052B'), code: qaCode('LP-052B'), criteria: { 'Job Type': [otherJob] } });
     const C = await createBasic(page, { name: qaName('LP-052C'), code: qaCode('LP-052C'), gender: otherGender });
     await page.waitForTimeout(60_000);
-    // 4. Neeraja's Leave Balance
+    // 4. The Run-as employee's Leave Balance
     await signIn(page, 'employee');
     const got = { A: await balanceOf(page, A.name), B: await balanceOf(page, B.name), C: await balanceOf(page, C.name) };
-    actual(`Created: ${A.msg} / ${B.msg} / ${C.msg}; Neeraja receives A "${got.A || '—'}", B "${got.B || '—'}", C "${got.C || '—'}".`);
+    actual(`Created: ${A.msg} / ${B.msg} / ${C.msg}; Run-as employee receives A "${got.A || '—'}", B "${got.B || '—'}", C "${got.C || '—'}".`);
     expect(got.A).not.toBe('');
     expect(got.B).toBe('');
     expect(got.C).toBe('');
@@ -868,7 +868,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
 
   test('E2E-LP-054 Add a valid type in Individual mode @e2e @org-leave-policy', async ({ page }) => {
     needsYes('E2E-LP-054', 'new leave type');
-    expected('"Leave Policy added successfully"; listed with its count; View shows Individual; Neeraja receives it per criteria.');
+    expected('"Leave Policy added successfully"; listed with its count; View shows Individual; Run-as employee receives it per criteria.');
     test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
     await openLP(page);
     // 1–2. Individual, fill as LP-042, Add
@@ -881,7 +881,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Builder switch an
     await page.waitForTimeout(60_000);
     await signIn(page, 'employee');
     const bal = await balanceOf(page, o.name);
-    actual(`"${o.msg}"; row "${row}"; View switch checked ${sw} (checked = Individual); Neeraja "${bal}".`);
+    actual(`"${o.msg}"; row "${row}"; View switch checked ${sw} (checked = Individual); Run-as employee "${bal}".`);
     expect(o.msg).toMatch(/Leave Policy added successfully/i);
     expect(row).toMatch(/\b10\b/);
     expect(sw).toBe('true');

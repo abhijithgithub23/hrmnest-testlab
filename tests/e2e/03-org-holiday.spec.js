@@ -5,9 +5,9 @@
 //
 // Holiday writes only in the QA Auto organisation ('qaAdmin'), "QA Auto …" names on the QA branch
 // (E2E_QA_BRANCH, default "QA Branch Kochi"), dates far ahead unless the case needs this month.
-// Leave / attendance / shift effects in revathy (Neeraja ann) read QA holidays given in .env.
-// .env keys: E2E_QA_BRANCH, E2E_QA_BRANCH_2 (second QA Auto branch), E2E_REVATHY_HOLIDAY_DATE
-// (YYYY-MM-DD of a company holiday on Neeraja's branch), E2E_OPTIONAL_HOLIDAY_DATE,
+// Leave / attendance / shift effects in your organisation (the Run-as employee) read QA holidays given in .env.
+// .env keys: E2E_QA_BRANCH, E2E_QA_BRANCH_2 (second QA Auto branch), E2E_COMPANY_HOLIDAY_DATE
+// (YYYY-MM-DD of a company holiday on the Run-as employee's branch), E2E_QA_SHIFT_OWN_ORG, E2E_OPTIONAL_HOLIDAY_DATE,
 // E2E_HALF_DAY_ON_HOLIDAY_DATE, E2E_OTHER_BRANCH_USER / _PASSWORD, E2E_DEDUCTIBLE_LEAVE_TYPE,
 // E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD.
 // ------------------------------------------------------------------
@@ -20,7 +20,7 @@ const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { ShiftListPage, AllocationPage, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { pickDate, addDays } = require('../../utils/datePicker');
-const { hasAccount, employeeFact, envKey } = require('../../config/environments');
+const { hasAccount, employeeFact, needEmployee, envKey } = require('../../config/environments');
 const { withTravel, logCleanup } = require('../../utils/timeTravel');
 const { HolidayPolicyPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
@@ -28,7 +28,10 @@ const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/or
 const ROUTE = '/app/organization/holidaypolicy';
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const QA_BRANCH_2 = process.env.E2E_QA_BRANCH_2 || '';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as test data when not set. */
+const NAME = () => needEmployee('NAME', 'holiday effects are read on the Run-as employee');
+/** The Run-as employee's name for notes only (no skip). */
+const WHO = () => employeeFact('NAME') || 'the Run-as employee';
 const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
 const isoDate = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 /** "Fri Nov 13 2026" as the list shows dates. */
@@ -232,19 +235,19 @@ test.describe('E2E › Organization › Holiday Policy', () => {
 
   test('E2E-ORGP-080 Attendance shows "Holiday", overrides half-day leave label @e2e @org-weekend-holiday', async ({ page }) => {
     const day = process.env.E2E_HALF_DAY_ON_HOLIDAY_DATE;
-    test.skip(!day, 'Test data: E2E_HALF_DAY_ON_HOLIDAY_DATE (YYYY-MM-DD: company holiday on Neeraja\'s branch where she has an approved half-day leave created before the holiday) not set in .env.');
+    test.skip(!day, 'Test data: E2E_HALF_DAY_ON_HOLIDAY_DATE (YYYY-MM-DD: company holiday on the Run-as employee\'s branch where they have an approved half-day leave created before the holiday) not set in .env.');
     expected('Attendance Status for D shows "Holiday", not the half-day leave label.');
     await signIn(page, 'admin');
     const st = new AttendanceStatusPage(page); await st.open();
-    const row = (await st.filter(isoDate(day), NAME))[0] || '';
-    actual(`${NAME} on ${isoDate(day).toDateString()}: "${row}".`);
+    const row = (await st.filter(isoDate(day), NAME()))[0] || '';
+    actual(`${NAME()} on ${isoDate(day).toDateString()}: "${row}".`);
     expect(row).toMatch(/Holiday/i);
     expect(row).not.toMatch(/Half/i);
   });
 
   test('E2E-ORGP-081 Leave Calendar marks company holidays @e2e @org-weekend-holiday @prod-safe', async ({ page }) => {
-    const day = process.env.E2E_REVATHY_HOLIDAY_DATE;
-    test.skip(!day, 'Test data: E2E_REVATHY_HOLIDAY_DATE (YYYY-MM-DD of a company holiday on Neeraja\'s branch) not set in .env.');
+    const day = (process.env.E2E_COMPANY_HOLIDAY_DATE || process.env.E2E_REVATHY_HOLIDAY_DATE);   // old key name still read (renamed 2-Dec-2026)
+    test.skip(!day, 'Test data: E2E_COMPANY_HOLIDAY_DATE (YYYY-MM-DD of a company holiday on the Run-as employee\'s branch) not set in .env.');
     expected('Intended: the company holiday is marked on the Leave Calendar; currently not marked (differs from intended).');
     const D = isoDate(day);
     await signIn(page, 'admin');
@@ -259,16 +262,16 @@ test.describe('E2E › Organization › Holiday Policy', () => {
   });
 
   test('E2E-ORGP-082 Shift allocation on a holiday @e2e @org-weekend-holiday', async ({ page }) => {
-    const day = process.env.E2E_REVATHY_HOLIDAY_DATE; const shift = process.env.E2E_QA_SHIFT_REVATHY;
-    test.skip(!day || !shift, 'Test data: E2E_REVATHY_HOLIDAY_DATE (future company holiday on Neeraja\'s branch, ≤ 6 weeks ahead) / E2E_QA_SHIFT_REVATHY (QA shift name in revathy) not set in .env.');
-    expected('Allocating Neeraja to the QA shift on the holiday is allowed; no holiday marker on the Shift Calendar.');
+    const day = (process.env.E2E_COMPANY_HOLIDAY_DATE || process.env.E2E_REVATHY_HOLIDAY_DATE); const shift = process.env.E2E_QA_SHIFT_OWN_ORG || process.env.E2E_QA_SHIFT_REVATHY;
+    test.skip(!day || !shift, 'Test data: E2E_COMPANY_HOLIDAY_DATE (future company holiday on the Run-as employee\'s branch, ≤ 6 weeks ahead) / E2E_QA_SHIFT_OWN_ORG (QA shift name in your organisation) not set in .env.');
+    expected('Allocating the Run-as employee to the QA shift on the holiday is allowed; no holiday marker on the Shift Calendar.');
     const D = isoDate(day);
     await signIn(page, 'admin');
     const alloc = new AllocationPage(page); await alloc.openManual(); await alloc.filter(shift, D);
-    const r = await alloc.allocate(NAME);
-    if (/Success/i.test(r.toasts)) test.info().annotations.push({ type: 'Created data', description: `Allocation ${shift} → ${NAME} on ${D.toDateString()} (holiday)` });
+    const r = await alloc.allocate(NAME());
+    if (/Success/i.test(r.toasts)) test.info().annotations.push({ type: 'Created data', description: `Allocation ${shift} → ${NAME()} on ${D.toDateString()} (holiday)` });
     const cal = new ShiftCalendarPage(page); await cal.open();
-    const cell = ((await cal.adminWeekOf(NAME, D)) || [])[D.getDay()] || '';
+    const cell = ((await cal.adminWeekOf(NAME(), D)) || [])[D.getDay()] || '';
     actual(`Allocation on ${D.toDateString()}: "${r.toasts}" (status ${r.status}). Calendar cell "${cell}".`);
     expect(r.toasts).toMatch(/Success/i);
     expect(cell).toContain(shift);
@@ -276,8 +279,8 @@ test.describe('E2E › Organization › Holiday Policy', () => {
   });
 
   test('E2E-ORGP-083 Leave on a holiday date refused @e2e @org-weekend-holiday @negative', async ({ page }) => {
-    const day = process.env.E2E_REVATHY_HOLIDAY_DATE;
-    test.skip(!day, 'Test data: E2E_REVATHY_HOLIDAY_DATE (future company holiday on Neeraja\'s branch) not set in .env.');
+    const day = (process.env.E2E_COMPANY_HOLIDAY_DATE || process.env.E2E_REVATHY_HOLIDAY_DATE);   // old key name still read (renamed 2-Dec-2026)
+    test.skip(!day, 'Test data: E2E_COMPANY_HOLIDAY_DATE (future company holiday on the Run-as employee\'s branch) not set in .env.');
     expected('Leave for the holiday only is refused "Cannot apply leave on holidays" (3.10.1: "Cannot apply on holidays/weekends").');
     const D = isoDate(day);
     await signIn(page, 'employee');
@@ -289,7 +292,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const mark = await startToasts(page);
     if (picked) await apply.submit().catch(() => {});
     const msg = await toastTexts(page, mark, 20_000);
-    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Unexpected leave on holiday ${D.toDateString()} for ${NAME} — cancel it` });
+    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Unexpected leave on holiday ${D.toDateString()} for ${WHO()} — cancel it` });
     actual(`${LEAVE} on ${D.toDateString()}: date pickable ${picked}; message "${msg}".`);
     expect(msg).not.toMatch(/Success/i);
     if (picked) expect(msg).toMatch(/Cannot apply (leave )?on holidays/i);
@@ -298,7 +301,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
   test('E2E-ORGP-084 Optional holiday taken via "Optional Holiday" leave type @e2e @org-weekend-holiday', async ({ page }) => {
     test.skip(envKey !== 'us3', 'US3 only: the "Optional Holiday" leave type exists on US3.');
     const day = process.env.E2E_OPTIONAL_HOLIDAY_DATE;
-    test.skip(!day, 'Test data: E2E_OPTIONAL_HOLIDAY_DATE (YYYY-MM-DD of a future optional holiday on Neeraja\'s branch) not set in .env.');
+    test.skip(!day, 'Test data: E2E_OPTIONAL_HOLIDAY_DATE (YYYY-MM-DD of a future optional holiday on the Run-as employee\'s branch) not set in .env.');
     expected('No opt-in screen exists; the optional holiday is taken by applying the "Optional Holiday" leave type on D.');
     const D = isoDate(day);
     await signIn(page, 'employee');
@@ -310,7 +313,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     const mark = await startToasts(page);
     await apply.submit();
     const msg = await toastTexts(page, mark, 20_000);
-    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Optional Holiday leave on ${D.toDateString()} for ${NAME}` });
+    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Optional Holiday leave on ${D.toDateString()} for ${WHO()}` });
     actual(`Opt-in menu entry: ${/opt.?in/i.test(nav)}. Optional Holiday leave on ${D.toDateString()}: "${msg}".`);
     expect(nav).not.toMatch(/opt.?in/i);
     expect(msg).toMatch(/Success/i);
@@ -320,7 +323,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
     test.skip(envKey !== 'us3', 'US3 only: Deductible Holidays (Advanced leave policy).');
     needsYes('E2E-ORGP-085', 'adds / removes QA company holidays affecting a QA Advanced leave type with Deductible Holidays (Time Machine not used)');
     const lt = process.env.E2E_DEDUCTIBLE_LEAVE_TYPE;
-    test.skip(!lt, 'Test data: E2E_DEDUCTIBLE_LEAVE_TYPE (QA Advanced leave type with Deductible Holidays, on Neeraja\'s branch) not set in .env.');
+    test.skip(!lt, 'Test data: E2E_DEDUCTIBLE_LEAVE_TYPE (QA Advanced leave type with Deductible Holidays, on the Run-as employee\'s branch) not set in .env.');
     expected('Only holidays inside the period are deducted; a holiday on an approved leave does not refund it; mid-year add / remove writes a new ledger line; a joiner is deducted only holidays in the effective part; optional holidays not counted (company-only unverified). This automation covers add / remove inside the period and the optional holiday; the joiner and approved-leave parts are recorded.');
     const BR = employeeFact('BRANCH');
     const readBalance = async () => {
@@ -394,7 +397,7 @@ test.describe('E2E › Organization › Holiday Policy', () => {
   });
 
   test('E2E-ORGP-087 Add company holiday end to end @e2e @org-weekend-holiday', async ({ page }) => {
-    expected('Toast "Success" "Holiday Policy Added Successfully"; on Company Holidays as "QA Auto Hol (Day Mon DD YYYY)"; Dashboard count +1 if this month (attendance "Holiday", leave refusal and Attendance Policy skip on D: see E2E-ORGP-080/083/066 with revathy dates).');
+    expected('Toast "Success" "Holiday Policy Added Successfully"; on Company Holidays as "QA Auto Hol (Day Mon DD YYYY)"; Dashboard count +1 if this month (attendance "Holiday", leave refusal and Attendance Policy skip on D: see E2E-ORGP-080/083/066 with dates of your organisation).');
     const D = laterThisMonth(3) || addDays(new Date(), 60);
     await openHoliday(page, 'qaAdmin');
     const dash0 = await holidaysThisMonth(page);

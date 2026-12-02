@@ -2,7 +2,7 @@
 // E2E — Business flows › Configuration changes ripple (E2E-FLOW-033…036), approved 29-Nov-2026.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md › "Part: End-to-end business
 // flows across modules" › Configuration changes ripple. Added, not run.
-// 033–035 use revathy ('admin' + Neeraja ann) on a QA branch; 036 uses the QA Auto organisation.
+// 033–035 use your organisation ('admin' + the Run-as employee) on a QA branch; 036 uses the QA Auto organisation.
 // Every policy / setting change needs the tester's yes and is restored or logged for clean-up.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes, startToasts, toastTexts, tableRows, dialog, stamp, fill, choose, clickAndRead } = require('../../utils/sanity');
@@ -36,7 +36,7 @@ async function addHoliday(page, name, date, branch) {
 }
 
 /** Unapproved rows of `who` on `date`. */
-async function unapprovedOn(page, date, who = NAME) {
+async function unapprovedOn(page, date, who = NAME()) {
   return (await F.leaveRowsByStatus(page, 'Unapproved', who)).filter((r) => r.includes(listFormat(date)));
 }
 
@@ -47,9 +47,9 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     needsYes('E2E-FLOW-033', 'holiday policy on a shared branch; branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H1 "Holiday Policy Added Successfully"; duplicate refused "A holiday already exists on this date for this branch." (currently accepted). H2 shown for the QA branch only. H3 start on holiday refused ("Cannot apply leave on holidays"); range counts per holiday Count setting. H4 holiday marked on Leave Calendar (intended — currently not); Shift Calendar: no effect, no marker, allocation kept. H5 "Holiday" label; no Unapproved; skipped by the policy.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy (Neeraja ann\'s branch)');
+    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in your organisation (the Run-as employee\'s branch)');
     const otherEmp = F.needData('E2E_OTHER_BRANCH_EMPLOYEE', 'QA employee of another branch (login E2E_OTHER_BRANCH_EMPLOYEE_USER)');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
+    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in your organisation');
     await signIn(page, 'employee');
     const hDay = await F.freeWeekday(page, { from: 7 });
     await signIn(page, 'admin');
@@ -85,7 +85,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     // 4. Leave Calendar and Shift Calendar
     const events = await F.calendarEvents(page, hDay);
     await signIn(page, 'admin');
-    const week = (await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME, hDay))) || [];
+    const week = (await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME(), hDay))) || [];
     F.handOver(4, `leave calendar holiday marked ${events.some((e) => e.includes(name))}; shift cell "${week[hDay.getDay()] || ''}"`);
     if (!events.some((e) => e.includes(name))) failureType('Known defect', 'holiday not marked on the Leave Calendar still present');
     expect(week[hDay.getDay()] || '').toMatch(/\d{1,2}:\d{2}/);
@@ -103,14 +103,14 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     expect(lab.join(' ')).toMatch(/Holiday/);
     expect(un.length).toBe(0);
 
-    async function allocateDay(p, s, d) { const al = new AllocationPage(p); await al.openManual(); await al.filter(s, d); return al.allocate(NAME); }
+    async function allocateDay(p, s, d) { const al = new AllocationPage(p); await al.openManual(); await al.filter(s, d); return al.allocate(NAME()); }
   });
 
   test('E2E-FLOW-034 Weekend Policy per employee → attendance "Weekend", engine skip, leave counting, report Working Days @e2e @flows', async ({ page }) => {
     needsYes('E2E-FLOW-034', 'weekend policy on a shared branch; branch time-zone move (midnight)');
     F.longFlow(90);
-    expected('H1 "Weekend Policy Added Successfully". H2 branch policies default for a new employee. H4 Neeraja "Weekend", no Unapproved; colleague Unapproved (per-employee effect — intended per branch, E2-ATT-10); leave counting follows the weekend Count setting; Working Days excludes weekend (currently included, E2-RPT-01); per-employee weekend under No. of Holidays; Employee Report weekend column recorded.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy');
+    expected('H1 "Weekend Policy Added Successfully". H2 branch policies default for a new employee. H4 the Run-as employee "Weekend", no Unapproved; colleague Unapproved (per-employee effect — intended per branch, E2-ATT-10); leave counting follows the weekend Count setting; Working Days excludes weekend (currently included, E2-RPT-01); per-employee weekend under No. of Holidays; Employee Report weekend column recorded.');
+    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in your organisation');
     const colleague = F.needData('E2E_SECOND_EMPLOYEE_NAME', 'QA colleague on the same branch without the Saturday weekend');
     await signIn(page, 'admin');
 
@@ -121,7 +121,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     F.handOver(2, `default Weekend Holidays for ${branch}: "${def.trim()}"`);
     expect(def.trim()).not.toBe('');
 
-    // 1 + 3. On the closing (branch) day: Weekend Policy "QA Auto <weekday>" for the branch, assigned to Neeraja only;
+    // 1 + 3. On the closing (branch) day: Weekend Policy "QA Auto <weekday>" for the branch, assigned to the Run-as employee only;
     //        no punches for either employee; then the branch midnight
     const pname = `QA Auto Weekend ${stamp()}`;
     let day = null; let added = '';
@@ -137,8 +137,8 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
         await choose(d, /Day/i, weekday).catch(() => {});
         await choose(d, /Branch/i, branch).catch(() => {});
         added = await clickAndRead(d, /^(Add|Save|Submit)$/i);
-        logCleanup(`Weekend policy "${pname} ${weekday}" added by E2E-FLOW-034 and assigned to ${NAME} — remove both after the run`);
-        await F.openEmployee(page, NAME);
+        logCleanup(`Weekend policy "${pname} ${weekday}" added by E2E-FLOW-034 and assigned to ${NAME()} — remove both after the run`);
+        await F.openEmployee(page, NAME());
         await choose(page.locator('main'), /Weekend Holidays/i, `${pname} ${weekday}`).catch(() => {});
         await F.updateMain(page);
       },
@@ -150,7 +150,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     const mineUn = await unapprovedOn(page, day);
     const theirUn = await unapprovedOn(page, day, colleague);
     const rep = await F.reportText(page, 'Attendance Report', '/app/reports/attendancereport');
-    F.handOver(4, `Neeraja ${mineLab.join(' / ')} / Unapproved ${mineUn.length}; colleague Unapproved ${theirUn.length}; Working Days row ${(rep.match(new RegExp(`${NAME}[^|]{0,120}`)) || [''])[0]} (record)`);
+    F.handOver(4, `The Run-as employee ${mineLab.join(' / ')} / Unapproved ${mineUn.length}; colleague Unapproved ${theirUn.length}; Working Days row ${(rep.match(new RegExp(`${F.escRe(NAME())}[^|]{0,120}`)) || [''])[0]} (record)`);
     expect(mineUn.length).toBe(0);
     expect(mineLab.join(' ')).toMatch(/Weekend/);
     if (theirUn.length > 0) test.info().annotations.push({ type: 'Note', description: 'Per-employee weekend effect seen (intended per branch, E2-ATT-10) — record.' });
@@ -160,17 +160,17 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
     needsYes('E2E-FLOW-035', 'branch reassignment; branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H3 branch 2 policy, its thresholds on the new window and its weekend apply; branch-filtered leave types follow.');
-    const branch2 = F.needData('E2E_QA_BRANCH_2', 'second QA branch in revathy with its own attendance policy and weekend');
-    const wh2 = F.needData('E2E_QA_WORKING_HOUR_2', 'working hour "QA Auto 10-7" in revathy');
-    const branch1 = employeeFact('BRANCH'); const wh1 = F.needData('E2E_EMPLOYEE_WORKING_HOUR', 'Neeraja ann\'s current working hour in revathy');
+    const branch2 = F.needData('E2E_QA_BRANCH_2', 'second QA branch in your organisation with its own attendance policy and weekend');
+    const wh2 = F.needData('E2E_QA_WORKING_HOUR_2', 'working hour "QA Auto 10-7" in your organisation');
+    const branch1 = employeeFact('BRANCH'); const wh1 = F.needData('E2E_EMPLOYEE_WORKING_HOUR', 'The Run-as employee\'s current working hour in your organisation');
     await signIn(page, 'admin');
 
-    // 1. Move Neeraja to branch 2 and working hour QA Auto 10-7
-    await F.openEmployee(page, NAME);
+    // 1. Move the Run-as employee to branch 2 and working hour QA Auto 10-7
+    await F.openEmployee(page, NAME());
     await choose(page.locator('main'), /^Branch/i, branch2);
     await choose(page.locator('main'), /Working hour/i, wh2).catch(() => {});
     const moved = await F.updateMain(page);
-    logCleanup(`${NAME} moved to "${branch2}" / "${wh2}" by E2E-FLOW-035 — restored to "${branch1}" / "${wh1}" in finally`);
+    logCleanup(`${NAME()} moved to "${branch2}" / "${wh2}" by E2E-FLOW-035 — restored to "${branch1}" / "${wh1}" in finally`);
     try {
       expect(moved).toMatch(/Success/i);
       // 2. Punch inside the 10-7 window; midnight on branch 2
@@ -190,7 +190,7 @@ test.describe('E2E › Business flows › Configuration changes ripple', () => {
       expect(types.length).toBeGreaterThan(0);
     } finally {
       await signIn(page, 'admin').catch(() => {});
-      await F.openEmployee(page, NAME).catch(() => {});
+      await F.openEmployee(page, NAME()).catch(() => {});
       await choose(page.locator('main'), /^Branch/i, branch1).catch(() => {});
       await choose(page.locator('main'), /Working hour/i, wh1).catch(() => {});
       await F.updateMain(page).catch(() => {});

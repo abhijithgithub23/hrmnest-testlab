@@ -5,7 +5,7 @@
 // Added only — not run (tester: "add only").
 // Roles are created only in the QA Auto organisation (qaAdmin) with "QA Auto …" names.
 // Owner = HR = Admin for now (tester's rule): HR-vs-Admin cases are record-only / need a yes.
-// Leave approvals: revathy (admin) + Neeraja ann (employee).
+// Leave approvals: your organisation (admin) + the Run-as employee (employee).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes, tableHeaders, tableRows, startToasts, toastTexts, dialog, fill, clickAndRead, stamp } = require('../../utils/sanity');
 const { LoginPage } = require('../../pages/LoginPage');
@@ -13,14 +13,17 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { addDays, isWeekday } = require('../../utils/datePicker');
 
 // ---------------- helpers for this file ----------------
 
 const bodyText = async (page) => (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+// Name of the Run-as employee: EMP_NAME() where the test needs it (skips as a test-data issue when missing);
+// EMP_LABEL() only for notes and annotations.
+const EMP_NAME = () => needEmployee('NAME');
+const EMP_LABEL = () => employeeFact('NAME') || 'the Run-as employee';
 const SEEDED = ['Admin', 'Employee', 'Reporting Manager', 'Project Lead', 'Candidate', 'Owner', 'Recruiter', 'HR'];
 
 function e2eLogin(key, why) {
@@ -575,13 +578,14 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
   });
 
   test('E2E-RP-018 Supervisor sees and approves subordinates\' leave by relationship @e2e @leave', async ({ page }) => {
-    const sup = e2eLogin('SUPERVISOR', 'needs the login of Neeraja ann\'s QA reporting manager in revathy (supervisor step in her policy)');
-    expected('Supervisor sees own leaves and Neeraja\'s (marked "Sub", Approve / Reject) and no others (ORG-BR-903); approval works although the role holds only View All Leave Balance (ORG-BR-904, DEP-019).');
-    // 1. Neeraja applies a QA Auto leave
+    const sup = e2eLogin('SUPERVISOR', `needs the login of the Run-as employee's QA reporting manager in ${orgName()} (supervisor step in their policy)`);
+    const empName = EMP_NAME();
+    expected('Supervisor sees own leaves and those of the Run-as employee (marked "Sub", Approve / Reject) and no others (ORG-BR-903); approval works although the role holds only View All Leave Balance (ORG-BR-904, DEP-019).');
+    // 1. The Run-as employee applies a QA Auto leave
     await signIn(page, 'employee');
     const reason = `QA Auto sup ${stamp()}`;
     const applied = await applyQaLeave(page, nextWorkday(16), reason);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_NAME()} (revathy), approved by the supervisor` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${empName} (${orgName()}), approved by the supervisor` });
     // 2. Supervisor opens Leave Status
     await signInWith(page, sup);
     const ls = new LeaveStatusPage(page);
@@ -589,7 +593,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await page.waitForTimeout(3000);
     const rows = await tableRows(page);
     const sub = rows.find((r) => r.includes(reason)) || '';
-    const otherPeople = rows.filter((r) => !/Sub/.test(r) && !r.includes(EMP_NAME())).length;
+    const otherPeople = rows.filter((r) => !/Sub/.test(r) && !r.includes(empName)).length;
     // 3. Approve
     const msg = await approveLeave(page, reason);
     actual(`Apply "${applied || 'none'}"; supervisor row "${sub.slice(0, 100)}"; rows not own / not subordinate ${otherPeople} (record); approve "${msg || 'none'}".`);
@@ -602,11 +606,11 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     expected('"Leaves Approved Successfully"; status Approved overriding the chain; HR approval final (ORG-BR-905). HR run as Admin for now (tester\'s rule).');
     const results = [];
     for (const label of ['Admin (not in chain)', 'HR (run as Admin)']) {
-      // 1 / 2. Neeraja leave pending at the supervisor step; admin approves
+      // 1 / 2. Run-as employee leave pending at the supervisor step; admin approves
       await signIn(page, 'employee');
       const reason = `QA Auto chain ${stamp()}`;
       await applyQaLeave(page, nextWorkday(label.startsWith('Admin') ? 18 : 20), reason);
-      test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_NAME()} (revathy), approved by ${label}` });
+      test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_LABEL()} (${orgName()}), approved by ${label}` });
       await signIn(page, 'admin');
       const msg = await approveLeave(page, reason, { admin: true });
       const status = (await tableRows(page)).find((r) => r.includes(reason)) || '';
@@ -618,7 +622,7 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
 
   test('E2E-RP-020 Assign Leave = apply on behalf @e2e @leave', async ({ page }) => {
     expected('On-behalf application created (ORG-BR-911, DEP-020); notifications SYS-MSG-013 / SYS-MSG-014; role without Assign Leave has no on-behalf option (record, OI-052).');
-    // 1. Admin Apply Leave › on behalf of Neeraja
+    // 1. Admin Apply Leave › on behalf of the Run-as employee
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page);
     await apply.open();
@@ -634,13 +638,13 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     const mark = await startToasts(page);
     await apply.submit();
     const msg = await toastTexts(page, mark, 30_000, /Success|Error/i);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" applied on behalf of ${EMP_NAME()} (revathy)` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" applied on behalf of ${EMP_NAME()} (${orgName()})` });
     // 2. Bells (SYS-MSG-013 / 014)
     await page.locator('[aria-label*="otification" i], button:has(svg.lucide-bell), svg.lucide-bell').first().click();
     await page.waitForTimeout(2000);
     const adminBell = /applied leave on behalf of/i.test(await bodyText(page));
     await page.keyboard.press('Escape');
-    // 3. A role without Assign Leave (Neeraja) opens Apply Leave
+    // 3. A role without Assign Leave (the Run-as employee) opens Apply Leave
     await signIn(page, 'employee');
     await new ApplyLeavePage(page).open();
     const empBell = /has applied leave on your behalf/i.test(await page.locator('[aria-label*="otification" i], button:has(svg.lucide-bell), svg.lucide-bell').first().click().then(() => page.waitForTimeout(2000)).then(() => bodyText(page)));
@@ -703,7 +707,8 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
   });
 
   test('E2E-RP-023 Project Lead Lead View @e2e @timesheets', async ({ page }) => {
-    const lead = e2eLogin('PROJECT_LEAD', 'needs a QA Project Lead login in revathy for "QA Auto Project" (Neeraja as member)');
+    const lead = e2eLogin('PROJECT_LEAD', `needs a QA Project Lead login in ${orgName()} for "QA Auto Project" (the Run-as employee as member)`);
+    const empName = EMP_NAME();
     const project = process.env.E2E_QA_PROJECT || 'QA Auto Project';
     expected('Lead views project, adds members / tasks, approves members\' timesheets (ORG-BR-909, DEP-027).');
     // 1. Lead: Timesheets › Switch to Lead View
@@ -720,12 +725,12 @@ test.describe('E2E › Organization › Roles and Permissions', () => {
     await dialog(page).locator('input').first().fill(taskName).catch(() => {});
     const taskMsg = await clickAndRead(dialog(page), /^(Add|Save|Create)$/i, 20_000).catch(() => '');
     const addMember = await page.getByRole('button', { name: /Add Member/i }).count();
-    test.info().annotations.push({ type: 'Created data', description: `Task ${taskName} in ${project} (revathy)` });
-    // 3. Neeraja submits a QA timesheet; Lead approves (submission is covered in the Timesheets part)
+    test.info().annotations.push({ type: 'Created data', description: `Task ${taskName} in ${project} (${orgName()})` });
+    // 3. The Run-as employee submits a QA timesheet; Lead approves (submission is covered in the Timesheets part)
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     await page.getByRole('button', { name: /Switch to Lead View/i }).click().catch(() => {});
     await page.waitForTimeout(3000);
-    const submitted = page.locator('tbody tr').filter({ hasText: EMP_NAME() }).filter({ hasText: /Submitted|Pending/i }).first();
+    const submitted = page.locator('tbody tr').filter({ hasText: empName }).filter({ hasText: /Submitted|Pending/i }).first();
     let approve = 'no submitted timesheet of the member';
     if (await submitted.count()) {
       const mark = await startToasts(page);

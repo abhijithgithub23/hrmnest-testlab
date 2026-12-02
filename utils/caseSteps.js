@@ -23,7 +23,7 @@
 //   Click the "pencil" icon                     Click the "trash" icon in the row with "QA Reg Shift"
 //                                               (lucide icon names: pencil, trash-2, funnel, chevron-right, x, eye …)
 //   Check that the "Generate" button is disabled   (or: is enabled)
-//   Check that the row with "Hshift" shows "00:00" (or: does not show)
+//   Check that the row with "{data:IST morning shift}" shows "{data:IST morning shift start}" (or: does not show)
 //
 // Putting back what a case changed — the steps after a "Finally:" line ALWAYS run, also when a step failed:
 //   …  Click the "Update" button          ← the case ticks a General Info box
@@ -49,7 +49,7 @@ const re = (source) => new RegExp(source, 'i');
 /** The step forms, in the order they are tried. Each returns an action or null. */
 const FORMS = [
   [/^sign in as (?:the |an? )?(admin|employee)\b\.?$/i, (m) => ({ action: 'signIn', role: ROLES[m[1].toLowerCase()] })],
-  // one of the tester's saved logins by its HRMNest name, e.g. Sign in as "QA ISTVariable" (My HRMNest logins)
+  // one of the tester's saved logins by its HRMNest name, e.g. Sign in as "{data:Variable employee}" (My HRMNest logins)
   [/^sign in as\s+"([^"]+)"\.?$/i, (m) => ({ action: 'signInNamed', name: m[1] })],
   // the steps after this line always run at the end of the case — also when a step failed — to put back what it changed
   [/^(?:finally|at the end|always at the end|clean[- ]?up|put back)\s*:?$/i, () => ({ action: 'finally' })],
@@ -147,13 +147,13 @@ const FORMS = [
   [/^(?:switch|change|set) the language to\s+"([^"]+)"\.?$/i, (m) => ({ action: 'setLanguage', language: m[1] })],
   // one field of the loaded data for one employee (screen map: Attendance Status › Filter loads "attendance_report" with
   // status, hours (seconds), auto_checkout, check_in, check_out, attendance_list …):
-  // Check that the loaded "attendance_report" data for "QA PSTDay" has "auto_checkout" "true"
+  // Check that the loaded "attendance_report" data for "{data:PST employee}" has "auto_checkout" "true"
   [/^check that the (?:loaded\s+)?"([^"]+)"\s+data\s+for\s+"([^"]+)"\s+(has|does not have)\s+"([\w.]+)"\s+"([^"]*)"\.?$/i,
     (m) => ({ action: 'checkDataField', source: m[1], who: m[2], field: m[4], value: m[5], present: !/not/i.test(m[3]) })],
   // a one-row attendance file is made and uploaded (Attendance Status › Upload Attendance)
   [/^upload attendance for\s+"([^"]+)"\s+with ID\s+"([^"]+)"\s+on\s+"([^"]+)"\s+from\s+"(\d{1,2}:\d{2})"\s+to\s+"(\d{1,2}:\d{2})"\s+in the\s+"([^"]+)"\s+branch\.?$/i,
     (m) => ({ action: 'uploadAttendance', employee: m[1], id: m[2], date: m[3], from: m[4], to: m[5], branch: m[6] })],
-  // "the name "X"": the WHOLE text of an element must be X — "QA ISTNightFix" does not match "QA ISTNightFix3" (1-Dec-2026)
+  // "the name "X"": the WHOLE text of an element must be X — "QA Night" does not match "QA Night3" (1-Dec-2026)
   [/^check that\s+(the name\s+|the exact text\s+)?"([^"]+)"\s+(is visible|is shown|appears|is displayed|is not visible|is not shown|does not appear|is not displayed)\.?$/i,
     (m) => ({ action: 'checkText', text: m[2], exact: !!m[1], visible: !/not/i.test(m[3]) })],
   [re(`^check that (?:the\\s+)?${ORD}"([^"]+)"\\s+(?:field\\s+)?(?:shows|has the value|has)\\s+"([^"]*)"\\.?$`),
@@ -162,7 +162,7 @@ const FORMS = [
   // a greyed-out control, e.g. Check that the "Generate" button is disabled
   [/^check that (?:the\s+)?"([^"]+)"(?:\s+(button|field|tab|option|checkbox|link))?\s+is\s+(disabled|greyed out|not enabled|enabled|not disabled)\.?$/i,
     (m) => ({ action: 'checkEnabled', text: m[1], kind: (m[2] || '').toLowerCase(), enabled: /^(enabled|not disabled)$/i.test(m[3]) })],
-  // a value in one row of a table (or one card), e.g. Check that the row with "Hshift" shows "00:00"
+  // a value in one row of a table (or one card), e.g. Check that the row with "{data:IST morning shift}" shows "{data:IST morning shift start}"
   [/^check that the (?:row|card|line) with\s+"([^"]+)"\s+(shows|has|contains|does not show|does not have|does not contain)\s+"([^"]+)"\.?$/i,
     (m) => ({ action: 'checkRow', row: m[1], text: m[3], present: !/not/i.test(m[2]) })],
   [/^wait\s+(\d+)\s+seconds?\.?$/i, (m) => (Number(m[1]) <= 60 ? { action: 'wait', seconds: Number(m[1]) } : null)],

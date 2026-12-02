@@ -10,12 +10,13 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
-const { accounts } = require('../../config/environments');
+const { accounts, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 // ---------------- helpers for this file ----------------
 
 const bodyText = async (page) => (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
+const reEsc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pager = async (page) => ((await bodyText(page)).match(/\d+ to \d+ of \d+/) || [''])[0];
 
 function e2eLogin(key, why) {
@@ -231,7 +232,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     }
     // 2. Asset Report › Download Report
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }).catch(() => null), page.getByRole('button', { name: /Download Report/i }).first().click()]);
-    // 3. Approved QA timesheet (revathy) › Export
+    // 3. Approved QA timesheet (your organisation) › Export
     await signIn(page, 'admin');
     await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
     const approved = page.locator('tbody tr').filter({ hasText: /Approved/i }).first();
@@ -261,7 +262,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     await page.getByRole('button', { name: /Switch to Admin View/i }).click().catch(() => {});
     await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
     const keptReload = await toUser().isVisible().catch(() => false);
-    // 3. Neeraja: Leave Balance and Leave Calendar
+    // 3. The Run-as employee: Leave Balance and Leave Calendar
     await signIn(page, 'employee');
     const empSwitch = [];
     for (const u of ['/app/leave/leavebalance', '/app/leave/leaveCalendar', '/app/dashboard']) {
@@ -342,7 +343,7 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
     const lbOpen = await dialog(page).isVisible().catch(() => false);
     await page.mouse.click(5, 400); await page.waitForTimeout(800);
     const lbAfter = await dialog(page).isVisible().catch(() => false);
-    // 5. Leave Status date cells (revathy data)
+    // 5. Leave Status date cells (your organisation's data)
     await signIn(page, 'admin');
     await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(6000);
     const raw = ((await tableRows(page)).join(' ').match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{2} \d{4}\b/g) || []);
@@ -536,24 +537,27 @@ test.describe('E2E › Application shell › Page patterns, Not Found, profiles,
   // ---------------- C1 rules and workflows ----------------
 
   test('E2E-SHL-058 Organisation data isolation @e2e @shell @prod-safe', async ({ page }) => {
-    expected('No revathy employee appears; typed address shows no other organisation\'s data (SYS-BR-024).');
+    expected(`No ${orgName()} employee appears; typed address shows no other organisation's data (SYS-BR-024).`);
+    // The Run-as employee belongs to your organisation, not to the QA Auto organisation
+    const name = needEmployee('NAME', 'searched for from the QA Auto organisation');
+    const nameRe = new RegExp(reEsc(name), 'i');
     await signIn(page, 'qaAdmin');
-    // 1. Search Active Employee for "Neeraja"
+    // 1. Search Active Employee for the Run-as employee
     const list = new EmployeeListPage(page);
-    await list.open(); await list.searchFor('Neeraja');
-    const inList = await page.locator('main').getByText(/Neeraja/i).count();
+    await list.open(); await list.searchFor(name);
+    const inList = await page.locator('main').getByText(nameRe).count();
     // 2. Dashboard directory
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' });
     await new DashboardPage(page).waitUntilLoaded();
-    const inDir = await page.getByText(/Neeraja/i).count();
-    // 3. Typed address of a revathy record id (if known)
-    const id = process.env.E2E_REVATHY_RECORD_ID;
-    let typed = 'not run (E2E_REVATHY_RECORD_ID not set)';
+    const inDir = await page.getByText(nameRe).count();
+    // 3. Typed address of a record id from your organisation (if known)
+    const id = process.env.E2E_OTHER_ORG_RECORD_ID || process.env.E2E_REVATHY_RECORD_ID;   // old key name still read (renamed 2-Dec-2026)
+    let typed = 'not run (E2E_OTHER_ORG_RECORD_ID not set)';
     if (id) {
       await page.goto(`/app/employeeprofile/activeemployee/editemployee/${id}`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(8000);
-      typed = (await page.getByText(/Neeraja/i).count()) ? 'SHOWN' : 'not shown';
+      typed = (await page.getByText(nameRe).count()) ? 'SHOWN' : 'not shown';
     }
-    actual(`"Neeraja" in Active Employee ${inList}; in Dashboard directory ${inDir}; typed revathy record: ${typed}.`);
+    actual(`"${name}" in Active Employee ${inList}; in Dashboard directory ${inDir}; typed ${orgName()} record: ${typed}.`);
     expect(inList).toBe(0);
     expect(inDir).toBe(0);
     expect(typed).not.toBe('SHOWN');

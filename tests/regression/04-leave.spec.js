@@ -5,7 +5,7 @@
 //   B. Defect / finding retests REG-LV-023…055 (they assert the CORRECT behaviour; when the
 //      known defect is still there the failure is marked "Known defect").
 //   C. Master workbook — not automated.
-// Employee = Neeraja ann (applies), Admin = revathy admin (reviews). Leaves use Casual Leave on
+// Employee = the Run-as employee (applies), Admin = your organisation's Admin (reviews). Leaves use Casual Leave on
 // free weekdays ≥ 14 days ahead. The Leave module is fully built on US3; on US13 only the
 // existing leave screens apply, so US3-only cases skip elsewhere.
 // Cases that need a specially configured QA leave type (Don't Allow, PR, hours, …) read its
@@ -14,11 +14,14 @@
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, needsYes, manualOnly, startToasts, toastTexts, field, choose, dialog } = require('../../utils/sanity');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat, pickDate, dayLabel, MONTHS } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'leave rows are found by it');
+/** A name as a case-insensitive RegExp (its special characters escaped). */
+const nameRe = (name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 const S = 'regression-leave';
 
 // ---------------- small rules ----------------
@@ -31,7 +34,7 @@ function us3Only(why) {
 /** A specially configured leave type named in .env; skips as test data when it is not set. */
 function dataType(varName, what) {
   const value = process.env[varName];
-  test.skip(!value, `Test data: needs ${what} assigned to ${NAME} (set ${varName}=<leave type name> in .env).`);
+  test.skip(!value, `Test data: needs ${what} assigned to ${NAME()} (set ${varName}=<leave type name> in .env).`);
   return value;
 }
 
@@ -89,7 +92,7 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot/i);
   if (/submitted/i.test(message)) {
-    test.info().annotations.push({ type: 'Created data', description: `${type}${half ? ` (${half})` : ''} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `${type}${half ? ` (${half})` : ''} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()}` });
   }
   return { date, end, message };
 }
@@ -101,7 +104,7 @@ async function openAdminView(page, { allStatuses = false } = {}) {
   await ls.switchToAdmin.click();
   await page.waitForTimeout(2000);
   if (allStatuses) await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   return ls;
 }
 
@@ -192,7 +195,7 @@ async function walkPages(page, max = 40) {
 /** Opens the QA employee's first Unapproved record (Admin View), or returns null. */
 async function openUnapproved(page) {
   await openAdminView(page, { allStatuses: true });
-  const row = page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME }).first();
+  const row = page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: NAME() }).first();
   if (!(await row.count())) return null;
   await row.click();
   return dialog(page);
@@ -201,7 +204,7 @@ async function openUnapproved(page) {
 /** Opens the first review dialog of the QA employee in Admin View (any status), or null. */
 async function openAnyReview(page, { allStatuses = true, hasText = null } = {}) {
   await openAdminView(page, { allStatuses });
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -214,7 +217,7 @@ async function openAnyReview(page, { allStatuses = true, hasText = null } = {}) 
 async function pastApprovedRow(page) {
   await openAdminView(page, { allStatuses: true });
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const rows = page.locator('tbody tr').filter({ hasText: NAME }).filter({ hasText: /Approved/ });
+  const rows = page.locator('tbody tr').filter({ hasText: NAME() }).filter({ hasText: /Approved/ });
   for (let i = 0; i < await rows.count(); i++) {
     const m = (await rows.nth(i).innerText()).match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}|\d{2}\/\d{2}\/\d{4}/);
     if (m && new Date(m[0]) < today) return rows.nth(i);
@@ -223,7 +226,7 @@ async function pastApprovedRow(page) {
 }
 
 /** Leave Ledger for an employee (US3). Returns the page text. */
-async function openLedger(page, who = NAME, type = null) {
+async function openLedger(page, who = NAME(), type = null) {
   await openMenu(page, 'Leave', 'Leave Ledger');
   const box = page.getByPlaceholder(/Search|Employee/i).first();
   if (await box.isVisible().catch(() => false)) {
@@ -246,7 +249,7 @@ async function openBalanceAdmin(page) {
 /** Two non-QA employees' balance rows (names stay in the run folder only). */
 async function otherBalances(page) {
   await openBalanceAdmin(page);
-  const rows = (await tableRows(page)).filter((r) => !r.includes(NAME) && !/QA|No data/i.test(r)).slice(0, 2);
+  const rows = (await tableRows(page)).filter((r) => !r.includes(NAME()) && !/QA|No data/i.test(r)).slice(0, 2);
   return rows.map((r) => ({ key: r.split(' ').slice(0, 2).join(' '), row: r }));
 }
 
@@ -309,7 +312,7 @@ test.describe('Regression › Leave', () => {
     expect(msg).toMatch(/Approved Successfully/i);
     expect(after[TYPE].balance).toBe(before[TYPE].balance - 1);
     expect(others).toEqual([]);
-    expect(events.join(' ')).toMatch(/Casual|Neeraja/i);
+    expect(events.join(' ')).toMatch(new RegExp(`Casual|${nameRe(NAME()).source}`, 'i'));
   });
 
   test('REG-LV-002 A pending leave already counts @regression @leave', async ({ page }) => {
@@ -424,10 +427,10 @@ test.describe('Regression › Leave', () => {
       await apply.chooseType(TYPE); await apply.chooseDates(today); await apply.reason.fill('QA Auto +T past-date cancel');
       const m = await startToasts(page); await apply.submit(); const sub = await toastTexts(page, m, 30_000);
       test.skip(!/submitted/i.test(sub), `Test data: could not apply a leave for today ("${sub}").`);
-      test.info().annotations.push({ type: 'Created data', description: `${TYPE} today (${listFormat(today)}) for ${NAME}, approved, then cancelled after the day closed` });
+      test.info().annotations.push({ type: 'Created data', description: `${TYPE} today (${listFormat(today)}) for ${NAME()}, approved, then cancelled after the day closed` });
       await signIn(page, 'admin');
       const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
       await ls.row(listFormat(today)).click();
       await act(page, dialog(page), 'Approve');
       await crossBranchMidnight(page, async () => (await pastApprovedRow(page)) ? true : null);
@@ -437,7 +440,7 @@ test.describe('Regression › Leave', () => {
     const b = (await readBalances(page))[TYPE].balance;
     await signIn(page, 'admin');
     target = await pastApprovedRow(page);
-    test.skip(!target, `Test data: no approved past-dated leave for ${NAME}.`);
+    test.skip(!target, `Test data: no approved past-dated leave for ${NAME()}.`);
     await target.click();
     const dlg = dialog(page);
     const hasCancel = await dlg.getByRole('button', { name: /^Cancel( leave)?$/i }).count();
@@ -451,7 +454,7 @@ test.describe('Regression › Leave', () => {
   });
 
   test('REG-LV-009 Unapproved review actions; Not a Leave keeps attendance @regression @leave', async ({ page }) => {
-    needsYes('REG-LV-009', `midnight engine run (+T): when ${NAME} has no Unapproved record, the QA branch is moved so its midnight is minutes away and the day closes with no check-in`);
+    needsYes('REG-LV-009', `midnight engine run (+T): when ${NAME()} has no Unapproved record, the QA branch is moved so its midnight is minutes away and the day closes with no check-in`);
     expected('Four actions; record removed; attendance hours stay; Absconding toast "Leave Approved!" intended');
     test.setTimeout(60 * 60_000);
     await signIn(page, 'admin');
@@ -461,7 +464,7 @@ test.describe('Regression › Leave', () => {
       await crossBranchMidnight(page, async () => { const d = await openUnapproved(page); if (d) { await page.keyboard.press('Escape'); return true; } return null; });
       dlg = await openUnapproved(page);
     }
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME} even after the branch's day closed (attendance policy on the branch?).`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} even after the branch's day closed (attendance policy on the branch?).`);
     // 1. The four actions
     const buttons = (await dlg.getByRole('button').allInnerTexts()).map((b) => b.trim()).filter(Boolean);
     const dayText = (await dlg.innerText()).replace(/\s+/g, ' ');
@@ -550,8 +553,8 @@ test.describe('Regression › Leave', () => {
     expected('Same date format everywhere (org format)');
     await signIn(page, 'admin');
     await openAdminView(page, { allStatuses: true });
-    const first = page.locator('tbody tr').filter({ hasText: NAME }).first();
-    test.skip(!(await first.count()), `Test data: no leave row for ${NAME}.`);
+    const first = page.locator('tbody tr').filter({ hasText: NAME() }).first();
+    test.skip(!(await first.count()), `Test data: no leave row for ${NAME()}.`);
     const listF = dateFormats(await first.innerText());
     await first.click();
     const dlgF = dateFormats(await dialog(page).innerText());
@@ -600,12 +603,12 @@ test.describe('Regression › Leave', () => {
 
   test('REG-LV-018 Half-day keeps the shift; full-day cancel does not restore it @regression @leave', async () => {
     expected('Half-day shift kept; full-day shift removed and not restored (by design, not a defect)');
-    test.skip(true, `Test data: needs shift allocations for ${NAME} on two free future days (Shifts module); run with the Shifts set-up.`);
+    test.skip(true, `Test data: needs shift allocations for ${NAME()} on two free future days (Shifts module); run with the Shifts set-up.`);
   });
 
   test('REG-LV-019 Leave from Shift Calendar is auto-approved but restrictions apply @regression @leave', async () => {
     expected('Valid one auto-approved; breaching one refused with the restriction message');
-    test.skip(true, `Test data: needs a QA leave type with a restriction (e.g. notice period) and shift allocations for ${NAME}.`);
+    test.skip(true, `Test data: needs a QA leave type with a restriction (e.g. notice period) and shift allocations for ${NAME()}.`);
   });
 
   test('REG-LV-020 Calendar marks holidays/weekends and draws each status @regression @leave', async ({ page }) => {
@@ -634,7 +637,7 @@ test.describe('Regression › Leave', () => {
     for (const t of Object.keys(bal)) rows.push({ t, balance: bal[t].balance, available: await availableOnApply(page, t) });
     // 2. Admin: Ledger figure per type
     await signIn(page, 'admin');
-    for (const r of rows) r.ledger = ledgerBalance(await openLedger(page, NAME, r.t));
+    for (const r of rows) r.ledger = ledgerBalance(await openLedger(page, NAME(), r.t));
     const differ = rows.filter((r) => !(r.balance === r.ledger && r.ledger === r.available));
     actual(rows.map((r) => `${r.t}: balance ${r.balance} / ledger ${r.ledger} / available ${r.available}`).join('; '));
     expect(differ.map((r) => r.t)).toEqual([]);
@@ -666,7 +669,7 @@ test.describe('Regression › Leave', () => {
     await signIn(page, 'employee');
     const balance = (await readBalances(page))[type]?.balance;
     await signIn(page, 'admin');
-    const ledger = ledgerBalance(await openLedger(page, NAME, type));
+    const ledger = ledgerBalance(await openLedger(page, NAME(), type));
     actual(`${type}: Leave Balance ${balance}; Ledger ${ledger}.`);
     stillPresent(balance !== ledger, 'D-01, OUR-BR-027 (ADO 7468/7903/8874/8912)');
     expect(balance).toBe(ledger);
@@ -679,7 +682,7 @@ test.describe('Regression › Leave', () => {
     await signIn(page, 'employee');
     const balance = (await readBalances(page))[type]?.balance;
     await signIn(page, 'admin');
-    const text = await openLedger(page, NAME, type);
+    const text = await openLedger(page, NAME(), type);
     const tile = ledgerBalance(text);
     const rows = await tableRows(page);
     const lastRunning = Number(((rows[rows.length - 1] || '').match(/-?\d+(\.\d+)?(?!.*\d)/) || [])[0] ?? NaN);
@@ -695,7 +698,7 @@ test.describe('Regression › Leave', () => {
     expected('No 2028 rows');
     us3Only('R41-RANGE is a US3 finding.');
     await signIn(page, 'admin');
-    await openLedger(page, NAME);
+    await openLedger(page, NAME());
     // Set the range End Date to 31-Dec-2027
     const end = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ }).nth(1);
     await pickDate(page, end, new Date(2027, 11, 31));
@@ -723,9 +726,9 @@ test.describe('Regression › Leave', () => {
     expected('Policy listed');
     us3Only('LV-LED-08 is a US3 finding.');
     const policy = process.env.REG_LV_FUTURE_POLICY;
-    test.skip(!policy, `Test data: needs a QA policy with a future Validity From assigned to ${NAME} (set REG_LV_FUTURE_POLICY=<name>).`);
+    test.skip(!policy, `Test data: needs a QA policy with a future Validity From assigned to ${NAME()} (set REG_LV_FUTURE_POLICY=<name>).`);
     await signIn(page, 'admin');
-    const text = await openLedger(page, NAME);
+    const text = await openLedger(page, NAME());
     const listed = text.includes(policy);
     actual(`${policy} ${listed ? 'listed' : 'NOT listed'} in the Ledger.`);
     stillPresent(!listed, 'LV-LED-08');
@@ -738,9 +741,9 @@ test.describe('Regression › Leave', () => {
     await openMenu(page, 'Leave', 'Leave Ledger');
     const box = page.getByPlaceholder(/Search|Employee/i).first();
     const found = {};
-    for (const q of [NAME, NAME.split(' ')[0]]) {
+    for (const q of [NAME(), NAME().split(' ')[0]]) {
       await box.fill(q); await page.waitForTimeout(2500);
-      found[q] = await page.locator('[cmdk-item], [role=option], li, tbody tr').filter({ hasText: new RegExp(NAME, 'i') }).count();
+      found[q] = await page.locator('[cmdk-item], [role=option], li, tbody tr').filter({ hasText: nameRe(NAME()) }).count();
     }
     actual(Object.entries(found).map(([q, n]) => `"${q}" → ${n} match(es)`).join('; '));
     stillPresent(Object.values(found).some((n) => n === 0), 'VX-24');
@@ -758,7 +761,7 @@ test.describe('Regression › Leave', () => {
     const r = await applyLeave(page, { type, date: addDays(wed, -1), end: addDays(wed, 1) });
     await signIn(page, 'admin');
     await act(page, await openReview(page, r.date), 'Approve');
-    await openLedger(page, NAME, type);
+    await openLedger(page, NAME(), type);
     const rows = await tableRows(page);
     const holidayRow = rows.some((r2) => /holiday/i.test(r2));
     actual(`Leave ${listFormat(r.date)}–${listFormat(r.end)} "${r.message}"; Ledger holiday row: ${holidayRow ? 'shown' : 'NOT shown'}. (Leave left Approved; cancel by hand if needed.)`);
@@ -785,7 +788,7 @@ test.describe('Regression › Leave', () => {
     const b = (await readBalances(page))[TYPE].balance;
     await signIn(page, 'admin');
     const target = await pastApprovedRow(page);         // a past-dated Approved leave of the QA employee
-    test.skip(!target, `Test data: no past-dated Approved leave for ${NAME}.`);
+    test.skip(!target, `Test data: no past-dated Approved leave for ${NAME()}.`);
     await target.click();
     const dlg = dialog(page);
     const hasCancel = await dlg.getByRole('button', { name: /^Cancel( leave)?$/i }).count();
@@ -839,7 +842,7 @@ test.describe('Regression › Leave', () => {
     const apply = new ApplyLeavePage(page);
     await apply.open();
     // Admin Apply Leave: choose the employee when the form has an Employee field
-    await choose(page.locator('main'), /^Employee/i, NAME).catch(() => {});
+    await choose(page.locator('main'), /^Employee/i, NAME()).catch(() => {});
     await apply.chooseType(prType); await page.waitForTimeout(1500);
     await field(page, /Person responsible/i).click().catch(() => {});
     await page.waitForTimeout(1000);
@@ -848,7 +851,7 @@ test.describe('Regression › Leave', () => {
     // Submit without a PR
     const date = await freeDay(page);
     await apply.open();
-    await choose(page.locator('main'), /^Employee/i, NAME).catch(() => {});
+    await choose(page.locator('main'), /^Employee/i, NAME()).catch(() => {});
     await apply.chooseType(prType); await apply.chooseDates(date);
     const mark = await startToasts(page);
     await apply.submit();
@@ -945,7 +948,7 @@ test.describe('Regression › Leave', () => {
     const hoursType = process.env.REG_LV_HOURS_TYPE;
     await signIn(page, 'admin');
     const dlg = await openAnyReview(page, { hasText: hoursType || TYPE });
-    test.skip(!dlg, `Test data: no ${hoursType || TYPE} leave for ${NAME}.`);
+    test.skip(!dlg, `Test data: no ${hoursType || TYPE} leave for ${NAME()}.`);
     const text = (await dlg.innerText()).replace(/\s+/g, ' ');
     const buttons = (await dlg.getByRole('button').allInnerTexts()).map((b) => b.trim()).filter(Boolean);
     await page.keyboard.press('Escape');
@@ -968,7 +971,7 @@ test.describe('Regression › Leave', () => {
       return t;
     };
     const first = await block();
-    test.skip(first === null, `Test data: no leave row for ${NAME}.`);
+    test.skip(first === null, `Test data: no leave row for ${NAME()}.`);
     const second = await block();
     actual(`First: "${first}" | Second: "${second}". (Closed without action.)`);
     stillPresent(first !== second, 'OUR-LV-01');
@@ -979,7 +982,7 @@ test.describe('Regression › Leave', () => {
     expected('Closes');
     await signIn(page, 'admin');
     const dlg = await openAnyReview(page);
-    test.skip(!dlg, `Test data: no leave row for ${NAME}.`);
+    test.skip(!dlg, `Test data: no leave row for ${NAME()}.`);
     await page.keyboard.press('Escape'); await page.waitForTimeout(1500);
     const open = await dlg.isVisible().catch(() => false);
     actual(`After Esc the dialog is ${open ? 'STILL OPEN' : 'closed'}.`);
@@ -991,7 +994,7 @@ test.describe('Regression › Leave', () => {
     expected('Check-in/out of the day shown');
     await signIn(page, 'admin');
     const dlg = await openUnapproved(page);
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()}.`);
     const shown = /Check.?in|Check.?out|Punch/i.test(await dlg.innerText());
     await page.keyboard.press('Escape');
     actual(`Day's check-in/out ${shown ? 'shown' : 'NOT shown'} in the review. (Closed without action.)`);
@@ -1031,7 +1034,7 @@ test.describe('Regression › Leave', () => {
     const before = await readBalances(page);
     await signIn(page, 'admin');
     const dlg = await openUnapproved(page);
-    test.skip(!dlg, `Test data: no Unapproved record for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Unapproved record for ${NAME()}.`);
     const msg = await act(page, dlg, 'Loss of Pay', { pickType: TYPE });
     await signIn(page, 'employee');
     const after = await readBalances(page);
@@ -1072,7 +1075,7 @@ test.describe('Regression › Leave', () => {
     const ls = new LeaveStatusPage(page); await ls.open();
     const rows = await tableRows(page);
     const half = rows.find((r) => /\b0\.5\b/.test(r));
-    test.skip(!half, `Test data: no half-day leave for ${NAME}.`);
+    test.skip(!half, `Test data: no half-day leave for ${NAME()}.`);
     const d = new Date((half.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}|\d{2}\/\d{2}\/\d{4}/) || [])[0]);
     const events = await calendarEvents(page, d);
     const shownHalf = events.some((e) => /half|0\.5/i.test(e));
@@ -1135,12 +1138,12 @@ test.describe('Regression › Leave', () => {
     needsYes('REG-LV-055', 'reads the midnight engine\'s results; if no Sunday has closed yet for the QA branch, its zone is moved so a Sunday closes now');
     expected('No Unapproved (config guard)');
     test.setTimeout(60 * 60_000);
-    // Neeraja ann has no Weekend Holidays set (seen 28-Nov), so she is the subject.
+    // The Run-as employee is the subject: the case is meant for an employee with no Weekend Holidays set.
     await signIn(page, 'admin');
     const sundayUnapproved = async () => {
       const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
       return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && /\bSun\b/.test(r));
     };
     let rows = await sundayUnapproved();
@@ -1150,7 +1153,7 @@ test.describe('Regression › Leave', () => {
       await crossBranchMidnight(page, async () => ((await sundayUnapproved()).length ? true : null), 15);
       rows = await sundayUnapproved();
     }
-    actual(`Unapproved records on a Sunday for ${NAME} (no weekend policy): ${rows.length} ${rows.slice(0, 3).join(' | ')}`);
+    actual(`Unapproved records on a Sunday for ${NAME()} (no weekend policy): ${rows.length} ${rows.slice(0, 3).join(' | ')}`);
     stillPresent(rows.length > 0, 'OUR-LV-06');
     expect(rows, 'no Unapproved on Sundays for an employee without a weekend policy').toEqual([]);
   });

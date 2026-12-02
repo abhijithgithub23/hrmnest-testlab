@@ -5,7 +5,7 @@
 // Not a spec file (no ".spec"), so Playwright does not collect it as tests.
 //
 // Data rules: Organisation / Employee / ATS / Asset / Billing writes → QA Auto organisation (qaAdmin).
-// Leave / Attendance / Shifts / Timesheets → revathy ('admin') with Neeraja ann ('employee').
+// Leave / Attendance / Shifts / Timesheets → your organisation ('admin') with the Run-as employee ('employee').
 // Extra logins and QA records that do not exist yet are read from .env (E2E_<WHAT>, optionally
 // prefixed with the server, e.g. US3_E2E_SUPERVISOR_USER) and the flow skips as "Test data" without them.
 // ------------------------------------------------------------------
@@ -15,11 +15,12 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { addDays, isWeekday, listFormat, MONTHS } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, needEmployee, orgName, envKey } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name (call inside a test: skips as a test-data issue when it is not filled in). */
+const NAME = (what = 'the flow signs in and searches for the Run-as employee') => needEmployee('NAME', what);
 const BRANCH = employeeFact('BRANCH');
 const CASUAL = 'Casual Leave';
 const SICK = 'Sick Leave';
@@ -41,6 +42,9 @@ function needData(key, what) {
 }
 
 function us3Only(why) { test.skip(envKey !== 'us3', `US3 only: ${why}`); }
+
+/** Escapes a value (a person's name) for use inside a RegExp. */
+function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 /** One hand-over check written to the report: "H3: …". */
 function handOver(n, text) { actual(`H${n}: ${text}`); }
@@ -141,7 +145,7 @@ async function applyLeave(page, { type = CASUAL, date, end, half = null, reason 
 }
 
 /** Leave Status › Admin View, searched for `who`; allStatuses removes the default Pending chip. */
-async function leaveAdminView(page, who = NAME, { allStatuses = false } = {}) {
+async function leaveAdminView(page, who = NAME(), { allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click().catch(() => {});
@@ -152,7 +156,7 @@ async function leaveAdminView(page, who = NAME, { allStatuses = false } = {}) {
 }
 
 /** Admin/reviewer opens the request of `who` on `date` and clicks an action; returns the toast text. */
-async function reviewAction(page, { who = NAME, date, action, reason, pickType, allStatuses = false, times = null }) {
+async function reviewAction(page, { who = NAME(), date, action, reason, pickType, allStatuses = false, times = null }) {
   const ls = await leaveAdminView(page, who, { allStatuses });
   await ls.row(listFormat(date)).click();
   const dlg = dialog(page);
@@ -221,7 +225,7 @@ async function calendarEvents(page, date) {
 }
 
 /** Leave Status (Admin View) filtered by a status, e.g. 'Unapproved', 'Loss of pay'. Returns the rows. */
-async function leaveRowsByStatus(page, status, who = NAME) {
+async function leaveRowsByStatus(page, status, who = NAME()) {
   await leaveAdminView(page, who, { allStatuses: true });
   await page.getByRole('button', { name: /filter/i }).first().click().catch(() => {});
   await page.waitForTimeout(1500);
@@ -235,7 +239,7 @@ async function leaveRowsByStatus(page, status, who = NAME) {
 }
 
 /** Leave Ledger text for an employee and type (US3). */
-async function ledgerText(page, who = NAME, type = null) {
+async function ledgerText(page, who = NAME(), type = null) {
   await openMenu(page, 'Leave', 'Leave Ledger', '/app/organization/leavepolicy');
   await page.getByText('Leave Ledger', { exact: true }).first().click().catch(() => {});
   const box = page.getByPlaceholder(/Search|Employee/i).first();
@@ -264,14 +268,14 @@ async function checkInView(page) {
 }
 
 /** Attendance Status rows for one day and employee. */
-async function attendanceRows(page, date, who = NAME) {
+async function attendanceRows(page, date, who = NAME()) {
   const st = new AttendanceStatusPage(page);
   await st.open();
   return st.filter(date, who);
 }
 
 /**
- * Branch midnight for revathy flows (always behind needsYes): moves `branch` so its midnight is
+ * Branch midnight for flows in your organisation (always behind needsYes): moves `branch` so its midnight is
  * minutes away, runs before(), waits past midnight and polls check().
  */
 async function branchMidnight(page, { branch = BRANCH, who = 'admin', before, check, minutes = 20 }) {
@@ -350,7 +354,7 @@ async function addOnList(page, { group, item, url, button = /^\s*(\+\s*)?(Add|Cr
 
 module.exports = {
   NAME, BRANCH, CASUAL, SICK, FLOW_TIMEOUT,
-  flowEnv, needData, us3Only, handOver, knownDefect, longFlow,
+  flowEnv, needData, us3Only, escRe, orgName, handOver, knownDefect, longFlow,
   signOut, signInWith, sidebarText, visit, mainText, bell,
   freeWeekday, applyLeave, leaveAdminView, reviewAction, ownLeaveRow, readBalances, showBalances, applyLeaveOffer,
   calendarEvents, leaveRowsByStatus, ledgerText, ledgerBalance,

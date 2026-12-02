@@ -3,7 +3,7 @@
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Attendance and Shifts"
 // (approved 29-Nov-2026). Manual: UserManual/Manual C05_Attendance. Added, not run.
 //
-// Who:  revathy Admin ('admin') + QA employee Neeraja ann ('employee').
+// Who:  your organisation's Admin ('admin') + the QA Run-as employee ('employee').
 //       Organization writes (General Info save, job type Remote switch) happen only in the
 //       QA Auto organisation ('qaAdmin') with a QA Auto employee login from .env
 //       (E2E_QA_EMPLOYEE_USER / _PASSWORD, job type E2E_QA_JOB_TYPE). Missing data → test-data skip.
@@ -23,9 +23,10 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { pickDate, addDays, isWeekday, listFormat, dayLabel } = require('../../utils/datePicker');
 const { crossBranchMidnight, withTravel, logCleanup } = require('../../utils/timeTravel');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
 const TYPE = 'Casual Leave';
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
@@ -98,9 +99,9 @@ const secs = (t) => { const m = String(t).match(/(\d{1,3}):(\d{2}):(\d{2})/); re
 /** Employee ID of NAME from Today's Attendance (admin signed in). */
 async function employeeId(page) {
   const t = new TodaysAttendancePage(page); await t.open();
-  const cells = await t.rowOf(NAME);
+  const cells = await t.rowOf(NAME());
   const id = cells ? (cells[0] || '').trim() : '';
-  test.skip(!id, `Test data: ${NAME} not found on Today's Attendance.`);
+  test.skip(!id, `Test data: ${NAME()} not found on Today's Attendance.`);
   return id;
 }
 
@@ -112,20 +113,20 @@ async function uploadRows(page, name, rows, date) {
   const s = new AttendanceStatusPage(page); await s.open();
   const r = await s.upload({ date, branch: BRANCH, file });
   if (r.status === 504) failureType('Environment issue', 'POST /v4/upload 504 Gateway Time-out from this computer');
-  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${listFormat(date)} for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Attendance upload ${listFormat(date)} for ${NAME()}` });
   return r;
 }
 
 /** Today's Attendance row of NAME (admin signed in). */
 async function todaysRow(page) {
   const t = new TodaysAttendancePage(page); await t.open();
-  return { total: await t.totalCheckedIn(), row: ((await t.rowOf(NAME)) || []).join(' · ') };
+  return { total: await t.totalCheckedIn(), row: ((await t.rowOf(NAME())) || []).join(' · ') };
 }
 
 /** Attendance Status rows of NAME for one day (admin signed in). */
 async function statusRows(page, day) {
   const s = new AttendanceStatusPage(page); await s.open();
-  return s.filter(day, NAME).catch(() => []);
+  return s.filter(day, NAME()).catch(() => []);
 }
 
 function closeDay(page, opts) {
@@ -206,11 +207,11 @@ test.describe('E2E › Attendance › Prerequisites (C5.2)', () => {
 
   test('E2E-ATT-003 Attendance App enabled does NOT enable web Check In; office staff use the app @e2e @attendance', async ({ page }) => {
     expected('Check In disabled, no tooltip, no message; time of day makes no difference. App-side punch (device + passcode) is out of scope (OI-634).');
-    // Read-only path: needs Neeraja's job type with Remote OFF. Switching Remote is covered by E2E-ATT-011 (needs yes).
+    // Read-only path: needs the Run-as employee's job type with Remote OFF. Switching Remote is covered by E2E-ATT-011 (needs yes).
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();                    // 2. CheckIn
     const disabled = await ci.checkInButton.isDisabled().catch(() => false);
-    test.skip(!disabled && await ci.state() !== 'active', `Test data: ${NAME}'s job type has Remote ON (Check In enabled); switching it needs a yes (E2E-ATT-011).`);
+    test.skip(!disabled && await ci.state() !== 'active', `Test data: ${NAME()}'s job type has Remote ON (Check In enabled); switching it needs a yes (E2E-ATT-011).`);
     const m = await startToasts(page);
     await ci.checkInButton.hover().catch(() => {});                       // 3. hover / click
     const tip = await page.locator('[role=tooltip]').allInnerTexts().catch(() => []);
@@ -258,7 +259,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     await openMenu(page, 'Attendance', 'CheckIn', '/app/attendance/checkin');   // 2. open
     const ci = new CheckInPage(page); await ci.open();
     const w = await widget(page);
-    test.skip(!/No attendance records found for today/i.test(w.history), `Test data: ${NAME} already has a punch today.`);
+    test.skip(!/No attendance records found for today/i.test(w.history), `Test data: ${NAME()} already has a punch today.`);
     const info = page.locator('[class*="info" i], svg[class*="info" i]').first();
     await info.hover().catch(() => {});                                   // 4. hover ⓘ
     await page.waitForTimeout(800);
@@ -280,9 +281,9 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     page.on('dialog', (d) => { asked.push(d.message()); d.dismiss().catch(() => {}); });
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(!/No attendance records found for today/i.test(await ci.historyText()), `Test data: ${NAME} already has a session today (E2E-ATT-005 state needed).`);
+    test.skip(!/No attendance records found for today/i.test(await ci.historyText()), `Test data: ${NAME()} already has a session today (E2E-ATT-005 state needed).`);
     const r = await press(page, ci.checkInButton);                        // 1–2. Check In + toast
-    test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME()}` });
     const t1 = (await widget(page)).timer; await page.waitForTimeout(10_000); // 3. timer runs
     const w = await widget(page);
     actual(`Toast "${r.toasts}"; state ${w.state}; timer ${t1} → ${w.timer}; CHECK-IN TIME ${w.inTile}; history ${w.history.slice(0, 220)}; prompts ${asked.join(', ') || 'none'}.`);
@@ -319,7 +320,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     const ci = await freshWidget(page);
     await press(page, ci.checkInButton); await page.waitForTimeout(62_000); // 1. session 2
     await ci.open(); await press(page, ci.checkOutButton);
-    test.info().annotations.push({ type: 'Created data', description: `Extra session for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Extra session for ${NAME()}` });
     const w = await widget(page);                                         // 2. timer total
     await signIn(page, 'admin');
     const t = await todaysRow(page);                                      // 3. Today's Attendance
@@ -340,7 +341,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     await ci.checkInButton.click();                                       // 1. Check In
     await ci.checkOutButton.click({ timeout: 10_000 });                   // 2. immediately Check Out
     const msgs = await toastTexts(page, m, 12_000);
-    test.info().annotations.push({ type: 'Created data', description: `Zero-length session for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Zero-length session for ${NAME()}` });
     await page.waitForTimeout(8000); await ci.open();
     const w = await widget(page);
     actual(`Toasts "${msgs}"; timer ${before} → ${w.timer}; history ${w.history.slice(0, 260)}.`);
@@ -355,14 +356,14 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     expected('Step 3: new session not shown yet (open page does not refresh itself). Step 4: uploaded session appears in Today\'s Attendance History.');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();                    // 1. keep Web Check-In open
-    test.skip(await ci.state() === 'active', `Test data: ${NAME} has an open session (the upload would replace it).`);
+    test.skip(await ci.state() === 'active', `Test data: ${NAME()} has an open session (the upload would replace it).`);
     const before = await ci.historyText();
     const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL });
     const admin = await ctx.newPage();
     try {
       await signIn(admin, 'admin');                                       // 2. Admin uploads today's pair
       const id = await employeeId(admin);
-      await uploadRows(admin, 'att010.csv', [`${ddmmyy(today())},${NAME},${id},07:00:00,07:30:00`], today());
+      await uploadRows(admin, 'att010.csv', [`${ddmmyy(today())},${NAME()},${id},07:00:00,07:30:00`], today());
     } finally { await ctx.close(); }
     const step3 = await ci.historyText();                                 // 3. no reload
     await page.locator('svg[class*="refresh" i], button[aria-label*="refresh" i], [class*="refresh" i]').first().click(); // 4. refresh icon
@@ -437,7 +438,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
     expected('Check In disabled, no reason shown. Before approval (pending) the button is still enabled.');
     test.skip(!isWeekday(today()), 'Test data: today is a weekend (leave cannot be applied).');
     const ci0 = await freshWidget(page);
-    test.skip(!/No attendance records found for today/i.test(await ci0.historyText()), `Test data: ${NAME} already punched today.`);
+    test.skip(!/No attendance records found for today/i.test(await ci0.historyText()), `Test data: ${NAME()} already punched today.`);
     const sub = await applyLeave(page, today());                          // 1. apply full day today
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
@@ -473,11 +474,11 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01)', () => {
   test('E2E-ATT-015 Leave type with Remote Attendance ON / WFH leave allows check-in @e2e @attendance', async ({ page }) => {
     needsYes('E2E-ATT-015', 'leave-type Remote Attendance setting / job type change (uses an existing leave type E2E_REMOTE_LEAVE_TYPE; nothing is reconfigured)');
     expected('Check In enabled although job type Remote is OFF; punches recorded; day treated as working day (intended; OI-604, OI-605).');
-    const LT = dataValue('E2E_REMOTE_LEAVE_TYPE', 'a leave type with Remote Attendance ON (or WFH) in revathy');
+    const LT = dataValue('E2E_REMOTE_LEAVE_TYPE', 'a leave type with Remote Attendance ON (or WFH) in your organisation');
     test.skip(!isWeekday(today()), 'Test data: today is a weekend.');
     await signIn(page, 'employee');
     const ci0 = new CheckInPage(page); await ci0.open();
-    test.skip(await ci0.checkInButton.isEnabled().catch(() => false), `Test data: ${NAME}'s job type has Remote ON (case needs Remote OFF).`);
+    test.skip(await ci0.checkInButton.isEnabled().catch(() => false), `Test data: ${NAME()}'s job type has Remote ON (case needs Remote OFF).`);
     await applyLeave(page, today(), null, LT);                            // 1. apply + approve
     await approveLeave(page, today(), LT);
     await signIn(page, 'employee');
@@ -516,7 +517,7 @@ async function applyLeave(page, day, half = null, type = TYPE) {
   const m = await startToasts(page); await apply.submit();
   const sub = await toastTexts(page, m, 30_000, /submitted|error|already|insufficient|balance|cannot/i);
   test.skip(!/submitted/i.test(sub), `Test data: could not apply ${type} for ${listFormat(day)} ("${sub}").`);
-  test.info().annotations.push({ type: 'Created data', description: `${type}${half ? ` (${half})` : ''} ${listFormat(day)} for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `${type}${half ? ` (${half})` : ''} ${listFormat(day)} for ${NAME()}` });
   return sub;
 }
 
@@ -524,7 +525,7 @@ async function applyLeave(page, day, half = null, type = TYPE) {
 async function approveLeave(page, day, type = TYPE) {
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   await ls.row(listFormat(day), type).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
@@ -634,10 +635,10 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     expected('State "Not Checked In"; the session shows Completed with the uploaded times 09:30 AM–07:00 PM; button Check In. Today\'s Attendance shows the same values.');
     const ci = await freshWidget(page);
     await press(page, ci.checkInButton);                                  // precondition: session Active
-    test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME()}` });
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const up = await uploadRows(page, 'att020.csv', [`${ddmmyy(today())},${NAME},${id},09:30:00,19:00:00`], today());   // 1. upload
+    const up = await uploadRows(page, 'att020.csv', [`${ddmmyy(today())},${NAME()},${id},09:30:00,19:00:00`], today());   // 1. upload
     await signIn(page, 'employee');
     const c2 = new CheckInPage(page); await c2.open();                    // 2. reload
     const w = await widget(page);
@@ -679,7 +680,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const outAfterNav = await ci.checkOutButton.isVisible().catch(() => false);
     const before = ((await ci.historyText()).match(/Completed|Active/g) || []).length;
     await ci.checkInButton.dblclick();                                    // double click
-    test.info().annotations.push({ type: 'Created data', description: `Check-in (double click) for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Check-in (double click) for ${NAME()}` });
     await page.waitForTimeout(8000); await ci.open();
     const after = ((await ci.historyText()).match(/Completed|Active/g) || []).length;
     actual(`Check Out shown before: ${outShown}; after back/forward: ${outAfterNav}; sessions ${before} → ${after}.`);
@@ -698,14 +699,14 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
       before: async (m) => {                                              // 1. check in, no check-out
         const l = new Date(Date.now() + m.offset * 60_000); day = new Date(l.getUTCFullYear(), l.getUTCMonth(), l.getUTCDate());
         const ci = await freshWidget(page); await press(page, ci.checkInButton);
-        test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME} (left open over midnight)` });
+        test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME()} (left open over midnight)` });
       },
       check: async () => {                                                // 4. Leave Status + Attendance Status
         await signIn(page, 'admin');
         const st = await statusRows(page, day);
         if (!st.length || /Updating/i.test(st.join(' '))) return null;
         const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-        await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+        await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
         const un = (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
         return { st, un };
       },
@@ -732,7 +733,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
     const lead = (startMin - nowMin + 1440) % 1440;
     const r = await ci.press(ci.checkInButton);
-    test.info().annotations.push({ type: 'Created data', description: `Check-in try for ${NAME} ${lead} min before shift start` });
+    test.info().annotations.push({ type: 'Created data', description: `Check-in try for ${NAME()} ${lead} min before shift start` });
     actual(`Shift start ${START}; lead ${lead} min; result "${r.toasts}" / server "${r.serverMessage}" (OI-740 unverified — recorded).`);
     await page.waitForTimeout(62_000); await tidyCheckOut(page);
     if (lead > 120) expect(r.toasts, 'refused before the window').not.toMatch(/successfully checked in/i);
@@ -744,7 +745,7 @@ test.describe('E2E › Attendance › Web Check-In (ATT-P-01) — special cases'
     const day = addDays(today(), -1);
     await signIn(page, 'admin');
     const st = await statusRows(page, day);
-    test.skip(!/\d{1,2}:\d{2}\s*(AM|PM)/i.test(st.join(' ')), `Test data: ${NAME} has no punches on ${listFormat(day)}.`);
+    test.skip(!/\d{1,2}:\d{2}\s*(AM|PM)/i.test(st.join(' ')), `Test data: ${NAME()} has no punches on ${listFormat(day)}.`);
     await openMenu(page, 'Reports', 'Attendance Report', '/app/reports/attendance');   // 1. Attendance Report
     const report = (await page.locator('main').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
     await openMenu(page, null, 'Timesheets', '/app/timesheets');                // 2. Timesheets

@@ -4,7 +4,7 @@
 // Part C (master workbook TC-CHK / TC-RAT / TC-LUN) is NOT automated here.
 // Added, not yet run.
 //
-// Who:  revathy Admin ('admin') + employee Neeraja ann ('employee').
+// Who:  your organisation's Admin ('admin') + the Run-as employee ('employee').
 //       Cases written for a "QA employee" (Remote job type, Variable two-shift, …) use an extra
 //       login from .env (<ENV>_QAREMOTE_USER / _PASSWORD etc.); without it they skip as test data.
 // Today: "today" = the branch's date (branch time zones are moved for shift tests), so reads try
@@ -15,7 +15,7 @@
 // Uploads REPLACE the day's punches (MON-0061), so each upload case uses its own past weekday.
 // Midnight / auto check-out cases (003-005, 008, 012, 013, 015-021, 027, 036, 037, 039, 040, 058) are
 //       AUTOMATED with the tester's +T method (23-Nov): the Admin moves QA branch <ENV>_EMPLOYEE_BRANCH to a
-//       time zone whose midnight is minutes away, the day's actions run (Neeraja may check in from 22:45
+//       time zone whose midnight is minutes away, the day's actions run (the Run-as employee may check in from 22:45
 //       branch time), the result is read after the close (utils/timeTravel.js crossBranchMidnight; every
 //       zone move is logged in Cleanup_Pending.md). They ALWAYS need a yes. The 12 AM engine is being
 //       changed (tester 19-Nov): their verdicts may change. 027 / 058 may close twice; the 2nd zone move
@@ -36,14 +36,15 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { pickDate, addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { readState, saveState } = require('../../utils/runState');
-const { employeeFact, hasAccount, envKey } = require('../../config/environments');
+const { employeeFact, hasAccount, envKey, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const S = 'regression-attendance';
 const TYPE = 'Casual Leave';
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
-const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // Neeraja's working hours 23:00–00:30
+const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // the Run-as employee's working hours end (e.g. 23:00–00:30)
 const GRACE = Number(process.env.REG_ATT_AUTO_GRACE_MIN || 2);
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 
@@ -156,14 +157,14 @@ function dataValue(key, what) {
   return v;
 }
 
-/** Employee ID of NAME from Today's Attendance (it lists every employee). Admin must be signed in. */
+/** Employee ID of NAME() from Today's Attendance (it lists every employee). Admin must be signed in. */
 async function employeeId(page) {
   const known = readState(S).employeeId;
   if (known) return known;
   const t = new TodaysAttendancePage(page); await t.open();
-  const cells = await t.rowOf(NAME);
+  const cells = await t.rowOf(NAME());
   const id = cells ? (cells[0] || '').trim() : '';
-  test.skip(!id, `Test-data issue: ${NAME} not found on Today's Attendance (Employee ID unknown).`);
+  test.skip(!id, `Test-data issue: ${NAME()} not found on Today's Attendance (Employee ID unknown).`);
   saveState(S, { employeeId: id });
   return id;
 }
@@ -237,7 +238,7 @@ async function selfPair(page, waitMs = 65_000) {
   if (waitMs) await page.waitForTimeout(waitMs);
   await ci.open();
   const b = await press(page, ci.checkOutButton);
-  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME()}` });
   return { at, a, b };
 }
 
@@ -280,7 +281,7 @@ async function freshWidget(page) {
 async function checkInOnly(page) {
   const ci = await freshWidget(page);
   const r = await press(page, ci.checkInButton);
-  test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Open check-in for ${NAME()}` });
   return { ci, r };
 }
 
@@ -301,28 +302,28 @@ async function widgetNow(page, reload) {
   return { state: await ci.state(), timer: (text.match(/\b\d{2}:\d{2}:\d{2}\b/) || [''])[0], date, inEnabled: await ci.checkInButton.isEnabled().catch(() => false), text };
 }
 
-/** Attendance Status of NAME for one day: rows, joined text and the Hours label. */
+/** Attendance Status of NAME() for one day: rows, joined text and the Hours label. */
 async function statusFor(page, day) {
-  const { headers, rows } = await statusTable(page, day, day, NAME).catch(() => ({ headers: [], rows: [] }));
-  const mine = rows.filter((r) => r.join(' ').includes(NAME));
+  const { headers, rows } = await statusTable(page, day, day, NAME()).catch(() => ({ headers: [], rows: [] }));
+  const mine = rows.filter((r) => r.join(' ').includes(NAME()));
   return { rows: mine, text: mine.map((r) => r.join(' · ')).join(' || '), label: mine.length ? hoursOf(headers, mine[0]) : '' };
 }
 
-/** Leave Status › Admin View for NAME (Pending chip removed so every status shows). */
+/** Leave Status › Admin View for NAME() (Pending chip removed so every status shows). */
 async function openAdminView(page) {
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   return ls;
 }
 
-/** Unapproved rows of NAME (for one day when given). Admin signed in. */
+/** Unapproved rows of NAME() (for one day when given). Admin signed in. */
 async function unapprovedRows(page, day) {
   await openAdminView(page);
-  return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(NAME) && (!day || r.includes(listFormat(day))));
+  return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(NAME()) && (!day || r.includes(listFormat(day))));
 }
 
-/** First Unapproved day of NAME: { day, text } or null. */
+/** First Unapproved day of NAME(): { day, text } or null. */
 async function pastUnapproved(page) {
   for (const text of await unapprovedRows(page)) {
     const m = text.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/); const n = text.match(/(\d{2})\/(\d{2})\/(\d{4})/);
@@ -357,7 +358,7 @@ async function applyAndApprove(page, day, half = null) {
   const m = await startToasts(page); await apply.submit();
   const sub = await toastTexts(page, m, 30_000, /submitted|error|already|insufficient|balance|cannot/i);
   test.skip(!/submitted/i.test(sub), `Test data: could not apply ${TYPE} for ${listFormat(day)} ("${sub}").`);
-  test.info().annotations.push({ type: 'Created data', description: `${TYPE}${half ? ` (${half})` : ''} ${listFormat(day)} for ${NAME}, approved` });
+  test.info().annotations.push({ type: 'Created data', description: `${TYPE}${half ? ` (${half})` : ''} ${listFormat(day)} for ${NAME()}, approved` });
   await signIn(page, 'admin');
   const ls = await openAdminView(page);
   await ls.row(listFormat(day), TYPE).click();
@@ -383,14 +384,14 @@ function watchAttendanceApi(page) {
   });
   return bodies;
 }
-/** Records with a "status" that mention NAME and the day. */
+/** Records with a "status" that mention NAME() and the day. */
 function apiRecords(bodies, day) {
   const out = []; const iso = isoDate(day);
   const walk = (o) => {
     if (Array.isArray(o)) { o.forEach(walk); return; }
     if (!o || typeof o !== 'object') return;
     const s = JSON.stringify(o);
-    if ('status' in o && s.includes(NAME) && s.includes(iso) && s.length < 20_000) out.push(o);
+    if ('status' in o && s.includes(NAME()) && s.includes(iso) && s.length < 20_000) out.push(o);
     Object.values(o).forEach(walk);
   };
   for (const b of bodies) { try { walk(JSON.parse(b)); } catch { /* not JSON */ } }
@@ -425,7 +426,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-003 Several pairs add up, kept through the close @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-003', `${ZONE}; ${NAME} makes 3 short check-in/out pairs on that day`);
+    needsYes('REG-ATT-003', `${ZONE}; ${NAME()} makes 3 short check-in/out pairs on that day`);
     expected('Totals = Σ pairs; "+N" badge; all pairs kept after close.');
     test.setTimeout(60 * 60_000);
     let clock; let w = {}; let todays = '';
@@ -438,7 +439,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
         w.history = await new CheckInPage(page).historyText();
         await signIn(page, 'admin');                                  // 3. Today's Attendance row ("+N")
         const t = new TodaysAttendancePage(page); await t.open();
-        todays = ((await t.rowOf(NAME)) || []).join(' · ');
+        todays = ((await t.rowOf(NAME())) || []).join(' · ');
       },
       check: async () => {                                            // 4. after the close: Status row of the day
         await signIn(page, 'admin');
@@ -456,7 +457,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-004 Open session not auto-closed when auto check-out is OFF @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-004', `${ZONE}; org setting Auto check-out must be OFF (set by the tester); ${NAME}'s session stays open past her shift end ${SHIFT_END} + grace`);
+    needsYes('REG-ATT-004', `${ZONE}; org setting Auto check-out must be OFF (set by the tester); ${NAME()}'s session stays open past their shift end ${SHIFT_END} + grace`);
     expected('Session still Active; no "· Auto"; no auto message.');
     test.setTimeout(90 * 60_000);
     let clock;
@@ -479,7 +480,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-005 After branch midnight the widget starts a new day @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-005', `${ZONE}; ${NAME}'s check-in is kept open across the branch's midnight`);
+    needsYes('REG-ATT-005', `${ZONE}; ${NAME()}'s check-in is kept open across the branch's midnight`);
     expected('New date, 00:00:00, Check In enabled, same before and after reload.');
     test.setTimeout(60 * 60_000);
     let beforeDate = '';
@@ -506,10 +507,10 @@ test.describe('Regression › Attendance › A. Functional', () => {
     if (await ci.state() === 'active') { await press(page, ci.checkOutButton); await ci.open(); }
     const at = Date.now();
     await press(page, ci.checkInButton);
-    test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME()}` });
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();
-    const cells = await t.rowOf(NAME);
+    const cells = await t.rowOf(NAME());
     const row = cells ? cells.join(' · ') : '';
     const offset = zoneOffset(row) ?? zoneOffset(await page.locator('main, body').first().innerText());
     const shownMin = firstMinutes(cells ? cells.slice(2).join(' ') : '');
@@ -520,7 +521,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     await signIn(page, 'employee');
     const ci2 = new CheckInPage(page); await ci2.open();
     await ci2.press(ci2.checkOutButton);
-    expect(cells, `${NAME} listed on Today's Attendance`).not.toBeNull();
+    expect(cells, `${NAME()} listed on Today's Attendance`).not.toBeNull();
     expect(offset, 'zone label such as GMT+1').not.toBeNull();
     expect(minuteGap(shownMin, (expectMin + 1440) % 1440), 'check-in shown in the branch clock (± 2 min)').toBeLessThanOrEqual(2);
   });
@@ -539,7 +540,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-008 Employee ID on Today\'s equals the record after the close @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-008', `${ZONE}; ${NAME} checks in just after the branch's midnight`);
+    needsYes('REG-ATT-008', `${ZONE}; ${NAME()} checks in just after the branch's midnight`);
     expected('Same ID as the employee record (midnight sync rule, by design).');
     test.setTimeout(60 * 60_000);
     const { result } = await closeDay(page, {
@@ -549,28 +550,28 @@ test.describe('Regression › Attendance › A. Functional', () => {
         const r = await ci.press(ci.checkInButton);
         await signIn(page, 'admin');                                      // 2. ID on Today's Attendance
         const t = new TodaysAttendancePage(page); await t.open();
-        const id = (((await t.rowOf(NAME)) || [])[0] || '').trim();
-        const list = new EmployeeListPage(page); await list.open(); await list.searchFor(NAME);   // 3. ID on the employee record
-        const record = (await page.locator('tbody tr').filter({ hasText: NAME }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+        const id = (((await t.rowOf(NAME())) || [])[0] || '').trim();
+        const list = new EmployeeListPage(page); await list.open(); await list.searchFor(NAME());   // 3. ID on the employee record
+        const record = (await page.locator('tbody tr').filter({ hasText: NAME() }).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
         return { r, id, record };
       },
     });
     await page.waitForTimeout(65_000); await tidyCheckOut(page);
     expect(result, 'read after the close').toBeTruthy();
     actual(`Check-in "${result.r.toasts || result.r.serverMessage}"; Today's ID "${result.id}"; employee record: ${result.record || 'not found'}.`);
-    expect(result.id, `${NAME} on Today's Attendance`).not.toBe('');
+    expect(result.id, `${NAME()} on Today's Attendance`).not.toBe('');
     expect(result.record, 'same ID on the employee record').toContain(result.id);
   });
 
   test('REG-ATT-009 Attendance Status in branch clock, filtered by employee @regression @attendance @prod-safe', async ({ page }) => {
-    expected(`Only ${NAME}'s rows; times in the branch clock with a zone label; check-in equals Today's Attendance.`);
+    expected(`Only ${NAME()}'s rows; times in the branch clock with a zone label; check-in equals Today's Attendance.`);
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();
-    const today_ = await t.rowOf(NAME);
-    const st = await statusBranchToday(page, NAME);
+    const today_ = await t.rowOf(NAME());
+    const st = await statusBranchToday(page, NAME());
     const texts = st.rows.map((r) => r.join(' · '));
-    test.skip(!/\d{1,2}:\d{2}/.test(texts.join(' ')), `Test data: ${NAME} has no punch today.`);
-    const others = texts.filter((r) => !r.includes(NAME));
+    test.skip(!/\d{1,2}:\d{2}/.test(texts.join(' ')), `Test data: ${NAME()} has no punch today.`);
+    const others = texts.filter((r) => !r.includes(NAME()));
     const a = firstMinutes(today_ ? today_.slice(2).join(' ') : ''); const b = firstMinutes(texts.join(' '));
     actual(`Status ${listFormat(st.date)}: ${texts.join(' || ')}; Today's: ${today_ ? today_.join(' · ') : 'none'}; other employees ${others.length}.`);
     expect(others).toEqual([]);
@@ -607,7 +608,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-012 Full-day approved leave disables Check In (through the close) @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-012', `${ZONE}; applies and approves a full-day ${TYPE} for ${NAME} on the branch's closing day (balance −1)`);
+    needsYes('REG-ATT-012', `${ZONE}; applies and approves a full-day ${TYPE} for ${NAME()} on the branch's closing day (balance −1)`);
     expected('Check In disabled; balance B−1; label = leave type next day.');
     test.setTimeout(60 * 60_000);
     let clock; const seen = {};
@@ -636,7 +637,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-013 Half-day leave still allows check-in @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-013', `${ZONE}; applies and approves a First Half ${TYPE} for ${NAME} on the branch's closing day (balance −0.5) and she works 5 min`);
+    needsYes('REG-ATT-013', `${ZONE}; applies and approves a First Half ${TYPE} for ${NAME()} on the branch's closing day (balance −0.5) and the employee works 5 min`);
     expected('Check In enabled; session 00:05:00; balance B−0.5.');
     test.setTimeout(60 * 60_000);
     let clock; const seen = {};
@@ -666,7 +667,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     expected('Only Check In offered (Check Out disabled or hidden); no orphan row, also after two reloads.');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(await ci.state() === 'active', `Test data: ${NAME} is checked in right now.`);
+    test.skip(await ci.state() === 'active', `Test data: ${NAME()} is checked in right now.`);
     const seen = [];
     for (let i = 0; i < 3; i++) {
       if (i) { await page.reload({ waitUntil: 'domcontentloaded' }); await ci.open(); }
@@ -678,7 +679,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-015 Fixed staff cannot check in on a company holiday @regression @attendance @negative', async ({ page }) => {
-    needsYes('REG-ATT-015', `${ZONE}, so the branch's next date is the QA holiday; ${NAME} opens Check-In on it`);
+    needsYes('REG-ATT-015', `${ZONE}, so the branch's next date is the QA holiday; ${NAME()} opens Check-In on it`);
     expected('Check In disabled on the QA holiday.');
     test.setTimeout(60 * 60_000);
     const holiday = dataValue('REG_ATT_HOLIDAY_DATE', 'a QA company holiday on the employee\'s branch (YYYY-MM-DD)');
@@ -700,7 +701,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-016 Fixed staff cannot check in on their weekend @regression @attendance @negative', async ({ page }) => {
-    needsYes('REG-ATT-016', `${ZONE}, so the branch's next date is a Sunday; ${NAME} opens Check-In on it`);
+    needsYes('REG-ATT-016', `${ZONE}, so the branch's next date is a Sunday; ${NAME()} opens Check-In on it`);
     expected('Check In disabled on Sunday.');
     test.setTimeout(60 * 60_000);
     test.skip(![5, 6, 0].includes(today().getDay()), 'Test data: run on a Friday–Sunday so the branch can be moved to Saturday evening.');
@@ -720,8 +721,8 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-017 Normal day close: checked_in, hours kept, no overtime @regression @attendance', async ({ page }) => {
-    const SESSION = Number(process.env.REG_ATT_017_MINUTES || 90);   // Neeraja's window (from 22:45) allows ≤ 75 min
-    needsYes('REG-ATT-017', `${ZONE} (about ${SESSION + 10} min ahead); ${NAME} works a ${SESSION}-min session that day`);
+    const SESSION = Number(process.env.REG_ATT_017_MINUTES || 90);   // the Run-as employee's window (e.g. from 22:45) allows ≤ 75 min
+    needsYes('REG-ATT-017', `${ZONE} (about ${SESSION + 10} min ahead); ${NAME()} works a ${SESSION}-min session that day`);
     expected(`status checked_in, hours 5400, no overtime value, no Unapproved.${SESSION !== 90 ? ` (Session ${SESSION} min via REG_ATT_017_MINUTES → hours ${SESSION * 60}.)` : ''}`);
     test.setTimeout((SESSION + 75) * 60_000);
     const api = watchAttendanceApi(page);
@@ -734,7 +735,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
         await press(page, ci.checkInButton);
         await page.waitForTimeout(SESSION * 60_000);
         await ci.open(); await press(page, ci.checkOutButton);
-        test.info().annotations.push({ type: 'Created data', description: `${SESSION}-min session for ${NAME} on ${listFormat(clock.day)}` });
+        test.info().annotations.push({ type: 'Created data', description: `${SESSION}-min session for ${NAME()} on ${listFormat(clock.day)}` });
       },
       check: async () => {                                                // 2. after the close: Status (+ API row) and Unapproved
         await signIn(page, 'admin');
@@ -755,7 +756,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-018 Working day with no check-in gives Unapproved @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-018', `${ZONE}; ${NAME} does not check in that day (the engine raises an Unapproved)`);
+    needsYes('REG-ATT-018', `${ZONE}; ${NAME()} does not check in that day (the engine raises an Unapproved)`);
     expected('One full-day Unapproved; label "Unapproved leave".');
     test.setTimeout(60 * 60_000);
     let clock;
@@ -764,7 +765,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
         clock = branchClock(moved);
         test.skip(!isWeekday(clock.day), `Test data: the branch's day ${listFormat(clock.day)} is a weekend.`);
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();   // 1. no punch on the day
-        test.skip(/Completed|Active/.test(await ci.historyText()), `Test data: ${NAME} already punched on ${listFormat(clock.day)}.`);
+        test.skip(/Completed|Active/.test(await ci.historyText()), `Test data: ${NAME()} already punched on ${listFormat(clock.day)}.`);
       },
       check: async () => {                                                // 2. after the close: Unapproved + Status label
         await signIn(page, 'admin');
@@ -779,7 +780,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-019 Forgotten check-out with auto OFF @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-019', `${ZONE}; org setting Auto check-out must be OFF (set by the tester); ${NAME}'s session is left open over the close`);
+    needsYes('REG-ATT-019', `${ZONE}; org setting Auto check-out must be OFF (set by the tester); ${NAME()}'s session is left open over the close`);
     expected('Full-day Unapproved; auto_checkout not true; no overtime; hours kept = "Changed by design: confirm".');
     test.setTimeout(60 * 60_000);
     const api = watchAttendanceApi(page);
@@ -804,7 +805,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-020 Times agree when IST date differs from branch date @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-020', `${ZONE}; ${NAME} makes one 1-min pair late on the branch's day while this computer's (IST) date differs`);
+    needsYes('REG-ATT-020', `${ZONE}; ${NAME()} makes one 1-min pair late on the branch's day while this computer's (IST) date differs`);
     expected('19:20 / 19:40 GMT+1 on D only; nothing on D+1. (+T form: the pair is shown in the branch clock with a zone label on branch day D only; nothing on D+1.)');
     test.setTimeout(60 * 60_000);
     let clock; const seen = {};
@@ -818,7 +819,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
         seen.outMin = branchMinutes(clock.offset); await press(page, ci.checkOutButton);
         await signIn(page, 'admin');                                      // 2. Today's Attendance
         const t = new TodaysAttendancePage(page); await t.open();
-        seen.todays = ((await t.rowOf(NAME)) || []).join(' · ');
+        seen.todays = ((await t.rowOf(NAME())) || []).join(' · ');
       },
       check: async () => {                                                // 3. after the close: Status D and D+1
         await signIn(page, 'admin');
@@ -835,7 +836,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-021 Uploaded weekend punches count as worked; no Unapproved @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-021', `${ZONE} on its Sunday; uploads a 5-min punch for ${NAME} on that Sunday (replaces that day's punches)`);
+    needsYes('REG-ATT-021', `${ZONE} on its Sunday; uploads a 5-min punch for ${NAME()} on that Sunday (replaces that day's punches)`);
     expected('Hours 300 kept; no Unapproved, no shortfall.');
     test.setTimeout(60 * 60_000);
     test.skip(![6, 0, 1].includes(today().getDay()), 'Test data: run Saturday–Monday so the branch can be on a Sunday evening.');
@@ -846,7 +847,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
         clock = branchClock(moved);
         test.skip(clock.day.getDay() !== 0, `Test data: the branch's day ${listFormat(clock.day)} is not a Sunday.`);
         const id = await employeeId(page);                                // 1. upload 10:00–10:05 for the Sunday
-        up = await uploadRows(page, 'reg-att-021.csv', [`${ddmmyy(clock.day)},${NAME},${id},10:00:00,10:05:00`], clock.day);
+        up = await uploadRows(page, 'reg-att-021.csv', [`${ddmmyy(clock.day)},${NAME()},${id},10:00:00,10:05:00`], clock.day);
       },
       check: async () => {                                                // 2. after the close: hours + Unapproved
         await signIn(page, 'admin');
@@ -867,9 +868,9 @@ test.describe('Regression › Attendance › A. Functional', () => {
     expected(`Upload 09:00–09:30 for ${listFormat(day)}: one row 00:30 counted once; record whether an old Unapproved clears.`);
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const r = await uploadRows(page, 'reg-att-022.csv', [`${ddmmyy(day)},${NAME},${id},09:00:00,09:30:00`], day);
-    const { headers, rows } = await statusTable(page, day, day, NAME);
-    const mine = rows.filter((x) => x.join(' ').includes(NAME));
+    const r = await uploadRows(page, 'reg-att-022.csv', [`${ddmmyy(day)},${NAME()},${id},09:00:00,09:30:00`], day);
+    const { headers, rows } = await statusTable(page, day, day, NAME());
+    const mine = rows.filter((x) => x.join(' ').includes(NAME()));
     actual(`Upload "${r.msg || 'none'}" (${r.api}); Status: ${mine.map((x) => x.join(' · ')).join(' || ') || 'none'}.`);
     expect(r.toast).toMatch(/Uploaded Successfully/i);
     expect(mine.length, 'counted once').toBe(1);
@@ -915,13 +916,13 @@ test.describe('Regression › Attendance › A. Functional', () => {
     await signIn(page, 'admin');
     const id = await employeeId(page);
     const r = await uploadRows(page, 'reg-att-024.csv', [
-      `${ddmmyy(day)},${NAME},${id},10:00:00,10:30:00`,          // valid
-      `${ddmmyy(day)},${NAME},${id},25:00:00,25:30:00`,          // invalid time
-      `${day.toISOString().slice(0, 10)},${NAME},${id},11:00:00,11:30:00`,   // wrong date format
-      `${ddmmyy(day)},${NAME},${id},12:00:00`,                   // missing column
+      `${ddmmyy(day)},${NAME()},${id},10:00:00,10:30:00`,          // valid
+      `${ddmmyy(day)},${NAME()},${id},25:00:00,25:30:00`,          // invalid time
+      `${day.toISOString().slice(0, 10)},${NAME()},${id},11:00:00,11:30:00`,   // wrong date format
+      `${ddmmyy(day)},${NAME()},${id},12:00:00`,                   // missing column
     ], day);
     const inDialog = (await page.locator('[role=dialog]').last().innerText().catch(() => '')).replace(/\s+/g, ' ');
-    const { rows } = await statusTable(page, day, day, NAME);
+    const { rows } = await statusTable(page, day, day, NAME());
     const stored = rows.map((x) => x.join(' · ')).join(' || ');
     actual(`Upload "${r.msg || 'none'}" (${r.api}); dialog: ${inDialog.slice(0, 300)}; Status ${listFormat(day)}: ${stored || 'none'}.`);
     expect(`${r.msg} ${inDialog}`, 'bad rows refused with reasons').toMatch(/error|invalid|wrong|format|column/i);
@@ -962,7 +963,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
     await signIn(page, 'admin');
     const id = await employeeId(page);
     const results = [];
-    const c = await uploadRows(page, 'reg-att-026.csv', [`${ddmmyy(day)},${NAME},${id},09:00:00,09:30:00`], day);
+    const c = await uploadRows(page, 'reg-att-026.csv', [`${ddmmyy(day)},${NAME()},${id},09:00:00,09:30:00`], day);
     results.push(['CSV', c.msg]);
     // The .xlsx files hold the same row; prepared by the tester (no spreadsheet library in this project).
     for (const [label, key] of [['Excel-saved .xlsx', 'REG_ATT_XLSX_EXCEL'], ['script-made .xlsx', 'REG_ATT_XLSX_SCRIPT']]) {
@@ -977,7 +978,7 @@ test.describe('Regression › Attendance › A. Functional', () => {
   });
 
   test('REG-ATT-027 Retro-approved leave relabels the day after the nightly run @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-027', `${ZONE} (twice when ${NAME} has no Unapproved day yet: once to create one with no check-in); approves that Unapproved day as ${TYPE} (balance −1)`);
+    needsYes('REG-ATT-027', `${ZONE} (twice when ${NAME()} has no Unapproved day yet: once to create one with no check-in); approves that Unapproved day as ${TYPE} (balance −1)`);
     expected('Label = leave type name; Unapproved gone.');
     test.setTimeout(120 * 60_000);
     await signIn(page, 'admin');
@@ -989,11 +990,11 @@ test.describe('Regression › Attendance › A. Functional', () => {
       });
       await signIn(page, 'admin'); un = await pastUnapproved(page);
     }
-    test.skip(!un, `Test data: no Unapproved day for ${NAME} even after a close.`);
+    test.skip(!un, `Test data: no Unapproved day for ${NAME()} even after a close.`);
     await openAdminView(page);                                            // approve it as TYPE (retro)
     await page.locator('tbody tr').filter({ hasText: /Unapproved/ }).filter({ hasText: listFormat(un.day) }).first().click();
     const msg = await act(page, 'Approve', TYPE);
-    test.info().annotations.push({ type: 'Created data', description: `Unapproved ${listFormat(un.day)} of ${NAME} approved as ${TYPE}` });
+    test.info().annotations.push({ type: 'Created data', description: `Unapproved ${listFormat(un.day)} of ${NAME()} approved as ${TYPE}` });
     const { result } = await closeDay(page, {                             // close 2: the nightly run relabels the day
       check: async () => { await signIn(page, 'admin'); const s = await statusFor(page, un.day); return s.label.includes(TYPE) ? s : null; },
     });
@@ -1071,7 +1072,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     const now = offset === null ? null : branchMinutes(offset);
     const from = firstMinutes((r.serverMessage.match(/check in from[^.]*/i) || [''])[0]);
     actual(`Branch offset ${offset} min, branch now ${now === null ? '?' : hhmmss(now)}; server ${r.status} "${r.serverMessage}"; toast "${r.toasts}".`);
-    if (r.state === 'active') { test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME}` }); return; }   // allowed: inside the window
+    if (r.state === 'active') { test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME()}` }); return; }   // allowed: inside the window
     expect(from, 'refusal names the window start').not.toBeNull();
     const refusedInside = now !== null && ((from - now + 1440) % 1440) > 720;   // "from" already passed in the branch clock
     if (refusedInside) failureType('Known defect', 'MON-0037, MON-0071 (ADO 11559) still present');
@@ -1097,7 +1098,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     const ci = new CheckInPage(page); await ci.open();
     const r = await ci.press(ci.checkInButton);
     actual(`Server ${r.status} "${r.serverMessage}"; toast "${r.toasts}"; state ${r.state}.`);
-    if (r.state === 'active') { failureType('Known defect', 'MON-0058 still present'); test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME}` }); }
+    if (r.state === 'active') { failureType('Known defect', 'MON-0058 still present'); test.info().annotations.push({ type: 'Created data', description: `Check-in for ${NAME()}` }); }
     expect(r.state).toBe('not-checked-in');
   });
 
@@ -1126,7 +1127,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-036 After auto check-out the widget shows Completed + auto message (MON-0040) @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-036', `${ZONE}; org setting Auto check-out must be ON (grace ${GRACE}, set by the tester); ${NAME}'s session runs past her shift end ${SHIFT_END}`);
+    needsYes('REG-ATT-036', `${ZONE}; org setting Auto check-out must be ON (grace ${GRACE}, set by the tester); ${NAME()}'s session runs past their shift end ${SHIFT_END}`);
     expected('"Completed" + "checked out automatically" message.');
     test.setTimeout(90 * 60_000);
     let clock;
@@ -1148,7 +1149,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-037 Auto check-out closes overnight sessions (MON-0049, MON-0066) @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-037', `${ZONE}; org settings Auto check-out ON grace ${GRACE} and Night shifts as the tester sets them; ${NAME}'s overnight session (shift end ${SHIFT_END}) is left open`);
+    needsYes('REG-ATT-037', `${ZONE}; org settings Auto check-out ON grace ${GRACE} and Night shifts as the tester sets them; ${NAME()}'s overnight session (shift end ${SHIFT_END}) is left open`);
     expected('Closed at shift end.');
     test.setTimeout(90 * 60_000);
     let clock;
@@ -1185,7 +1186,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-039 Night shifts OFF: overnight session can be ended after midnight (MON-0065) @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-039', `${ZONE}; org setting Enable night shifts must be OFF (set by the tester); ${NAME} checks in before and tries Check Out after the branch's midnight`);
+    needsYes('REG-ATT-039', `${ZONE}; org setting Enable night shifts must be OFF (set by the tester); ${NAME()} checks in before and tries Check Out after the branch's midnight`);
     expected('Can end the session, or the overnight working hours are refused.');
     test.setTimeout(60 * 60_000);
     const { result } = await closeDay(page, {
@@ -1239,11 +1240,11 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('A warning on the zone change; yesterday\'s punches keep their original zone.');
     await signIn(page, 'admin');
     const y = addDays(today(), -1);
-    const { rows } = await statusTable(page, y, y, NAME);
+    const { rows } = await statusTable(page, y, y, NAME());
     const texts = rows.map((r) => r.join(' · '));
     const withTime = texts.filter((r) => /\d{1,2}:\d{2}/.test(r));
     actual(`Yesterday (${listFormat(y)}): ${texts.join(' || ') || 'none'}. (Awaiting rule — zone shown is recorded.)`);
-    test.skip(!withTime.length, `Test data: ${NAME} has no punches yesterday.`);
+    test.skip(!withTime.length, `Test data: ${NAME()} has no punches yesterday.`);
     for (const r of withTime) expect(r, 'zone label on past punches').toMatch(/GMT|UTC/i);
   });
 
@@ -1295,12 +1296,12 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-046 Today-dated uploaded row counted on Today\'s Attendance (MON-0005) @regression @attendance', async ({ page }) => {
-    expected(`Upload 08:00–08:30 today for ${NAME} (replaces today's punches): ${NAME} shown checked in on Today's Attendance; total ≥ 1 (G-03).`);
+    expected(`Upload 08:00–08:30 today for ${NAME()} (replaces today's punches): ${NAME()} shown checked in on Today's Attendance; total ≥ 1 (G-03).`);
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const r = await uploadRows(page, 'reg-att-046.csv', [`${ddmmyy(today())},${NAME},${id},08:00:00,08:30:00`], today());
+    const r = await uploadRows(page, 'reg-att-046.csv', [`${ddmmyy(today())},${NAME()},${id},08:00:00,08:30:00`], today());
     const t = new TodaysAttendancePage(page); await t.open();
-    const total = await t.totalCheckedIn(); const cells = await t.rowOf(NAME);
+    const total = await t.totalCheckedIn(); const cells = await t.rowOf(NAME());
     actual(`Upload "${r.msg || 'none'}" (${r.api}); Total Checked In ${total}; row ${cells ? cells.join(' · ') : 'not found'}.`);
     expect(r.toast).toMatch(/Uploaded Successfully/i);
     if (total < 1 || !/08:00/.test(cells ? cells.join(' ') : '')) failureType('Known defect', 'MON-0005 still present');
@@ -1315,11 +1316,11 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     const offset = await todaysZoneOffset(page);
     test.skip(offset === null, 'Test data: no zone label on Today\'s Attendance (branch clock unknown).');
     const id = await employeeId(page);
-    const st0 = await statusBranchToday(page, NAME);
+    const st0 = await statusBranchToday(page, NAME());
     const startMin = (branchMinutes(offset) - Math.round((Date.now() - at) / 60_000) - 10 + 1440) % 1440;
     test.skip(startMin > 23 * 60, 'Test data: too close to branch midnight for a 15-minute window.');
-    const r = await uploadRows(page, 'reg-att-047.csv', [`${ddmmyy(st0.date)},${NAME},${id},${hhmmss(startMin)},${hhmmss(startMin + 15)}`], st0.date);
-    const { headers, rows } = await statusTable(page, st0.date, st0.date, NAME);
+    const r = await uploadRows(page, 'reg-att-047.csv', [`${ddmmyy(st0.date)},${NAME()},${id},${hhmmss(startMin)},${hhmmss(startMin + 15)}`], st0.date);
+    const { headers, rows } = await statusTable(page, st0.date, st0.date, NAME());
     const hours = rows.length ? durationMinutes(hoursOf(headers, rows[0])) : null;
     actual(`Upload ${hhmmss(startMin)}–${hhmmss(startMin + 15)} "${r.msg || 'none'}"; Status: ${rows.map((x) => x.join(' · ')).join(' || ')}; hours ${hours} min.`);
     if (hours !== null && hours > 16) failureType('Known defect', 'MON-0022, VX-06 (ADO 8251) still present');
@@ -1332,9 +1333,9 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('Row with a wrong name for a valid ID: error, nothing stored, the valid row stays.');
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    await uploadRows(page, 'reg-att-048-valid.csv', [`${ddmmyy(day)},${NAME},${id},11:00:00,11:30:00`], day);
+    await uploadRows(page, 'reg-att-048-valid.csv', [`${ddmmyy(day)},${NAME()},${id},11:00:00,11:30:00`], day);
     const r = await uploadRows(page, 'reg-att-048-wrong-name.csv', [`${ddmmyy(day)},QA Wrong Name,${id},12:00:00,12:30:00`], day);
-    const { rows } = await statusTable(page, day, day, NAME);
+    const { rows } = await statusTable(page, day, day, NAME());
     const stored = rows.map((x) => x.join(' · ')).join(' || ');
     actual(`Wrong-name upload "${r.msg || 'none'}" (${r.api}); Status ${listFormat(day)}: ${stored || 'none'}.`);
     const accepted = /Uploaded Successfully/i.test(r.msg) || /12:00/.test(stored);
@@ -1350,10 +1351,10 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     await signIn(page, 'admin');
     const id = await employeeId(page);
     await uploadRows(page, 'reg-att-049.csv', [
-      `${ddmmyy(day)},${NAME},${id},13:00:00,13:15:00`,
-      `${ddmmyy(day)},${NAME},${id},14:00:00,14:15:00`,
-      `${ddmmyy(day)},${NAME},QAX999,15:00:00,15:15:00`,
-      `${ddmmyy(day)},${NAME},${id},17:00:00,16:00:00`,
+      `${ddmmyy(day)},${NAME()},${id},13:00:00,13:15:00`,
+      `${ddmmyy(day)},${NAME()},${id},14:00:00,14:15:00`,
+      `${ddmmyy(day)},${NAME()},QAX999,15:00:00,15:15:00`,
+      `${ddmmyy(day)},${NAME()},${id},17:00:00,16:00:00`,
     ], day);
     await page.getByRole('button', { name: /View Records/i }).or(page.getByText(/View Records/i)).first().click({ timeout: 30_000 }).catch(() => {});
     await page.waitForTimeout(2000);
@@ -1372,7 +1373,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('25:00 / 26:00 row and an other-branch employee row are both rejected with an error.');
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const lines = [`${ddmmyy(day)},${NAME},${id},25:00:00,26:00:00`];
+    const lines = [`${ddmmyy(day)},${NAME()},${id},25:00:00,26:00:00`];
     const otherId = process.env.REG_OTHER_BRANCH_EMPLOYEE_ID; const otherName = process.env.REG_OTHER_BRANCH_EMPLOYEE_NAME;
     if (otherId && otherName) lines.push(`${ddmmyy(day)},${otherName},${otherId},09:00:00,09:30:00`);
     const r = await uploadRows(page, 'reg-att-050.csv', lines, day);
@@ -1387,9 +1388,9 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     const { at } = await selfPair(page);
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const st0 = await statusBranchToday(page, NAME);
-    const r = await uploadRows(page, 'reg-att-051.csv', [`${ddmmyy(st0.date)},${NAME},${id},06:00:00,06:30:00`], st0.date);
-    const { rows } = await statusTable(page, st0.date, st0.date, NAME);
+    const st0 = await statusBranchToday(page, NAME());
+    const r = await uploadRows(page, 'reg-att-051.csv', [`${ddmmyy(st0.date)},${NAME()},${id},06:00:00,06:30:00`], st0.date);
+    const { rows } = await statusTable(page, st0.date, st0.date, NAME());
     const text = rows.map((x) => x.join(' · ')).join(' || ');
     const warned = /replace|overwrite|existing|already/i.test(r.msg);
     const selfShown = firstMinutes(text) !== null && /\+\s*\d|06:00.*\d{1,2}:\d{2}.*\d{1,2}:\d{2}/.test(text);
@@ -1403,8 +1404,8 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('Two pairs uploaded for one day are both kept (N79): 09:00–09:30 and 10:00–10:30, hours 01:00.');
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const r = await uploadRows(page, 'reg-att-052.csv', [`${ddmmyy(day)},${NAME},${id},09:00:00,09:30:00`, `${ddmmyy(day)},${NAME},${id},10:00:00,10:30:00`], day);
-    const { headers, rows } = await statusTable(page, day, day, NAME);
+    const r = await uploadRows(page, 'reg-att-052.csv', [`${ddmmyy(day)},${NAME()},${id},09:00:00,09:30:00`, `${ddmmyy(day)},${NAME()},${id},10:00:00,10:30:00`], day);
+    const { headers, rows } = await statusTable(page, day, day, NAME());
     const hours = rows.length ? durationMinutes(hoursOf(headers, rows[0])) : null;
     actual(`Upload "${r.msg || 'none'}"; Status: ${rows.map((x) => x.join(' · ')).join(' || ') || 'none'}; hours ${hours} min.`);
     if (hours !== null && hours < 59) failureType('Known defect', 'VX-12 still present');
@@ -1417,8 +1418,8 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('Uploaded 09:00–09:30 is shown as 09:00 (branch offset applied, not read as UTC).');
     await signIn(page, 'admin');
     const id = await employeeId(page);
-    const r = await uploadRows(page, 'reg-att-053.csv', [`${ddmmyy(day)},${NAME},${id},09:00:00,09:30:00`], day);
-    const { rows } = await statusTable(page, day, day, NAME);
+    const r = await uploadRows(page, 'reg-att-053.csv', [`${ddmmyy(day)},${NAME()},${id},09:00:00,09:30:00`], day);
+    const { rows } = await statusTable(page, day, day, NAME());
     const text = rows.map((x) => x.join(' · ')).join(' || ');
     actual(`Upload "${r.msg || 'none'}"; Status: ${text || 'none'}.`);
     if (!/09:00/.test(text)) failureType('Known defect', 'MON-0019 (ADO 10726) still present');
@@ -1512,7 +1513,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-058 Late uploaded punches clear an Unapproved leave (VX-13) @regression @attendance', async ({ page }) => {
-    needsYes('REG-ATT-058', `${ZONE} (once to create an Unapproved day if none exists, again if the upload does not clear it at once); uploads 09:00–17:00 for that day of ${NAME} (replaces its punches)`);
+    needsYes('REG-ATT-058', `${ZONE} (once to create an Unapproved day if none exists, again if the upload does not clear it at once); uploads 09:00–17:00 for that day of ${NAME()} (replaces its punches)`);
     expected('Unapproved cleared (N64).');
     test.setTimeout(120 * 60_000);
     await signIn(page, 'admin');
@@ -1524,9 +1525,9 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
       });
       await signIn(page, 'admin'); un = await pastUnapproved(page);
     }
-    test.skip(!un, `Test data: no Unapproved day for ${NAME} even after a close.`);
+    test.skip(!un, `Test data: no Unapproved day for ${NAME()} even after a close.`);
     const id = await employeeId(page);                                    // late punches for the Unapproved day
-    const up = await uploadRows(page, 'reg-att-058.csv', [`${ddmmyy(un.day)},${NAME},${id},09:00:00,17:00:00`], un.day);
+    const up = await uploadRows(page, 'reg-att-058.csv', [`${ddmmyy(un.day)},${NAME()},${id},09:00:00,17:00:00`], un.day);
     await signIn(page, 'admin');
     const atOnce = await unapprovedRows(page, un.day);
     let left = atOnce;
@@ -1540,22 +1541,22 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
   });
 
   test('REG-ATT-059 Attendance label re-derived after leave cancel (OUR-OBS-12) @regression @attendance', async ({ page }) => {
-    expected(`After cancelling an approved past leave of ${NAME}, the Attendance Status label for that day is no longer the leave type.`);
+    expected(`After cancelling an approved past leave of ${NAME()}, the Attendance Status label for that day is no longer the leave type.`);
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     const rows = await tableRows(page);
     const pick = rows.map((r) => ({ r, d: (r.match(/\w{3} \w{3} \d{2} \d{4}/) || [])[0] }))
       .find((x) => /Approved/i.test(x.r) && x.d && new Date(x.d) < addDays(today(), -1));
-    test.skip(!pick, `Test data: no approved past leave of ${NAME} to cancel.`);
+    test.skip(!pick, `Test data: no approved past leave of ${NAME()} to cancel.`);
     const type = (pick.r.match(/[A-Z][A-Za-z ]*Leave/) || [''])[0];
     await ls.row(pick.d, 'Approved').click();
     await dialog(page).getByRole('button', { name: /^Cancel( Leave)?$/i }).last().click();
     await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^(Yes|Confirm|Cancel Leave)$/i }).last().click().catch(() => {});
     await page.waitForTimeout(3000);
-    test.info().annotations.push({ type: 'Created data', description: `Cancelled ${type} of ${NAME} on ${pick.d}` });
+    test.info().annotations.push({ type: 'Created data', description: `Cancelled ${type} of ${NAME()} on ${pick.d}` });
     const day = new Date(pick.d);
-    const { headers, rows: st } = await statusTable(page, day, day, NAME);
+    const { headers, rows: st } = await statusTable(page, day, day, NAME());
     const label = st.length ? hoursOf(headers, st[0]) : '';
     actual(`Cancelled "${pick.r}"; Status ${pick.d} label "${label || 'none'}".`);
     if (type && label.includes(type)) failureType('Known defect', 'OUR-OBS-12 (ADO 9752) still present');
@@ -1567,7 +1568,7 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
     expected('Check in and out immediately: the 00:00 pair is not counted Present.');
     const { a, b } = await selfPair(page, 0);
     await signIn(page, 'admin');
-    const st = await statusBranchToday(page, NAME);
+    const st = await statusBranchToday(page, NAME());
     const text = st.rows.map((x) => x.join(' · ')).join(' || ');
     actual(`In "${a.toasts}"; out "${b.toasts}" (server "${b.serverMessage}"); Status ${listFormat(st.date)}: ${text || 'none'}.`);
     expect(text).not.toMatch(/\bPresent\b/i);
@@ -1602,11 +1603,11 @@ test.describe('Regression › Attendance › B. Defect retests', () => {
 
   test('REG-ATT-063 A daily attendance row every day (D-69) @regression @attendance @prod-safe', async ({ page }) => {
     const from = addDays(today(), -14); const to = addDays(today(), -1);
-    expected(`${NAME} has one Attendance Status row for each of the 14 days ${listFormat(from)}–${listFormat(to)}.`);
+    expected(`${NAME()} has one Attendance Status row for each of the 14 days ${listFormat(from)}–${listFormat(to)}.`);
     await signIn(page, 'admin');
-    const { headers, rows } = await statusTable(page, from, to, NAME);
+    const { headers, rows } = await statusTable(page, from, to, NAME());
     const di = col(headers, /Date/i);
-    const days = new Set(rows.filter((r) => r.join(' ').includes(NAME)).map((r) => r[di >= 0 ? di : 0]));
+    const days = new Set(rows.filter((r) => r.join(' ').includes(NAME())).map((r) => r[di >= 0 ? di : 0]));
     actual(`Distinct days with a row: ${days.size} of 14 (${[...days].join(', ')}).`);
     if (days.size < 14) failureType('Known defect', 'D-69 still present (US3)');
     expect(days.size).toBe(14);

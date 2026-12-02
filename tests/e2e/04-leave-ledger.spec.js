@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Leave Ledger and its criteria (E2E-LP-019…037)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -426,9 +426,9 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-019 Generate a ledger and read tiles, columns and Current Date row @e2e @org-leave-policy', async ({ page }) => {
     expected('Tiles TOTAL EARNED, TOTAL USED, AVAILABLE BALANCE; columns DATE (e.g. "05 Aug 2026"), TYPE, EARNED (e.g. +1.0), LEAVE TAKEN, BALANCE; "Opening Balance +2.0" on the effective date, "Monthly Accrual +1.0" rows; highlighted Current Date row for today. Figures 1 decimal, 2 when needed (8.25). Buttons Download PDF and Change Criteria.');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Auto Advanced type (Monthly 1 on the 1st, Max Balance 2) held by Neeraja (E2E-LP-057)');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Auto Advanced type (Monthly 1 on the 1st, Max Balance 2) held by the Run-as employee (E2E-LP-057)');
     await openLP(page);
-    // 1–4. Leave Ledger › type + Neeraja (first name) › default dates › Generate Ledger
+    // 1–4. Leave Ledger › type + the Run-as employee (first name) › default dates › Generate Ledger
     const lg = await ledger(page, { type });
     const headers = (await tableHeaders(page)).map((h) => h.toUpperCase());
     const current = page.locator('tbody tr').filter({ hasText: /Current Date/i }).first();
@@ -450,8 +450,8 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-020 Projection beyond today changes nothing @e2e @org-leave-policy', async ({ page }) => {
     expected('Rows after Current Date are forecasts (future accruals and resets); system date and data unchanged; Leave Balance identical to step 1.');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Auto Advanced type held by Neeraja (E2E-LP-057)');
-    // 1. Neeraja's Leave Balance
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Auto Advanced type held by the Run-as employee (E2E-LP-057)');
+    // 1. The Run-as employee's Leave Balance
     await signIn(page, 'employee');
     const b1 = await balanceOf(page, type);
     // 2–3. Ledger to 31 Dec next year
@@ -503,7 +503,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-023 Tile figures cover the chosen dates; lapses are not "used" @e2e @org-leave-policy', async ({ page }) => {
     expected('Intended: TOTAL EARNED / TOTAL USED only for the chosen dates; lapsed days not counted in TOTAL USED; AVAILABLE BALANCE = balance at End Date. Currently TOTAL USED includes lapses, lapses show in LEAVE TAKEN with a minus sign (OI-212).');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_LAPSE_TYPE', 'advancedType', 'QA type with a lapse inside the range and one approved leave of Neeraja');
+    const type = testData('E2E_LP_LAPSE_TYPE', 'advancedType', 'QA type with a lapse inside the range and one approved leave of the Run-as employee');
     await openLP(page);
     // 1. Range containing a reset with lapse (through next year's reset)
     const lg = await ledger(page, { type, start: D(YEAR, 1, 1), end: D(YEAR + 1, 3, 31) });
@@ -554,9 +554,9 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
     expected('Leave Balance gains the credit; ledger Current Date row stays on the real date. After switching off, the time-travel credit remains and the real-date run later posts its own credit.');
     us3Only('Time Machine exists on US3 only.');
     test.setTimeout(60 * 60_000);
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA monthly type held by Neeraja (E2E-LP-057)');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA monthly type held by the Run-as employee (E2E-LP-057)');
     const num = (s) => Number((s.match(/(-?\d+(?:\.\d+)?)\s*$/) || s.match(/(-?\d+(?:\.\d+)?)/g) || [NaN]).slice(-1)[0]);
-    // 1. Note Leave Balance (Admin view of Neeraja through her own login)
+    // 1. Note Leave Balance (Admin view of the Run-as employee through their own login)
     await signIn(page, 'employee');
     const b1 = await balanceOf(page, type);
     // 2. Time-travel past the next 1st (Admin)
@@ -586,7 +586,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-027 Ledger, Leave Balance and Apply Leave show the same figure @e2e @org-leave-policy', async ({ page }) => {
     expected('Intended: the three figures are equal; Leave Balance is the figure of record. Currently the ledger shows credits where Leave Balance shows 0 or another figure (OI-213): record each pair.');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const types = testData('E2E_LP_ADVANCED_TYPES', null, '3 QA Advanced types held by Neeraja, comma-separated').split(',').map((s) => s.trim()).filter(Boolean);
+    const types = testData('E2E_LP_ADVANCED_TYPES', null, '3 QA Advanced types held by the Run-as employee, comma-separated').split(',').map((s) => s.trim()).filter(Boolean);
     test.skip(types.length < 3, 'Test data: E2E_LP_ADVANCED_TYPES needs 3 type names.');
     const lastNum = (s) => Number(((s || '').match(/-?\d+(?:\.\d+)?/g) || [NaN]).slice(-1)[0]);
     const pairs = [];
@@ -631,7 +631,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-029 No ledger lines for rejected / cancelled leave @e2e @org-leave-policy @negative', async ({ page }) => {
     expected('Approved leave = leave-taken row (e.g. −1); rejected, cancelled, attached, loss-of-pay and manual corrections have no row (not provided).');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_STATUS_MIX_TYPE', null, 'QA type on which Neeraja has 1 approved, 1 rejected and 1 cancelled leave');
+    const type = testData('E2E_LP_STATUS_MIX_TYPE', null, 'QA type on which the Run-as employee has 1 approved, 1 rejected and 1 cancelled leave');
     await openLP(page);
     // 1. Generate the ledger
     const lg = await ledger(page, { type });
@@ -646,7 +646,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
     needsYes('E2E-LP-030', 'file download (ledger PDF)');
     expected('A PDF of the statement downloads; content matches tiles and rows (content to be completed, OI-217).');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Advanced type held by Neeraja (E2E-LP-057)');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Advanced type held by the Run-as employee (E2E-LP-057)');
     await openLP(page);
     const lg = await ledger(page, { type });
     // 1. Download PDF — 2. open the file
@@ -662,7 +662,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-031 Change Criteria keeps the selections @e2e @org-leave-policy', async ({ page }) => {
     expected('Criteria dialog reopens with the previous Leave Type, Employee and dates; regenerated statement reflects the new range.');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Advanced type held by Neeraja (E2E-LP-057)');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA Advanced type held by the Run-as employee (E2E-LP-057)');
     await openLP(page);
     await ledger(page, { type });
     // 1. Change Criteria — 2. fields
@@ -739,7 +739,7 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   test('E2E-LP-034 Plan future leaves adds rows only @e2e @org-leave-policy', async ({ page }) => {
     expected('PLANNED PERIODS section with + Add Period and Start / End Date rows appears on tick; statement shows "Planned Leave −n" rows; no application created, Leave Balance and system date unchanged.');
     us3Only('Leave Ledger exists on US3 only (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA type held by Neeraja (E2E-LP-057)');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'QA type held by the Run-as employee (E2E-LP-057)');
     await signIn(page, 'employee');
     const b1 = await balanceOf(page, type);
     await openMenu(page, 'Leave', 'Leave Status', '/app/leave/leavestatus');
@@ -795,22 +795,22 @@ test.describe('E2E › Organization › Leave Policy › Leave Ledger and its cr
   });
 
   test('E2E-LP-037 Employee search by full name @e2e @org-leave-policy @negative', async ({ page }) => {
-    expected('First name lists her. Full name with a space: intended lists her; currently no options (OI-216): record.');
+    expected('First name lists the employee. Full name with a space: intended lists the employee; currently no options (OI-216): record.');
     us3Only('Leave Ledger exists on US3 only (E04).');
     await openLP(page);
     await page.getByRole('button', { name: /^\s*Leave Ledger\s*$/i }).first().click();
     const d = dialog(page);
-    // 1. "Neeraja"
+    // 1. First name
     await ctl(d, /^Employee/i).click();
     await page.keyboard.type(FIRST(), { delay: 40 });
     await page.waitForTimeout(2500);
-    const byFirst = (await optionList(page).allInnerTexts()).filter((o) => new RegExp(FIRST(), 'i').test(o));
-    // 2. Clear; "Neeraja ann"
+    const byFirst = (await optionList(page).allInnerTexts()).filter((o) => new RegExp(esc(FIRST()), 'i').test(o));
+    // 2. Clear; full name
     await page.keyboard.press('Control+A'); await page.keyboard.press('Backspace');
-    await page.keyboard.type(NEERAJA(), { delay: 40 });
+    await page.keyboard.type(EMP_NAME(), { delay: 40 });
     await page.waitForTimeout(2500);
-    const byFull = (await optionList(page).allInnerTexts()).filter((o) => new RegExp(FIRST(), 'i').test(o));
-    actual(`"${FIRST()}" → ${byFirst.length} option(s); "${NEERAJA()}" → ${byFull.length} option(s) (OI-216).`);
+    const byFull = (await optionList(page).allInnerTexts()).filter((o) => new RegExp(esc(FIRST()), 'i').test(o));
+    actual(`"${FIRST()}" → ${byFirst.length} option(s); "${EMP_NAME()}" → ${byFull.length} option(s) (OI-216).`);
     expect(byFirst.length).toBeGreaterThan(0);
     stillPresent(byFull.length === 0, 'OI-216 (full-name search gives no options)');
     expect(byFull.length).toBeGreaterThan(0);

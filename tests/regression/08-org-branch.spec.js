@@ -3,7 +3,7 @@
 // (Regression_Test_Cases_v0.1.md §8, parts A and B). Added, not yet run. Part C not automated.
 //
 // Writes only in the QA Auto organisation ('qaAdmin'), QA-named branches with fictional data.
-// The legacy branch bjkbjk (REG-BR-001) is only READ; its optional Update runs only with the
+// The tester's legacy branch (REG-BR-001, from test data) is only READ; its optional Update runs only with the
 // tester's yes (REGRESSION_YES=REG-BR-001). Time-zone moves and downloads need a yes.
 // ------------------------------------------------------------------
 const {
@@ -12,7 +12,16 @@ const {
 } = require('../../utils/sanity');
 const { BranchPage } = require('../../pages/OrganizationSetupPages');
 
-const LEGACY = 'bjkbjk';
+/** A value from the tester's test data for this server + organisation (by its name), else from .env; '' when neither has it. */
+function dataOr(name, envName) {
+  let td = {}; try { td = JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { td = {}; }
+  return String(td[name.toLowerCase()] || process.env[envName] || '').trim();
+}
+const reEsc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// The legacy branch (saved before named time zones) and its fixed offset come from the tester's own data — never one
+// organisation's branch (2-Dec-2026).
+const LEGACY = dataOr('Legacy branch', 'REG_LEGACY_BRANCH');
+const LEGACY_OFFSET = dataOr('Legacy branch offset', 'REG_LEGACY_BRANCH_OFFSET');   // e.g. +01:00
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -89,8 +98,9 @@ test.describe('Regression › Organization › Branches', () => {
   // ======================= A. Functional regression =======================
 
   test('REG-BR-001 Legacy branch keeps its fixed offset @regression @org-branch', async ({ page }) => {
-    expected(`${LEGACY}: zone +01:00, no time_zone_name added; default working hours unchanged (optional Update only with the tester's yes).`);
-    // Legacy branch lives in the main US13 organisation → read with the Admin login.
+    test.skip(!LEGACY || !/^[+-]\d{2}:\d{2}$/.test(LEGACY_OFFSET), 'Test data: "Legacy branch" (a branch saved before named time zones) and "Legacy branch offset" (its fixed offset, e.g. +01:00) are not in your test data (or REG_LEGACY_BRANCH / REG_LEGACY_BRANCH_OFFSET in .env).');
+    expected(`${LEGACY}: zone ${LEGACY_OFFSET}, no time_zone_name added; default working hours unchanged (optional Update only with the tester's yes).`);
+    // The legacy branch lives in your organisation → read with the Admin login.
     const body = await openBranches(page, 'admin');
     const row = (await tableRows(page)).find((r) => r.includes(LEGACY));
     test.skip(!row, `Test data: legacy branch ${LEGACY} not in this organisation.`);
@@ -106,8 +116,10 @@ test.describe('Regression › Organization › Branches', () => {
     }
     const json = after || branchJson(body, LEGACY);
     actual(`Form: ${form.slice(0, 300)}. Update: "${update}". Stored: ${json.slice(0, 300) || 'not found in GET'}.`);
-    expect(form).toMatch(/\+01:00|GMT\+1\b|UTC\+01/);
-    expect(json).toMatch(/\+01:00/);
+    const [sign, hh] = [LEGACY_OFFSET[0], LEGACY_OFFSET.slice(1, 3)];
+    const shown = [reEsc(LEGACY_OFFSET), ...(LEGACY_OFFSET.endsWith(':00') ? [`${reEsc(`GMT${sign}${Number(hh)}`)}\\b`, reEsc(`UTC${sign}${hh}`)] : [])];
+    expect(form).toMatch(new RegExp(shown.join('|')));
+    expect(json).toMatch(new RegExp(reEsc(LEGACY_OFFSET)));
     expect(json).not.toMatch(/"time_zone_name"\s*:\s*"[^"]+"/);
   });
 

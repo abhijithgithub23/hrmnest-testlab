@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Leave Balance and View Leave (E2E-LV-058…072), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave LEV-P-02, -T1, -T2, -M1).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,15 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
+/** The Run-as employee's first name (searches use one word) and a case-insensitive RegExp for it. */
+const FIRST = () => NAME().split(/\s+/)[0];
+const NAME_RE = () => new RegExp(FIRST().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +76,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +160,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +170,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +200,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -212,7 +216,7 @@ async function leaveWith(page, decision, opts = {}) {
 }
 
 /** Leave Balance › Admin View with an employee chosen in the Employee Name (US13: Employee) picker. */
-async function balanceFor(page, who = NAME) {
+async function balanceFor(page, who = NAME()) {
   await openMenu(page, 'Leave', 'Leave Balance', '/app/leave/leavebalance');
   await page.getByRole('button', { name: 'Switch to Admin View' }).click();
   await page.waitForTimeout(2000);
@@ -333,7 +337,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     await page.keyboard.press('Control+A'); await page.keyboard.type('QA Auto zzz'); await page.waitForTimeout(1500);
     const none = await textOf(page.locator('[cmdk-list], [role=listbox]').first());
     await page.keyboard.press('Escape');
-    // 5. Choose Neeraja
+    // 5. Choose the Run-as employee
     await balanceFor(page);
     const rows = await readRowsHere(page);
     const viewLeave = await page.getByText('View Leave').count();
@@ -344,7 +348,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     actual(`Picker label: ${envKey === 'us13' ? 'Employee' : 'Employee Name'} present ${/Employee/.test(label)}; table rows before ${tableBefore}; "neer" → ${hits.join(', ')}; no match "${none}"; rows ${JSON.stringify(rows)}; View Leave ${viewLeave}; rows after switching back ${kept}.`);
     expect(label).toMatch(envKey === 'us13' ? /Employee/ : /Employee Name/);
     expect(tableBefore).toBe(0);
-    expect(hits.some((x) => /Neeraja/i.test(x))).toBe(true);
+    expect(hits.some((x) => NAME_RE().test(x))).toBe(true);
     expect(none).toMatch(/No data/i);
     expect(Object.keys(rows).length).toBeGreaterThan(0);
     expect(viewLeave).toBeGreaterThan(0);
@@ -419,8 +423,8 @@ test.describe('E2E › Leave › Leave Balance', () => {
     await openMenu(page, 'Organization', 'Leave Policy');
     await page.getByText('Leave Ledger').first().click().catch(() => {}); await page.waitForTimeout(3000);
     const box = page.getByRole('combobox').first();
-    await box.click().catch(() => {}); await page.keyboard.type(NAME.split(' ')[0]); await page.waitForTimeout(1500);
-    await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME }).first().click().catch(() => {});
+    await box.click().catch(() => {}); await page.keyboard.type(NAME().split(' ')[0]); await page.waitForTimeout(1500);
+    await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click().catch(() => {});
     await page.waitForTimeout(3000);
     const ledgerText = await mainText(page);
     const ledger = Number((ledgerText.match(new RegExp(`${TYPE}[^]*?Balance[^\\d-]*(-?\\d+(\\.\\d+)?)`, 'i')) || [])[1] ?? NaN);
@@ -433,16 +437,16 @@ test.describe('E2E › Leave › Leave Balance', () => {
   test('E2E-LV-066 New type and new employee appear at once @e2e @leave', async ({ page }) => {
     needsYes('E2E-LV-066', 'leave policy change (new QA Auto Basic type) + creating a QA Auto employee (welcome mail to temp-mail)');
     expected('Type shows 10 / 0 / 10 in the same session; new employee has Casual 12 and Sick 12 at once (3.9.4 needed 11–30 min, E2-C4-07)');
-    const type = testData('E2E_LV_NEW_TYPE', `name of a QA Auto Basic type (10 days) just created and applicable to ${NAME}`);
-    const newEmp = testData('E2E_NEW_EMPLOYEE_NAME', 'name of a QA Auto employee just created in revathy (temp-mail)');
+    const type = testData('E2E_LV_NEW_TYPE', `name of a QA Auto Basic type (10 days) just created and applicable to ${NAME()}`);
+    const newEmp = testData('E2E_NEW_EMPLOYEE_NAME', 'name of a QA Auto employee just created in your organisation (temp-mail)');
     await signIn(page, 'admin');
-    // 2. Leave Balance for Neeraja
+    // 2. Leave Balance for the Run-as employee
     await balanceFor(page);
     const rows = await readRowsHere(page);
     // 4. New employee's balance
     await balanceFor(page, newEmp);
     const emp = await readRowsHere(page);
-    actual(`${NAME} ${type}: ${JSON.stringify(rows[type])}; ${newEmp}: ${JSON.stringify(emp)}.`);
+    actual(`${NAME()} ${type}: ${JSON.stringify(rows[type])}; ${newEmp}: ${JSON.stringify(emp)}.`);
     stillPresent(!rows[type] || !emp['Casual Leave'], 'E2-C4-07 (balances appear late)');
     expect(rows[type]).toEqual({ total: 10, applied: 0, balance: 10 });
     expect(emp['Casual Leave']?.total).toBe(12);
@@ -451,8 +455,8 @@ test.describe('E2E › Leave › Leave Balance', () => {
 
   test('E2E-LV-067 Negative balance and ineligible types @e2e @leave', async ({ page }) => {
     expected('Leave Balance negative (e.g. -1); the non-applicable type is not listed');
-    const type = testData('E2E_LV_ZERO_BALANCE_TYPE', `QA Auto type with Exceed Leave Balance = Allow and a small balance for ${NAME}`);
-    const other = testData('E2E_LV_NOT_APPLICABLE_TYPE', `a leave type not applicable to ${NAME}`);
+    const type = testData('E2E_LV_ZERO_BALANCE_TYPE', `QA Auto type with Exceed Leave Balance = Allow and a small balance for ${NAME()}`);
+    const other = testData('E2E_LV_NOT_APPLICABLE_TYPE', `a leave type not applicable to ${NAME()}`);
     await signIn(page, 'employee');
     const before = (await readBalances(page))[type];
     // 1. Apply more days than the balance
@@ -479,7 +483,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
 
   test('E2E-LV-069 Balance flows to Dashboard and Leave Report @e2e @leave @prod-safe', async ({ page }) => {
     expected('Dashboard Remaining Leave = sum of balances; Leave Report matrix cell "applied / balance" matches (DEP-263, DEP-264)');
-    // 1. Neeraja's balances
+    // 1. the Run-as employee's balances
     await signIn(page, 'employee');
     const rows = await readBalances(page);
     const sum = Object.values(rows).reduce((s, v) => s + v.balance, 0);
@@ -489,7 +493,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     // 3. Leave Report matrix
     await signIn(page, 'admin');
     await openMenu(page, 'Reports', 'Leave Report', '/app/reports/leavereport');
-    const row = (await tableRows(page)).find((r) => r.includes(NAME)) || '';
+    const row = (await tableRows(page)).find((r) => r.includes(NAME())) || '';
     const cell = (row.match(new RegExp(`(-?[\\d.]+)\\s*/\\s*${String(rows[TYPE]?.balance).replace('.', '\\.')}`)) || [''])[0];
     actual(`Balances ${JSON.stringify(rows)} (sum ${sum}); Dashboard Remaining Leave ${remaining}; matrix row ${row.slice(0, 200)}.`);
     expect(remaining).toBe(sum);
@@ -505,7 +509,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     let travelled = addDays(new Date(), 30); while (!isWeekday(travelled)) travelled = addDays(travelled, 1);
     let r = null;
     await signIn(page, 'admin');
-    // 1–3. Travel forward, apply for Neeraja on the travelled date, switch travel off
+    // 1–3. Travel forward, apply for the Run-as employee on the travelled date, switch travel off
     await withTravel(page, travelled, async () => {
       await signIn(page, 'employee');
       r = await applyLeave(page, { date: travelled, reason: 'QA Auto time machine' });
@@ -525,7 +529,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
   test('E2E-LV-071 Holiday added on an approved leave day @e2e @leave', async ({ page }) => {
     needsYes('E2E-LV-071', 'holiday policy change on a shared branch (QA Auto holiday added, then removed)');
     expected('Leave not refunded; still deducted');
-    const day = testData('E2E_LV_QA_HOLIDAY_DATE', `the date (YYYY-MM-DD) on which a QA Auto holiday was added to ${NAME}'s branch holiday policy, after an approved leave on it`);
+    const day = testData('E2E_LV_QA_HOLIDAY_DATE', `the date (YYYY-MM-DD) on which a QA Auto holiday was added to ${NAME()}'s branch holiday policy, after an approved leave on it`);
     const D = new Date(`${day}T00:00:00`);
     await signIn(page, 'employee');
     const bal = (await readBalances(page))[TYPE];
@@ -547,7 +551,7 @@ test.describe('E2E › Leave › Leave Balance', () => {
     const rows = await readRowsHere(page);
     const withLeave = Object.keys(rows).find((k) => rows[k].applied > 0);
     const empty = Object.keys(rows).find((k) => rows[k].applied === 0);
-    test.skip(!withLeave, `Test data: ${NAME} has no leave in any type.`);
+    test.skip(!withLeave, `Test data: ${NAME()} has no leave in any type.`);
     // 1–3. View Leave on the type with leave; Done
     await page.locator('tbody tr').filter({ hasText: withLeave }).first().getByText('View Leave').click();
     const dlg = dialog(page);

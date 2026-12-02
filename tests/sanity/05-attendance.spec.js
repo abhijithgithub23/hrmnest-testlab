@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // SANITY — 5. Attendance (SAN-AT-001…013), approved 28-Nov-2026. Added, not yet run.
-// Employee = Neeraja ann (must be inside her check-in window for AT-002/003).
+// Employee = the Run-as employee (must be inside their check-in window for AT-002/003).
 // "Today" = the branch's date (branch time zones are moved for shift tests).
 // AT-004, AT-005, AT-011 (template download) need the tester's yes.
 // AT-013 is automated with the tester's +T method (23-Nov): QA branch <ENV>_EMPLOYEE_BRANCH is moved to a
@@ -12,16 +12,17 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, pickDate, dayLabel, listFormat, isWeekday } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
-const { employeeFact } = require('../../config/environments');
+const { employeeFact, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'attendance rows are found by it');
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
 /** Presses Check In / Check Out; a "too early" refusal becomes a test-data skip. */
 async function press(page, button, what) {
   const ci = new CheckInPage(page);
   const r = await ci.press(button);
-  if (/too early/i.test(r.serverMessage)) test.skip(true, `Test data: outside ${NAME}'s check-in window (${r.serverMessage}).`);
+  if (/too early/i.test(r.serverMessage)) test.skip(true, `Test data: outside ${NAME()}'s check-in window (${r.serverMessage}).`);
   return r;
 }
 
@@ -81,17 +82,17 @@ test.describe('Sanity › Attendance', () => {
   });
 
   test('SAN-AT-005 Approved full-day leave today disables Check In @sanity @attendance', async ({ page }) => {
-    needsYes('SAN-AT-005', `approves a full-day leave for ${NAME} today, which blocks her check-in today`);
+    needsYes('SAN-AT-005', `approves a full-day leave for ${NAME()} today, which blocks their check-in today`);
     expected('Check In disabled on the leave day.');
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
     await apply.chooseType('Casual Leave'); await apply.chooseDates(today());
     const m = await startToasts(page); await apply.submit();
     const sub = await toastTexts(page, m, 30_000);
-    test.info().annotations.push({ type: 'Created data', description: `Casual Leave today (${listFormat(today())}) for ${NAME}, approved` });
+    test.info().annotations.push({ type: 'Created data', description: `Casual Leave today (${listFormat(today())}) for ${NAME()}, approved` });
     await signIn(page, 'admin');
     const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-    await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+    await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
     await ls.row(listFormat(today())).click();
     const dlg = page.locator('[role=dialog]').last();
     await dlg.getByRole('button', { name: 'Approve', exact: true }).click();
@@ -125,7 +126,7 @@ test.describe('Sanity › Attendance', () => {
   });
 
   test('SAN-AT-008 Date range + employee filter @sanity @attendance @prod-safe', async ({ page }) => {
-    expected(`Only ${NAME}'s rows for the range; future dates disabled in the picker.`);
+    expected(`Only ${NAME()}'s rows for the range; future dates disabled in the picker.`);
     await signIn(page, 'admin');
     const s = new AttendanceStatusPage(page); await s.open();
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
@@ -135,9 +136,9 @@ test.describe('Sanity › Attendance', () => {
     const fbtn = page.locator('[role=dialog]').last().locator(`button[aria-label*="${dayLabel(future)}"]`).first();
     const futureDisabled = await fbtn.isDisabled().catch(() => true);
     await page.keyboard.press('Escape');
-    const rows = await s.filter(today(), NAME).catch(async () => []);
+    const rows = await s.filter(today(), NAME()).catch(async () => []);
     const all = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    const others = all.filter((r) => !r.includes(NAME));
+    const others = all.filter((r) => !r.includes(NAME()));
     actual(`Future date ${listFormat(future)} disabled: ${futureDisabled}; rows ${all.length}; other employees' rows ${others.length}.`);
     expect(futureDisabled).toBe(true);
     expect(others).toEqual([]);
@@ -207,7 +208,7 @@ test.describe('Sanity › Attendance', () => {
 
   test('SAN-AT-013 Next-day engine verdict on the Leave side @sanity @attendance', async ({ page }) => {
     const branch = employeeFact('BRANCH');
-    needsYes('SAN-AT-013', `moves QA branch ${branch || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away; ${NAME} does not check in that day`);
+    needsYes('SAN-AT-013', `moves QA branch ${branch || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away; ${NAME()} does not check in that day`);
     expected('Leave › Unapproved for yesterday: Half/Absent days listed.');
     test.setTimeout(60 * 60_000);
     let day;
@@ -215,7 +216,7 @@ test.describe('Sanity › Attendance', () => {
       await signIn(page, 'admin');
       const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
       await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-      await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+      await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
       return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
     };
     const { result } = await crossBranchMidnight(page, {
@@ -225,7 +226,7 @@ test.describe('Sanity › Attendance', () => {
         day = new Date(l.getUTCFullYear(), l.getUTCMonth(), l.getUTCDate());
         test.skip(!isWeekday(day), `Test data: the branch's day ${listFormat(day)} is a weekend.`);
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();   // 1. no punch that day
-        test.skip(/Completed|Active/.test(await ci.historyText()), `Test data: ${NAME} already punched on ${listFormat(day)}.`);
+        test.skip(/Completed|Active/.test(await ci.historyText()), `Test data: ${NAME()} already punched on ${listFormat(day)}.`);
       },
       check: async () => { const rows = await unapproved(); return rows.length ? rows : null; },   // 2. next day: Unapproved listed
     });

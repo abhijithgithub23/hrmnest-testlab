@@ -2,7 +2,7 @@
 // REGRESSION — 2. Dashboard (REG-DSH-001…009), approved 28-Nov-2026.
 // Source: Obsidian/Automation/TestCases/Regression/Regression_Test_Cases_v0.1.md §2 (parts A + B).
 // Added 28-Nov, not yet run (tester: "add only").
-// Leave-side widgets use revathy (admin) and Neeraja (employee); employee-list widgets use QA Auto.
+// Leave-side widgets use your organisation (Admin login) and the Run-as employee (Employee login); employee-list widgets use QA Auto.
 // Defect retests assert the CORRECT behaviour and mark "Known defect" when it is still there.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, stamp } = require('../../utils/sanity');
@@ -79,7 +79,7 @@ test.describe('Regression › Dashboard', () => {
 
   test('REG-DSH-003 Employees on Leave Today counts only approved leave for today @regression @dashboard', async ({ page }) => {
     expected('Count = approved leaves today; pending and cancelled excluded');
-    // Creating three QA leaves for today needs three employee logins (only Neeraja exists), so the
+    // Creating three QA leaves for today needs three employee logins (only the Run-as employee exists), so the
     // rule is checked on today's real records: widget count vs Approved rows dated today.
     test.info().annotations.push({ type: 'Note', description: 'Approved/pending/cancelled leaves for today are not created (one employee login only); the count rule is checked on today\'s records.' });
     const dash = await signIn(page, 'admin');
@@ -95,7 +95,7 @@ test.describe('Regression › Dashboard', () => {
 
   test('REG-DSH-004 Holidays This Month is branch-scoped @regression @dashboard', async () => {
     expected('Shown only to the QA UK employee; count matches each branch\'s policy');
-    test.skip(true, 'Test data: needs employee logins on QA UK and on bjkbjk (REG_QA_UK_EMP_* / REG_BJKBJK_EMP_*), which do not exist yet.');
+    test.skip(true, 'Test data: needs employee logins on QA UK and on a second (non-QA) branch (REG_QA_UK_EMP_* / REG_OTHER_BRANCH_EMP_*), which do not exist yet.');
   });
 
   test('REG-DSH-005 Quick links are per user and persist @regression @dashboard', async ({ page }) => {

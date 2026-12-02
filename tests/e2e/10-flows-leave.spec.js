@@ -2,8 +2,8 @@
 // E2E — Business flows › Leave lifecycle (E2E-FLOW-006…015), approved 29-Nov-2026.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md › "Part: End-to-end business
 // flows across modules" › Leave lifecycle. Added, not run.
-// revathy organisation: Admin = 'admin' (HR steps run as Admin: Owner = HR = Admin for now),
-// employee Neeraja ann = 'employee'. Leaves use QA-named reasons on free weekdays ≥ 3 weeks ahead.
+// Your organisation: Admin = 'admin' (HR steps run as Admin: Owner = HR = Admin for now),
+// employee = the Run-as employee ('employee'). Leaves use QA-named reasons on free weekdays ≥ 3 weeks ahead.
 // Extra people / QA leave types come from .env (E2E_SUPERVISOR_USER, E2E_APPROVAL_TYPE …) and the
 // flow skips as "Test data" until they exist. Midnight steps use the branch time-zone move
 // (needs the tester's yes for the run: RUN_YES=E2E-FLOW-0nn or all).
@@ -13,7 +13,7 @@ const { ApplyLeavePage } = require('../../pages/LeavePages');
 const { AllocationPage, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
 const { withTravel, waitUntil, logCleanup } = require('../../utils/timeTravel');
-const { envKey } = require('../../config/environments');
+const { envKey, orgName } = require('../../config/environments');
 const F = require('./10-flows-helpers');
 
 const NAME = F.NAME;
@@ -26,7 +26,7 @@ function branchToday(moved) {
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-/** Neeraja applies, Admin approves (one level) — returns { date, applied, approved }. */
+/** The Run-as employee applies, Admin approves (one level) — returns { date, applied, approved }. */
 async function appliedAndApproved(page, { type = F.CASUAL, date, end, half } = {}) {
   await signIn(page, 'employee');
   date = date || await F.freeWeekday(page);
@@ -36,16 +36,16 @@ async function appliedAndApproved(page, { type = F.CASUAL, date, end, half } = {
   return { date, applied, approved };
 }
 
-/** Allocates Neeraja on `date` to the QA shift (Manual Allocation). */
-async function allocate(page, shift, date, who = NAME) {
+/** Allocates the Run-as employee on `date` to the QA shift (Manual Allocation). */
+async function allocate(page, shift, date, who = NAME()) {
   const al = new AllocationPage(page);
   await al.openManual();
   await al.filter(shift, date);
   return al.allocate(who);
 }
 
-/** Neeraja's cells in the Admin Shift Calendar week of `date` (Sunday first). */
-async function shiftWeek(page, date, who = NAME) {
+/** The Run-as employee's cells in the Admin Shift Calendar week of `date` (Sunday first). */
+async function shiftWeek(page, date, who = NAME()) {
   const cal = new ShiftCalendarPage(page);
   await cal.open();
   return (await cal.adminWeekOf(who, date)) || [];
@@ -57,10 +57,10 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
   test('E2E-FLOW-006 Full leave lifecycle: policy → apply → Supervisor → HR → balance, ledger, calendar, attendance, dashboard, reports @e2e @flows', async ({ page }) => {
     needsYes('E2E-FLOW-006', 'branch time-zone move (midnight) for the attendance label step');
     F.longFlow(90);
-    expected('H1 Available Leave = Leave Balance, only applicable types offered; H2 "Leave submitted", Pending, balance held once; H3 Supervisor bell + approve → HR step; H4 HR bell, "Leave Approved Successfully", Approved; H5 deducted once, ledger row, Ledger = Balance = Available (currently may differ, E2-C03), calendar in status colour; H6 Remaining Leave = sum of balances, Employees on leave includes Neeraja; H7 Check In disabled on the full-day leave, label = leave-type name; H8 Leave Report = Leave Balance, Attendance Summary counts the day Absent.');
-    const type = F.needData('E2E_APPROVAL_TYPE', 'a QA leave type with Levels of Approval Supervisor → HR assigned to Neeraja ann');
+    expected('H1 Available Leave = Leave Balance, only applicable types offered; H2 "Leave submitted", Pending, balance held once; H3 Supervisor bell + approve → HR step; H4 HR bell, "Leave Approved Successfully", Approved; H5 deducted once, ledger row, Ledger = Balance = Available (currently may differ, E2-C03), calendar in status colour; H6 Remaining Leave = sum of balances, Employees on leave includes the Run-as employee; H7 Check In disabled on the full-day leave, label = leave-type name; H8 Leave Report = Leave Balance, Attendance Summary counts the day Absent.');
+    const type = F.needData('E2E_APPROVAL_TYPE', 'a QA leave type with Levels of Approval Supervisor → HR assigned to the Run-as employee');
 
-    // 1. Neeraja: Leave Balance and Apply Leave
+    // 1. The Run-as employee: Leave Balance and Apply Leave
     await signIn(page, 'employee');
     const bal0 = await F.readBalances(page);
     const offer = await F.applyLeaveOffer(page, type);
@@ -78,11 +78,11 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     expect(bal1[type].applied).toBe(bal0[type].applied + 1);
 
     // 3. Supervisor: bell, Leave Status (team view), Approve
-    await F.signInWith(page, 'E2E_SUPERVISOR', 'QA Reporting Manager of Neeraja ann');
+    await F.signInWith(page, 'E2E_SUPERVISOR', 'QA Reporting Manager of the Run-as employee');
     const supBell = await F.bell(page);
     const supMsg = await F.reviewAction(page, { date, action: 'Approve' });
-    F.handOver(3, `bell mentions Neeraja: ${supBell.includes(`${NAME} has applied for leave`)}; approve "${supMsg}"`);
-    expect(supBell).toContain(`${NAME} has applied for leave`);
+    F.handOver(3, `bell mentions the Run-as employee: ${supBell.includes(`${NAME()} has applied for leave`)}; approve "${supMsg}"`);
+    expect(supBell).toContain(`${NAME()} has applied for leave`);
     expect(supMsg).toMatch(/Leave Approved Successfully/i);
 
     // 4. HR (Admin): bell, Approve
@@ -100,8 +100,8 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     const avail5 = (await F.applyLeaveOffer(page, type)).available;
     const events = await F.calendarEvents(page, date);
     await signIn(page, 'admin');
-    const ledger = envKey === 'us3' ? await F.ledgerText(page, NAME, type) : '';
-    F.handOver(5, `balance ${F.showBalances({ [type]: bal5[type] })}; Available ${avail5}; ledger balance ${F.ledgerBalance(ledger)}; calendar events ${events.filter((e) => e.includes(NAME) || e.includes(type)).length}`);
+    const ledger = envKey === 'us3' ? await F.ledgerText(page, NAME(), type) : '';
+    F.handOver(5, `balance ${F.showBalances({ [type]: bal5[type] })}; Available ${avail5}; ledger balance ${F.ledgerBalance(ledger)}; calendar events ${events.filter((e) => e.includes(NAME()) || e.includes(type)).length}`);
     expect(bal5[type].balance).toBe(bal0[type].balance - 1);
     expect(avail5).toBe(bal5[type].balance);
     if (envKey === 'us3') {
@@ -139,9 +139,9 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'admin');
     const lr = await F.reportText(page, 'Leave Report', '/app/reports/leavereport');
     const as = await F.reportText(page, 'Attendance Report', '/app/reports/attendancereport');
-    F.handOver(8, `Leave Report row: ${(lr.match(new RegExp(`${NAME}[^|]{0,160}`)) || [''])[0]}; Attendance Summary row: ${(as.match(new RegExp(`${NAME}[^|]{0,160}`)) || [''])[0]}`);
-    expect(lr).toContain(NAME);
-    expect(as).toContain(NAME);
+    F.handOver(8, `Leave Report row: ${(lr.match(new RegExp(`${F.escRe(NAME())}[^|]{0,160}`)) || [''])[0]}; Attendance Summary row: ${(as.match(new RegExp(`${F.escRe(NAME())}[^|]{0,160}`)) || [''])[0]}`);
+    expect(lr).toContain(NAME());
+    expect(as).toContain(NAME());
 
     /** Supervisor + HR approval of a leave on `day` (used for the same-day label step). */
     async function appliedAndApprovedChain(p, t, day) {
@@ -160,7 +160,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('Advanced Leave Builder');
     F.longFlow(60);
     expected('H1 builder lists only existing masters/roles, Branch mandatory, "Leave Policy Added Successfully"; H2 View shows every saved setting (currently only Effective After, E2-C01); H3 type in Ledger criteria, rows follow the entitlement; H4 matching employee gets credits on the Birth Date, no-DOB employee none, non-matching not offered; H5 after the attribute change the type becomes available; H6 "This leave type expired on {date}."');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy');
+    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in your organisation');
     const empB = F.needData('E2E_EMPLOYEE_B_NAME', 'second QA employee (different Gender / Marital Status / Branch, DOB missing)');
     const name = `QA Auto Birthday Leave ${stamp()}`;
     await signIn(page, 'admin');
@@ -194,7 +194,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     const mark = await startToasts(page);
     await main.getByRole('button', { name: /^(Submit|Save)$/i }).last().click();
     const added = await toastTexts(page, mark, 60_000, /Added Successfully|error|required/i);
-    test.info().annotations.push({ type: 'Created data', description: `Leave policy "${name}" (US3, revathy, branch ${branch})` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave policy "${name}" (US3, ${orgName()}, branch ${branch})` });
     F.handOver(1, `options offered ${JSON.stringify(offered)}; "${added}"`);
     expect(added).toMatch(/Leave Policy Added Successfully/i);
 
@@ -209,7 +209,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await page.keyboard.press('Escape');
 
     // 3. Leave Ledger criteria
-    const ledger = await F.ledgerText(page, NAME, name);
+    const ledger = await F.ledgerText(page, NAME(), name);
     F.handOver(3, `type in Ledger: ${ledger.includes(name)}`);
     expect(ledger).toContain(name);
 
@@ -219,7 +219,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'admin');
     await F.leaveAdminView(page, empB, { allStatuses: true });
     const offerB = (await F.mainText(page)).includes(name);
-    F.handOver(4, `Neeraja offered ${offerA.types.includes(name)}; ${empB} shows the type ${offerB}`);
+    F.handOver(4, `The Run-as employee offered ${offerA.types.includes(name)}; ${empB} shows the type ${offerB}`);
     expect(offerA.types).toContain(name);
     expect(offerB).toBe(false);
 
@@ -240,9 +240,9 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('leave restrictions');
     F.longFlow(60);
     expected('H1 each refused at apply time — intended texts "Maximum {n} day(s) per application.", "Maximum {n} consecutive day(s) allowed.", "Insufficient leave balance. Available: {n} day(s).", "At least {n} day(s) are required between two applications.", "Only {n} application(s) allowed per {period}.", "Please attach a file.", "Cannot apply leave on holidays", "Leave already applied on this date." (currently lower-case server texts E2-C4-16…25; over-balance accepted E2-C4-11). H2 weekend counted, holiday not; balance correct. H3 approved leave unchanged after tightening. H4 same restrictions on Edit Shift › Apply Leave (currently not enforced, E2-C28).');
-    const type = F.needData('E2E_RESTRICTED_TYPE', '"QA Auto Restricted" leave type for Neeraja ann (balance 2, Max 5, consecutive 2, gap 5, 2/month, Don\'t Allow, attachment, weekend Count / holiday Don\'t Count)');
+    const type = F.needData('E2E_RESTRICTED_TYPE', '"QA Auto Restricted" leave type for the Run-as employee (balance 2, Max 5, consecutive 2, gap 5, 2/month, Don\'t Allow, attachment, weekend Count / holiday Don\'t Count)');
     const holiday = F.flowEnv('E2E_QA_HOLIDAY_DATE');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy with Neeraja allocatable');
+    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in your organisation with the Run-as employee allocatable');
     await signIn(page, 'employee');
 
     // 1. Refusals
@@ -285,8 +285,8 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await allocate(page, shift, day);
     const cal = new ShiftCalendarPage(page);
     await cal.open();
-    await cal.adminWeekOf(NAME, day);
-    await page.locator(`[title="${NAME}"]`).first().locator('xpath=../../following-sibling::div[position()<=7]').nth(day.getDay()).click().catch(() => {});
+    await cal.adminWeekOf(NAME(), day);
+    await page.locator(`[title="${NAME()}"]`).first().locator('xpath=../../following-sibling::div[position()<=7]').nth(day.getDay()).click().catch(() => {});
     await page.getByRole('button', { name: /Edit Shift|Apply Leave/i }).first().click().catch(() => {});
     const d4 = dialog(page);
     await d4.getByRole('combobox').first().click().catch(() => {});
@@ -302,10 +302,10 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
   test('E2E-FLOW-009 Reject and cancel: balance restored, attendance label re-derived, freed shift not restored @e2e @flows', async ({ page }) => {
     needsYes('E2E-FLOW-009', 'branch time-zone move (midnight) for the re-derived attendance label');
     F.longFlow(90);
-    expected('H1 "Leave Rejected Successfully", balance restored. H2 approval removes the allocation and opens a claimable spot; "Leave Cancelled Successfully"; allocation NOT restored. H3 balance restored once; status Cancelled (own colour — currently no swatch); bell "Neeraja ann has cancelled a leave"; attendance label re-derived from punches (currently a stale "Unapproved leave" can persist — known defect); report figures follow.');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy with Neeraja allocatable');
+    expected('H1 "Leave Rejected Successfully", balance restored. H2 approval removes the allocation and opens a claimable spot; "Leave Cancelled Successfully"; allocation NOT restored. H3 balance restored once; status Cancelled (own colour — currently no swatch); bell "<Run-as employee> has cancelled a leave"; attendance label re-derived from punches (currently a stale "Unapproved leave" can persist — known defect); report figures follow.');
+    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in your organisation with the Run-as employee allocatable');
 
-    // Preconditions: Neeraja allocated on two days; two Casual applications on those days
+    // Preconditions: The Run-as employee allocated on two days; two Casual applications on those days
     await signIn(page, 'employee');
     const d1 = await F.freeWeekday(page, { from: 15 });
     const d2 = await F.freeWeekday(page, { from: 16 });
@@ -337,7 +337,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     await signIn(page, 'employee');
     const bal3 = (await F.readBalances(page))[F.CASUAL];
     const row3 = await F.ownLeaveRow(page, d2);
-    F.handOver(3, `balance ${bal0.balance} → ${bal3.balance}; row "${row3}"; Admin bell mentions cancel ${adminBell.includes(`${NAME} has cancelled a leave`)}`);
+    F.handOver(3, `balance ${bal0.balance} → ${bal3.balance}; row "${row3}"; Admin bell mentions cancel ${adminBell.includes(`${NAME()} has cancelled a leave`)}`);
     expect(bal3.balance).toBe(bal0.balance);
     expect(row3).toMatch(/Cancelled/);
 
@@ -403,7 +403,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('weekend / holiday Count settings');
     F.longFlow(60);
     expected('H1 Number of Leaves follows weekend/holiday Count settings (a day that is both counts unless both say Don\'t Count — currently holiday wins, E2-C4-08). H2 leave shown in both months; holidays and weekends marked (intended — currently not); attendance: leave name on charged days, "Weekend"/"Holiday" on the others.');
-    const holidayIso = F.needData('E2E_QA_HOLIDAY_DATE', 'a QA Auto holiday (YYYY-MM-DD) on a working day between the last Thursday of a month and the following Tuesday, on Neeraja ann\'s branch');
+    const holidayIso = F.needData('E2E_QA_HOLIDAY_DATE', 'a QA Auto holiday (YYYY-MM-DD) on a working day between the last Thursday of a month and the following Tuesday, on the Run-as employee\'s branch');
     const holiday = new Date(holidayIso); holiday.setHours(0, 0, 0, 0);
     // The last Thursday on or before the holiday's month end, then the following Tuesday
     let start = new Date(holiday.getFullYear(), holiday.getMonth() + (holiday.getDate() < 10 ? 0 : 1), 0);
@@ -446,17 +446,17 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
 
   test('E2E-FLOW-012 Leave on behalf: Assign Leave permission → Admin View → Pending → employee notified → approval chain @e2e @flows', async ({ page }) => {
     F.longFlow(40);
-    expected('H1 "You have successfully applied leave on behalf of Neeraja ann."; record Pending. H2 bell "<admin> has applied leave on your behalf and is awaiting approval." H3 normal approvals. H4 role without Assign Leave: no Switch to Admin View / no on-behalf option.');
+    expected('H1 "You have successfully applied leave on behalf of <Run-as employee>."; record Pending. H2 bell "<admin> has applied leave on your behalf and is awaiting approval." H3 normal approvals. H4 role without Assign Leave: no Switch to Admin View / no on-behalf option.');
 
-    // 1. Admin: Apply Leave › Admin View › Neeraja ann
+    // 1. Admin: Apply Leave › Admin View › the Run-as employee
     await signIn(page, 'employee');
     const date = await F.freeWeekday(page);
     await signIn(page, 'admin');
-    const { message } = await F.applyLeave(page, { date, onBehalfOf: NAME, reason: 'QA Auto on behalf' });
+    const { message } = await F.applyLeave(page, { date, onBehalfOf: NAME(), reason: 'QA Auto on behalf' });
     F.handOver(1, `"${message}"`);
-    expect(message).toMatch(new RegExp(`You have successfully applied leave on behalf of ${NAME}`, 'i'));
+    expect(message).toMatch(new RegExp(`You have successfully applied leave on behalf of ${F.escRe(NAME())}`, 'i'));
 
-    // 2. Neeraja: bell and Leave Status
+    // 2. The Run-as employee: bell and Leave Status
     await signIn(page, 'employee');
     const b = await F.bell(page);
     const row = await F.ownLeaveRow(page, date);
@@ -471,7 +471,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     expect(appr).toMatch(/Approved/i);
 
     // 4. Role without Assign Leave
-    await F.signInWith(page, 'E2E_NO_ASSIGN_LEAVE', 'QA role without Assign Leave (revathy)');
+    await F.signInWith(page, 'E2E_NO_ASSIGN_LEAVE', 'QA role without Assign Leave (your organisation)');
     await new ApplyLeavePage(page).open();
     const sw = await page.getByRole('button', { name: 'Switch to Admin View' }).count();
     F.handOver(4, `Switch to Admin View on Apply Leave: ${sw}`);
@@ -483,26 +483,26 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('multi-level approval chain');
     F.longFlow(45);
     expected('H1 new manager receives role Reporting Manager automatically. H2 pending step shown only to the new manager. H3 chain continues to HR.');
-    const type = F.needData('E2E_APPROVAL_TYPE', 'QA leave type with Supervisor → HR approval for Neeraja ann');
-    const oldManager = F.needData('E2E_SUPERVISOR_NAME', 'name of Neeraja ann\'s current QA Reporting Manager');
-    const newManager = F.needData('E2E_SECOND_MANAGER_NAME', 'name of a second QA manager in revathy');
+    const type = F.needData('E2E_APPROVAL_TYPE', 'QA leave type with Supervisor → HR approval for the Run-as employee');
+    const oldManager = F.needData('E2E_SUPERVISOR_NAME', 'name of the Run-as employee\'s current QA Reporting Manager');
+    const newManager = F.needData('E2E_SECOND_MANAGER_NAME', 'name of a second QA manager in your organisation');
     F.needData('E2E_SECOND_MANAGER_USER', 'second QA manager login');
 
-    // Precondition: Neeraja's leave Pending at the Supervisor step
+    // Precondition: The Run-as employee's leave Pending at the Supervisor step
     await signIn(page, 'employee');
     const date = await F.freeWeekday(page);
     await F.applyLeave(page, { type, date });
 
     // 1. Employee profile: Supervisor → second QA manager
     await signIn(page, 'admin');
-    await F.openEmployee(page, NAME);
+    await F.openEmployee(page, NAME());
     const { choose } = require('../../utils/sanity');
     await choose(page.locator('main'), /^Supervisor/, newManager);
     const saved = await F.updateMain(page);
     await F.openEmployee(page, newManager);
     const roles = await F.mainText(page);
     F.handOver(1, `"${saved}"; new manager profile mentions Reporting Manager: ${/Reporting Manager/.test(roles)}`);
-    test.info().annotations.push({ type: 'Clean-up', description: `${NAME}'s Supervisor changed from "${oldManager}" to "${newManager}" — restored at the end of the flow` });
+    test.info().annotations.push({ type: 'Clean-up', description: `${NAME()}'s Supervisor changed from "${oldManager}" to "${newManager}" — restored at the end of the flow` });
     try {
       expect(saved).toMatch(/Success/i);
       expect(roles).toMatch(/Reporting Manager/);
@@ -528,7 +528,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
       expect(atHr).toBeGreaterThan(0);
     } finally {
       await signIn(page, 'admin');
-      await F.openEmployee(page, NAME);
+      await F.openEmployee(page, NAME());
       await choose(page.locator('main'), /^Supervisor/, oldManager).catch(() => {});
       await F.updateMain(page).catch(() => {});
     }
@@ -539,13 +539,13 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('Time Machine');
     F.longFlow(90);
     expected('H2 message after ~25–37 s. H3 credits up to the travel date posted to Leave Balance after some minutes; ledger dates stay real; CheckIn date line stays real. H4 credits and applications remain after OFF; the regular run posts its own credit again on the real date.');
-    const type = F.needData('E2E_ACCRUAL_TYPE', 'QA Auto monthly-accrual leave type for Neeraja ann');
+    const type = F.needData('E2E_ACCRUAL_TYPE', 'QA Auto monthly-accrual leave type for the Run-as employee');
 
     // 1. Balance and Ledger before
     await signIn(page, 'employee');
     const b0 = (await F.readBalances(page))[type];
     await signIn(page, 'admin');
-    const l0 = await F.ledgerText(page, NAME, type);
+    const l0 = await F.ledgerText(page, NAME(), type);
     actual(`before: balance ${b0?.balance}; ledger balance ${F.ledgerBalance(l0)}`);
 
     // 2–3. Travel 2 months ahead; check balance, ledger, CheckIn date line
@@ -559,7 +559,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
       b3 = await waitUntil(page, async () => { const b = (await F.readBalances(page))[type]; return b && b.total > b0.total ? b : null; }, { minutes: 15, everySec: 90, label: 'credits after travel' });
       dateLine = (await F.checkInView(page)).dateLine;
       await signIn(page, 'admin');
-      l3 = await F.ledgerText(page, NAME, type);
+      l3 = await F.ledgerText(page, NAME(), type);
     });
     const realDay = new Date().toDateString().slice(4, 10);
     F.handOver(3, `balance ${b0?.total} → ${b3?.total}; CheckIn date line "${dateLine}"; ledger: ${l3.slice(0, 200)}`);
@@ -579,7 +579,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.us3Only('Optional Holiday leave type');
     F.longFlow(30);
     expected('H1 "Holiday Policy Added Successfully". H2 allowed on the optional date (taken as leave); refused on other dates.');
-    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in revathy (Neeraja ann\'s branch)');
+    const branch = F.needData('E2E_QA_BRANCH', 'QA branch in your organisation (the Run-as employee\'s branch)');
     const type = F.flowEnv('E2E_OPTIONAL_HOLIDAY_TYPE') || 'Optional Holiday';
     await signIn(page, 'employee');
     const day = await F.freeWeekday(page, { from: 30 });
@@ -600,7 +600,7 @@ test.describe('E2E › Business flows › Leave lifecycle', () => {
     F.handOver(1, `"${added}"`);
     expect(added).toMatch(/Holiday Policy Added Successfully/i);
 
-    // 2. Neeraja: Optional Holiday on that date, then on another date
+    // 2. The Run-as employee: Optional Holiday on that date, then on another date
     await signIn(page, 'employee');
     const onDay = await F.applyLeave(page, { type, date: day });
     const offDay = await F.applyLeave(page, { type, date: other });

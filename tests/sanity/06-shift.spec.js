@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------
 // SANITY — 6. Shifts (SAN-SH-001…006), approved 28-Nov-2026. Added, not yet run.
-// Admin = revuu reva (revathy). New shifts are QA-named; other shifts must stay unchanged.
+// Admin = your organisation's Admin. New shifts are QA-named; other shifts must stay unchanged.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, stamp } = require('../../utils/sanity');
 const { ShiftListPage, AllocationPage, ShiftCalendarPage } = require('../../pages/ShiftPages');

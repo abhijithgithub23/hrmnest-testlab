@@ -3,14 +3,14 @@
 // Summary, expanded cards (E2E-RPT-019…037), approved 29-Nov-2026.
 // Source: E2E_Test_Cases_v0.1.md "# Part: Asset Management and Reports" (Reports section);
 // manual C10_Reports (RPT-P-03, -T1, -T2, -T3, -M1). Added, not yet run.
-// revathy organisation: Admin = 'admin', QA employee Neeraja ann = 'employee'. QA writes here are
-// Neeraja's own check-in / check-out and QA-reason leaves (approved by Admin). The report period is the
+// Your organisation: Admin = 'admin', QA employee = the Run-as employee ('employee'). QA writes here are
+// the Run-as employee's own check-in / check-out and QA-reason leaves (approved by Admin). The report period is the
 // current month to date (RPT-BR-011). The month-rollover case uses the branch-midnight method (yes).
 // .env: E2E_PERSONAL_WEEKEND_EMPLOYEE (QA employee with a personal weekend day, same branch as
-// Neeraja — E2E-RPT-034); E2E_EMPTY_ATTENDANCE_ORG_USER / _PASSWORD (org with no attendance, RPT-021).
+// the Run-as employee — E2E-RPT-034); E2E_EMPTY_ATTENDANCE_ORG_USER / _PASSWORD (org with no attendance, RPT-021).
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, tableHeaders, tableRows, needsYes, dialog, startToasts, toastTexts } = require('../../utils/sanity');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, needEmployee, orgName, envKey } = require('../../config/environments');
 const { TodaysAttendancePage, CheckInPage } = require('../../pages/AttendancePages');
 const { LeaveStatusPage, ApplyLeavePage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
@@ -19,7 +19,7 @@ const { AttendanceReportPage, LeaveReportPage } = require('../../pages/ReportPag
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = () => needEmployee('NAME', 'report rows are read for the Run-as employee');
 const BRANCH = employeeFact('BRANCH');
 const STATUS = '/app/attendance/status';
 const CARDS = ['Daily Attendance', 'Monthly Attendance', 'Attendance Summary'];
@@ -53,9 +53,9 @@ async function expanded(page, title) {
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
   return { headers, rows, text };
 }
-const rowOf = (rows, name = NAME) => rows.find((r) => Object.values(r).join(' ').includes(name));
+const rowOf = (rows, name = NAME()) => rows.find((r) => Object.values(r).join(' ').includes(name));
 /** Attendance Status rows of an employee between two dates (as text). */
-async function statusRows(page, from, to, name = NAME) {
+async function statusRows(page, from, to, name = NAME()) {
   await page.goto(STATUS, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(4000);
   const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
   await pickDate(page, pickers.nth(0), from); await pickDate(page, pickers.nth(1), to);
@@ -72,7 +72,7 @@ async function statusRows(page, from, to, name = NAME) {
 }
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); };
 /** Approved leave days of an employee from the first of the month to today (Leave Status, Admin view). */
-async function approvedLeaveDaysThisMonth(page, name = NAME) {
+async function approvedLeaveDaysThisMonth(page, name = NAME()) {
   const ls = new LeaveStatusPage(page); await ls.open();
   await ls.switchToAdmin.click().catch(() => {}); await page.waitForTimeout(2500);
   await ls.search.fill(name).catch(() => {}); await ls.search.press('Enter').catch(() => {}); await page.waitForTimeout(3000);
@@ -85,7 +85,7 @@ async function approvedLeaveDaysThisMonth(page, name = NAME) {
   }
   return days.size;
 }
-/** Neeraja applies a full-day QA leave on `date`; Admin approves it. Returns the toasts. */
+/** The Run-as employee applies a full-day QA leave on `date`; Admin approves it. Returns the toasts. */
 async function approvedQaLeave(page, date) {
   await signIn(page, 'employee');
   const apply = new ApplyLeavePage(page); await apply.open();
@@ -93,17 +93,17 @@ async function approvedQaLeave(page, date) {
   const t = await startToasts(page); await apply.submit();
   const applied = await toastTexts(page, t, 30_000, /submitted|error|already|balance|cannot/i);
   test.skip(!/submitted/i.test(applied), `Test data: could not apply a QA leave for ${date.toDateString()} ("${applied}").`);
-  test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME} (QA Auto E2E report leave), approved` });
+  test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME()} (QA Auto E2E report leave), approved` });
   await signIn(page, 'admin');
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   await ls.row(listFormat(date)).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: /^\s*Approve\s*$/i }).first().click();
   await page.locator('[role=dialog], [role=alertdialog]').last().getByRole('button', { name: /^\s*(Approve|Yes|Confirm)\s*$/i }).last().click().catch(() => {});
   return `${applied} / ${await toastTexts(page, m, 30_000, /Success|Approved|error|fail/i)}`;
 }
-/** Neeraja: check in (if not active), wait `minutes`, check out. */
+/** The Run-as employee: check in (if not active), wait `minutes`, check out. */
 async function punchPair(page, minutes) {
   await signIn(page, 'employee');
   const ci = new CheckInPage(page); await ci.open();
@@ -160,7 +160,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const today = new TodaysAttendancePage(page); await today.open();
     const staff = numberAfter(await mainText(page), '(Total Staff|Total Employees|Staff)');
     actual(`${results.map((r) => `${r.title}: ${r.rows} rows, pager ${r.pager}, expanded ${r.all}`).join('; ')}; active staff (Today's Attendance) ${staff}.`);
-    test.skip(results.every((r) => r.all <= 5), 'Test data: revathy has 5 or fewer employees.');
+    test.skip(results.every((r) => r.all <= 5), `Test data: ${orgName()} has 5 or fewer employees.`);
     for (const r of results) { expect(r.rows).toBe(5); expect(r.pager).toBe(0); if (!Number.isNaN(staff)) expect(r.all).toBe(staff); }
   });
 
@@ -177,10 +177,10 @@ test.describe('E2E › Reports › Attendance Report', () => {
   });
 
   test('E2E-RPT-022 Period is current month to date @e2e @reports @prod-safe', async ({ page }) => {
-    expected(`${NAME}'s Total Working Days / Hours cover 01-${new Date().toLocaleString('en', { month: 'short' })} to today only; previous-month punches not included.`);
+    expected(`${NAME()}'s Total Working Days / Hours cover 01-${new Date().toLocaleString('en', { month: 'short' })} to today only; previous-month punches not included.`);
     await open(page);
     const m = rowOf((await expanded(page, 'Monthly Attendance')).rows);
-    test.skip(!m, `Test data: ${NAME} not in Monthly Attendance.`);
+    test.skip(!m, `Test data: ${NAME()} not in Monthly Attendance.`);
     // 2. Attendance records 01 – today only
     const recs = await statusRows(page, monthStart(), new Date());
     const worked = recs.filter((r) => toMin(col(r, /Hours/i)) > 0);
@@ -191,7 +191,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
   });
 
   test('E2E-RPT-023 Month rollover: previous month not reachable @e2e @reports', async ({ page }) => {
-    needsYes('E2E-RPT-023', `branch time-zone move of ${BRANCH || 'Neeraja\'s branch'} past month end (midnight) — or run on the 1st without a move`);
+    needsYes('E2E-RPT-023', `branch time-zone move of ${BRANCH || 'the Run-as employee\'s branch'} past month end (midnight) — or run on the 1st without a move`);
     expected('After the month changes the report shows only the new month; the previous month\'s figures are no longer reachable (current behaviour, OI-733 — record).');
     test.setTimeout(60 * 60_000);
     const firstOfMonth = new Date().getDate() === 1;
@@ -217,7 +217,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
   test('E2E-RPT-024 Report never changes data @e2e @reports @prod-safe', async ({ page }) => {
     expected('Nothing changes anywhere after opening every report card and ↗ view; no editable control on any report.');
     await signIn(page, 'admin');
-    // 1. Attendance Status of Neeraja (this month)
+    // 1. Attendance Status of the Run-as employee (this month)
     const before = JSON.stringify(await statusRows(page, monthStart(), new Date()));
     // 2. All cards and ↗ views
     await open(page, null);
@@ -233,7 +233,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
 
   test('E2E-RPT-025 Daily donut and legend reconcile with Today\'s Attendance and Leave @e2e @reports', async ({ page }) => {
     expected('Legend Unavailable / On Leave / Logged in (3.10.1+: also Off / Holiday); Logged in = check-ins today; On Leave = approved leave today (= Daily Leave Status); Unavailable = the rest; total = active employees (currently can be empty — OI-731).');
-    // Neeraja checked in today (QA write)
+    // The Run-as employee checked in today (QA write)
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
     if (await ci.state() === 'not-checked-in') await ci.press(ci.checkInButton);
@@ -288,16 +288,16 @@ test.describe('E2E › Reports › Attendance Report', () => {
   test('E2E-RPT-027 Monthly columns and Hours Worked reconcile with Attendance records @e2e @reports @prod-safe', async ({ page }) => {
     expected('Columns Employee ID, Employee Name, Total Working Days, Hours Worked, No. of Days on Leave; ID / Name match the master; Hours Worked (HH:MM) = sum of worked time 01 – today.');
     await open(page);
-    // 1. ↗ Monthly Attendance; Neeraja ann
+    // 1. ↗ Monthly Attendance; the Run-as employee
     const big = await expanded(page, 'Monthly Attendance');
     const m = rowOf(big.rows);
-    test.skip(!m, `Test data: ${NAME} not in Monthly Attendance.`);
+    test.skip(!m, `Test data: ${NAME()} not in Monthly Attendance.`);
     // 2. Sum of her worked time this month
     const recs = await statusRows(page, monthStart(), new Date());
     const sum = recs.reduce((s, r) => s + (toMin(col(r, /Hours/i)) || 0), 0);
     actual(`Columns ${big.headers.join(' | ')}; row ${Object.values(m).join(' · ')}; Attendance Status sum ${Math.floor(sum / 60)}:${String(sum % 60).padStart(2, '0')} over ${recs.length} record(s).`);
     expect(big.headers).toEqual(expect.arrayContaining(['Employee ID', 'Employee Name', 'Total Working Days', 'Hours Worked', 'No. of Days on Leave']));
-    expect(col(m, /Employee Name/i)).toContain(NAME);
+    expect(col(m, /Employee Name/i)).toContain(NAME());
     expect(col(m, /Hours Worked/i)).toMatch(/^\d{1,4}:\d{2}$/);
     expect(toMin(col(m, /Hours Worked/i))).toBe(sum);
   });
@@ -317,7 +317,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const m = rowOf((await expanded(page, 'Monthly Attendance')).rows);
     const s = rowOf((await expanded(page, 'Attendance Summary')).rows);
     const shown = num(col(m, /Days on Leave/i)); const absent = num(col(s, /Absent/i));
-    actual(`${NAME}: approved leave days this month ${leaveDays}; Monthly "No. of Days on Leave" ${shown}; Summary absent ${absent}.`);
+    actual(`${NAME()}: approved leave days this month ${leaveDays}; Monthly "No. of Days on Leave" ${shown}; Summary absent ${absent}.`);
     if (shown !== leaveDays && shown === absent) failureType('Known defect', 'OI-732 Days on Leave counts days without punches — still present');
     expect(shown).toBe(leaveDays);
   });
@@ -338,7 +338,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const recs = await statusRows(page, new Date(2026, 9, 1), new Date(2026, 9, 31));
     const sum = recs.reduce((s, r) => s + (toMin(col(r, /Hours/i)) || 0), 0);
     actual(`October row ${m ? Object.values(m).join(' · ') : 'none'}; October records sum ${sum} min; employee filter ${employeeFilter}.`);
-    test.skip(!m, `Test data: ${NAME} not listed for October.`);
+    test.skip(!m, `Test data: ${NAME()} not listed for October.`);
     expect(toMin(col(m, /Hours Worked/i))).toBe(sum);
     expect(employeeFilter).toBe(0);
   });
@@ -350,7 +350,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const big = await expanded(page, 'Attendance Summary');
     const s = rowOf(big.rows);
     const m = rowOf((await expanded(page, 'Monthly Attendance')).rows);
-    test.skip(!s, `Test data: ${NAME} not in Attendance Summary (or the card is absent — OI-748).`);
+    test.skip(!s, `Test data: ${NAME()} not in Attendance Summary (or the card is absent — OI-748).`);
     // 2. Attendance Status: days with punches / working days without
     const recs = await statusRows(page, monthStart(), new Date());
     const punched = new Set(recs.filter((r) => toMin(col(r, /Hours/i)) > 0 || /\d{1,2}:\d{2}/.test(col(r, /Check.?in/i) || '')).map((r) => col(r, /Date/i))).size;
@@ -366,13 +366,13 @@ test.describe('E2E › Reports › Attendance Report', () => {
     expected('Weekend days are not working days (E2-RPT-01); currently only days with records are counted and the branch weekend is included — record and compare with the intended value.');
     await open(page);
     const s = rowOf((await expanded(page, 'Attendance Summary')).rows) || rowOf((await expanded(page, 'Monthly Attendance')).rows);
-    test.skip(!s, `Test data: ${NAME} not in the report.`);
+    test.skip(!s, `Test data: ${NAME()} not in the report.`);
     // 2. Working days 01 – today without the branch weekend (Sat–Sun assumed; holidays recorded separately)
     let weekdays = 0;
     for (let d = monthStart(); d <= new Date(); d = addDays(d, 1)) if (d.getDay() % 6 !== 0) weekdays += 1;
     const holidays = num(col(s, /Holidays/i)) || 0;
     const shown = num(col(s, /Total Working Days/i));
-    actual(`${NAME}: Total Working Days ${shown}; weekdays 01 – today ${weekdays}; holidays shown ${holidays} (intended ≤ ${weekdays - holidays}).`);
+    actual(`${NAME()}: Total Working Days ${shown}; weekdays 01 – today ${weekdays}; holidays shown ${holidays} (intended ≤ ${weekdays - holidays}).`);
     if (shown > weekdays) failureType('Known defect', 'E2-RPT-01 / RPT-BR-012 Total Working Days includes the branch weekend — still present');
     expect(shown).toBeLessThanOrEqual(weekdays);
   });
@@ -387,7 +387,7 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const alreadyPunched = recsBefore.some((r) => toMin(col(r, /Hours/i)) > 0);
     // 1. Short QA punch pair today (10 minutes)
     const res = await punchPair(page, 10);
-    test.info().annotations.push({ type: 'Created data', description: `${NAME}: 10-minute check-in / check-out today (QA Auto E2E)` });
+    test.info().annotations.push({ type: 'Created data', description: `${NAME()}: 10-minute check-in / check-out today (QA Auto E2E)` });
     // 2. Reload the report; 3. compare with the Attendance Status verdict
     await signIn(page, 'admin');
     await open(page, null);
@@ -414,19 +414,19 @@ test.describe('E2E › Reports › Attendance Report', () => {
     const s = rowOf((await expanded(page, 'Attendance Summary')).rows);
     const recs = await statusRows(page, monthStart(), new Date());
     const unpunched = recs.filter((r) => !(toMin(col(r, /Hours/i)) > 0) && !/weekend|holiday/i.test(Object.values(r).join(' '))).length;
-    actual(`${NAME}: approved leave days ${leaveDays}; Summary absent ${col(s, /Absent/i)}; Attendance Status unpunched non-weekend days ${unpunched}.`);
+    actual(`${NAME()}: approved leave days ${leaveDays}; Summary absent ${col(s, /Absent/i)}; Attendance Status unpunched non-weekend days ${unpunched}.`);
     expect(num(col(s, /Absent/i))).toBeGreaterThanOrEqual(leaveDays);
   });
 
   test('E2E-RPT-034 Per-employee weekend under No. of Holidays vs same-branch rule @e2e @reports @prod-safe', async ({ page }) => {
     const other = process.env.E2E_PERSONAL_WEEKEND_EMPLOYEE;
-    test.skip(!other, 'Test data: E2E_PERSONAL_WEEKEND_EMPLOYEE (QA employee in Neeraja\'s branch with a personal weekend day) not set; creating one needs a weekend-policy change (needs yes).');
+    test.skip(!other, 'Test data: E2E_PERSONAL_WEEKEND_EMPLOYEE (QA employee in the Run-as employee\'s branch with a personal weekend day) not set; creating one needs a weekend-policy change (needs yes).');
     expected('Intended: same holidays and working days for two people in the same branch (RPT-BR-019); currently the personal weekend day counts under No. of Holidays (RPT-BR-015, OI-621) — record both.');
     await open(page);
     const rows = (await expanded(page, 'Attendance Summary')).rows;
     const a = rowOf(rows); const b = rowOf(rows, other);
     test.skip(!a || !b, 'Test data: both employees must be in Attendance Summary.');
-    actual(`${NAME}: holidays ${col(a, /Holidays/i)}, working ${col(a, /Total Working Days/i)}; ${other}: holidays ${col(b, /Holidays/i)}, working ${col(b, /Total Working Days/i)}.`);
+    actual(`${NAME()}: holidays ${col(a, /Holidays/i)}, working ${col(a, /Total Working Days/i)}; ${other}: holidays ${col(b, /Holidays/i)}, working ${col(b, /Total Working Days/i)}.`);
     if (col(a, /Holidays/i) !== col(b, /Holidays/i)) failureType('Known defect', 'RPT-BR-015 / OI-621 personal weekend counted under No. of Holidays — still present');
     expect(col(b, /Holidays/i)).toBe(col(a, /Holidays/i));
     expect(col(b, /Total Working Days/i)).toBe(col(a, /Total Working Days/i));
@@ -435,17 +435,17 @@ test.describe('E2E › Reports › Attendance Report', () => {
   test('E2E-RPT-035 Today counted before day end @e2e @reports @prod-safe', async ({ page }) => {
     expected('Mid-day before check-in today is already counted in Working Days and Absent; after check-in it moves to Present (record — OI-734).');
     const hour = new Date().getHours();
-    test.skip(hour < 10 || hour > 15, 'Run mid-day (10:00–15:59 local) before Neeraja ann checks in.');
+    test.skip(hour < 10 || hour > 15, 'Run mid-day (10:00–15:59 local) before the Run-as employee checks in.');
     test.skip(envKey === 'production', 'The check-in step is a write: not on Production (read part only by hand).');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(await ci.state() !== 'not-checked-in', `Test data: ${NAME} has already checked in today.`);
+    test.skip(await ci.state() !== 'not-checked-in', `Test data: ${NAME()} has already checked in today.`);
     // 1. Before check-in
     await open(page, 'admin');
     const before = rowOf((await expanded(page, 'Attendance Summary')).rows);
     // 2. Check in, reload
     await signIn(page, 'employee'); await ci.open(); const res = await ci.press(ci.checkInButton);
-    test.info().annotations.push({ type: 'Created data', description: `${NAME}: check-in today (QA Auto E2E), session left open` });
+    test.info().annotations.push({ type: 'Created data', description: `${NAME()}: check-in today (QA Auto E2E), session left open` });
     await open(page, 'admin');
     const after = rowOf((await expanded(page, 'Attendance Summary')).rows);
     actual(`Before: working ${col(before, /Total Working Days/i)}, absent ${col(before, /Absent/i)}, present ${col(before, /Present/i)}; check-in ${res.status}; after: working ${col(after, /Total Working Days/i)}, absent ${col(after, /Absent/i)}, present ${col(after, /Present/i)} (OI-734: record).`);

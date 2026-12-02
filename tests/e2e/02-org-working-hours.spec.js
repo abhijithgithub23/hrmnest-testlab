@@ -4,7 +4,7 @@
 // Manual: B01_Organization_Setup.md, ORG-P-07 (list, M1 Add, M2 Edit, M3 Delete).
 //
 // Writes only in the QA Auto organisation ('qaAdmin'), "QA Auto WH … <stamp>". The expected-hours
-// case (076) uses revathy with Neeraja ann and a branch time-zone move (needs the tester's yes).
+// case (076) uses your organisation with the Run-as employee and a branch time-zone move (needs the tester's yes).
 // Times are picked with the hour / minute / am-pm scroller (typed text is ignored).
 // ------------------------------------------------------------------
 const {
@@ -12,7 +12,7 @@ const {
   needsYes, startToasts, toastTexts, field, fill, clickAndRead, dialog, stamp, testFile,
 } = require('../../utils/sanity');
 const { readState, saveState } = require('../../utils/runState');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, needEmployee, orgName } = require('../../config/environments');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
@@ -261,9 +261,10 @@ test.describe('E2E › Organization › Working hours', () => {
   });
 
   test('E2E-ORG-076 Working hour is the expected-hours base; edit re-bases cutoffs from next midnight @e2e @org-workinghours', async ({ page }) => {
-    needsYes('E2E-ORG-076', 'branch time-zone move (midnight) ×2; attendance upload and working-hour edit in revathy');
-    const wh = process.env.E2E_LRN_WORKING_HOUR; const branch = employeeFact('BRANCH'); const name = employeeFact('NAME'); const id = employeeFact('ID');
-    test.skip(!wh || !branch || !name || !id, 'Test data: needs QA WH "QA Auto WH LRN 2h" 12:00–14:00 assigned only to Neeraja ann (E2E_LRN_WORKING_HOUR), Attendance Policy 100 / 50, and her branch / name / ID (<ENV>_EMPLOYEE_BRANCH / _NAME / _ID).');
+    needsYes('E2E-ORG-076', `branch time-zone move (midnight) ×2; attendance upload and working-hour edit in ${orgName()}`);
+    const wh = process.env.E2E_LRN_WORKING_HOUR;
+    test.skip(!wh, 'Test data: needs QA WH "QA Auto WH LRN 2h" 12:00–14:00 assigned only to the Run-as employee (E2E_LRN_WORKING_HOUR), Attendance Policy 100 / 50.');
+    const branch = needEmployee('BRANCH', 'branch time-zone move'); const name = needEmployee('NAME', 'attendance upload row'); const id = needEmployee('ID', 'attendance upload row');
     expected('Day 1 (WH 12:00–14:00, worked 1 h 10 m): Full ≥ 2 h, Half ≥ 1 h → Half Day (ORG-BR-031, ORG-BR-058). After editing the WH to 12:00–16:00, cutoffs Full ≥ 4 h / Half ≥ 2 h from the next midnight → day 2 (2 h 10 m) Half Day (ORG-BR-032).');
     const localDay = (moved) => { const t = new Date(Date.now() + moved.offset * 60_000); return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); };
     const upload = (worked) => async (moved) => {
@@ -272,7 +273,7 @@ test.describe('E2E › Organization › Working hours', () => {
       const file = testFile(`qa-auto-lrn-${worked}.csv`, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${dd},${name},${id},12:00:00,${worked}:00\r\n`);
       const st = new AttendanceStatusPage(page); await st.open();
       await st.upload({ date: day, branch, file });
-      logCleanup(`E2E-ORG-076 uploaded attendance 12:00–${worked} for ${name} on ${day.toDateString()} (revathy).`);
+      logCleanup(`E2E-ORG-076 uploaded attendance 12:00–${worked} for ${name} on ${day.toDateString()} (${orgName()}).`);
     };
     const verdict = (dayRef) => async () => {
       const st = new AttendanceStatusPage(page); await st.open(); await st.filter(dayRef.day, name).catch(() => {});
@@ -292,7 +293,7 @@ test.describe('E2E › Organization › Working hours', () => {
     const d = dialog(page); await expect(d).toBeVisible({ timeout: 60_000 });
     await pickTime(d, 1, '16:00');
     const edit = await clickAndRead(d, /^Submit$/i);
-    logCleanup(`E2E-ORG-076 changed working hour "${wh}" (revathy) to 12:00–16:00 — set it back to 12:00–14:00 if needed.`);
+    logCleanup(`E2E-ORG-076 changed working hour "${wh}" (${orgName()}) to 12:00–16:00 — set it back to 12:00–14:00 if needed.`);
     const r2 = await crossBranchMidnight(page, {
       branch, signInAdmin: () => signIn(page, 'admin'),
       before: async (moved) => { day2.day = localDay(moved); await upload('14:10')(moved); },

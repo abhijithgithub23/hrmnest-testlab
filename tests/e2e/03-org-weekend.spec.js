@@ -4,8 +4,8 @@
 // Reference: UserManual/Manual/B01_Organization_Setup.md (line 1960 onwards). Added, not run.
 //
 // Weekend policy writes only in the QA Auto organisation ('qaAdmin'), "QA Auto …" names on the
-// QA branch (E2E_QA_BRANCH, default "QA Branch Kochi"). Leave / calendar effects in revathy
-// (employee Neeraja ann, read-only or QA-named leave). Day-close cases (033, 042) use the
+// QA branch (E2E_QA_BRANCH, default "QA Branch Kochi"). Leave / calendar effects in your organisation
+// (the Run-as employee, read-only or QA-named leave). Day-close cases (033, 042) use the
 // branch time-zone move behind the tester's yes.
 // .env keys: E2E_QA_BRANCH, E2E_QA_EMPLOYEE_A / E2E_QA_EMPLOYEE_B (two QA Auto employees on the
 // QA branch), E2E_EMPTY_ORG_USER / E2E_EMPTY_ORG_PASSWORD (organisation without weekend policies).
@@ -20,7 +20,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { addDays, listFormat } = require('../../utils/datePicker');
-const { hasAccount } = require('../../config/environments');
+const { hasAccount, employeeFact } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { WeekendPolicyPage, WeekendHolidaysField } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
@@ -237,7 +237,7 @@ test.describe('E2E › Organization › Weekend Policy', () => {
     const mark = await startToasts(page);
     if (picked) await apply.submit().catch(() => {});
     const msg = await toastTexts(page, mark, 20_000);
-    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Unexpected leave on ${sunday.toDateString()} for Neeraja — cancel it` });
+    if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Unexpected leave on ${sunday.toDateString()} for ${employeeFact('NAME') || 'the Run-as employee'} — cancel it` });
     actual(`${LEAVE} on ${sunday.toDateString()}: date pickable ${picked}; message "${msg}".`);
     expect(msg).not.toMatch(/Success/i);
     if (picked) expect(msg).toMatch(/Cannot apply (leave )?on holidays/i);

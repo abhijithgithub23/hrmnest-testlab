@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Approve / Reject / Cancel / Loss of Pay / picker / Not a Leave / Request History (E2E-LV-038…057), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave LEV-P-01-M3 … M9).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,12 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +73,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +157,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +167,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +197,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -237,7 +238,7 @@ async function dailyStatus(page, date) {
   const { pickDate } = require('../../utils/datePicker');
   await pickDate(page, page.getByRole('button', { name: /Pick a date|\d{2}\/\d{2}\/\d{4}/i }).first(), date).catch(() => {});
   await page.waitForTimeout(3000);
-  return (await tableRows(page)).filter((r) => r.includes(NAME.split(' ')[0]));
+  return (await tableRows(page)).filter((r) => r.includes(NAME().split(' ')[0]));
 }
 
 test.describe('E2E › Leave › Review actions', () => {
@@ -250,7 +251,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const r = await leaveWith(page, null, { reason: 'QA Auto approve e2e' });
     const before = (await readBalances(page))[TYPE];
     await signIn(page, 'admin');
-    const barsBefore = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME.split(' ')[0]));
+    const barsBefore = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME().split(' ')[0]));
     // 1–2. Review › Approve; read the dialog
     const dlg = await openReview(page, r.date);
     const confirm = await openConfirm(page, dlg, 'Approve');
@@ -262,7 +263,7 @@ test.describe('E2E › Leave › Review actions', () => {
     // 4. List, balance, calendar, report
     await openAdminView(page);
     const stillPending = await new LeaveStatusPage(page).row(listFormat(r.date)).count();
-    const barsAfter = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME.split(' ')[0]));
+    const barsAfter = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME().split(' ')[0]));
     const report = (await dailyStatus(page, r.date)).join(' ');
     await signIn(page, 'employee');
     const after = (await readBalances(page))[TYPE];
@@ -298,7 +299,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const after = (await readBalances(page))[TYPE];
     actual(`Confirm: ${ctext}; "${msg}"; rows still Pending ${left}; balance ${JSON.stringify(before)} → ${JSON.stringify(after)}.`);
     expect(ctext).toMatch(/Approve Leaves\?/);
-    expect(ctext).not.toContain(NAME);
+    expect(ctext).not.toContain(NAME());
     expect(msg).toMatch(/Leaves Approved Successfully/i);
     expect(left).toBe(0);
     expect(after).toEqual(before);
@@ -307,7 +308,7 @@ test.describe('E2E › Leave › Review actions', () => {
   test('E2E-LV-040 Approve with an uncovered affected shift @e2e @leave', async ({ page }) => {
     expected('Extra line "1 affected shift(s) are still not covered. Proceeding may leave those shifts unattended."; approval proceeds');
     test.skip(envKey !== 'us13', 'US13 only: Affected Shifts.');
-    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME} is rostered`);
+    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME()} is rostered`);
     const D = new Date(`${day}T00:00:00`);
     await leaveWith(page, null, { date: D, reason: 'QA Auto uncovered approve' });
     await signIn(page, 'admin');
@@ -325,7 +326,7 @@ test.describe('E2E › Leave › Review actions', () => {
     expected('Dialog closes; record still Pending; no toast');
     await signIn(page, 'admin');
     const dlg = await openFirst(page, null);
-    test.skip(!dlg, `Test data: no Pending leave for ${NAME}.`);
+    test.skip(!dlg, `Test data: no Pending leave for ${NAME()}.`);
     const rowDate = ((await textOf(dlg)).match(/\d{2}\/\d{2}\/\d{4}/) || [''])[0];
     const confirm = await openConfirm(page, dlg, 'Approve');
     // 2. Dismiss (close / outside click)
@@ -337,8 +338,8 @@ test.describe('E2E › Leave › Review actions', () => {
     const confirmOpen = await page.getByText(/Are you sure you want to approve/).isVisible().catch(() => false);
     await page.keyboard.press('Escape').catch(() => {});
     await openAdminView(page);
-    const stillPending = (await tableRows(page)).filter((r) => r.includes(NAME)).length;
-    actual(`Dismissed ${rowDate}; confirmation open ${confirmOpen}; toasts "${toasts}"; ${NAME} Pending rows ${stillPending}.`);
+    const stillPending = (await tableRows(page)).filter((r) => r.includes(NAME())).length;
+    actual(`Dismissed ${rowDate}; confirmation open ${confirmOpen}; toasts "${toasts}"; ${NAME()} Pending rows ${stillPending}.`);
     expect(confirmOpen).toBe(false);
     expect(toasts).not.toMatch(/Approved/i);
     expect(stillPending).toBeGreaterThan(0);
@@ -519,7 +520,7 @@ test.describe('E2E › Leave › Review actions', () => {
     // 5. List, balance, calendar, report
     await adminList(page, ['Loss of pay']);
     const row = (await new LeaveStatusPage(page).row(listFormat(r.date)).innerText().catch(() => '')).replace(/\s+/g, ' ');
-    const bars = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME.split(' ')[0]));
+    const bars = (await calendarBars(page, r.date)).filter((b) => b.t.includes(NAME().split(' ')[0]));
     const report = (await dailyStatus(page, r.date)).join(' ');
     await signIn(page, 'employee');
     const after = (await readBalances(page))[TYPE];
@@ -548,7 +549,7 @@ test.describe('E2E › Leave › Review actions', () => {
     // 1–2. Filter Loss of pay › open › buttons
     await signIn(page, 'admin');
     const dlg = await openFirst(page, ['Loss of pay'], listFormat(date));
-    test.skip(!dlg, `Test data: no future LOP leave for ${NAME}.`);
+    test.skip(!dlg, `Test data: no future LOP leave for ${NAME()}.`);
     const acts = (await actionButtons(dlg)).filter((x) => /^(Cancel|Reject|Approve|Loss of Pay)$/.test(x));
     const undo = await dlg.getByText(/undo/i).count();
     // 3. Cancel › confirm
@@ -567,7 +568,7 @@ test.describe('E2E › Leave › Review actions', () => {
   test('E2E-LV-049 LOP with an uncovered affected shift @e2e @leave', async ({ page }) => {
     expected('Extra line "1 affected shift(s) are still not covered. Proceeding may leave those shifts unattended."');
     test.skip(envKey !== 'us13', 'US13 only: Affected Shifts.');
-    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME} is rostered`);
+    const day = testData('E2E_LV_ROSTER_DATE', `a future date (YYYY-MM-DD) on which ${NAME()} is rostered`);
     const D = new Date(`${day}T00:00:00`);
     await leaveWith(page, null, { date: D, reason: 'QA Auto uncovered LOP' });
     await signIn(page, 'admin');
@@ -624,7 +625,7 @@ test.describe('E2E › Leave › Review actions', () => {
     await popup.getByRole('button', { name: /^Loss Of Pay$/ }).last().click();
     const msg = await toastTexts(page, mark, 30_000, /Approved|Loss|error/i);
     await adminList(page, ['Loss of pay']);
-    const rows = (await tableRows(page)).filter((r) => r.includes(NAME)).join(' / ');
+    const rows = (await tableRows(page)).filter((r) => r.includes(NAME())).join(' / ');
     actual(`Record ${date}; popup buttons ${btn.join(', ')}; "${msg}"; LOP rows ${rows.slice(0, 300)}.`);
     expect(btn).toContain('Loss Of Pay');
     expect(msg).toMatch(/Leave Approved!/i);
@@ -647,7 +648,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const msg = await toastTexts(page, mark, 30_000, /Approved|error/i);
     // 3. Balance; filter Absconding
     await adminList(page, ['Absconding']);
-    const listed = (await tableRows(page)).filter((r) => r.includes(NAME)).length;
+    const listed = (await tableRows(page)).filter((r) => r.includes(NAME())).length;
     await signIn(page, 'employee');
     const after = (await readBalances(page))[TYPE];
     actual(`"${msg}"; ${TYPE} ${JSON.stringify(before)} → ${JSON.stringify(after)}; Absconding rows ${listed}.`);
@@ -704,9 +705,9 @@ test.describe('E2E › Leave › Review actions', () => {
     const left = await openFirst(page, ['Unapproved'], null);
     const [dd, mm, yyyy] = date.split('/');
     const att = new AttendanceStatusPage(page); await att.open();
-    const rows = date ? (await att.filter(new Date(`${yyyy}-${mm}-${dd}T00:00:00`), NAME)).join(' ') : '';
+    const rows = date ? (await att.filter(new Date(`${yyyy}-${mm}-${dd}T00:00:00`), NAME())).join(' ') : '';
     actual(`Header ${header.slice(0, 200)}; "Pick a Time" ×${placeholders}; Total before ${totalBefore}, after ${total}; "${msg}"; Unapproved left ${!!left}; attendance ${rows.slice(0, 200)}.`);
-    expect(header).toContain(NAME);
+    expect(header).toContain(NAME());
     expect(placeholders).toBe(2);
     expect(total).toBe('10h 0m');
     expect(msg).toMatch(/Attendance Saved Successfully/i);
@@ -760,7 +761,7 @@ test.describe('E2E › Leave › Review actions', () => {
     const colleague = testData('E2E_SECOND_EMPLOYEE_NAME', 'the QA Auto colleague who got the cover request (E2E-LV-035)');
     await signIn(page, 'admin');
     await adminList(page, null);
-    const rows = page.locator('tbody tr').filter({ hasText: NAME });
+    const rows = page.locator('tbody tr').filter({ hasText: NAME() });
     let dlg = null;
     for (let i = 0; i < await rows.count(); i++) {
       await rows.nth(i).click(); const d = dialog(page); await d.waitFor().catch(() => {});

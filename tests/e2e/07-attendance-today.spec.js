@@ -2,15 +2,16 @@
 // E2E — Attendance › Today's Attendance (ATT-P-02): E2E-ATT-026 … 034.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Attendance and Shifts"
 // (approved 29-Nov-2026). Manual: C05_Attendance. Added, not run.
-// Who: revathy Admin ('admin') + Neeraja ann ('employee'). Writes = Neeraja's own punches / uploads.
+// Who: your organisation's Admin ('admin') + the Run-as employee ('employee'). Writes = the Run-as employee's own punches / uploads.
 // ------------------------------------------------------------------
 const fs = require('fs');
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows } = require('../../utils/sanity');
 const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../../pages/AttendancePages');
 const { listFormat } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { employeeFact, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
 
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -37,7 +38,7 @@ async function selfPair(page) {
   if (/too early/i.test(a.serverMessage)) test.skip(true, `Test data: outside the check-in window (${a.serverMessage}).`);
   await page.waitForTimeout(62_000); await ci.open();
   await ci.press(ci.checkOutButton);
-  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME()}` });
 }
 
 test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
@@ -75,8 +76,8 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     await page.locator('svg[class*="refresh" i], button[aria-label*="refresh" i], [class*="refresh" i]').first().click().catch(() => {});   // 2. Refresh
     await page.waitForTimeout(3000);
     const total = await t.totalCheckedIn();
-    const row = ((await t.rowOf(NAME)) || []).join(' · ');
-    actual(`Total Checked In ${total}; ${NAME}: ${row || 'not found'}.`);
+    const row = ((await t.rowOf(NAME())) || []).join(' · ');
+    actual(`Total Checked In ${total}; ${NAME()}: ${row || 'not found'}.`);
     expect(total, 'checked-out employee counted').toBeGreaterThanOrEqual(1);
     expect(row).toMatch(/\d{1,2}:\d{2}\s*(AM|PM).*\d{1,2}:\d{2}\s*(AM|PM)/i);
     expect(row, 'Hours HH:MM').toMatch(/\b\d{2}:\d{2}\s*$/);
@@ -156,9 +157,9 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     expected('"+1" under Check in and Check out; expansion lists every pair; Hours = sum HH:MM.');
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();
-    let cells = await t.rowOf(NAME);
-    if (!cells || !/\+\s*\d/.test(cells.join(' '))) { await selfPair(page); await selfPair(page); await signIn(page, 'admin'); await t.open(); cells = await t.rowOf(NAME); }
-    const row = page.locator('tbody tr').filter({ hasText: NAME }).first();   // 1. her row
+    let cells = await t.rowOf(NAME());
+    if (!cells || !/\+\s*\d/.test(cells.join(' '))) { await selfPair(page); await selfPair(page); await signIn(page, 'admin'); await t.open(); cells = await t.rowOf(NAME()); }
+    const row = page.locator('tbody tr').filter({ hasText: NAME() }).first();   // 1. her row
     await row.getByText(/\+\s*\d/).first().click();                        // 2. expand "+1"
     await page.waitForTimeout(1500);
     const shown = (await page.locator('[role=dialog], [role=tooltip], [data-radix-popper-content-wrapper]').last().innerText().catch(() => '')).replace(/\s+/g, ' ')
@@ -174,20 +175,20 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     test.skip(!BRANCH, 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
     await signIn(page, 'employee');
     const ci = new CheckInPage(page); await ci.open();
-    test.skip(await ci.state() === 'active', `Test data: ${NAME} has an open session.`);
+    test.skip(await ci.state() === 'active', `Test data: ${NAME()} has an open session.`);
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();
-    const id = (((await t.rowOf(NAME)) || [])[0] || '').trim();
-    test.skip(!id, `Test data: ${NAME} not found on Today's Attendance.`);
+    const id = (((await t.rowOf(NAME())) || [])[0] || '').trim();
+    test.skip(!id, `Test data: ${NAME()} not found on Today's Attendance.`);
     const file = test.info().outputPath('att032.csv');                     // precondition: today-dated upload
-    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(today())},${NAME},${id},06:00:00,06:30:00\r\n`);
+    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(today())},${NAME()},${id},06:00:00,06:30:00\r\n`);
     const s = new AttendanceStatusPage(page); await s.open();
     const up = await s.upload({ date: today(), branch: BRANCH, file });
-    test.info().annotations.push({ type: 'Created data', description: `Upload ${listFormat(today())} 06:00–06:30 for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Upload ${listFormat(today())} 06:00–06:30 for ${NAME()}` });
     await t.open();                                                       // 1. reload Today's
     const total = await t.totalCheckedIn();
-    const row = ((await t.rowOf(NAME)) || []).join(' · ');
-    const st = await new AttendanceStatusPage(page).open().then(() => new AttendanceStatusPage(page).filter(today(), NAME));   // 2. Status today
+    const row = ((await t.rowOf(NAME())) || []).join(' · ');
+    const st = await new AttendanceStatusPage(page).open().then(() => new AttendanceStatusPage(page).filter(today(), NAME()));   // 2. Status today
     actual(`Upload "${up.toast}"; Today's total ${total}, row ${row}; Status ${st.join(' || ')}.`);
     if (total === 0 && /06:00/.test(st.join(' '))) failureType('Known defect', 'E2-ATT-02 still present (row stored but 0 checked in)');
     expect(row).toMatch(/06:00\s*AM/i);
@@ -205,7 +206,7 @@ test.describe('E2E › Attendance › Today\'s Attendance (ATT-P-02)', () => {
     await page.goto('/app/attendance/today', { waitUntil: 'domcontentloaded' });   // 2. direct URL
     await page.waitForTimeout(8000);
     const rows = await tableRows(page);
-    const others = rows.filter((r) => r.length > 3 && !r.includes(NAME) && /\w/.test(r) && !/No data/i.test(r));
+    const others = rows.filter((r) => r.length > 3 && !r.includes(NAME()) && /\w/.test(r) && !/No data/i.test(r));
     actual(`Menu item ${item}; URL ${page.url()}; rows ${rows.length}; other employees ${others.length}.`);
     expect(item, 'no menu item').toBe(0);
     expect(others, 'never other employees').toEqual([]);

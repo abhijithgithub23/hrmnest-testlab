@@ -4,8 +4,8 @@
 // Reference: UserManual/Manual/B01_Organization_Setup.md (line 1960 onwards). Added, not run.
 //
 // Data: shift definitions in the QA Auto organisation ('qaAdmin'); cases that allocate a shift
-// (overnight, branch picker, disable, leave, delete, WF-15) use revathy ('admin') with QA-named
-// shifts and employee Neeraja ann (<ENV>_EMPLOYEE_NAME / _BRANCH / _DEPARTMENT / _DESIGNATION).
+// (overnight, branch picker, disable, leave, delete, WF-15) use your organisation ('admin') with QA-named
+// shifts and the Run-as employee (name / branch / department / designation from the run's test data).
 // Read-only cases sign in as the QA Auto Admin when that login exists, else as the Admin
 // (Production: read-only cases only, @prod-safe).
 // .env keys used here: E2E_QA_BRANCH (default "QA Branch Kochi"), E2E_QA_DEPARTMENT,
@@ -21,7 +21,7 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { addDays, isWeekday, pickDate, dayLabel } = require('../../utils/datePicker');
-const { hasAccount, employeeFact } = require('../../config/environments');
+const { hasAccount, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { ShiftPolicyListPage } = require('../../pages/OrganizationPolicyPages');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
@@ -29,7 +29,7 @@ const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/or
 const QA_BRANCH = qaMaster('branch', 'E2E_QA_BRANCH', 'QA Branch Kochi');   // the tester's own QA branch (test data "QA branch")
 const QA_DEPT = qaMaster('department', 'E2E_QA_DEPARTMENT', '');
 const QA_DESIG = process.env.E2E_QA_DESIGNATION || '';
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
+const F = { get name() { return needEmployee('NAME', 'shift allocation cases allocate the Run-as employee'); }, branch: employeeFact('BRANCH'), department: employeeFact('DEPARTMENT'), designation: employeeFact('DESIGNATION') };
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const SHIFT_ROUTE = '/app/organization/shiftpolicy';
 
@@ -52,12 +52,13 @@ function needQaMasters() {
   test.skip(!QA_DEPT || !QA_DESIG, 'Test data: E2E_QA_DEPARTMENT / E2E_QA_DESIGNATION (QA Auto department and designation for spot rows) not set in .env.');
 }
 function needEmployeeFacts() {
-  test.skip(!F.branch || !F.department || !F.designation, 'Test data: <ENV>_EMPLOYEE_BRANCH / _DEPARTMENT / _DESIGNATION (Neeraja ann) missing in .env.');
+  needEmployee('NAME', 'shift allocation cases allocate the Run-as employee');
+  test.skip(!F.branch || !F.department || !F.designation, 'Test data: the Run-as employee\'s branch / department / designation missing (test data or <ENV>_EMPLOYEE_BRANCH / _DEPARTMENT / _DESIGNATION in .env).');
 }
 
 const weekdayAhead = (n) => { let d = addDays(new Date(), n); while (!isWeekday(d)) d = addDays(d, 1); return d; };
 
-/** Form data of a QA shift. org = 'qa' (QA Auto masters) or 'revathy' (Neeraja's branch / masters). */
+/** Form data of a QA shift. org = 'qa' (QA Auto masters) or 'own' (the Run-as employee's branch / masters). */
 function shiftData(label, org = 'qa', overrides = {}) {
   const s = stamp();
   const masters = org === 'qa' ? { branch: QA_BRANCH, department: QA_DEPT, designation: QA_DESIG } : F;
@@ -107,7 +108,7 @@ async function openOptions(page, opener) {
   return opts;
 }
 
-/** Manual allocation of a shift to an employee on a date (revathy Admin). */
+/** Manual allocation of a shift to an employee on a date (Admin of your organisation). */
 async function allocateOn(page, shiftName, date, employee = F.name) {
   const alloc = new AllocationPage(page);
   await alloc.openManual();
@@ -394,7 +395,7 @@ test.describe('E2E › Organization › Shifts', () => {
     needEmployeeFacts();
     expected('Shift created with End Time earlier than Start Time; calendar shows "QA Auto Night 10:00 PM – 06:00 AM" on the start day; a non-expiring shift can be allocated from its start date onward.');
     await signIn(page, 'admin');
-    const data = shiftData('Night', 'revathy', { startTime: '22:00', endTime: '06:00' });
+    const data = shiftData('Night', 'own', { startTime: '22:00', endTime: '06:00' });
     const sh = await createShift(page, data);
     expect(sh.created, `overnight shift created ("${sh.toasts}")`).toBe(true);
     const day = weekdayAhead(2);
@@ -494,17 +495,17 @@ test.describe('E2E › Organization › Shifts', () => {
   test('E2E-ORGP-016 Shift branch restricts staff pickers @e2e @org-shifts', async ({ page }) => {
     needEmployeeFacts();
     const other = process.env.E2E_OTHER_BRANCH_EMPLOYEE || '';
-    test.skip(!other, 'Test data: E2E_OTHER_BRANCH_EMPLOYEE (a revathy employee on a branch other than Neeraja\'s) not set in .env.');
+    test.skip(!other, 'Test data: E2E_OTHER_BRANCH_EMPLOYEE (an employee of your organisation on a branch other than the Run-as employee\'s) not set in .env.');
     expected('Only employees of the shift\'s branch are offered in the staff picker; a shift with no branch offers all (recorded).');
     await signIn(page, 'admin');
-    const data = shiftData('Branch', 'revathy');
+    const data = shiftData('Branch', 'own');
     const sh = await createShift(page, data);
     expect(sh.created, `QA shift created ("${sh.toasts}")`).toBe(true);
     const alloc = new AllocationPage(page);
     await alloc.openManual(); await alloc.filter(data.name, weekdayAhead(3));
     const offered = (await alloc.offeredEmployees()).map((t) => t.trim());
     await page.keyboard.press('Escape');
-    const noBranch = await createShift(page, shiftData('NoBr', 'revathy', { branch: undefined }));
+    const noBranch = await createShift(page, shiftData('NoBr', 'own', { branch: undefined }));
     let offeredAll = [];
     if (noBranch.created) { await alloc.openManual(); await alloc.filter(noBranch.name, weekdayAhead(3)); offeredAll = (await alloc.offeredEmployees()).map((t) => t.trim()); await page.keyboard.press('Escape'); }
     actual(`Branch shift (${F.branch}) offers ${offered.length}: ${offered.slice(0, 10).join(', ')}. Other-branch employee "${other}" offered: ${offered.some((o) => o.includes(other))}. No-branch shift offers ${offeredAll.length} (other-branch included: ${offeredAll.some((o) => o.includes(other))}).`);
@@ -513,9 +514,9 @@ test.describe('E2E › Organization › Shifts', () => {
   });
 
   test('E2E-ORGP-017 Overnight attendance belongs to the start day (night-shift setting) @e2e @org-shifts', async ({ page }) => {
-    needsYes('E2E-ORGP-017', `moves "${F.branch || 'Neeraja\'s branch'}" (revathy) so its midnight is minutes away; Neeraja checks in before and out after that midnight`);
+    needsYes('E2E-ORGP-017', `moves "${F.branch || 'the Run-as employee\'s branch'}" (${orgName()}) so its midnight is minutes away; the Run-as employee checks in before and out after that midnight`);
     needEmployeeFacts();
-    test.skip(!process.env.E2E_NIGHT_SHIFT, 'Test data: E2E_NIGHT_SHIFT (name of the QA Auto Night shift allocated to Neeraja for today, with General Info "Enable night shifts" ticked) not set in .env.');
+    test.skip(!process.env.E2E_NIGHT_SHIFT, 'Test data: E2E_NIGHT_SHIFT (name of the QA Auto Night shift allocated to the Run-as employee for today, with General Info "Enable night shifts" ticked) not set in .env.');
     expected('Worked hours of an overnight session are recorded on the shift\'s start date, not split over two days.');
     test.setTimeout(60 * 60_000);
     let startDay;
@@ -614,13 +615,13 @@ test.describe('E2E › Organization › Shifts', () => {
   });
 
   test('E2E-ORGP-021 Spots is a guide only: over-allocation allowed @e2e @org-shifts', async ({ page }) => {
-    needsYes('E2E-ORGP-021', 'allocates 3 employees to a QA shift with 2 spots and runs Auto Allocate (touches all staff of revathy)');
+    needsYes('E2E-ORGP-021', `allocates 3 employees to a QA shift with 2 spots and runs Auto Allocate (touches all staff of ${orgName()})`);
     needEmployeeFacts();
     const extra = (process.env.E2E_EXTRA_EMPLOYEES || '').split(',').map((s) => s.trim()).filter(Boolean);
-    test.skip(extra.length < 2, 'Test data: E2E_EXTRA_EMPLOYEES (two more revathy employees on Neeraja\'s branch, comma-separated) not set in .env.');
+    test.skip(extra.length < 2, 'Test data: E2E_EXTRA_EMPLOYEES (two more employees of your organisation on the Run-as employee\'s branch, comma-separated) not set in .env.');
     expected('All 3 employees allocated to Monday with no warning; Spots does not limit allocation (also after Auto Allocate).');
     await signIn(page, 'admin');
-    const data = shiftData('Spots', 'revathy', { spots: { department: F.department, designation: F.designation, count: 2, days: ['Monday'] } });
+    const data = shiftData('Spots', 'own', { spots: { department: F.department, designation: F.designation, count: 2, days: ['Monday'] } });
     const sh = await createShift(page, data);
     expect(sh.created, `QA shift created ("${sh.toasts}")`).toBe(true);
     let monday = addDays(new Date(), 2); while (monday.getDay() !== 1) monday = addDays(monday, 1);
@@ -630,7 +631,7 @@ test.describe('E2E › Organization › Shifts', () => {
     const auto = new AutoAllocationPanel(page); await auto.open();
     const preview = await auto.preview(monday, monday);
     const confirm = preview.shown ? await auto.confirm() : { toasts: '', status: 0 };
-    logCleanup(`Auto Allocate ran in revathy for ${monday.toDateString()} (E2E-ORGP-021) — check allocations of that day.`);
+    logCleanup(`Auto Allocate ran in ${orgName()} for ${monday.toDateString()} (E2E-ORGP-021) — check allocations of that day.`);
     await alloc.openList();
     const listRows = await alloc.listRows(data.name);
     actual(`Manual allocations on ${monday.toDateString()}: ${results.map((r) => `"${r.toasts}"`).join(' · ')}. Auto Allocate: "${preview.text.slice(0, 200)}" → "${confirm.toasts}". List: ${listRows.join(' || ')}.`);
@@ -744,12 +745,12 @@ test.describe('E2E › Organization › Shifts', () => {
     needEmployeeFacts();
     expected('"Shift Updated Successfully"; row unchanged (no status); not offered in Allocate, Auto Allocate, Preferred Shifts; still offered in Assign Shift; existing allocation still on Shift Calendar; switch Off on reopen (OI-143).');
     await signIn(page, 'admin');
-    const data = shiftData('Dis', 'revathy');
+    const data = shiftData('Dis', 'own');
     const sh = await createShift(page, data);
     expect(sh.created, `QA shift created ("${sh.toasts}")`).toBe(true);
     const day = weekdayAhead(4);
     const alloc = await allocateOn(page, data.name, day);
-    expect(alloc.toasts, 'allocated once to Neeraja').toMatch(/Success/i);
+    expect(alloc.toasts, 'allocated once to the Run-as employee').toMatch(/Success/i);
     // 1. disable
     const list = new ShiftPolicyListPage(page); await list.open();
     const rowBefore = (await list.allRows()).find((x) => x.includes(data.code)) || '';
@@ -835,15 +836,15 @@ test.describe('E2E › Organization › Shifts', () => {
   test('E2E-ORGP-027 Leave approval removes the day\'s shift allocation; cancel does not restore @e2e @org-shifts', async ({ page }) => {
     needEmployeeFacts();
     const LEAVE = process.env.E2E_LEAVE_TYPE || 'Casual Leave';
-    expected('After the leave on D is approved, Neeraja\'s allocation on D is removed from the Shift Calendar; after the leave is cancelled it is not restored.');
+    expected('After the leave on D is approved, the Run-as employee\'s allocation on D is removed from the Shift Calendar; after the leave is cancelled it is not restored.');
     await signIn(page, 'admin');
-    const data = shiftData('Leave', 'revathy');
+    const data = shiftData('Leave', 'own');
     const sh = await createShift(page, data);
     expect(sh.created, `QA shift created ("${sh.toasts}")`).toBe(true);
     const D = weekdayAhead(9);
     const alloc = await allocateOn(page, data.name, D);
     expect(alloc.toasts).toMatch(/Success/i);
-    // 1. Neeraja applies leave for D
+    // 1. The Run-as employee applies leave for D
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
     await apply.chooseType(LEAVE); await apply.chooseDates(D);
@@ -900,11 +901,11 @@ test.describe('E2E › Organization › Shifts', () => {
   });
 
   test('E2E-ORGP-029 Delete an allocated QA shift — effect on allocations @e2e @org-shifts', async ({ page }) => {
-    needsYes('E2E-ORGP-029', 'deletes a QA shift allocated to Neeraja ann in revathy (future date)');
+    needsYes('E2E-ORGP-029', `deletes a QA shift allocated to the Run-as employee in ${orgName()} (future date)`);
     needEmployeeFacts();
     expected('Either refused with a message or deleted with allocations handled consistently (recorded; OI-141); no orphan calendar entries.');
     await signIn(page, 'admin');
-    const data = shiftData('DelAl', 'revathy');
+    const data = shiftData('DelAl', 'own');
     const sh = await createShift(page, data);
     expect(sh.created).toBe(true);
     const D = weekdayAhead(5);
@@ -931,7 +932,7 @@ test.describe('E2E › Organization › Shifts', () => {
     needEmployeeFacts();
     expected('Shift (dates, times, break, compensation, branch, spots copied to days) is available for allocation; staff pickers limited to the shift\'s branch; Spots total shown.');
     await signIn(page, 'admin');
-    const data = shiftData('WF', 'revathy', { nonExpiring: false, end: addDays(new Date(), 40), spots: { department: F.department, designation: F.designation, count: 1, days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] } });
+    const data = shiftData('WF', 'own', { nonExpiring: false, end: addDays(new Date(), 40), spots: { department: F.department, designation: F.designation, count: 1, days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] } });
     const sh = await createShift(page, data);
     const D = weekdayAhead(3);
     const alloc = new AllocationPage(page);
@@ -940,7 +941,7 @@ test.describe('E2E › Organization › Shifts', () => {
     await page.keyboard.press('Escape');
     const other = process.env.E2E_OTHER_BRANCH_EMPLOYEE || '';
     const r = await allocateOn(page, data.name, D);
-    actual(`Create "${sh.toasts}" row "${sh.row}". Offered ${offered.length} (Neeraja ${offered.some((o) => o.includes(F.name))}${other ? `, other-branch ${offered.some((o) => o.includes(other))}` : ''}). Allocation "${r.toasts}".`);
+    actual(`Create "${sh.toasts}" row "${sh.row}". Offered ${offered.length} (Run-as employee ${offered.some((o) => o.includes(F.name))}${other ? `, other-branch ${offered.some((o) => o.includes(other))}` : ''}). Allocation "${r.toasts}".`);
     expect(sh.created).toBe(true);
     expect((sh.row.split(' | ')[4] || '').trim()).toBe('5');
     expect(offered.some((o) => o.includes(F.name))).toBe(true);

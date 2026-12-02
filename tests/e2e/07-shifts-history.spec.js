@@ -3,7 +3,7 @@
 // (C6.3.11): E2E-SHF-056 … 061. Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md,
 // "# Part: Attendance and Shifts" › Shifts (approved 29-Nov-2026). Manual: C06_Shifts. Added, not run.
 // Coverage requests exist only on US13 (E04) → 057–060 skip elsewhere.
-// Data: revathy Admin ('admin') + Neeraja ann ('employee') + second QA employee
+// Data: your organisation's Admin ('admin') + the Run-as employee ('employee') + second QA employee
 //   (E2E_SECOND_EMPLOYEE_USER / _PASSWORD / _NAME, same designation; test-data skip without).
 //   QA shift E2E_QA_SHIFT (default "QA Auto Shift Day"). Bell texts are read, mails are never opened.
 // ------------------------------------------------------------------
@@ -13,9 +13,9 @@ const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { envKey, needEmployee } = require('../../config/environments');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann' };
+const F = { get name() { return needEmployee('NAME'); } };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
 const TYPE = 'Casual Leave';
@@ -87,7 +87,7 @@ async function openReview(page, D) {
   return dialog(page);
 }
 
-/** WF-73 set-up: Neeraja rostered on D, leave on D, Admin sends a coverage request to SECOND. Returns the send toast. */
+/** WF-73 set-up: the Run-as employee rostered on D, leave on D, Admin sends a coverage request to SECOND. Returns the send toast. */
 async function sendCoverage(page, n) {
   needSecond();
   await signIn(page, 'admin');

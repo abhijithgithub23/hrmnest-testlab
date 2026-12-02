@@ -5,14 +5,14 @@
 // (approved 29-Nov-2026). Reference: UserManual/Manual/C07_Timesheets.md (TMS-P-04, M1–M3, TMS-P-03-T2).
 // Added, not yet run.
 //
-// Data: revathy — Admin = 'admin', QA employee Neeraja ann = 'employee', project "QA Auto TS Project A"
+// Data: your organisation — Admin = 'admin', QA employee = the Run-as employee ('employee'), project "QA Auto TS Project A"
 // with tasks "QA Auto Task 1 / 2" (08-timesheets-1/2). Only QA hours are written.
 // The chain (save → submit → Admin edit → reject → resubmit → approve) uses LAST week (every day of it
 // is in the past, so the day boxes are open whatever weekday the run is on). It is opened by URL
 // (the grid's ‹ did nothing on the reference build, OI-546). Facts for later cases are kept in run
 // state "e2e-ts-week". The chain skips when last week was already submitted on an earlier run.
 // E2E-TS-052 needs E2E_TS_LABEL_WEEK (Monday, YYYY-MM-DD, of a week with a past weekend day, a
-// missing-punch day and an approved Casual Leave for Neeraja).
+// missing-punch day and an approved Casual Leave for the Run-as employee).
 // ------------------------------------------------------------------
 const fs = require('fs');
 const {
@@ -20,13 +20,13 @@ const {
   needsYes, startToasts, toastTexts, fill, clickAndRead, dialog,
 } = require('../../utils/sanity');
 const { addDays } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { logCleanup } = require('../../utils/timeTravel');
 const { TimesheetProjectsPage, TimesheetListPage, WeeklyTimesheetPage } = require('../../pages/TimesheetPages');
 
 const S = 'e2e-ts-week';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+const NAME = () => needEmployee('NAME', 'Timesheets cases sign in and search for the Run-as employee');
 const ADMIN_MEMBER = process.env.E2E_TS_ADMIN_MEMBER_NAME || '';
 const LABEL_WEEK = process.env.E2E_TS_LABEL_WEEK || '';
 const PROJECTS = TimesheetProjectsPage.URL;
@@ -90,14 +90,14 @@ function noteTop(action, onTop) {
   saveState(S, { topAfterAction: { ...(st.topAfterAction || {}), [action]: onTop } });
 }
 
-/** Admin: Admin View › tab › 👁 on Neeraja's chain-week row (status filter). */
+/** Admin: Admin View › tab › 👁 on the Run-as employee's chain-week row (status filter). */
 async function adminEye(page, { tab = /Pending Approval/i, status = /Pending Admin Approval/ } = {}) {
   await open(page, 'admin');
   const list = new TimesheetListPage(page);
   await list.switchToAdmin();
   await list.tab(tab).click(); await page.waitForTimeout(3000);
-  const row = list.row(NAME, ddmmyyyy(CHAIN_MONDAY), status);
-  test.skip(!(await row.count()), `Precondition: ${NAME}'s timesheet for the week of ${ddmmyyyy(CHAIN_MONDAY)} is not listed with the needed status.`);
+  const row = list.row(NAME(), ddmmyyyy(CHAIN_MONDAY), status);
+  test.skip(!(await row.count()), `Precondition: ${NAME()}'s timesheet for the week of ${ddmmyyyy(CHAIN_MONDAY)} is not listed with the needed status.`);
   await list.openWithEye(row);
   return page.url();
 }
@@ -115,7 +115,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
 
   test('E2E-TS-042 Weekly grid layout for the employee @e2e @timesheets', async ({ page }) => {
     test.skip(todayIdx() === 0, 'Precondition: today must not be a Monday.');
-    expected('Route /addtimesheet/{week}/{employee}; header with Neeraja\'s name, status badge, "Week nn · Mon dd – Sun dd, yyyy" (Mon–Sun) and ‹ / › (› greyed for the current week); TASK, MON…SUN, TOTAL; project row "QA Auto TS Project A" with Add Task; read-only rows In Office Hours, Break, Overtime, Total Work Hours; User Comments editable, Project Lead / Admin Comments disabled; Save Timesheet and Submit.');
+    expected('Route /addtimesheet/{week}/{employee}; header with the Run-as employee\'s name, status badge, "Week nn · Mon dd – Sun dd, yyyy" (Mon–Sun) and ‹ / › (› greyed for the current week); TASK, MON…SUN, TOTAL; project row "QA Auto TS Project A" with Add Task; read-only rows In Office Hours, Break, Overtime, Total Work Hours; User Comments editable, Project Lead / Admin Comments disabled; Save Timesheet and Submit.');
     // 1. + Timesheet
     const url = await openGrid(page, 'employee');
     const grid = new WeeklyTimesheetPage(page);
@@ -135,9 +135,9 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const save = await grid.saveTimesheetButtons.count();
     const submit = await grid.submitButtons.count();
     const addTask = await grid.addTaskButtons(PROJECT_A).count();
-    actual(`URL ${url}; label "${label}"; badge "${await grid.badge()}"; name shown ${main.includes(NAME)}; headers ${heads}; › greyed ${nextGrey}; read-only rows ${JSON.stringify(readOnly)}; comments editable user/lead/admin ${user}/${lead}/${admin}; Save Timesheet ${save}, Submit ${submit}; Add Task on project row ${addTask}.`);
+    actual(`URL ${url}; label "${label}"; badge "${await grid.badge()}"; name shown ${main.includes(NAME())}; headers ${heads}; › greyed ${nextGrey}; read-only rows ${JSON.stringify(readOnly)}; comments editable user/lead/admin ${user}/${lead}/${admin}; Save Timesheet ${save}, Submit ${submit}; Add Task on project row ${addTask}.`);
     expect(url).toMatch(/\/app\/timesheets\/timesheets\/addtimesheet\/[^/]+\/[^/]+/);
-    expect(main).toContain(NAME);
+    expect(main).toContain(NAME());
     const wk = label.match(/Week \d+\s*·\s*([A-Z][a-z]{2}) (\d{1,2})\s*[–-]\s*([A-Z][a-z]{2}) (\d{1,2}), (\d{4})/);
     expect(wk, 'week label like "Week 48 · Nov 23 – Nov 29, 2026"').not.toBeNull();
     expect(new Date(`${wk[1]} ${wk[2]}, ${wk[5]}`).getDay()).toBe(1);
@@ -214,7 +214,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const msg = await clickAndRead(grid.main, /^Save Timesheet$/i, 30_000);
     const status = await grid.badge();
     const label = await grid.weekLabel();
-    test.info().annotations.push({ type: 'Created data', description: `Timesheet draft 03:30 on ${PROJECT_A} for ${NAME}, week of ${ddmmyyyy(CHAIN_MONDAY)}` });
+    test.info().annotations.push({ type: 'Created data', description: `Timesheet draft 03:30 on ${PROJECT_A} for ${NAME()}, week of ${ddmmyyyy(CHAIN_MONDAY)}` });
     // 4. The list
     const onTop = await chainOnTop(page);
     noteTop('save', onTop);
@@ -239,7 +239,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
   });
 
   test('E2E-TS-046 Submit the timesheet @e2e @timesheets', async ({ page }) => {
-    expected('Toast "Timesheet Submitted Successfully!"; status "Pending Admin Approval"; listed for the Admin with the count +1; the timesheet does appear in the lists (OI-548); whether Neeraja\'s row shows Recall is recorded (TMS-BR-031).');
+    expected('Toast "Timesheet Submitted Successfully!"; status "Pending Admin Approval"; listed for the Admin with the count +1; the timesheet does appear in the lists (OI-548); whether the Run-as employee\'s row shows Recall is recorded (TMS-BR-031).');
     const before = await pendingCount(page);
     // 1. Pencil › Submit
     await open(page, 'employee');
@@ -256,9 +256,9 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     // 3. Admin View › Pending Approval
     const after = await pendingCount(page);
     await list.openPendingApproval();
-    const listed = (await tableRows(page)).some((r) => r.includes(NAME) && r.includes(ddmmyyyy(CHAIN_MONDAY)));
+    const listed = (await tableRows(page)).some((r) => r.includes(NAME()) && r.includes(ddmmyyyy(CHAIN_MONDAY)));
     saveState(S, { submitted: true, pendingBefore: before, pendingAfter: after });
-    actual(`Toast "${msg || 'none'}"; Neeraja row "${listRow}" (on top ${onTop}); Recall on her row: ${recall > 0} (recorded, TMS-BR-031); Admin pending ${before} → ${after}; listed for Admin ${listed} (OI-548).`);
+    actual(`Toast "${msg || 'none'}"; the Run-as employee row "${listRow}" (on top ${onTop}); Recall on her row: ${recall > 0} (recorded, TMS-BR-031); Admin pending ${before} → ${after}; listed for Admin ${listed} (OI-548).`);
     expect(msg).toMatch(/Timesheet Submitted Successfully!/i);
     expect(listRow).toMatch(/Pending Admin Approval/);
     expect(listed).toBe(true);
@@ -284,7 +284,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     await adminEye(page);
     const values = await grid.boxValues(grid.taskRow(TASK_1));
     const total = await grid.rowTotal(grid.taskRow(TASK_1));
-    test.info().annotations.push({ type: 'Created data', description: `Admin changed Tuesday to 02:00 on ${NAME}'s week of ${ddmmyyyy(CHAIN_MONDAY)}` });
+    test.info().annotations.push({ type: 'Created data', description: `Admin changed Tuesday to 02:00 on ${NAME()}'s week of ${ddmmyyyy(CHAIN_MONDAY)}` });
     actual(`URL ${url}; Select ${hasSelect}, Admin Comments ${hasAdminComments}, Save ${hasSave}; boxes editable ${JSON.stringify(enabled)}; Tuesday typed "${tue}", save "${msg || 'none'}"; after reopen ${values.join(',')}, row TOTAL "${total}".`);
     expect(url).toMatch(/\/edittimesheet\/[^/]+\/[^/]+\/[^/]+/);
     expect(hasSelect).toBeGreaterThan(0);
@@ -314,7 +314,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
   });
 
   test('E2E-TS-047 Rejection without a saved comment, then with a saved comment, then resubmit @e2e @timesheets', async ({ page }) => {
-    expected('Dialog "Reject Timesheet" — "Are you sure you want to reject this Timesheet?"; No changes nothing; Yes → "Timesheet status updated successfully", status Rejected (no reason needed, TMS-BR-022); the second rejection keeps the saved comment; Neeraja\'s row "Rejected" with a pencil; grid editable with the three comment boxes showing "QA Auto reject reason"; Save Timesheet and Submit available (TMS-BR-015).');
+    expected('Dialog "Reject Timesheet" — "Are you sure you want to reject this Timesheet?"; No changes nothing; Yes → "Timesheet status updated successfully", status Rejected (no reason needed, TMS-BR-022); the second rejection keeps the saved comment; the Run-as employee\'s row "Rejected" with a pencil; grid editable with the three comment boxes showing "QA Auto reject reason"; Save Timesheet and Submit available (TMS-BR-015).');
     // 1–2. Select › Reject › No
     await adminEye(page);
     const sheet = new WeeklyTimesheetPage(page);
@@ -323,7 +323,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const afterNo = await sheet.badge();
     // 3. Reject › Yes
     const yes1 = await sheet.decide('Reject', 'Yes');
-    // 4. Neeraja resubmits
+    // 4. The Run-as employee resubmits
     await open(page, 'employee');
     const r1 = await text(chainRow(page));
     await list.openWithPencil(chainRow(page));
@@ -335,7 +335,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     await sheet.saveButtons.first().click();
     await page.waitForTimeout(2500);
     const yes2 = await sheet.decide('Reject', 'Yes');
-    // 6. Neeraja opens the row
+    // 6. The Run-as employee opens the row
     await open(page, 'employee');
     const r2 = await text(chainRow(page));
     const pencil = await list.rowActions(chainRow(page)).count();
@@ -344,7 +344,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const commentsBoxes = await sheet.textareas.count();
     const editableBoxes = await sheet.boxEnabled(sheet.taskRow(TASK_1));
     const buttons = { save: await sheet.saveTimesheetButtons.count(), submit: await sheet.submitButtons.count() };
-    actual(`Dialog "${no.dialogText}"; after No: "${afterNo}"; reject 1 "${yes1.toast || 'none'}"; Neeraja row after reject "${r1}"; resubmit "${resub || 'none'}"; reject 2 "${yes2.toast || 'none'}"; row "${r2}" (actions ${pencil}); grid shows reason ${grid.includes('QA Auto reject reason')}, comment boxes ${commentsBoxes}, editable days ${JSON.stringify(editableBoxes)}; buttons ${JSON.stringify(buttons)}.`);
+    actual(`Dialog "${no.dialogText}"; after No: "${afterNo}"; reject 1 "${yes1.toast || 'none'}"; the Run-as employee row after reject "${r1}"; resubmit "${resub || 'none'}"; reject 2 "${yes2.toast || 'none'}"; row "${r2}" (actions ${pencil}); grid shows reason ${grid.includes('QA Auto reject reason')}, comment boxes ${commentsBoxes}, editable days ${JSON.stringify(editableBoxes)}; buttons ${JSON.stringify(buttons)}.`);
     expect(no.dialogText).toMatch(/Reject Timesheet/);
     expect(no.dialogText).toMatch(/Are you sure you want to reject this Timesheet\?/);
     expect(afterNo).toBe('Pending Admin Approval');
@@ -415,7 +415,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const list = new TimesheetListPage(page);
     const sheet = new WeeklyTimesheetPage(page);
     const approved = list.row('Approved');
-    test.skip(!(await approved.count()), 'Test data: Neeraja has no Approved timesheet (E2E-TS-049).');
+    test.skip(!(await approved.count()), 'Test data: The Run-as employee has no Approved timesheet (E2E-TS-049).');
     const row = await text(approved);
     const actions = await list.rowActions(approved).count();
     // 2. By URL
@@ -444,15 +444,15 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     // 3. Open the file (text formats are read; spreadsheets / PDFs are recorded by name only)
     const name = download.suggestedFilename();
     const body = /\.(csv|txt|json|html?)$/i.test(name) ? fs.readFileSync(file, 'utf8') : '';
-    actual(`Downloaded "${name}" (${fs.statSync(file).size} bytes; OI-542); text checks: name ${body ? body.includes(NAME) : 'n/a'}, 05:00 ${body ? /05:00|\b5(\.0+)?\b/.test(body) : 'n/a'}.`);
+    actual(`Downloaded "${name}" (${fs.statSync(file).size} bytes; OI-542); text checks: name ${body ? body.includes(NAME()) : 'n/a'}, 05:00 ${body ? /05:00|\b5(\.0+)?\b/.test(body) : 'n/a'}.`);
     expect(fs.statSync(file).size).toBeGreaterThan(0);
-    if (body) { expect(body).toContain(NAME); expect(body).toMatch(/05:00|\b5(\.0+)?\b/); }
+    if (body) { expect(body).toContain(NAME()); expect(body).toMatch(/05:00|\b5(\.0+)?\b/); }
   });
 
   // ---------------- other grid cases ----------------
 
   test('E2E-TS-052 Attendance-derived day labels @e2e @timesheets', async ({ page }) => {
-    test.skip(!LABEL_WEEK, 'Test data: set E2E_TS_LABEL_WEEK (Monday, YYYY-MM-DD) to a week of Neeraja with a past weekend day, a missing-punch day and an approved Casual Leave.');
+    test.skip(!LABEL_WEEK, 'Test data: set E2E_TS_LABEL_WEEK (Monday, YYYY-MM-DD) to a week of the Run-as employee with a past weekend day, a missing-punch day and an approved Casual Leave.');
     expected('Day columns show "Weekend", "Missing Punch" and "Casual Leave" on the matching days; In Office Hours matches Attendance for each day (TMS-BR-012, DEP-402); a week with no labels at all is recorded (OI-551).');
     const target = new Date(`${LABEL_WEEK}T00:00:00`);
     const weeks = Math.round((monday(target) - monday(new Date())) / (7 * 864e5));
@@ -585,7 +585,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
 
   test('E2E-TS-057 Recall a submitted timesheet (Cancel, then Confirm) @e2e @timesheets', async ({ page }) => {
     expected('Dialog "Recall Timesheet" — "Are you sure you want to recall this timesheet?" with Cancel / Confirm; Cancel leaves the status; Confirm → "Timesheet Recalled Successfully!", status "Pending Submission", pencil back, grid editable and submittable; removed from Admin View Pending Approval (count −1). Differences recorded (OI-556).');
-    // Find a row with Recall: Neeraja's (submit a QA week three weeks back if needed), else the Admin's own row.
+    // Find a row with Recall: the Run-as employee's (submit a QA week three weeks back if needed), else the Admin's own row.
     let who = 'employee';
     const list = new TimesheetListPage(page);
     const grid = new WeeklyTimesheetPage(page);
@@ -597,7 +597,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
         const { row: task } = await grid.addTaskRow(PROJECT_A, TASK_1);
         await grid.setDay(task, 0, '01:00');
         const sub = await clickAndRead(grid.main, /^Submit$/i, 30_000);
-        if (/Success/i.test(sub)) test.info().annotations.push({ type: 'Created data', description: `Timesheet 01:00 on ${PROJECT_A} for ${NAME}, three weeks back (for Recall)` });
+        if (/Success/i.test(sub)) test.info().annotations.push({ type: 'Created data', description: `Timesheet 01:00 on ${PROJECT_A} for ${NAME()}, three weeks back (for Recall)` });
       }
       await open(page, who);
       row = list.rowWithRecall();
@@ -607,7 +607,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
       await open(page, who);
       row = list.rowWithRecall(/OWN/);
     }
-    test.skip(!(await row.count()), 'Test data: no timesheet row shows Recall (Neeraja\'s rows have no Recall at Pending Admin Approval; the Admin\'s own row needs E2E_TS_ADMIN_MEMBER_NAME and a submitted week).');
+    test.skip(!(await row.count()), 'Test data: no timesheet row shows Recall (the Run-as employee\'s rows have no Recall at Pending Admin Approval; the Admin\'s own row needs E2E_TS_ADMIN_MEMBER_NAME and a submitted week).');
     const week = ((await text(row)).match(/\d{2}\/\d{2}\/\d{4}/) || [''])[0];
     const statusBefore = ((await text(row)).match(STATUS_RE) || [''])[0];
     const countBefore = statusBefore === 'Pending Admin Approval' ? await pendingCount(page) : NaN;
@@ -633,7 +633,7 @@ test.describe('E2E › Timesheets › Weekly grid', () => {
     const editable = await grid.boxEnabled(grid.taskRow(/QA Auto Task|Task/)).catch(() => []);
     const submit = await grid.submitButtons.count();
     const countAfter = Number.isNaN(countBefore) ? NaN : await pendingCount(page);
-    logCleanup(`E2E-TS-057: ${who === 'admin' ? 'Admin\'s own' : NAME + '\'s'} QA timesheet of ${week} was recalled to Pending Submission.`);
+    logCleanup(`E2E-TS-057: ${who === 'admin' ? 'Admin\'s own' : NAME() + '\'s'} QA timesheet of ${week} was recalled to Pending Submission.`);
     actual(`${who} row ${week} (${statusBefore}); dialog "${dialogText}"; after Cancel "${afterCancel}"; confirm "${msg || 'none'}"; row now "${after}" (on top ${onTop}); editable days ${JSON.stringify(editable)}; Submit ${submit}; Admin pending ${countBefore} → ${countAfter} (OI-556).`);
     expect(dialogText).toMatch(/Recall Timesheet/);
     expect(dialogText).toMatch(/Are you sure you want to recall this timesheet\?/);

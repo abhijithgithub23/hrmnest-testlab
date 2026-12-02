@@ -1,6 +1,6 @@
 ﻿// ------------------------------------------------------------------
 // SMOKE — Attendance (approved 27-Nov-2026, Smoke_Test_Cases_v0.1.md §5)
-// Employee = the "Employee" login of the run (US13: Neeraja ann), Admin = the "Admin" login.
+// Employee = the "Employee" login of the run (the Run-as employee), Admin = the "Admin" login.
 // Employee facts (name, branch) come from .env: <ENV>_EMPLOYEE_NAME / _BRANCH.
 // Order: ATT-01 check in → ATT-09 (only when ATT-01 met "too early") → ATT-02 admin sees it
 //        → ATT-03 check out (≥ 1 min later) → ATT-04 Attendance Status → ATT-05 upload for

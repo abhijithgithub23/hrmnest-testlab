@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // E2E — Leave › Apply Leave: form, submit, User / Admin View (E2E-LV-073…087, 107, 108), approved 29-Nov-2026
 // (Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md § Part: Leave; manual C04_Leave LEV-P-03, -T1, -T2).
-// Added, not yet run. Admin = revathy admin (Owner = HR = Admin for now), Employee = Neeraja ann.
-// Writes are QA-named leaves for Neeraja only. Extra logins / users / QA Auto leave types come
+// Added, not yet run. Admin = your organisation's Admin (Owner = HR = Admin for now), Employee = the Run-as employee.
+// Writes are QA-named leaves for the Run-as employee only. Extra logins / users / QA Auto leave types come
 // from .env (E2E_*) and skip as "Test data" until they exist. "needs yes" cases run only when
 // RUN_YES lists their ID (or "all").
 // ------------------------------------------------------------------
@@ -11,11 +11,15 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 
 const TYPE = 'Casual Leave';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
+/** The Run-as employee's first name (searches use one word) and a case-insensitive RegExp for it. */
+const FIRST = () => NAME().split(/\s+/)[0];
+const NAME_RE = () => new RegExp(FIRST().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 const S = 'e2e-leave';
 const STATUSES = ['Pending', 'Pending from Supervisor', 'Approved', 'Rejected', 'Cancelled', 'Absconding', 'Unapproved', 'Loss of pay'];
 
@@ -72,12 +76,12 @@ async function applyLeave(page, { type = TYPE, date = null, end = null, half = n
   const mark = await startToasts(page);
   await apply.submit();
   const message = await toastTexts(page, mark, 30_000, /submitted|error|already|insufficient|balance|cannot|minimum|maximum|exceed/i);
-  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME} ("${reason}")` });
+  if (/submitted/i.test(message)) test.info().annotations.push({ type: 'Created data', description: `${type} ${listFormat(date)}${end !== date ? `–${listFormat(end)}` : ''} for ${NAME()} ("${reason}")` });
   return { date, end, message };
 }
 
 /** Leave Status in Admin View, optionally searched for the QA employee and without the Pending chip. */
-async function openAdminView(page, { search = NAME, allStatuses = false } = {}) {
+async function openAdminView(page, { search = NAME(), allStatuses = false } = {}) {
   const ls = new LeaveStatusPage(page);
   await ls.open();
   await ls.switchToAdmin.click();
@@ -156,7 +160,7 @@ const { AttendanceStatusPage, CheckInPage } = require('../../pages/AttendancePag
 const MONTH_NAMES = require('../../utils/datePicker').MONTHS;
 
 /** Admin View with the given statuses (replacing Pending), then searched for `search`. */
-async function adminList(page, statuses, search = NAME) {
+async function adminList(page, statuses, search = NAME()) {
   const ls = await openAdminView(page, { search: null });
   if (statuses) await filterStatuses(page, statuses);
   if (search) { await ls.search.fill(search); await ls.search.press('Enter'); await page.waitForTimeout(2500); }
@@ -166,7 +170,7 @@ async function adminList(page, statuses, search = NAME) {
 /** Opens the first row (of NAME, matching `hasText`) under the statuses; returns the dialog or null. */
 async function openFirst(page, statuses, hasText = null) {
   await adminList(page, statuses);
-  let row = page.locator('tbody tr').filter({ hasText: NAME });
+  let row = page.locator('tbody tr').filter({ hasText: NAME() });
   if (hasText) row = row.filter({ hasText });
   if (!(await row.count())) return null;
   await row.first().click();
@@ -196,7 +200,7 @@ async function ensureUnapproved(page) {
     check: async () => ((await openFirst(page, ['Unapproved'])) ? true : null),
   });
   dlg = await openFirst(page, ['Unapproved']);
-  test.skip(!dlg, `Test data: no Unapproved record for ${NAME} after the day close.`);
+  test.skip(!dlg, `Test data: no Unapproved record for ${NAME()} after the day close.`);
   return dlg;
 }
 
@@ -391,7 +395,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
     needsYes('E2E-LV-079', 'leave policy and holiday change (QA Auto types; a QA Auto holiday on a weekend day)');
     expected('Weekends Don\'t Count + Holidays Count as leave: the weekend-holiday counted; both Don\'t Count: excluded (3.9.3 differed, E2-C4-08); blank "Count after" did not count the weekend, 1 did (OI-418; record)');
     test.skip(envKey !== 'us3', 'US3 only: Advanced Leave Builder settings.');
-    const hol = testData('E2E_LV_WEEKEND_HOLIDAY_DATE', 'a QA Auto holiday on a future Saturday (YYYY-MM-DD) in Neeraja\'s branch');
+    const hol = testData('E2E_LV_WEEKEND_HOLIDAY_DATE', `a QA Auto holiday on a future Saturday (YYYY-MM-DD) in ${NAME()}'s branch`);
     const countHol = testData('E2E_LV_HOLIDAY_COUNT_TYPE', 'QA Auto type: Weekends Don\'t Count, Holidays Count as leave');
     const bothDont = testData('E2E_LV_BOTH_DONT_TYPE', 'QA Auto type: Weekends and Holidays Don\'t Count');
     const sat = new Date(`${hol}T00:00:00`);
@@ -519,7 +523,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
 
   test('E2E-LV-086 Start on a holiday / weekend @e2e @leave @negative', async ({ page }) => {
     expected('Refused "Cannot apply leave on holidays" (US3 3.10.1: "Cannot apply on holidays/weekends"; OI-379); form kept');
-    const hol = testData('E2E_LV_HOLIDAY_DATE', `a future branch holiday (YYYY-MM-DD) in ${NAME}'s branch`);
+    const hol = testData('E2E_LV_HOLIDAY_DATE', `a future branch holiday (YYYY-MM-DD) in ${NAME()}'s branch`);
     await signIn(page, 'employee');
     // 1. Starting on H
     const r1 = await applyLeave(page, { date: new Date(`${hol}T00:00:00`), reason: 'QA Auto on holiday' });
@@ -572,7 +576,7 @@ test.describe('E2E › Leave › Apply Leave', () => {
   });
 
   test('E2E-LV-108 Apply on behalf, end to end @e2e @leave', async ({ page }) => {
-    expected('Employee at the top (required, no *); Leave Type disabled until chosen; Start date* / End date*; Available 10 → Number 1 → Remaining 9, then 9, 8, 7; "Leave submitted" (US13 also "…on behalf of Neeraja ann."); every request Pending (US13 3.7.11 stored Approved — E4); Neeraja notified "<admin> has applied leave on your behalf…"; US13 search with a space gave "No data" (record)');
+    expected('Employee at the top (required, no *); Leave Type disabled until chosen; Start date* / End date*; Available 10 → Number 1 → Remaining 9, then 9, 8, 7; "Leave submitted" (US13 also "…on behalf of <the Run-as employee>."); every request Pending (US13 3.7.11 stored Approved — E4); the Run-as employee notified "<admin> has applied leave on your behalf…"; US13 search with a space gave "No data" (record)');
     test.setTimeout(30 * 60_000);
     await signIn(page, 'admin');
     const apply = new ApplyLeavePage(page); await apply.open();
@@ -581,18 +585,18 @@ test.describe('E2E › Leave › Apply Leave', () => {
     const labels = await formLabels(page);
     // 2. Leave Type before an employee
     const typeDisabled = await page.getByRole('combobox').nth(1).isDisabled().catch(() => true);
-    // 3. Search Employee "neeraja", then "neeraja ann"
-    await page.getByRole('combobox').first().click(); await page.keyboard.type('neeraja'); await page.waitForTimeout(1500);
+    // 3. Search Employee by the Run-as employee's first name (lower case), then the full name
+    await page.getByRole('combobox').first().click(); await page.keyboard.type(FIRST().toLowerCase()); await page.waitForTimeout(1500);
     const hit1 = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).join(', ');
-    await page.keyboard.type(' ann'); await page.waitForTimeout(1500);
+    await page.keyboard.type(NAME().slice(FIRST().length).toLowerCase()); await page.waitForTimeout(1500);
     const hit2 = (await page.locator('[cmdk-item], [role=option]').allInnerTexts()).join(', ') || await textOf(page.locator('[cmdk-list], [role=listbox]').first());
     await page.keyboard.press('Escape');
-    // 4–6. Four single days for Neeraja
+    // 4–6. Four single days for the Run-as employee
     const results = [];
     for (let i = 0; i < 4; i++) {
       await apply.open();
       await page.getByRole('button', { name: 'Switch to Admin View' }).click(); await page.waitForTimeout(1500);
-      await choose(page.locator('main'), /^Employee/i, NAME);
+      await choose(page.locator('main'), /^Employee/i, NAME());
       await page.getByRole('combobox').nth(1).click();
       await page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${TYPE}\\s*$`) }).first().click();
       await page.waitForTimeout(1500);
@@ -604,20 +608,20 @@ test.describe('E2E › Leave › Apply Leave', () => {
       const m = await startToasts(page); await apply.submit();
       const msg = await toastTexts(page, m, 30_000, /submitted|behalf|error/i);
       results.push({ d, avail, nl, rem, msg });
-      test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(d)} for ${NAME} (on behalf)` });
+      test.info().annotations.push({ type: 'Created data', description: `${TYPE} ${listFormat(d)} for ${NAME()} (on behalf)` });
     }
-    // 7. Leave Status and Neeraja's bell
+    // 7. Leave Status and the Run-as employee's bell
     await openAdminView(page);
     const pending = [];
     for (const r of results) pending.push(await new LeaveStatusPage(page).row(listFormat(r.d)).count());
     await signIn(page, 'employee');
     await page.locator('header button').filter({ has: page.locator('svg') }).last().click().catch(() => {});
     const bell = await textOf(page.locator('[role=dialog], [data-radix-popper-content-wrapper]').last());
-    actual(`Labels ${labels.slice(0, 4).join(' | ')}; type disabled before employee ${typeDisabled}; "neeraja" → ${hit1}; "neeraja ann" → ${hit2}; ${results.map((r) => `${r.avail}/${r.nl}/${r.rem} "${r.msg}"`).join('; ')}; in Pending ${pending.join(',')}; bell ${bell.slice(0, 200)}.`);
+    actual(`Labels ${labels.slice(0, 4).join(' | ')}; type disabled before employee ${typeDisabled}; "${FIRST().toLowerCase()}" → ${hit1}; "${NAME().toLowerCase()}" → ${hit2}; ${results.map((r) => `${r.avail}/${r.nl}/${r.rem} "${r.msg}"`).join('; ')}; in Pending ${pending.join(',')}; bell ${bell.slice(0, 200)}.`);
     expect(labels[0]).toMatch(/^Employee$/);
     expect(typeDisabled).toBe(true);
     expect(labels.join(' ')).toMatch(/Start date\s*\*/);
-    expect(hit1).toMatch(/Neeraja/i);
+    expect(hit1).toMatch(NAME_RE());
     for (let i = 0; i < results.length; i++) {
       expect(results[i].nl).toBe(1);
       expect(results[i].rem).toBe(results[i].avail - 1);

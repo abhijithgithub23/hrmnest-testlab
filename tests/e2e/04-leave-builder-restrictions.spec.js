@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Advanced Leave Builder: Applicable to, Exceptions, Restrictions, Edit mode (E2E-LP-100…128)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -40,7 +40,7 @@ function stillPresent(isPresent, id) { if (isPresent) failureType('Known defect'
 
 /** Test data named in .env, or saved by an earlier case of this run (runState); skips as test data when missing. */
 function testData(envName, stateKey, what) {
-  const v = process.env[envName] || (stateKey ? readState(S)[stateKey] : '') || '';
+  const v = process.env[envName] || process.env[{ E2E_LP_EMPLOYEE_DOB: 'E2E_LP_NEERAJA_DOB', E2E_LP_EMPLOYEE_DOJ_ANNIVERSARY: 'E2E_LP_NEERAJA_DOJ_ANNIVERSARY' }[envName]] || (stateKey ? readState(S)[stateKey] : '') || '';
   test.skip(!v, `Test data: ${what} (set ${envName} in .env${stateKey ? ' or run the case that creates it first' : ''}).`);
   return v;
 }
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -573,21 +573,21 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     expected('A received (within a field any value matches); B not received (every filled field must match).');
     us3Only('Advanced Leave Builder (E04).');
     const job = employeeFact('JOB_TYPE'); const dept = employeeFact('DEPARTMENT');
-    test.skip(!BRANCH() || !job || !dept, 'Test data: <ENV>_EMPLOYEE_BRANCH, _JOB_TYPE and _DEPARTMENT (Neeraja) needed in .env.');
+    test.skip(!BRANCH() || !job || !dept, 'Test data: <ENV>_EMPLOYEE_BRANCH, _JOB_TYPE and _DEPARTMENT (the Run-as employee) needed in .env.');
     await openLP(page);
     const f0 = await openAdvanced(page); await step(f0, 'Applicable to');
     const jobs = await optionsOf(f0, /^Job Type/i); const depts = await optionsOf(f0, /^Department/i);
     await f0.getByRole('button', { name: /close|✕/i }).first().click();
     const otherJob = jobs.find((j) => j !== job); const otherDept = depts.find((d) => d !== dept);
     test.skip(!otherJob || !otherDept, 'Test data: needs a second Job Type and Department.');
-    // 1. A: Branch hers, Job Type hers + another — 2. B: Branch hers, Department not hers
+    // 1. A: Branch theirs, Job Type theirs + another — 2. B: Branch theirs, Department not theirs
     const A = await createAdvanced(page, { name: qaName('LP-104A'), code: qaCode('LP-104A'), applicable: { 'Job Type': [job, otherJob] } });
     const B = await createAdvanced(page, { name: qaName('LP-104B'), code: qaCode('LP-104B'), applicable: { Department: [otherDept] } });
     await page.waitForTimeout(60_000);
-    // 3. Neeraja's Leave Balance
+    // 3. The Run-as employee's Leave Balance
     await signIn(page, 'employee');
     const a = await balanceOf(page, A.name); const b = await balanceOf(page, B.name);
-    actual(`Created ${A.msg} / ${B.msg}; Neeraja A "${a || '—'}", B "${b || '—'}".`);
+    actual(`Created ${A.msg} / ${B.msg}; Run-as employee A "${a || '—'}", B "${b || '—'}".`);
     expect(a).not.toBe('');
     expect(b).toBe('');
   });
@@ -636,17 +636,17 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
 
   test('E2E-LP-106 Exceptions exclude included employees @e2e @org-leave-policy', async ({ page }) => {
     needsYes('E2E-LP-106', 'new leave type');
-    expected('Neeraja excluded; colleague receives the type.');
+    expected('Run-as employee excluded; colleague receives the type.');
     us3Only('Advanced Leave Builder (E04).');
     const dept = employeeFact('DEPARTMENT');
-    const colleague = testData('E2E_LP_COLLEAGUE', null, 'a colleague in Neeraja\'s branch, other department (name as in Leave Balance admin view)');
+    const colleague = testData('E2E_LP_COLLEAGUE', null, 'a colleague in the Run-as employee\'s branch, other department (name as in Leave Balance admin view)');
     test.skip(!BRANCH() || !dept, 'Test data: <ENV>_EMPLOYEE_BRANCH and _DEPARTMENT needed in .env.');
     await openLP(page);
-    // 1. Applicable to Branch = hers; Exceptions Department = hers
+    // 1. Applicable to Branch = theirs; Exceptions Department = theirs
     const o = await createAdvanced(page, { name: qaName('LP-106'), code: qaCode('LP-106'), applicable: { exceptions: { Department: [dept] } } });
     expect(o.msg).toMatch(/Success/i);
     await page.waitForTimeout(60_000);
-    // 2. Leave Balance of Neeraja and the colleague
+    // 2. Leave Balance of the Run-as employee and the colleague
     await signIn(page, 'employee');
     const mine = await balanceOf(page, o.name);
     await signIn(page, 'admin');
@@ -654,7 +654,7 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     await page.getByRole('button', { name: 'Switch to Admin View' }).click().catch(() => {});
     await page.waitForTimeout(3000);
     const theirs = (await tableRows(page)).filter((r) => r.includes(colleague) && r.includes(o.name));
-    actual(`Neeraja "${mine || '—'}"; colleague rows ${theirs.length}.`);
+    actual(`Run-as employee "${mine || '—'}"; colleague rows ${theirs.length}.`);
     expect(mine).toBe('');
     expect(theirs.length).toBeGreaterThan(0);
   });
@@ -691,12 +691,12 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
   });
 
   test('E2E-LP-108 Past Days window @e2e @org-leave-policy', async ({ page }) => {
-    needsYes('E2E-LP-108', 'new leave type (applications on Neeraja are QA writes)');
+    needsYes('E2E-LP-108', 'new leave type (applications on the Run-as employee are QA writes)');
     expected('Ticked: today − 2 selectable and accepted ("Success" / "Leave submitted"); today − 3 not selectable. Unticked: no past limit.');
     us3Only('Advanced Leave Builder (E04).');
     const A = await typeWith(page, 'LP-108', async (f) => restrict(f, /Past/i, 2));
     const B = await typeWith(page, 'LP-108U', async () => {});
-    // 1–3. As Neeraja
+    // 1–3. As the Run-as employee
     await signIn(page, 'employee');
     const d2 = addDays(today(), -2); const d3 = addDays(today(), -3);
     const s3 = await selectable(page, A.name, d3);
@@ -721,9 +721,9 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     // 2. today + 1 — 3. today + 5
     const m1 = await applyLeave(page, o.name, addDays(today(), 1));
     const m5 = await applyLeave(page, o.name, addDays(today(), 5));
-    // 4. Admin for her, today + 1
+    // 4. Admin for the employee, today + 1
     await signIn(page, 'admin');
-    const ma = await applyLeave(page, o.name, addDays(today(), 2), addDays(today(), 2), { forEmployee: NEERAJA() });
+    const ma = await applyLeave(page, o.name, addDays(today(), 2), addDays(today(), 2), { forEmployee: EMP_NAME() });
     actual(`Day 10 selectable ${s10}, day 11 ${s11}; +1 "${m1}"; +5 "${m5}"; Admin +2 "${ma}".`);
     expect(s10).toBeTruthy(); expect(s11).toBeFalsy();
     expect(ok(m1)).toBeFalsy();
@@ -739,7 +739,7 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     await openLP(page);
     // 1. Next 2 Days, advance 5 — 2. Submit
     const o = await createAdvanced(page, { name: qaName('LP-110'), code: qaCode('LP-110'), restrictions: async (f) => { await restrict(f, /Future/i, 2); await f.getByText(/Days in Advance/i).first().locator('xpath=preceding::input[1]').fill('5').catch(() => {}); } });
-    // 3. As Neeraja: any future date
+    // 3. As the Run-as employee: any future date
     let m = 'type not created';
     if (/Success/i.test(o.msg)) { await page.waitForTimeout(60_000); await signIn(page, 'employee'); m = await applyLeave(page, o.name, addDays(today(), 2)); }
     actual(`Save → "${o.msg}"; future request → "${m}" (OI-271).`);
@@ -775,8 +775,8 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     needsYes('E2E-LP-112', 'new leave type');
     expected('Weekday holiday charged (leave > 1). Saturday that is also a holiday counts because one setting says Count (intended); currently not counted (OI-268): record.');
     us3Only('Advanced Leave Builder (E04).');
-    const wh = new Date(`${testData('E2E_LP_WEEKDAY_HOLIDAY', null, 'a future weekday holiday (YYYY-MM-DD) on Neeraja\'s branch')}T00:00:00`);
-    const sh = new Date(`${testData('E2E_LP_SATURDAY_HOLIDAY', null, 'a future Saturday holiday (YYYY-MM-DD) on Neeraja\'s branch')}T00:00:00`);
+    const wh = new Date(`${testData('E2E_LP_WEEKDAY_HOLIDAY', null, 'a future weekday holiday (YYYY-MM-DD) on the Run-as employee\'s branch')}T00:00:00`);
+    const sh = new Date(`${testData('E2E_LP_SATURDAY_HOLIDAY', null, 'a future Saturday holiday (YYYY-MM-DD) on the Run-as employee\'s branch')}T00:00:00`);
     const o = await typeWith(page, 'LP-112', async (f) => {
       await radio(f, /Holidays/i, /Count as leave/i); await f.getByText(/Count after/i).nth(1).locator('xpath=following::input[1]').fill('1').catch(() => {});
       await radio(f, /Weekends/i, /Don.t Count/i);
@@ -807,13 +807,13 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     const B = await createAdvanced(page, twoDays('LP-113A', /^Allow$/i));
     await page.waitForTimeout(60_000);
     const start = weekday(addDays(today(), 35));
-    // 1. Neeraja applies 3 days
+    // 1. The Run-as employee applies 3 days
     await signIn(page, 'employee');
     const m1 = await applyLeave(page, A.name, start, addDays(start, 2));
     // 2. Admin applies 3 days for self
     await signIn(page, 'admin');
     const m2 = await applyLeave(page, A.name, start, addDays(start, 2));
-    // 3. Shift Calendar › Edit Shift › Apply Leave 3 days (Neeraja)
+    // 3. Shift Calendar › Edit Shift › Apply Leave 3 days (the Run-as employee)
     await openMenu(page, 'Shifts', 'Shift Calendar').catch(() => {});
     const row = page.locator('tr, [role=row]').filter({ hasText: FIRST() }).first();
     await row.locator('td, [role=gridcell]').nth(1).click().catch(() => {});
@@ -873,9 +873,9 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
 
   test('E2E-LP-116 PR rule @e2e @org-leave-policy @negative', async ({ page }) => {
     needsYes('E2E-LP-116', 'new leave types + colleague\'s application');
-    expected('Unticked: refused (she is a colleague\'s PR on those dates). Ticked: accepted.');
+    expected('Unticked: refused (the employee is a colleague\'s PR on those dates). Ticked: accepted.');
     us3Only('Advanced Leave Builder (E04).');
-    const dates = testData('E2E_LP_PR_DATES', null, 'dates D (YYYY-MM-DD..YYYY-MM-DD) on which a colleague named Neeraja as PR').split('..').map((x) => new Date(`${x.trim()}T00:00:00`));
+    const dates = testData('E2E_LP_PR_DATES', null, 'dates D (YYYY-MM-DD..YYYY-MM-DD) on which a colleague named the Run-as employee as PR').split('..').map((x) => new Date(`${x.trim()}T00:00:00`));
     const A = await typeWith(page, 'LP-116', async () => {});
     const B = await typeWith(page, 'LP-116B', async (f) => tick(f, /Allow PR/i));
     await signIn(page, 'employee');
@@ -995,8 +995,8 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     needsYes('E2E-LP-122', 'new leave types');
     expected('Only the chosen date accepted ("applicable on date of birth" for others); Date of Joining recurs yearly; Restricted Holiday dates only; Date of Exit Unverified: record.');
     us3Only('Advanced Leave Builder (E04).');
-    const dob = testData('E2E_LP_NEERAJA_DOB', null, 'Neeraja\'s next birthday date (YYYY-MM-DD, a future workday)');
-    const doj = testData('E2E_LP_NEERAJA_DOJ_ANNIVERSARY', null, 'Neeraja\'s next joining anniversary (YYYY-MM-DD)');
+    const dob = testData('E2E_LP_EMPLOYEE_DOB', null, 'the Run-as employee\'s next birthday date (YYYY-MM-DD, a future workday)');
+    const doj = testData('E2E_LP_EMPLOYEE_DOJ_ANNIVERSARY', null, 'the Run-as employee\'s next joining anniversary (YYYY-MM-DD)');
     const rh = testData('E2E_LP_RESTRICTED_HOLIDAY', null, 'a Restricted Holiday date on the branch (YYYY-MM-DD)');
     const dt = (s) => new Date(`${s}T00:00:00`);
     const A = await typeWith(page, 'LP-122A', async (f) => { await restrict(f, /Date Type/i); await pick(f, /Date Type/i, 'Date of Birth'); });
@@ -1051,7 +1051,7 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     needsYes('E2E-LP-124', 'leave type edit');
     expected('Pending request approved (checked when requested); new 3-day request refused.');
     us3Only('Advanced Leave Builder (E04).');
-    const type = testData('E2E_LP_PENDING_TYPE', null, 'QA Auto LP-124 type (no limit) with a pending 3-day request of Neeraja');
+    const type = testData('E2E_LP_PENDING_TYPE', null, 'QA Auto LP-124 type (no limit) with a pending 3-day request of the Run-as employee');
     test.skip(!/^QA Auto/i.test(type), 'Only QA Auto leave types may be edited.');
     await openLP(page);
     await searchLP(page, type);
@@ -1103,7 +1103,7 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     // 4. Cancel, then ✕
     await e.getByRole('button', { name: /^Cancel$/i }).last().click();
     await e.getByRole('button', { name: /close|✕/i }).first().click();
-    // 5. List and Neeraja's balance
+    // 5. List and the Run-as employee's balance
     const after = (await searchLP(page, type))[0];
     await signIn(page, 'employee');
     const b2 = await balanceOf(page, type);
@@ -1120,7 +1120,7 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     needsYes('E2E-LP-126', 'leave policy edit (live type)');
     expected('Effect Unclear (OI-262): record whether values are retained, balances recalculated back to the start, or only future credits change, and the message shown.');
     us3Only('Advanced Leave Builder (E04).');
-    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'E2E-LP-057 held by Neeraja');
+    const type = testData('E2E_LP_ADVANCED_TYPE', 'advancedType', 'E2E-LP-057 held by the Run-as employee');
     await signIn(page, 'employee');
     const b1 = await balanceOf(page, type);
     await openLP(page);
@@ -1158,11 +1158,11 @@ test.describe('E2E › Organization › Leave Policy › Advanced Leave Builder:
     const buttons = (await e.getByRole('button').allInnerTexts()).map(squash).filter(Boolean);
     await fill(e, /No.? ?of Leaves/i, '12');
     const msg = await clickRead(e, /^(Update|Save|Add|Submit)$/i, 30_000);
-    // 3. List and Neeraja's Leave Balance
+    // 3. List and the Run-as employee's Leave Balance
     const row = (await searchLP(page, type))[0] || '';
     await signIn(page, 'employee');
     const bal = await balanceOf(page, type);
-    actual(`Saved value ${was}; buttons [${buttons.join(', ')}]; message "${msg}"; row "${row}"; Neeraja "${bal}" (OI-220: record).`);
+    actual(`Saved value ${was}; buttons [${buttons.join(', ')}]; message "${msg}"; row "${row}"; Run-as employee "${bal}" (OI-220: record).`);
     expect(was).toBe('10');
     expect(row).toMatch(/\b12\b/);
   });

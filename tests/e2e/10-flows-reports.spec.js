@@ -2,7 +2,7 @@
 // E2E — Business flows › Reports reconciliation (E2E-FLOW-040…042), approved 29-Nov-2026.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md › "Part: End-to-end business
 // flows across modules" › Reports reconciliation. Added, not run.
-// Read-only (PROD-RO): nothing is created or changed. 040 reads revathy (Neeraja ann's finished
+// Read-only (PROD-RO): nothing is created or changed. 040 reads your organisation (the Run-as employee's finished
 // week, from earlier flows); 041–042 read the QA Auto organisation.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableRows, tableHeaders } = require('../../utils/sanity');
@@ -54,12 +54,12 @@ test.describe('E2E › Business flows › Reports reconciliation', () => {
     const summary = await F.reportText(page, 'Attendance Report', '/app/reports/attendancereport');
     const leaveRep = await F.reportText(page, 'Leave Report', '/app/reports/leavereport');
     const empRep = await F.reportText(page, 'Employee Report', '/app/reports/employeereport');
-    const repRow = (leaveRep.match(new RegExp(`${NAME}[^\\n]{0,200}`)) || [''])[0];
+    const repRow = (leaveRep.match(new RegExp(`${F.escRe(NAME())}[^\\n]{0,200}`)) || [''])[0];
     const casualInRep = Number((repRow.match(new RegExp(`${F.CASUAL}[^\\d]*(\\d+(\\.\\d+)?)`)) || [])[1] ?? NaN);
     if (Number.isFinite(casualInRep) && casualInRep !== bal[F.CASUAL]?.balance) mismatches.push(`Leave Report Casual ${casualInRep} ≠ Leave Balance ${bal[F.CASUAL]?.balance}`);
-    F.handOver(2, `summary lists Neeraja ${summary.includes(NAME)}; Leave Report row "${repRow.slice(0, 160)}"; LOP rows ${lop.length}; Employee Report has Branch/Designation/Department filters ${/Branch/.test(empRep) && /Designation/.test(empRep) && /Department/.test(empRep)}`);
-    expect(summary).toContain(NAME);
-    expect(leaveRep).toContain(NAME);
+    F.handOver(2, `summary lists the Run-as employee ${summary.includes(NAME())}; Leave Report row "${repRow.slice(0, 160)}"; LOP rows ${lop.length}; Employee Report has Branch/Designation/Department filters ${/Branch/.test(empRep) && /Designation/.test(empRep) && /Department/.test(empRep)}`);
+    expect(summary).toContain(NAME());
+    expect(leaveRep).toContain(NAME());
     expect(empRep).toMatch(/Branch/);
 
     // 3. Dashboard: Remaining Leave, Unapproved (This Year), Employees on leave

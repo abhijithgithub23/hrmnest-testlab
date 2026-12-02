@@ -11,7 +11,7 @@ const { test, expect, expected, actual, failureType, signIn, openMenu, needsYes,
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
-const { envKey, env, employeeFact } = require('../../config/environments');
+const { envKey, env, employeeFact, orgName } = require('../../config/environments');
 const { addDays, isWeekday, pickDate } = require('../../utils/datePicker');
 const { withTravel, travelTo, stopTravel, openTimeMachine, logCleanup } = require('../../utils/timeTravel');
 
@@ -19,7 +19,8 @@ const { withTravel, travelTo, stopTravel, openTimeMachine, logCleanup } = requir
 
 const bodyText = async (page) => (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
 const usOnly3 = (what) => test.skip(envKey !== 'us3', `US3 only: ${what}`);
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+// Name of the Run-as employee, for notes only (no test here needs the name itself).
+const EMP_LABEL = () => employeeFact('NAME') || 'the Run-as employee';
 
 function e2eLogin(key, why) {
   const user = process.env[`E2E_${key}_USER`];
@@ -186,7 +187,7 @@ test.describe('E2E › Settings and Time Machine', () => {
     needsYes('E2E-SET-006', 'Time Machine (environment-wide)');
     test.setTimeout(100 * 60_000);
     expected('Message SET-MSG-002 after ~25–37 s, no progress indicator (intended "Success"; currently "Sucess", OI-089). Credits due up to the date appear in both organisations (SET-BR-001, SET-BR-007); still present at 60 min; Ledger Current Date and CheckIn date stay real (SET-BR-004).');
-    // Balances before (revathy / Neeraja and the QA Auto organisation)
+    // Balances before (your organisation / the Run-as employee and the QA Auto organisation)
     await signIn(page, 'employee');
     const empBefore = await balances(page);
     const qaCtx = await browser.newContext({ baseURL: env.baseUrl });
@@ -211,7 +212,7 @@ test.describe('E2E › Settings and Time Machine', () => {
         await page.goto('/app/attendance/checkin', { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(5000);
         const today = new Date();
         const checkInReal = (await bodyText(page)).includes(String(today.getDate())) && !(await bodyText(page)).includes(firstOfNextMonth().toDateString());
-        actual(`Message "${msg || 'none'}" after ~${seconds}s; revathy balances changed at ${reads.filter((r) => r.emp !== empBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; QA Auto changed at ${reads.filter((r) => r.qa !== qaBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; CheckIn date real ${checkInReal}.`);
+        actual(`Message "${msg || 'none'}" after ~${seconds}s; ${orgName()} balances changed at ${reads.filter((r) => r.emp !== empBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; QA Auto changed at ${reads.filter((r) => r.qa !== qaBefore).map((r) => `+${r.mark}`).join(', ') || 'never'}; CheckIn date real ${checkInReal}.`);
         if (/Sucess/.test(msg)) failureType('Known defect', 'OI-089 message spelled "Sucess"');
         expect(msg).toMatch(/Suc+ess/i);
         expect(reads[2].emp).not.toBe(empBefore);
@@ -270,7 +271,7 @@ test.describe('E2E › Settings and Time Machine', () => {
     const target = firstOfNextMonth();
     let during = ''; let reason = '';
     await withTravel(page, target, async () => {
-      // Neeraja applies a "QA Auto" leave during the travel
+      // The Run-as employee applies a "QA Auto" leave during the travel
       await signIn(page, 'employee');
       during = await balances(page);
       reason = `QA Auto travel ${stamp()}`;
@@ -283,7 +284,7 @@ test.describe('E2E › Settings and Time Machine', () => {
       await apply.reason.fill(reason);
       await apply.submit();
       await page.waitForTimeout(4000);
-      test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_NAME()} applied during travel (revathy)` });
+      test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" by ${EMP_LABEL()} applied during travel (${orgName()})` });
       await signIn(page, 'admin');
     });
     // 1. Switch OFF (done by withTravel) — 2. Leave Balance and the QA leave
@@ -324,7 +325,7 @@ test.describe('E2E › Settings and Time Machine', () => {
   test('E2E-SET-011 Time Machine access by role and environment @e2e @settings @prod-safe', async ({ page }) => {
     expected('Not available to Employee or HR (intended, E2-A08; HR could open on 3.9.4 — record; HR = Admin for now); absent on US13 and Production.');
     const results = [];
-    // 1. Neeraja: menu; typed address
+    // 1. The Run-as employee: menu; typed address
     if (!env.isProduction) {
       await signIn(page, 'employee');
       const tree = await sidebarTree(page);

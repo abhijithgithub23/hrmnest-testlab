@@ -2,11 +2,11 @@
 // REGRESSION — 17. Timesheets (REG-TS-001…018), approved 28-Nov-2026
 // (Regression_Test_Cases_v0.1.md §17, parts A and B). Added, not yet run. Part C not automated.
 //
-// revathy: Admin = 'admin', employee Neeraja = 'employee'. Work happens on a QA-named project
-// ("QA Reg Project …") with Neeraja as member, created once per run (qaProject).
+// Your organisation: Admin = 'admin', the Run-as employee = 'employee'. Work happens on a QA-named project
+// ("QA Reg Project …") with the Run-as employee as member, created once per run (qaProject).
 // Cases that read hours written by the midnight engine (TS-003…007) use the tester's
-// branch-midnight method: Neeraja's QA branch is moved so its midnight is minutes away (needs yes).
-// Her working hour starts 23:00 branch-local (check-in from 22:45), so she can punch right after the move.
+// branch-midnight method: the Run-as employee's QA branch is moved so its midnight is minutes away (needs yes).
+// Their working hour is expected to start 23:00 branch-local (check-in from 22:45), so they can punch right after the move.
 // Weekend cases skip unless it is the right weekday late evening in some time zone.
 // Project Lead cases need a second employee login → skipped as test data.
 // ------------------------------------------------------------------
@@ -15,7 +15,7 @@ const {
   needsYes, startToasts, toastTexts, fill, choose, clickAndRead, dialog, stamp,
 } = require('../../utils/sanity');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { CheckInPage, AttendanceStatusPage } = require('../../pages/AttendancePages');
@@ -25,7 +25,8 @@ const {
 } = require('../../pages/TimesheetPages');
 
 const S = 'regression-ts';
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'timesheet and leave rows are found by it');
 const BRANCH = employeeFact('BRANCH');
 const PROJECTS = TimesheetProjectsPage.URL;
 const TIMESHEETS = TimesheetListPage.URL;
@@ -49,7 +50,7 @@ function branchDate(moved) {
 const toMin = (t) => { const m = String(t || '').match(/(\d{1,3}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : (/^\s*0\s*$/.test(String(t)) ? 0 : NaN); };
 const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** Common options: Neeraja's branch, revathy Admin. */
+/** Common options: the Run-as employee's branch, your organisation's Admin. */
 const closeOpts = (page, extra) => ({ branch: BRANCH, signInAdmin: () => signIn(page, 'admin'), minMinutes: 10, ...extra });
 
 /** Employee: check in, stay `minutes`, check out (checkOut=false leaves the session open). */
@@ -69,9 +70,9 @@ async function statusInfo(page, date) {
   const bodies = [];
   page.on('response', async (r) => { if (/\/v4\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
   const st = new AttendanceStatusPage(page); await st.open();
-  const row = (await st.filter(date, NAME))[0] || '';
+  const row = (await st.filter(date, NAME()))[0] || '';
   const h = await tableHeaders(page);
-  const cells = await page.locator('tbody tr').filter({ hasText: NAME }).first().locator('td').allInnerTexts().catch(() => []);
+  const cells = await page.locator('tbody tr').filter({ hasText: NAME() }).first().locator('td').allInnerTexts().catch(() => []);
   const hours = cells[h.findIndex((x) => /Hours/i.test(x))] || '';
   // API: an object dated `date` that has `hours`
   const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -109,7 +110,7 @@ async function applyLeaveOn(page, date) {
   await apply.chooseType('Casual Leave'); await apply.chooseDates(date); await apply.reason.fill('QA Auto timesheet leave day');
   const m = await startToasts(page); await apply.submit();
   const msg = await toastTexts(page, m, 30_000, /submitted|error|already|balance|cannot/i);
-  if (/submitted/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME}` });
+  if (/submitted/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Casual Leave ${listFormat(date)} for ${NAME()}` });
   return msg;
 }
 async function reviewLeave(page, date, action) {
@@ -117,7 +118,7 @@ async function reviewLeave(page, date, action) {
   const ls = new LeaveStatusPage(page); await ls.open();
   await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   await ls.row(listFormat(date)).click();
   const m = await startToasts(page);
   await dialog(page).getByRole('button', { name: new RegExp(`^\\s*${action}\\s*$`, 'i') }).first().click();
@@ -150,14 +151,14 @@ async function qaProject(page) {
   await open(page, 'admin', 'Projects', PROJECTS);
   const row = (await tableRows(page)).find((r) => r.includes(name)) || '';
   expect(row, 'QA project created').not.toBe('');
-  test.info().annotations.push({ type: 'Created data', description: `Project ${name} with ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Project ${name} with ${NAME()}` });
   saveState(S, { project: name });
   return name;
 }
 
 /** Admin: adds the employee as a member of a project (opens the project from the list). */
 async function addMember(page, project) {
-  return new TimesheetProjectsPage(page).addMemberFromList(project, NAME);
+  return new TimesheetProjectsPage(page).addMemberFromList(project, NAME());
 }
 
 /** Employee: opens a new weekly timesheet form (optionally moves `weeksBack` weeks back first). Returns the form. */
@@ -175,7 +176,7 @@ async function submitWeek(page, project, hours = '08:00', weeksBack = 0) {
   await choose(form.root, /Project/i, project);
   await form.hourInputs.nth(1).fill(hours).catch(async () => form.hourInputs.first().fill(hours));
   const msg = await clickAndRead(form.root, /^Submit$/i);
-  if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Timesheet ${hours} on ${project} by ${NAME} (${weeksBack} week(s) back)` });
+  if (/Success/i.test(msg)) test.info().annotations.push({ type: 'Created data', description: `Timesheet ${hours} on ${project} by ${NAME()} (${weeksBack} week(s) back)` });
   return msg;
 }
 
@@ -185,7 +186,7 @@ async function adminOpen(page, status = /Pending/) {
   const list = new TimesheetListPage(page);
   await list.switchToAdminView.click().catch(() => {});
   await page.waitForTimeout(2500);
-  return list.openRow(list.row(NAME, status));
+  return list.openRow(list.row(NAME(), status));
 }
 
 /** Employee: opens their newest timesheet row with `status`; returns the form (null when there is no such row). */
@@ -269,7 +270,7 @@ test.describe('Regression › Timesheets', () => {
   });
 
   test('REG-TS-003 In Office hours = attendance hours @regression @timesheets', async ({ page }) => {
-    needsYes('REG-TS-003', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} checks in and out (~3 min) on the closing day`);
+    needsYes('REG-TS-003', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} checks in and out (~3 min) on the closing day`);
     expected('After the close, the closing day\'s In Office on the open week equals the Attendance Status hours (REG-TS-12: 00:20 = 00:20).');
     test.setTimeout(60 * 60_000);
     let day; let session = '';
@@ -284,7 +285,7 @@ test.describe('Regression › Timesheets', () => {
   });
 
   test('REG-TS-004 Full-day leave day shows 0 with leave styling @regression @timesheets', async ({ page }) => {
-    needsYes('REG-TS-004', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} gets an approved Casual Leave on the closing day, cancelled afterwards`);
+    needsYes('REG-TS-004', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} gets an approved Casual Leave on the closing day, cancelled afterwards`);
     expected('The leave day shows 0 with leave styling in the week view; result after cancelling the leave recorded.');
     test.setTimeout(60 * 60_000);
     let day; let applied = ''; let approved = '';
@@ -308,10 +309,10 @@ test.describe('Regression › Timesheets', () => {
   });
 
   test('REG-TS-005 Unworked weekend/holiday for Fixed staff: no "Off Day" @regression @timesheets', async ({ page }) => {
-    needsYes('REG-TS-005', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away on one of ${NAME}'s weekend days; no punch`);
-    // Holidays cannot be written in revathy (QA Auto only), so the weekend side is run; days from .env
+    needsYes('REG-TS-005', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away on one of ${NAME()}'s weekend days; no punch`);
+    // Holidays cannot be written in your organisation (QA Auto only), so the weekend side is run; days from .env
     const weekend = (process.env.REG_TS_WEEKEND_DAYS || '').split(',').map((x) => x.trim().slice(0, 3)).filter(Boolean);
-    test.skip(!weekend.length, `Test data: set REG_TS_WEEKEND_DAYS=<${NAME}'s weekend days, e.g. Sat,Sun> (she needs a weekend policy).`);
+    test.skip(!weekend.length, `Test data: set REG_TS_WEEKEND_DAYS=<${NAME()}'s weekend days, e.g. Sat,Sun> (the employee needs a weekend policy).`);
     const closing = dayClosingSomewhere(10, 25);
     test.skip(!closing || !weekend.includes(DAY[closing.getDay()]), `Run when it is late evening of ${weekend.join('/')} in some time zone.`);
     expected('Weekend and holiday columns show 0 hours with the weekday header, not "Off Day".');
@@ -329,7 +330,7 @@ test.describe('Regression › Timesheets', () => {
   });
 
   test('REG-TS-006 Forgotten check-out day @regression @timesheets', async ({ page }) => {
-    needsYes('REG-TS-006', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME} checks in and leaves the session open over the close (full-day Unapproved expected)`);
+    needsYes('REG-TS-006', `moves ${BRANCH || 'the QA branch'} so its midnight is minutes away; ${NAME()} checks in and leaves the session open over the close (full-day Unapproved expected)`);
     expected('The open-session day after the close: timesheet = API row; hours kept = "Changed by design: confirm".');
     test.setTimeout(60 * 60_000);
     let day; let session = '';
@@ -337,7 +338,7 @@ test.describe('Regression › Timesheets', () => {
       before: async (m) => { day = branchDate(m); session = await workSession(page, 0, { checkOut: false }); },   // forgotten check-out
       check: () => closedStatus(page, day),
     }));
-    logCleanup(`${NAME}: session of ${day.toDateString()} left open over the close (REG-TS-006); check her Check-In page / Unapproved record.`);
+    logCleanup(`${NAME()}: session of ${day.toDateString()} left open over the close (REG-TS-006); check their Check-In page / Unapproved record.`);
     const cell = await weekCell(page, day);
     const apiMin = result?.api == null ? NaN : Math.floor(Number(result.api) / 60);
     actual(`${day.toDateString()} (${moved.chosen}) ${session}. Status "${result?.row || 'none'}" hours ${result?.hours}; API hours ${result?.api} s; timesheet In Office "${cell.text}".`);
@@ -346,7 +347,7 @@ test.describe('Regression › Timesheets', () => {
   });
 
   test('REG-TS-007 Worked weekend and Overtime column @regression @timesheets', async ({ page }) => {
-    needsYes('REG-TS-007', `moves ${BRANCH || 'the QA branch'} so its Sunday midnight is minutes away; ${NAME} checks in and out (~5 min) on that Sunday`);
+    needsYes('REG-TS-007', `moves ${BRANCH || 'the QA branch'} so its Sunday midnight is minutes away; ${NAME()} checks in and out (~5 min) on that Sunday`);
     const closing = dayClosingSomewhere(12, 25);
     test.skip(!closing || closing.getDay() !== 0, 'Run when it is late Sunday evening in some time zone (about Sun 09:30 UTC – Mon 12:00 UTC).');
     expected('Worked Sunday minutes recorded; Overtime 0 every day.');
@@ -423,7 +424,7 @@ test.describe('Regression › Timesheets', () => {
 
   test('REG-TS-011 Project Lead View shows pending of own project only @regression @timesheets', async () => {
     expected('The QA project lead\'s Project Lead View lists pending timesheets of that project only.');
-    test.skip(true, 'Test data: needs a second employee login in revathy to act as project lead (members submit, lead reviews).');
+    test.skip(true, `Test data: needs a second employee login in ${orgName()} to act as project lead (members submit, lead reviews).`);
   });
 
   test('REG-TS-012 Disabled project not offered for new entries @regression @timesheets', async ({ page }) => {
@@ -447,7 +448,7 @@ test.describe('Regression › Timesheets', () => {
     const detail = new ProjectDetailPage(page);
     await new TimesheetProjectsPage(page).row(project).click();
     await detail.membersTabLoose.click().catch(() => {});
-    await detail.removeMemberButton(NAME).click();
+    await detail.removeMemberButton(NAME()).click();
     await detail.removeConfirmButton.click().catch(() => {});
     await page.waitForTimeout(2000);
     const offered = await offeredProjects(page);
@@ -455,7 +456,7 @@ test.describe('Regression › Timesheets', () => {
     const after = (await tableRows(page)).filter((r) => /Approved/i.test(r));
     await open(page, 'admin', 'Projects', PROJECTS);
     const readd = await addMember(page, project);
-    actual(`Removed ${NAME}; ${project} offered afterwards: ${offered.includes(project) ? 'YES' : 'no'}. Approved rows ${before.length} → ${after.length}. Re-added: "${readd}".`);
+    actual(`Removed ${NAME()}; ${project} offered afterwards: ${offered.includes(project) ? 'YES' : 'no'}. Approved rows ${before.length} → ${after.length}. Re-added: "${readd}".`);
     expect(offered).not.toContain(project);
     expect(after).toEqual(before);
   });
@@ -469,8 +470,8 @@ test.describe('Regression › Timesheets', () => {
     await open(page, 'admin', 'Timesheets', TIMESHEETS);
     await new TimesheetListPage(page).switchToAdminView.click().catch(() => {});
     await page.waitForTimeout(2500);
-    const rows = (await tableRows(page)).filter((r) => r.includes(NAME) && /Pending/i.test(r));
-    actual(`Submit "${sub}". Pending rows for ${NAME} in Admin View: ${rows.join(' || ') || 'none'}.`);
+    const rows = (await tableRows(page)).filter((r) => r.includes(NAME()) && /Pending/i.test(r));
+    actual(`Submit "${sub}". Pending rows for ${NAME()} in Admin View: ${rows.join(' || ') || 'none'}.`);
     if (/Success|Submitted/i.test(sub) && !rows.length) failureType('Known defect', 'VX-14 still present (submitted but not listed)');
     expect(sub).toMatch(/Success|Submitted/i);
     expect(rows.length).toBeGreaterThan(0);
@@ -478,7 +479,7 @@ test.describe('Regression › Timesheets', () => {
 
   test('REG-TS-015 Project Lead View lists pending approvals (VX-15) @regression @timesheets', async () => {
     expected('After a member submits, the QA lead\'s Project Lead View lists the pending timesheet (N71).');
-    test.skip(true, 'Test data: needs a second employee login in revathy to act as project lead.');
+    test.skip(true, `Test data: needs a second employee login in ${orgName()} to act as project lead.`);
   });
 
   test('REG-TS-016 Reject comment kept without pressing Save first (VX-16) @regression @timesheets', async ({ page }) => {

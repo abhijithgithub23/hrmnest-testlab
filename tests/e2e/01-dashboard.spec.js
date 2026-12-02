@@ -3,7 +3,7 @@
 // (E2E_Test_Cases_v0.1.md, Part "Application shell, Dashboard, …" › Dashboard (C2)).
 // Manual: UserManual/Manual/C02_Dashboard.md (DSH-P-01, -T1, -T2, -M1…M3).
 // Added only — not run (tester: "add only").
-// Leave-driven widgets: revathy (admin) + Neeraja ann (employee), "QA Auto" reasons.
+// Leave-driven widgets: your organisation (admin) + the Run-as employee (employee), "QA Auto" reasons.
 // Holiday / employee / role writes: QA Auto organisation (qaAdmin) only, restored where stated.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, seeTexts, tableHeaders, tableRows, startToasts, toastTexts, dialog, clickAndRead, stamp } = require('../../utils/sanity');
@@ -11,13 +11,16 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
-const { env, employeeFact } = require('../../config/environments');
+const { env, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { addDays, isWeekday } = require('../../utils/datePicker');
 
 // ---------------- helpers for this file ----------------
 
 const bodyText = async (page) => (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ');
-const EMP_NAME = () => employeeFact('NAME') || 'Neeraja';
+// Name of the Run-as employee: EMP_NAME() where the test needs it (skips as a test-data issue when missing);
+// EMP_LABEL() only for notes and annotations.
+const EMP_NAME = () => needEmployee('NAME');
+const EMP_LABEL = () => employeeFact('NAME') || 'the Run-as employee';
 
 function e2eLogin(key, why) {
   const user = process.env[`E2E_${key}_USER`];
@@ -166,7 +169,7 @@ test.describe('E2E › Dashboard', () => {
 
   test('E2E-DSH-003 Employee role: no view switch @e2e @dashboard', async ({ page }) => {
     expected('No view switch; the four User View widgets and the full Employees Directory.');
-    // 1–2. Neeraja ann: header and widgets
+    // 1–2. The Run-as employee: header and widgets
     await signIn(page, 'employee');
     const sw = await page.getByRole('button', { name: /Switch to (Admin|User) View/i }).count();
     const missing = await seeTexts(page, [/Holidays This Month/i, /Birthdays/i, /Remaining Leave/i, /Quick Links/i, /Employees Directory/i], { soft: true });
@@ -187,7 +190,7 @@ test.describe('E2E › Dashboard', () => {
     await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
     const adminAdmin = await read();
     await toUserView(page).click().catch(() => {});
-    // Neeraja
+    // The Run-as employee
     await signIn(page, 'employee');
     const emp = await read();
     actual(`Attendance / Notification / Document widget titles — admin User View: ${adminUser.join(', ') || 'none'}; Admin View: ${adminAdmin.join(', ') || 'none'}; employee: ${emp.join(', ') || 'none'}.`);
@@ -319,7 +322,7 @@ test.describe('E2E › Dashboard', () => {
 
   test('E2E-DSH-009 Remaining Leave equals the sum of all balances @e2e @dashboard @prod-safe', async ({ page }) => {
     expected('Remaining Leave = sum of all types (DSH-BR-001, DEP-011), decimals for half days; record the detail view.');
-    // 1. Neeraja: Remaining Leave
+    // 1. The Run-as employee: Remaining Leave
     await signIn(page, 'employee');
     const w = await widget(page, /Remaining Leave/i);
     // 3. ↗ Remaining Leave (OI-034)
@@ -340,7 +343,7 @@ test.describe('E2E › Dashboard', () => {
     // 1. Half-day QA leave
     const reason = `QA Auto half ${stamp()}`;
     const msg = await applyQaLeave(page, nextWorkday(15), reason, { half: true });
-    test.info().annotations.push({ type: 'Created data', description: `Half-day leave "${reason}" by ${EMP_NAME()} (revathy) — cancelled by the test` });
+    test.info().annotations.push({ type: 'Created data', description: `Half-day leave "${reason}" by ${EMP_LABEL()} (${orgName()}) — cancelled by the test` });
     // 2. Reload Dashboard
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await new DashboardPage(page).waitUntilLoaded();
     const pending = await widget(page, /Remaining Leave/i);
@@ -369,12 +372,12 @@ test.describe('E2E › Dashboard', () => {
     const msg = await toastTexts(page, mark, 10_000);
     await page.waitForTimeout(2000);
     const after = await widget(page, /Quick Links/i);
-    test.info().annotations.push({ type: 'Created data', description: `Quick link ${name} on the revathy admin dashboard` });
+    test.info().annotations.push({ type: 'Created data', description: `Quick link ${name} on the ${orgName()} admin dashboard` });
     // 4. ↗ Quick Links
     const d = await openWidget(page, /Quick Links/i);
     const listed = (await d.innerText().catch(() => '')).includes(name);
     await page.keyboard.press('Escape');
-    // 5. Neeraja reads Quick Links
+    // 5. The Run-as employee reads Quick Links
     await signIn(page, 'employee');
     const others = await page.getByText(name).count();
     actual(`Message "${msg || 'none'}" (OI-035); count ${q} → "${after.text.slice(0, 40)}"; modal lists it ${listed}; seen by the employee ${others > 0} (scope OI-035).`);
@@ -398,7 +401,7 @@ test.describe('E2E › Dashboard', () => {
       results.push({ label, msg: await toastTexts(page, mark, 5000), count: (await widget(page, /Quick Links/i)).number });
     }
     actual(`${results.map((r) => `${r.label}: "${r.msg || 'none'}", count ${r.count}`).join('; ')} (start ${q}).`);
-    if (results.some((r) => r.count !== q)) test.info().annotations.push({ type: 'Clean-up', description: 'A blank quick link was saved on the revathy admin dashboard — delete it if possible.' });
+    if (results.some((r) => r.count !== q)) test.info().annotations.push({ type: 'Clean-up', description: `A blank quick link was saved on the ${orgName()} admin dashboard — delete it if possible.` });
     for (const r of results) expect(r.count, r.label).toBe(q);
   });
 
@@ -418,7 +421,7 @@ test.describe('E2E › Dashboard', () => {
     const list = new EmployeeListPage(page);
     await list.open(); await page.waitForTimeout(3000);
     const active = Number(((await bodyText(page)).match(/\d+ to \d+ of (\d+)/) || [])[1]);
-    // 3. Employee view (revathy, Neeraja)
+    // 3. Employee view (your organisation, the Run-as employee)
     await signIn(page, 'employee');
     const empDir = (await page.getByText(/Employees Directory/i).first().locator('xpath=ancestor::div[3]').innerText()).replace(/\s+/g, ' ');
     const mails = (empDir.match(/[\w.+-]+@[\w.-]+/g) || []).length;
@@ -478,14 +481,14 @@ test.describe('E2E › Dashboard', () => {
     // 1. Widget U
     await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
     const u = (await widget(page, /Unapproved Leaves/i)).number || 0;
-    // Neeraja's pending past QA leave
+    // The Run-as employee's pending past QA leave
     const rows = await adminLeaveRowsAllStatuses(page, EMP_NAME());
     const target = rows.find((r) => /QA Auto/i.test(r) && /Pending/i.test(r) && pastDateIn(r));
-    test.skip(!target, `Test data: ${EMP_NAME()} has no pending past "QA Auto" leave in revathy.`);
+    test.skip(!target, `Test data: ${EMP_NAME()} has no pending past "QA Auto" leave in ${orgName()}.`);
     const reason = (target.match(/QA Auto[^|]*?(?=\s{2}|\s(Pending|Approved)|$)/) || [target.slice(0, 40)])[0].trim();
     // 2. Mark Unapproved
     const msg = await leaveRowAction(page, reason, /Unapproved/i, { admin: true });
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" of ${EMP_NAME()} marked Unapproved (revathy)` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" of ${EMP_NAME()} marked Unapproved (${orgName()})` });
     // 3. Reload Admin View
     await page.goto('/app/dashboard', { waitUntil: 'domcontentloaded' }); await new DashboardPage(page).waitUntilLoaded();
     if (await dash.switchToAdminView.isVisible().catch(() => false)) await dash.switchToAdminView.click();
@@ -502,11 +505,11 @@ test.describe('E2E › Dashboard', () => {
     await dash.switchToAdminView.click(); await page.waitForTimeout(2000);
     const e = (await widget(page, /Employees on leave/i)).number || 0;
     test.skip(!isWeekday(new Date()), 'Today is a weekend: a leave for today is not possible.');
-    // 1. Neeraja applies a QA Auto leave for today
+    // 1. The Run-as employee applies a QA Auto leave for today
     await signIn(page, 'employee');
     const reason = `QA Auto today ${stamp()}`;
     const msg = await applyQaLeave(page, new Date(), reason);
-    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" for today by ${EMP_NAME()} (revathy), approved by the test` });
+    test.info().annotations.push({ type: 'Created data', description: `Leave "${reason}" for today by ${EMP_LABEL()} (${orgName()}), approved by the test` });
     // 2. Admin approves
     await signIn(page, 'admin');
     const approve = await leaveRowAction(page, reason, /Approve/i, { admin: true });

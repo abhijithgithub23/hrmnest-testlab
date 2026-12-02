@@ -2,27 +2,27 @@
 // E2E — 04. Organization › Leave Policy — Entitlement engine B9.4: reset, carry forward, opening balance, deductible holidays, periods (E2E-LP-148…165)
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Organization › Leave Policy"
 // (approved by the tester 29-Nov-2026; one test per case). Manual chapter: UserManual/Manual/B09_Leave_Policy.md.
-// Added, not run. Leave writes: revathy organisation (admin) with QA employee Neeraja ann (employee);
+// Added, not run. Leave writes: your organisation (admin) with the Run-as employee (employee);
 // new leave types are named "QA Auto LP-<case> <stamp>" and listed in Cleanup_Pending.md for removal (needs yes: delete).
 // Advanced builder, Leave Ledger and Time Machine exist on US3 only (E04): those cases skip elsewhere.
 // Engine cases (B9.4) read their subject employee and dates from .env (tester's decision E3) and skip as
 // test data until set: E2E_LP_ENGINE_EMPLOYEE (name as typed in the ledger Employee box),
 // E2E_LP_ENGINE_JOIN_DATE (YYYY-MM-DD; the manual's figures are for 2026-08-05),
 // E2E_LP_ENGINE_CONFIRM_DATE, E2E_LP_ENGINE_VALIDITY_FROM (manual: 2026-01-01), E2E_LP_ENGINE_BRANCH (default:
-// Neeraja's branch) and, for two-employee cases,
+// the Run-as employee's branch) and, for two-employee cases,
 // E2E_LP_ENGINE_EMPLOYEE2 / E2E_LP_ENGINE_JOIN_DATE2.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, redFields, needsYes, startToasts, toastTexts, stamp, testFile, TINY_PDF, field, fill, dialog } = require('../../utils/sanity');
 const { pickDate, addDays, isWeekday } = require('../../utils/datePicker');
-const { envKey, employeeFact } = require('../../config/environments');
+const { envKey, employeeFact, needEmployee, orgName } = require('../../config/environments');
 const { readState, saveState } = require('../../utils/runState');
 const { withTravel, waitUntil, logCleanup, crossBranchMidnight } = require('../../utils/timeTravel');
 const { ApplyLeavePage } = require('../../pages/LeavePages');
 
 const S = 'e2e-lp';
 const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'separated', 'Domestic Partnership', 'Civil Union', 'Other'];
-const NEERAJA = () => employeeFact('NAME') || 'Neeraja ann';
-const FIRST = () => NEERAJA().split(/\s+/)[0];
+const EMP_NAME = () => needEmployee('NAME', 'leave cases sign in, search and read balances as the Run-as employee');
+const FIRST = () => EMP_NAME().split(/\s+/)[0];
 const BRANCH = () => employeeFact('BRANCH');
 const YEAR = new Date().getFullYear();
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -72,12 +72,12 @@ const qaCode = (id) => `QALP${id.replace(/\D/g, '')}${stamp().slice(-3)}`;
 /** Records a created leave type for the clean-up list. */
 function created(name, what = 'leave type') {
   test.info().annotations.push({ type: 'Created data', description: `${what}: ${name}` });
-  logCleanup(`Leave type "${name}" created in revathy (${what}) — remove after the run (needs yes: delete).`);
+  logCleanup(`Leave type "${name}" created in ${orgName()} (${what}) — remove after the run (needs yes: delete).`);
 }
 
 // ---------------- Leave Policy list ----------------
 
-/** Signs in (Admin of revathy by default) and opens Organization › Leave Policy. */
+/** Signs in (Admin of your organisation by default) and opens Organization › Leave Policy. */
 async function openLP(page, who = 'admin') {
   await signIn(page, who);
   await openMenu(page, 'Organization', 'Leave Policy', '/app/organization/leavepolicy');
@@ -472,7 +472,7 @@ test.describe('E2E › Organization › Leave Policy › Entitlement engine B9.4
     const lg = await eLedger(page, o.name, e.employee, D(y, 12, 31));
     const dec = lg.rows.filter((r) => dateOf(r) === ledgerDate(D(y, 12, 1)));
     const ri = dec.findIndex((r) => /Reset/i.test(r)); const ai = dec.findIndex((r) => /Accrual/i.test(r));
-    // 3. Live reset at midnight: a twin type whose reset is today, held by Neeraja; her branch crosses midnight
+    // 3. Live reset at midnight: a twin type whose reset is today, held by the Run-as employee; their branch crosses midnight
     const t = today();
     const live = await eType(page, { ...e, branch: BRANCH() }, 'LP-148L', { accrual: 'Monthly', day: '1', leaves: 0.5, maxBalance: 2, resetDay: String(t.getDate()), resetMonth: MONTHS_LONG[t.getMonth()], cfCount: 0 }, { validityFrom: D(YEAR, 1, 1) });
     const want = t.getDate() === 1 ? 0.5 : 0;
@@ -490,7 +490,7 @@ test.describe('E2E › Organization › Leave Policy › Entitlement engine B9.4
   });
 
   test('E2E-LP-149 Leave on the reset day (EX-11) @e2e @org-leave-policy', async ({ page }) => {
-    needsYes('E2E-LP-149', 'Time Machine / branch time-zone move (midnight); new leave type; leave on Neeraja');
+    needsYes('E2E-LP-149', 'Time Machine / branch time-zone move (midnight); new leave type; leave on the Run-as employee');
     expected('The day is taken from the 6; at End of Day the remaining 5 lapse → 0.');
     us3Only('Advanced Leave Builder (E04).');
     test.skip(!BRANCH(), 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
@@ -502,7 +502,7 @@ test.describe('E2E › Organization › Leave Policy › Entitlement engine B9.4
     const o = await createAdvanced(page, { name: qaName('LP-149'), code: qaCode('LP-149'), periods: [{ accrual: 'Yearly', day: '1', month: 'January', leaves: 0, maxBalance: 6, resetDay: String(t.getDate()), resetMonth: MONTHS_LONG[t.getMonth()], cfCount: 0 }] });
     expect(o.msg).toMatch(/Success/i);
     await page.waitForTimeout(60_000);
-    // 1. Neeraja takes 1 day on the reset day
+    // 1. The Run-as employee takes 1 day on the reset day
     await signIn(page, 'employee');
     const m = await applyLeave(page, o.name, t);
     await approve(page, o.name);

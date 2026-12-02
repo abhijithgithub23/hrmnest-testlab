@@ -3,9 +3,10 @@
 // RBA-003 is manual until a Reporting Manager login exists. RBA-004 needs the new sign-up account + yes.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu, tableRows, needsYes, manualOnly } = require('../../utils/sanity');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'its own rows are found by it');
 
 test.describe('Sanity › Role-based access', () => {
 
@@ -27,7 +28,7 @@ test.describe('Sanity › Role-based access', () => {
     await signIn(page, 'employee');
     await openMenu(page, 'Leave', 'Leave Status', '/app/leave/leavestatus');
     const rows = (await tableRows(page)).filter((r) => !/No data/i.test(r));
-    const others = rows.filter((r) => !r.includes(NAME));
+    const others = rows.filter((r) => !r.includes(NAME()));
     const toggle = await page.getByRole('button', { name: /Switch to Admin View/i }).count();
     actual(`${rows.length} rows; other people's rows ${others.length}; Admin View toggle ${toggle ? 'SHOWN' : 'not shown'}.`);
     expect(others).toEqual([]);

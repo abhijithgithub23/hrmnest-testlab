@@ -3,7 +3,7 @@
 // (E2E_Test_Cases_v0.1.md, part "Organization (part 1)"). Added, not yet run.
 // Manual: B01_Organization_Setup.md, ORG-P-03 (read-only org chart, M1 node menu).
 //
-// QA Auto organisation ('qaAdmin'); the leave-chain case uses revathy ('admin' + 'employee').
+// QA Auto organisation ('qaAdmin'); the leave-chain case uses your organisation ('admin' + 'employee').
 // Supervisor changes touch only QA employees named in .env.
 // ------------------------------------------------------------------
 const {
@@ -13,6 +13,7 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { ApplyLeavePage, LeaveStatusPage } = require('../../pages/LeavePages');
 const { logCleanup } = require('../../utils/timeTravel');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
+const { employeeFact, orgName } = require('../../config/environments');
 
 // ---------------- helpers (only for this file) ----------------
 
@@ -163,9 +164,9 @@ test.describe('E2E › Organization › Structure', () => {
 
   test('E2E-ORG-044 Supervisor drives the leave approval chain @e2e @org-structure', async ({ page }) => {
     const supervisor = process.env.E2E_SUPERVISOR_NAME;
-    test.skip(!supervisor, 'Test data: needs a supervisor (or Person Responsible) set for Neeraja ann in revathy (E2E_SUPERVISOR_NAME).');
+    test.skip(!supervisor, `Test data: needs a supervisor (or Person Responsible) set for the Run-as employee in ${orgName()} (E2E_SUPERVISOR_NAME).`);
     expected('With a supervisor the leave goes Supervisor → HR; without, Person Responsible → HR (ORG-BR-021); Structure is not used for approvals (OI-122). QA leave cancelled afterwards.');
-    // 1. Neeraja applies one day QA leave
+    // 1. The Run-as employee applies one day QA leave
     await signIn(page, 'employee');
     const apply = new ApplyLeavePage(page); await apply.open();
     await apply.chooseType(process.env.E2E_QA_LEAVE_TYPE || 'Casual Leave').catch(() => {});
@@ -174,7 +175,7 @@ test.describe('E2E › Organization › Structure', () => {
     await apply.chooseDates(day);
     await apply.submit();
     const msg = await apply.toastText().catch(() => '');
-    logCleanup(`E2E-ORG-044: QA leave for Neeraja ann on ${day.toDateString()} — cancel it if the test did not.`);
+    logCleanup(`E2E-ORG-044: QA leave for ${employeeFact('NAME') || 'the Run-as employee'} on ${day.toDateString()} (${orgName()}) — cancel it if the test did not.`);
     // 2. Who sees it first
     const status = new LeaveStatusPage(page); await status.open();
     const row = (await page.locator('tbody tr').first().innerText().catch(() => '')).replace(/\s+/g, ' ');

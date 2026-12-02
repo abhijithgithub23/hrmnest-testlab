@@ -3,10 +3,11 @@
 // Read-only. RPT-008 (export = a download) only with the tester's yes.
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, failureType, signIn, seeTexts, tableHeaders, tableRows, needsYes, choose } = require('../../utils/sanity');
-const { employeeFact } = require('../../config/environments');
+const { needEmployee } = require('../../config/environments');
 const { ReportPage, AttendanceReportPage, EmployeeReportPage, LeaveReportPage } = require('../../pages/ReportPages');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+// The Run-as employee's name (no fallback to anyone's name): a test that needs it skips as a test-data issue when it is missing.
+const NAME = () => needEmployee('NAME', 'report rows are found by it');
 async function open(page, item, url) {
   await signIn(page, 'admin');
   await new ReportPage(page).openFromMenu(item, url, 4000);
@@ -46,11 +47,11 @@ test.describe('Sanity › Reports', () => {
   });
 
   test('SAN-RPT-004 Attendance summary vs Attendance Status @sanity @reports @prod-safe', async ({ page }) => {
-    expected(`${NAME}'s summary matches Attendance Status for the same period; % Present formula recorded.`);
+    expected(`${NAME()}'s summary matches Attendance Status for the same period; % Present formula recorded.`);
     await open(page, 'Attendance Report', AttendanceReportPage.URL);
     await new AttendanceReportPage(page).openSummary();
-    const row = (await tableRows(page)).find((r) => r.includes(NAME)) || '';
-    actual(`Summary row for ${NAME}: ${row || 'not found'} (compared by hand with Attendance Status — record only).`);
+    const row = (await tableRows(page)).find((r) => r.includes(NAME())) || '';
+    actual(`Summary row for ${NAME()}: ${row || 'not found'} (compared by hand with Attendance Status — record only).`);
     test.info().annotations.push({ type: 'Note', description: 'Reconciliation recorded; formula to be confirmed with the tester.' });
     expect(row).not.toBe('');
   });
@@ -74,10 +75,10 @@ test.describe('Sanity › Reports', () => {
   });
 
   test('SAN-RPT-007 Leave Report Applied / Balance = Leave Balance @sanity @reports @prod-safe', async ({ page }) => {
-    expected(`${NAME}'s Applied / Balance per type equal the Leave Balance page.`);
+    expected(`${NAME()}'s Applied / Balance per type equal the Leave Balance page.`);
     await open(page, 'Leave Report', LeaveReportPage.URL);
-    const row = (await tableRows(page)).find((r) => r.includes(NAME)) || '';
-    actual(`Report row for ${NAME}: ${row || 'not found'} (Leave Balance compared in SAN-LV-021).`);
+    const row = (await tableRows(page)).find((r) => r.includes(NAME())) || '';
+    actual(`Report row for ${NAME()}: ${row || 'not found'} (Leave Balance compared in SAN-LV-021).`);
     expect(row).not.toBe('');
   });
 

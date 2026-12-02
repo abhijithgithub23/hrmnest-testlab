@@ -2,7 +2,7 @@
 // E2E — Business flows › Attendance & shifts (E2E-FLOW-016…026), approved 29-Nov-2026.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md › "Part: End-to-end business
 // flows across modules" › Attendance & shifts. Added, not run.
-// revathy organisation ('admin' + Neeraja ann 'employee'); E2E-FLOW-021 uses the QA Auto organisation.
+// Your organisation ('admin' + the Run-as employee 'employee'); E2E-FLOW-021 uses the QA Auto organisation.
 // Punch patterns other than a live check-in are created with Upload Attendance pairs (as in the
 // regression suite). Midnight verdicts use the branch time-zone move (tester's method) and need the
 // tester's yes for the run. Every organisation-level change is restored in `finally`.
@@ -12,7 +12,7 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { ShiftListPage, AllocationPage, AutoAllocationPanel, ShiftCalendarPage } = require('../../pages/ShiftPages');
 const { addDays, isWeekday, listFormat, pickDate } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, orgName, envKey } = require('../../config/environments');
 const F = require('./10-flows-helpers');
 
 const NAME = F.NAME;
@@ -31,13 +31,13 @@ function branchToday(moved) {
   return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
 }
 
-/** Neeraja's Employee ID (needed for upload pairs). */
-function employeeId() { return employeeFact('ID') || F.needData('E2E_EMPLOYEE_ID', 'Neeraja ann\'s Employee ID'); }
+/** The Run-as employee's Employee ID (needed for upload pairs). */
+function employeeId() { return employeeFact('ID') || F.needData('E2E_EMPLOYEE_ID', 'The Run-as employee\'s Employee ID'); }
 
-/** QA employees for multi-pattern days: E2E_QA_EMPLOYEES="Name|ID;Name|ID" (Neeraja first by default). */
+/** QA employees for multi-pattern days: E2E_QA_EMPLOYEES="Name|ID;Name|ID" (the Run-as employee first by default). */
 function qaEmployees() {
   const list = (F.flowEnv('E2E_QA_EMPLOYEES') || '').split(';').map((x) => x.split('|').map((s) => s.trim())).filter((x) => x[0] && x[1]);
-  return list.length ? list.map(([name, id]) => ({ name, id })) : [{ name: NAME, id: employeeId() }];
+  return list.length ? list.map(([name, id]) => ({ name, id })) : [{ name: NAME(), id: employeeId() }];
 }
 
 /** Uploads attendance pairs for one day and branch: rows = [{ name, id, inMin, outMin|null }]. Returns the upload result. */
@@ -53,7 +53,7 @@ async function uploadPairs(page, date, rows, branch = FACT.branch) {
 }
 
 /** Unapproved rows (Leave Status Admin View) of `who` on `date`. */
-async function unapprovedOn(page, date, who = NAME) {
+async function unapprovedOn(page, date, who = NAME()) {
   return (await F.leaveRowsByStatus(page, 'Unapproved', who)).filter((r) => r.includes(listFormat(date)));
 }
 
@@ -86,7 +86,7 @@ async function openRow(page, item, url, text) {
 }
 
 /** Allocates `who` on `date` to `shift` (Manual Allocation). */
-async function allocate(page, shift, date, who = NAME) {
+async function allocate(page, shift, date, who = NAME()) {
   const al = new AllocationPage(page);
   await al.openManual();
   await al.filter(shift, date);
@@ -103,15 +103,15 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
   test('E2E-FLOW-016 Remote check-in chain: Job Type Remote → Web Check-In → Today\'s Attendance → Status → Summary → Timesheet labels @e2e @flows', async ({ page }) => {
     needsYes('E2E-FLOW-016', 'job type Remote change affects all staff of the type');
     F.longFlow(45);
-    expected('H1 Remote OFF → Check In disabled for every employee of the job type (not by role). H2 early check-in not allowed (effect Unverified, OI-180); then "Success – You have successfully checked in" / "…checked out"; "Total working hours today" vs Contract Hours recorded. H3 Neeraja in Today\'s Attendance (population = enabled + notice); raw punches in the report. H4 Timesheet day label / In Office Hours from attendance.');
-    const jobType = F.needData('E2E_EMPLOYEE_JOB_TYPE', 'Neeraja ann\'s job type in revathy');
+    expected('H1 Remote OFF → Check In disabled for every employee of the job type (not by role). H2 early check-in not allowed (effect Unverified, OI-180); then "Success – You have successfully checked in" / "…checked out"; "Total working hours today" vs Contract Hours recorded. H3 the Run-as employee in Today\'s Attendance (population = enabled + notice); raw punches in the report. H4 Timesheet day label / In Office Hours from attendance.');
+    const jobType = F.needData('E2E_EMPLOYEE_JOB_TYPE', 'The Run-as employee\'s job type in your organisation');
     await signIn(page, 'admin');
     let d = await openRow(page, 'Job Types', '/app/organization/jobtype', jobType);
     const wasRemote = await setSwitch(d, 'Remote', false);
     await clickAndRead(d, /^(Update|Save)$/i);
     logCleanup(`Job type "${jobType}" Remote switched during E2E-FLOW-016 (was ${wasRemote ? 'ON' : 'OFF'}) — restored in finally`);
     try {
-      // 1. Remote OFF: Neeraja opens CheckIn
+      // 1. Remote OFF: The Run-as employee opens CheckIn
       await signIn(page, 'employee');
       const off = await F.checkInView(page);
       F.handOver(1, `Remote OFF → Check In enabled ${off.checkInEnabled}`);
@@ -135,15 +135,15 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
       // 3. Admin: Today's Attendance, Attendance Status, Attendance Summary
       await signIn(page, 'admin');
       const today = new TodaysAttendancePage(page); await today.open();
-      const row = await today.rowOf(NAME);
+      const row = await today.rowOf(NAME());
       const st = await F.attendanceRows(page, new Date());
       const rep = await F.reportText(page, 'Attendance Report', '/app/reports/attendancereport');
-      F.handOver(3, `Today's row ${JSON.stringify(row)}; status ${st.join(' / ')}; report lists Neeraja ${rep.includes(NAME)}`);
+      F.handOver(3, `Today's row ${JSON.stringify(row)}; status ${st.join(' / ')}; report lists the Run-as employee ${rep.includes(NAME())}`);
       expect(row).not.toBeNull();
       expect(st.length).toBeGreaterThan(0);
-      expect(rep).toContain(NAME);
+      expect(rep).toContain(NAME());
 
-      // 4. Neeraja: Timesheets week grid for today
+      // 4. The Run-as employee: Timesheets week grid for today
       await signIn(page, 'employee');
       await openMenu(page, 'Timesheets', 'Timesheets', '/app/timesheets/timesheets');
       const grid = await F.mainText(page);
@@ -224,7 +224,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     needsYes('E2E-FLOW-018', 'working-hour change, branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H3 verdict uses the window in effect at the run; no stale cutoff.');
-    const wh = F.needData('E2E_EMPLOYEE_WORKING_HOUR', 'QA working hour "QA Auto 9-6" in revathy assigned to Neeraja ann');
+    const wh = F.needData('E2E_EMPLOYEE_WORKING_HOUR', 'QA working hour "QA Auto 9-6" in your organisation assigned to the Run-as employee');
     await signIn(page, 'admin');
 
     // 1. Edit QA Auto 9-6 → 9-5
@@ -237,7 +237,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
       // 2–3. Punch exactly the new Full threshold (90% of 8 h = 432 min), then the branch midnight
       let day = null;
       await F.branchMidnight(page, {
-        before: async (moved) => { day = branchToday(moved); await uploadPairs(page, day, [{ name: NAME, id: employeeId(), inMin: 9 * 60, outMin: 9 * 60 + 432 }]); },
+        before: async (moved) => { day = branchToday(moved); await uploadPairs(page, day, [{ name: NAME(), id: employeeId(), inMin: 9 * 60, outMin: 9 * 60 + 432 }]); },
         check: async () => { const r = await F.attendanceRows(page, day); return r.length ? r : null; },
       });
       const un = await unapprovedOn(page, day);
@@ -256,7 +256,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await signIn(page, 'admin');
     const rows = await F.leaveRowsByStatus(page, 'Unapproved');
     const dates = [...new Set(rows.map((r) => (r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [])[0]).filter(Boolean))];
-    test.skip(dates.length < 4, `Test data: needs 4 Unapproved days for ${NAME} (from E2E-FLOW-017); found ${dates.length}.`);
+    test.skip(dates.length < 4, `Test data: needs 4 Unapproved days for ${NAME()} (from E2E-FLOW-017); found ${dates.length}.`);
     const [d1, d2, d3, d4] = dates.map((s) => new Date(s));
     await signIn(page, 'employee');
     const b0 = await F.readBalances(page);
@@ -302,11 +302,11 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
   test('E2E-FLOW-020 Upload Attendance: branch + template → time-zone conversion → pairs → lists → Unapproved cleared @e2e @flows', async ({ page }) => {
     F.longFlow(40);
     expected('H1 template rows per branch, joining-date validation. H2 unknown ID → "Employee ID is wrong". H3 times converted by branch zone; pairs listed; open session replaced; the Unapproved record cleared (intended — currently not cleared, E2-ATT-08).');
-    const branch = F.needData('E2E_QA_BRANCH_NON_IST', 'QA branch in a non-IST time zone with Neeraja ann on it');
+    const branch = F.needData('E2E_QA_BRANCH_NON_IST', 'QA branch in a non-IST time zone with the Run-as employee on it');
     await signIn(page, 'admin');
     const un = await F.leaveRowsByStatus(page, 'Unapproved');
     const past = (un.map((r) => (r.match(/[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4}/) || [])[0]).filter(Boolean))[0];
-    test.skip(!past, `Test data: needs one Unapproved past day for ${NAME}.`);
+    test.skip(!past, `Test data: needs one Unapproved past day for ${NAME()}.`);
     const day = new Date(past);
 
     // 1. Upload Attendance: branch + template download
@@ -323,20 +323,20 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     F.handOver(1, `template downloaded ${!!download} (${download ? download.suggestedFilename() : '-'})`);
     expect(download).not.toBeNull();
 
-    // 2. Upload Neeraja's pair for the Unapproved day plus an unknown-ID row; Upload Status
-    const r = await uploadPairs(page, day, [{ name: NAME, id: employeeId(), inMin: 9 * 60, outMin: 18 * 60 }, { name: 'QA Auto Unknown', id: `QAX${stamp()}`, inMin: 9 * 60, outMin: 18 * 60 }], branch);
+    // 2. Upload the Run-as employee's pair for the Unapproved day plus an unknown-ID row; Upload Status
+    const r = await uploadPairs(page, day, [{ name: NAME(), id: employeeId(), inMin: 9 * 60, outMin: 18 * 60 }, { name: 'QA Auto Unknown', id: `QAX${stamp()}`, inMin: 9 * 60, outMin: 18 * 60 }], branch);
     F.handOver(2, `upload: ${r.toast} | ${r.rowError} | ${r.api}`);
     expect(`${r.toast} ${r.rowError}`).toMatch(/Employee ID is wrong/i);
 
     // 2b. Open session for today, then a full pair for today (open session replaced)
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    await uploadPairs(page, today, [{ name: NAME, id: employeeId(), inMin: 8 * 60, outMin: null }], branch);
-    await uploadPairs(page, today, [{ name: NAME, id: employeeId(), inMin: 8 * 60, outMin: 8 * 60 + 30 }], branch);
+    await uploadPairs(page, today, [{ name: NAME(), id: employeeId(), inMin: 8 * 60, outMin: null }], branch);
+    await uploadPairs(page, today, [{ name: NAME(), id: employeeId(), inMin: 8 * 60, outMin: 8 * 60 + 30 }], branch);
 
     // 3. Attendance Status, Today's Attendance, Leave Status
     const pairs = await F.attendanceRows(page, day);
     const t = new TodaysAttendancePage(page); await t.open();
-    const todayRow = await t.rowOf(NAME);
+    const todayRow = await t.rowOf(NAME());
     const stillUn = await unapprovedOn(page, day);
     F.handOver(3, `pairs ${pairs.join(' / ')}; today ${JSON.stringify(todayRow)}; still Unapproved ${stillUn.length}`);
     expect(pairs.length).toBeGreaterThan(0);
@@ -386,7 +386,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     needsYes('E2E-FLOW-022', 'organisation-wide setting; branch time-zone move (midnight)');
     F.longFlow(90);
     expected('H3 overnight attendance on its start date; automatic check-out after grace, marked for HR (effect Unverified, OI-180).');
-    const shift = F.needData('E2E_OVERNIGHT_SHIFT', 'QA overnight shift 22:00–06:00 in revathy');
+    const shift = F.needData('E2E_OVERNIGHT_SHIFT', 'QA overnight shift 22:00–06:00 in your organisation');
     await signIn(page, 'admin');
 
     // 1. General Info: night shifts ON, automatic check-out ON with grace minutes
@@ -396,7 +396,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     const wasAuto = await setSwitch(main, 'automatic check', true);
     await fill(main, /Grace/i, '5').catch(() => {});
     await F.updateMain(page);
-    logCleanup(`revathy General Info night shift / automatic check-out switched ON by E2E-FLOW-022 (were ${wasNight}/${wasAuto}) — restored in finally`);
+    logCleanup(`${orgName()} General Info night shift / automatic check-out switched ON by E2E-FLOW-022 (were ${wasNight}/${wasAuto}) — restored in finally`);
     try {
       // 2. Check In late evening (branch time) on an overnight allocation, no Check Out
       let day = null;
@@ -428,7 +428,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     F.longFlow(90);
     expected('H1 shift saved; Rotation day options include it. H2 staff limited to the shift\'s branch, filtered by designation/department. H3 allocation saved; slot notifications ("New shift slots for … are available from …"). H4 shift on the calendar and in history. H5–H6 verdict recorded; Unapproved created as for working hours (shift-as-threshold basis Unverified — record); report raw punches.');
     test.skip(!FACT.branch || !FACT.designation || !FACT.department, 'Test data: <ENV>_EMPLOYEE_BRANCH / _DESIGNATION / _DEPARTMENT missing in .env.');
-    const otherBranchEmp = F.needData('E2E_OTHER_BRANCH_EMPLOYEE', 'a QA employee of another branch in revathy');
+    const otherBranchEmp = F.needData('E2E_OTHER_BRANCH_EMPLOYEE', 'a QA employee of another branch in your organisation');
     await signIn(page, 'admin');
 
     // 1. Add Shift "QA Auto Morning"
@@ -453,11 +453,11 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await al.openManual(); await al.filter(data.name, day0);
     const offered = await al.offeredEmployees();
     await page.keyboard.press('Escape');
-    F.handOver(2, `offered ${offered.length}: includes Neeraja ${offered.some((o) => o.includes(NAME))}, other-branch employee ${offered.some((o) => o.includes(otherBranchEmp))}`);
-    expect(offered.some((o) => o.includes(NAME))).toBe(true);
+    F.handOver(2, `offered ${offered.length}: includes the Run-as employee ${offered.some((o) => o.includes(NAME()))}, other-branch employee ${offered.some((o) => o.includes(otherBranchEmp))}`);
+    expect(offered.some((o) => o.includes(NAME()))).toBe(true);
     expect(offered.some((o) => o.includes(otherBranchEmp))).toBe(false);
 
-    // 3. Allocate Neeraja; bell
+    // 3. Allocate the Run-as employee; bell
     const r3 = await allocate(page, data.name, day0);
     await signIn(page, 'employee');
     const b3 = await F.bell(page);
@@ -465,7 +465,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     expect(r3.status === 200 || /Success/i.test(r3.toasts)).toBe(true);
     expect(b3).toMatch(/New shift slots for .* are available from/i);
 
-    // 4. Neeraja: Shift Calendar and Shift History
+    // 4. The Run-as employee: Shift Calendar and Shift History
     const cal = new ShiftCalendarPage(page); await cal.open();
     const ev = await cal.employeeDay(day0);
     await openMenu(page, 'Shifts', 'Shift History', '/app/shifts/history');
@@ -479,7 +479,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
       before: async (moved) => {
         day = branchToday(moved);
         await allocate(page, data.name, day);
-        await uploadPairs(page, day, [{ name: NAME, id: employeeId(), inMin: 11 * 60, outMin: 12 * 60 }]);
+        await uploadPairs(page, day, [{ name: NAME(), id: employeeId(), inMin: 11 * 60, outMin: 12 * 60 }]);
       },
       check: async () => { const u = await unapprovedOn(page, day); return u.length ? u : null; },
     });
@@ -488,19 +488,19 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     const nal = un.length ? await F.reviewAction(page, { date: day, action: 'Not a Leave', times: ['09:00', '17:00'], allStatuses: true }) : '';
     const rep = await F.reportText(page, 'Attendance Report', '/app/reports/attendancereport');
     F.handOver(5, `Unapproved after the shift day: ${un.join(' / ')} (shift-as-threshold basis: Unverified — record)`);
-    F.handOver(6, `Not a Leave "${nal}"; summary lists Neeraja ${rep.includes(NAME)}`);
+    F.handOver(6, `Not a Leave "${nal}"; summary lists the Run-as employee ${rep.includes(NAME())}`);
     expect(un.length).toBeGreaterThan(0);
-    expect(rep).toContain(NAME);
+    expect(rep).toContain(NAME());
   });
 
   test('E2E-FLOW-024 Auto allocation with preferences, caps, joining / exit dates, disabled shift and Confirm notifications @e2e @flows', async ({ page }) => {
     needsYes('E2E-FLOW-024', 'Auto Allocate touches all staff');
     F.longFlow(60);
-    expected('H1 disabled shift hidden from Allocate, Auto Allocate, Preferred Shifts, filter; Assign Shift still offers it. H2 Neeraja not on her Preferred Holiday; weekly hours ≤ her maximum (16); org Contract Hours not a cap; future-DOJ employee not before DOJ; notice employee excluded after termination date. H3 notifications only after Confirm ("All slots in … have been filled" / vacant).');
+    expected('H1 disabled shift hidden from Allocate, Auto Allocate, Preferred Shifts, filter; Assign Shift still offers it. H2 the Run-as employee not on her Preferred Holiday; weekly hours ≤ her maximum (16); org Contract Hours not a cap; future-DOJ employee not before DOJ; notice employee excluded after termination date. H3 notifications only after Confirm ("All slots in … have been filled" / vacant).');
     const shift2 = F.needData('E2E_QA_SHIFT_2', 'a second QA shift (code) to disable for this flow');
     const futureDoj = F.needData('E2E_FUTURE_DOJ_EMPLOYEE', 'QA employee with a future Date of Join (name|YYYY-MM-DD)');
     const notice = F.needData('E2E_NOTICE_EMPLOYEE', 'QA employee on notice with termination date in the week (name|YYYY-MM-DD)');
-    const prefHoliday = F.needData('E2E_PREFERRED_HOLIDAY', 'Neeraja ann\'s Preferred Holiday weekday (e.g. Saturday)');
+    const prefHoliday = F.needData('E2E_PREFERRED_HOLIDAY', 'The Run-as employee\'s Preferred Holiday weekday (e.g. Saturday)');
     await signIn(page, 'admin');
 
     // 1. Disable the second QA shift; check pickers
@@ -529,13 +529,13 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
       await al.openList(); await panel.open(); await panel.preview(mon, sun);
       const conf = await panel.confirm();
       test.info().annotations.push({ type: 'Created data', description: `Auto allocation ${listFormat(mon)}–${listFormat(sun)} (all staff)` });
-      const week = await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME, mon));
+      const week = await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME(), mon));
       const [fName, fDoj] = futureDoj.split('|'); const [nName, nExit] = notice.split('|');
       const futureWeek = await new ShiftCalendarPage(page).adminWeekOf(fName, mon);
       const noticeWeek = await new ShiftCalendarPage(page).adminWeekOf(nName, mon);
       const prefIdx = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].indexOf(prefHoliday);
       const hours = (week || []).map((c) => (c.match(/(\d{1,2}):(\d{2})\s*(am|pm)?\s*-\s*(\d{1,2}):(\d{2})/i) ? 8 : 0)).reduce((a, b) => a + b, 0);
-      F.handOver(2, `summary shown ${prev.shown}; confirm ${conf.toasts}; Neeraja week ${JSON.stringify(week)} (≈${hours} h); future-DOJ ${fName} (${fDoj}) ${JSON.stringify(futureWeek)}; notice ${nName} (exit ${nExit}) ${JSON.stringify(noticeWeek)}`);
+      F.handOver(2, `summary shown ${prev.shown}; confirm ${conf.toasts}; the Run-as employee week ${JSON.stringify(week)} (≈${hours} h); future-DOJ ${fName} (${fDoj}) ${JSON.stringify(futureWeek)}; notice ${nName} (exit ${nExit}) ${JSON.stringify(noticeWeek)}`);
       expect(prev.shown).toBe(true);
       expect((week || [])[prefIdx] || '').toMatch(/^\s*$|Off|Leave/i);
       expect(hours).toBeLessThanOrEqual(16);
@@ -559,8 +559,8 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
   test('E2E-FLOW-025 Leave ↔ shift: cover request → acceptance → approval removes allocation → claim; Edit Shift → Apply Leave; delete allocation @e2e @flows', async ({ page }) => {
     F.longFlow(60);
     expected('H1 colleague bell "You have received a request to cover … Review and respond." H2 "Accept Request? Are you sure you want to accept this shift coverage request?" → "Shift request accepted successfully"; allocation moves before approval; requester bell "… has accepted your request …". H3 "1 affected shift(s) are still not covered…" when uncovered; "Leave Approved Successfully"; allocation removed. H4 freed spot offered; "Shift claimed successfully!". H5 "Success – Leave Applied Successfully"; auto-approved, shift removed, restrictions applied; in Leave Status. H6 "Do you want to delete this Shift Allocation?" → calendar updated, claims removed.');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
-    const colleague = F.needData('E2E_SECOND_EMPLOYEE_NAME', 'QA colleague of Neeraja ann (same branch) with a login');
+    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in your organisation');
+    const colleague = F.needData('E2E_SECOND_EMPLOYEE_NAME', 'QA colleague of the Run-as employee (same branch) with a login');
     F.needData('E2E_SECOND_EMPLOYEE_USER', 'QA colleague login');
     await signIn(page, 'employee');
     const day1 = await F.freeWeekday(page, { from: 10 });
@@ -569,7 +569,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     await allocate(page, shift, day1);
     await allocate(page, shift, day2);
 
-    // 1. Neeraja applies leave on day 1; Affected Shifts → request cover from the colleague
+    // 1. The Run-as employee applies leave on day 1; Affected Shifts → request cover from the colleague
     await signIn(page, 'employee');
     const apply = await F.applyLeave(page, { date: day1, reason: 'QA Auto cover request' }).catch(() => ({ message: '' }));
     await page.getByText(/Affected Shifts/i).first().click().catch(() => {});
@@ -598,8 +598,8 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     // 3. Admin approves (uncovered-shift dialog when any)
     await signIn(page, 'admin');
     const appr = await F.reviewAction(page, { date: day1, action: 'Approve' });
-    const cell = (await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME, day1))) || [];
-    F.handOver(3, `"${appr}"; Neeraja cell day 1 "${cell[day1.getDay()] || ''}"`);
+    const cell = (await new ShiftCalendarPage(page).open().then(() => new ShiftCalendarPage(page).adminWeekOf(NAME(), day1))) || [];
+    F.handOver(3, `"${appr}"; the Run-as employee cell day 1 "${cell[day1.getDay()] || ''}"`);
     expect(appr).toMatch(/Leave Approved Successfully|not covered/i);
     expect(cell[day1.getDay()] || '').not.toMatch(/\d{1,2}:\d{2}/);
 
@@ -613,10 +613,10 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     F.handOver(4, `claim "${claim}"`);
     expect(claim).toMatch(/Shift claimed successfully!/i);
 
-    // 5. Admin: Shift Calendar › Edit Shift › Apply Leave for Neeraja on day 2
+    // 5. Admin: Shift Calendar › Edit Shift › Apply Leave for the Run-as employee on day 2
     await signIn(page, 'admin');
-    const cal = new ShiftCalendarPage(page); await cal.open(); await cal.adminWeekOf(NAME, day2);
-    await page.locator(`[title="${NAME}"]`).first().locator('xpath=../../following-sibling::div[position()<=7]').nth(day2.getDay()).click();
+    const cal = new ShiftCalendarPage(page); await cal.open(); await cal.adminWeekOf(NAME(), day2);
+    await page.locator(`[title="${NAME()}"]`).first().locator('xpath=../../following-sibling::div[position()<=7]').nth(day2.getDay()).click();
     await page.getByRole('button', { name: /Apply Leave/i }).first().click().catch(() => {});
     const d5 = dialog(page);
     await d5.getByRole('combobox').first().click().catch(() => {});
@@ -624,7 +624,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     const m5 = await startToasts(page);
     await d5.getByRole('button', { name: /^(Apply Leave|Apply|Submit)$/i }).last().click().catch(() => {});
     const viaShift = await toastTexts(page, m5, 30_000);
-    await F.leaveAdminView(page, NAME, { allStatuses: true });
+    await F.leaveAdminView(page, NAME(), { allStatuses: true });
     const listed = await page.locator('tbody tr').filter({ hasText: listFormat(day2) }).innerText().catch(() => '');
     F.handOver(5, `"${viaShift}"; Leave Status row "${listed.replace(/\s+/g, ' ')}"`);
     expect(viaShift).toMatch(/Leave Applied Successfully/i);
@@ -647,7 +647,7 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     F.us3Only('Rotation Patterns');
     F.longFlow(45);
     expected('H1 day options = Off + each defined shift (code and time range). H2 note "Days that already have a shift or leave are skipped, never overwritten. Generated shifts appear in the Shift Calendar." H3 generated shifts appear; existing shift and leave days untouched (result Unverified, OI-747).');
-    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in revathy');
+    const shift = F.needData('E2E_QA_SHIFT', 'QA shift in your organisation');
     await signIn(page, 'employee');
     const leaveDay = await F.freeWeekday(page, { from: 9 });
     const shiftDay = await F.freeWeekday(page, { from: 10 });
@@ -669,25 +669,25 @@ test.describe('E2E › Business flows › Attendance & shifts', () => {
     expect(opts[0]).toMatch(/Off/i);
     expect(opts.join(' ')).toMatch(/\d{1,2}:\d{2}/);
 
-    // 2. Generate Rota for Neeraja over two weeks
+    // 2. Generate Rota for the Run-as employee over two weeks
     await page.getByText('Generate Rota', { exact: true }).first().click();
     await page.waitForTimeout(2000);
     const note = await F.mainText(page);
     await page.getByRole('combobox').first().click().catch(() => {});
-    await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME }).first().click().catch(() => {});
+    await page.locator('[cmdk-item], [role=option]').filter({ hasText: NAME() }).first().click().catch(() => {});
     await page.keyboard.press('Escape');
     const pickers = page.getByRole('button', { name: /Pick a Date|\d{2}\/\d{2}\/\d{4}/ });
     await pickDate(page, pickers.nth(0), addDays(leaveDay, -3)).catch(() => {});
     await pickDate(page, pickers.nth(1), addDays(leaveDay, 10)).catch(() => {});
     const gen = await clickAndRead(page.locator('main'), /^(Generate|Generate Rota)$/i, 60_000);
-    test.info().annotations.push({ type: 'Created data', description: `Rota generated for ${NAME} ${listFormat(addDays(leaveDay, -3))}–${listFormat(addDays(leaveDay, 10))}` });
+    test.info().annotations.push({ type: 'Created data', description: `Rota generated for ${NAME()} ${listFormat(addDays(leaveDay, -3))}–${listFormat(addDays(leaveDay, 10))}` });
     F.handOver(2, `note shown ${/Days that already have a shift or leave are skipped, never overwritten\. Generated shifts appear in the Shift Calendar\./.test(note)}; generate "${gen}"`);
     expect(note).toMatch(/Days that already have a shift or leave are skipped, never overwritten\. Generated shifts appear in the Shift Calendar\./);
 
     // 3. Shift Calendar
     const cal = new ShiftCalendarPage(page); await cal.open();
-    const wkLeave = (await cal.adminWeekOf(NAME, leaveDay)) || [];
-    const wkShift = (await cal.adminWeekOf(NAME, shiftDay)) || [];
+    const wkLeave = (await cal.adminWeekOf(NAME(), leaveDay)) || [];
+    const wkShift = (await cal.adminWeekOf(NAME(), shiftDay)) || [];
     F.handOver(3, `leave day cell "${wkLeave[leaveDay.getDay()] || ''}"; existing shift day "${wkShift[shiftDay.getDay()] || ''}"; week ${JSON.stringify(wkLeave)} (result Unverified, OI-747 — record)`);
     expect(wkLeave[leaveDay.getDay()] || '').not.toMatch(/\d{1,2}:\d{2}/);
     expect(wkLeave.filter((c) => /\d{1,2}:\d{2}/.test(c)).length).toBeGreaterThan(0);

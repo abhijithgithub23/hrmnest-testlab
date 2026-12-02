@@ -4,7 +4,7 @@
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Employee Profile"
 // (EMP-P-04-T4…T7). Manual: UserManual/Manual/C03_Employee_Management.md.
 // Added only — not run. Edits only on "QA Auto …" employees of the QA Auto organisation (qaAdmin),
-// except E2E-EMP-108 (revathy / Neeraja ann, needs yes, values restored).
+// except E2E-EMP-108 (your organisation / the Run-as employee, needs yes, values restored).
 // Organisation hour limits default to the case preconditions (max 72); override with .env
 // E2E_ORG_MAX_CONTRACT_HOURS / E2E_ORG_CONTRACT_HOURS.
 // ------------------------------------------------------------------
@@ -14,7 +14,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { AutoAllocationPanel, AllocationPage } = require('../../pages/ShiftPages');
-const { employeeFact, envKey } = require('../../config/environments');
+const { envKey, needEmployee, orgName } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
 
@@ -209,15 +209,15 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
   });
 
   test('E2E-EMP-108 Auto allocation respects employee maximum per Sunday–Saturday week @e2e @shift', async ({ page }) => {
-    needsYes('E2E-EMP-108', 'Auto Allocate + changes Neeraja ann\'s Maximum Contract Hours in revathy (restored)');
-    expected('≤16 h allocated in the Sunday–Saturday week (not the org Contract Hours); restore Neeraja\'s values');
+    const emp = needEmployee('NAME', 'E2E-EMP-108 sets its Maximum Contract Hours');
+    needsYes('E2E-EMP-108', `Auto Allocate + changes ${emp}'s Maximum Contract Hours in ${orgName()} (restored)`);
+    expected(`≤16 h allocated in the Sunday–Saturday week (not the org Contract Hours); restore ${emp}'s values`);
     await signIn(page, 'admin');
-    const neeraja = employeeFact('NAME') || 'Neeraja';
-    let form = await openTabOf(page, neeraja, 'Shift Preferences');
+    let form = await openTabOf(page, emp, 'Shift Preferences');
     const old = await hours(form);
     let summary = null; let allocated = null;
     try {
-      // 1. Neeraja's Maximum 16
+      // 1. the Run-as employee's Maximum 16
       await (await form.controlUnder('Maximum Contract Hours', 'input')).fill('16');
       const m = await press(page);
       // 2. Shifts › Auto Allocate for a Sun–Sat week
@@ -226,15 +226,15 @@ test.describe('E2E › Employee Profile › Shift Preferences, Documents, Depend
       const panel = new AutoAllocationPanel(page); await panel.open();
       summary = await panel.preview(sun, addDays(sun, 6));
       if (summary.shown) await panel.confirm();
-      // 3. Allocated hours for Neeraja in that week (from the summary / allocation list)
-      const rows = await alloc.listRows(neeraja).catch(() => []);
+      // 3. Allocated hours for the Run-as employee in that week (from the summary / allocation list)
+      const rows = await alloc.listRows(emp).catch(() => []);
       const hrs = rows.map((r) => (r.match(/(\d{1,2}):(\d{2})\s*([AP]M)?\s*[-–to]+\s*(\d{1,2}):(\d{2})\s*([AP]M)?/i))).filter(Boolean).length * 8;
       allocated = { message: m, rows: rows.length, hours: hrs };
     } finally {
-      form = await openTabOf(page, neeraja, 'Shift Preferences');
-      await setHours(form, old.contract, old.max); await press(page).catch(() => logCleanup(`E2E-EMP-108: restore ${neeraja} Contract ${old.contract} / Max ${old.max} by hand (revathy).`));
+      form = await openTabOf(page, emp, 'Shift Preferences');
+      await setHours(form, old.contract, old.max); await press(page).catch(() => logCleanup(`E2E-EMP-108: restore ${emp} Contract ${old.contract} / Max ${old.max} by hand (${orgName()}).`));
     }
-    actual(`Max 16 "${allocated && allocated.message}"; Auto Allocate summary ${summary && summary.shown ? summary.text.slice(0, 300) : 'not shown'}; Neeraja rows in that week ${allocated && allocated.rows} (≈${allocated && allocated.hours} h with 8-hour shifts). Restored ${old.contract}/${old.max}.`);
+    actual(`Max 16 "${allocated && allocated.message}"; Auto Allocate summary ${summary && summary.shown ? summary.text.slice(0, 300) : 'not shown'}; ${emp} rows in that week ${allocated && allocated.rows} (≈${allocated && allocated.hours} h with 8-hour shifts). Restored ${old.contract}/${old.max}.`);
     expect(summary && summary.shown).toBe(true);
     expect(allocated.hours).toBeLessThanOrEqual(16);
   });

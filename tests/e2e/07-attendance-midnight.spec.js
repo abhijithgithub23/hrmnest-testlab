@@ -6,8 +6,8 @@
 // crossBranchMidnight on <ENV>_EMPLOYEE_BRANCH (logged in Cleanup_Pending.md), file download.
 // Organisation-wide settings (Enable night shifts CFG-093, Auto check-out CFG-095/096) are NOT changed
 // here: the test reads General Info and skips as test data when the setting is not as the case needs.
-// Optional .env: E2E_NIGHT_SHIFT (name of the overnight QA shift 22:00→06:00 allocated to Neeraja),
-//   E2E_ATT_SHIFT_END ("HH:MM" end of Neeraja's allocated shift, E2E-ATT-076), E2E_ATT_AUTO_GRACE_MIN.
+// Optional .env: E2E_NIGHT_SHIFT (name of the overnight QA shift 22:00→06:00 allocated to the Run-as employee),
+//   E2E_ATT_SHIFT_END ("HH:MM" end of the Run-as employee's allocated shift, E2E-ATT-076), E2E_ATT_AUTO_GRACE_MIN.
 // ------------------------------------------------------------------
 const fs = require('fs');
 const { test, expect, expected, actual, failureType, signIn, openMenu, tableHeaders, tableRows, needsYes } = require('../../utils/sanity');
@@ -15,9 +15,10 @@ const { CheckInPage, TodaysAttendancePage, AttendanceStatusPage } = require('../
 const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { pickDate, addDays, listFormat } = require('../../utils/datePicker');
 const { crossBranchMidnight } = require('../../utils/timeTravel');
-const { employeeFact, envKey } = require('../../config/environments');
+const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 
-const NAME = employeeFact('NAME') || 'Neeraja ann';
+/** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
+const NAME = () => needEmployee('NAME');
 const BRANCH = employeeFact('BRANCH');
 const ZONE = `moves QA branch ${BRANCH || '<ENV>_EMPLOYEE_BRANCH'} time zone so its midnight is minutes away`;
 const pad = (n) => String(n).padStart(2, '0');
@@ -36,7 +37,7 @@ const branchDay = (moved) => { const l = new Date(Date.now() + moved.offset * 60
 /** Hours label + row text of NAME for one day on Attendance Status. */
 async function statusFor(page, day) {
   const s = new AttendanceStatusPage(page); await s.open();
-  const rows = await s.filter(day, NAME).catch(() => []);
+  const rows = await s.filter(day, NAME()).catch(() => []);
   const text = rows.join(' || ');
   const label = (text.match(/(Updating|Missing punch|Weekend|Holiday|Unapproved leave|\d{2}:\d{2}|-)\s*$/i) || ['', ''])[1];
   return { text, label };
@@ -46,7 +47,7 @@ async function statusFor(page, day) {
 async function unapproved(page, day) {
   const ls = new LeaveStatusPage(page); await ls.open(); await ls.switchToAdmin.click(); await page.waitForTimeout(2000);
   await page.getByText('Pending', { exact: true }).locator('xpath=..').locator('svg, button').first().click().catch(() => {});
-  await ls.search.fill(NAME); await ls.search.press('Enter'); await page.waitForTimeout(2500);
+  await ls.search.fill(NAME()); await ls.search.press('Enter'); await page.waitForTimeout(2500);
   return (await tableRows(page)).filter((r) => /Unapproved/.test(r) && r.includes(listFormat(day)));
 }
 
@@ -59,7 +60,7 @@ async function selfPair(page, waitMs = 62_000) {
   if (/too early/i.test(a.serverMessage)) test.skip(true, `Test data: outside the check-in window (${a.serverMessage}).`);
   await page.waitForTimeout(waitMs); await ci.open();
   const b = await ci.press(ci.checkOutButton);
-  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME}` });
+  test.info().annotations.push({ type: 'Created data', description: `Check-in/out pair for ${NAME()}` });
   return { a, b };
 }
 
@@ -75,7 +76,7 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
   test.slow();
 
   test('E2E-ATT-073 Classification runs at 12:00 AM; today not final; no manual recalculation @e2e @attendance', async ({ page }) => {
-    needsYes('E2E-ATT-073', `branch time-zone move (midnight): ${ZONE}; ${NAME} makes one session that day`);
+    needsYes('E2E-ATT-073', `branch time-zone move (midnight): ${ZONE}; ${NAME()} makes one session that day`);
     expected('No manual recalculation control. Before midnight Updating; after 12:00 AM branch time the day is final (HH:MM).');
     test.setTimeout(60 * 60_000);
     let day; let before = {}; let controls = 0;
@@ -99,15 +100,15 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
   });
 
   test('E2E-ATT-074 Working day with no punch → Unapproved for every employee @e2e @attendance', async ({ page }) => {
-    needsYes('E2E-ATT-074', `branch time-zone move (midnight): ${ZONE}; ${NAME} must not punch that day`);
-    expected('Unapproved leave record created for Neeraja ann, incl. branch without a policy and before the policy\'s Effective From. Attendance Status Missing punch. Currently US3 creates none (E04) — record.');
+    needsYes('E2E-ATT-074', `branch time-zone move (midnight): ${ZONE}; ${NAME()} must not punch that day`);
+    expected('Unapproved leave record created for the Run-as employee, incl. branch without a policy and before the policy\'s Effective From. Attendance Status Missing punch. Currently US3 creates none (E04) — record.');
     test.setTimeout(60 * 60_000);
     let day;
     const { result } = await closeDay(page, {
       before: async (moved) => {
         day = branchDay(moved);
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();
-        test.skip(!/No attendance records found for today/i.test(await ci.historyText()), `Test data: ${NAME} already punched on the branch day.`);
+        test.skip(!/No attendance records found for today/i.test(await ci.historyText()), `Test data: ${NAME()} already punched on the branch day.`);
         test.skip([0, 6].includes(day.getDay()), 'Test data: the branch day is a weekend.');
       },
       check: async () => {                                                // 2. Leave Status for the day
@@ -138,7 +139,7 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
         day = branchDay(moved);
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();
         if (await ci.state() !== 'active') await ci.press(ci.checkInButton);
-        test.info().annotations.push({ type: 'Created data', description: `Overnight session for ${NAME} from ${listFormat(day)}` });
+        test.info().annotations.push({ type: 'Created data', description: `Overnight session for ${NAME()} from ${listFormat(day)}` });
       },
       check: async () => {                                                // check out after midnight, then filter both dates
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();
@@ -169,7 +170,7 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
         day = branchDay(moved); midnightAt = Date.now() + moved.midnightInMin * 60_000;
         await signIn(page, 'employee'); const ci = new CheckInPage(page); await ci.open();
         if (await ci.state() !== 'active') await ci.press(ci.checkInButton);
-        test.info().annotations.push({ type: 'Created data', description: `Open session for ${NAME} (auto check-out case)` });
+        test.info().annotations.push({ type: 'Created data', description: `Open session for ${NAME()} (auto check-out case)` });
       },
       check: async () => {                                                // 2–3. past end + grace: widget, Today's, Status
         if ((Date.now() - midnightAt) / 60_000 < endMin + GRACE + 2) return null;
@@ -177,7 +178,7 @@ test.describe('E2E › Attendance › Midnight processing (C5.3.10)', () => {
         const state = await ci.state(); const hist = await ci.historyText();
         await signIn(page, 'admin');
         const t = new TodaysAttendancePage(page); await t.open();
-        const row = ((await t.rowOf(NAME)) || []).join(' · ');
+        const row = ((await t.rowOf(NAME())) || []).join(' · ');
         return { state, hist, row, status: await statusFor(page, day), un: await unapproved(page, day) };
       },
     });
@@ -192,7 +193,7 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
   test.slow();
 
   test('E2E-ATT-077 WF-60 full self check-in day end to end @e2e @attendance', async ({ page }) => {
-    needsYes('E2E-ATT-077', `branch time-zone move (midnight): ${ZONE}; ${NAME} checks in and out twice`);
+    needsYes('E2E-ATT-077', `branch time-zone move (midnight): ${ZONE}; ${NAME()} checks in and out twice`);
     expected('Toasts ATT-MSG-001/002; Today\'s Attendance counter + HH:MM; status Updating then HH:MM = sum of sessions; report and timesheet consistent.');
     test.setTimeout(75 * 60_000);
     let day; const seen = {};
@@ -203,7 +204,7 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
         seen.p1 = await selfPair(page); seen.p2 = await selfPair(page);   // 1. twice
         await signIn(page, 'admin');
         const t = new TodaysAttendancePage(page); await t.open();         // 2. Today's
-        seen.total = await t.totalCheckedIn(); seen.row = ((await t.rowOf(NAME)) || []).join(' · ');
+        seen.total = await t.totalCheckedIn(); seen.row = ((await t.rowOf(NAME())) || []).join(' · ');
         seen.before = await statusFor(page, day);                         // 3. Status today
       },
       check: async () => {                                                // 4. after midnight
@@ -233,8 +234,8 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
     test.skip(!BRANCH, 'Test data: <ENV>_EMPLOYEE_BRANCH missing in .env.');
     await signIn(page, 'admin');
     const t = new TodaysAttendancePage(page); await t.open();
-    const id = (((await t.rowOf(NAME)) || [])[0] || '').trim();
-    test.skip(!id, `Test data: ${NAME} not found on Today's Attendance.`);
+    const id = (((await t.rowOf(NAME())) || [])[0] || '').trim();
+    test.skip(!id, `Test data: ${NAME()} not found on Today's Attendance.`);
     let day = addDays(new Date(), -45); while ([0, 6].includes(day.getDay())) day = addDays(day, -1);
     const s = new AttendanceStatusPage(page); await s.open();
     await s.uploadButton.click();                                         // 1. dialog: dates, Branch, Download
@@ -246,10 +247,10 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
     const [x] = await Promise.all([page.waitForEvent('download', { timeout: 120_000 }), d.getByText(/Download Attendance Template/i).first().click()]);
     const tpl = test.info().outputPath(x.suggestedFilename()); await x.saveAs(tpl);
     await page.keyboard.press('Escape');
-    const file = test.info().outputPath('att078.csv');                     // 2. rows for Neeraja
-    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(day)},${NAME},${id},09:00:00,17:30:00\r\n${ddmmyy(day)},${NAME},${id},09:00:00,17:30:00\r\n${ddmmyy(day)},${NAME},QA999,09:00:00,17:30:00\r\n`);
+    const file = test.info().outputPath('att078.csv');                     // 2. rows for the Run-as employee
+    fs.writeFileSync(file, `Date,Employee Name,Employee ID,Check-In,Check-Out\r\n${ddmmyy(day)},${NAME()},${id},09:00:00,17:30:00\r\n${ddmmyy(day)},${NAME()},${id},09:00:00,17:30:00\r\n${ddmmyy(day)},${NAME()},QA999,09:00:00,17:30:00\r\n`);
     const r = await s.upload({ date: day, branch: BRANCH, file });         // 3. Upload File
-    test.info().annotations.push({ type: 'Created data', description: `Upload ${listFormat(day)} 09:00–17:30 for ${NAME}` });
+    test.info().annotations.push({ type: 'Created data', description: `Upload ${listFormat(day)} 09:00–17:30 for ${NAME()}` });
     const lists = [];
     for (const b of ['View Records', 'View Error Records', 'View Skipped Records']) {   // 4. three lists
       await page.getByRole('button', { name: new RegExp(`^\\s*${b}\\s*$`, 'i') }).last().click().catch(() => {});
@@ -257,7 +258,7 @@ test.describe('E2E › Attendance › Workflows (WF-60, WF-61)', () => {
       lists.push(`${b}: ${await page.locator('[role=dialog]').last().locator('tbody tr').count()}`);
       await page.keyboard.press('Escape'); await page.waitForTimeout(800);
     }
-    const st = (await new AttendanceStatusPage(page).open().then(() => new AttendanceStatusPage(page).filter(day, NAME))).join(' || ');   // 5.
+    const st = (await new AttendanceStatusPage(page).open().then(() => new AttendanceStatusPage(page).filter(day, NAME()))).join(' || ');   // 5.
     actual(`Template ${x.suggestedFilename()}; toast "${r.toast}"; lists ${lists.join(', ')}; Status ${listFormat(day)}: ${st}.`);
     expect(r.toast).toMatch(/File Uploaded Successfully/i);
     expect(lists.join(' ')).toMatch(/View Records: 1.*View Error Records: 1.*View Skipped Records: 1/);

@@ -3,6 +3,7 @@
 // ------------------------------------------------------------------
 const { test, expect, expected, actual, signIn, openMenu } = require('../../utils/sanity');
 const { StructurePage } = require('../../pages/OrganizationSetupPages');
+const { employeeFact, orgName } = require('../../config/environments');
 
 async function openStructure(page, who = 'qaAdmin') {
   await signIn(page, who);
@@ -36,8 +37,14 @@ test.describe('Sanity › Organization › Structure', () => {
     expected('Only this organisation\'s people are shown (recorded).');
     const st = await openStructure(page);
     const text = (await st.main.innerText()).replace(/\s+/g, ' ');
-    const foreign = /revuu reva|Neeraja ann/i.test(text);
-    actual(`QA Auto structure shows revathy people: ${foreign ? 'YES' : 'no'}.`);
+    // people of your organisation = the names of this run's Admin and Employee logins (never a fixed person's name)
+    let logins = []; try { logins = JSON.parse(process.env.TESTLAB_LOGINS || '[]'); } catch { logins = []; }
+    const people = [...new Set([...logins.filter((l) => /^(admin|employee)$/i.test(String(l.role || '').trim())).map((l) => String(l.name || '').trim()),
+      employeeFact('NAME')].filter(Boolean))];
+    test.skip(!people.length, `Test data: the names of your Admin / Employee logins in ${orgName()} are not known — save them in My HRMNest logins.`);
+    const seen = people.filter((n) => text.toLowerCase().includes(n.toLowerCase()));
+    const foreign = seen.length > 0;
+    actual(`QA Auto structure shows people of ${orgName()}: ${foreign ? `YES (${seen.join(', ')})` : 'no'}.`);
     expect(foreign).toBe(false);
   });
 });

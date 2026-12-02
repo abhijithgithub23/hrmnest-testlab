@@ -8,6 +8,7 @@
 const { test, expect, expected, actual, signIn, startToasts, toastTexts } = require('../../utils/sanity');
 const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { LoginPage } = require('../../pages/LoginPage');
+const { orgName } = require('../../config/environments');
 
 // ---------------- helpers for this file ----------------
 
@@ -58,7 +59,7 @@ test.describe('Regression › Role-based access', () => {
     const owner = await sidebar(page);
     const onlyAdmin = admin.filter((x) => !owner.includes(x));
     const onlyOwner = owner.filter((x) => !admin.includes(x));
-    actual(`Admin (revathy) ${admin.length} entries; Owner (QA Auto sign-up) ${owner.length}; only Admin: ${onlyAdmin.join(', ') || 'none'}; only Owner: ${onlyOwner.join(', ') || 'none'}. (Different organisations: module differences are recorded only.)`);
+    actual(`Admin (${orgName()}) ${admin.length} entries; Owner (QA Auto sign-up) ${owner.length}; only Admin: ${onlyAdmin.join(', ') || 'none'}; only Owner: ${onlyOwner.join(', ') || 'none'}. (Different organisations: module differences are recorded only.)`);
     test.info().annotations.push({ type: 'Note', description: 'Owner = HR = Admin today — differences are for the tester, not a finding.' });
     expect(admin.length).toBeGreaterThan(0);
     expect(owner.length).toBeGreaterThan(0);

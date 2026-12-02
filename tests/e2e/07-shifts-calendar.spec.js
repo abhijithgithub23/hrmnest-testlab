@@ -3,7 +3,7 @@
 // -M4 Assign Shift), User View (SHF-P-06) and Claim Shift (SHF-P-06-M1): E2E-SHF-038 … 055.
 // Source: Obsidian/Automation/TestCases/E2E/E2E_Test_Cases_v0.1.md, "# Part: Attendance and Shifts" › Shifts
 // (approved 29-Nov-2026). Manual: C06_Shifts. Added, not run.
-// Data: revathy Admin ('admin') + Neeraja ann ('employee'); QA shift E2E_QA_SHIFT (default "QA Auto Shift Day").
+// Data: your organisation's Admin ('admin') + the Run-as employee ('employee'); QA shift E2E_QA_SHIFT (default "QA Auto Shift Day").
 // Optional .env: E2E_SECOND_EMPLOYEE_USER / _PASSWORD / _NAME (second QA employee, same designation),
 //   E2E_QA_DISABLED_SHIFT (disabled QA shift with an open spot), E2E_QA_SHIFT_0000_1200 / _1200_0000 /
 //   _0600_1400 (QA shifts for the overlap case), E2E_NEGATIVE_DONT_ALLOW_LEAVE_TYPE (leave type with
@@ -17,9 +17,9 @@ const { LeaveStatusPage } = require('../../pages/LeavePages');
 const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { addDays, isWeekday, listFormat, pickDate, MONTHS } = require('../../utils/datePicker');
-const { employeeFact } = require('../../config/environments');
+const { employeeFact, needEmployee } = require('../../config/environments');
 
-const F = { name: employeeFact('NAME') || 'Neeraja ann', branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
+const F = { get name() { return needEmployee('NAME'); }, branch: employeeFact('BRANCH'), designation: employeeFact('DESIGNATION'), department: employeeFact('DEPARTMENT') };
 const QA_SHIFT = process.env.E2E_QA_SHIFT || 'QA Auto Shift Day';
 const SECOND = process.env.E2E_SECOND_EMPLOYEE_NAME || '';
 
@@ -259,7 +259,7 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
   });
 
   test('E2E-SHF-046 Bulk delete assignments @e2e @shift', async ({ page }) => {
-    needsYes('E2E-SHF-046', 'delete (QA allocation cells of Neeraja ann)');
+    needsYes('E2E-SHF-046', 'delete (QA allocation cells of the Run-as employee)');
     expected('No: unchanged. Yes: "Shift deleted successfully"; cells cleared; Spots Filled reduced; spots offered again for claim (unfilled 0 → 1).');
     await signIn(page, 'admin');
     let a = weekdayAhead(36); if (a.getDay() === 5) a = addDays(a, 3);    // two days in one week
@@ -289,7 +289,7 @@ test.describe('E2E › Shifts › Shift Calendar filter and selection (SHF-P-05-
 test.describe('E2E › Shifts › Edit Shift and Assign Shift panels (SHF-P-05-M3, -M4)', () => {
   test.slow();
 
-  /** Opens the Edit Shift panel of Neeraja's future rostered cell (allocates one when missing). */
+  /** Opens the Edit Shift panel of the Run-as employee's future rostered cell (allocates one when missing). */
   async function openEdit(page, n) {
     await signIn(page, 'admin');
     const d = weekdayAhead(n);

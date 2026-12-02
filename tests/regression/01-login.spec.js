@@ -322,7 +322,7 @@ test.describe('Regression › Login / Session', () => {
     await signIn(page, 'qaAdmin');
     await page.waitForTimeout(5000);
     page.off('request', listenA);
-    // Tenant B (revathy) in the same browser
+    // Tenant B (your organisation, the Admin login) in the same browser
     const callsB = [];
     page.on('request', (r) => { if (/\/v4\//.test(r.url()) && !/\/v4\/login/.test(r.url())) callsB.push({ path: new URL(r.url()).pathname, vals: orgValues(r) }); });
     await signIn(page, 'admin');
