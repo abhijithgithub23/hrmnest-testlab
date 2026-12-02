@@ -1698,6 +1698,15 @@ async function ruleChecks() {
       const src = fs.readFileSync(path.join(ROOT, 'dashboard', 'server.js'), 'utf8');
       assert.ok(src.indexOf('caseFiles.importCases()') > -1 && src.indexOf('caseFiles.importCases()') < src.indexOf('importAll('),
         'dashboard/server.js must call caseFiles.importCases() before importAll()');
+      // requested testing types travel only while a case waits for approval: a leftover on an approved case differs
+      // per Test Lab, and each one wrote its own, so the files showed as changed after every pull (LP-DEF-03 …)
+      const e2e = suiteOf('E2E');
+      db.prepare('UPDATE test_cases SET requested_suites = ? WHERE case_id = ?').run(String(e2e), id);
+      db.prepare(`INSERT INTO test_cases (case_id, module, scenario, state, requested_suites) VALUES ('LP-VAL-951', 'Validation', 'Validation waiting case', 'awaiting-approval', ?)`).run(String(e2e));
+      caseFiles.exportCases();
+      const fileOfCase = (c) => JSON.parse(fs.readFileSync(path.join(process.env.TESTLAB_CASES_DIR, `${c}.json`), 'utf8'));
+      assert.deepEqual(fileOfCase(id).requested_suites, [], 'an Active case shared its leftover requested testing type');
+      assert.deepEqual(fileOfCase('LP-VAL-951').requested_suites, ['E2E'], 'a waiting case lost its requested testing type');
       delete process.env.TESTLAB_CASES_DIR;
     });
     await check('registering again changes nothing (no duplicates, no state change)', () => {

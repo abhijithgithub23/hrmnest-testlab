@@ -16,6 +16,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DIR = process.env.TESTLAB_CASES_DIR || path.join(ROOT, 'cases');
 const ENABLED = !!process.env.TESTLAB_CASES_DIR || !process.env.TESTLAB_DB;
 const FIELDS = ['module', 'feature', 'scenario', 'preconditions', 'steps', 'expected', 'priority', 'test_type', 'automation_ref', 'source', 'state', 'run_mode', 'manual_reason'];
+const WAITING = new Set(['proposed', 'awaiting-approval']);   // states whose requested testing types are shared
 const written = new Map();   // case id → the text last written (no re-reading 2,500 files every minute)
 
 const fileOf = (id) => path.join(DIR, `${String(id).replace(/[^A-Za-z0-9_.-]/g, '_')}.json`);
@@ -26,7 +27,12 @@ function snapshot(row, kinds, listed) {
   const out = { case_id: row.case_id };
   for (const f of FIELDS) out[f] = row[f] ?? '';
   out.suites = (listed.get(row.case_id) || []).map((id) => kinds.get(id)).filter(Boolean).sort();
-  out.requested_suites = String(row.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => kinds.get(id)).filter(Boolean).sort();
+  // The testing types a case asks for count only while it waits for approval (approval clears them and lists the
+  // case in its types). A leftover value on an approved case differed per Test Lab, so each one wrote its own and
+  // the files kept showing as changed after every pull (2-Dec-2026): written only for waiting cases.
+  out.requested_suites = WAITING.has(row.state)
+    ? String(row.requested_suites || '').split(',').map(Number).filter(Boolean).map((id) => kinds.get(id)).filter(Boolean).sort()
+    : [];
   out.updated_at = row.updated_at || row.created_at || '';
   return `${JSON.stringify(out, null, 2)}\n`;
 }
