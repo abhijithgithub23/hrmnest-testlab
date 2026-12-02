@@ -144,6 +144,42 @@ only, same `/api/settings`, still audited) below. The menu item shows for a test
 anyone with `settings.manage`. Settings & Audit no longer has the ADO form. Server messages, Help, the tour,
 README and DEVELOPER-PROMPT say "Azure DevOps" instead of "My ADO connection".
 
+## One shared Test Lab + Test Lab Runner (2-Dec-2026)
+
+The user's report: Nishla imported the leave cases (LP-…, 1,703 cases in their Test Lab) and pushed, but others
+still saw 1,154. Cause: cases live in each computer's own `data/testlab.db` (not in git); a push carries only code.
+The user's decision: **test cases must be shared, the same for every tester**, and the test browser opens on the
+**tester's own computer**. Host: "do what's best" (not decided; see below).
+
+- **Built:** one shared Test Lab (the hub) holds all data; `npm run runner` on each tester's computer
+  (`scripts/runner.js`) pairs once with a one-time code (Runs › Connect my computer; X25519 + HMAC proofs, the code
+  never travels) and then takes that tester's runs: Playwright runs there, the log, `live.json` (with a failure's
+  screenshot first), the summary and every report file go back in sealed 4 MB parts (`server/runners.js`,
+  `server/runnerCrypto.js`, AES-256-GCM, replay-checked). The hub stores them with the existing code. Stop, the
+  next browser type, a computer that goes silent (run ends after 2 min, results stored when it comes back), a hub
+  restart during a run (`runner.json` in the run folder) are handled. Temp-mail windows open on the tester's
+  computer (`server/tempMailWindows.js`); run-data calls go through the sealed channel (`/api/runner/forward`).
+- Without a connected computer, a run starts only for a request from the hub's own computer (127.0.0.1); from
+  another computer it is refused with "Connect my computer".
+- `npm run cases:merge -- <their testlab.db> [--apply]` (`scripts/merge-cases.js`): new case IDs only, with
+  suites, edit and state history; backup first; IDs that differ are listed, never changed. Checked on copies only.
+- Checks: `npm run validate` 117/117 (6 new runner checks with a stand-in for Playwright, `scripts/fake-playwright.js`;
+  HRMNest never contacted). UI check in headless Chromium on a database copy: Runs line, code dialog, a computer
+  connecting live, run card "💻 <computer>"; no page errors.
+- **Not verified yet:** a real run from a second computer over the network (needs the user), Windows testers'
+  computers (the runner uses only Node and Playwright; SIGINT on Windows ends Playwright at once, as on the hub).
+
+**Waiting for the user (shared Test Lab):**
+1. Choose the host computer (recommended: an always-on machine; otherwise the one whose database has the most
+   cases, Nishla's). On it: Settings → Share on the network → on, restart.
+2. Bring the other databases' cases in: `npm run cases:merge -- <copy of their data/testlab.db>`, then `--apply`.
+3. Every tester on the shared Test Lab: add themselves, re-enter **My HRMNest logins** and **Azure DevOps** there
+   (logins and ADO tokens are encrypted with each Test Lab's own `data/secret.key`; they cannot be copied over).
+4. **Security decision:** access is "open" (anyone who can reach the address picks any tester's name). On a shared
+   network that lets anyone start runs, connect a computer under another tester's name and so receive that tester's
+   HRMNest logins in a job. Switching to the Test Lab sign-in (`access.mode = login`, "kept for later") is the
+   user's decision; until then share the address only inside the team's network.
+
 ## Waiting for the user
 
 0. **The merge (30-Nov-2026):** review and commit it (`git commit`), then restart Test Lab (the running one

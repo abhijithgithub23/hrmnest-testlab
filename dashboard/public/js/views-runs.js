@@ -53,6 +53,7 @@ TL.views.runs = async (root) => {
         <label>Browsers at the same time <small class="muted">· Admin</small><select id="spWorkers">
           ${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}${n === 1 ? ' — one at a time' : ''}</option>`).join('')}</select></label>
       </div>` : ''}
+      <div class="row" id="runWhere" style="font-size:13px"></div>
       <div class="row"><button class="btn btn-primary" id="runGo" style="min-width:220px">▶ Run</button><small class="muted" id="runHint"></small></div>
     </section>
     <section class="panel"><h2 style="margin-bottom:10px">Running now and recent</h2><div id="runCards" class="history"><p class="muted">Nothing started yet in this session.</p></div></section>
@@ -168,6 +169,23 @@ TL.views.runs = async (root) => {
     startRun({ caseIds: ids, includeUnapproved: sel.verify, yes, label: `${picked().map(typeName).join(' + ')} · ${mods.length > 2 ? mods.length + ' modules' : mods.join(', ')}${sel.verify ? ' (verification)' : ''}` });
   });
   drawModules(); drawCases();
+  // where the run opens its browser: the tester's own computer (Test Lab Runner) or this one (2-Dec-2026)
+  const drawWhere = async () => {
+    const box = $('#runWhere'); if (!box) return;
+    const w = await api('/api/runners').catch(() => null);
+    if (!w || !$('#runWhere')) return;
+    const using = w.using && w.runners.find((r) => r.id === w.using.id);
+    box.innerHTML = using
+      ? `💻 The browser opens on <b>your computer: ${esc(using.name)}</b> <span class="tag brand">Test Lab Runner connected</span>${using.sameCode ? '' : ` <span class="tag warn" title="This computer has code ${esc(using.commit)}, the shared Test Lab ${esc(w.hubCommit)}">other Test Lab code there: run git pull</span>`} <button type="button" class="btn btn-sm" id="connectPc">My computers</button>`
+      : w.here
+        ? `🖥 The browser opens on <b>this computer</b> (the shared Test Lab's own). <button type="button" class="btn btn-sm" id="connectPc">Connect my computer</button>`
+        : `<span style="color:var(--fail)">⚠ Your computer is not connected, so a run cannot open its browser on your screen.</span> <button type="button" class="btn btn-sm btn-primary" id="connectPc">Connect my computer</button>`;
+    $('#runGo').disabled = !using && !w.here;
+    $('#connectPc')?.addEventListener('click', () => openConnectComputer(w, drawWhere));
+  };
+  drawWhere();
+  // a computer connecting or going offline shows here without reloading the page
+  const whereTimer = setInterval(() => { if (!$('#runWhere')) return clearInterval(whereTimer); drawWhere(); }, 15_000);
   // "Run as": pick from your saved HRMNest logins for this server (remembered for every Run button)
   const key = `tl.runAs.${TL.me.id}.${TL.env}`;
   // Any saved login, from any organisation, grouped by organisation; known accounts without a saved password are
@@ -294,7 +312,7 @@ TL.views.runs = async (root) => {
       return `<div class="h">
         <div class="row"><b>${r.env === 'production' ? '🔒 ' : ''}${esc(r.envName)}</b><span class="tag brand">${esc(r.label)}</span>
           ${running ? '<span class="tag"><span class="pulse"></span>running</span>' : `<span class="tag ${r.status === 'passed' ? 'brand' : 'warn'}">${esc(r.status)}</span>`}
-          <span class="spacer"></span><small class="muted">${esc(r.startedBy || '')} · ${fmtDate(r.started)}</small>
+          <span class="spacer"></span><small class="muted">${esc(r.startedBy || '')}${r.runnerId ? ` · 💻 ${esc(r.computer)}` : ''} · ${fmtDate(r.started)}</small>
           ${running ? `<button class="btn btn-sm" data-stop="${esc(r.runId)}">Stop</button>` : (!r.closed ? '<span class="tag"><span class="pulse"></span>closing…</span>' : '')}</div>
         ${r.warning ? `<div class="banner warn" style="margin:6px 0">⚠ ${esc(r.warning)}</div>` : ''}
         ${r.logins?.length ? `<div><small class="muted">Signed in as:</small>${loginTags(r.logins)}</div>` : ''}
@@ -317,4 +335,55 @@ TL.views.runs = async (root) => {
     ${s?.totals ? `<span class="tag ${s.totals.failed ? 'warn' : 'brand'}">${s.totals.passed ?? 0}✓ ${s.totals.failed ?? 0}✕ ${s.totals.skipped ?? 0}–</span>` : ''}</div>
     <small class="muted">${s ? fmtDate(s.started) : esc(r.id)} ${r.hasHtml ? `· <a href="/reports/${r.id}/html/index.html" target="_blank">report</a>` : ''}</small></div>`; }).join('') || '<p class="muted">No runs yet.</p>';
 };
+
+/**
+ * "Connect my computer" (2-Dec-2026): the tester's computers that run their runs (Test Lab Runner), a one-time code
+ * to connect another, and Disconnect. after() redraws the caller once a computer connected or was disconnected.
+ */
+async function openConnectComputer(w, after) {
+  const list = (rs) => rs.map((r) => `<div class="h"><div class="row"><b>💻 ${esc(r.name)}</b>
+      <span class="tag ${r.online ? 'brand' : ''}">${r.online ? (r.busy ? 'running a test' : 'connected') : 'offline'}</span>
+      ${r.sameCode ? '' : `<span class="tag warn" title="Code ${esc(r.commit)} there, ${esc(w.hubCommit)} here">other code: git pull there</span>`}
+      <span class="spacer"></span><button type="button" class="btn btn-sm" data-pc-off="${r.id}" data-name="${esc(r.name)}">Disconnect</button></div>
+      <small class="muted">${esc(r.platform || '')} · connected ${fmtDate(r.connectedAt)} · last seen ${fmtDate(r.lastSeen)}</small></div>`).join('')
+    || '<p class="muted">No computer connected yet.</p>';
+  openModal('Connect my computer', `
+    <p style="margin-top:0">Your runs open their browser on <b>your own computer</b> when <b>Test Lab Runner</b> runs there. Results, failures, screenshots and reports come back here, where every tester sees the same cases and runs.</p>
+    <h3>Your computers</h3><div class="history" id="pcList">${list(w.runners)}</div>
+    <h3>Connect a computer</h3>
+    <p class="muted" style="margin:0 0 8px">On that computer: the Test Lab folder with the same code as here (<code>git pull</code>; the first time also <code>npm install</code> and <code>npx playwright install</code>).</p>
+    <button type="button" class="btn btn-primary" id="pcCode">Get a code</button><div id="pcCodeBox" style="margin-top:10px"></div>`, {});
+  const bindOff = () => $$('#pcList [data-pc-off]').forEach((b) => b.addEventListener('click', async () => {
+    const ok = await askConfirm({ title: `Disconnect ${b.dataset.name}?`, message: 'Its key stops working at once: runs no longer go to that computer. To use it again, connect it again with a new code.', confirmLabel: 'Disconnect', danger: true });
+    if (!ok) return;
+    try {
+      await api(`/api/runners/${b.dataset.pcOff}`, {}, 'DELETE');
+      toast(`${b.dataset.name} disconnected.`);
+      const now = await api('/api/runners'); $('#pcList').innerHTML = list(now.runners); bindOff(); after?.();
+    } catch (e) { toast(e.message, true); }
+  }));
+  bindOff();
+  $('#pcCode').addEventListener('click', async () => {
+    let c;
+    try { c = await api('/api/runners/code', {}); } catch (e) { return toast(e.message, true); }
+    const cmd = `npm run runner -- --hub ${c.hubAddress} --code ${c.code}`;
+    $('#pcCodeBox').innerHTML = `<p style="margin:0 0 6px">In a terminal, in that computer's Test Lab folder, run (works once, for ${c.minutes} minutes):</p>
+      <div class="row"><code class="mono" style="padding:6px 10px;border:1px solid var(--line);border-radius:6px;user-select:all">${esc(cmd)}</code><button type="button" class="btn btn-sm" id="pcCopy">Copy</button></div>
+      <p class="muted" style="margin:6px 0 0" id="pcWait"><span class="pulse"></span> Waiting for the computer to connect … Keep that terminal open while you test; later, <code>npm run runner</code> is enough.</p>`;
+    $('#pcCopy').addEventListener('click', () => navigator.clipboard?.writeText(cmd).then(() => toast('Copied.')).catch(() => toast('Select the line and copy it.', true)));
+    const before = new Set(w.runners.map((r) => r.id));
+    const until = Date.now() + c.minutes * 60_000;
+    const look = setInterval(async () => {
+      if (!$('#pcWait') || Date.now() > until) return clearInterval(look);
+      const now = await api('/api/runners').catch(() => null);
+      const fresh = now?.runners.find((r) => !before.has(r.id));
+      if (!fresh) return;
+      clearInterval(look);
+      $('#pcList').innerHTML = list(now.runners); bindOff();
+      $('#pcWait').innerHTML = `✓ <b>${esc(fresh.name)}</b> is connected. Your runs now open their browser there.`;
+      toast(`${fresh.name} connected: your runs open there.`);
+      after?.();
+    }, 3000);
+  });
+}
 

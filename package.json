@@ -12,6 +12,8 @@
     "dashboard": "npm run dev",
     "dashboard:once": "node dashboard/server.js",
     "validate": "node scripts/validate.js",
+    "runner": "node scripts/runner.js",
+    "cases:merge": "node scripts/merge-cases.js",
     "list": "playwright test --list"
   },
   "devDependencies": {

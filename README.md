@@ -25,6 +25,26 @@ npm run validate       # after every change: checks on a copy of the database
 the restart waits for it, and the side panel says so. Page changes (`dashboard/public`) need only a
 browser refresh. `npm run dashboard:once` starts Test Lab without watching.
 
+### One shared Test Lab, runs on each tester's computer (2-Dec-2026)
+
+Test cases, approvals, runs and bugs live in **one** database, so they are the same for every tester. One computer
+runs the shared Test Lab (Settings → "Share on the network" on, then restart); everyone opens its address in their
+browser. A run opens its browser on the tester's **own** computer through **Test Lab Runner**:
+
+```bash
+# on each tester's computer, in its Test Lab folder (same code as the shared one: git pull, npm install)
+npm run runner -- --hub http://<shared Test Lab address>:4600 --code <code from Runs › Connect my computer>
+npm run runner         # every later time; keep it open while testing
+```
+
+Everything between a tester's computer and the shared Test Lab is encrypted with that computer's own key
+(`server/runnerCrypto.js`); the key is in the computer's `data/runner.json`. Without a connected computer, a run
+starts only for a tester sitting at the shared Test Lab's own computer.
+
+Cases that are only in a tester's own, earlier database are brought into the shared one with
+`npm run cases:merge -- <their testlab.db>` (shows what would come in) and then `--apply` (new case IDs only,
+with a backup first; a case ID both have is never changed, only listed).
+
 The first start shows **Who is testing?**: pick your name or add yourself, then add your HRMNest logins under **My HRMNest logins** and mark which test account each one plays ("Used in runs as").
 
 ## Where things are
@@ -42,6 +62,8 @@ The first start shows **Who is testing?**: pick your name or add yourself, then 
 | `config/accountRoles.js` | The test accounts a run can use (Admin, Employee, Reporting Manager, HR, second organisation, QA organisation) |
 | `utils/fixtures.js` | Shared setup for the tests moved from HRMNest Sanity: signed-in page per account, write guard, page watcher, cleanup |
 | `scripts/validate.js` | `npm run validate`: rule and API checks on a copy of the database |
+| `server/runners.js`, `scripts/runner.js` | Testers' computers (Test Lab Runner): pairing, sealed jobs, logs and report files back |
+| `scripts/merge-cases.js` | `npm run cases:merge`: bring another Test Lab database's new cases into the shared one |
 | `docs/` | Developer prompt, merge plan |
 | `reports/` | One folder per automated run (kept forever) |
 

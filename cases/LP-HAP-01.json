@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "tests/e2e/04-leave-lp-ui.spec.js",
   "source": "automation",
-  "state": "active",
+  "state": "awaiting-approval",
   "run_mode": "",
   "manual_reason": "",
-  "suites": [
+  "suites": [],
+  "requested_suites": [
     "E2E"
   ],
-  "requested_suites": [],
-  "updated_at": "2026-12-02 09:22:31"
+  "updated_at": "2026-12-02 09:37:04"
 }

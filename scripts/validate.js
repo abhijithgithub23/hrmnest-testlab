@@ -50,6 +50,105 @@ async function check(name, fn) {
 
 const fingerprint = (file) => (fs.existsSync(file) ? crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') : 'missing');
 
+// ---------- Test Lab Runner (the tester's own computer), against the copy ----------
+async function runnerChecks({ call, base, dir, reportsDir }) {
+  const rc = require('../server/runnerCrypto');
+  const wait = async (what, fn, ms = 30_000) => {
+    const until = Date.now() + ms;
+    for (;;) { const v = await fn(); if (v) return v; if (Date.now() > until) throw new Error(`Timed out waiting for ${what}`); await new Promise((r) => setTimeout(r, 300)); }
+  };
+  const runnerDir = path.join(dir, 'runner');
+  const runsDir = path.join(runnerDir, 'runs');
+  let runner = null; let runnerLog = '';
+  const runAndWait = async (body) => {
+    const r = await call('POST', '/api/run', body);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const done = await wait(`run ${r.body.runId} to end`, async () => (await call('GET', '/api/runs')).body.find((x) => x.runId === r.body.runId && x.closed && x.summary), 40_000);
+    return { started: r.body, done };
+  };
+  try {
+    await check('Test Lab Runner: a code made with another code is refused; the right code connects the computer once (the code itself never travels)', async () => {
+      const code = (await call('POST', '/api/runners/code', {})).body.code;
+      assert.match(code, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{2}$/);
+      const kp = rc.newKeyPair();
+      const wrong = await fetch(`${base}/api/runner/pair`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Intruder', publicKey: kp.publicKey, proof: rc.runnerProof('WRON-GCOD-EX', kp.publicKey) }) });
+      assert.equal(wrong.status, 403);
+      runner = spawn(process.execPath, [path.join(ROOT, 'scripts', 'runner.js'), '--hub', base, '--code', code, '--name', 'Validation computer'], {
+        cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, TESTLAB_RUNNER_CONFIG: path.join(runnerDir, 'runner.json'), TESTLAB_RUNNER_RUNS: runsDir,
+          TESTLAB_RUNNER_PLAYWRIGHT: path.join(ROOT, 'scripts', 'fake-playwright.js'), TESTLAB_ENV_FILE: path.join(dir, 'fake.env'),
+          TESTLAB_DB: path.join(runnerDir, 'none.db') },   // temp-mail windows list next to it, never in data/
+      });
+      runner.stdout.on('data', (d) => (runnerLog += d)); runner.stderr.on('data', (d) => (runnerLog += d));
+      const mine = await wait('the computer to connect', async () => (await call('GET', '/api/runners')).body.runners.find((r) => r.online));
+      assert.equal(mine.name, 'Validation computer');
+      // the same code again (another computer): refused, it worked once
+      const again = await fetch(`${base}/api/runner/pair`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Second', publicKey: kp.publicKey, proof: rc.runnerProof(code, kp.publicKey) }) });
+      assert.equal(again.status, 403);
+      assert.ok(!fs.readFileSync(path.join(runnerDir, 'runner.json'), 'utf8').includes(code.replace(/-/g, '')), 'the code is not kept on the computer');
+    });
+    await check('Test Lab Runner: a message not sealed with the computer\'s key is refused', async () => {
+      const id = (await call('GET', '/api/runners')).body.runners[0].id;
+      const forged = rc.seal(Buffer.alloc(32, 7), `${id}|/api/runner/poll`, { commit: '' });
+      const r = await fetch(`${base}/api/runner/poll`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r: id, box: forged }) });
+      assert.equal(r.status, 401);
+    });
+    let ids = [];
+    await check('Test Lab Runner: a run goes to the tester\'s computer; its log, failure with screenshot, summary and report come back and are stored', async () => {
+      ids = (await call('GET', '/api/options')).body.cases.filter((c) => c.state === 'active' && !c.stepRunner && !c.needsYes && !c.prodSafe).slice(0, 2).map((c) => c.id);
+      assert.equal(ids.length, 2);
+      const { started, done } = await runAndWait({ env: 'us13', caseIds: ids, label: 'Validation runner' });
+      assert.equal(started.onTesterComputer, true); assert.equal(started.computer, 'Validation computer');
+      assert.equal(done.computer, 'Validation computer'); assert.equal(done.status, 'finished with failures');
+      assert.equal(done.summary.totals.failed, 1);
+      const folder = path.join(reportsDir, started.runId);
+      for (const f of ['summary.json', 'live.json', 'html/index.html', 'artifacts/fake-test/test-failed-1.png', 'env-seen.json', 'runner.json']) assert.ok(fs.existsSync(path.join(folder, f)), `${f} came back`);
+      assert.ok(!fs.readdirSync(folder, { recursive: true }).some((f) => String(f).endsWith('.part')), 'no half-sent file');
+      const log = (await call('GET', `/api/status?run=${started.runId}`)).body.log.join('\n');
+      assert.match(log, /Runs on Validation computer/); assert.match(log, /\[fake\]/);
+      const { DatabaseSync } = require('node:sqlite');
+      const copy = new DatabaseSync(path.join(dir, 'testlab.db'), { readOnly: true });
+      try {
+        assert.equal(copy.prepare('SELECT COUNT(*) n FROM executions WHERE run_id = ?').get(started.runId).n, 2, 'both results stored');
+        const review = copy.prepare('SELECT id FROM failure_reviews WHERE run_id = ? AND case_id = ?').get(started.runId, ids[0]);
+        assert.ok(review, 'the failure reached Failed cases');
+        assert.ok(copy.prepare("SELECT COUNT(*) n FROM attachments WHERE owner_type = 'failure' AND owner_id = ?").get(review.id).n >= 1, 'with its screenshot');
+      } finally { copy.close(); }
+      // the computer's copy is gone once the shared Test Lab has it all
+      await wait('the computer to clear its copy', async () => !fs.existsSync(path.join(runsDir, started.runId)), 10_000);
+    });
+    await check('Test Lab Runner: the run gets Test Lab\'s settings, its own folder and Test Lab address; its call to Test Lab reaches the shared Test Lab (sealed)', async () => {
+      const last = (await call('GET', '/api/reports')).body.find((r) => r.summary?.phase === 'Validation runner');
+      const seen = JSON.parse(fs.readFileSync(path.join(reportsDir, last.id, 'env-seen.json'), 'utf8'));
+      for (const k of ['ENV', 'PHASE', 'RUN_DIR', 'TESTLAB_API', 'TESTLAB_RUN_TOKEN', 'TESTLAB_LOGINS', 'RUN_SPEED']) assert.ok(seen.names.includes(k), `${k} given to the run`);
+      // the run-data call went: computer → sealed → shared Test Lab, which knew the run by its key: saved (200), or
+      // refused only because the validation tester's logins have no organisation — never "Not a run that is going now"
+      assert.ok(seen.forward?.status === 200 || (seen.forward?.status === 400 && /organisation/.test(seen.forward.error)), JSON.stringify(seen.forward));
+    });
+    await check('Test Lab Runner: Stop reaches the computer; Playwright stops there and still sends its summary', async () => {
+      const r = await call('POST', '/api/run', { env: 'us13', caseIds: ids.slice(0, 1), label: 'Validation wait' });
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      await wait('the run to wait', async () => (await call('GET', `/api/status?run=${r.body.runId}`)).body.log?.some((l) => /waiting until stopped/.test(l)));
+      assert.equal((await call('POST', '/api/stop', { runId: r.body.runId })).status, 200);
+      const done = await wait('the stopped run to end', async () => (await call('GET', '/api/runs')).body.find((x) => x.runId === r.body.runId && x.closed && x.summary));
+      assert.equal(done.status, 'stopped');
+      assert.ok(fs.existsSync(path.join(reportsDir, r.body.runId, 'summary.json')));
+    });
+    await check('Test Lab Runner: Disconnect — the computer\'s key stops working at once and it stops asking', async () => {
+      const id = (await call('GET', '/api/runners')).body.runners[0].id;
+      assert.equal((await call('DELETE', `/api/runners/${id}`)).status, 200);
+      await wait('the runner to stop', async () => runner.exitCode !== null, 10_000);
+      assert.match(runnerLog, /not connected to Test Lab any more/);
+      assert.equal((await call('GET', '/api/runners')).body.runners.length, 0);
+    });
+  } finally {
+    if (runner && runner.exitCode === null) runner.kill();
+    if (failures.some((f) => f.startsWith('Test Lab Runner'))) console.log(`      runner output:\n${runnerLog.split('\n').slice(-25).map((l) => `        ${l}`).join('\n')}`);
+  }
+}
+
 // ---------- the API, on a copy ----------
 function freePort() {
   return new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
@@ -84,7 +183,8 @@ async function apiChecks() {
     // TESTLAB_ENV_FILE + TESTLAB_FAKE_HRM_CHECK: "Import from .env" reads a made-up .env and never signs in to HRMNest
     cwd: ROOT, env: {
       ...process.env, TESTLAB_DB: path.join(dir, 'testlab.db'), TESTLAB_PORT: String(port), TESTLAB_HOST: '', TESTLAB_ADO_SYNC_SECONDS: '2',
-      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1', TESTLAB_ENV_FILE: path.join(dir, 'fake.env'), TESTLAB_FAKE_HRM_CHECK: '1'
+      TESTLAB_REPORTS_DIR: reportsDir, TESTLAB_IMPORT_SECONDS: '1', TESTLAB_ENV_FILE: path.join(dir, 'fake.env'), TESTLAB_FAKE_HRM_CHECK: '1',
+      TESTLAB_RUNNER_POLL_MS: '500'   // Test Lab Runner checks: a computer's poll is answered within half a second
     }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
@@ -915,6 +1015,11 @@ async function apiChecks() {
         assert.equal(count("SELECT COUNT(*) AS n FROM case_state_history WHERE source = 'hrmnest-sanity'"), 0, 'Sanity state history');
       } finally { copy.close(); }
     });
+    // ---------- Test Lab Runner (2-Dec-2026): runs on the tester's own computer, results in the shared Test Lab ----------
+    // The "computer" is a runner process on this machine with a stand-in for Playwright (scripts/fake-playwright.js):
+    // no browser opens and HRMNest is never contacted. Its key and leftovers stay in the temporary folder.
+    await runnerChecks({ call, base, dir, reportsDir });
+
     // ---------- Azure DevOps: against a FAKE ADO on this computer (scripts/fake-ado.js), never the real one ----------
     const fakeAdo = await startFakeAdo();
     const TOKEN = fakeAdo.token;

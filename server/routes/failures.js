@@ -51,7 +51,7 @@ route('GET', '/api/failures/count', 'signed-in', ({ res }) => {
 });
 
 /** One action on one or more failures: { ids: [...], action: 'bug' | 'reproduce' | 'dismiss', note } */
-route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
+route('POST', '/api/failures/decide', 'bugs.view', ({ req, res, body, user }) => {
   const ids = [].concat(body.ids || []).map(Number).filter(Boolean);
   if (!ids.length) throw new HttpError(400, 'Choose at least one failed case.');
   const rows = ids.map((id) => get('SELECT * FROM failure_reviews WHERE id = ?', id)).filter(Boolean);
@@ -81,7 +81,8 @@ route('POST', '/api/failures/decide', 'bugs.view', ({ res, body, user }) => {
       if (!auto.length) continue;
       try {
         // includeUnapproved: a failure may come from a verification run of a case not yet Active (Approvals)
-        const started = startRun(user, { env, caseIds: auto.map((r) => r.case_id), label: `Reproduce ${auto.length} failed case(s)`, includeUnapproved: true, adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId, runCode: body.runCode });
+        const started = startRun(user, { env, caseIds: auto.map((r) => r.case_id), label: `Reproduce ${auto.length} failed case(s)`, includeUnapproved: true, adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId, runCode: body.runCode },
+          { local: require('../runners').isLocalRequest(req) });   // on the tester's own computer when it is connected
         for (const r of auto) {
           run("UPDATE failure_reviews SET status = 'reproducing', repro_run_id = ?, repro_result = '' WHERE id = ?", started.runId, r.id);
           results.push({ id: r.id, caseId: r.case_id, action: 'reproducing', runId: started.runId });

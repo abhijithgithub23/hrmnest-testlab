@@ -457,10 +457,27 @@ function adminLoginCount(user, envKey, adminAccountId) {
   return chosen ? admins.filter((a) => (a.tenant || '') === (chosen.tenant || '')).length : 0;
 }
 
-route('POST', '/api/run', 'runs.start', ({ res, body, user }) => {
-  const r = startRun(user, body);
+route('POST', '/api/run', 'runs.start', ({ req, res, body, user }) => {
+  const r = startRun(user, body, { local: runners().isLocalRequest(req) });
   sendJson(res, 200, r);
 });
+
+// ---------- where a run goes (user's decision, 2-Dec-2026: the browser opens on the tester's own computer) ----------
+// The tester's computer when Test Lab Runner is connected there (server/runners.js, scripts/runner.js); otherwise this
+// computer — but only for a tester sitting at it: a run started from another computer would open its browser on a
+// screen nobody watches.
+const runners = () => require('../runners');
+function runnerForRun(user, body, opts) {
+  if (body._runnerId) {
+    const same = runners().onlineRunner(body._runnerId);
+    if (!same) throw new HttpError(409, 'The computer that ran the first browser type is not connected any more.');
+    return same;
+  }
+  const mine = runners().runnerFor(user.id);
+  if (mine) return mine;
+  if (opts.local || body._local) return null;
+  throw new HttpError(409, 'Your computer is not connected to Test Lab, so the test browser cannot open on your screen. Start Test Lab Runner on your computer (npm run runner) and connect it: Runs › "Connect my computer".');
+}
 
 // ---------- .env as it is NOW (tester's report, 30-Nov-2026: "it still uses the old data") ----------
 // Each run reads .env again, so a changed value counts at once. A line DELETED from .env must stop counting
@@ -478,10 +495,12 @@ function freshDotEnv() {
 freshDotEnv();                           // remember what .env held when Test Lab started
 
 /** Starts a real headed Playwright run (also used by "Try to reproduce"). Returns { runId, cases, label }. */
-function startRun(user, body) {
+function startRun(user, body, opts = {}) {
   const environment = ENVIRONMENTS.find((e) => e.key === body.env); if (!environment) throw new HttpError(400, 'Choose an environment.');
   const busy = activeOn(body.env);
-  if (busy) throw new HttpError(409, `A run is already going on ${environment.name} (${busy.label}). Wait for it, or start this one on another server.`);
+  if (busy) throw new HttpError(409, `A run is already going on ${environment.name} (${busy.label}${busy.computer ? `, on ${busy.computer}` : ''}). Wait for it, or start this one on another server.`);
+  // the tester's own computer (Test Lab Runner) or this one
+  const runner = runnerForRun(user, body, opts);
   freshDotEnv();
   const testerLogins = testerLoginsFor(user, body.env, { adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId });
   if (environment.needsConfirmation) {
@@ -531,8 +550,8 @@ function startRun(user, body) {
     : [...new Set([].concat(body.browsers || []).filter((b) => BROWSER_NAMES[b]))];
   if (!browsers.length) browsers.push('chromium');
   if ((browsers.length > 1 || browsers[0] !== 'chromium') && !isTestLabAdmin(user.id)) throw new HttpError(403, 'Only a Test Lab Admin can choose the browser type.');
-  const missing = browsers.filter((b) => !browserInstalled(b));
-  if (missing.length) throw new HttpError(400, `${missing.map((b) => BROWSER_NAMES[b]).join(', ')} is not installed on the Test Lab computer.`);
+  const missing = browsers.filter((b) => !(runner ? runner.browsers.includes(b) : browserInstalled(b)));
+  if (missing.length) throw new HttpError(400, `${missing.map((b) => BROWSER_NAMES[b]).join(', ')} is not installed on ${runner ? runner.name : 'the Test Lab computer'}.`);
   const [browser, ...nextBrowsers] = browsers;
   const baseLabel = body._baseLabel || label;
   const runLabel = browsers.length > 1 || body._baseLabel || browser !== 'chromium' ? `${baseLabel} · ${BROWSER_NAMES[browser]}` : baseLabel;
@@ -575,63 +594,84 @@ function startRun(user, body) {
   const retestBugs = body.retestBugs
     ? writeRetestPlan(runId, body.retestBugs, user, selected.map((c) => c.id), { earlierRuns: body._retestRuns || [], last: !nextBrowsers.length })
     : [];
-  const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
   if (discovery) childEnv.TESTLAB_DISCOVERY = '1';
   if (discovery && body.only) childEnv.TESTLAB_DISCOVERY_ONLY = String(body.only).slice(0, 300);   // e.g. "leavepolicy": map only those screens
   // the tester's yes for this run only (cases that create permanent data, e.g. employees by upload): RUN_YES for
   // needsYes(); only IDs that are in this run, and every yes is in the audit log (1-Dec-2026)
   const yes = [].concat(body.yes || []).map((x) => String(x).trim().toUpperCase()).filter((x) => selected.some((c) => c.id.toUpperCase() === x));
   if (yes.length) childEnv.RUN_YES = [childEnv.RUN_YES, ...yes].filter(Boolean).join(',');
-  const child = spawn(process.execPath, discovery
-    ? [cli, 'test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
-    : [cli, 'test', '--grep', selected.map((c) => c.id).join('|')], { cwd: ROOT, env: childEnv });
-  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), log: [], selected: selected.map((c) => c.id), child, startedBy: user.name, speed, workers,
-    browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org };
-  runs.set(runId, run);
-  notifyRuns();
-  run.log.push(`Signs in as: ${runLogins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
-  if (Object.keys(extra).length) run.log.push(`Additional logins: ${Object.entries(extra).map(([k, v]) => `${k} = ${v}`).join(' · ')}`);
-  if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
-  const addLog =(chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
-  child.stdout.on('data', addLog); child.stderr.on('data', addLog);
-  child.on('close', (code) => {
+  const args = discovery
+    ? ['test', 'tests/discovery/screen-map.spec.js', '--reporter=list', '--workers=1']
+    : ['test', '--grep', selected.map((c) => c.id).join('|')];
+  const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers,
+    browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org,
+    computer: runner ? runner.name : 'the Test Lab computer', runnerId: runner ? runner.id : null };
+  run.addLog = (chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
+  /** The run ended (code = Playwright's exit code; null = it did not say): store, warn, next browser type. */
+  run.finish = (code, note = '') => {
+    if (run.closed) return;
     run.closed = true; clearTimeout(run.forceStop);
-    run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : 'finished with failures';
+    if (note) run.log.push(note);
+    run.status = run.status === 'stopped' ? 'stopped' : code === 0 ? 'passed' : code === null ? 'ended without a result' : 'finished with failures';
     run.finished = new Date().toISOString();
     try { importLiveResults(); } catch { /* the summary below has everything */ }
     try { run.stored = (run.liveStored || 0) + storeRunResults(runId, user.name); }   // results stored while it ran + the rest
     catch (err) { run.stored = run.liveStored || 0; run.log.push(`Results not stored: ${err.message}`); }
     try { warnAboutCleanup(run, user); } catch (err) { console.error(`Clean-up check of run ${runId}:`, err.message); }
-    // next browser type (not after Stop)
-    if (run.status !== 'stopped' && nextBrowsers.length) {
-      try { run.nextRunId = startRun(user, { ...body, browsers: nextBrowsers, _baseLabel: baseLabel, _retestRuns: [...(body._retestRuns || []), runId] }).runId; }
+    // next browser type (not after Stop), on the same computer
+    if (run.status !== 'stopped' && code !== null && nextBrowsers.length) {
+      try { run.nextRunId = startRun(user, { ...body, browsers: nextBrowsers, _baseLabel: baseLabel, _retestRuns: [...(body._retestRuns || []), runId], _runnerId: run.runnerId || undefined, _local: !run.runnerId }, opts).runId; }
       catch (e) { run.log.push(`Could not start ${BROWSER_NAMES[nextBrowsers[0]]}: ${e.message}`); }
     }
     notifyRuns();
-  });
-  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, yes: yes.join(', ') || undefined, logins: runLogins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
-  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs };
-}
+  };
 
-// ---------- browser types ----------
-const BROWSER_NAMES = { chromium: 'Chromium', chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox' };
-/** Is this browser type available on the Test Lab computer? */
-function browserInstalled(b) {
-  const pf = process.env.ProgramFiles || 'C:\\Program Files'; const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)'; const local = process.env.LOCALAPPDATA || '';
-  if (b === 'chromium') return true;
-  if (b === 'chrome') return [pf, pf86, local].some((d) => d && fs.existsSync(path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')));
-  if (b === 'edge') return [pf86, pf].some((d) => fs.existsSync(path.join(d, 'Microsoft', 'Edge', 'Application', 'msedge.exe')));
-  if (b === 'firefox') {
-    const dir = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(local, 'ms-playwright');
-    // Firefox also needs Microsoft's Visual C++ Redistributable (msvcp140_1.dll) on Windows
-    const vcRuntime = process.platform !== 'win32' || fs.existsSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'msvcp140_1.dll'));
-    try { return vcRuntime && fs.readdirSync(dir).some((n) => /^firefox-\d+$/.test(n)); } catch { return false; }
+  if (runner) {
+    // ---- on the tester's computer: Test Lab Runner gets the job (sealed with that computer's own key) ----
+    fs.mkdirSync(path.join(REPORTS_DIR, runId), { recursive: true });
+    // which computer may send this run's files and results (kept in the folder, so it holds after a restart)
+    fs.writeFileSync(path.join(REPORTS_DIR, runId, 'runner.json'), JSON.stringify({ runnerId: runner.id, computer: runner.name, userId: user.id ?? null, userName: user.name || '', started: run.started }, null, 2));
+    // only what Test Lab decided for this run travels; the computer adds its own settings (its .env) underneath
+    const jobEnv = {};
+    for (const [k, v] of Object.entries(childEnv)) if (v !== undefined && process.env[k] !== v) jobEnv[k] = String(v);
+    for (const k of ['RUN_DIR', 'STEP_CASES_FILE', 'TESTLAB_API']) delete jobEnv[k];      // the computer sets its own
+    // a role without a saved login: the computer's own .env fills it (this computer's .env is never sent), so the
+    // run shows only the saved logins it was given
+    const fromEnv = runLogins.filter((l) => l.source === '.env').map((l) => l.role);
+    if (fromEnv.length) {
+      run.logins = runLogins.filter((l) => l.source !== '.env');
+      jobEnv.TESTLAB_LOGINS = JSON.stringify(run.logins);
+      run.log.push(`No saved login for ${fromEnv.join(', ')}: ${runner.name} uses its own .env for ${fromEnv.length === 1 ? 'it' : 'them'}, if it has one.`);
+    }
+    const stepCases = written.length ? JSON.parse(fs.readFileSync(childEnv.STEP_CASES_FILE, 'utf8')) : null;
+    runners().send(runner.id, { type: 'run', runId, envKey: body.env, env: jobEnv, args, stepCases, label: runLabel });
+    run.log.push(`Runs on ${runner.name} (the tester's computer): the browser opens there.`);
+    if (runner.commit && require('../buildInfo').buildInfo().commit && runner.commit !== require('../buildInfo').buildInfo().commit) {
+      run.log.push(`⚠ ${runner.name} has other Test Lab code (${runner.commit}) than the shared Test Lab (${require('../buildInfo').buildInfo().commit}): run "git pull" there, or the tests may not match the cases.`);
+    }
+  } else {
+    // ---- on this computer ----
+    const cli = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
+    run.child = spawn(process.execPath, [cli, ...args], { cwd: ROOT, env: childEnv });
+    run.child.stdout.on('data', run.addLog); run.child.stderr.on('data', run.addLog);
+    run.child.on('close', (code) => run.finish(code));
   }
-  return false;
+  runs.set(runId, run);
+  notifyRuns();
+  run.log.push(`Signs in as: ${run.logins.map((l) => `${l.role} ${l.name || l.username}${l.organisation ? ` (org ${l.organisation})` : ''}`).join(' · ') || 'no login'}`);
+  if (Object.keys(extra).length) run.log.push(`Additional logins: ${Object.entries(extra).map(([k, v]) => `${k} = ${v}`).join(' · ')}`);
+  if (blankedLogins.length) run.log.push(`Not used (your saved logins only): ${blankedLogins.length} other ${environment.name} login(s) from .env — tests that need such a role are skipped as a test-data issue.`);
+  audit(user, 'run.start', 'run', runId, { env: body.env, label: runLabel, cases: selected.length, speed, browserType: browser, browsers: workers, computer: run.computer, yes: yes.join(', ') || undefined, logins: run.logins.map((l) => `${l.role}: ${l.username} (${l.organisation || l.source})`).join('; ') || '.env' });   // names only, never passwords
+  return { runId, cases: run.selected, label: runLabel, workers, workersAsked, browsers, retestBugs, computer: run.computer, onTesterComputer: !!runner };
 }
 
-route('GET', '/api/browsers', 'signed-in', ({ res }) => {
-  sendJson(res, 200, Object.entries(BROWSER_NAMES).map(([key, name]) => ({ key, name, installed: browserInstalled(key) })));
+// ---------- browser types (server/browsers.js: also used by Test Lab Runner on a tester's computer) ----------
+const { BROWSER_NAMES, browserInstalled } = require('../browsers');
+
+// the browser types of the computer the tester's runs go to (their own, when Test Lab Runner is connected)
+route('GET', '/api/browsers', 'signed-in', ({ res, user }) => {
+  const runner = runners().runnerFor(user?.id);
+  sendJson(res, 200, Object.entries(BROWSER_NAMES).map(([key, name]) => ({ key, name, installed: runner ? runner.browsers.includes(key) : browserInstalled(key), computer: runner ? runner.name : '' })));
 });
 
 route('POST', '/api/stop', 'runs.start', ({ res, body, user }) => {
@@ -640,6 +680,13 @@ route('POST', '/api/stop', 'runs.start', ({ res, body, user }) => {
   if (!run) throw new HttpError(404, 'This run is not going any more (Test Lab may have restarted): open Runs again.');
   if (run.status === 'running') {
     run.status = 'stopped';
+    if (run.runnerId) {
+      // on the tester's computer: Test Lab Runner stops it there the same way (SIGINT, then for good after 30 s)
+      runners().send(run.runnerId, { type: 'stop', runId: run.runId });
+      run.log.push(`Stopped by ${user.name || 'a tester'}: ${run.computer} closes the tests …`);
+      audit(user, 'run.stop', 'run', run.runId, { computer: run.computer }); notifyRuns();
+      return sendJson(res, 200, { ok: true });
+    }
     // SIGINT first, like Ctrl+C: Playwright closes the tests and still writes the summary and the report. If it has
     // not ended after 30 s it is ended for good (audit 1-Dec-2026: a plain kill skipped the summary)
     run.child.kill('SIGINT');
@@ -668,7 +715,7 @@ function progressOf(run) {
  * (on-demand test data saves) never leaves the server: anyone who can see the run list could otherwise save a
  * login or test data into that tester's account (audit 1-Dec-2026).
  */
-function publicRun({ child, log, runToken, ...r }) { return r; }
+function publicRun({ child, log, runToken, addLog, finish, forceStop, ...r }) { return r; }
 
 /** All runs of this session (running first), with progress — for the Runs screen. */
 const finishedSummaries = new Map();   // runId → summary.json of a finished run (read from disk once)
@@ -746,6 +793,7 @@ function importOutsideRuns({ remember = false } = {}) {
   let stored = 0;
   for (const d of fs.readdirSync(REPORTS_DIR, { withFileTypes: true })) {
     if (!d.isDirectory() || runs.has(d.name)) continue;            // Test Lab's own runs are stored when they finish
+    if (fs.existsSync(path.join(REPORTS_DIR, d.name, 'runner.json'))) continue;   // a tester's computer's run: stored when it says it finished
     let written;
     try { written = fs.statSync(path.join(REPORTS_DIR, d.name, 'summary.json')).mtimeMs; } catch { continue; }
     if (seenSummaries.get(d.name) === written) continue;
@@ -794,7 +842,10 @@ function startOutsideRunImport() {
 /** Runs still going (a code-change restart waits for them: dashboard/server.js). */
 function runningRuns() { return [...runs.values()].filter((r) => !r.closed); }   // stopped but still closing counts too
 
+/** A run given to a tester's computer (Test Lab Runner), while Test Lab knows it (server/runners.js). */
+function remoteRun(runId) { const r = runs.get(runId); return r && r.runnerId ? r : null; }
+
 /** The running run that owns this key (on-demand test data saves), or null. */
 function runByToken(token) { return token ? [...runs.values()].find((r) => r.status === 'running' && r.runToken === token) || null : null; }
 
-module.exports = { extraLoginNames, EXTRA_LOGINS, readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf, closeRunStreams, publicRun, warnAboutCleanup };
+module.exports = { remoteRun, notifyRuns, extraLoginNames, EXTRA_LOGINS, readAutomatedCases, listReports, storeRunResults, startRun, automatedIdSet, withStates, startOutsideRunImport, runningRuns, stepCases, runnableCases, runnableIdSet, freshDotEnv, runByToken, testerLoginsFor, runLoginsOf, closeRunStreams, publicRun, warnAboutCleanup };

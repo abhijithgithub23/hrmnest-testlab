@@ -169,4 +169,12 @@ npm run dev          # Test Lab at http://localhost:4600 (this computer only, un
 npm run validate     # checks on a database copy (and the fake ADO); run after every change
 npm run list         # the automated tests Playwright sees
 npm run smoke        # Smoke from the command line (headed; logins from .env)
+npm run runner       # Test Lab Runner: a tester's computer runs their runs for the shared Test Lab
+npm run cases:merge -- <other testlab.db> [--apply]   # new cases from another database into this one
 ```
+
+**One shared Test Lab (user's decision, 2-Dec-2026):** test cases must be the same for every tester, so
+the team uses one Test Lab (one database) and each tester's runs open their browser on their own computer
+through Test Lab Runner (`server/runners.js`, `scripts/runner.js`, sealed channel `server/runnerCrypto.js`).
+A computer's key (`data/runner.json`, `runners.key_enc`) is a secret like a token: never read or print it.
+Never run `cases:merge --apply` on `data/testlab.db` yourself: the tester runs it on the shared database.

@@ -33,6 +33,7 @@ const automation = require('../server/routes/automation');
 require('../server/routes/runData');
 require('../server/routes/tempMail');    // temp-mail windows for sign-up / Add Employee, kept open for the tester
 require('../server/routes/approvals');   // test case lifecycle: Proposed → Awaiting approval → Approved → Active
+require('../server/runners');            // testers' computers (Test Lab Runner): runs open their browser on the tester's own screen
 const { dispatch, sendFile, safeDecode } = require('../server/http');
 const { importAll } = require('../server/importer');
 const { markRestartPending } = require('../server/buildInfo');
