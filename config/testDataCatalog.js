@@ -109,6 +109,36 @@ const CATALOG = {
   'Fixed employee allocated day': { kind: 'rosterDay', employee: 'Fixed employee', daysAhead: 9, shifts: ['IST morning shift'] },
   'Hours-policy employee allocated day': { kind: 'rosterDay', employee: 'Hours-policy employee', daysAhead: 9, shifts: ['IST morning shift'] },
 
+  // ---- leave-policy test employees (HRMNest Leave Policy Test Cases v4, Test Data sheet; 2-Dec-2026) ----
+  // PERMANENT QA employees with the FIXED joining / confirmation dates the leave cases' expected figures depend on.
+  // In the Run-as Employee's branch, so the leave types a case creates (branch = {data:Run-as employee branch}) reach them.
+  // Supervisor "Not Applicable": they are read on Leave Balance / the Leave Ledger by Admin, never signed in as.
+  'Dana': { kind: 'employee', qaName: 'QA LP Dana', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', gender: 'Female', joinDate: '2026-08-05', confirmDate: '2027-02-05' },
+  'Chris': { kind: 'employee', qaName: 'QA LP Chris', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', gender: 'Male', joinDate: '2026-09-01' },
+  'Bella': { kind: 'employee', qaName: 'QA LP Bella', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', gender: 'Female', joinDate: '2026-09-15' },
+  'Evan': { kind: 'employee', qaName: 'QA LP Evan', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', gender: 'Male', joinDate: '2026-01-01' },
+  'Combo': { kind: 'employee', qaName: 'QA LP Combo', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-08-20', confirmDate: '2026-10-05' },
+  'Lifecycle A': { kind: 'employee', qaName: 'QA LP LifecycleA', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-08-05', confirmDate: '2027-02-05' },
+  'Long-server': { kind: 'employee', qaName: 'QA LP LongServer', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2016-11-01' },
+  'Joiner 31-Jan': { kind: 'employee', qaName: 'QA LP Join0131', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-01-31' },
+  'Joiner 15-Mar': { kind: 'employee', qaName: 'QA LP Join0315', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-03-15' },
+  'Joiner 20-Jun': { kind: 'employee', qaName: 'QA LP Join0620', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-06-20' },
+  'Joiner 20-Aug': { kind: 'employee', qaName: 'QA LP Join0820', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-08-20' },
+  'Joiner 10-Oct': { kind: 'employee', qaName: 'QA LP Join1010', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-10-10' },
+  'Joiner 14-Oct': { kind: 'employee', qaName: 'QA LP Join1014', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-10-14' },
+  'Joiner 15-Oct': { kind: 'employee', qaName: 'QA LP Join1015', role: 'Leave joiner', shiftType: 'Fixed', branch: 'Run-as employee branch', joinDate: '2026-10-15' },
+
+  // ---- hourly-leave test employees (same workbook, block "Hourly leave employees") ----
+  // Their own Working hour decides the hours a leave day costs; the expected hours depend on it.
+  'H-FIX8 working hours': { kind: 'workingHours', qaName: 'QA LP H-FIX8 0900-1700', start: '09:00', end: '17:00' },
+  'H-FIX9 working hours': { kind: 'workingHours', qaName: 'QA LP H-FIX9 0900-1800', start: '09:00', end: '18:00' },
+  'H-FIX37 working hours': { kind: 'workingHours', qaName: 'QA LP H-FIX37 0900-1630', start: '09:00', end: '16:30' },
+  'H-PT working hours': { kind: 'workingHours', qaName: 'QA LP H-PT 0900-1300', start: '09:00', end: '13:00' },
+  'H-FIX8': { kind: 'employee', qaName: 'QA LP HFIX8', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX8 working hours' },
+  'H-FIX9': { kind: 'employee', qaName: 'QA LP HFIX9', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX9 working hours' },
+  'H-FIX37': { kind: 'employee', qaName: 'QA LP HFIX37', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-FIX37 working hours' },
+  'H-PT': { kind: 'employee', qaName: 'QA LP HPT', role: 'Hourly', shiftType: 'Fixed', branch: 'Run-as employee branch', workingHours: 'H-PT working hours' },
+
   // ---- read from the organisation (never changed) ----
   'Org early check-in minutes': { kind: 'read', read: 'generalInfoEarlyMinutes' },
   'Org check-out grace minutes': { kind: 'read', read: 'generalInfoGraceMinutes' },
