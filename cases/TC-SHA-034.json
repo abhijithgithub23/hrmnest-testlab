@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It needs allocations on days that are already past (made days before the run; a shift cannot start in the past, TC-SHA-032, so the run cannot make them). The employee month view can now be read per day, but the case reads the admin Shift Calendar week grid, whose week arrows and cells are still not on the map; the future-day result is for ruling CL-31.",
+  "manual_reason": "Needs allocations on days already past (a shift cannot start in the past, TC-SHA-032, so the run cannot make them), and it reads the ADMIN Shift Calendar week grid, whose week arrows and cells are still not on the map (Shifts > Shift Calendar shows only \"Switch to User View\"). Future-day result for ruling CL-31.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
+  "state": "retired",
   "run_mode": "manual",
   "manual_reason": "Needs a leave type with 'HR' as the only approver (status must not be 'Pending from Supervisor'); on US13 switching on Levels of Approval ticks HR and Supervisor together and both boxes are locked (E2E-LP-073), so this approver set-up cannot be built. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:26"
+  "updated_at": "2026-12-02 11:25:38"
 }

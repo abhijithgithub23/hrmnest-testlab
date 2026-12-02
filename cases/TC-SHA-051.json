@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "The allocation Edit dialog (Shifts › Allocation › row icon › Edit) and its add-staff / remove-staff controls are still not on the new map (the Allocation list shows only Allocate, Auto Allocate and a \"triangle-alert\" row icon), so the staff cannot be removed by a step.",
+  "manual_reason": "Control not on the map: the allocation Edit dialog with Add Staff / remove staff (Shifts > Allocation > row icon > Edit); the Allocation list shows only Allocate, Auto Allocate and a \"triangle-alert\" row icon.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

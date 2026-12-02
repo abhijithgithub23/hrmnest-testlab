@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Every check compares stored start / end date-times of shifts in the /v4/allocation data (end - start in seconds, end after start); \"Calculate the time\" takes hh:mm(:ss) only and the loaded-data steps pick items by employee name, not by shift. Part 2 reads a non-QA shift and part 4 a second organisation's history \"night shift\".",
+  "manual_reason": "Every check compares stored start / end date-times of shifts in the /v4/allocation data (end - start in seconds, end after start): \"Calculate the time\" takes hh:mm(:ss) only and the loaded-data steps pick items by employee name, not by shift; part 2 reads a non-QA shift and part 4 a second organisation's history \"night shift\". Re-check of MON-0051.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

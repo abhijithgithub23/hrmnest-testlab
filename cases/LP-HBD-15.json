@@ -10,12 +10,12 @@
   "test_type": "Negative",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
+  "state": "retired",
   "run_mode": "manual",
   "manual_reason": "Needs H-VAR0 (Variable, no rota, Contract Hours 37.5) and a 12-hour shift published for that employee; neither employee nor Contract Hours is in Test Lab's test data. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:25"
+  "updated_at": "2026-12-02 11:10:41"
 }

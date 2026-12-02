@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "History data of one organisation: it compares that organisation's 10 legacy allocation rows (incl. the removed \"shift a\" and the two \"undefined\" employees) with the fixed values of the 23-Nov report.",
+  "manual_reason": "One-tenant HISTORY: it compares that organisation's 10 legacy allocation rows (incl. the removed \"shift a\" and the two \"undefined\" employees) with the 23-Nov report.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

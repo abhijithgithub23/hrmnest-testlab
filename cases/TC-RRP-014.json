@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its subject is the Variable employee's past roster week (days A to B: history data of one organisation) read as a range in the Summary, which the Summary's single \"Pick a date\" control cannot select (no extra report controls on the explored map).",
+  "manual_reason": "Its subject is the Variable employee's past roster days A to B (history data of one organisation: the overnight missing-punch day A, A + 1 and the re-added two-shift day B) read as one range in the Summary, which the Summary's single \"Pick a date\" control (a month) cannot select.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

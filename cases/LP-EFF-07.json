@@ -1,6 +1,6 @@
 {
   "case_id": "LP-EFF-07",
-  "module": "Leave",
+  "module": "Organization › Leave Policy",
   "feature": "Leave policy – Entitlement – Effective After",
   "scenario": "Checks that before the effective date a leave type is not offered on Apply Leave and nothing is credited (LV-EFF-02). A leave type with Effective After 1 Month(s) from the Date of Joining and a yearly credit of 12 given in full (No Prorate) applies to the Employee, whose employee joined 3 days ago (DOJ = today − 3), so the employee is not yet eligible. The leave type must not appear in the Employee's 'Leave Type' list on Apply Leave, and Leave Balance must show 0 for it (or not list it), with no credit yet.",
   "preconditions": "Logins on US3: Admin and Employee.\nA test employee exists with the joining date given in Test Data.\n\nTest data: Employee joined 3 days ago (DOJ = today − 3). Effective After = 1 Month from Joining Date. Yearly 12, No Prorate.\n\nRule reference: LV-EFF-02, LV-APP-12 #5",
@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs the signed-in Employee to have joined 3 days ago (DOJ = today - 3); the Run-as and additional logins have fixed joining dates and no catalog employee's date moves with the run day. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:23"
+  "updated_at": "2026-12-02 11:11:25"
 }

@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Calendar-date read: day M comes from TC-LAP-009 ({monday+28}, a roster-free day about a month ahead) and the case reads Attendance Status / Unapproved after the closes of M + 1 and M + 2. A branch clock can only bring today's or tomorrow's midnight, and the two closes would need two branches for the same Variable employee, who is not the Run-as employee and cannot be moved.",
+  "manual_reason": "Two consecutive IST closes (M + 1 and M + 2, 24 h apart - over the 4-hour limit) of the Variable employee, after the approval made by TC-LAP-009 on day M ({monday+28}, about a month ahead, a calendar date no wait reaches). The Variable employee is not the Run-as employee, so the second close cannot be taken on another branch.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

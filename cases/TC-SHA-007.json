@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It saves the Variable employee's profile as Fixed and back (each save gives him the Advanced leave policies, MON-0041, which cannot be put back) and step 3 uses Rotation Patterns › Employees › Assign (Rotation Patterns deferred by the tester; not on US13).",
+  "manual_reason": "Rotation Patterns (deferred by the tester): step 3 is Rotation Patterns > Employees > Assign; and it saves the Variable employee's profile Fixed and back, each save giving Advanced leave policies (MON-0041) that cannot be put back. Own-hours fallback is for ruling CL-19.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

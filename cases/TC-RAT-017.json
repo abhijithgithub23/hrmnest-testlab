@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It walks every page of a fixed past range (01–23 Nov, history) at two page sizes and compares the full row sets: \"Go to the next page\" exists now, but the Attendance Status page-size control is still on no map and no step collects or compares whole row sets.",
+  "manual_reason": "It walks every page of a fixed past range (01-23 Nov, history of one organisation) at two page sizes and compares the full row sets with the pager total (\"1 to 10 of N\"). Round 6 can count rows with a text on every page, but the Attendance Status page-size control is still on no map, no step reads the pager total \"of N\" into a value, and no step compares whole row sets or their order.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

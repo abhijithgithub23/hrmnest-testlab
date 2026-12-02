@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_LAP_LUN.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Its point is a BACKWARD zone move across a closed midnight on the BKK branch's fixed bare +07:00 (MON-0050). The zone steps refuse to take a branch back into a closed day by design, and the original +07:00 (no zone name) cannot be put back from the zone list; it also needs two further BKK closes. Needs the tester at the keyboard.",
+  "manual_reason": "Its point is a BACKWARD zone move across a closed midnight on the BKK branch's fixed bare +07:00 (MON-0050). The zone steps refuse to take a branch back into a closed day by design (round-6 fixed-offset waits never move a branch), the original +07:00 (no zone name) cannot be put back from the zone list, and it needs two further BKK closes (24 h apart). Needs the tester at the keyboard.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

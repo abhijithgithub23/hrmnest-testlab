@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Needs an organisation whose shift minutes were NEVER saved since the release; the additional {data:Second organisation Admin} organisation already has saved values (TC-SET-019 data), and any run saves them, so the case can run only once per never-touched tenant chosen by the tester.",
+  "manual_reason": "Needs an organisation whose shift minutes were never saved since the release (second-organisation history): your organisation and the {data:Second organisation Admin} organisation have both saved them already (TC-SET-019 data), and any run saves them, so it can run only once per never-touched tenant chosen by the tester. No round-6 method creates such a tenant.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

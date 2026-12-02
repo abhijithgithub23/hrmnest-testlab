@@ -4,18 +4,18 @@
   "feature": "Daily report '(+1)'",
   "scenario": "No false '(+1)' when the IST date and the branch date differ (legacy +01:00 branch)",
   "preconditions": "G-1 (Night shifts OFF). revuu reva has no open session.\nData: revuu reva (bjkbjk, +01:00; branch = IST − 4:30). Check in 23:50 IST on D = 19:20 branch D; check out 00:10 IST D+1 = 19:40 branch D. bjkbjk midnight = 04:30 IST.",
-  "steps": "1. At 23:50 IST on D: Attendance › Check-In › Check In.\n2. At 00:10 IST D+1: Check Out.\n3. Reports › Attendance Report › Daily view for D.\n4. After 04:30 IST D+1 open the Daily view for D+1.\n5. Attendance › Attendance Status for D.",
+  "steps": "1. This case needs the tester's yes: it checks the Admin's own employee record in and out on the Admin's legacy branch across the IST midnight (non-QA record; the session stays in its attendance)\n2. Sign in as Admin\n3. Open /app/organization/branches\n4. Wait 8 seconds\n5. Check that the row with \"{data:Admin's branch}\" shows \"{data:Admin's branch offset}\"\n6. Open /app/organization/generalinfo\n7. Wait 8 seconds\n8. Check that the \"Enable night shifts\" box is off\n9. Open /app/attendance/checkin\n10. Wait 8 seconds\n11. Check that \"Currently Active\" is not visible\n12. Wait until the \"{data:Admin's branch}\" branch time is \"19:20\"\n13. Remember the \"{data:Admin's branch}\" branch date as \"D\"\n14. Open /app/attendance/checkin\n15. Wait 8 seconds\n16. Click the \"Check In\" button\n17. Check that \"You have successfully checked in\" is visible\n18. Wait until the \"{data:Admin's branch}\" branch time is \"19:40\"\n19. Open /app/attendance/checkin\n20. Wait 8 seconds\n21. Click the \"Check Out\" button\n22. Check that \"You have successfully checked out\" is visible\n23. Wait 1 minutes\n24. Open /app/reports/attendancereport/dailyattendance\n25. Wait 8 seconds\n26. Pick the date \"{D}\" in the \"Pick a date\" field\n27. Click the \"Filter\" button\n28. Wait 8 seconds\n29. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's branch zone label}\"\n30. Check that the row with \"{data:Admin's employee name}\" does not show \"(+1)\"\n31. Record the row with \"{data:Admin's employee name}\" as \"Daily row for D (19:20 / 19:40 in the branch clock, 00:20, no (+1))\"\n32. Open /app/reports/attendancereport/dailyattendance\n33. Wait 8 seconds\n34. Pick the date \"{D+1}\" in the \"Pick a date\" field\n35. Click the \"Filter\" button\n36. Wait 8 seconds\n37. Record the row with \"{data:Admin's employee name}\" as \"Daily row for D+1 (no session expected)\"\n38. Check that the row with \"{data:Admin's employee name}\" does not show \"(+1)\"\n39. Open /app/attendance/status\n40. Wait 8 seconds\n41. Pick the date \"{D}\" in the \"Pick a Date\" field\n42. Pick the date \"{D}\" in the 2nd \"Pick a Date\" field\n43. Search for \"{data:Admin's employee name}\" in the \"Employee\" field and choose it\n44. Click the \"Filter\" button\n45. Wait 8 seconds\n46. Check that the row with \"{data:Admin's employee name}\" does not show \"(+1)\"\n47. Check that the row with \"{data:Admin's employee name}\" shows \"{data:Admin's branch zone label}\"\n48. Record the row with \"{data:Admin's employee name}\" as \"Attendance Status row for D (07:20 PM -> 07:40 PM with the branch label)\"\nFinally:\n49. Sign in as Admin\n50. Open /app/attendance/checkin\n51. Wait 8 seconds\n52. If \"Currently Active\" is visible, click the \"Check Out\" button\n53. Wait 3 seconds",
   "expected": "1. 'You have successfully checked in'.\n2. 'You have successfully checked out'; session 00:20.\n3. '19:20 / 19:40 GMT+1', 00:20, no '(+1)'.\n4. No row for this session on D+1.\n5. Same as step 3: 07:20 PM → 07:40 PM GMT+1, no '(+1)'.\nThe session is shown once, on branch date D, with branch times and no '(+1)'.",
   "priority": "P0",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Non-QA data and the real IST midnight: the session belongs to a legacy staff member on the Admin's legacy branch (fixed +01:00, no zone name) whose zone must not move, and the point is the browser's 23:50 → 00:10 IST crossing on that branch; branch-time steps cannot move the browser clock.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

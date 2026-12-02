@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Part 6 reads a non-QA employee's past night roster day P in a second organisation: the {data:Second organisation Admin} login now reaches a second organisation, but that employee and day are history of one tenant. Parts 1-5 could run alone (Night ON / Auto ON / grace 10, the IST night shift on {today}) but largely repeat the automated TC-LUN-008; splitting is the tester's call.",
+  "manual_reason": "Part 6 reads a non-QA employee's past night roster day in a second organisation (second-organisation HISTORY). Parts 1-5 could run alone but largely repeat the automated TC-LUN-008 - splitting is the tester's call. Re-check of MON-0049.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

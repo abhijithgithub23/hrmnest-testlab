@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Control not on the new map: after the first allocation the Allocate page refuses a second one for the same shift and date (\"Allocation for this date already exists\"), so the second employee must be added through the allocation row's Edit › Add Staff panel on Shifts › Allocation; the new map shows only Allocate / Auto Allocate and the row icon (lucide-triangle-alert), not that Edit panel.",
+  "manual_reason": "Control not on the map: the second employee must be added through the allocation row's Edit > Add Staff panel (Shifts > Allocation), because Allocate refuses a second allocation for the same shift and date (\"Allocation for this date already exists\"); the map shows only Allocate / Auto Allocate and the \"triangle-alert\" row icon. Over-allocation rule Q-37.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

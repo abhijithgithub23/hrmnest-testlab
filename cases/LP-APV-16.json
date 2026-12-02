@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
+  "state": "retired",
   "run_mode": "manual",
   "manual_reason": "Needs a 'Supervisor only' leave type (US13 locks HR + Supervisor together) and an applicant with NO Reporting Manager; the Second employee login is only 'not reporting to the Supervisor'. Run by hand.",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:26"
+  "updated_at": "2026-12-02 11:25:38"
 }

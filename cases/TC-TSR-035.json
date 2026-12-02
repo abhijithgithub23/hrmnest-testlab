@@ -4,18 +4,18 @@
   "feature": "Timesheet approval",
   "scenario": "Editing an approved timesheet",
   "preconditions": "TC-TSR-033 done (week W Approved).\nData: the PST employee, week W; try Mon 01:00 → 02:00.",
-  "steps": "1. Employee: open the approved week-W timesheet.\n2. Try to change Mon to 02:00 and save.",
+  "steps": "1. Sign in as \"{data:No-hours employee}\"\n2. Open /app/timesheets/timesheets\n3. Wait 8 seconds\n4. Click the \"+ Timesheet\" button\n5. Wait 8 seconds\n6. Check that \"No active projects assigned for this period\" is not visible\n7. Check that \"Add Task\" is visible\n8. Check that the \"Submit\" button is enabled\n9. Enter \"01:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n10. Wait 2 seconds\n11. Click the \"Save Timesheet\" button\n12. Wait 3 seconds\n13. Click the \"Submit\" button\n14. Wait 3 seconds\n15. Sign in as Admin\n16. Open /app/timesheets/timesheets\n17. Wait 8 seconds\n18. Click the \"Switch to Admin View\" button\n19. Wait 3 seconds\n20. Click \"Pending Approval\"\n21. Wait 3 seconds\n22. Click the \"eye\" icon in the row with \"{data:No-hours employee}\"\n23. Wait 5 seconds\n24. Check that \"Edit Timesheet\" is visible\n25. Choose \"Approve\" in the \"Select\" field\n26. Wait 2 seconds\n27. Confirm the dialog\n28. Wait 3 seconds\n29. Sign in as \"{data:No-hours employee}\"\n30. Open /app/timesheets/timesheets\n31. Wait 8 seconds\n32. Check that the row with \"01:00\" shows \"Approved\"\n33. Click the \"+ Timesheet\" button\n34. Wait 8 seconds\n35. Record whether the \"Save Timesheet\" button is enabled as \"approved week opens editable (read-only expected)\"\n36. If the \"Save Timesheet\" button is enabled, enter \"02:00\" in the row with \"Add Task\" under \"{monday-7:timesheet}\"\n37. If the \"Save Timesheet\" button is enabled, click the \"Save Timesheet\" button\n38. Wait 3 seconds\n39. Record the last message as \"save attempt on the approved week\"\n40. Open /app/timesheets/timesheets\n41. Wait 8 seconds\n42. Record whether \"02:00\" is visible as \"approved week changed to 02:00 (must not change silently; question for the tester, TC-017 RCN)\"\n43. Record whether \"Approved\" is visible as \"status after the edit attempt\"",
   "expected": "1. Opens read-only, or with fields enabled: record.\n2. Common practice: locked (no change saved). If saved while the status stays Approved: record; question for the tester (TC-017 RCN).\nBehaviour recorded; an approved week should not change silently.",
   "priority": "P1",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_TSR_RCK.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It needs the Approved week-W timesheet of TC-TSR-033, which the steps cannot create (the Admin approve controls are not on the explored map).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

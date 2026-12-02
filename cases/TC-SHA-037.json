@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "History data of one organisation: it compares the legacy shifts (Hshift, Mshift, Pshift, V shift) with their times and Spots noted before the deploy; they exist only there, so it cannot run for other testers.",
+  "manual_reason": "One-tenant HISTORY: it compares the legacy (non-QA) shifts with times and Spots noted before the deploy in one organisation; they exist only there.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

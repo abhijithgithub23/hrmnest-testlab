@@ -4,18 +4,18 @@
   "feature": "Employee: other profiles",
   "scenario": "Employee cannot open or edit another employee's profile by URL",
   "preconditions": "The Variable employee logged in. Admin copies the Night employee (BKK)'s view/edit URLs from Chrome (Employee list › view / pencil).\nData: /viewemployee/<uuid of the Night employee (BKK)>, /editemployee/<id of the Night employee (BKK)>.",
-  "steps": "1. Employee: look for the Employee list in the menu.\n2. Open /viewemployee/<uuid> of the Night employee (BKK).\n3. Open /editemployee/<id> of the Night employee (BKK).",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n5. Press Enter\n6. Wait 4 seconds\n7. Click the \"{data:Night employee (BKK)}\" text\n8. Wait 8 seconds\n9. Check that the page address contains \"/viewemployee/\"\n10. Remember the page address as \"viewUrl\"\n11. Open /app/employeeprofile/activeemployee\n12. Wait 8 seconds\n13. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n14. Press Enter\n15. Wait 4 seconds\n16. Click the \"pencil\" icon in the row with \"{data:Night employee (BKK)}\"\n17. Wait 8 seconds\n18. Check that the page address contains \"editemployee\"\n19. Remember the page address as \"editUrl\"\n20. Sign in as \"{data:Variable employee}\"\n21. Open /app/dashboard\n22. Wait 8 seconds\n23. Check that \"Active Employees\" is not visible\n24. Check that \"Add Employee\" is not visible\n25. Open {viewUrl}\n26. Wait 8 seconds\n27. Check that the name \"{data:Night employee (BKK)}\" is not visible\n28. Record whether \"permission\" is visible as \"view page by address: refusal text shown to the employee (or empty page, MON-0048)\"\n29. Open {editUrl}\n30. Wait 8 seconds\n31. Check that the name \"{data:Night employee (BKK)}\" is not visible\n32. Record whether \"Update\" is visible as \"edit page by address: Update offered to the employee (nothing editable expected; blank form = MON-0034)\"",
   "expected": "1. No employee list.\n2. Refused; no personal data (an empty page is also shown to admins by URL: MON-0048, record which).\n3. Refused; nothing editable (MON-0034 blank form for admins by URL).\nNo other profile is viewable or editable by the employee.",
   "priority": "P0",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_LOC_PRM.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "It opens the Night employee (BKK)'s /viewemployee/<uuid> and /editemployee/<id> as the Variable employee: those addresses are not in the test-data catalog, and no step can remember a page address in the Admin's session and open it in the employee's (the second-window step shares nothing but the screen).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

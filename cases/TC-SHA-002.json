@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It saves the Run-as employee's profile as Fixed and back; each save gives the Advanced leave policies (MON-0041), which cannot be taken back, and the Run-as employee may not be a QA person.",
+  "manual_reason": "It saves the Variable employee's profile (Shift Type Update); each profile save gives the Advanced leave policies (MON-0041), which cannot be taken back and would change that employee's catalog leave data (an earlier conversion on the Run-as employee was not accepted: that login may not be a QA person). No round-6 method avoids the save.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

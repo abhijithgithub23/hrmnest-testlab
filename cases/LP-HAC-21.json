@@ -1,6 +1,6 @@
 {
   "case_id": "LP-HAC-21",
-  "module": "Leave",
+  "module": "Organization › Leave Policy",
   "feature": "Hourly leave – Hours – Accrual and entitlement",
   "scenario": "Checks 'Effective After' on an hours policy: it works as on Days policies. The policy has 'Effective After' = 30 Day(s) from Date of Joining, and the test employee joined today. Until 30 days have passed the employee must have no balance on the policy and the policy must not be offered on Apply Leave.",
   "preconditions": "Logged in to the tenant on US3 as Admin.\nA new hours policy is made for the case in the Advanced Leave Builder: Unit = Hours, Entitlement in hours = Fixed hours, Working days per week = 5, Leave Name = Test ID. Unless Test Data says otherwise: Accrual Yearly on 1 January, Prorate ticked with No Prorate (full amount at once), Reset Yearly on 31 December, no carry forward, Exceed Leave Balance = Don't Allow, weekends and holidays NOT counted as leave, no restrictions, approver Supervisor. Applicable To matches the test employee.\nHourly test employees as listed on the Test Data sheet (block 'Hourly leave employees').\n\nTest data: Effective After 30 Day(s) from Date of Joining; joiner today.\n\nRule reference: Manual 3.2",
@@ -10,12 +10,12 @@
   "test_type": "Positive",
   "automation_ref": "",
   "source": "manual",
-  "state": "approved",
-  "run_mode": "manual",
-  "manual_reason": "Needs an employee who joined today (Effective After 30 days not yet passed); no catalog employee or additional login has a joining date relative to the run day, and the step runner does not create employees. Run by hand.",
+  "state": "active",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "E2E"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:22:23"
+  "updated_at": "2026-12-02 11:11:30"
 }

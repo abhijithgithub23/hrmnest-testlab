@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_RAT_RAP_RLV.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "It creates an attendance policy (Effective From tomorrow) that must be taken away again, but no mapped control can: the explored map shows only \"View Branches\" in each Attendance Policy row (no delete, no Enable / Disable), and the Create wizard after \"Next\" (Working-Hour Calculation, save) is not mapped. A policy left on the PST branch would stay for good and break the no-policy branch cases (TC-RAP-004, TC-RAP-029, TC-RAP-030). Its third read is also after the PST branch's next midnight on the",
+  "manual_reason": "It creates an attendance policy (Effective From tomorrow) that must be taken away again, but no mapped control can: the explored map shows only \"View Branches\" in each Attendance Policy row (no delete, no Enable / Disable), and the Create wizard after \"Next\" (Working-Hour Calculation, save) is not mapped. A policy left on the PST branch would stay for good and break the no-policy branch cases (TC-RAP-004, TC-RAP-029, TC-RAP-030). (Its reads after the PST branch midnight could now be waited for w",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

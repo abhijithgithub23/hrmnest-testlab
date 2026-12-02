@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SET.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Depends on TC-SET-026 (manual: QA BST must exist) and allocates on 28-Mar-2027 (spring-forward night), beyond the reach of Manual Allocation; the leave length is only recorded for ruling CL-21.",
+  "manual_reason": "Time Machine / 2027 dates: it allocates on the spring-forward night 28-Mar-2027 (and needs TC-SET-026's QA BST), beyond the reach of Manual Allocation; the leave length is only recorded for ruling CL-21.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

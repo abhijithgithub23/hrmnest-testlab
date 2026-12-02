@@ -4,18 +4,18 @@
   "feature": "Branches",
   "scenario": "MON-0001 re-check: a duplicate branch name is refused",
   "preconditions": "Fictional data. If the duplicate is saved, delete it at once (QA data).\nData: New branch with the same name as the UK branch (an existing QA branch), any zone, dummy contact.",
-  "steps": "1. Organization › Branches › Add; name = the UK branch's name; fill the rest; save.\n2. Read the Branch list.",
+  "steps": "1. Sign in as Admin\n2. Open /app/organization/branches\n3. Wait 8 seconds\n4. Click the \"Add Branch\" button\n5. Wait 2 seconds\n6. Enter \"{data:UK branch}\" in the \"Branch Name\" field\n7. Enter \"QA Street 1\" in the \"Enter Address\" field\n8. Choose \"United Kingdom\" in the \"Select Country\" field\n9. Choose \"(UTC+00:00) Dublin, Edinburgh, Lisbon, London\" in the \"Time Zone\" field\n10. Enter \"987654{random}\" in the box after \"Country selector\"\n11. Enter \"QA Dup City {random}\" in the \"City\" field\n12. Enter \"QA State\" in the \"State/Province\" field\n13. Click the \"Add\" button\n14. Wait 3 seconds\n15. Check that the last message does not contain \"Branch Added Successfully\"\n16. Record the last message as \"duplicate branch name: refusal message (N112)\"\n17. Press Escape\n18. Wait 2 seconds\n19. Open /app/organization/branches\n20. Wait 8 seconds\n21. Enter \"{data:UK branch}\" in the \"Search by Name and Press Enter\" field\n22. Press Enter\n23. Wait 3 seconds\n24. Check that the name \"QA Dup City {random}\" is not visible\n25. Check that \"1\" rows show \"{data:UK branch}\"\nFinally:\n26. Sign in as Admin\n27. Open /app/organization/branches\n28. Wait 8 seconds\n29. Enter \"{data:UK branch}\" in the \"Search by Name and Press Enter\" field\n30. Press Enter\n31. Wait 3 seconds\n32. If the name \"QA Dup City {random}\" is visible, click the 2nd icon in the row with \"QA Dup City {random}\"\n33. Wait 2 seconds\n34. If the name \"QA Dup City {random}\" is visible, confirm the dialog\n35. Wait 3 seconds\n36. Check that the name \"QA Dup City {random}\" is not visible",
   "expected": "1. Refused with a message (N112).\n2. Only one branch with that name. Two rows = MON-0001 still open; delete the duplicate.\nA duplicate branch name is refused.",
   "priority": "P2",
   "test_type": "Negative",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "Control not usable on the new screen map: the Add Branch contact number box has no name, label or placeholder (unnamed textbox after \"Country selector\"); and while MON-0001 is open the duplicate is saved with the same name as the real UK branch (with staff), so no step can pick only the duplicate row to delete.",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

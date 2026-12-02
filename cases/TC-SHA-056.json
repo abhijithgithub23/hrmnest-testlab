@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHA.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift for all eligible staff (also non-QA), which no step can take out again; the pool result is for ruling CL-23.",
+  "manual_reason": "Auto Allocate (touches every employee): Confirm allocates every enabled shift for all eligible staff (also non-QA), which no step can take out again. Pool result for ruling CL-23.",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }

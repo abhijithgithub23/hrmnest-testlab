@@ -4,18 +4,18 @@
   "feature": "Edit employee",
   "scenario": "MON-0034 / MON-0048 re-check: Edit and View pages opened by direct URL",
   "preconditions": "Logged in as the Admin.\nData: the Night employee (BKK): note its employee id and uuid from the list or API.",
-  "steps": "1. Open /editemployee/<id> in a new tab; wait 8 s.\n2. Open /viewemployee/<uuid> in a new tab; wait 8 s.\n3. Open the same record from the list pencil.",
+  "steps": "1. Sign in as Admin\n2. Open /app/employeeprofile/activeemployee\n3. Wait 8 seconds\n4. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n5. Press Enter\n6. Wait 4 seconds\n7. Click the \"pencil\" icon in the row with \"{data:Night employee (BKK)}\"\n8. Wait 8 seconds\n9. Check that the page address contains \"editemployee\"\n10. Remember the \"First Name\" field as \"first\"\n11. Remember the page address as \"editUrl\"\n12. Open /app/employeeprofile/activeemployee\n13. Wait 8 seconds\n14. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n15. Press Enter\n16. Wait 4 seconds\n17. Click the \"{data:Night employee (BKK)}\" text\n18. Wait 8 seconds\n19. Check that the page address contains \"/viewemployee/\"\n20. Remember the page address as \"viewUrl\"\n21. Open /app/dashboard\n22. Wait 8 seconds\n23. Open {editUrl}\n24. Wait 8 seconds\n25. Check that the page address contains \"editemployee\"\n26. Check that the \"First Name\" field shows \"{first}\"\n27. Open /app/dashboard\n28. Wait 8 seconds\n29. Open {viewUrl}\n30. Wait 8 seconds\n31. Check that the page address contains \"/viewemployee/\"\n32. Check that \"{first}\" is visible\n33. Open /app/employeeprofile/activeemployee\n34. Wait 8 seconds\n35. Enter \"{data:Night employee (BKK)}\" in the \"Search by Name\" field\n36. Press Enter\n37. Wait 4 seconds\n38. Click the \"pencil\" icon in the row with \"{data:Night employee (BKK)}\"\n39. Wait 8 seconds\n40. Check that the \"First Name\" field shows \"{first}\"",
   "expected": "1. Edit form loads with the employee's values.\n2. View page loads with the employee's data.\n3. Edit form loads.\nDirect Edit and View links load the record like the list pencil.",
   "priority": "P2",
   "test_type": "Regression",
   "automation_ref": "",
   "source": "Master shift × leave workbook (part_RRP_RGN.json)",
   "state": "active",
-  "run_mode": "manual",
-  "manual_reason": "No step reads the current page address into a value: the direct /editemployee/<id> and /viewemployee/<uuid> links need the Night employee (BKK)'s internal id and uuid, which no catalog value holds (the pencil and name clicks reach the pages, but the case's point is opening the address directly in a new tab).",
+  "run_mode": "",
+  "manual_reason": "",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 10:29:43"
+  "updated_at": "2026-12-02 11:26:23"
 }

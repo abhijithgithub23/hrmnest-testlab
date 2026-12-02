@@ -12,10 +12,10 @@
   "source": "Master shift × leave workbook (part_SHR.json)",
   "state": "active",
   "run_mode": "manual",
-  "manual_reason": "History data + Rotation Patterns: it reads one organisation's legacy (non-QA) 12:00-00:00 shift (if none, Not Applicable), and step 4 is the Rotation Patterns day select (deferred by the tester, US3 only).",
+  "manual_reason": "One-tenant HISTORY + Rotation Patterns: it reads one organisation's legacy (non-QA) 12:00-00:00 shift (Not Applicable elsewhere), and step 4 is the Rotation Patterns day select (deferred by the tester).",
   "suites": [
     "Regression"
   ],
   "requested_suites": [],
-  "updated_at": "2026-12-02 09:07:11"
+  "updated_at": "2026-12-02 11:26:23"
 }
