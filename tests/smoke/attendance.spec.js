@@ -22,7 +22,7 @@ const { dropSession } = require('../../utils/api');
 
 const NAME = employeeFact('NAME');
 let BRANCH = employeeFact('BRANCH');   // when not known: read from the employee's own card in the run (branchOfEmployee)
-/** The employee's branch as their card on Active Employee shows it (read only; the Admin is signed in). */
+/** Read the employee's branch from the card or edit page without saving (Admin is signed in). */
 async function branchOfEmployee(page) {
   if (BRANCH) return BRANCH;
   BRANCH = String((await require('../../utils/orgFacts').employeeCard(page, NAME)).branch || '').trim();
