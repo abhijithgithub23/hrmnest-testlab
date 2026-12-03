@@ -572,6 +572,31 @@ async function startRun(what) {
         if (!ok) { location.hash = '#/runs'; return; }
       }
     }
+    // Only ONE of the two Run-as logins saved (tester, 3-Dec-2026: "if either login is there, start the run"): the run
+    // starts, and the cases that sign in with the missing one do not run (test-data issue). Say how many, first.
+    // No saved login at all: the run uses .env, so nothing is said here.
+    if (!what.prepareEmployees && !body.discovery) {
+      const saved = ((await api('/api/testers').catch(() => [])).find((t) => t.id === TL.me.id)?.accounts || [])
+        .filter((a) => a.environment === TL.env && a.check_status === 'ok');
+      const isAdmin = (a) => /\b(Admin|Owner)\b/.test(a.hrm_role || '');
+      const missing = !saved.length ? '' : !saved.some(isAdmin) ? 'Admin' : !saved.some((a) => !isAdmin(a)) ? 'Employee' : '';
+      if (missing) {
+        const all = await automatedCases().catch(() => []);
+        const ids = Array.isArray(body.caseIds) && body.caseIds.length ? new Set(body.caseIds.map((x) => String(x).toUpperCase())) : null;
+        const phases = [].concat(body.phases || []);
+        const inRun = all.filter((c) => (ids ? ids.has(String(c.id).toUpperCase()) : phases.length && (c.phases || [c.phase]).some((p) => phases.includes(p)))
+          && (body.includeUnapproved ? !['retired', 'deferred'].includes(c.state) : !c.state || c.state === 'active')
+          && (TL.env !== 'PRODUCTION' || c.prodSafe));
+        const without = inRun.filter((c) => (c.signsInAs || []).includes(missing.toLowerCase())).length;
+        if (without) {
+          const every = without >= inRun.length;
+          const ok = await askConfirm({ title: `No ${missing} login for ${envName()}`,
+            message: `You have no ${missing} login saved for ${envName()}. ${every ? `All ${inRun.length}` : `About ${without} of the ${inRun.length}`} case(s) in this run sign in as the ${missing}: they will not run, and each is reported as a test-data issue. ${every ? '' : 'The other cases run. '}\n\nTo run them too, add an ${missing} login in My HRMNest logins.`,
+            confirmLabel: every ? 'Run anyway' : 'Run the other cases', cancelLabel: 'Add a login' });
+          if (!ok) { location.hash = '#/logins'; return; }
+        }
+      }
+    }
     // On-demand test data (1-Dec-2026): a run creates only what its cases need. QA employees are permanent
     // (HRMNest cannot delete them), so the tester is asked once before such a run.
     let allowEmployees = false;

@@ -16,6 +16,7 @@ const { saveRunEvidence } = require('../evidence');
 const { moduleName, MODULE_NAMES } = require('../modules');
 const { runsOneAtATime } = require('../../config/parallel');
 const { laneOf } = require('../../config/lanes');   // speed plan, Phase 2: what each test touches
+const { caseLoginReader } = require('../caseLogins');   // which Run-as logins a case signs in with (3-Dec-2026)
 const { readiness } = require('../../utils/caseSteps');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -59,6 +60,9 @@ function parseAutomatedCases() {
     const text = fs.readFileSync(file, 'utf8');
     // cases that run only with the tester's yes for that run: needsYes('ID', 'why') in the spec (2-Dec-2026)
     const yesWhy = new Map([...text.matchAll(/needsYes\(\s*'([A-Z0-9]+-[A-Z0-9]+-\d+)'\s*,\s*(['`"])((?:\\.|(?!\2).)*)\2/g)].map((y) => [y[1], y[3].replace(/\\'/g, "'")]));
+    // which Run-as logins each case signs in with (server/caseLogins.js): a run with only one of them says beforehand
+    // how many cases will not run (tester, 3-Dec-2026)
+    const loginsOf = caseLoginReader(text);
     while ((m = regex.exec(text))) {
       const title = m[1].replace(/\\'/g, "'"); const id = (title.match(/^(SMK|SAN|REG|E2E|LP)-[A-Z]+-\d+/) || [''])[0]; if (!id) continue;
       const tags = (title.match(/@[\w-]+/g) || []).map((t) => t.slice(1));
@@ -69,6 +73,7 @@ function parseAutomatedCases() {
         prodSafe: tags.includes('prod-safe'), file: path.relative(ROOT, file).replace(/\\/g, '/'),
         oneAtATime: runsOneAtATime(path.relative(ROOT, file)),   // the old split (speed-ups off)
         lane: laneOf(path.relative(TESTS_DIR, file), id),        // parallel / employee / slow / alone / one (config/lanes.js)
+        signsInAs: loginsOf(m.index),                             // ['admin'] / ['employee'] / both / [] (not read)
         ...(yesWhy.has(id) ? { needsYes: true, yesWhy: yesWhy.get(id) } : {}) });
     }
   }
@@ -354,7 +359,9 @@ function stepCases() {
         // "This case needs the tester's yes: …" — the run asks for the yes first (2-Dec-2026)
         ...((rd.steps || []).find((s) => s.ok && s.action === 'needsYes') ? { needsYes: true, yesWhy: rd.steps.find((s) => s.ok && s.action === 'needsYes').why } : {}),
         // logins beyond Run as Admin / Employee that its steps sign in with (e.g. {data:Supervisor}) — Runs › Additional logins
-        extraLogins: extraLoginsOf(r.steps) };
+        extraLogins: extraLoginsOf(r.steps),
+        // the Run-as logins its "Sign in as Admin / Employee" steps use (QA organisation Admin = the Run-as Admin)
+        signsInAs: ['admin', 'employee'].filter((role) => (rd.steps || []).some((s) => s.ok && s.action === 'signIn' && (s.role === 'qaAdmin' ? 'admin' : s.role) === role)) };
     })
     .filter((c) => c.phases.length);
 }
@@ -516,7 +523,9 @@ function startRun(user, body, opts = {}) {
   if (environment.needsConfirmation) {
     if (!can(user, 'runs.production')) throw new HttpError(403, 'You do not have permission to run on Production.');
     if (!process.env.PROD_RUN_CODE || body.runCode !== process.env.PROD_RUN_CODE) throw new HttpError(403, 'Production needs the correct run code.');
-    if (!testerLogins.PRODUCTION_ADMIN_USER && !(process.env.PRODUCTION_ADMIN_USER && process.env.PRODUCTION_ADMIN_PASSWORD)) throw new HttpError(400, 'Add your Production HRMNest login first (My HRMNest logins).');
+    // an Admin OR an Employee login is enough (tester, 3-Dec-2026): the cases of the missing one do not run
+    const prodLogin = (role) => testerLogins[`PRODUCTION_${role}_USER`] || (process.env[`PRODUCTION_${role}_USER`] && process.env[`PRODUCTION_${role}_PASSWORD`]);
+    if (!prodLogin('ADMIN') && !prodLogin('EMPLOYEE')) throw new HttpError(400, 'No Production login is saved. Add an Admin or an Employee login for Production in My HRMNest logins, then run again.');
   }
   // What to run: testing types (several at once, e.g. Sanity + Regression) and/or exact case IDs.
   // A discovery run (screen map, 1-Dec-2026) runs only tests/discovery/screen-map.spec.js — read only, no cases.
@@ -641,6 +650,14 @@ function startRun(user, body, opts = {}) {
   const run = { runId, env: body.env, envName: environment.name, label: runLabel, runDir: path.relative(ROOT, path.join(REPORTS_DIR, runId)), status: 'running', started: new Date().toISOString(), startedMs: Date.now(), log: [], selected: selected.map((c) => c.id), startedBy: user.name, speed, workers, speedups, trace, shareAdmin, employeeWorkers,
     browser, nextBrowsers, logins: runLogins, runToken, userId: user.id, userName: user.name, organisation: org,
     computer: runner ? runner.name : 'the Test Lab computer', runnerId: runner ? runner.id : null };
+  // only one of the two Run-as logins saved (tester, 3-Dec-2026): the run starts; the cases that sign in with the missing
+  // one do not run (test-data issue). With saved logins, .env cannot fill the missing one (server/runLogins.js).
+  const saved = { Admin: !!testerLogins[`${envPrefix}_ADMIN_USER`], Employee: !!testerLogins[`${envPrefix}_EMPLOYEE_USER`] };
+  const noLogin = special || !(saved.Admin || saved.Employee) ? '' : !saved.Admin ? 'Admin' : !saved.Employee ? 'Employee' : '';
+  if (noLogin) {
+    const without = selected.filter((c) => (c.signsInAs || []).includes(noLogin.toLowerCase())).length;
+    run.log.push(`No ${noLogin} login is saved for ${environment.name}: about ${without} of the ${selected.length} case(s) sign in as the ${noLogin} and will not run (test-data issue). The other cases run. To run them too, add an ${noLogin} login in My HRMNest logins.`);
+  }
   run.addLog = (chunk) => { run.log.push(...chunk.toString().replace(/(password["'=:\s]+)[^\s"',}]+/gi, '$1***').split(/\r?\n/).filter((l) => l.trim())); notifyRuns(); };
   /** The run ended (code = Playwright's exit code; null = it did not say): store, warn, next browser type. */
   run.finish = (code, note = '') => {

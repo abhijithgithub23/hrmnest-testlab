@@ -569,6 +569,34 @@ async function apiChecks() {
       assert.doesNotMatch(String(r.body.error || ''), /organisation|not one of your saved logins/i, 'the mix of organisations was refused');
       assert.deepEqual((await call('GET', '/api/runs')).body, [], 'a run started');
     });
+    // Tester's decision, 3-Dec-2026: a run with only one of the two Run-as logins starts; Test Lab says beforehand about
+    // how many cases sign in with the missing one (server/caseLogins.js)
+    await check('which Run-as login each case signs in with is read from its spec (own helpers, hooks inside a describe, the Run-as employee\'s facts)', () => {
+      const { caseLoginReader } = require('../server/caseLogins');
+      const text = [
+        "const NAME = employeeFact('NAME');",
+        "async function openAsEmployee(page) { await signIn(page, 'employee'); }",
+        "test('VAL-A-001 admin only', async ({ page }) => { await signIn(page, 'qaAdmin'); });",
+        "test.describe('needs the employee', () => {",
+        "  test.beforeAll(() => { test.skip(!hasAccount('EMPLOYEE'), 'no Employee login'); });",
+        "  test('VAL-A-002 inside', async ({ page }) => { await signIn(page, 'admin'); });",
+        '});',
+        "test('VAL-A-003 helper', async ({ page }) => { await openAsEmployee(page); });",
+        "test('VAL-A-004 facts', async ({ page }) => { expect(NAME).toBeTruthy(); });",
+        "test('VAL-A-005 none', async () => {});",
+      ].join('\n');
+      const roles = caseLoginReader(text);
+      const of = (id) => roles(text.indexOf(`test('${id}`));
+      assert.deepEqual(of('VAL-A-001'), ['admin']);
+      assert.deepEqual(of('VAL-A-002'), ['admin', 'employee']);
+      assert.deepEqual(of('VAL-A-003'), ['employee']);
+      assert.deepEqual(of('VAL-A-004'), ['employee']);
+      assert.deepEqual(of('VAL-A-005'), []);
+      const cases = require('../server/routes/automation').readAutomatedCases();
+      const by = (id) => (cases.find((c) => c.id === id) || {}).signsInAs;
+      assert.deepEqual(by('SMK-LV-01'), ['employee']);
+      assert.deepEqual(by('SMK-NAV-01'), ['admin']);
+    });
     // Tester's report, 1-Dec-2026: US3 runs still signed in to an old organisation from .env
     await check('a run with the tester\'s saved logins uses only those: other .env logins of that server are blanked (so .env cannot fill them again); other servers untouched', () => {
       const { onlyTesterLogins } = require('../server/runLogins');
