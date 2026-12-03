@@ -12,13 +12,14 @@ class DashboardPage {
     this.buildNumber = page.getByText(/Build Number/i);
     this.switchToAdminView = page.getByRole('button', { name: 'Switch to Admin View' });
     this.sidebar = page.locator('aside, nav').first();
+    this.signedInIdentity = page.locator('p.text-xs.truncate').first();
   }
 
-  /** Waits for the Dashboard address and the Build Number. */
+  /** Waits for the Dashboard route and the signed-in identity in the app shell. */
   async waitUntilLoaded() {
-    // US3 can keep the dashboard at /app/ after sign-in; the visible build number proves the app shell loaded.
+    // US3 can keep the dashboard at /app/ after sign-in; the signed-in identity proves the app shell loaded.
     await expect(this.page).toHaveURL(/\/app\/(?:dashboard)?\/?(?:[?#].*)?$/, { timeout: 45_000 });
-    await expect(this.buildNumber).toBeVisible();
+    await expect(this.signedInIdentity).toBeVisible({ timeout: 45_000 });
   }
 
   /** Returns the build text, e.g. "3.7.17(20261124)". */

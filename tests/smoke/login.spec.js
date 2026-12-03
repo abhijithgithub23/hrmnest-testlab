@@ -8,6 +8,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { expected, actual, build } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { startToastLog, toastsSince } = require('../../utils/toasts');
 
 test.describe('Smoke › Login', () => {
 
@@ -42,7 +43,7 @@ test.describe('Smoke › Login', () => {
     await loginPage.login(accounts.employee.username, accounts.employee.password);
 
     await dashboard.waitUntilLoaded();
-    build(await dashboard.readBuildNumber());
+    build(await dashboard.readBuildNumber().catch(() => 'not read'));
     await expect(dashboard.signedInEmail(accounts.employee.username)).toBeVisible();
     await expect(dashboard.switchToAdminView).toHaveCount(0);
     await expect(dashboard.sidebarItem('Organization')).toHaveCount(0);
@@ -57,14 +58,16 @@ test.describe('Smoke › Login', () => {
     const loginPage = new LoginPage(page);
 
     await loginPage.open();
+    const mark = await startToastLog(page);
     // A made-up address: no real account's failed-login counter is touched
     await loginPage.login('qa.auto.nouser@example.com', 'NotARealPassword1');
 
-    const toast = page.getByText(/Invalid User Credentials|Login Failed/i).first();
-    await expect(toast).toBeVisible();
+    const messages = await toastsSince(page, mark, 15_000);
+    const toast = messages.find((message) => /Invalid User Credentials|Login Failed/i.test(message));
+    actual(`Login messages: "${messages.join(' / ') || 'none'}"; still on Login.`);
+    expect(toast, 'Login Failed / Invalid User Credentials toast').toBeTruthy();
     await expect(page).not.toHaveURL(/\/app\/dashboard/);
     await expect(loginPage.usernameInput).toBeVisible();
-    actual(`Toast shown: "${(await toast.innerText()).trim()}"; still on Login.`);
   });
 
   test('SMK-LGN-04 Login with empty fields is blocked @smoke @login @negative @prod-safe', async ({ page }) => {

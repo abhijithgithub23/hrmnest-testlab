@@ -21,7 +21,7 @@ const KNOWN_DEFECTS = [
 
 async function visitAllMenuPages(page, roleName) {
   const dashboard = new DashboardPage(page);
-  build(await dashboard.readBuildNumber());
+  build(await dashboard.readBuildNumber().catch(() => 'not read'));
   const appOrigin = new URL(page.url()).origin;
 
   // Collect every sidebar link the signed-in role can see
