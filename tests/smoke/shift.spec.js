@@ -20,10 +20,13 @@ const { readState, saveState } = require('../../utils/runState');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { dropSession } = require('../../utils/api');
 
+// The Run-as Employee (tester, 3-Dec-2026: "smoke does not use the names I add in Run as"): the name comes from the
+// Run-as login; branch / designation / department from the tester's Test data, else they are READ from that
+// employee's card (or edit page, never saved) with the Admin login — once per run (fillFacts)
 const NAME = employeeFact('NAME');
-const BRANCH = employeeFact('BRANCH');
-const DESIGNATION = employeeFact('DESIGNATION');
-const DEPARTMENT = employeeFact('DEPARTMENT');
+let BRANCH = employeeFact('BRANCH');
+let DESIGNATION = employeeFact('DESIGNATION');
+let DEPARTMENT = employeeFact('DEPARTMENT');
 const OTHER = process.env[`${envKey.toUpperCase()}_OTHER_BRANCH_EMPLOYEE`] || '';
 const S = 'shift';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -62,11 +65,31 @@ function shiftData(p, overrides = {}) {
   };
 }
 
+/** Branch / designation / department of the Run-as Employee, read once per run from the app when the test data has none. */
+async function fillFacts(page) {
+  const known = readState(S).facts || {};
+  BRANCH = BRANCH || known.branch || ''; DESIGNATION = DESIGNATION || known.designation || ''; DEPARTMENT = DEPARTMENT || known.department || '';
+  if (!NAME || (BRANCH && DESIGNATION && DEPARTMENT) || readState(S).factsTried) return;
+  saveState(S, { ...readState(S), factsTried: true });
+  await signIn(page, 'admin');
+  const card = await require('../../utils/orgFacts').employeeCard(page, NAME).catch(() => ({}));
+  BRANCH = BRANCH || String(card.branch || '').trim(); DESIGNATION = DESIGNATION || String(card.designation || '').trim(); DEPARTMENT = DEPARTMENT || String(card.department || '').trim();
+  if (!(BRANCH && DESIGNATION && DEPARTMENT)) {
+    const p = await require('../../utils/employeeClones').readProfile(page, NAME).catch(() => ({}));
+    BRANCH = BRANCH || String(p.Branch || '').trim(); DESIGNATION = DESIGNATION || String(p.Designation || '').trim(); DEPARTMENT = DEPARTMENT || String(p.Department || '').trim();
+  }
+  saveState(S, { ...readState(S), facts: { branch: BRANCH, designation: DESIGNATION, department: DEPARTMENT } });
+  test.info().annotations.push({ type: 'Note', description: `${NAME} (Run-as Employee), read from the app: branch "${BRANCH}", designation "${DESIGNATION}", department "${DEPARTMENT}"` });
+}
+
 test.describe('Smoke › Shifts', () => {
   // SHF-06 / SHF-07 only open the drawer, so they run without the employee facts (SHF-07 also on Production)
-  test.beforeEach(({}, testInfo) => {
+  test.beforeEach(async ({ page }, testInfo) => {
     if (/SHF-0[67]/.test(testInfo.title)) return;
-    test.skip(!NAME || !BRANCH || !DESIGNATION || !DEPARTMENT, 'Test-data issue: <ENV>_EMPLOYEE_NAME / _BRANCH / _DESIGNATION / _DEPARTMENT missing in .env.');
+    test.skip(!NAME, 'Test-data issue: no Run-as Employee for this server — pick one under Runs › Run as.');
+    await fillFacts(page);
+    const missing = [['branch', BRANCH], ['designation', DESIGNATION], ['department', DEPARTMENT]].filter(([, v]) => !v).map(([k]) => k);
+    test.skip(missing.length > 0, `Test-data issue: the ${missing.join(' / ')} of ${NAME} (your Run-as Employee) could not be read from the employee card or edit page — add "Run-as employee ${missing.join('" / "Run-as employee ')}" under Test data, then rerun.`);
   });
 
   test('SMK-SHF-01 Admin creates a shift @smoke @shift', async ({ page }) => {

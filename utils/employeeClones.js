@@ -48,9 +48,13 @@ async function openList(page) {
 /** The employee's own fields as the edit page shows them (read only: the page is left without saving). */
 async function readProfile(page, name) {
   await openList(page);
-  await new EmployeeListPage(page).searchFor(name); await pause(page, 1500);
-  const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
-  await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
+  const list = new EmployeeListPage(page);
+  await list.searchFor(name); await pause(page, 1500);
+  // the profile: the card's pencil (3.7.19: the name opens nothing; EmployeeListPage.openProfile tries both)
+  await list.openProfile(name).catch(async () => {
+    const card = page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByText(name, { exact: true }).first().locator('xpath=ancestor::div[3]');
+    await card.locator('[class*="pencil" i], [aria-label*="edit" i], button:has(svg)').last().click();
+  });
   await page.waitForURL(/editemployee/, { timeout: 120_000 }).catch(() => {});
   await page.getByPlaceholder('Enter First Name').waitFor({ timeout: 120_000 });
   await pause(page, 2500);
