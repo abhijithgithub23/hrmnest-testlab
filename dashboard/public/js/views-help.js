@@ -165,7 +165,7 @@ Check that "Leave submitted" is visible</pre>
       <li>moving a QA branch's time zone (midnight cases), Time Machine travel (US3, all organisations);</li>
       <li>Auto Allocate (rosters all staff), file downloads, security probes.</li>
     </ul>
-    <p>A yes is given for <b>one run only</b> and never carries over. Today it is given to the person who maintains the automation, who sets it for that run.</p>` },
+    <p>A yes is given for <b>one run only</b> and never carries over. The tester who starts the run gives it, in the window Test Lab shows before the run starts.</p>` },
 
   { id: 'skips', screen: null, title: 'Why did a case skip?', body: `
     <ul>
