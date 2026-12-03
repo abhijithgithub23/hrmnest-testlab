@@ -55,7 +55,7 @@ const HELP = [
   { id: 'runs', screen: 'runs', title: 'Runs — running automated tests', body: `
     <ol>
       <li><b>1 · Testing types</b> — tick Smoke, Sanity, Regression and/or E2E (several at once is fine).</li>
-      <li><b>2 · Modules</b> — click a module to include / leave it out. Each chip shows its number of cases and the estimated time.</li>
+      <li><b>2 · Modules</b> — click a module to include / leave it out, or use <b>Select all</b> / <b>Unselect all</b>. Each chip shows its number of cases and the estimated time.</li>
       <li><b>3 · Test cases</b> — untick single cases, search by ID or name, or <b>Select all</b>.</li>
       <li><b>Run as</b> — pick which of your saved HRMNest logins to use (Admin and Employee).</li>
       <li><b>Browser type</b> (Test Lab Admins only) — tick <b>Chromium</b> (Playwright’s own, default), <b>Chrome</b> or <b>Edge</b> (the ones installed on the Test Lab computer) and/or <b>Firefox</b>. With several ticked, the same cases run in each browser <b>one after another</b> (never side by side — they would use the same logins and data), each as its own run labelled with the browser, so the time multiplies. A browser that is not installed is greyed out. Production always runs in Chromium.</li>

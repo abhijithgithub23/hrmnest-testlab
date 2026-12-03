@@ -19,7 +19,7 @@ TL.views.runs = async (root) => {
   const NAMES = Object.fromEntries(cases.map((c) => [c.module, c.moduleName || c.module]));
   const nameOf = (m) => NAMES[m] || m;
   const chosen = new Set(JSON.parse(localStorage.getItem('tl.runTypes') || '["smoke"]'));
-  const sel = { modules: new Set(), unticked: new Set(), q: '', verify: false };   // what is chosen below the types
+  const sel = { modules: new Set(), modulesAll: true, unticked: new Set(), q: '', verify: false };   // what is chosen below the types
   // Approvals: only Active cases run; a verification run (tick below) also takes cases not yet approved (never Retired)
   const allowedHere = (c) => TL.env !== 'PRODUCTION' || c.prodSafe;
   const inScope = (c) => allowedHere(c) && (sel.verify ? !['retired', 'deferred'].includes(c.state) : c.state === 'active');
@@ -38,7 +38,7 @@ TL.views.runs = async (root) => {
         <div class="row" id="types" style="margin-top:8px">${RUN_TYPES.map(([k, l]) => `<label class="choice ${chosen.has(k) && count(k) ? 'on Pass' : ''}" style="${count(k) ? '' : 'opacity:.45;cursor:not-allowed'}">
           <input type="checkbox" value="${k}" ${chosen.has(k) && count(k) ? 'checked' : ''} ${count(k) ? '' : 'disabled'} style="width:auto;margin-right:6px">${l} <small class="muted" data-count="${k}">${count(k)}</small></label>`).join('')}</div>
         <div id="needsDetails"></div></div>
-      <div><h3>2 · Modules</h3><div class="row" id="modChips"></div></div>
+      <div><div class="row"><h3 style="margin:0">2 · Modules</h3><span class="spacer"></span><button type="button" class="btn btn-sm" id="modsAll">Select all</button><button type="button" class="btn btn-sm" id="modsNone">Unselect all</button></div><div class="row" id="modChips" style="margin-top:8px"></div></div>
       <div><div class="row"><h3 style="margin:0">3 · Test cases</h3><span class="spacer"></span><input type="search" id="caseQ" placeholder="Search ID or name…" style="width:220px;padding:6px 10px"><label class="row" style="display:flex;gap:6px"><input type="checkbox" id="allCases" style="width:auto"> Select all</label></div>
         <div class="table-wrap" style="max-height:330px;margin-top:8px"><table class="t"><tbody id="caseRows"></tbody></table></div></div>
       <div class="grid-2" id="runAs"></div>
@@ -76,7 +76,9 @@ TL.views.runs = async (root) => {
 
   const drawModules = () => {
     const mods = [...new Set(ofTypes().map((c) => c.module))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-    if (!mods.some((m) => sel.modules.has(m))) mods.forEach((m) => sel.modules.add(m));   // default: all modules
+    if (sel.modulesAll) { mods.forEach((m) => sel.modules.add(m)); sel.modulesAll = false; }   // default: all modules (after a change of testing types)
+    $('#modsAll').disabled = !mods.length || mods.every((m) => sel.modules.has(m));
+    $('#modsNone').disabled = !mods.some((m) => sel.modules.has(m));
     $('#modChips').innerHTML = mods.map((m) => `<button type="button" class="btn btn-sm ${sel.modules.has(m) ? 'btn-primary' : ''}" data-m="${esc(m)}" title="Estimated time for all its cases">${esc(nameOf(m))} · ${ofTypes().filter((c) => c.module === m).length} <small style="opacity:.75">≈ ${fmtDur(estOf(ofTypes().filter((c) => c.module === m)))}</small></button>`).join('')
       || '<span class="muted">Tick a testing type with automated cases.</span>';
     $$('#modChips button').forEach((b) => b.addEventListener('click', () => { const m = b.dataset.m; sel.modules.has(m) ? sel.modules.delete(m) : sel.modules.add(m); drawModules(); drawCases(); }));
@@ -180,9 +182,12 @@ TL.views.runs = async (root) => {
       i.disabled = !n; label.style.cssText = n ? '' : 'opacity:.45;cursor:not-allowed';
       if (!n && i.checked) { i.checked = false; label.classList.remove('on', 'Pass'); }
     });
-    sel.modules.clear(); drawModules(); drawCases();
+    sel.modules.clear(); sel.modulesAll = true; drawModules(); drawCases();
   });
-  $$('#types input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); sel.modules.clear(); drawModules(); drawCases(); }));
+  $$('#types input').forEach((i) => i.addEventListener('change', () => { i.closest('.choice').classList.toggle('on', i.checked); i.closest('.choice').classList.toggle('Pass', i.checked); sel.modules.clear(); sel.modulesAll = true; drawModules(); drawCases(); }));
+  // 2 · Modules: Select all / Unselect all (3-Dec-2026)
+  $('#modsAll').addEventListener('click', () => { sel.modules.clear(); sel.modulesAll = true; drawModules(); drawCases(); });
+  $('#modsNone').addEventListener('click', () => { sel.modules.clear(); drawModules(); drawCases(); });
   $('#caseQ').addEventListener('input', (e) => { sel.q = e.target.value.trim().toLowerCase(); drawCases(); });
   $('#allCases').addEventListener('change', (e) => { visible().forEach((c) => (e.target.checked ? sel.unticked.delete(c.id) : sel.unticked.add(c.id))); drawCases(); });
   $('#runGo').addEventListener('click', async () => {
