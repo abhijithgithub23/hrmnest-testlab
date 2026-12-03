@@ -249,6 +249,16 @@ route('GET', '/api/report-latest-runs', 'reports.view', ({ res, query }) => {
   sendJson(res, 200, rows);
 });
 
+/** The cases of one run with one result (Pass / Fail / Blocked / Not Run / Recorded): what each case is and what
+ *  happened — for a skipped case, why it did not run (tester, 3-Dec-2026: "how to show skipped cases"). */
+route('GET', '/api/report-run-cases', 'reports.view', ({ res, query }) => {
+  const runId = String(query.run || '');
+  const status = ['Pass', 'Fail', 'Blocked', 'Not Run', 'Recorded'].includes(query.status) ? query.status : 'Not Run';
+  if (!runId) throw new HttpError(400, 'Which run?');
+  sendJson(res, 200, all(`SELECT e.case_id, e.status, e.actual_result, e.remarks, e.duration_sec, tc.scenario, tc.module, tc.priority
+    FROM executions e LEFT JOIN test_cases tc ON tc.case_id = e.case_id WHERE e.run_id = ? AND e.status = ? ORDER BY tc.module, e.case_id`, runId, status));
+});
+
 route('GET', '/api/reports-list', 'reports.view', ({ res }) => {
   sendJson(res, 200, Object.entries(REPORTS).map(([kind, d]) => ({ kind, title: d.title })));
 });

@@ -274,13 +274,18 @@ class SummaryReporter {
     const failed = status === 'Failed' ? failureDetails(result, error) : null;
     // not run because HRMNest was down (utils/envHealth.js): the reason is the result's remark
     const envDown = status === 'Skipped' && /^Environment issue: /.test(note('Failure type')) ? note('Failure type') : '';
+    // WHY a case was skipped (tester, 3-Dec-2026: "how to show skipped cases"): the test's own reason (test.skip(…, why) /
+    // fixme), else Playwright skipped it because an earlier test of its chain failed or the run was stopped
+    const skipWhy = status !== 'Skipped' ? '' : (envDown ? note('skip') || envDown : '')
+      || note('skip') || note('fixme') || (result.status === 'interrupted' ? 'Not run: the run was stopped before this case.'
+      : 'Not run: an earlier test of the same chain failed (these tests build on each other and run in order), or the run was stopped.');
     this.rows.push({
       id,
       name: title.replace(id, '').replace(/@\S+/g, '').replace(/^[\s—–-]+/, '').trim(),
       file: path.basename(test.location.file),
       status,
       expected: note('Expected') || failed?.expected || '',
-      actual: note('Actual') || failed?.actual || (status === 'Failed' ? (error.split('\n')[0] || '') : '') || (envDown ? note('skip') : ''),
+      actual: note('Actual') || failed?.actual || (status === 'Failed' ? (error.split('\n')[0] || '') : '') || skipWhy,
       steps: failed ? reproSteps(result, { stepRunner: !!note('Case ID') }) : [],          // reproduction steps (failed tests only)
       build: note('Build'),
       durationSec: Math.round(result.duration / 100) / 10,
