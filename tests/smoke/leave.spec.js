@@ -12,12 +12,15 @@ const { accounts, hasAccount, employeeFact } = require('../../config/environment
 const { addDays, isWeekday, listFormat } = require('../../utils/datePicker');
 const { expected, actual, failureType } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { startToastLog, toastsSince, expectMessage } = require('../../utils/toasts');
 const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { dropSession } = require('../../utils/api');
 
 let LEAVE_TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
 useTenantLeaveTypes(test, 1, ([t]) => { LEAVE_TYPE = t; });
 
 async function signIn(page, who) {
+  await dropSession(page);   // a second sign-in in one test (SMK-LV-06: Admin, then Employee) must start signed out
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts[who].username, accounts[who].password);
@@ -49,11 +52,12 @@ test.describe('Smoke › Leave', () => {
     await apply.chooseDates(target);                    // Step 3 (Full Day is the default)
     await expect(apply.numberOfLeaves).toHaveValue(/^1(\.0)?$/);
     await apply.reason.fill('QA Auto smoke');           // Step 4
+    const mark = await startToastLog(page);
     await apply.submit();                               // Step 5
 
-    const ok = page.getByText(/Leave submitted/i).first();
-    await expect(ok).toBeVisible({ timeout: 20_000 });
-    actual(`"${(await ok.innerText()).trim()}" for ${LEAVE_TYPE} on ${listFormat(target)}; Number of Leaves 1.`);
+    // The toast log keeps the message after the toast has gone; another message is reported as what HRMNest showed
+    const ok = await expectMessage(page, mark, /Leave submitted/i, { waitMs: 60_000, what: 'a success toast containing "Leave submitted"' });
+    actual(`"${ok}" for ${LEAVE_TYPE} on ${listFormat(target)}; Number of Leaves 1.`);
     test.info().annotations.push({ type: 'Created data', description: `Leave request ${LEAVE_TYPE} ${listFormat(target)} (Pending) for ${employeeName}` });
   });
 
@@ -92,10 +96,10 @@ test.describe('Smoke › Leave', () => {
     await apply.open();
     await apply.chooseType(LEAVE_TYPE);
     await apply.chooseDates(target);
+    const mark = await startToastLog(page);
     await apply.submit();
-    const err = page.getByText(/already applied/i).first();
-    await expect(err).toBeVisible({ timeout: 20_000 });
-    actual(`Refused: "${(await err.innerText()).trim()}".`);
+    const err = await expectMessage(page, mark, /already applied/i, { waitMs: 60_000, inline: true, what: 'the message "Error — Leave already applied on the date"' });
+    actual(`Refused: "${err}".`);
   });
 });
 
@@ -142,16 +146,18 @@ test.describe('Smoke › Leave › Validation', () => {
     await apply.open();
     await apply.chooseType(LEAVE_TYPE);
     await apply.chooseDates(sunday);
+    const mark = await startToastLog(page);
     await apply.submit();
-    await pause(page, 3000);
-    const msg = await apply.toastText();
-    const submitted = await page.getByText(/Leave submitted/i).count();
+    // every message from the click on (a fixed 3-s pause then "the toast on screen now" missed slower answers)
+    const msg = (await toastsSince(page, mark, 30_000, /holiday|weekend|submitted|error|cannot|not allowed/i)).join(' / ');
+    const submitted = /Leave submitted/i.test(msg) ? 1 : await page.getByText(/Leave submitted/i).count();
     actual(`Sunday ${listFormat(sunday)}: message "${msg || 'none'}"; submitted: ${submitted ? 'YES' : 'no'}.`);
     if (submitted) {
       failureType('Application defect (to confirm)', `a leave on Sunday ${listFormat(sunday)} was accepted — check the employee's weekend policy (Variable roster employees may not have Sunday as weekend)`);
       test.info().annotations.push({ type: 'Created data', description: `Leave request ${LEAVE_TYPE} ${listFormat(sunday)} (accepted)` });
     }
     expect(submitted, 'weekend leave must not be submitted').toBe(0);
+    if (!/holiday|weekend/i.test(msg)) failureType('Application defect (to confirm)', `not submitted, but the message was "${msg || 'none'}" instead of "Cannot apply leave on holidays"`);
     expect(msg).toMatch(/holiday|weekend/i);
   });
 });

@@ -18,6 +18,7 @@ const { readState, saveState } = require('../../utils/runState');
 const { qaMaster, ensureQaMasters, ensureQaMastersOn } = require('../../utils/orgOptions');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { LOGIN_CALL } = require('../../utils/api');
 
 let TYPE = '';   // a leave type the Run-as Employee holds a balance in: the organisation's own (Test Data "Leave type", else found / created) - never a fixed name (2-Dec-2026)
 useTenantLeaveTypes(test, 1, ([t]) => { TYPE = t; });
@@ -42,7 +43,7 @@ async function rowsOn(page, date) {
   return (await tableRows(page)).filter((r) => r.includes(listFormat(date)));
 }
 
-/** First API request (GET /v4/…) matching a pattern while `action` runs; returns { url, headers }. */
+/** First API request (GET /v4/… or, on US3, /api/…) matching a pattern while `action` runs; returns { url, headers }. */
 async function captureRequest(page, re, action) {
   const p = page.waitForRequest((r) => re.test(r.url()) && r.method() === 'GET', { timeout: 90_000 }).catch(() => null);
   await action();
@@ -257,7 +258,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     // Learn the attendance-report request from an Admin session
     await signIn(page, 'admin');
     const adminToken = await page.evaluate(() => localStorage.getItem('api-key'));
-    const req = await captureRequest(page, /\/v4\/.*attendance/i, async () => { await page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' }); });
+    const req = await captureRequest(page, /\/(?:v4|api)\/.*attendance/i, async () => { await page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' }); });
     test.skip(!req, 'Test data: no attendance API call seen on Attendance Status.');
     // 1) Logged-out browser: same call with no session
     const ctx = await browser.newContext();
@@ -282,7 +283,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     await signIn(page, 'qaAdmin');
     const token = await page.evaluate(() => localStorage.getItem('api-key'));
     // Reuse the headers of a normal call of this session
-    const req = await captureRequest(page, /\/v4\//, async () => { await page.goto('/app/organization/generalinfo', { waitUntil: 'domcontentloaded' }); });
+    const req = await captureRequest(page, /(?<!\/v2)\/(?:v4|api)\/(?!auth\/|login)/, async () => { await page.goto('/app/organization/generalinfo', { waitUntil: 'domcontentloaded' }); });
     const headers = req ? req.headers : {};
     const base = req ? new URL(req.url).origin : env.baseUrl;
     const res = await page.request.get(base + process.env.REG_ORG_LIST_PATH, { headers, failOnStatusCode: false });
@@ -302,7 +303,7 @@ test.describe('Regression › General / Cross-cutting', () => {
     let inUrl = false; let loginPosts = 0;
     page.on('request', (r) => {
       if (r.url().includes(encodeURIComponent(password)) || r.url().includes(password)) inUrl = true;
-      if (/\/v4\/login/.test(r.url()) && r.method() === 'POST') loginPosts++;
+      if (LOGIN_CALL.test(r.url()) && r.method() === 'POST') loginPosts++;   // US13 /v4/login, US3 /api/auth/login
     });
     await signIn(page, 'admin');
     actual(`Password value appears in a request URL: ${inUrl ? 'YES' : 'no'}; POST login requests: ${loginPosts}. (Value never recorded.)`);

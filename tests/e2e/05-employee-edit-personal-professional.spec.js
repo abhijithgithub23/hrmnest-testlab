@@ -13,6 +13,7 @@ const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { blockWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const PERSONAL_REQUIRED = ['Nationality', 'Personal Email', 'Contact Number', 'Date of Birth', 'Age', 'Gender', 'Languages Spoken', 'Permanent Address', 'Present Address'];
@@ -52,14 +53,8 @@ async function press(page, name = /^Update$/, waitMs = 60_000) {
   return toastTexts(page, mark, waitMs, /Success|Successfully|Error|exists|required|below|above/i);
 }
 /** Counts and blocks writes from here on (cases that expect nothing to be sent; safe on Production). */
-async function sentWatch(page) {
-  const sent = [];
-  await page.route(/\/v4\//, (route) => {
-    if (['POST', 'PUT', 'PATCH'].includes(route.request().method())) { sent.push(route.request().url()); return route.abort(); }
-    return route.continue();
-  });
-  return sent;
-}
+// US13 /v4/… and US3 /api/… alike (utils/api.js; before 3-Dec-2026 only /v4/ was matched, so nothing was blocked on US3)
+async function sentWatch(page) { return blockWrites(page); }
 async function requiredLabels(page) {
   return page.evaluate(() => [...document.querySelectorAll(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) *')].filter((e) => e.childElementCount === 0 && /This field is required/.test(e.textContent)).map((m) => {
     let box = m.parentElement; let label = '';

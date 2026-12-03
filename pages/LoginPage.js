@@ -38,13 +38,16 @@ class LoginPage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill('');
     await this.passwordInput.fill(password);
+    // US13 first asks GET /v4/login?user=… (which organisation); US3 3.10.x has no such call and posts straight to
+    // /api/auth/login (utils/api.js). Waiting only for the US13 call stalled every US3 sign-in for 15 s, long enough
+    // for a refusal toast to come and go before the test looked for it (SMK-LGN-03, 3-Dec-2026).
     const userCheck = this.page
-      .waitForResponse((r) => r.url().includes('/v4/login') && r.url().includes('user='), { timeout: 15_000 })
+      .waitForResponse((r) => (r.url().includes('/v4/login') && r.url().includes('user=')) || /\/api\/auth\/login/.test(r.url()), { timeout: 15_000 })
       .catch(() => null);
     // HRMNest's own answers to the sign-in (status and message), to explain a sign-in that goes nowhere
     const answers = [];
     const onAnswer = async (r) => {
-      const u = r.url(); if (!/\/v4\/(login|public_key|auth|token)/i.test(u)) return;
+      const u = r.url(); if (!/\/(v4|api)\/(login|public_key|auth|token)/i.test(u)) return;
       let msg = ''; try { const j = await r.json(); msg = j.message || j.error || j.msg || (typeof j.data === 'string' ? j.data : ''); } catch { /* not JSON */ }
       answers.push({ status: r.status(), path: new URL(u).pathname, msg: String(msg || '').slice(0, 160) });
     };

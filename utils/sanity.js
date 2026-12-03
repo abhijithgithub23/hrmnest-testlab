@@ -39,6 +39,7 @@ const SESSION_DIR = path.resolve(__dirname, '..', '.auth');
 const SESSION_MAX_AGE_MS = 45 * 60_000;
 // one file per login (several browsers each have their own login of a role)
 const sessionFile = (who) => path.join(SESSION_DIR, `session-${envKey}-${who}-${require('crypto').createHash('sha1').update(accounts[who].username).digest('hex').slice(0, 8)}.json`);
+const { dropSession } = require('./api');
 
 // Speed plan, Phase 1 (2-Dec-2026): the saved session is put back on a blank page at the HRMNest address (answered
 // by Test Lab itself, nothing is sent to HRMNest), so the app loads once — on the Dashboard — instead of twice
@@ -93,10 +94,7 @@ async function signIn(page, who = 'admin') {
 
 async function signInSteps(page, who) {
   // Switching user inside one test (e.g. employee applies, Admin approves): drop the old session first
-  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.context().clearCookies();
-  }
+  await dropSession(page);   // US13 localStorage, US3 cookie (utils/api.js)
   const dash = new DashboardPage(page);
   if (await reuseSession(page, who).catch(() => false)) {
     page._tlSignedInAs = who;                 // Time Machine signs in as this account again to switch OFF (utils/timeTravel.js)

@@ -14,6 +14,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount, env } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { LOGIN_CALL } = require('../../utils/api');   // US13 /v4/login, US3 /api/auth/login
 
 // ---------------- helpers for this file ----------------
 
@@ -119,7 +120,7 @@ test.describe('E2E › Application shell › Login, Sign Up, Complete Profile gu
     const login = new LoginPage(page);
     await login.open();
     const okLogin = [];
-    page.on('response', (r) => { if (/\/v4\/login/.test(r.url()) && r.status() === 200 && r.request().method() === 'POST') okLogin.push(r.url()); });
+    page.on('response', (r) => { if (LOGIN_CALL.test(r.url()) && r.status() === 200 && r.request().method() === 'POST') okLogin.push(r.url()); });
     // 1–2. Both empty, click Login
     const mark = await startToasts(page);
     await login.loginButton.click();

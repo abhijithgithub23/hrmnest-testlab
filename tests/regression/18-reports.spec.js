@@ -63,7 +63,7 @@ async function workSession(page, minutes, { checkOut = true } = {}) {
 async function closedStatus(page, date, name = NAME(), who = 'admin') {
   await signIn(page, who);
   const bodies = [];
-  page.on('response', async (r) => { if (/\/v4\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
+  page.on('response', async (r) => { if (/\/(?:v4|api)\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
   const st = new AttendanceStatusPage(page); await st.open();
   const row = (await st.filter(date, name))[0] || '';
   if (!row || /updating|checked.?in|currently/i.test(row)) return null;

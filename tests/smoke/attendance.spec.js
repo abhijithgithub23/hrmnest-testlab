@@ -18,6 +18,7 @@ const { expected, actual, build, failureType } = require('../../utils/testCase')
 const { readState, saveState } = require('../../utils/runState');
 const { fillAttendanceTemplate, splitCsv } = require('../../utils/attendanceTemplate');
 const { needsYes } = require('../../utils/sanity');
+const { dropSession } = require('../../utils/api');
 
 const NAME = employeeFact('NAME');
 let BRANCH = employeeFact('BRANCH');   // when not known: read from the employee's own card in the run (branchOfEmployee)
@@ -39,6 +40,7 @@ const S = 'attendance';
 const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 
 async function signIn(page, who) {
+  await dropSession(page);   // a second sign-in in one test (SMK-LV-06: Admin, then Employee) must start signed out
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts[who].username, accounts[who].password);

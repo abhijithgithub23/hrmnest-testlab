@@ -18,6 +18,7 @@ const { crossBranchMidnight, logCleanup } = require('../../utils/timeTravel');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { blockWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const EX = '/app/employeeprofile/exemployee';
@@ -142,11 +143,7 @@ test.describe('E2E › Employee Profile › Separation and Notes', () => {
     const name = await qaEmployee(page);
     const res = {};
     // Safety (read-only case, also on Production): a separation write that slips through validation is counted and blocked
-    const sent = [];
-    await page.route(/\/v4\/.*(employee|separation|terminat|status)/i, (route) => {
-      if (['POST', 'PUT', 'PATCH'].includes(route.request().method())) { sent.push(route.request().url()); return route.abort(); }
-      return route.continue();
-    });
+    const sent = await blockWrites(page, /employee|separation|terminat|status/i);   // US13 /v4/… and US3 /api/… (utils/api.js)
     // 1. Terminate: Submit with Reason / Date / Notes blank in turn
     for (const blank of ['reason', 'date', 'notes']) {
       const form = await openSeparation(page, name);

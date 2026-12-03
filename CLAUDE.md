@@ -163,6 +163,11 @@ references in `docs/reference-manual-gap-analysis.md`.
 - Some GET requests change data: the Auto Allocate preview saves a draft roster; the ATS auto-upload
   mail generate / verify calls.
 - An empty Minimum / Maximum Age in General Info means 18 / 57.
+- **US3 runs 3.10.x (client `QA-TEMP`, new backend) since Dec-2026** (3-Dec-2026): API under `/api/…` instead of
+  `/v4/…`, sign-in `POST /api/auth/login` with the session in a cookie (no `api-key` in localStorage), employee and
+  report calls renamed, some reads sent as POST, refused login says "Invalid username or password". Scripts match API
+  calls and sessions with `utils/api.js` (`apiRe`, `blockWrites`, `countWrites`, `watchApi`, `dropSession`), never a
+  bare `/\/v4\//`; messages are checked with `expectMessage()` (`utils/toasts.js`), never `getByText(…).toBeVisible()`.
 
 ## Commands
 

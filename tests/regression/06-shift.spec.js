@@ -755,7 +755,7 @@ test.describe('Regression › Shifts', () => {
     test.skip(!process.env.REG_PLUS12_BRANCH, 'Test data: REG_PLUS12_BRANCH (a QA branch already moved to +12, with the yes) not set.');
     await signIn(page, 'admin');
     const sh = await createQaShift(page, 'Plus', { startTime: '22:00', endTime: '06:00', branch: process.env.REG_PLUS12_BRANCH, spots: undefined });
-    const resp = page.waitForResponse((r) => r.request().method() === 'GET' && /\/v4\/.*shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
+    const resp = page.waitForResponse((r) => r.request().method() === 'GET' && /\/(?:v4|api)\/.*shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
     await new ShiftListPage(page).open();
     const res = await resp;
     const body = res ? JSON.stringify(await res.json().catch(() => ({}))) : '';

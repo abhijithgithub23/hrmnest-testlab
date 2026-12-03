@@ -11,6 +11,7 @@ const { SignUpPage } = require('../../pages/SignUpPage');
 const { LoginPage } = require('../../pages/LoginPage');
 const { expected, actual, failureType } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { startToastLog, toastsSince, expectMessage } = require('../../utils/toasts');
 
 /** Letters-only text from the current time (the domain field refuses digits). */
 function lettersStamp() {
@@ -34,11 +35,12 @@ test.describe('Smoke › Sign Up', () => {
     // Step 3: fill the form with test data
     await signUp.fill(data);
     // Step 4: submit
+    const mark = await startToastLog(page);
     await signUp.submit();
 
-    const success = page.getByText(/Account Created Successfully/i).first();
-    await expect(success).toBeVisible({ timeout: 30_000 });
-    actual(`Toast: "${await signUp.messageText()}". Company "${data.company}", domain "${data.domain}".`);
+    // a toast on US13; a panel on the page on US3 3.10.x (login.tsx): both are looked for
+    const success = await expectMessage(page, mark, /Account Created Successfully/i, { waitMs: 60_000, inline: true, what: '"Account Created Successfully"' });
+    actual(`Toast: "${success}". Company "${data.company}", domain "${data.domain}".`);
     test.info().annotations.push({ type: 'Created data', description: `Organisation ${data.company} (domain ${data.domain}), admin e-mail = SIGNUP_EMAIL` });
   });
 
@@ -75,12 +77,12 @@ test.describe('Smoke › Sign Up', () => {
     await signUp.open();
     // A clearly invalid e-mail domain keeps this from ever creating anything even if the check were missing
     await signUp.fill({ company: 'Q', domain: 'qaautoshort', first: 'QA', last: 'Auto', email: 'qa.auto.short@example.com' });
+    const mark = await startToastLog(page);
     await signUp.submit();
 
-    const error = page.getByText(/Company name must be between 2 and 100 characters/i).first();
-    await expect(error).toBeVisible();
+    const error = await expectMessage(page, mark, /Company name must be between 2 and 100 characters/i, { inline: true, what: 'the toast "Error — Company name must be between 2 and 100 characters"' });
     await expect(page.getByText(/Account Created Successfully/i)).toHaveCount(0);
-    actual(`Error shown: "${(await error.innerText()).trim()}".`);
+    actual(`Error shown: "${error}".`);
   });
 
   test('SMK-SGN-05 Company Domain with digits or capitals is refused @smoke @signup @negative', async ({ page }) => {
@@ -88,12 +90,14 @@ test.describe('Smoke › Sign Up', () => {
     const signUp = new SignUpPage(page);
     await signUp.open();
     await signUp.fill({ company: 'QA Auto Domain Check', domain: 'QaAuto123', first: 'QA', last: 'Auto', email: 'qa.auto.domain@example.com' });
+    const mark = await startToastLog(page);
     await signUp.submit();
-    await pause(page, 3000);
+    // every message from the click on, for up to 20 s (a fixed 3-s pause could miss a slow "Account Created" and pass)
+    const told = (await toastsSince(page, mark, 20_000, /created|error|invalid|domain|lowercase|fail/i)).join(' / ');
 
-    const created = await page.getByText(/Account Created Successfully/i).count();
+    const created = /Account Created Successfully/i.test(told) ? 1 : await page.getByText(/Account Created Successfully/i).count();
     const shownDomain = await signUp.companyDomain.inputValue().catch(() => '(field gone)');
-    const message = await signUp.messageText();
+    const message = told || await signUp.messageText();
     actual(`Message: "${message || 'none'}"; domain field now holds "${shownDomain}"; success toast: ${created ? 'YES' : 'no'}.`);
     if (created) failureType('Application defect', 'a domain with capitals and digits was accepted');
     expect(created, 'success toast must not appear').toBe(0);

@@ -18,6 +18,7 @@ const { envKey } = require('../../config/environments');
 const { pickDate, dayLabel, addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { blockWrites: blockApiWrites, countWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -91,14 +92,8 @@ async function save(page, button = 'Add') {
   return toastTexts(page, mark, 120_000, /Success|exists|error|select/i);
 }
 /** Read-only safety (these cases may run on Production): employee writes that slip through validation are counted and blocked. */
-async function blockWrites(page) {
-  const sent = [];
-  await page.route(/\/v4\/.*employee/i, (route) => {
-    if (['POST', 'PUT', 'PATCH'].includes(route.request().method())) { sent.push(route.request().url()); return route.abort(); }
-    return route.continue();
-  });
-  return sent;
-}
+// US13 /v4/… and US3 /api/… alike (utils/api.js; before 3-Dec-2026 only /v4/ was matched, so nothing was blocked on US3)
+async function blockWrites(page) { return blockApiWrites(page, /employee/i); }
 /** Labels that show "This field is required" under them. */
 async function requiredLabels(page) {
   return page.evaluate(() => {
@@ -450,8 +445,7 @@ test.describe('E2E › Employee Profile › Add Employee (Basic)', () => {
       // 1. Job Type, dismiss popup by backdrop  2. Untick Auto-Generate, Format empty, fill all else, Add
       await fillValid(form, { lastName: last, email: mail, autoId: false });
       await page.getByText('Auto-Generate Employee ID').first().click();
-      const sent = [];
-      page.on('request', (r) => { if (['POST'].includes(r.method()) && /\/v4\/.*employee/i.test(r.url())) sent.push(r.url()); });
+      const sent = countWrites(page, /employee/i);   // US13 …/employee_profile, US3 addEmployee / addEmployeeProfile
       const msg1 = await save(page);
       const sentStep2 = sent.length;
       // 3. Type the ID in Format, Add

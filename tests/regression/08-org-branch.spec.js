@@ -30,7 +30,7 @@ const LEGACY_OFFSET = dataOr('Legacy branch offset', 'REG_LEGACY_BRANCH_OFFSET')
 /** Signs in and opens Organization › Branch. Returns the branch list GET response body (for time_zone checks), or ''. */
 async function openBranches(page, who = 'qaAdmin') {
   await signIn(page, who);
-  const resp = page.waitForResponse((r) => r.request().method() === 'GET' && /\/v4\/.*branch/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
+  const resp = page.waitForResponse((r) => r.request().method() === 'GET' && /\/(?:v4|api)\/.*branch/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
   await new BranchPage(page).open();
   const res = await resp;
   return res ? JSON.stringify(await res.json().catch(() => ({}))) : '';
