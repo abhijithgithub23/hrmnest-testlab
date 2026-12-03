@@ -1,0 +1,21 @@
+{
+  "case_id": "BUG-L2",
+  "module": "Dashboard",
+  "feature": "",
+  "scenario": "Bug L2 does not happen again: SAN-DASH-006 failed — Invalid URL rejected",
+  "preconditions": "",
+  "steps": "Server: US13 3.7.19(20261201)\nTest case: SAN-DASH-006 — Invalid URL rejected\n\nPreconditions:\nOn Dashboard\nData: Name 'bad', URL 'notaurl'\n\nSteps to reproduce:\n1. Enter and save",
+  "expected": "\"not a url\" refused with a message (rule not documented; recorded).",
+  "priority": "P2",
+  "test_type": "Bug retest",
+  "automation_ref": "",
+  "source": "Created from bug 2",
+  "state": "awaiting-approval",
+  "run_mode": "",
+  "manual_reason": "",
+  "suites": [],
+  "requested_suites": [
+    "Regression"
+  ],
+  "updated_at": "2026-12-02 15:50:53"
+}

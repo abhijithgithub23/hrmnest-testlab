@@ -56,6 +56,11 @@ class AddEmployeePage {
 
   /** The "Select" button of a drop-down, found by its label text, e.g. "Branch". */
   async dropdown(label) {
+    const escapedLabel = String(label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const select = this.page.locator('[role="combobox"]').filter({
+      hasText: new RegExp(`^\\s*Select\\s+${escapedLabel}\\s*\\*?$`, 'i'),
+    }).filter({ visible: true });
+    if (await select.count()) return select.first();
     return this.controlUnder(label, '[role="combobox"]');
   }
 

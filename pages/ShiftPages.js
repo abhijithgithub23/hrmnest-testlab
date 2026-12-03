@@ -24,7 +24,8 @@ const { pause } = require('../utils/settle');   // waits for the app, not the cl
 class ShiftListPage {
   constructor(page) {
     this.page = page;
-    this.createButton = page.getByRole('button', { name: /Create Shift/i });
+    this.createButton = page.getByRole('button', { name: 'Create Shift', exact: true })
+      .filter({ hasText: /^\s*Create Shift\s*$/ }).last();
     this.drawer = page.locator('[role="dialog"]').filter({ hasText: 'Add Shift' }).last();
   }
 

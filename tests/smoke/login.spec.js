@@ -23,6 +23,7 @@ test.describe('Smoke › Login', () => {
 
     // Expected: Dashboard with build number, e-mail, admin switch and Organization menu
     await dashboard.waitUntilLoaded();
+    await expect(page).toHaveURL(/\/app\/dashboard/);
     const buildNumber = await dashboard.readBuildNumber();
     build(buildNumber);
     await expect(dashboard.signedInEmail(accounts.admin.username)).toBeVisible();

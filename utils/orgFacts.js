@@ -24,7 +24,13 @@ async function employeeCard(page, name) {
     const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
     const at = lines.findIndex((l) => plainName(l) === want);
     if (at < 0) continue;
-    const after = (label) => { const i = lines.findIndex((l) => l.toLowerCase() === label); return i >= 0 ? lines[i + 1] || '' : ''; };
+    const after = (label) => {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = new RegExp(`^${escaped}\\s*\\*?\\s*:?\\s*(.*)$`, 'i');
+      const i = lines.findIndex((line) => pattern.test(line));
+      if (i < 0) return '';
+      return (lines[i].match(pattern)[1] || lines[i + 1] || '').trim();
+    };
     return { id: lines[0] !== lines[at] ? lines[0] : '', name: lines[at], designation: lines[at + 1] || '', department: after('department'), branch: after('branch') };
   }
   return { id: '', name: '', designation: '', department: '', branch: '' };

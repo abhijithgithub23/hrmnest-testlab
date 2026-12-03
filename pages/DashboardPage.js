@@ -16,7 +16,8 @@ class DashboardPage {
 
   /** Waits for the Dashboard address and the Build Number. */
   async waitUntilLoaded() {
-    await expect(this.page).toHaveURL(/\/app\/dashboard/, { timeout: 45_000 });
+    // US3 can keep the dashboard at /app/ after sign-in; the visible build number proves the app shell loaded.
+    await expect(this.page).toHaveURL(/\/app\/(?:dashboard)?\/?(?:[?#].*)?$/, { timeout: 45_000 });
     await expect(this.buildNumber).toBeVisible();
   }
 

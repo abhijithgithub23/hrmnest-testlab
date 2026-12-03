@@ -221,6 +221,34 @@ function buildReport(kind) {
   return { kind, title: def.title, columns: def.columns, rows, generated: new Date().toISOString() };
 }
 
+/**
+ * The latest runs, newest first (tester, 3-Dec-2026: "after each run the report must be up to date — the tester finds
+ * how many cases passed or failed in the latest run"). Counts come from the stored results of each run; the run's
+ * label, testing type, logins and whether it is still going come from its folder (live.json / summary.json).
+ * ?env=US3 → only that server; ?limit=n (≤ 20).
+ */
+route('GET', '/api/report-latest-runs', 'reports.view', ({ res, query }) => {
+  const env = String(query.env || '').toUpperCase();
+  const limit = Math.min(20, Math.max(1, Number(query.limit) || 6));
+  const rows = all(`SELECT e.run_id, e.environment, MIN(e.created_at) AS first_result, MAX(e.created_at) AS last_result, MAX(b.build_number) AS build,
+      COUNT(*) AS total, SUM(e.status = 'Pass') AS pass, SUM(e.status = 'Fail') AS fail, SUM(e.status = 'Blocked') AS blocked,
+      SUM(e.status = 'Not Run') AS not_run, SUM(e.status = 'Recorded') AS recorded, MAX(e.tester_label) AS tester
+    FROM executions e LEFT JOIN builds b ON b.id = e.build_id
+    WHERE e.run_id IS NOT NULL ${env ? 'AND UPPER(e.environment) = ?' : ''}
+    GROUP BY e.run_id ORDER BY datetime(MAX(e.created_at)) DESC LIMIT ?`, ...(env ? [env, limit] : [limit]));
+  const fs = require('fs'); const path = require('path');
+  const dir = process.env.TESTLAB_REPORTS_DIR || path.join(__dirname, '..', '..', 'reports');
+  for (const r of rows) {
+    const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, r.run_id, f), 'utf8').replace(/^﻿/, '')); } catch { return null; } };
+    const s = read('summary.json'); const l = s ? null : read('live.json'); const meta = s || l || {};
+    r.label = meta.phase || ''; r.started = meta.started || r.first_result; r.finished = s ? (meta.finished || r.last_result) : '';
+    r.state = s ? 'finished' : l && l.live ? 'running or stopped' : 'finished';
+    r.logins = (meta.logins || []).map((x) => ({ role: x.role, name: x.name || '', organisation: x.organisation || '' }));
+    r.passRate = (r.pass + r.fail + r.blocked) ? Math.round((r.pass / (r.pass + r.fail + r.blocked)) * 100) : null;
+  }
+  sendJson(res, 200, rows);
+});
+
 route('GET', '/api/reports-list', 'reports.view', ({ res }) => {
   sendJson(res, 200, Object.entries(REPORTS).map(([kind, d]) => ({ kind, title: d.title })));
 });

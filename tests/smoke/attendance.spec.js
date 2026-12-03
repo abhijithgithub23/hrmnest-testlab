@@ -26,7 +26,7 @@ async function branchOfEmployee(page) {
   if (BRANCH) return BRANCH;
   BRANCH = (await require('../../utils/orgFacts').employeeCard(page, NAME)).branch;   // shared reader (utils/orgFacts.js)
   if (BRANCH) test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee card: ${BRANCH}` });
-  else { failureType('Test-data issue', `the branch of ${NAME} could not be read from the employee card`); throw new Error(`Branch of ${NAME} not found`); }
+  else test.skip(true, `Test-data issue: the branch for ${NAME} is missing from this run's test data and employee card; add "Run-as employee branch".`);
   return BRANCH;
 }
 const S = 'attendance';

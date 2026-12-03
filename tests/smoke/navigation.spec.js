@@ -22,6 +22,7 @@ const KNOWN_DEFECTS = [
 async function visitAllMenuPages(page, roleName) {
   const dashboard = new DashboardPage(page);
   build(await dashboard.readBuildNumber());
+  const appOrigin = new URL(page.url()).origin;
 
   // Collect every sidebar link the signed-in role can see
   const links = await page.locator('a[href^="/app"]').evaluateAll((anchors) =>
@@ -34,7 +35,9 @@ async function visitAllMenuPages(page, roleName) {
     const failedCalls = [];
     const onResponse = (res) => {
       const type = res.request().resourceType();
-      if ((type === 'xhr' || type === 'fetch') && res.status() >= 400) failedCalls.push(`${res.status()} ${res.request().method()} ${res.url()}`);
+      if ((type !== 'xhr' && type !== 'fetch') || res.status() < 400) return;
+      const url = new URL(res.url());
+      if (url.origin === appOrigin) failedCalls.push(`${res.status()} ${res.request().method()} ${url.pathname}`);
     };
     page.on('response', onResponse);
 

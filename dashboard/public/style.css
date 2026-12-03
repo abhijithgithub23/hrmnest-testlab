@@ -201,6 +201,9 @@ table.t td.wrap { max-width: 420px; }
 .field { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 13.5px; }
 .field > span:first-child { color: var(--ink-3); }
 .pre { white-space: pre-wrap; }
+/* Reports › latest run (3-Dec-2026) */
+.latest-run { display: grid; gap: 6px; padding: 10px 14px; border-radius: 10px; background: var(--brand-soft); }
+.latest-counts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* failure and bug details in full (2-Dec-2026) */
 .case-full { display: grid; gap: 8px; }
 .case-steps, .run-steps { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13.5px; }
