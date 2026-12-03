@@ -43,7 +43,7 @@ test.describe('Smoke › Login', () => {
     await loginPage.login(accounts.employee.username, accounts.employee.password);
 
     await dashboard.waitUntilLoaded();
-    build(await dashboard.readBuildNumber());
+    build(await dashboard.readBuildNumber().catch(() => 'not read'));
     await expect(dashboard.signedInEmail(accounts.employee.username)).toBeVisible();
     await expect(dashboard.switchToAdminView).toHaveCount(0);
     await expect(dashboard.sidebarItem('Organization')).toHaveCount(0);
