@@ -24,9 +24,15 @@ let BRANCH = employeeFact('BRANCH');   // when not known: read from the employee
 /** The employee's branch as their card on Active Employee shows it (read only; the Admin is signed in). */
 async function branchOfEmployee(page) {
   if (BRANCH) return BRANCH;
-  BRANCH = (await require('../../utils/orgFacts').employeeCard(page, NAME)).branch;   // shared reader (utils/orgFacts.js)
-  if (BRANCH) test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee card: ${BRANCH}` });
-  else test.skip(true, `Test-data issue: the branch for ${NAME} is missing from this run's test data and employee card; add "Run-as employee branch".`);
+  BRANCH = String((await require('../../utils/orgFacts').employeeCard(page, NAME)).branch || '').trim();
+  if (!BRANCH) {
+    const profile = await require('../../utils/employeeClones').readProfile(page, NAME);
+    BRANCH = String(profile.Branch || '').trim();
+    if (BRANCH) test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee edit page (read-only): ${BRANCH}` });
+  } else {
+    test.info().annotations.push({ type: 'Note', description: `Branch of ${NAME} read from the employee card: ${BRANCH}` });
+  }
+  if (!BRANCH) test.skip(true, `Test-data issue: the branch for ${NAME} is not set in this run and is blank on the employee card and edit page.`);
   return BRANCH;
 }
 const S = 'attendance';
