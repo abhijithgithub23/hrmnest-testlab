@@ -277,7 +277,7 @@ TL.views.runs = async (root) => {
     const a = $('#asAdmin')?.value; const e = $('#asEmployee')?.value;
     $('#orgNote').innerHTML = !a || !e ? '' : orgOf(a) === orgOf(e)
       ? `✓ Both logins are in organisation <b>${esc(orgOf(a) || 'not read')}</b>.`
-      : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin works on the Employee's data (approvals, leave balance) will not see each other.</span>`;
+      : `<span style="color:var(--fail)">⚠ The Admin is in organisation <b>${esc(orgOf(a) || 'not read')}</b> and the Employee in <b>${esc(orgOf(e) || 'not read')}</b>: cases where the Admin works on the Employee's data (approvals, leave balance) will not see each other.${!orgOf(a) || !orgOf(e) ? ' "Not read": remove that login under My HRMNest logins and add it again, so Test Lab reads its name and organisation.' : ''}</span>`;
   };
   const remember = () => {
     const extraLogins = Object.fromEntries($$('#extraLogins select').map((s) => [s.dataset.extra, Number(s.value) || undefined]).filter(([, v]) => v));

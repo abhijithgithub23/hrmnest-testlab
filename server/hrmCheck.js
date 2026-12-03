@@ -22,6 +22,10 @@ async function checkHrmLogin(environment, username, password) {
     page.on('response', async (r) => {
       const u = r.url();
       try {
+        // the organisation: from the sign-in answer, else (US3 3.10.5, 3-Dec-2026: the answer no longer gave it) from
+        // the pages HRMNest loads next — /v4/tenant/<org>/… and /v4/organization?name=<org>
+        const t = u.match(/\/v4\/tenant\/([^/?]+)\//); if (t && !tenant && t[1] !== 'not_found') tenant = decodeURIComponent(t[1]);
+        if (/\/v4\/organization\?/.test(u) && !tenant) { const n = new URL(u).searchParams.get('name'); if (n) tenant = n; }
         if (u.includes('/v4/login') && u.includes('user=')) tenant = (await r.json()).tenant || tenant;
         else if (/\/v4\/tenant\/[^/]+\/user(\?|$)/.test(u)) userRecord = (await r.json()).data?.[0] || userRecord;
         else if (/\/v4\/tenant\/[^/]+\/roles(\?|$)/.test(u)) roleList = (await r.json()).data || roleList;

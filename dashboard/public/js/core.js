@@ -544,6 +544,21 @@ async function startRun(what) {
   const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, usedLogins: _u, usedLabel: _l, usedEnv: _e, ...body } = what;
   const go = async (runCode) => {
     const runAs = picked || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // picked now, or the saved "Run as" choice
+    // Run as from ANY page (tester, 3-Dec-2026: a Smoke run started from the Smoke page used an Admin whose organisation
+    // was not known, beside an Employee of "forleave"): say it before the run, not after 46 failures
+    if (TL.env !== 'PRODUCTION' && !what.prepareEmployees && runAs.adminAccountId && runAs.employeeAccountId) {
+      const accs = ((await api('/api/testers').catch(() => [])).find((t) => t.id === TL.me.id)?.accounts || []);
+      const a = accs.find((x) => x.id === Number(runAs.adminAccountId)); const e = accs.find((x) => x.id === Number(runAs.employeeAccountId));
+      const label = (x) => `${x?.display_name || x?.username || '?'} (organisation ${x?.tenant || 'not known'})`;
+      if (a && e && (!a.tenant || !e.tenant || a.tenant !== e.tenant)) {
+        const ok = await askConfirm({ title: 'Run as: check the two logins',
+          message: `This run signs in as Admin ${label(a)} and Employee ${label(e)}. ${!a.tenant || !e.tenant
+            ? 'An organisation was not read when the login was checked (US3 3.10.5 changed the sign-in): remove that login under My HRMNest logins and add it again, so Test Lab reads its name and organisation. '
+            : ''}Cases where the Admin works on the Employee's data (attendance, leave, approvals) need both in the SAME organisation and will fail otherwise. Change them under Runs › Run as, or run anyway.`,
+          confirmLabel: 'Run anyway', cancelLabel: 'Change Run as' });
+        if (!ok) { location.hash = '#/runs'; return; }
+      }
+    }
     // On-demand test data (1-Dec-2026): a run creates only what its cases need. QA employees are permanent
     // (HRMNest cannot delete them), so the tester is asked once before such a run.
     let allowEmployees = false;
