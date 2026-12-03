@@ -16,6 +16,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { createInbox } = require('../../utils/tempMail');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { watchApi } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const HEADERS = ['Title', 'First Name', 'Middle Name', 'Last Name', 'Email', 'Date of Birth', 'Date of Joining', 'Department', 'Designation', 'Job Type', 'Branch', 'Employee ID'];
@@ -128,13 +129,10 @@ const csv = (...rows) => '\uFEFF' + [headers().join(','), ...rows.map((r) => lin
 // ---------------- the employee's real data after the upload (tester, 1-Dec-2026: "compare the real employee data") ----------------
 /** Every employee record of the organisation, as the app's own API returns it (read only). */
 async function employeeRecords(page) {
-  let orgId = null;
-  const onReq = (r) => { const m = r.url().match(/\/v4\/organization\/([0-9a-f-]{36})\//i); if (m) orgId = m[1]; };
-  page.on('request', onReq);
+  const api = watchApi(page);   // API address and organisation id from the app's own calls (US13 /v4/…, US3 /api/…)
   await openList(page);
-  page.off('request', onReq);
-  const token = await page.evaluate(() => localStorage.getItem('api-key'));
-  const res = await page.request.get(`/v4/organization/${orgId}/employee`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!api.orgId) return [];
+  const res = await api.get(`organization/${api.orgId}/employee`);
   const body = await res.json().catch(() => null);
   return Array.isArray(body) ? body : Array.isArray(body?.data) ? body.data : [];
 }

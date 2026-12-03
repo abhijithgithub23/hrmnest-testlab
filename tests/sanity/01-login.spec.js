@@ -9,6 +9,8 @@ const { LoginPage } = require('../../pages/LoginPage');
 const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { LOGIN_CALL } = require('../../utils/api');
+const { startToastLog, expectMessage } = require('../../utils/toasts');
 
 test.describe('Sanity › Login / Session', () => {
 
@@ -24,12 +26,12 @@ test.describe('Sanity › Login / Session', () => {
     expected('Error shown; stays on Login; no session.');
     const login = new LoginPage(page);
     await login.open();
+    const mark = await startToastLog(page);   // the toast lasts seconds: keep every toast from the click on (3-Dec-2026)
     await login.login('qa.auto.sanity.nouser@example.com', 'NotARealPassword1');
-    const err = page.getByText(/Invalid User Credentials|Login Failed|not found|invalid/i).first();
-    await expect(err).toBeVisible({ timeout: 30_000 });
+    const err = await expectMessage(page, mark, /Invalid User Credentials|Login Failed|not found|invalid/i, { waitMs: 30_000, inline: true, what: 'an error message' });
     await expect(page).not.toHaveURL(/dashboard/);
     expect(await page.evaluate(() => localStorage.getItem('api-key'))).toBeNull();
-    actual(`Message "${(await err.innerText()).trim()}"; still on Login; no session key.`);
+    actual(`Message "${err}"; still on Login; no session key.`);
   });
 
   test('SAN-AUTH-003 Blank username/password blocked @sanity @login @negative @prod-safe', async ({ page }) => {
@@ -37,7 +39,7 @@ test.describe('Sanity › Login / Session', () => {
     const login = new LoginPage(page);
     await login.open();
     let sent = false;
-    page.on('request', (r) => { if (/\/v4\/login/.test(r.url())) sent = true; });
+    page.on('request', (r) => { if (LOGIN_CALL.test(r.url())) sent = true; });   // US13 /v4/login, US3 /api/auth/login
     await login.usernameInput.fill(''); await login.passwordInput.fill('');
     await login.loginButton.click();
     await pause(page, 3000);
@@ -126,8 +128,9 @@ test.describe('Sanity › Login / Session', () => {
     await form.pickDate('Date of Join', { day: new Date().getDate() }).catch(() => {});
     await form.pickDate('Confirmation Date', { monthsAhead: 3, day: 15 }).catch(() => {});
     await form.tickSupervisorNotApplicable().catch(() => {});
+    const mark = await startToastLog(page);   // the save can take a minute; the toast lasts seconds (3-Dec-2026)
     await form.save();
-    await expect(page.getByText(/Employee Added Successfully/i).first()).toBeVisible({ timeout: 120_000 });
+    await expectMessage(page, mark, /Employee Added Successfully/i, { waitMs: 120_000, what: 'the toast "Employee Added Successfully"' });
     await seeTexts(page, ['Organization', 'Leave', 'Attendance']);
     actual(`Profile saved; now on ${page.url()}; full sidebar shown.`);
   });

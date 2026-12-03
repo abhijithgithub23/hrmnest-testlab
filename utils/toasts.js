@@ -35,5 +35,38 @@ async function toastsSince(page, mark, waitMs = 10_000, pattern = null) {
   return [...new Set(list)];
 }
 
-module.exports = { startToastLog, toastsSince };
+/**
+ * Checks that a message matching `expectedRe` appeared since `mark` (startToastLog before the action).
+ * Replaces "expect(page.getByText(/message/)).toBeVisible()", which (3-Dec-2026, SMK-LGN-03) missed toasts that
+ * had already gone and reported a wrong or missing message as "locator not found" → "Automation script failure".
+ * Here the result says what the app showed:
+ *   - the expected message, also when it is the inline text of a form (`inline: true` looks at the page too) → returns it;
+ *   - another message → fails as "Application defect (to confirm)" naming the message shown;
+ *   - no message at all within waitMs → fails as "Application defect (to confirm): no message".
+ * `what` names the message in the result, e.g. 'the refusal message "Login Failed"'.
+ */
+async function expectMessage(page, mark, expectedRe, { waitMs = 20_000, what = `a message matching ${expectedRe}`, inline = false } = {}) {
+  const { expect } = require('@playwright/test');
+  const { failureType } = require('./testCase');
+  const end = Date.now() + waitMs;
+  let shown = [];
+  do {
+    shown = await toastsSince(page, mark, 500);
+    const hit = shown.find((t) => expectedRe.test(t));
+    if (hit) return hit;
+    if (inline) {
+      const onPage = page.getByText(expectedRe).first();
+      if (await onPage.isVisible().catch(() => false)) return (await onPage.innerText().catch(() => '')).trim();
+    }
+    await page.waitForTimeout(300);
+  } while (Date.now() < end);
+  const seen = shown.join(' / ');
+  failureType('Application defect (to confirm)', seen
+    ? `expected ${what}; HRMNest showed "${seen}" instead`
+    : `expected ${what}; HRMNest showed no message within ${Math.round(waitMs / 1000)} s`);
+  expect(seen, `Message: expected ${what}`).toMatch(expectedRe);
+  return seen;
+}
+
+module.exports = { startToastLog, toastsSince, expectMessage };
 

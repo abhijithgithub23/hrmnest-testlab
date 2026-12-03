@@ -12,6 +12,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { tenantMasters } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { blockWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const TABS = ['Basic', 'Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation'];
@@ -215,11 +216,7 @@ test.describe('E2E › Employee Profile › Edit Employee Profile (Basic)', () =
     const naOn = await na.locator('xpath=preceding::*[@role="checkbox" or self::input[@type="checkbox"]][1]').evaluate((e) => e.checked || e.getAttribute('data-state') === 'checked').catch(() => false);
     if (naOn) await na.click();
     // Read-only case (also on Production): an employee write that slips through validation is counted and blocked
-    const sent = [];
-    await page.route(/\/v4\/.*employee/i, (route) => {
-      if (['POST', 'PUT', 'PATCH'].includes(route.request().method())) { sent.push(route.request().url()); return route.abort(); }
-      return route.continue();
-    });
+    const sent = await blockWrites(page, /employee/i);   // US13 /v4/… and US3 /api/… (utils/api.js)
     // 2. Update
     await page.getByRole('button', { name: /^Update$/ }).last().click(); await pause(page, 2500);
     const flagged = await requiredLabels(page);

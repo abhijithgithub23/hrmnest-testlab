@@ -20,6 +20,7 @@ const { expect } = require('@playwright/test');
 const { pickDate, MONTHS } = require('../utils/datePicker');
 const { startToastLog, toastsSince } = require('../utils/toasts');
 const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { isWriteRequest } = require('../utils/api');   // US13 /v4/…, US3 /api/…; reads sent as POST are not writes (3-Dec-2026)
 
 class ShiftListPage {
   constructor(page) {
@@ -116,7 +117,7 @@ class ShiftListPage {
   /** Clicks Add; returns { toasts, status, drawerOpen }. */
   async add() {
     const mark = await startToastLog(this.page);
-    const response = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /\/v4\/.*shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
+    const response = this.page.waitForResponse((r) => isWriteRequest(r.request()) && /shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
     await this.drawer.getByRole('button', { name: 'Add', exact: true }).click();
     const res = await Promise.race([response, this.page.waitForTimeout(8000).then(() => null)]);
     const toasts = await toastsSince(this.page, mark, 12_000);
@@ -193,7 +194,7 @@ class AllocationPage {
     await panel.getByRole('button', { name: 'Done' }).click();
     await pause(this.page, 1000);
     const mark = await startToastLog(this.page);
-    const response = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /\/v4\//.test(r.url()) && /alloc|shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
+    const response = this.page.waitForResponse((r) => isWriteRequest(r.request()) && /alloc|shift/i.test(r.url()), { timeout: 120_000 }).catch(() => null);
     await this.page.getByRole('button', { name: 'Allocate', exact: true }).click();
     const res = await Promise.race([response, this.page.waitForTimeout(60_000).then(() => null)]);
     const toasts = await toastsSince(this.page, mark, 15_000);
@@ -236,7 +237,7 @@ class AutoAllocationPanel {
   /** Confirms the summary; returns toast texts and server status. */
   async confirm() {
     const mark = await startToastLog(this.page);
-    const response = this.page.waitForResponse((r) => ['POST', 'PUT'].includes(r.request().method()) && /\/v4\//.test(r.url()) && /alloc|shift/i.test(r.url()), { timeout: 240_000 }).catch(() => null);
+    const response = this.page.waitForResponse((r) => isWriteRequest(r.request()) && /alloc|shift/i.test(r.url()), { timeout: 240_000 }).catch(() => null);
     await this.page.getByRole('button', { name: 'Confirm', exact: true }).click();
     const res = await response;
     const toasts = (await toastsSince(this.page, mark, 20_000, /alloc|success|error/i)).join(' / ');

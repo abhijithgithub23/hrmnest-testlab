@@ -78,7 +78,7 @@ async function generalInfoNumber(page, label) {
 
 /** The time-zone code HRMNest shows next to times for a branch (e.g. "CET", "IST"), from the branch data a page loads. */
 async function zoneCodeOf(page, branchName) {
-  const got = page.waitForResponse((r) => /\/v4\/organization\/[^/]+\/branch(\?|$)/.test(r.url()) && r.request().method() === 'GET', { timeout: 60_000 }).catch(() => null);
+  const got = page.waitForResponse((r) => /\/(?:v4|api)\/organization\/[^/]+\/branch(\?|$)/.test(r.url()) && r.request().method() === 'GET', { timeout: 60_000 }).catch(() => null);
   await page.goto('/app/attendance/status', { waitUntil: 'domcontentloaded' });
   const res = await got; if (!res) return '';
   let body = null; try { body = await res.json(); } catch { return ''; }

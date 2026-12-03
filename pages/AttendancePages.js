@@ -13,6 +13,7 @@ const { expect } = require('@playwright/test');
 const { pickDate } = require('../utils/datePicker');
 const { startToastLog, toastsSince } = require('../utils/toasts');
 const { pause } = require('../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { isWriteRequest } = require('../utils/api');
 
 /** Newest toast text, '' if none. */
 async function toastText(page) {
@@ -43,7 +44,8 @@ class CheckInPage {
   /** Clicks Check In / Check Out and records what the user saw (toasts) and what the server said. */
   async press(button) {
     const mark = await startToastLog(this.page);
-    const response = this.page.waitForResponse((r) => r.request().method() === 'POST' && /\/v4\/attendance(\?|$)/.test(r.url()), { timeout: 30_000 }).catch(() => null);
+    // Check In / Check Out: POST /v4/attendance on US13, /api/attendance on US3 3.10.x (utils/api.js)
+    const response = this.page.waitForResponse((r) => r.request().method() === 'POST' && /\/(?:v4|api)\/attendance(\?|$)/.test(r.url()), { timeout: 30_000 }).catch(() => null);
     await button.click();
     const res = await response;
     let serverMessage = '';
@@ -164,8 +166,9 @@ class AttendanceStatusPage {
     await dialog.getByRole('combobox').first().click();
     await this.page.locator('[cmdk-item]').filter({ hasText: new RegExp(`^\\s*${branch}\\s*$`) }).first().click();
     const mark = Date.now();
-    // The file goes to POST /v4/upload as soon as it is chosen; US13 can take minutes to answer.
-    const response = this.page.waitForResponse((r) => r.request().method() !== 'GET' && /\/v4\/(upload|.*attendance)/i.test(r.url()), { timeout: 240_000 }).catch(() => null);
+    // The file goes to POST …/upload (US13 /v4/upload, US3 /api/upload) as soon as it is chosen; US13 can take minutes to answer.
+    // Writes only: on US3 the attendance status read is a POST too (remote_status/attendance_report, utils/api.js)
+    const response = this.page.waitForResponse((r) => isWriteRequest(r.request()) && /(upload|attendance)/i.test(r.url()), { timeout: 240_000 }).catch(() => null);
     await dialog.locator('input[type=file]').setInputFiles(file);
     const uploadButton = dialog.getByRole('button', { name: 'Upload File' });
     await pause(this.page, 1500);

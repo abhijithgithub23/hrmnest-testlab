@@ -27,6 +27,7 @@ const { AddEmployeePage } = require('../../pages/AddEmployeePage');
 const { startToastLog, toastsSince } = require('../../utils/toasts');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 const { pause, appReady } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { dropSession } = require('../../utils/api');
 
 // this server's values of data/test-data.json (lower-case name → value), passed by Test Lab for {data:…}
 const TEST_DATA = (() => { try { return JSON.parse(process.env.TESTLAB_TEST_DATA || '{}'); } catch { return {}; } })();
@@ -73,10 +74,7 @@ async function signIn(page, role) {
   }
   // a second "Sign in as …" in the same case (e.g. Employee applies, Admin checks): drop the first session,
   // or the login page would go straight to the signed-in Dashboard (as utils/sanity.js signIn does)
-  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.context().clearCookies();
-  }
+  await dropSession(page);   // US13 localStorage, US3 cookie (utils/api.js)
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts[role].username, accounts[role].password);
@@ -100,10 +98,7 @@ async function signInNamed(page, name) {
     failureType('Test-data issue', `no saved login named "${name}" for this server — add it in My HRMNest logins (Check again reads its name)`);
     throw new Error(`No saved login named "${name}"`);
   }
-  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.context().clearCookies();
-  }
+  await dropSession(page);   // US13 localStorage, US3 cookie (utils/api.js)
   const login = new LoginPage(page);
   await login.open();
   await login.login(process.env[`${prefix}_NAMED_${n}_USER`], process.env[`${prefix}_NAMED_${n}_PASSWORD`]);
@@ -1110,7 +1105,7 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       const ctx = { random, changes, vars: {}, responses: [] };
       page.on('response', async (res) => {
         try {
-          if (!/\/v4\//.test(res.url()) || !['xhr', 'fetch'].includes(res.request().resourceType()) || ctx.responses.length > 400) return;
+          if (!/(?<!\/v2)\/(?:v4|api)\//.test(res.url()) ||   /* US13 /v4/…, US3 /api/… */ !['xhr', 'fetch'].includes(res.request().resourceType()) || ctx.responses.length > 400) return;
           ctx.responses.push({ url: res.url(), status: res.status(), body: (await res.text()).slice(0, 2_000_000) });
         } catch { /* a response without a body */ }
       });

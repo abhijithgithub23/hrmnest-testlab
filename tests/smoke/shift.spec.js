@@ -18,6 +18,7 @@ const { addDays } = require('../../utils/datePicker');
 const { expected, actual, build, failureType } = require('../../utils/testCase');
 const { readState, saveState } = require('../../utils/runState');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { dropSession } = require('../../utils/api');
 
 const NAME = employeeFact('NAME');
 const BRANCH = employeeFact('BRANCH');
@@ -28,6 +29,7 @@ const S = 'shift';
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 async function signIn(page, who) {
+  await dropSession(page);   // a second sign-in in one test (SMK-LV-06: Admin, then Employee) must start signed out
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts[who].username, accounts[who].password);

@@ -18,6 +18,7 @@ const { envKey, needEmployee, orgName } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { logCleanup } = require('../../utils/timeTravel');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { blockWrites, countWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const envVal = (k) => (process.env[k] || '').trim();
@@ -70,16 +71,9 @@ async function setHours(form, contract, max) {
 }
 /** The browser's own validation text of the first invalid number box ("Value must be at most 72" etc.). */
 const tooltip = (page) => page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:invalid').first().evaluate((e) => e.validationMessage).catch(() => '');
-const sentWatch = (page) => { const sent = []; page.on('request', (r) => { if (['POST', 'PUT'].includes(r.method()) && /\/v4\//.test(r.url())) sent.push(r.url()); }); return sent; };
-/** Counts and blocks writes from here on (read-only cases that may run on Production). */
-async function blockWrites(page) {
-  const sent = [];
-  await page.route(/\/v4\//, (route) => {
-    if (['POST', 'PUT', 'PATCH'].includes(route.request().method())) { sent.push(route.request().url()); return route.abort(); }
-    return route.continue();
-  });
-  return sent;
-}
+// Counts writes / counts and blocks writes from here on (read-only cases that may run on Production), on US13 /v4/…
+// and US3 /api/… alike (utils/api.js; before 3-Dec-2026 only /v4/ was matched, so nothing was blocked on US3)
+const sentWatch = (page) => countWrites(page);
 /** "+ Add …" button of a profile tab, then the inline form's save (+ Add / Save). */
 async function rowCount(page, text) { return page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) tbody tr').filter({ hasText: text }).count(); }
 

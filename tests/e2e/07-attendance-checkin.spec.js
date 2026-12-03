@@ -26,6 +26,7 @@ const { crossBranchMidnight, withTravel, logCleanup } = require('../../utils/tim
 const { employeeFact, envKey, needEmployee } = require('../../config/environments');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { useTenantLeaveTypes } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { dropSession } = require('../../utils/api');
 
 /** The Run-as employee's name; skips the test as a test-data issue when it is missing. */
 const NAME = () => needEmployee('NAME');
@@ -52,10 +53,7 @@ function dataValue(key, what) {
 async function signInAs(page, key, what) {
   const user = process.env[`E2E_${key}_USER`]; const pass = process.env[`E2E_${key}_PASSWORD`];
   test.skip(!user || !pass, `Test data: no ${what} login (E2E_${key}_USER / _PASSWORD in .env).`);
-  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.context().clearCookies();
-  }
+  await dropSession(page);   // US13 localStorage, US3 cookie (utils/api.js)
   const login = new LoginPage(page); await login.open();
   await login.login(user, pass);
   await new DashboardPage(page).waitUntilLoaded();

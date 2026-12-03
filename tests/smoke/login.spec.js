@@ -8,6 +8,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { accounts, hasAccount } = require('../../config/environments');
 const { expected, actual, build } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { startToastLog, expectMessage } = require('../../utils/toasts');
 
 test.describe('Smoke › Login', () => {
 
@@ -57,14 +58,17 @@ test.describe('Smoke › Login', () => {
     const loginPage = new LoginPage(page);
 
     await loginPage.open();
+    // The toast lasts a few seconds: record every toast from before the click (3-Dec-2026: on US3 3.10.5 it was gone
+    // before the old getByText check looked, and the run called it an automation failure)
+    const mark = await startToastLog(page);
     // A made-up address: no real account's failed-login counter is touched
     await loginPage.login('qa.auto.nouser@example.com', 'NotARealPassword1');
 
-    const toast = page.getByText(/Invalid User Credentials|Login Failed/i).first();
-    await expect(toast).toBeVisible();
+    // A different wording (US3 3.10.x: "Error — Invalid username or password") fails as an application finding to confirm
+    const toast = await expectMessage(page, mark, /Invalid User Credentials|Login Failed/i, { what: 'the refusal toast "Login Failed" / "Invalid User Credentials"' });
     await expect(page).not.toHaveURL(/\/app\/dashboard/);
     await expect(loginPage.usernameInput).toBeVisible();
-    actual(`Toast shown: "${(await toast.innerText()).trim()}"; still on Login.`);
+    actual(`Toast shown: "${toast}"; still on Login.`);
   });
 
   test('SMK-LGN-04 Login with empty fields is blocked @smoke @login @negative @prod-safe', async ({ page }) => {

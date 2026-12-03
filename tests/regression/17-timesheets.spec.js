@@ -71,7 +71,7 @@ async function workSession(page, minutes, { checkOut = true } = {}) {
 async function statusInfo(page, date) {
   await signIn(page, 'admin');
   const bodies = [];
-  page.on('response', async (r) => { if (/\/v4\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
+  page.on('response', async (r) => { if (/\/(?:v4|api)\/.*attendance/i.test(r.url()) && /json/.test(r.headers()['content-type'] || '')) bodies.push(await r.json().catch(() => null)); });
   const st = new AttendanceStatusPage(page); await st.open();
   const row = (await st.filter(date, NAME()))[0] || '';
   const h = await tableHeaders(page);

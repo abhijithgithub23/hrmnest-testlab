@@ -14,10 +14,11 @@ const { EmployeeListPage } = require('../../pages/EmployeeListPage');
 const { accounts, envKey } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
 const { expectEmployeeAdded } = require('../../utils/employeeAdded');
-const { startToastLog, toastsSince } = require('../../utils/toasts');
+const { startToastLog, toastsSince, expectMessage } = require('../../utils/toasts');
 const { expected, actual, failureType } = require('../../utils/testCase');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
 const { tenantMasters, noteTestData } = require('../../utils/tenantData');   // the organisation's own test data, never a fixed name (2-Dec-2026)
+const { watchApi, dropSession } = require('../../utils/api');
 
 const MASTERS = { jobType: '', branch: '', designation: '', department: '' };
 // the organisation's own Job Type / Branch / Designation / Department where the tester's Test Data names none
@@ -33,6 +34,7 @@ function noteMasters() {
 const lettersStamp = () => [...Date.now().toString().slice(-6)].map((d) => 'abcdefghij'[Number(d)]).join('');
 
 async function signInAsQaAdmin(page) {
+  await dropSession(page);   // a second sign-in in one test (SMK-LV-06: Admin, then Employee) must start signed out
   const login = new LoginPage(page);
   await login.open();
   await login.login(accounts.qaAdmin.username, accounts.qaAdmin.password);
@@ -89,7 +91,8 @@ test.describe('Smoke › Employee', () => {
     let res; let reason = ''; let toasts = '';
     for (let attempt = 1; attempt <= 3; attempt++) {
       const mark = await startToastLog(page);
-      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /employee_profile/.test(r.url()), { timeout: 180_000 }).catch(() => null);
+      // US13 POST …/tenant/<x>/employee_profile, US3 3.10.x POST /api/addEmployeeProfile (utils/api.js)
+      const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /employee_profile|addEmployeeProfile/i.test(r.url()), { timeout: 180_000 }).catch(() => null);
       await form.save();
       res = await saved;
       reason = '';
@@ -117,9 +120,8 @@ test.describe('Smoke › Employee', () => {
     test.skip(!e1, 'Needs the employee from SMK-EMP-01.');
     expected('One card with the auto ID, name, designation, department and branch; the back end also lists the employee.');
 
-    // The app's own API calls tell us the organisation id and the sign-in token
-    let orgId = null;
-    page.on('request', (r) => { const m = r.url().match(/\/v4\/organization\/([0-9a-f-]{36})\//i); if (m) orgId = m[1]; });
+    // The app's own API calls tell us the API address and the organisation id (US13 /v4/…, US3 3.10.x /api/…: utils/api.js)
+    const api = watchApi(page);
     await signInAsQaAdmin(page);
     const list = new EmployeeListPage(page);
     await list.open();
@@ -131,8 +133,8 @@ test.describe('Smoke › Employee', () => {
     for (const text of [MASTERS.designation, MASTERS.department, MASTERS.branch]) await expect(card.getByText(text).first()).toBeVisible();
 
     // Back-end check (read-only): the employee list from the API contains the new work e-mail
-    const token = await page.evaluate(() => localStorage.getItem('api-key'));
-    const res = await page.request.get(`/v4/organization/${orgId}/employee`, { headers: { Authorization: `Bearer ${token}` } });
+    expect(api.orgId, 'organisation id seen in the app\'s own API calls').toBeTruthy();
+    const res = await api.get(`organization/${api.orgId}/employee`);
     const body = await res.text();
     expect(res.ok(), `GET employee list status ${res.status()}`).toBeTruthy();
     expect(body.includes(e1.email), 'API employee list contains the new work e-mail').toBeTruthy();
@@ -146,12 +148,13 @@ test.describe('Smoke › Employee', () => {
     const form = new AddEmployeePage(page);
     await form.open();
     await fillValidEmployee(form, { lastName: `Dup ${lettersStamp()}`, email: e1.email });
+    const mark = await startToastLog(page);
     await form.save();
 
-    const error = page.getByText(/Email already exists/i).first();
-    await expect(error).toBeVisible({ timeout: 20_000 });
+    // US13 can take a minute to answer a save: the toast log keeps the message even after it has gone
+    const error = await expectMessage(page, mark, /Email already exists/i, { waitMs: 90_000, what: 'the toast "Error — Email already exists"' });
     await expect(page).toHaveURL(/addemployee/);
-    actual(`Refused: "${(await error.innerText()).trim()}"; stayed on the form.`);
+    actual(`Refused: "${error}"; stayed on the form.`);
   });
   test('SMK-EMP-03 The new employee receives the welcome mail @smoke @employee', async () => {
     test.skip(!e1, 'Needs the employee from SMK-EMP-01.');

@@ -14,6 +14,7 @@ const { SignUpPage } = require('../../pages/SignUpPage');
 const { accounts, hasAccount, env } = require('../../config/environments');
 const { createInbox } = require('../../utils/tempMail');
 const { pause, waitOrGiveUp } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { ANY_API, isDataCall } = require('../../utils/api');   // US13 /v4/…, US3 /api/… (3-Dec-2026)
 
 /** Letters-only text (the sign-up domain field refuses digits). */
 const letters = () => stamp().toLowerCase();
@@ -209,7 +210,7 @@ test.describe('Regression › Login / Session', () => {
     await page.waitForFunction(() => localStorage.getItem('api-key') === null, null, { timeout: 60_000 });
     // Tab B: click a menu and watch data requests
     const okData = [];
-    tabB.on('response', (r) => { if (/\/v4\//.test(r.url()) && !/login/.test(r.url()) && r.status() === 200) okData.push(new URL(r.url()).pathname); });
+    tabB.on('response', (r) => { if (isDataCall(r.url()) && r.status() === 200) okData.push(new URL(r.url()).pathname); });
     await tabB.bringToFront();
     await tabB.getByText('Leave', { exact: true }).first().click().catch(() => {});
     await tabB.getByText('Leave Status', { exact: true }).first().click().catch(() => {});
@@ -318,14 +319,14 @@ test.describe('Regression › Login / Session', () => {
     };
     // Tenant A (QA Auto)
     const seenA = new Set();
-    const listenA = (r) => { if (/\/v4\//.test(r.url())) orgValues(r).forEach((v) => seenA.add(v)); };
+    const listenA = (r) => { if (ANY_API.test(r.url())) orgValues(r).forEach((v) => seenA.add(v)); };
     page.on('request', listenA);
     await signIn(page, 'qaAdmin');
     await pause(page, 5000);
     page.off('request', listenA);
     // Tenant B (your organisation, the Admin login) in the same browser
     const callsB = [];
-    page.on('request', (r) => { if (/\/v4\//.test(r.url()) && !/\/v4\/login/.test(r.url())) callsB.push({ path: new URL(r.url()).pathname, vals: orgValues(r) }); });
+    page.on('request', (r) => { if (isDataCall(r.url())) callsB.push({ path: new URL(r.url()).pathname, vals: orgValues(r) }); });
     await signIn(page, 'admin');
     await pause(page, 8000);
     const leaked = callsB.filter((c) => c.vals.some((v) => seenA.has(v)));
@@ -342,7 +343,9 @@ test.describe('Regression › Login / Session', () => {
     await signIn(page, 'admin');
     // Capture one read call and find which header carries the session token
     const current = await page.evaluate(() => localStorage.getItem('api-key'));
-    const reqP = page.waitForRequest((r) => /\/v4\//.test(r.url()) && r.method() === 'GET' && Object.values(r.headers()).some((v) => current && v.includes(current)), { timeout: 60_000 });
+    // US3 3.10.x keeps the session in a cookie, not a token the page can read: there is no token header to replay
+    test.skip(!current, 'This build keeps the session in a cookie (no token in the page), so a token header cannot be replayed.');
+    const reqP = page.waitForRequest((r) => ANY_API.test(r.url()) && r.method() === 'GET' && Object.values(r.headers()).some((v) => current && v.includes(current)), { timeout: 60_000 });
     await page.goto('/app/leave/leavestatus', { waitUntil: 'domcontentloaded' });
     const req = await reqP;
     const headers = {};

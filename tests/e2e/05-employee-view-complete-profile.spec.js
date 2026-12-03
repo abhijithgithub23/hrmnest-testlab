@@ -14,6 +14,7 @@ const { DashboardPage } = require('../../pages/DashboardPage');
 const { envKey } = require('../../config/environments');
 const { pickDate, addDays } = require('../../utils/datePicker');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { countWrites } = require('../../utils/api');
 
 const LIST = '/app/employeeprofile/activeemployee';
 const TABS = ['Basic', 'Personal', 'Professional', 'Shift Preferences', 'Employee Documents', 'Dependents', 'Emergency Contacts', 'Separation'];
@@ -276,7 +277,7 @@ test.describe('E2E › Employee Profile › View, Complete Profile, View Profile
     const saveBtn = (await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main)))').getByRole('button').allInnerTexts()).map((t) => t.trim()).find((t) => /Save|Update|Submit/i.test(t)) || 'Save';
     // 3. Max ORG_MAX + 8 → save
     await max.fill(String(ORG_MAX + 8));
-    const sent = []; page.on('request', (r) => { if (['POST', 'PUT'].includes(r.method()) && /\/v4\//.test(r.url())) sent.push(r.url()); });
+    const sent = countWrites(page);   // US13 /v4/… and US3 /api/… (utils/api.js)
     await page.getByRole('button', { name: saveBtn, exact: true }).last().click(); await pause(page, 2000);
     const tip = await page.locator(':is(main,div.flex-1.min-h-full.overflow-hidden:not(:has(main))) input:invalid').first().evaluate((e) => e.validationMessage).catch(() => '');
     const sentBad = sent.length;

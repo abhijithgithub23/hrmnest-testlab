@@ -50,6 +50,7 @@ const SHIFT_END = process.env.REG_ATT_EMP_SHIFT_END || '00:30';     // the Run-a
 const GRACE = Number(process.env.REG_ATT_AUTO_GRACE_MIN || 2);
 const { crossBranchMidnight } = require('../../utils/timeTravel');
 const { pause } = require('../../utils/settle');   // waits for the app, not the clock (speed plan, 2-Dec-2026)
+const { dropSession } = require('../../utils/api');
 
 // ---------------- small helpers (dates, times, files) ----------------
 
@@ -143,10 +144,7 @@ async function press(page, button) {
 /** Signs in with an extra login kept in .env (<ENV>_<ROLE>_USER / _PASSWORD), e.g. QAREMOTE. Skips (test data) when missing. */
 async function signInAs(page, role, what) {
   test.skip(!hasAccount(role), `Test-data issue: no ${what} login (${envKey.toUpperCase()}_${role}_USER / _PASSWORD) in .env.`);
-  if (page.url().startsWith('http') && await page.evaluate(() => !!localStorage.getItem('api-key')).catch(() => false)) {
-    await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-    await page.context().clearCookies();
-  }
+  await dropSession(page);   // US13 localStorage, US3 cookie (utils/api.js)
   const prefix = `${envKey.toUpperCase()}_${role}_`;
   const login = new LoginPage(page); await login.open();
   await login.login(process.env[prefix + 'USER'], process.env[prefix + 'PASSWORD']);

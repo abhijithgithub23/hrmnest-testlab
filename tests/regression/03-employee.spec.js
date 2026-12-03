@@ -162,7 +162,7 @@ test.describe('Regression › Employee', () => {
   test('REG-EMP-001 Existing staff show Shift Type Fixed after the deploy @regression @employee @prod-safe', async ({ page }) => {
     expected('"Fixed" on screen; API `fixed`');
     await signIn(page, 'qaAdmin');
-    const api = watchApi(page, /\/v4\/.*employee/i);
+    const api = watchApi(page, /\/(?:v4|api)\/.*employee/i);
     const seen = [];
     // View two existing employees (no edit): the first two cards of the Active list
     for (const i of [0, 1]) {
@@ -189,7 +189,7 @@ test.describe('Regression › Employee', () => {
     expected('Saved; shift_type, working hour and branch unchanged');
     await signIn(page, 'qaAdmin');
     const name = await qaEmployee(page);
-    const api = watchApi(page, /\/v4\/.*employee/i);
+    const api = watchApi(page, /\/(?:v4|api)\/.*employee/i);
     await openEmployee(page, name);
     await edit(page);
     const before = { shift: apiValue(api, 'shift_type'), wh: apiValue(api, 'working_hour(?:_id)?'), branch: apiValue(api, 'branch(?:_id)?') };
