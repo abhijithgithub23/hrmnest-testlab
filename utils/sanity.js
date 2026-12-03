@@ -172,7 +172,8 @@ function needsYes(id, why) {
   const yes = [process.env.SANITY_YES, process.env.REGRESSION_YES, process.env.RUN_YES].filter(Boolean).join(',')
     .split(',').map((s) => s.trim().toUpperCase());
   const varName = id.startsWith('REG-') ? 'REGRESSION_YES' : 'SANITY_YES';
-  test.skip(!(yes.includes('ALL') || yes.includes(id)), `Runs only with the tester's yes for this run (${varName}=${id}): ${why}`);
+  // the reason a tester reads (Reports, the "did not run" window): what is missing and what to do (3-Dec-2026)
+  test.skip(!(yes.includes('ALL') || yes.includes(id)), `Not run: needs your yes for this run — ${why}. Test Lab asks before each run: answer Yes to run it (${varName}=${id}).`);
 }
 
 /** The 3 manual cases: listed for the record, never automated. */

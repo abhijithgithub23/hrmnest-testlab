@@ -468,7 +468,7 @@ async function askRunYes(cases, alone = false) {
   if (!need.length) return [];
   const list = need.slice(0, 12).map((c) => `• ${c.id}: ${c.yesWhy || 'needs your yes'}`).join('\n') + (need.length > 12 ? `\n… and ${need.length - 12} more` : '');
   const ok = await askConfirm({ title: `${need.length} case(s) need your yes for this run`,
-    message: `These cases change something for the whole organisation or create data that stays. They put back what they can at the end.\n\n${list}`,
+    message: `These cases change something for the whole organisation or create data that stays. They put back what they can at the end.\n\n${list}\n\nWithout your yes they are not run: they show as "not run — needs your yes" in the results and in Reports.`,
     confirmLabel: alone ? 'Yes, run it' : 'Yes, run them too', cancelLabel: alone ? 'Not now' : 'Run without them' });
   if (ok) return need.map((c) => c.id);
   return alone ? null : [];
@@ -544,6 +544,19 @@ async function startRun(what) {
   const { chooseLogins: _c, chooseTitle: _t, chooseMessage: _m, usedLogins: _u, usedLabel: _l, usedEnv: _e, ...body } = what;
   const go = async (runCode) => {
     const runAs = picked || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}');   // picked now, or the saved "Run as" choice
+    // The tester's yes, asked from ANY page (tester, 3-Dec-2026: "if a case needs the tester's yes, ask via the UI — don't
+    // skip it silently"): the Smoke / Sanity / Regression / E2E pages, bug retests … ask here for the cases of the run that
+    // need it. The Runs page and "Run this case" ask themselves and pass body.yes, so they are not asked twice.
+    if (body.yes === undefined && !body.prepareEmployees) {
+      const all = await automatedCases().catch(() => []);
+      const ids = Array.isArray(body.caseIds) && body.caseIds.length ? new Set(body.caseIds.map((x) => String(x).toUpperCase())) : null;
+      const phases = [].concat(body.phases || []);
+      const inRun = all.filter((c) => (ids ? ids.has(String(c.id).toUpperCase()) : phases.length && (c.phases || [c.phase]).some((p) => phases.includes(p)))
+        && (body.includeUnapproved ? !['retired', 'deferred'].includes(c.state) : !c.state || c.state === 'active'));
+      const yes = await askRunYes(inRun, inRun.length > 0 && inRun.every((c) => c.needsYes));
+      if (yes === null) return;
+      body.yes = yes;
+    }
     // Run as from ANY page (tester, 3-Dec-2026: a Smoke run started from the Smoke page used an Admin whose organisation
     // was not known, beside an Employee of "forleave"): say it before the run, not after 46 failures
     if (TL.env !== 'PRODUCTION' && !what.prepareEmployees && runAs.adminAccountId && runAs.employeeAccountId) {

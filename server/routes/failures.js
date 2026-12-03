@@ -99,7 +99,7 @@ route('POST', '/api/failures/decide', 'bugs.view', ({ req, res, body, user }) =>
       if (!auto.length) continue;
       try {
         // includeUnapproved: a failure may come from a verification run of a case not yet Active (Approvals)
-        const started = startRun(user, { env, caseIds: auto.map((r) => r.case_id), label: `Reproduce ${auto.length} failed case(s)`, includeUnapproved: true, trace: true /* a trace of what failed (speed plan: traces only here) */, adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId, runCode: body.runCode },
+        const started = startRun(user, { env, caseIds: auto.map((r) => r.case_id), label: `Reproduce ${auto.length} failed case(s)`, includeUnapproved: true, trace: true /* a trace of what failed (speed plan: traces only here) */, adminAccountId: body.adminAccountId, employeeAccountId: body.employeeAccountId, runCode: body.runCode, yes: body.yes /* asked on the Failed cases page (3-Dec-2026) */ },
           { local: require('../runners').isLocalRequest(req) });   // on the tester's own computer when it is connected
         for (const r of auto) {
           run("UPDATE failure_reviews SET status = 'reproducing', repro_run_id = ?, repro_result = '' WHERE id = ?", started.runId, r.id);

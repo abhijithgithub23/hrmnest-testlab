@@ -1087,7 +1087,7 @@ test.describe('Test cases written in Test Lab (step runner)', () => {
       const gate = r.steps.find((x) => x.action === 'needsYes');
       if (gate) {
         const yes = [process.env.RUN_YES, process.env.SANITY_YES].filter(Boolean).join(',').split(',').map((x) => x.trim().toUpperCase());
-        test.skip(!(yes.includes('ALL') || yes.includes(c.id.toUpperCase())), `Runs only with the tester's yes for this run: ${gate.why}`);
+        test.skip(!(yes.includes('ALL') || yes.includes(c.id.toUpperCase())), `Not run: needs your yes for this run — ${gate.why}. Test Lab asks before each run: answer Yes to run it.`);
       }
       // On-demand test data (1-Dec-2026): find, check and — only if missing — create what this case needs, before
       // its steps; it runs only when every {data:…} name has a value for this tester, server and organisation

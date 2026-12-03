@@ -158,7 +158,7 @@ Check that "Leave submitted" is visible</pre>
     <p>Testers and their privileges, whether Test Lab is shared on the network, and the audit log of who did what. The ADO mapping is on <a href="#/ado">Azure DevOps</a>.</p>` },
 
   { id: 'yes', screen: null, title: 'What "needs your yes" means', body: `
-    <p>Some cases change more than one QA record, so they <b>only run with the tester's yes for that run</b>. Without the yes they skip with the reason "Runs only with the tester's yes…". Groups:</p>
+    <p>Some cases change more than one QA record, so they <b>only run with the tester's yes for that run</b>. Every run asks for the yes before it starts, from any page (Runs, the testing-type pages, bug retests, Try to reproduce). Without the yes they do not run, with the reason "Not run: needs your yes for this run …"; when the run ends, Test Lab shows the cases that did not run and offers to rerun them. Groups:</p>
     <ul>
       <li>creating new accounts or employees (welcome e-mails), terminating an employee;</li>
       <li>organisation-wide settings (always put back), attendance policies;</li>

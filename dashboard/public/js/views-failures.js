@@ -124,6 +124,11 @@ TL.views.failures = async (root, _rest, params) => {
         if (logins === null) return;
       } else if (!await askConfirm({ title: 'Rerun failed cases',
         message: `Rerun ${ids.length} failed case(s) on ${envs.join(' and ')}? Each server uses your saved "Run as" logins. To pick other logins, rerun one server at a time.`, confirmLabel: 'Rerun now' })) return;
+      // the tester's yes for the cases that need it (3-Dec-2026: asked here, never skipped without asking)
+      const caseIds = new Set(chosen.map((r) => String(r.case_id).toUpperCase()));
+      const yes = await askRunYes((await automatedCases().catch(() => [])).filter((c) => caseIds.has(String(c.id).toUpperCase())));
+      if (yes === null) return;
+      logins = { ...(logins || JSON.parse(localStorage.getItem(`tl.runAs.${TL.me.id}.${TL.env}`) || '{}')), yes };
     }
     try {
       const body = { ids, action, note, regression };
@@ -212,6 +217,44 @@ async function openFailureDetails(id, decide) {
   $$('#drawer [data-act]').forEach((b) => b.addEventListener('click', () => { closeDrawer(); decide(b.dataset.act); }));
   $('#openItsBug')?.addEventListener('click', (e) => { e.preventDefault(); TL.openBug(r.bug.id); });
 }
+
+/**
+ * Skipped cases ask the tester for help (tester, 3-Dec-2026: "if skipped, seek the help from the tester"). When a run
+ * the tester started has ended, its not-run cases are shown once, grouped by why they did not run, with what the
+ * tester can do — and "Rerun the skipped cases" (which asks for the yes where a case needs it).
+ */
+const SKIP_GROUPS = [
+  { key: 'yes', re: /tester'?s yes|needs your yes/i, title: 'Need your yes', help: 'They change something for the whole organisation or create data that stays. Rerun them and answer Yes.' },
+  { key: 'data', re: /login|run as|test data|test-data|no value for|organisation|not saved|additional login/i, title: 'Missing a login or test data', help: 'Pick the logins under <a href="#/runs">Runs › Run as</a> (and Additional logins), or add them under <a href="#/logins">My HRMNest logins</a>; then rerun.' },
+  { key: 'server', re: /\b(US3|US13|Production) only\b|not on (US3|US13)|only on (US3|US13)/i, title: 'Not for this server', help: 'Nothing to do here: they run on the other server.' },
+  { key: 'chain', re: /earlier test|chain|run was stopped|stopped before/i, title: 'Did not run because an earlier case failed or the run was stopped', help: 'Look at the failed case first (Failed cases); then rerun them.' },
+];
+async function checkSkippedRuns() {
+  if (!TL.me?.id) return;
+  let runs = []; try { runs = await api('/api/runs'); } catch { return; }
+  const key = (id) => `tl.skipAsked.${TL.me.id}.${id}`;
+  const mine = runs.filter((r) => r.userId === TL.me.id && r.status !== 'running' && r.finished && Date.now() - Date.parse(r.finished) < 2 * 3600_000);
+  for (const r of mine) {
+    try { if (localStorage.getItem(key(r.runId))) continue; localStorage.setItem(key(r.runId), '1'); } catch { continue; }
+    let rows = []; try { rows = await api(`/api/report-run-cases?run=${encodeURIComponent(r.runId)}&status=Not%20Run`); } catch { continue; }
+    if (!rows.length || $('#confirmBox')?.open || $('#modal')?.open) continue;
+    const groups = SKIP_GROUPS.map((g) => ({ ...g, rows: [] })); const other = { key: 'other', title: 'Other reasons', help: 'The reason is shown with each case.', rows: [] };
+    for (const c of rows) (groups.find((g) => g.re.test(c.actual_result || '')) || other).rows.push(c);
+    const shown = [...groups, other].filter((g) => g.rows.length);
+    const rerunIds = shown.filter((g) => g.key !== 'server').flatMap((g) => g.rows.map((c) => c.case_id));
+    const sameServer = String(r.env || '').toUpperCase() === String(TL.env || '').toUpperCase();
+    const ok = await confirmDialog({ title: `${rows.length} case(s) did not run — ${r.label || r.runId}`,
+      confirmLabel: rerunIds.length && sameServer ? `Rerun the ${rerunIds.length} skipped case(s)` : 'OK', cancelLabel: 'Not now',
+      html: `<p style="margin:0 0 8px">Your run on ${esc(String(r.envName || r.env || '').toUpperCase())} has ended. These cases were <b>not run</b>; here is why, and what you can do.</p>
+        ${shown.map((g) => `<div style="margin:8px 0"><b>${esc(g.title)} (${g.rows.length})</b><br><small class="muted">${g.help}</small>
+          <ul style="margin:4px 0 0 18px;padding:0">${g.rows.slice(0, 8).map((c) => `<li><span class="cid">${esc(c.case_id)}</span> ${esc(c.scenario || '')}${c.actual_result && g.key === 'other' ? ` — <small>${esc(c.actual_result)}</small>` : ''}</li>`).join('')}${g.rows.length > 8 ? `<li class="muted">… and ${g.rows.length - 8} more</li>` : ''}</ul></div>`).join('')}
+        ${!sameServer ? `<p class="muted">To rerun them, switch the top bar to ${esc(String(r.env || '').toUpperCase())} and use Reports › Latest run.</p>` : ''}
+        <p class="muted" style="margin:8px 0 0">The full list stays in <a href="#/reports">Reports</a> › Latest run › "not run / skipped".</p>` });
+    if (ok && rerunIds.length && sameServer) await startRun({ caseIds: rerunIds, includeUnapproved: true, label: `Rerun ${rerunIds.length} skipped case(s)` });
+    break;   // one window at a time; the next run is asked on the next check
+  }
+}
+setInterval(checkSkippedRuns, 15_000);
 
 /** Menu counter + a message when new failures arrive (checked every 20 s). */
 let lastFailureCount = null;
