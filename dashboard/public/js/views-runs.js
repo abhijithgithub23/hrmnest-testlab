@@ -212,14 +212,15 @@ TL.views.runs = async (root) => {
     const box = $('#runWhere'); if (!box) return;
     const w = await api('/api/runners').catch(() => null);
     if (!w || !$('#runWhere')) return;
+    // "Connect my computer" was removed (tester, 4-Dec-2026: "Nishla can't use it — remove that option"): every run
+    // opens its browser on the Test Lab computer, whoever starts it and from wherever; results come back here as before.
+    // A computer that is still connected through Test Lab Runner keeps working, and is only shown.
     const using = w.using && w.runners.find((r) => r.id === w.using.id);
     box.innerHTML = using
-      ? `💻 The browser opens on <b>your computer: ${esc(using.name)}</b> <span class="tag brand">Test Lab Runner connected</span>${using.sameCode ? '' : ` <span class="tag warn" title="This computer has code ${esc(using.commit)}, the shared Test Lab ${esc(w.hubCommit)}">other Test Lab code there: run git pull</span>`} <button type="button" class="btn btn-sm" id="connectPc">My computers</button>`
+      ? `💻 The browser opens on <b>your computer: ${esc(using.name)}</b> <span class="tag brand">Test Lab Runner connected</span>`
       : w.here
-        ? `🖥 The browser opens on <b>this computer</b> (the shared Test Lab's own). <button type="button" class="btn btn-sm" id="connectPc">Connect my computer</button>`
-        : `<span style="color:var(--fail)">⚠ Your computer is not connected, so a run cannot open its browser on your screen.</span> <button type="button" class="btn btn-sm btn-primary" id="connectPc">Connect my computer</button>`;
-    $('#runGo').disabled = !using && !w.here;
-    $('#connectPc')?.addEventListener('click', () => openConnectComputer(w, drawWhere));
+        ? '🖥 The browser opens on <b>this computer</b> (the Test Lab computer).'
+        : '🖥 The browser opens on <b>the Test Lab computer</b>, not on yours. Follow the run here in Runs; its results, failures and screenshots come here as usual.';
   };
   drawWhere();
   // a computer connecting or going offline shows here without reloading the page

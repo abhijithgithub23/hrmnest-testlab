@@ -489,8 +489,9 @@ function runnerForRun(user, body, opts) {
   }
   const mine = runners().runnerFor(user.id);
   if (mine) return mine;
-  if (opts.local || body._local) return null;
-  throw new HttpError(409, 'Your computer is not connected to Test Lab, so the test browser cannot open on your screen. Start Test Lab Runner on your computer (npm run runner) and connect it: Runs › "Connect my computer".');
+  // no computer of the tester's own connected: the run opens its browser on the Test Lab computer, also for a tester
+  // working from another computer (tester, 4-Dec-2026: "Connect my computer" removed — Nishla could not use it)
+  return null;
 }
 
 // ---------- .env as it is NOW (tester's report, 30-Nov-2026: "it still uses the old data") ----------
